@@ -52,12 +52,11 @@
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,6 +109,7 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | — | — | ✅ |
 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | — | — | ✅ |
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | — | — | ✅ |
+| [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | — | — | ✅ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | — | — | ✅ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
 
@@ -127,7 +127,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 23/31 concluídos
+> **Progresso:** 24/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -139,7 +139,7 @@
 | 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | — | ✅ Concluído |
 | 7 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | — | ✅ Concluído |
 | 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | — | ✅ Concluído |
-| 9 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | [F473](#f473) | ⏳ Pendente |
+| 9 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | — | ✅ Concluído |
 | 10 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | — | ✅ Concluído |
 | 11 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | — | ✅ Concluído |
 | 12 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ✅ Concluído |
@@ -204,7 +204,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 · 9º | 0 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 · 25º | 1 | — | — | 🔍 |
 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 · 26º | 0 | Alto | Médio | ⏳ |
@@ -240,7 +239,6 @@
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
-| **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
@@ -375,45 +373,6 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 **Vem depois** do balanceamento da gestora e do redesenho das telas dela: a gravação guarda os preços e o que as telas leem, e as duas coisas mudam nesta versão.
 
 **Aceite:** quem nunca fundou uma gestora termina seguindo só o destaque, em até 8 minutos, e o fecho mostra a taxa ganha e a diluição com os números da própria partida.
-
-<a id="f476"></a>
-**F476 — Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. Os roteiros têm o assunto certo, e a cena não o mostra: três delas tentam contar tudo de uma vez.
-
-**1. "Ágio e P/VP"** (novo nome; `topics/fund-premium.tsx`). Hoje são três colunas com cartões, os rótulos de baixo se sobrepõem, e um trecho hachurado de "−R$ 1.000" não diz de onde saiu. A cena passa a seguir **uma cota**:
-- **O que tem dentro:** a cota de R$ 100 aberta em R$ 60 de ações, R$ 37 de renda fixa e R$ 3 de caixa. Esse é o patrimônio por cota, o **valor justo**.
-- **O preço é outra coisa:** no mercado, a cota é negociada entre jogadores, e o preço pode ser maior ou menor. Um gráfico com as duas linhas, o patrimônio e o preço, andando no tempo.
-- **Ágio e deságio** são o vão entre elas: a R$ 110, ágio de 10%; a R$ 90, deságio de 10%.
-- **P/VP** é só a divisão do preço pelo patrimônio: 110 ÷ 100 = 1,10; 90 ÷ 100 = 0,90.
-- **O que isso custa:** quem paga R$ 110 e vê o preço voltar ao valor justo perde R$ 10 por cota, sem a gestora ter perdido nada.
-- **Decidido em 24/12/2026, a partir dos desenhos:** a cota se abre, encolhe para a esquerda, e o topo dela vira a linha do patrimônio. O preço anda em volta, e o vão pintado entre as duas é o ágio ou o deságio, com a compra a R$ 110 e a compra a R$ 90 na mesma linha do tempo.
-- O **preço de ranking** sai do tópico: é regra do jogo. Fica na dica do número e na docs, que já o explicam.
-
-**2. As taxas viram dois tópicos** (`topics/fund-fees.tsx`). Hoje a de administração só aparece num cartão, e quem assiste sai achando que há uma taxa só.
-- **"Taxa de administração":** 1,5% ao ano, cobrada todo mês, ganhe ou perca a gestora. Doze gotas de R$ 12,50 saem dos R$ 10.000, e no fim do ano a conta mostra quanto foi, no ano bom e no ruim. O caso de faltar caixa (a taxa a pagar) fica aqui.
-- **Decidido em 24/12/2026, a partir dos desenhos:** doze gotas. Dois tanques lado a lado, o ano bom (+12% antes da taxa) e o ruim (−12%), e uma gota sai de cada um todo mês. O ano bom paga R$ 158,71 e termina em R$ 11.033,23; o ruim paga R$ 139,85 e termina em R$ 8.668,97. Sem caixa, a parte que falta dos R$ 12,50 vira taxa a pagar, e o próximo dinheiro a quita primeiro. No fecho, a gestora precisa render cerca de 1,5 ponto acima do CDI só para empatar com ele.
-- **"Taxa de performance e marca d'água":** fica com o tanque, que explica bem. Só a parte acima da linha do CDI paga 20%; caiu e voltou, não paga de novo; só o que passa da marca paga.
-
-**3. "Rendimento da gestora"** (`topics/fund-income.tsx`), refeita, com quantos passos a explicação pedir:
-- **O lucro por cota:** a gestora lucrou R$ 20.000 e tem 10.000 cotas: R$ 2 por cota. A cota vai de R$ 100 a **R$ 102**.
-- **A distribuição sai da cota:** ela paga 95% do lucro, R$ 1,90. O dinheiro anda da cota para o seu caixa: a cota fica em **R$ 100,10**, e o caixa ganha R$ 1,90. A soma continua R$ 102: mudou de bolso, e não de tamanho.
-- **O preço no mercado** tende a cair o mesmo tanto no pregão seguinte, e pode desviar, porque ágio e deságio continuam valendo.
-- **O ano inteiro:** os rendimentos somam R$ 6 por cota, e a cota subiu R$ 8.
-- **Decidido em 24/12/2026, a partir dos desenhos:** a fatia de R$ 1,90 se solta da cota e anda até o caixa, o preço no mercado cai ao lado, e um gráfico empilha os rendimentos do ano sobre a cota.
-- **Conclusão:** o retorno total é a soma dos dois, R$ 14 sobre R$ 100, **14%**. Olhar só o rendimento, ou só a cota, conta metade.
-
-**4. "Controle e fusão" vira dois tópicos** (`topics/fund-control.tsx`). **"Controle da gestora"** fica com a cena do controle, como está; **"Fusão de gestoras"** é novo, com a cena refeita, e a dica de cada assunto aponta para o seu. Dois montes de R$ 50 virando um de R$ 100 parecem dizer que o valor das cotas se soma, e não é isso.
-- **As duas gestoras na cena,** com nome e cota de valores diferentes: a que some tem 1.000 cotas de R$ 40; a que fica, 800 cotas de R$ 125. O patrimônio é que se soma: R$ 40.000 + R$ 100.000 = R$ 140.000. A cota da que fica continua em R$ 125.
-- **As suas 100 cotas** da que some valem 100 × R$ 40 = R$ 4.000. A partir daí são dois caminhos, lado a lado:
-  - **se você não votou contra,** vira cota da que fica: R$ 4.000 ÷ R$ 125 = **32 cotas**. O valor é o mesmo.
-  - **se você votou contra,** as cotas são liquidadas pelo valor justo: **R$ 4.000 no caixa**, e você sai.
-- **Decidido em 24/12/2026, a partir dos desenhos:** uma pilha de patrimônio sobe em cima da outra; depois as suas 100 cotas chegam a uma bifurcação, com 32 cotas de um lado e R$ 4.000 do outro.
-- Sem caixa para pagar quem sai, não há fusão: 300 cotas pedem R$ 12.000, e as duas gestoras têm R$ 9.000.
-
-**5. "Emissão de cotas"** (`topics/fund-issuance.tsx`), só as frases. O formador de mercado compra porque a gestora rendeu acima do CDI, e o ágio aumenta a quantidade: as duas legendas da cena que dão o ágio como motivo passam a dizer isso. As 136 cotas compradas continuam.
-
-**Custo:** as quatro são desenhadas pela impeccable, com duas variantes. Os dois tópicos novos, o da taxa e o da fusão, entram na trilha, e a dica de cada assunto aponta para o seu.
-
-**Aceite:** com o texto lateral coberto, dá para dizer por que se paga mais do que a cota vale, quanto cada taxa levou, de onde sai o rendimento e o que acontece com quem votou a favor e contra na fusão; nenhum rótulo se sobrepõe; o preço de ranking não aparece em tópico nenhum; todo número está coberto por teste.
 
 <a id="f479"></a>
 **F479 — Partida guiada "Governe o país".** Serve N25 e N34; condicionado por D28. A segunda metade do tutorial do presidente: o jogador já começa eleito, com a promessa de aumentar o auxílio, e governa até o fim do mandato.
@@ -627,6 +586,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 |
+| **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
 
@@ -1147,6 +1107,45 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **Custo:** 1, 3 e 4 têm o desenho escolhido e são portadas dele. O item 2 vai direto para a implementação.
 
 **Aceite:** com o texto lateral coberto, dá para dizer quanto o IOF e o IR levaram de cada resgate, por que o título caiu e por que subiu, quanto se poupa ao quitar e o que a Selic faz com os preços e com o PIB; a parcela e o saldo são os mesmos nos dois tópicos do empréstimo; todo número está coberto por teste.
+
+<a id="f476"></a>
+**F476 — Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. Os roteiros têm o assunto certo, e a cena não o mostra: três delas tentam contar tudo de uma vez.
+
+**1. "Ágio e P/VP"** (novo nome; `topics/fund-premium.tsx`). Hoje são três colunas com cartões, os rótulos de baixo se sobrepõem, e um trecho hachurado de "−R$ 1.000" não diz de onde saiu. A cena passa a seguir **uma cota**:
+- **O que tem dentro:** a cota de R$ 100 aberta em R$ 60 de ações, R$ 37 de renda fixa e R$ 3 de caixa. Esse é o patrimônio por cota, o **valor justo**.
+- **O preço é outra coisa:** no mercado, a cota é negociada entre jogadores, e o preço pode ser maior ou menor. Um gráfico com as duas linhas, o patrimônio e o preço, andando no tempo.
+- **Ágio e deságio** são o vão entre elas: a R$ 110, ágio de 10%; a R$ 90, deságio de 10%.
+- **P/VP** é só a divisão do preço pelo patrimônio: 110 ÷ 100 = 1,10; 90 ÷ 100 = 0,90.
+- **O que isso custa:** quem paga R$ 110 e vê o preço voltar ao valor justo perde R$ 10 por cota, sem a gestora ter perdido nada.
+- **Decidido em 24/12/2026, a partir dos desenhos:** a cota se abre, encolhe para a esquerda, e o topo dela vira a linha do patrimônio. O preço anda em volta, e o vão pintado entre as duas é o ágio ou o deságio, com a compra a R$ 110 e a compra a R$ 90 na mesma linha do tempo.
+- O **preço de ranking** sai do tópico: é regra do jogo. Fica na dica do número e na docs, que já o explicam.
+
+**2. As taxas viram dois tópicos** (`topics/fund-fees.tsx`). Hoje a de administração só aparece num cartão, e quem assiste sai achando que há uma taxa só.
+- **"Taxa de administração":** 1,5% ao ano, cobrada todo mês, ganhe ou perca a gestora. Doze gotas de R$ 12,50 saem dos R$ 10.000, e no fim do ano a conta mostra quanto foi, no ano bom e no ruim. O caso de faltar caixa (a taxa a pagar) fica aqui.
+- **Decidido em 24/12/2026, a partir dos desenhos:** doze gotas. Dois tanques lado a lado, o ano bom (+12% antes da taxa) e o ruim (−12%), e uma gota sai de cada um todo mês. O ano bom paga R$ 158,71 e termina em R$ 11.033,23; o ruim paga R$ 139,85 e termina em R$ 8.668,97. Sem caixa, a parte que falta dos R$ 12,50 vira taxa a pagar, e o próximo dinheiro a quita primeiro. No fecho, a gestora precisa render cerca de 1,5 ponto acima do CDI só para empatar com ele.
+- **"Taxa de performance e marca d'água":** fica com o tanque, que explica bem. Só a parte acima da linha do CDI paga 20%; caiu e voltou, não paga de novo; só o que passa da marca paga.
+
+**3. "Rendimento da gestora"** (`topics/fund-income.tsx`), refeita, com quantos passos a explicação pedir:
+- **O lucro por cota:** a gestora lucrou R$ 20.000 e tem 10.000 cotas: R$ 2 por cota. A cota vai de R$ 100 a **R$ 102**.
+- **A distribuição sai da cota:** ela paga 95% do lucro, R$ 1,90. O dinheiro anda da cota para o seu caixa: a cota fica em **R$ 100,10**, e o caixa ganha R$ 1,90. A soma continua R$ 102: mudou de bolso, e não de tamanho.
+- **O preço no mercado** tende a cair o mesmo tanto no pregão seguinte, e pode desviar, porque ágio e deságio continuam valendo.
+- **O ano inteiro:** os rendimentos somam R$ 6 por cota, e a cota subiu R$ 8.
+- **Decidido em 24/12/2026, a partir dos desenhos:** a fatia de R$ 1,90 se solta da cota e anda até o caixa, o preço no mercado cai ao lado, e um gráfico empilha os rendimentos do ano sobre a cota.
+- **Conclusão:** o retorno total é a soma dos dois, R$ 14 sobre R$ 100, **14%**. Olhar só o rendimento, ou só a cota, conta metade.
+
+**4. "Controle e fusão" vira dois tópicos** (`topics/fund-control.tsx`). **"Controle da gestora"** fica com a cena do controle, como está; **"Fusão de gestoras"** é novo, com a cena refeita, e a dica de cada assunto aponta para o seu. Dois montes de R$ 50 virando um de R$ 100 parecem dizer que o valor das cotas se soma, e não é isso.
+- **As duas gestoras na cena,** com nome e cota de valores diferentes: a que some tem 1.000 cotas de R$ 40; a que fica, 800 cotas de R$ 125. O patrimônio é que se soma: R$ 40.000 + R$ 100.000 = R$ 140.000. A cota da que fica continua em R$ 125.
+- **As suas 100 cotas** da que some valem 100 × R$ 40 = R$ 4.000. A partir daí são dois caminhos, lado a lado:
+  - **se você não votou contra,** vira cota da que fica: R$ 4.000 ÷ R$ 125 = **32 cotas**. O valor é o mesmo.
+  - **se você votou contra,** as cotas são liquidadas pelo valor justo: **R$ 4.000 no caixa**, e você sai.
+- **Decidido em 24/12/2026, a partir dos desenhos:** uma pilha de patrimônio sobe em cima da outra; depois as suas 100 cotas chegam a uma bifurcação, com 32 cotas de um lado e R$ 4.000 do outro.
+- Sem caixa para pagar quem sai, não há fusão: 300 cotas pedem R$ 12.000, e as duas gestoras têm R$ 9.000.
+
+**5. "Emissão de cotas"** (`topics/fund-issuance.tsx`), só as frases. O formador de mercado compra porque a gestora rendeu acima do CDI, e o ágio aumenta a quantidade: as duas legendas da cena que dão o ágio como motivo passam a dizer isso. As 136 cotas compradas continuam.
+
+**Custo:** as quatro são desenhadas pela impeccable, com duas variantes. Os dois tópicos novos, o da taxa e o da fusão, entram na trilha, e a dica de cada assunto aponta para o seu.
+
+**Aceite:** com o texto lateral coberto, dá para dizer por que se paga mais do que a cota vale, quanto cada taxa levou, de onde sai o rendimento e o que acontece com quem votou a favor e contra na fusão; nenhum rótulo se sobrepõe; o preço de ranking não aparece em tópico nenhum; todo número está coberto por teste.
 
 <a id="f477"></a>
 **F477 — Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. Quatro destes tópicos usam colunas paradas com cartões, o estilo banido na cena piloto (F473). "Retorno sobre o aportado", da mesma trilha, é a referência do que funciona, e a cena dele não muda.
