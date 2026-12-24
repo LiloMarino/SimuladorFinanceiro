@@ -469,8 +469,13 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 **O que muda.**
 - Cada roteiro ganha a sua receita de gravação: a partida de onde partir, as ações por pregão e as rotas que as telas leem. O gravador recebe o nome do roteiro.
 - O gesto do objetivo vira dado: a rota chamada, o corpo esperado e a recusa. Gesto novo não pede caso novo no motor.
-- **Saltos no tempo:** a gravação guarda só os trechos que o jogador vive, e o roteiro emenda um no outro com uma tela de passagem ("seis meses depois"). A primeira partida ocupa 1,4 MB para um mês; sem saltos, um mandato inteiro não caberia.
+- **Passagem rápida do tempo:** o trecho longo da gravação guarda quadros leves (a data, a carteira e o que a receita apontar), com as telas inteiras de tempos em tempos e no fim. O jogador aperta o play e vê os meses correrem. A primeira partida ocupa 1,4 MB para um mês porque cada pregão guarda todas as telas, uns 50 KB; o quadro leve fica em uns 3 KB.
 - Os quadros carregam sob demanda, um arquivo por roteiro.
+
+**Decidido em 24/12/2026:**
+- **O tempo sempre passa à vista.** A data corre na tela depois do play, sem pular de uma vez e sem tela de passagem. Um trecho de até seis meses mostra um quadro por pregão, em uns 15 segundos; um mandato inteiro, um quadro por semana, em uns 25.
+- **O nome que o jogador digita** (partido, gestora) é o que o tutorial pede; outro nome recebe a recusa com a explicação.
+- **O motivo da pausa vem da gravação,** e o tempo para nele: é ele que abre o resultado da eleição.
 
 **Aceite:** a "Primeira partida" regravada pelo gravador novo joga igual à de hoje; um roteiro de teste com outra rota e outro gesto grava e joga sem mudança no motor.
 
@@ -482,7 +487,7 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 **O roteiro:**
 1. **Entrar na disputa:** fundar o partido e escolher a promessa de **aumentar o auxílio**. A dica diz quem ela agrada e que ela será cobrada.
 2. **Fazer campanha:** um evento no grupo que mais ganha com o auxílio, e ler na pesquisa o que mudou nele.
-3. **1º turno:** o tempo salta até a votação; ler no resultado quem passou e o que falta para a maioria.
+3. **1º turno:** o jogador aperta o play e as semanas correm até a votação; ler no resultado quem passou e o que falta para a maioria.
 4. **2º turno:** gastar o que resta no grupo mais dividido, e vencer.
 5. **O fecho, na posse:** quanto a campanha custou, com quantos votos venceu e a promessa que agora é cobrada, com o convite para "Governe o país".
 
@@ -497,7 +502,7 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 1. **Fundar** com capital próprio.
 2. **Escolher as taxas** e a parte distribuída, lendo qual público a escolha atrai.
 3. **Montar a carteira** da gestora: uma ação e uma aplicação de renda fixa.
-4. **O primeiro ano,** com um salto no tempo: ler o desempenho contra o CDI e o rendimento pago.
+4. **O primeiro ano,** com os meses correndo depois do play: ler o desempenho contra o CDI e o rendimento pago.
 5. **Emitir cotas:** ver quanto dinheiro os investidores têm livre, escolher o tamanho e acompanhar a venda.
 6. **O fecho, com os dois lados:** mais dinheiro na gestora rendendo taxa, e uma parte menor dela na mão do fundador.
 
@@ -801,7 +806,7 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 2. **Contar os votos** em Medidas a caminho: faltam votos para passar.
 3. **Negociar:** oferecer uma emenda a uma bancada e ver a previsão virar.
 4. **Ver a votação** e o prazo até a medida valer.
-5. **Ler o efeito,** com um salto de alguns meses: a aprovação sobe em quem recebe, e o gasto aparece no orçamento e na inflação.
+5. **Ler o efeito,** com alguns meses correndo depois do play: a aprovação sobe em quem recebe, e o gasto aparece no orçamento e na inflação.
 6. **O fecho, no fim do mandato:** a promessa cumprida, o que ela valeu na aprovação e o que custou à economia. A troca é a lição.
 
 **Vem depois** do gravador para qualquer roteiro e do redesenho de "Medidas a caminho", pelo mesmo motivo da partida da eleição.
