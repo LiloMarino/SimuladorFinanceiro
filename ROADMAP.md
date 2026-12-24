@@ -49,7 +49,6 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
-| [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
@@ -63,7 +62,7 @@
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (45 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (46 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -101,6 +100,7 @@
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
+| [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | — | — | ✅ |
 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | — | — | ✅ |
 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 | — | — | — | ✅ |
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 | — | — | — | ✅ |
@@ -127,14 +127,14 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 17/31 concluídos
+> **Progresso:** 18/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ✅ Concluído |
 | 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | — | ✅ Concluído |
 | 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | — | ✅ Concluído |
-| 4 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | [F473](#f473) | ⏳ Pendente |
+| 4 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | — | ✅ Concluído |
 | 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
 | 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
 | 7 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | [F473](#f473) | ⏳ Pendente |
@@ -204,7 +204,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 · 4º | 0 | Médio | Excelente | ⏳ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 · 5º | 0 | Alto | Bom | ⏳ |
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 · 6º | 0 | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 · 7º | 0 | Alto | Bom | ⏳ |
@@ -244,7 +243,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | D29 | M30 · 5.2 | [F447](#f447) | Alto | Alto | Médio | Médio |
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
-| **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
@@ -352,27 +350,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **O backtest,** que roda sem gestoras, dá o mesmo resultado de hoje.
 
 **Aceite:** numa partida de teste, a gestora que paga mais do que as ações da lista é comprada por um bot da regra do maior dividendo, e a que quase não negocia não é; a opção desligada e o backtest dão a mesma lista de hoje.
-
-<a id="f458"></a>
-**F458 — Cenas dos Fundamentos mais claras.** Serve N25; condicionado por D17 e D28. Do playtest de 23/12/2026, com os tópicos vistos um a um. O texto dos tópicos está bom; o que falha é a cena.
-
-**Custo:** os itens 1 a 4 são ajuste de cena pronta e vão para o Sonnet. O item 5 muda a cena inteira, e o 6 muda metade dela: também começam no Sonnet, com o roteiro abaixo, e sobem para o Opus só se a primeira versão não ensinar.
-
-1. **Risco e retorno** (`topics/risk-return.tsx`): em "Quanto cada um rendeu no ano", as barras do A aparecem sem número e as do B depois, e parecem um gráfico só. A e B passam a crescer juntos, ano a ano, lado a lado, cada um com a sua cor da primeira cena e o rendimento escrito em cima da barra.
-2. **Previsão da meta** (`topics/goal-forecast.tsx`): os 12 aportes de R$ 10.000 são blocos soltos na diagonal e parecem um quadriculado. Viram colunas que crescem do chão, cada mês com o que já havia embaixo e o aporte novo em cima. A explicação não muda.
-3. **Link entre tópicos.** "O tópico Correlação mostra quais andam juntas" cita um tópico do próprio Como jogar sem levar até ele. O texto de passo e o do "Bom e ruim" (`step-list.tsx`, `topic-verdict.tsx`) aceitam a marca de um tópico pelo id, desenhada com o sublinhado pontilhado que a tela já usa em conceito, e o clique abre o tópico. O id é tipado, então link quebrado não compila.
-4. **Inflação, rótulos:** "Seu saldo" vira "Investido a 5% ao ano", e sai "eixo a partir de R$ 9.800".
-5. **Inflação e poder de compra** (novo nome de "Inflação e retorno real", `topics/real-return.tsx`). A cena fica mais longa e responde o que acontece com R$ 10.000 em três lugares: parado, a 5% e a 8% ao ano, com inflação de 6%. O prazo passa de 1 para 10 anos: em um ano a diferença é de poucos quadradinhos (94, 99 e 102 de 100) e quase não se vê; em dez, a mesma compra de 100 vira 56 com o dinheiro parado, 91 a 5% e 121 a 8%. Conclusão: parado perde muito, abaixo da inflação perde devagar, e só acima dela se compra mais. "Retorno real" continua no texto, como o nome dessa conta.
-6. **Liquidez e prazo** (`topics/liquidity.tsx`). O 4º passo, do cheque especial, não se entende. Novo roteiro:
-   - os dois CDBs andam lado a lado, e o de 2 anos rende mais, com a diferença em reais;
-   - o caixa aparece desde o começo, em R$ 0, com a frase "Todo o dinheiro está aplicado";
-   - chega a conta de R$ 3.000. Primeiro só o de liquidez diária: ele resgata e paga;
-   - depois só o de 2 anos: o resgate está trancado, o caixa vai a −R$ 3.000 e entra o cheque especial;
-   - resultado: o juro da dívida ao lado do que o prazo rendeu a mais, e a dívida come o ganho. Conclusão: "dever para não mexer na aplicação custa mais do que ela rende a mais".
-   
-   O empréstimo entra como uma segunda barra no resultado, e não como uma segunda história: contar as duas dobraria a cena para chegar à mesma lição. Os números saem de `concept-examples.ts`, com as taxas do jogo, e o texto diz por quanto tempo a dívida dura.
-
-**Aceite:** cada número da cena e do texto vem de `concept-examples.ts` e está coberto pelo teste; nenhum passo depende de um valor que a cena não mostra.
 
 <a id="f459"></a>
 **F459 — Tutoriais de ordens num grupo só, com stop, alvo e proteção.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026.
@@ -860,6 +837,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
+| **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 |
 | **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 |
 | **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 |
 | **F462** | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | N15, N25 | — | M30 · 5.2 |
@@ -996,6 +974,27 @@ Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a dist
 12. **"Comprar com margem": no primeiro passo o cursor clica no canto da boleta.** Causa: o tutorial procura a chave pelo id (`margin-buy-script.ts`), e o `Switch` do Base UI põe o id num checkbox invisível, fixo no canto (0, 0), e não na chave que se vê. Conserto: em `stage/targets.ts`, a busca por id que cai num campo escondido de chave ou de caixa de seleção devolve o controle visível dele. Conferir pela tela, porque o teste do roteiro só confere que o alvo existe.
 
 **Aceite:** a data da próxima reunião nunca é anterior à data do jogo; todo total apresentado como soma das parcelas é igual à soma delas; não existe estado do lobby com o Iniciar travado e nenhum motivo na tela; com futuro gerado até a data final, o aviso de cobertura não aparece; o teste dos endereços da docs passa.
+
+<a id="f458"></a>
+**F458 — Cenas dos Fundamentos mais claras.** Serve N25; condicionado por D17 e D28. Do playtest de 23/12/2026, com os tópicos vistos um a um. O texto dos tópicos está bom; o que falha é a cena.
+
+**Custo:** os itens 1 a 4 são ajuste de cena pronta e vão para o Sonnet. O item 5 muda a cena inteira, e o 6 muda metade dela: também começam no Sonnet, com o roteiro abaixo, e sobem para o Opus só se a primeira versão não ensinar.
+
+1. **Risco e retorno** (`topics/risk-return.tsx`): em "Quanto cada um rendeu no ano", as barras do A aparecem sem número e as do B depois, e parecem um gráfico só. A e B passam a crescer juntos, ano a ano, lado a lado, cada um com a sua cor da primeira cena e o rendimento escrito em cima da barra.
+2. **Previsão da meta** (`topics/goal-forecast.tsx`): os 12 aportes de R$ 10.000 são blocos soltos na diagonal e parecem um quadriculado. Viram colunas que crescem do chão, cada mês com o que já havia embaixo e o aporte novo em cima. A explicação não muda.
+3. **Link entre tópicos.** "O tópico Correlação mostra quais andam juntas" cita um tópico do próprio Como jogar sem levar até ele. O texto de passo e o do "Bom e ruim" (`step-list.tsx`, `topic-verdict.tsx`) aceitam a marca de um tópico pelo id, desenhada com o sublinhado pontilhado que a tela já usa em conceito, e o clique abre o tópico. O id é tipado, então link quebrado não compila.
+4. **Inflação, rótulos:** "Seu saldo" vira "Investido a 5% ao ano", e sai "eixo a partir de R$ 9.800".
+5. **Inflação e poder de compra** (novo nome de "Inflação e retorno real", `topics/real-return.tsx`). A cena fica mais longa e responde o que acontece com R$ 10.000 em três lugares: parado, a 5% e a 8% ao ano, com inflação de 6%. O prazo passa de 1 para 10 anos: em um ano a diferença é de poucos quadradinhos (94, 99 e 102 de 100) e quase não se vê; em dez, a mesma compra de 100 vira 56 com o dinheiro parado, 91 a 5% e 121 a 8%. Conclusão: parado perde muito, abaixo da inflação perde devagar, e só acima dela se compra mais. "Retorno real" continua no texto, como o nome dessa conta.
+6. **Liquidez e prazo** (`topics/liquidity.tsx`). O 4º passo, do cheque especial, não se entende. Novo roteiro:
+   - os dois CDBs andam lado a lado, e o de 2 anos rende mais, com a diferença em reais;
+   - o caixa aparece desde o começo, em R$ 0, com a frase "Todo o dinheiro está aplicado";
+   - chega a conta de R$ 3.000. Primeiro só o de liquidez diária: ele resgata e paga;
+   - depois só o de 2 anos: o resgate está trancado, o caixa vai a −R$ 3.000 e entra o cheque especial;
+   - resultado: o juro da dívida ao lado do que o prazo rendeu a mais, e a dívida come o ganho. Conclusão: "dever para não mexer na aplicação custa mais do que ela rende a mais".
+   
+   O empréstimo entra como uma segunda barra no resultado, e não como uma segunda história: contar as duas dobraria a cena para chegar à mesma lição. Os números saem de `concept-examples.ts`, com as taxas do jogo, e o texto diz por quanto tempo a dívida dura.
+
+**Aceite:** cada número da cena e do texto vem de `concept-examples.ts` e está coberto pelo teste; nenhum passo depende de um valor que a cena não mostra.
 
 <a id="f460"></a>
 **F460 — Partida guiada que aponta sempre o próximo passo.** Serve N25; condicionado por D28. Do playtest de 23/12/2026, na partida guiada "Primeira partida".
