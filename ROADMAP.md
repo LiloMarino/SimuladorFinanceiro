@@ -54,7 +54,6 @@
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | 🔍 |
@@ -66,7 +65,7 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (35 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -101,6 +100,7 @@
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
+| [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | — | — | ✅ |
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 | — | — | — | ✅ |
 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 | — | — | — | ✅ |
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | — | — | ✅ |
@@ -120,7 +120,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 7/24 concluídos
+> **Progresso:** 8/24 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -130,7 +130,7 @@
 | 4 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
 | 5 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
 | 6 | [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | [F473](#f473) | ⏳ Pendente |
-| 7 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ⏳ Pendente |
+| 7 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ✅ Concluído |
 | 8 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ✅ Concluído |
 | 9 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ✅ Concluído |
 | 10 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ✅ Concluído |
@@ -191,12 +191,12 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 4 | Médio | Excelente | ⏳ |
-| [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 · 7º | 3 | Médio | Excelente | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 14º | 4 | — | — | 🔍 |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 16º | 0 | — | — | 🔍 |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 17º | 0 | — | — | 🔍 |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 18º | 1 | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 19º | 2 | — | — | 🔍 |
+| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 22º | 2 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -223,7 +223,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
-| **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
 | **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 | [F460](#f460) | Médio | Médio | Médio | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
@@ -342,21 +341,6 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 **Custo:** o desenho da cena 1, o do tópico novo e o dos quatro finais pela impeccable, com duas variantes; a implementação, a lista, os textos e os passos novos vão para o Sonnet.
 
 **Aceite:** o grupo Operações aparece na ordem acima; a fila, a prioridade e o preço de execução de cada cena batem com `order_book.py` e `matching_engine.py`; nenhum ⓘ abre um tópico que não existe.
-
-<a id="f460"></a>
-**F460 — Partida guiada que aponta sempre o próximo passo.** Serve N25; condicionado por D28. Do playtest de 23/12/2026, na partida guiada "Primeira partida".
-
-**Decidido em 23/12/2026:** a partida guiada continua gravada. Ela toca os quadros de uma partida real no navegador de cada um, então qualquer jogador da sala abre a sua sem ser host, e o servidor não participa. O motor de verdade comporta uma partida por servidor, e o custo de mudar isso não se paga num tutorial de roteiro fixo.
-
-1. **O destaque nunca some no meio do caminho.** Hoje o cartão verde de objetivo cumprido apaga o destaque, e o painel continua dizendo "Ocultar o destaque" (`guided-highlight-layer.tsx`). Enquanto o cartão verde está aberto, o destaque aponta para o play, com "Aperte o play para seguir".
-2. **O destaque fica ligado até o jogador desligar.** Hoje ele é guardado por objetivo (`guided-highlight.ts`) e desliga a cada etapa. Vira uma escolha só, ligada desde o começo.
-3. **Um alvo por ação.** Com a quantidade vazia, o destaque pede "Confirme a compra" num botão desligado. O campo Quantidade (`order-ticket-fields.tsx`) ganha um alvo: primeiro "Digite 10 na quantidade" e, com o 10 lá, "Confirme a compra". O mesmo vale para o valor do CDB.
-4. **Contraste.** O balão é escuro em cima da barra lateral escura, e o contorno tem quase a cor dela. O `Highlight` do design system ganha a variante para fundo escuro (balão claro, contorno claro), e a dica "Fora deste tutorial" usa o mesmo balão. Conferir nos dois temas.
-5. **Sugerir a velocidade.** No objetivo de virar o mês, depois do primeiro play, o destaque aponta para a velocidade (`speed-pips.tsx`): "Quer ir mais rápido? Aumente aqui". É sugestão: o objetivo se cumpre sem isso.
-6. **Recusas com maiúscula.** "este tutorial pede 10 PETR4" e as irmãs em `first-match.ts` viram frases completas.
-7. **Barra de rolagem no meio da tela.** É a do conteúdo, que termina onde começa o painel dos objetivos (`main-layout.tsx`). Ela fica fina e encostada numa borda do painel, para se ler como o fim do conteúdo.
-
-**Aceite:** do início ao fim da partida guiada, com o destaque ligado, há sempre um alvo aceso, e ele é um controle que o jogador pode usar naquele momento.
 
 <a id="f461"></a>
 **F461 — Gravador da partida guiada para qualquer roteiro.** Serve N25; condicionado por D28. O roteiro já mora em dados, mas criar outro exige mexer em código: o gravador (`scripts/guided/__main__.py`) tem as ações, as regras da partida e as rotas da "Primeira partida" escritas dentro dele, e os tipos de tela e de gesto (`script-types.ts`, `guided-engine.ts`) só conhecem ordem, CDB, virar o mês e abrir uma tela.
@@ -815,6 +799,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
+| **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 |
 | **F462** | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | N15, N25 | — | M30 · 5.2 |
 | **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 |
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 |
@@ -874,6 +859,21 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 12. **"Comprar com margem": no primeiro passo o cursor clica no canto da boleta.** Causa: o tutorial procura a chave pelo id (`margin-buy-script.ts`), e o `Switch` do Base UI põe o id num checkbox invisível, fixo no canto (0, 0), e não na chave que se vê. Conserto: em `stage/targets.ts`, a busca por id que cai num campo escondido de chave ou de caixa de seleção devolve o controle visível dele. Conferir pela tela, porque o teste do roteiro só confere que o alvo existe.
 
 **Aceite:** a data da próxima reunião nunca é anterior à data do jogo; todo total apresentado como soma das parcelas é igual à soma delas; não existe estado do lobby com o Iniciar travado e nenhum motivo na tela; com futuro gerado até a data final, o aviso de cobertura não aparece; o teste dos endereços da docs passa.
+
+<a id="f460"></a>
+**F460 — Partida guiada que aponta sempre o próximo passo.** Serve N25; condicionado por D28. Do playtest de 23/12/2026, na partida guiada "Primeira partida".
+
+**Decidido em 23/12/2026:** a partida guiada continua gravada. Ela toca os quadros de uma partida real no navegador de cada um, então qualquer jogador da sala abre a sua sem ser host, e o servidor não participa. O motor de verdade comporta uma partida por servidor, e o custo de mudar isso não se paga num tutorial de roteiro fixo.
+
+1. **O destaque nunca some no meio do caminho.** Hoje o cartão verde de objetivo cumprido apaga o destaque, e o painel continua dizendo "Ocultar o destaque" (`guided-highlight-layer.tsx`). Enquanto o cartão verde está aberto, o destaque aponta para o play, com "Aperte o play para seguir".
+2. **O destaque fica ligado até o jogador desligar.** Hoje ele é guardado por objetivo (`guided-highlight.ts`) e desliga a cada etapa. Vira uma escolha só, ligada desde o começo.
+3. **Um alvo por ação.** Com a quantidade vazia, o destaque pede "Confirme a compra" num botão desligado. O campo Quantidade (`order-ticket-fields.tsx`) ganha um alvo: primeiro "Digite 10 na quantidade" e, com o 10 lá, "Confirme a compra". O mesmo vale para o valor do CDB.
+4. **Contraste.** O balão é escuro em cima da barra lateral escura, e o contorno tem quase a cor dela. O `Highlight` do design system ganha a variante para fundo escuro (balão claro, contorno claro), e a dica "Fora deste tutorial" usa o mesmo balão. Conferir nos dois temas.
+5. **Sugerir a velocidade.** No objetivo de virar o mês, depois do primeiro play, o destaque aponta para a velocidade (`speed-pips.tsx`): "Quer ir mais rápido? Aumente aqui". É sugestão: o objetivo se cumpre sem isso.
+6. **Recusas com maiúscula.** "este tutorial pede 10 PETR4" e as irmãs em `first-match.ts` viram frases completas.
+7. **Barra de rolagem no meio da tela.** É a do conteúdo, que termina onde começa o painel dos objetivos (`main-layout.tsx`). Ela fica fina e encostada numa borda do painel, para se ler como o fim do conteúdo.
+
+**Aceite:** do início ao fim da partida guiada, com o destaque ligado, há sempre um alvo aceso, e ele é um controle que o jogador pode usar naquele momento.
 
 <a id="f462"></a>
 **F462 — Conquistas: topo da tela, termos explicados e comando de teste.** Serve N15 e N25. Do playtest de 23/12/2026.
