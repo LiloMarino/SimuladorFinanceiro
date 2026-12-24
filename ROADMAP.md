@@ -65,11 +65,10 @@
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -111,6 +110,7 @@
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | — | — | ✅ |
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | — | — | ✅ |
 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | — | — | ✅ |
+| [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
 
@@ -126,7 +126,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 10/30 concluídos
+> **Progresso:** 11/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -140,7 +140,7 @@
 | 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | [F473](#f473) | ⏳ Pendente |
 | 9 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | [F473](#f473) | ⏳ Pendente |
 | 10 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | [F473](#f473) | ⏳ Pendente |
-| 11 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | — | ⏳ Pendente |
+| 11 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | — | ✅ Concluído |
 | 12 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ✅ Concluído |
 | 13 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ✅ Concluído |
 | 14 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ✅ Concluído |
@@ -203,7 +203,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 7 | Médio | Excelente | ⏳ |
-| [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 · 11º | 0 | Médio | Bom | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 1 | Médio | Bom | ⏳ |
@@ -248,7 +247,6 @@
 | **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
-| **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Bom |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
@@ -762,31 +760,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 
 **Aceite:** com o texto lateral coberto, dá para dizer por que os dois retornos diferem, qual das duas carteiras correu menos risco, quanto deu o giro e quando a troca compensa, e o que derrubou a nota; o giro e as métricas batem com as fórmulas do relatório; todo número está coberto por teste.
 
-<a id="f478"></a>
-**F478 — A carreira do Recém-formado, da formatura ao doutorado.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. O tópico "O primeiro emprego" (`topics/first-job.tsx`) tem um nome que não diz do que trata e para no mestrado, sem o doutorado, que é o degrau mais alto. O jogador vê o começo da carreira e não vê aonde ela chega.
-
-**O nome** passa a ser "A carreira do Recém-formado", com o Recém-formado também no resumo do tópico.
-
-**O roteiro,** com a mesma sala do exemplo de hoje (salário de referência de R$ 4.000, valores de hoje), uma fase de cada vez:
-1. **Formatura:** R$ 0 no caixa e salário de **R$ 3.400**, que sobe sozinho até R$ 5.200 em 10 anos. Quem não estuda mais para neste degrau.
-2. **Casa dos pais:** a despesa de R$ 2.400 sai por **R$ 1.440** nos 3 primeiros anos.
-3. **Especialização (1 ano):** trabalha junto e paga R$ 400 por mês. O salário passa a caminhar até **R$ 6.400**.
-4. **Mestrado (2 anos):** a bolsa de **R$ 1.400** entra no lugar do salário, e faltam R$ 1.000 por mês: **R$ 24.000** da reserva. Depois, o salário caminha até **R$ 8.800**.
-5. **Doutorado (4 anos):** a bolsa sobe para **R$ 2.000**, e faltam R$ 400 por mês: mais **R$ 19.200**. Depois, o salário caminha até **R$ 12.000**, o máximo da profissão.
-6. **O fecho, com a troca:** até onde vale subir depende do tempo de partida. Somando tudo o que entrou, o mestrado passa a especialização no 13º ano, e o doutorado só passa o mestrado perto do **19º ano**. Em 15 anos, quem parou no mestrado recebeu cerca de R$ 1,01 milhão, contra R$ 879 mil de quem fez o doutorado; em 25 anos, R$ 2,07 milhões contra R$ 2,30 milhões.
-
-**Decidido em 24/12/2026: a escada e a reserva.** Escolhida entre duas variantes desenhadas com a impeccable (a outra seguia a linha do salário num gráfico, com a câmera em cada fase). A cena tem 84 s, com os passos em 0, 9,6, 18,4, 30, 43,4 e 56,8 s:
-- **Em cima, quatro degraus** (Formatura, Especialização, Mestrado e Doutorado), cada um com a sua figura e a duração. A altura do degrau é o salário, e um boneco de capelo sobe a escada. Os degraus que ainda não vieram ficam no contorno tracejado. Durante o mestrado e o doutorado, o degrau tem a altura da entrada e mostra a bolsa, em roxo; depois, ele cresce até o salário a que leva, escrito como "até R$ 8.800".
-- **Embaixo, o mês:** a empresa ou a bolsa de um lado, a reserva num tanque no meio e a despesa do outro, com a casa dos pais nos 3 primeiros anos e os R$ 400 da especialização. O tanque enche em verde quando sobra e esvazia em vermelho com a bolsa, com a conta ao lado: R$ 1.000 × 24 meses = R$ 24.000 e R$ 400 × 48 meses = R$ 19.200. A reserva chega a R$ 75.210 no 3º ano, R$ 51.210 no 5º e R$ 32.010 no 9º.
-- **O fecho:** a escada encolhe e quatro tanques, um por carreira, enchem juntos com tudo o que entrou. Eles param no 13º ano (o mestrado passa a especialização), nos 15 anos, no 19º ano (o doutorado passa o mestrado) e nos 25 anos, com "na frente" em cima do maior.
-- **Embaixo da figura do fecho:** "Em valores de hoje, já sem a mensalidade e sem contar rendimento".
-
-"Conta" vira "despesa do mês" no texto e nos números. Uma fala por vez, em cima da figura, sem cartões embaixo; com movimento reduzido, cada passo abre no quadro final.
-
-**Dados:** `FIRST_JOB` e `firstJobPay` (`frontend/features/tutorial/lib/concept-examples.ts`) ganham o doutorado, pela regra de `backend/core/graduate.py`: 48 meses, bolsa de 50% e múltiplo final de 3,0.
-
-**Aceite:** com o texto lateral coberto, dá para dizer quais são as fases, quanto dura e quanto custa cada uma, a que salário cada uma leva e quando o doutorado não compensa; todo número está coberto por teste.
-
 <a id="f479"></a>
 **F479 — Partida guiada "Governe o país".** Serve N25 e N34; condicionado por D28. A segunda metade do tutorial do presidente: o jogador já começa eleito, com a promessa de aumentar o auxílio, e governa até o fim do mandato.
 
@@ -1000,6 +973,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 |
 | **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 |
 | **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 |
+| **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
 
 <a id="f446"></a>
 **F446 — Cota de gestora que oscila todo dia.** Serve N23. Do playtest de 23/12: o preço da cota é uma linha reta, e uma compra forte deixa 20% de ágio por meses. Medido em duas partidas, o fechamento repete o do dia anterior, com volume zero, em 98% a 99% dos pregões.
@@ -1157,6 +1131,31 @@ Antes de escrever os textos, a detecção roda na base inteira de ações: o pad
 **Custo:** ajuste de cena pronta, para o Sonnet. O item 3 pede conferir a cena rodando, passo a passo, para a frente e para trás.
 
 **Aceite:** ir e voltar por todos os passos de "Aplicar em renda fixa" mostra sempre a mesma cena; os números novos saem dos dados do exemplo e estão cobertos por teste.
+
+<a id="f478"></a>
+**F478 — A carreira do Recém-formado, da formatura ao doutorado.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. O tópico "O primeiro emprego" (`topics/first-job.tsx`) tem um nome que não diz do que trata e para no mestrado, sem o doutorado, que é o degrau mais alto. O jogador vê o começo da carreira e não vê aonde ela chega.
+
+**O nome** passa a ser "A carreira do Recém-formado", com o Recém-formado também no resumo do tópico.
+
+**O roteiro,** com a mesma sala do exemplo de hoje (salário de referência de R$ 4.000, valores de hoje), uma fase de cada vez:
+1. **Formatura:** R$ 0 no caixa e salário de **R$ 3.400**, que sobe sozinho até R$ 5.200 em 10 anos. Quem não estuda mais para neste degrau.
+2. **Casa dos pais:** a despesa de R$ 2.400 sai por **R$ 1.440** nos 3 primeiros anos.
+3. **Especialização (1 ano):** trabalha junto e paga R$ 400 por mês. O salário passa a caminhar até **R$ 6.400**.
+4. **Mestrado (2 anos):** a bolsa de **R$ 1.400** entra no lugar do salário, e faltam R$ 1.000 por mês: **R$ 24.000** da reserva. Depois, o salário caminha até **R$ 8.800**.
+5. **Doutorado (4 anos):** a bolsa sobe para **R$ 2.000**, e faltam R$ 400 por mês: mais **R$ 19.200**. Depois, o salário caminha até **R$ 12.000**, o máximo da profissão.
+6. **O fecho, com a troca:** até onde vale subir depende do tempo de partida. Somando tudo o que entrou, o mestrado passa a especialização no 13º ano, e o doutorado só passa o mestrado perto do **19º ano**. Em 15 anos, quem parou no mestrado recebeu cerca de R$ 1,01 milhão, contra R$ 879 mil de quem fez o doutorado; em 25 anos, R$ 2,07 milhões contra R$ 2,30 milhões.
+
+**Decidido em 24/12/2026: a escada e a reserva.** Escolhida entre duas variantes desenhadas com a impeccable (a outra seguia a linha do salário num gráfico, com a câmera em cada fase). A cena tem 84 s, com os passos em 0, 9,6, 18,4, 30, 43,4 e 56,8 s:
+- **Em cima, quatro degraus** (Formatura, Especialização, Mestrado e Doutorado), cada um com a sua figura e a duração. A altura do degrau é o salário, e um boneco de capelo sobe a escada. Os degraus que ainda não vieram ficam no contorno tracejado. Durante o mestrado e o doutorado, o degrau tem a altura da entrada e mostra a bolsa, em roxo; depois, ele cresce até o salário a que leva, escrito como "até R$ 8.800".
+- **Embaixo, o mês:** a empresa ou a bolsa de um lado, a reserva num tanque no meio e a despesa do outro, com a casa dos pais nos 3 primeiros anos e os R$ 400 da especialização. O tanque enche em verde quando sobra e esvazia em vermelho com a bolsa, com a conta ao lado: R$ 1.000 × 24 meses = R$ 24.000 e R$ 400 × 48 meses = R$ 19.200. A reserva chega a R$ 75.210 no 3º ano, R$ 51.210 no 5º e R$ 32.010 no 9º.
+- **O fecho:** a escada encolhe e quatro tanques, um por carreira, enchem juntos com tudo o que entrou. Eles param no 13º ano (o mestrado passa a especialização), nos 15 anos, no 19º ano (o doutorado passa o mestrado) e nos 25 anos, com "na frente" em cima do maior.
+- **Embaixo da figura do fecho:** "Em valores de hoje, já sem a mensalidade e sem contar rendimento".
+
+"Conta" vira "despesa do mês" no texto e nos números. Uma fala por vez, em cima da figura, sem cartões embaixo; com movimento reduzido, cada passo abre no quadro final.
+
+**Dados:** `FIRST_JOB` e `firstJobPay` (`frontend/features/tutorial/lib/concept-examples.ts`) ganham o doutorado, pela regra de `backend/core/graduate.py`: 48 meses, bolsa de 50% e múltiplo final de 3,0.
+
+**Aceite:** com o texto lateral coberto, dá para dizer quais são as fases, quanto dura e quanto custa cada uma, a que salário cada uma leva e quando o doutorado não compensa; todo número está coberto por teste.
 
 ---
 
