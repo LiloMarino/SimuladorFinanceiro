@@ -482,28 +482,31 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **1. "Retorno anual e acumulado"** (`topics/portfolio-returns.tsx`), refeito para responder a pergunta que o relatório deixa: por que ele mostra dois retornos?
 - Dois jogadores com as mesmas ações, que sobem 20% no ano, e os mesmos R$ 20.000 do bolso. Um põe tudo no começo; o outro põe R$ 2.000 no começo e R$ 18.000 perto do fim, quando a alta já tinha passado (faltava ir de +18% a +20%).
 - O primeiro termina com R$ 24.000 (**+20%** sobre o aportado); o segundo, com R$ 20.705 (**+3,5%**).
+- **Decidido em 24/12/2026, a partir dos desenhos:** três andares no mesmo tempo. Em cima, o preço da cota; embaixo, o dinheiro de cada jogador. No dia do aporte, uma linha corta os três: o segundo jogador dá um salto e a cota segue igual. Os dois retornos ficam juntos na tela.
 - A linha da **cota** é a mesma para os dois, de 1,00 a 1,20: aporte não a move. O **acumulado** é ela, e mede a escolha dos investimentos; o "sobre o aportado" mede o bolso.
 - **Anual** é o mesmo número no ritmo de um ano: +2% em 3 meses, repetidos por quatro trimestres, dão 8,2%.
 
 **2. "Índices de Sharpe e Sortino"** (`topics/sharpe-sortino.tsx`), refeito com linhas. Duas carteiras com o mesmo retorno de 18% e CDI de 10%, uma calma e outra agitada.
+- **Decidido em 24/12/2026, a partir dos desenhos:** lado a lado, uma coluna por carteira, com a linha em cima, um risquinho para o quanto andou em cada dia embaixo e a conta escrita. No Sortino, os dias de alta apagam.
 - As duas chegam ao mesmo lugar, 8 pontos acima do CDI. A pergunta é quanto cada uma balançou no caminho.
 - **Sharpe** divide o ganho pelo balanço: 8 ÷ 16 = 0,50 na agitada, 8 ÷ 8 = 1,00 na calma. O mesmo retorno, com metade do susto.
 - **Sortino** apaga da linha os dias de alta e conta só as quedas: 8 ÷ 10 = 0,80 na agitada. Subir muito num dia não é risco.
 - Como ler: abaixo de 0 perdeu para o CDI; perto de 1 é bom; acima de 2 é raro.
 
 **3. "Giro da carteira"** (`topics/portfolio-turnover.tsx`). Os anéis de "1ª, 2ª e 3ª volta" saem, porque não dizem o que é uma volta. A cena parte da negociação:
+- **Decidido em 24/12/2026, a partir dos desenhos:** o preço que se divide. A mesma linha de preço se abre em dois futuros, com a linha do empate entre eles.
 - Você tem R$ 100 mil. Compra R$ 100 mil, vende por R$ 110 mil e recompra R$ 108,5 mil. **Tudo soma R$ 318,5 mil.** Dividido pelo patrimônio médio, perto de R$ 106 mil, o giro é **3,0**. O número da cena sai da conta feita, e não de um R$ 300 mil arredondado.
 - **Vale para a carteira toda:** as mesmas três ordens em ações diferentes dão o mesmo giro.
 - **Uma troca com motivo, e os dois finais.** Você vende a R$ 110 porque acha que vai cair, e paga R$ 1.500 de IR.
-  - **Caiu:** recompra a R$ 99 e fica com 1.096 ações no lugar de 1.000.
+  - **Caiu:** recompra a R$ 99 e fica com 1.095 ações no lugar de 1.000.
   - **Não caiu:** recompra a R$ 115 e fica com 943.
   - O empate é R$ 108,50: a ação precisa cair 1,4% só para pagar o IR.
 - **Correção na conta de hoje:** a cena compara R$ 121.000 parados com R$ 119.350 girados, e o parado ainda deve o IR dele. Vendendo os dois, sobram R$ 117.850 e R$ 117.722,50: girar à toa custa R$ 127,50, e não R$ 1.650. O IR foi adiantado, e o que decide a troca é acertar a queda.
 - A régua (segura, moderado, ativo, muito ativo) continua no fim.
 
-**4. "A nota da partida"** (`topics/score.tsx`), refeita. A nota se monta na frente do jogador, a partir de uma partida: a linha do patrimônio anda, e cada um dos quatro eixos (retorno, risco, consistência e eficiência) acende no pedaço dela que ele lê, com os seus pontos. No fim a soma, 120 + 60 + 75 + 55 = 310, e o que uma queda grande faz com o eixo de risco e com o total.
+**4. "A nota da partida"** (`topics/score.tsx`), refeita. A nota se monta na frente do jogador, a partir de uma partida: a linha do patrimônio anda, e cada um dos quatro eixos (retorno, risco, consistência e eficiência) acende no pedaço dela que ele lê, com os seus pontos. No fim a soma, 122 + 59 + 75 + 54 = 310, e o que uma queda grande faz: com 33% de queda, o risco vai de 59 a 36 e o total, a 284. **Decidido em 24/12/2026, a partir dos desenhos:** quatro barras, uma por eixo, cada uma com a marca de 100, que é o bom.
 
-**5. "De onde veio o retorno"** (`topics/return-sources.tsx`). Não foi criticado pelo nome, e usa as mesmas colunas paradas. Vira uma conta que anda: dos R$ 100.000 aportados, cada origem soma o seu pedaço (proventos, renda fixa, valorização), o imposto e o juro tiram o deles, e a carteira chega a R$ 112.480.
+**5. "De onde veio o retorno"** (`topics/return-sources.tsx`). Não foi criticado pelo nome, e usa as mesmas colunas paradas. Vira uma conta que anda: dos R$ 100.000 aportados, cada origem soma o seu pedaço (proventos, renda fixa, valorização), o imposto e o juro tiram o deles, e a carteira chega a R$ 112.480. **Decidido em 24/12/2026, a partir dos desenhos:** cada origem é um degrau que começa onde o anterior parou, e o imposto desce um, na ordem do relatório.
 
 **6. "Setores da carteira" sai** (`topics/sector-spread.tsx`): repete a Diversificação e explica pior. O número efetivo de setores fica na dica, que já traz o exemplo (70% num setor e 10% em outros três dão ~1,9), e as dicas dele e do lucro por setor passam a abrir "Diversificação".
 
