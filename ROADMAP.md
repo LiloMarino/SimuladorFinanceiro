@@ -51,7 +51,6 @@
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
@@ -63,7 +62,7 @@
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (44 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (45 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -108,6 +107,7 @@
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | — | — | ✅ |
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | — | — | ✅ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | ✅ |
+| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | ✅ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | — | — | ✅ |
 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | — | — | ✅ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
@@ -126,7 +126,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 16/30 concluídos
+> **Progresso:** 17/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -153,7 +153,7 @@
 | 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | ⏳ Pendente |
 | 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | ✅ Concluído |
 | 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | ✅ Concluído |
-| 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | ⏳ Pendente |
+| 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | ✅ Concluído |
 | 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
 | 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | ⏳ Pendente |
 | 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | — | ✅ Concluído |
@@ -210,7 +210,7 @@
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 · 9º | 0 | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 · 10º | 0 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
-| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | Médio | Bom | ⏳ |
+| [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 · 25º | 1 | — | — | 🔍 |
 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 · 26º | 0 | Alto | Médio | ⏳ |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 · 28º | 0 | Médio | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 · 29º | 0 | Médio | Bom | ⏳ |
@@ -243,7 +243,6 @@
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
-| **F467** | Melhoria | Tela da estatal revista, com o resultado por ano | N34, N15 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
@@ -411,24 +410,6 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 **Custo:** o desenho da cena 1, o do tópico novo e o dos quatro finais pela impeccable, com duas variantes; a implementação, a lista, os textos e os passos novos vão para o Sonnet.
 
 **Aceite:** o grupo Operações aparece na ordem acima; a fila, a prioridade e o preço de execução de cada cena batem com `order_book.py` e `matching_engine.py`; nenhum ⓘ abre um tópico que não existe.
-
-<a id="f467"></a>
-**F467 — Tela da estatal revista, com o resultado por ano.** Serve N34 e N15. Do playtest de 23/12/2026.
-
-**Hoje.** O gráfico de barras e a rota trazem todos os meses desde a fundação: em 26 anos são 312, ilegíveis e cada vez mais pesados. O preço aparece em quatro lugares, e a política em três. Os dividendos somam desde a fundação, um número que só cresce e não se compara com um juro anual. "Política de dividendos" parece um conjunto de botões e é só leitura. "Por quê" repete a mesma frase em cada linha e erra quando o governo segura o preço: com 20% segurados, a política Normal paga 35% do lucro, e a tela diz 50%. A estatal vendida ainda mostra uma política "agora".
-
-**Decidido em 24/12/2026: a página única.** Escolhida entre duas variantes desenhadas com a impeccable (a outra separava "Preço e ordens" e "A empresa" em abas).
-
-- **Três indicadores no topo:** valor justo, com a distância do preço ("a ação está 4,3% abaixo dele"); dividendos em 12 meses, com o % do preço; e β. Saem o preço, que está no cabeçalho, e a política, que tem bloco próprio.
-- **"Lucro e dividendo por mês", um ano por vez.** O seletor abre no ano do último mês fechado; com cinco anos ou mais, os antigos vão para "Anteriores". Em cima, os totais de lucro e de dividendo por ação no ano e os do ano anterior ao lado; no primeiro ano, no ano em andamento e no da venda, uma frase diz isso no lugar da comparação.
-- **Uma barra por mês:** a altura é o lucro, a parte de baixo é o dividendo e a de cima, o resto do lucro; o prejuízo desce do zero em vermelho. Embaixo de cada barra, o lucro e o dividendo do mês em números, e uma faixa com a política de cada trecho do ano e a fração do lucro paga de fato ("Normal · 35%, preço segurado"). A tabela "Mês a mês" sai. O gráfico de barras nasce como componente comum, para a gestora usar igual.
-- **"Preço e valor justo, desde a fundação"** fica num cartão só dele, em linha.
-- **Política de dividendos em três linhas,** cada uma com a barrinha do quanto paga do lucro, a que está em vigor em destaque e o efeito na empresa. O presidente vê "Mudar", que abre o diálogo Comandar por cima da página; dada a ordem, um aviso diz o que muda e quando ("A partir de 01 out: Reinvestir. Setembro ainda paga 50% do lucro."). Os outros leem "Quem escolhe é o presidente."
-- **Vendida:** sem valor justo, e o bloco da política diz que o governo não decide mais o dividendo dela.
-- **A que já existia na bolsa:** dividendos em 12 meses e o bloco da política, com quanto cada uma paga dos dividendos da história (0,5×, 1× e 1,6×) e "Mudar" para o presidente, sem barras.
-- **Sem mês fechado:** a tela diz quando sai o primeiro lucro. Trocar de ano mostra o esqueleto só no cartão, e o erro de um ano tem "Tentar de novo" sem derrubar o resto.
-
-**No servidor,** a rota dos meses recebe o ano e devolve só ele, com os totais do ano anterior e os anos que existem; cada ano visto fica no cache. A história de preço e valor justo tem busca própria. O aviso de cada pregão leva o que muda no dia, sem os meses, e o fechamento do mês pede a releitura. O detalhe passa a dizer se quem olha pode mandar na estatal e qual ordem vale no mês seguinte, e cada mês leva o controle de preço e a fração paga.
 
 <a id="f469"></a>
 **F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
@@ -864,6 +845,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 |
 | **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 |
 | **F466** | Melhoria | Medidas a caminho redesenhado, com voto mais curto | N34, N15 | D29 | M30 · 5.2 |
+| **F467** | Melhoria | Tela da estatal revista, com o resultado por ano | N34, N15 | — | M30 · 5.2 |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
@@ -1092,6 +1074,24 @@ Antes de escrever os textos, a detecção roda na base inteira de ações: o pad
 - **Embaixo:** "Se tudo passar, somado ao que já foi aprovado…" numa frase, e "Já votadas" em separado, com a espera das aprovadas e o placar das rejeitadas.
 
 **No servidor,** o painel do governo passa a trazer o valor em reais por ano de cada medida e o nome de quem orientou.
+
+<a id="f467"></a>
+**F467 — Tela da estatal revista, com o resultado por ano.** Serve N34 e N15. Do playtest de 23/12/2026.
+
+**Hoje.** O gráfico de barras e a rota trazem todos os meses desde a fundação: em 26 anos são 312, ilegíveis e cada vez mais pesados. O preço aparece em quatro lugares, e a política em três. Os dividendos somam desde a fundação, um número que só cresce e não se compara com um juro anual. "Política de dividendos" parece um conjunto de botões e é só leitura. "Por quê" repete a mesma frase em cada linha e erra quando o governo segura o preço: com 20% segurados, a política Normal paga 35% do lucro, e a tela diz 50%. A estatal vendida ainda mostra uma política "agora".
+
+**Decidido em 24/12/2026: a página única.** Escolhida entre duas variantes desenhadas com a impeccable (a outra separava "Preço e ordens" e "A empresa" em abas).
+
+- **Três indicadores no topo:** valor justo, com a distância do preço ("a ação está 4,3% abaixo dele"); dividendos em 12 meses, com o % do preço; e β. Saem o preço, que está no cabeçalho, e a política, que tem bloco próprio.
+- **"Lucro e dividendo por mês", um ano por vez.** O seletor abre no ano do último mês fechado; com cinco anos ou mais, os antigos vão para "Anteriores". Em cima, os totais de lucro e de dividendo por ação no ano e os do ano anterior ao lado; no primeiro ano, no ano em andamento e no da venda, uma frase diz isso no lugar da comparação.
+- **Uma barra por mês:** a altura é o lucro, a parte de baixo é o dividendo e a de cima, o resto do lucro; o prejuízo desce do zero em vermelho. Embaixo de cada barra, o lucro e o dividendo do mês em números, e uma faixa com a política de cada trecho do ano e a fração do lucro paga de fato ("Normal · 35%, preço segurado"). A tabela "Mês a mês" sai. O gráfico de barras nasce como componente comum, para a gestora usar igual.
+- **"Preço e valor justo, desde a fundação"** fica num cartão só dele, em linha.
+- **Política de dividendos em três linhas,** cada uma com a barrinha do quanto paga do lucro, a que está em vigor em destaque e o efeito na empresa. O presidente vê "Mudar", que abre o diálogo Comandar por cima da página; dada a ordem, um aviso diz o que muda e quando ("A partir de 01 out: Reinvestir. Setembro ainda paga 50% do lucro."). Os outros leem "Quem escolhe é o presidente."
+- **Vendida:** sem valor justo, e o bloco da política diz que o governo não decide mais o dividendo dela.
+- **A que já existia na bolsa:** dividendos em 12 meses e o bloco da política, com quanto cada uma paga dos dividendos da história (0,5×, 1× e 1,6×) e "Mudar" para o presidente, sem barras.
+- **Sem mês fechado:** a tela diz quando sai o primeiro lucro. Trocar de ano mostra o esqueleto só no cartão, e o erro de um ano tem "Tentar de novo" sem derrubar o resto.
+
+**No servidor,** a rota dos meses recebe o ano e devolve só ele, com os totais do ano anterior e os anos que existem; cada ano visto fica no cache. A história de preço e valor justo tem busca própria. O aviso de cada pregão leva o que muda no dia, sem os meses, e o fechamento do mês pede a releitura. O detalhe passa a dizer se quem olha pode mandar na estatal e qual ordem vale no mês seguinte, e cada mês leva o controle de preço e a fração paga.
 
 <a id="f473"></a>
 **F473 — Cena piloto do roteiro novo dos tutoriais: "Médias móveis".** Serve N25; condicionado por D17, D27 e D28. Do playtest de 23/12/2026. As cenas dos indicadores repetem o mesmo molde (`indicator-price.tsx`: a linha do fechamento em cima, a linha do indicador embaixo e o texto ao lado), e a crítica a uma vale para todas: é o molde que não ensina. O roteiro novo é provado numa cena só, pronta no app e aprovada num playtest, antes de qualquer outra ser refeita.
