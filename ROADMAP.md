@@ -57,7 +57,6 @@
 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | 🔍 |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
@@ -68,7 +67,7 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (33 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (34 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -103,6 +102,7 @@
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
+| [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 | — | — | — | ✅ |
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | — | — | ✅ |
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | — | — | ✅ |
 
@@ -120,7 +120,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 5/24 concluídos
+> **Progresso:** 6/24 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -133,7 +133,7 @@
 | 7 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ⏳ Pendente |
 | 8 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ⏳ Pendente |
 | 9 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ✅ Concluído |
-| 10 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ⏳ Pendente |
+| 10 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ✅ Concluído |
 | 11 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ✅ Concluído |
 | 12 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
 | 13 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
@@ -193,7 +193,6 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 4 | Médio | Excelente | ⏳ |
 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 · 7º | 3 | Médio | Excelente | ⏳ |
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 · 8º | 0 | Médio | Bom | ⏳ |
-| [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 · 10º | 0 | Médio | Bom | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 14º | 4 | — | — | 🔍 |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 16º | 0 | — | — | 🔍 |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 17º | 0 | — | — | 🔍 |
@@ -228,7 +227,6 @@
 | **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
 | **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 | [F460](#f460) | Médio | Médio | Médio | Bom |
 | **F462** | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | N15, N25 | — | M30 · 5.2 | — | Médio | Baixo | Médio | Bom |
-| **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 | — | Médio | Baixo | Médio | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
@@ -383,15 +381,6 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 3. **Comando `reset_achievements`** no console do modo debug (`debug_console/commands.py`): apaga as conquistas e o progresso do próprio jogador, com confirmação, e limpa o que o avaliador guarda em memória. Aceita o código de uma conquista só, para testar o aviso dela de novo.
 
 **Aceite:** depois do comando, a mesma conquista sai de novo na mesma partida; as buscas têm o mesmo fundo nos dois temas.
-
-<a id="f463"></a>
-**F463 — Busca da docs numa janela centralizada.** Serve N25; condicionado por D21. Do playtest de 23/12/2026: a busca abre uma lista pequena presa no canto direito. O desenho aprovado do visual novo da docs já tinha a janela no centro, e ela não chegou à implementação.
-
-**O que muda.** O campo da barra de cima e o Ctrl+K abrem uma janela no centro, como a paleta de comandos do VS Code: véu atrás, campo no alto, resultados agrupados por página com o trecho encontrado, setas e Enter para navegar, Esc para fechar, e "Ver todos os resultados" no fim.
-
-**Mecanismo.** O índice continua o do `@easyops-cn/docusaurus-search-local`, por versão da docs. Troca-se só a apresentação: um componente do tema (`swizzle` da `SearchBar`) consulta o mesmo índice e desenha a janela. Primeiro passo: confirmar que o plugin deixa consultar o índice de fora do componente dele. Se não deixar, a saída é centralizar a lista por CSS, com o véu.
-
-**Aceite:** a janela abre no centro em 1920 e em 1366, funciona só pelo teclado, nos dois temas, e busca na versão da docs que está aberta.
 
 <a id="f471"></a>
 **F471 — Tutoriais de operar alavancado refeitos.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026: quem assiste ao grupo inteiro sai sem saber quanto perde quando o preço anda, nem por que a margem e a venda a descoberto são mais perigosas que um empréstimo.
@@ -839,6 +828,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
+| **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 |
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 |
 | **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 |
 
@@ -896,6 +886,15 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 12. **"Comprar com margem": no primeiro passo o cursor clica no canto da boleta.** Causa: o tutorial procura a chave pelo id (`margin-buy-script.ts`), e o `Switch` do Base UI põe o id num checkbox invisível, fixo no canto (0, 0), e não na chave que se vê. Conserto: em `stage/targets.ts`, a busca por id que cai num campo escondido de chave ou de caixa de seleção devolve o controle visível dele. Conferir pela tela, porque o teste do roteiro só confere que o alvo existe.
 
 **Aceite:** a data da próxima reunião nunca é anterior à data do jogo; todo total apresentado como soma das parcelas é igual à soma delas; não existe estado do lobby com o Iniciar travado e nenhum motivo na tela; com futuro gerado até a data final, o aviso de cobertura não aparece; o teste dos endereços da docs passa.
+
+<a id="f463"></a>
+**F463 — Busca da docs numa janela centralizada.** Serve N25; condicionado por D21. Do playtest de 23/12/2026: a busca abre uma lista pequena presa no canto direito. O desenho aprovado do visual novo da docs já tinha a janela no centro, e ela não chegou à implementação.
+
+**O que muda.** O campo da barra de cima e o Ctrl+K abrem uma janela no centro, como a paleta de comandos do VS Code: véu atrás, campo no alto, resultados agrupados por página com o trecho encontrado, setas e Enter para navegar, Esc para fechar, e "Ver todos os resultados" no fim.
+
+**Mecanismo.** O índice continua o do `@easyops-cn/docusaurus-search-local`, por versão da docs. Troca-se só a apresentação: um componente do tema (`swizzle` da `SearchBar`) consulta o mesmo índice e desenha a janela. Primeiro passo: confirmar que o plugin deixa consultar o índice de fora do componente dele. Se não deixar, a saída é centralizar a lista por CSS, com o véu.
+
+**Aceite:** a janela abre no centro em 1920 e em 1366, funciona só pelo teclado, nos dois temas, e busca na versão da docs que está aberta.
 
 <a id="f464"></a>
 **F464 — Contribuição começa por Issue ou Discussion.** Do playtest de 23/12/2026: a docs convida a mandar código ("contribuições são bem-vindas") e só sugere abrir uma Issue "se for algo maior". Não é assim que o projeto funciona: quem decide o que entra é o roadmap.
