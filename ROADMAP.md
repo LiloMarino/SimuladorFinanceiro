@@ -53,14 +53,13 @@
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -111,6 +110,7 @@
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | — | — | ✅ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | — | — | ✅ |
 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | — | — | ✅ |
+| [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | — | — | ✅ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
@@ -127,7 +127,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 20/31 concluídos
+> **Progresso:** 21/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -138,7 +138,7 @@
 | 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | — | ✅ Concluído |
 | 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | — | ✅ Concluído |
 | 7 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | [F473](#f473) | ⏳ Pendente |
-| 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | [F473](#f473) | ⏳ Pendente |
+| 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | — | ✅ Concluído |
 | 9 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | [F473](#f473) | ⏳ Pendente |
 | 10 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | [F473](#f473) | ⏳ Pendente |
 | 11 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | — | ✅ Concluído |
@@ -205,7 +205,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 · 7º | 0 | Alto | Bom | ⏳ |
-| [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 · 8º | 0 | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 · 9º | 0 | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 · 10º | 0 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
@@ -244,7 +243,6 @@
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
-| **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
@@ -444,40 +442,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **Custo:** com o molde aprovado, Bollinger, IFR, estocástico, MACD, ATR, Resumo técnico e padrão de vela vão para o Sonnet, com desenho próprio só na parte da conta. O OBV já tem o desenho escolhido e é portado dele. O tópico Volume entra aqui só se perder sentido ao lado do OBV novo.
 
 **Aceite:** com o texto lateral coberto, dá para dizer de cada cena quando comprar, quando vender e quando não confiar; cada resultado em % sai do primeiro sinal e está coberto por teste; a leitura da cena bate com a do Resumo técnico; nenhum texto traz número medido numa base de ações, e toda cena que cita volume, máxima ou mínima os desenha.
-
-<a id="f475"></a>
-**F475 — Tutoriais de imposto, marcação a mercado, amortização e juro real com o dinheiro andando na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. As cenas de IR e IOF e de quitar antes são duas ou mais barras com cartões, o estilo banido na cena piloto (F473): o conceito foi encaixado no molde, e a cena não ensina.
-
-**1. "IR e IOF da renda fixa"** (`topics/fixed-income-tax.tsx`), refeita: um investimento só, em reais, com o tempo andando. **Decidido em 24/12/2026, a partir dos desenhos:** o rendimento que cresce. O investimento é o mesmo CDB de 100% do CDI de "Aplicar em renda fixa", com o CDI a 10% ao ano, então os números são os dele, e não os de um CDB de 110%.
-- R$ 5.000 aplicados, e o rendimento cresce dia a dia sobre eles. Cada imposto é uma cor dentro do rendimento.
-- **Só o IOF primeiro.** No 10º dia rendeu R$ 15,15, e o IOF leva 66%, **R$ 10,00**. O ponto anda pelos outros dias, e a mordida encolhe de 96% no 1º dia a zero no 30º.
-- **Depois o IR, no mesmo resgate.** Ele incide junto, sobre o que o IOF deixou: 22,5% de R$ 5,15 = **R$ 1,16**. Sobram **R$ 3,99**. A conta em cima da figura diz a porcentagem e sobre qual valor: "IOF: 66% de 15,15", "IR: 22,5% de 5,15".
-- **Depois do 30º dia só há IR.** A câmera afasta para dois anos, e a alíquota desce com o prazo: 22,5%, 20%, 17,5% e 15%. A mesma conta acompanha cada degrau (90, 270, 540 e 800 dias), com o que rendeu, a porcentagem, o que o IR leva e o que fica.
-- **Em um ano** rendeu R$ 520,84, e o IR leva 17,5% disso, **R$ 91,15**.
-- Fecho: o imposto sai só do que rendeu, nunca dos R$ 5.000.
-
-**2. "Marcação a mercado"** (`topics/mark-to-market.tsx`): a cena está boa e fica. Entram dois complementos.
-- **O porquê, na cena:** o seu título promete 11,80% ao ano, e o Tesouro vende hoje um de 13,52%. Lado a lado, ninguém paga o preço cheio pelo que rende menos, e o seu só sai com desconto: R$ 23.879,32 em vez de R$ 24.998,48.
-- **O ganho,** que falta: a taxa cai para 10%, e agora é o seu que rende mais do que o novo. Ele vale **R$ 26.245,87**, R$ 1.247,39 acima da curva.
-- Uma frase liga à vida real: o preço é esta conta; o que o mercado disputa todo dia é a taxa.
-
-**3. "Quitar antes e custo da dívida"** (`topics/prepay.tsx`), refeita no visual da cena da Tabela Price, que é o que explica bem. **Decidido em 24/12/2026, a partir dos desenhos:** as duas linhas da dívida.
-- **A mesma dívida da Tabela Price:** R$ 50.000 em 24 vezes a 15% ao ano, parcela de R$ 2.402.
-- As 24 colunas ficam pequenas em cima, cada uma dividida em juro e **amortização**, a parte que abate a dívida. Embaixo, duas linhas: a soma das parcelas que faltam e o saldo. O vão entre elas é o juro que ainda vai correr, maior no começo: quanto antes se quita, mais se poupa.
-- Passam 12 meses. Faltam 12 parcelas que somam R$ 28.824, e **quitar é amortizar de uma vez** o que falta, o saldo de R$ 26.744. A parte de juro some da cena: **R$ 2.080** que não chegam a correr.
-- **Vale a pena?** Três barras comparam o juro que a dívida cobra com o que os R$ 26.744 renderiam aplicados, já sem o imposto. A 10% ao ano rendem R$ 1.376, e quitar deixa **R$ 704** a mais; a 18%, rendem R$ 2.507, e esperar deixa **R$ 427** a mais.
-- O custo médio de vários empréstimos sai da cena e fica na dica do número.
-
-**4. "Juro real e inflação"** (`topics/real-rate.tsx`), refeita com **linhas** no lugar das notas. **Decidido em 24/12/2026, a partir dos desenhos:** o vão entre as linhas. Roteiro:
-- Selic a 10% e IPCA a 4%, duas linhas no mesmo gráfico. O **juro real** é o vão pintado entre elas, medido ao lado: 10 − 4 = 6%.
-- A Selic sobe para 13%: meses depois, o IPCA desce a 3,1%, e o vão abre para 9,9%.
-- **O custo:** o gráfico do PIB entra embaixo só nessa hora. A linha pontilhada é o caminho que ele faria com a Selic parada; a cheia cresce 1,2 ponto a menos no ano.
-- **O espelho,** a partir do mesmo ponto: a Selic cai para 7%, o IPCA sobe a 4,9%, o vão fecha em 2,1%, e o PIB cresce 1,2 ponto a mais.
-- Fecho com os dois casos lado a lado: Selic alta segura os preços e freia o país; Selic baixa faz o inverso.
-
-**Custo:** 1, 3 e 4 têm o desenho escolhido e são portadas dele. O item 2 vai direto para a implementação.
-
-**Aceite:** com o texto lateral coberto, dá para dizer quanto o IOF e o IR levaram de cada resgate, por que o título caiu e por que subiu, quanto se poupa ao quitar e o que a Selic faz com os preços e com o PIB; a parcela e o saldo são os mesmos nos dois tópicos do empréstimo; todo número está coberto por teste.
 
 <a id="f476"></a>
 **F476 — Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. Os roteiros têm o assunto certo, e a cena não o mostra: três delas tentam contar tudo de uma vez.
@@ -757,6 +721,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 |
+| **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
 
 <a id="f446"></a>
@@ -1179,6 +1144,40 @@ Conclusão: a multiplicação é a mesma nos três; o que muda é quem decide a 
 **Custo:** ajuste de cena pronta, para o Sonnet. O item 3 pede conferir a cena rodando, passo a passo, para a frente e para trás.
 
 **Aceite:** ir e voltar por todos os passos de "Aplicar em renda fixa" mostra sempre a mesma cena; os números novos saem dos dados do exemplo e estão cobertos por teste.
+
+<a id="f475"></a>
+**F475 — Tutoriais de imposto, marcação a mercado, amortização e juro real com o dinheiro andando na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. As cenas de IR e IOF e de quitar antes são duas ou mais barras com cartões, o estilo banido na cena piloto (F473): o conceito foi encaixado no molde, e a cena não ensina.
+
+**1. "IR e IOF da renda fixa"** (`topics/fixed-income-tax.tsx`), refeita: um investimento só, em reais, com o tempo andando. **Decidido em 24/12/2026, a partir dos desenhos:** o rendimento que cresce. O investimento é o mesmo CDB de 100% do CDI de "Aplicar em renda fixa", com o CDI a 10% ao ano, então os números são os dele, e não os de um CDB de 110%.
+- R$ 5.000 aplicados, e o rendimento cresce dia a dia sobre eles. Cada imposto é uma cor dentro do rendimento.
+- **Só o IOF primeiro.** No 10º dia rendeu R$ 15,15, e o IOF leva 66%, **R$ 10,00**. O ponto anda pelos outros dias, e a mordida encolhe de 96% no 1º dia a zero no 30º.
+- **Depois o IR, no mesmo resgate.** Ele incide junto, sobre o que o IOF deixou: 22,5% de R$ 5,15 = **R$ 1,16**. Sobram **R$ 3,99**. A conta em cima da figura diz a porcentagem e sobre qual valor: "IOF: 66% de 15,15", "IR: 22,5% de 5,15".
+- **Depois do 30º dia só há IR.** A câmera afasta para dois anos, e a alíquota desce com o prazo: 22,5%, 20%, 17,5% e 15%. A mesma conta acompanha cada degrau (90, 270, 540 e 800 dias), com o que rendeu, a porcentagem, o que o IR leva e o que fica.
+- **Em um ano** rendeu R$ 520,84, e o IR leva 17,5% disso, **R$ 91,15**.
+- Fecho: o imposto sai só do que rendeu, nunca dos R$ 5.000.
+
+**2. "Marcação a mercado"** (`topics/mark-to-market.tsx`): a cena está boa e fica. Entram dois complementos.
+- **O porquê, na cena:** o seu título promete 11,80% ao ano, e o Tesouro vende hoje um de 13,52%. Lado a lado, ninguém paga o preço cheio pelo que rende menos, e o seu só sai com desconto: R$ 23.879,32 em vez de R$ 24.998,48.
+- **O ganho,** que falta: a taxa cai para 10%, e agora é o seu que rende mais do que o novo. Ele vale **R$ 26.245,87**, R$ 1.247,39 acima da curva.
+- Uma frase liga à vida real: o preço é esta conta; o que o mercado disputa todo dia é a taxa.
+
+**3. "Quitar antes e custo da dívida"** (`topics/prepay.tsx`), refeita no visual da cena da Tabela Price, que é o que explica bem. **Decidido em 24/12/2026, a partir dos desenhos:** as duas linhas da dívida.
+- **A mesma dívida da Tabela Price:** R$ 50.000 em 24 vezes a 15% ao ano, parcela de R$ 2.402.
+- As 24 colunas ficam pequenas em cima, cada uma dividida em juro e **amortização**, a parte que abate a dívida. Embaixo, duas linhas: a soma das parcelas que faltam e o saldo. O vão entre elas é o juro que ainda vai correr, maior no começo: quanto antes se quita, mais se poupa.
+- Passam 12 meses. Faltam 12 parcelas que somam R$ 28.824, e **quitar é amortizar de uma vez** o que falta, o saldo de R$ 26.744. A parte de juro some da cena: **R$ 2.080** que não chegam a correr.
+- **Vale a pena?** Três barras comparam o juro que a dívida cobra com o que os R$ 26.744 renderiam aplicados, já sem o imposto. A 10% ao ano rendem R$ 1.376, e quitar deixa **R$ 704** a mais; a 18%, rendem R$ 2.507, e esperar deixa **R$ 427** a mais.
+- O custo médio de vários empréstimos sai da cena e fica na dica do número.
+
+**4. "Juro real e inflação"** (`topics/real-rate.tsx`), refeita com **linhas** no lugar das notas. **Decidido em 24/12/2026, a partir dos desenhos:** o vão entre as linhas. Roteiro:
+- Selic a 10% e IPCA a 4%, duas linhas no mesmo gráfico. O **juro real** é o vão pintado entre elas, medido ao lado: 10 − 4 = 6%.
+- A Selic sobe para 13%: meses depois, o IPCA desce a 3,1%, e o vão abre para 9,9%.
+- **O custo:** o gráfico do PIB entra embaixo só nessa hora. A linha pontilhada é o caminho que ele faria com a Selic parada; a cheia cresce 1,2 ponto a menos no ano.
+- **O espelho,** a partir do mesmo ponto: a Selic cai para 7%, o IPCA sobe a 4,9%, o vão fecha em 2,1%, e o PIB cresce 1,2 ponto a mais.
+- Fecho com os dois casos lado a lado: Selic alta segura os preços e freia o país; Selic baixa faz o inverso.
+
+**Custo:** 1, 3 e 4 têm o desenho escolhido e são portadas dele. O item 2 vai direto para a implementação.
+
+**Aceite:** com o texto lateral coberto, dá para dizer quanto o IOF e o IR levaram de cada resgate, por que o título caiu e por que subiu, quanto se poupa ao quitar e o que a Selic faz com os preços e com o PIB; a parcela e o saldo são os mesmos nos dois tópicos do empréstimo; todo número está coberto por teste.
 
 <a id="f478"></a>
 **F478 — A carreira do Recém-formado, da formatura ao doutorado.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. O tópico "O primeiro emprego" (`topics/first-job.tsx`) tem um nome que não diz do que trata e para no mestrado, sem o doutorado, que é o degrau mais alto. O jogador vê o começo da carreira e não vê aonde ela chega.
