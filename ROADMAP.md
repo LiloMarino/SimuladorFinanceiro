@@ -59,7 +59,6 @@
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | Baixo | Excelente | ⏳ |
-| [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | 🔍 |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
@@ -70,7 +69,7 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,6 +104,7 @@
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
+| [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
 
@@ -120,7 +120,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 3/24 concluídos
+> **Progresso:** 4/24 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -134,7 +134,7 @@
 | 8 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ⏳ Pendente |
 | 9 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ⏳ Pendente |
 | 10 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ⏳ Pendente |
-| 11 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ⏳ Pendente |
+| 11 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ✅ Concluído |
 | 12 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
 | 13 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
 | 14 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
@@ -195,7 +195,6 @@
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 · 8º | 0 | Médio | Bom | ⏳ |
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 · 9º | 0 | Baixo | Excelente | ⏳ |
 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 · 10º | 0 | Médio | Bom | ⏳ |
-| [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 · 11º | 0 | Médio | Bom | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 14º | 4 | — | — | 🔍 |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 16º | 0 | — | — | 🔍 |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 17º | 0 | — | — | 🔍 |
@@ -232,7 +231,6 @@
 | **F462** | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | N15, N25 | — | M30 · 5.2 | — | Médio | Baixo | Médio | Bom |
 | **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 | — | Médio | Baixo | Médio | Bom |
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
-| **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 | — | Médio | Baixo | Alto | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
@@ -408,25 +406,6 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 O tom é direto e cordial: explica que é um projeto de uma pessoa só, com um plano definido.
 
 **Aceite:** quem lê o README, a página de contribuição ou abre um pull request encontra a mesma regra.
-
-<a id="f465"></a>
-**F465 — Catálogo de padrões de vela maior e à mão.** Serve N25 e N43. Do playtest de 23/12/2026.
-
-**Acesso.** O catálogo está a dois cliques, dentro da lista de padrões. Ele ganha um botão próprio no painel da camada Padrões de vela, na tela da ação, e um item fixo no grupo "Padrões de vela" do Como jogar.
-
-**Mais padrões: de 11 para cerca de 32.**
-- *Uma vela:* doji libélula, doji lápide, marubozu de alta e de baixa, pião.
-- *Duas velas:* harami de alta e de baixa, linha de perfuração, nuvem negra, pinça de fundo e de topo, chute de alta e de baixa.
-- *Três velas:* três por dentro de alta e de baixa, três por fora de alta e de baixa, bebê abandonado de alta e de baixa.
-- *Cinco velas:* três métodos de alta e de baixa.
-
-Antes de escrever os textos, a detecção roda na base inteira de ações: o padrão que quase não aparece sai da lista, e o que aparece o tempo todo (pião e marubozu são os candidatos) fica no catálogo, mas fora da camada do gráfico por padrão, para não cobrir as velas. Cada pregão continua com um padrão só, e o mais específico ganha: cinco velas, depois três, duas e uma.
-
-**Um lugar por informação.** Um padrão novo passa a pedir só o código em `candle_patterns.py`, a regra em `patterns.py` e a ficha (nome, texto e desenho) em `PATTERN_INFO`. A ordem do catálogo, hoje uma lista à mão, sai da ficha. O `tsc` acusa a ficha que faltar, um teste acusa o código sem regra, e a lista da docs é conferida por teste. Desafio da vela, catálogo e gráfico já leem dessas fontes.
-
-**Desempenho.** A detecção é vetorizada e, durante a partida, só relê os últimos pregões de quem está com a camada aberta. O alcance da releitura cresce com os padrões de cinco velas. Medir antes e depois: a carga do histórico inteiro de uma ação e a atualização por pregão.
-
-**Aceite:** a atualização por pregão com os padrões novos fica no mesmo patamar de hoje, medida; o teste confere que a atualização incremental dá o mesmo resultado da leitura inteira; nenhum padrão existe em um lugar e falta em outro.
 
 <a id="f471"></a>
 **F471 — Tutoriais de operar alavancado refeitos.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026: quem assiste ao grupo inteiro sai sem saber quanto perde quando o preço anda, nem por que a margem e a venda a descoberto são mais perigosas que um empréstimo.
@@ -874,6 +853,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
+| **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 |
 
 <a id="f446"></a>
 **F446 — Cota de gestora que oscila todo dia.** Serve N23. Do playtest de 23/12: o preço da cota é uma linha reta, e uma compra forte deixa 20% de ágio por meses. Medido em duas partidas, o fechamento repete o do dia anterior, com volume zero, em 98% a 99% dos pregões.
@@ -929,6 +909,25 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 12. **"Comprar com margem": no primeiro passo o cursor clica no canto da boleta.** Causa: o tutorial procura a chave pelo id (`margin-buy-script.ts`), e o `Switch` do Base UI põe o id num checkbox invisível, fixo no canto (0, 0), e não na chave que se vê. Conserto: em `stage/targets.ts`, a busca por id que cai num campo escondido de chave ou de caixa de seleção devolve o controle visível dele. Conferir pela tela, porque o teste do roteiro só confere que o alvo existe.
 
 **Aceite:** a data da próxima reunião nunca é anterior à data do jogo; todo total apresentado como soma das parcelas é igual à soma delas; não existe estado do lobby com o Iniciar travado e nenhum motivo na tela; com futuro gerado até a data final, o aviso de cobertura não aparece; o teste dos endereços da docs passa.
+
+<a id="f465"></a>
+**F465 — Catálogo de padrões de vela maior e à mão.** Serve N25 e N43. Do playtest de 23/12/2026.
+
+**Acesso.** O catálogo está a dois cliques, dentro da lista de padrões. Ele ganha um botão próprio no painel da camada Padrões de vela, na tela da ação, e um item fixo no grupo "Padrões de vela" do Como jogar.
+
+**Mais padrões: de 11 para cerca de 32.**
+- *Uma vela:* doji libélula, doji lápide, marubozu de alta e de baixa, pião.
+- *Duas velas:* harami de alta e de baixa, linha de perfuração, nuvem negra, pinça de fundo e de topo, chute de alta e de baixa.
+- *Três velas:* três por dentro de alta e de baixa, três por fora de alta e de baixa, bebê abandonado de alta e de baixa.
+- *Cinco velas:* três métodos de alta e de baixa.
+
+Antes de escrever os textos, a detecção roda na base inteira de ações: o padrão que quase não aparece sai da lista, e o que aparece o tempo todo (pião e marubozu são os candidatos) fica no catálogo, mas fora da camada do gráfico por padrão, para não cobrir as velas. Cada pregão continua com um padrão só, e o mais específico ganha: cinco velas, depois três, duas e uma.
+
+**Um lugar por informação.** Um padrão novo passa a pedir só o código em `candle_patterns.py`, a regra em `patterns.py` e a ficha (nome, texto e desenho) em `PATTERN_INFO`. A ordem do catálogo, hoje uma lista à mão, sai da ficha. O `tsc` acusa a ficha que faltar, um teste acusa o código sem regra, e a lista da docs é conferida por teste. Desafio da vela, catálogo e gráfico já leem dessas fontes.
+
+**Desempenho.** A detecção é vetorizada e, durante a partida, só relê os últimos pregões de quem está com a camada aberta. O alcance da releitura cresce com os padrões de cinco velas. Medir antes e depois: a carga do histórico inteiro de uma ação e a atualização por pregão.
+
+**Aceite:** a atualização por pregão com os padrões novos fica no mesmo patamar de hoje, medida; o teste confere que a atualização incremental dá o mesmo resultado da leitura inteira; nenhum padrão existe em um lugar e falta em outro.
 
 ---
 
