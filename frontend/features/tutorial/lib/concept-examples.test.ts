@@ -171,15 +171,15 @@ import {
   tradingDayLabels,
   controlQuotas,
   FUND_CONTROL_TIMELINE,
-  FUND_FEES_TIMELINE,
   FUND_INCOME_TIMELINE,
   FUND_ISSUANCE_TIMELINE,
+  FUND_MANAGEMENT_FEE_TIMELINE,
+  FUND_MERGER_TIMELINE,
+  FUND_PERFORMANCE_FEE_TIMELINE,
   FUND_PREMIUM_TIMELINE,
   fundControlExample,
-  fundFeesExample,
-  fundIncomeExample,
   fundIssuanceExample,
-  fundPremiumExample,
+  fundPerformanceFeeExample,
   ECONOMY_TIMELINE,
   EXCHANGE_TIMELINE,
   MEASURES_TIMELINE,
@@ -898,38 +898,20 @@ describe("crédito", () => {
 });
 
 describe("fundos e gestoras", () => {
-  it("ágio: R$ 1.000 a mais, P/VP 1,10 e o ranking dentro da faixa de 30%", () => {
-    const { fair, price, premium, priceToBook, ranking, floor, ceiling } = fundPremiumExample();
-    expect([fair, price, premium, ranking]).toEqual([10_000, 11_000, 1_000, 10_600]);
-    expect(priceToBook).toBeCloseTo(1.1, 10);
-    expect([floor, ceiling]).toEqual([7_000, 13_000]);
-  });
-
-  it("taxas: R$ 120, nada e R$ 100, com a linha do CDI subindo da marca", () => {
-    const fees = fundFeesExample();
-    expect(fees.monthlyManagement).toBeCloseTo(12.5, 10);
+  it("performance: R$ 120, nada e R$ 100, com a linha do CDI subindo da marca", () => {
+    const fees = fundPerformanceFeeExample();
     expect([fees.firstFee, fees.firstMark, fees.secondFee]).toEqual([120, 10_880, 0]);
     expect(Math.round(fees.secondLine)).toBe(11_315);
     expect(Math.round(fees.thirdLine)).toBe(11_768);
     expect(Math.round(fees.thirdFee)).toBe(100);
     expect(Math.round(fees.secondMark)).toBe(12_168);
-    expect([fees.due, fees.paidNow, fees.owed, fees.left]).toEqual([100, 40, 60, 30]);
   });
 
-  it("rendimento: lucro de R$ 100, R$ 95 pagos e 14% de retorno total", () => {
-    const income = fundIncomeExample();
-    expect([income.profit, income.payout, income.kept]).toEqual([100, 95, 5]);
-    expect([income.beforePayment, income.afterPayment]).toEqual([10_100, 10_005]);
-    expect([income.received, income.priceGain, income.totalGain]).toEqual([600, 800, 1_400]);
-    expect([income.priceReturn, income.totalReturn]).toEqual([0.08, 0.14]);
-  });
-
-  it("controle: folga de 799 cotas, 48,3% depois da emissão e 2 cotas viram 1", () => {
-    const { control, slack, diluted, missing, swapped, value } = fundControlExample();
+  it("controle: folga de 799 cotas e 48,3% depois da emissão", () => {
+    const { control, slack, diluted, missing } = fundControlExample();
     expect([control, slack, missing]).toEqual([5_001, 799, 201]);
     expect(controlQuotas(12_000)).toBe(6_001);
     expect(diluted).toBeCloseTo(0.483, 3);
-    expect([swapped, value]).toEqual([50, 5_000]);
   });
 
   it("emissão: 664 cotas nascem, R$ 528 de comissão e 10,2% contra 8,8%", () => {
@@ -943,10 +925,12 @@ describe("fundos e gestoras", () => {
 
   it.each([
     ["emissão", FUND_ISSUANCE_TIMELINE, 26.5, [0, 5, 10.5, 16, 21]],
-    ["ágio", FUND_PREMIUM_TIMELINE, 26, [0, 5, 9.5, 15, 20.5]],
-    ["taxas", FUND_FEES_TIMELINE, 28.5, [0, 5, 10, 15.5, 23]],
-    ["rendimento", FUND_INCOME_TIMELINE, 25.5, [0, 5.5, 9, 13.5, 20]],
-    ["controle", FUND_CONTROL_TIMELINE, 25.5, [0, 4.5, 9.5, 14.5, 20]],
+    ["ágio", FUND_PREMIUM_TIMELINE, 70, [0, 12.4, 21.4, 34.2, 46.4, 63.2]],
+    ["administração", FUND_MANAGEMENT_FEE_TIMELINE, 67, [0, 11.4, 24.4, 41, 60.4]],
+    ["performance", FUND_PERFORMANCE_FEE_TIMELINE, 23, [0, 5, 10, 15.5]],
+    ["rendimento", FUND_INCOME_TIMELINE, 70, [0, 13.4, 28.6, 40.4, 57]],
+    ["controle", FUND_CONTROL_TIMELINE, 14.5, [0, 4.5, 9.5]],
+    ["fusão", FUND_MERGER_TIMELINE, 68, [0, 12.8, 28, 35, 53]],
   ] as const)("%s: cada passo começa na hora do roteiro", (_name, timeline, duration, starts) => {
     expect(starts.map((_, step) => timeline.find((beat) => beat.step === step)?.start)).toEqual(starts);
     expect(timeline.every((beat, index) => beat.start >= (timeline[index - 1]?.start ?? 0))).toBe(true);

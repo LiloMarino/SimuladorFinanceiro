@@ -1965,73 +1965,20 @@ export const LATE_TIMELINE = (() => {
 
 // Fundos e gestoras
 
-/** As 100 cotas do exemplo de ágio: o que a gestora tem por elas, o último negócio e a média que conta no ranking. */
-export const FUND_PREMIUM = {
-  cash: 1_500,
-  fixedIncome: 3_500,
-  stocks: 5_000,
-  dealPerQuota: 110,
-  rankingPerQuota: 106,
-  quotas: 100,
-  rankingBand: 0.3,
-} as const;
-
-export function fundPremiumExample() {
-  const { cash, fixedIncome, stocks, dealPerQuota, rankingPerQuota, quotas, rankingBand } = FUND_PREMIUM;
-  const fair = cash + fixedIncome + stocks;
-  const price = dealPerQuota * quotas;
-  return {
-    fair,
-    price,
-    premium: price - fair,
-    priceToBook: price / fair,
-    ranking: rankingPerQuota * quotas,
-    floor: fair * (1 - rankingBand),
-    ceiling: fair * (1 + rankingBand),
-  };
-}
-
-/** Linha do tempo do ágio. `parts`: quantas partes da carteira da gestora estão na coluna; `price`: o que se paga pelas cotas. */
-export const FUND_PREMIUM_TIMELINE = (() => {
-  const { fair, price } = fundPremiumExample();
-  const at = (
-    start: number,
-    step: number,
-    state: Partial<{ parts: number; price: number; premium: boolean; lost: boolean; ranking: boolean }>,
-  ) => ({ start, step, parts: 3, price: 0, premium: false, lost: false, ranking: false, ...state });
-  const fallen = { price: fair, premium: true, lost: true };
-  return timeline(
-    at(0, 0, { parts: 0 }),
-    at(0.3, 0, { parts: 1 }),
-    at(1.1, 0, { parts: 2 }),
-    at(1.9, 0, {}),
-    at(5, 1, {}),
-    at(5.7, 1, { price }),
-    at(9.5, 2, { price, premium: true }),
-    at(15, 3, { price, premium: true }),
-    at(15.8, 3, fallen),
-    at(20.5, 4, fallen),
-    at(21.1, 4, { ...fallen, ranking: true }),
-  );
-})();
-
-/** As 100 cotas do exemplo das taxas, mês a mês, em três semestres, e o caixa do passo da taxa a pagar. */
-export const FUND_FEES = {
+/** As 100 cotas do exemplo da taxa de performance, mês a mês, em três semestres. */
+export const FUND_PERFORMANCE_FEE = {
   initial: 10_000,
-  managementRate: 0.015,
   performanceRate: 0.2,
   cdiPerSemester: 0.04,
   /** O valor das cotas no fim de cada mês; o primeiro é o ponto de partida, já sem a taxa do semestre anterior. */
   firstSemester: [10_000, 10_000, 10_220, 10_430, 10_640, 10_830, 11_000],
   secondSemester: [10_880, 10_740, 10_600, 10_500, 10_590, 10_700, 10_800],
   thirdSemester: [10_800, 11_010, 11_260, 11_500, 11_770, 12_020, 12_268],
-  cash: 40,
-  income: 90,
 } as const;
 
-export function fundFeesExample() {
-  const { initial, managementRate, performanceRate, cdiPerSemester, cash, income } = FUND_FEES;
-  const { firstSemester, secondSemester, thirdSemester } = FUND_FEES;
+export function fundPerformanceFeeExample() {
+  const { initial, performanceRate, cdiPerSemester } = FUND_PERFORMANCE_FEE;
+  const { firstSemester, secondSemester, thirdSemester } = FUND_PERFORMANCE_FEE;
   const growth = 1 + cdiPerSemester;
   const fee = (value: number, line: number) => performanceRate * Math.max(0, value - line);
 
@@ -2043,15 +1990,6 @@ export function fundFeesExample() {
   const thirdLine = firstMark * growth ** 2;
   const thirdFee = fee(thirdSemester[6], thirdLine);
 
-  const monthEnds = [firstSemester, secondSemester, thirdSemester].flatMap((semester) => semester.slice(1));
-  /** A administração somada até o fim do mês `month`. */
-  const management = (month: number) =>
-    monthEnds.slice(0, month).reduce((total, value) => total + (value * managementRate) / 12, 0);
-
-  const due = Math.round(thirdFee);
-  const paidNow = Math.min(cash, due);
-  const owed = due - paidNow;
-
   return {
     firstLine,
     firstFee,
@@ -2061,21 +1999,14 @@ export function fundFeesExample() {
     thirdLine,
     thirdFee,
     secondMark: thirdSemester[6] - thirdFee,
-    monthlyManagement: (initial * managementRate) / 12,
-    management,
-    due,
-    paidNow,
-    owed,
-    left: income - owed,
   };
 }
 
 /**
- * Linha do tempo das taxas. `month`: o mês do relógio (0 a 18); `line`: a linha do CDI desenhada; `slice`: a fatia do gestor em
- * destaque (semestre 1 ou 3); `firstCut` e `secondCut`: a performance já saiu; `results`: semestres fechados; `cash`: o estágio
- * do caixa no passo da taxa a pagar (0 antes dele, 1 a dívida, 2 o caixa paga, 3 entra dinheiro, 4 a dívida quitada).
+ * Linha do tempo da taxa de performance. `month`: o mês do relógio (0 a 18); `line`: a linha do CDI desenhada; `slice`: a fatia
+ * do gestor em destaque (semestre 1 ou 3); `firstCut` e `secondCut`: a performance já saiu; `results`: semestres fechados.
  */
-export const FUND_FEES_TIMELINE = (() => {
+export const FUND_PERFORMANCE_FEE_TIMELINE = (() => {
   const at = (
     start: number,
     step: number,
@@ -2086,7 +2017,6 @@ export const FUND_FEES_TIMELINE = (() => {
       firstCut: boolean;
       secondCut: boolean;
       results: number;
-      cash: number;
       move: number;
     }>,
   ) => ({
@@ -2098,7 +2028,6 @@ export const FUND_FEES_TIMELINE = (() => {
     firstCut: false,
     secondCut: false,
     results: 0,
-    cash: 0,
     move: 0,
     ...state,
   });
@@ -2121,140 +2050,40 @@ export const FUND_FEES_TIMELINE = (() => {
     at(15.8, 3, { ...third, move: 3.8 }),
     at(20.2, 3, { ...third, slice: 3 }),
     at(21.4, 3, end),
-    at(23, 4, { ...end, cash: 1 }),
-    at(24, 4, { ...end, cash: 2 }),
-    at(25.4, 4, { ...end, cash: 3 }),
-    at(26.4, 4, { ...end, cash: 4 }),
   );
 })();
 
-/** O ano das 100 cotas do exemplo de rendimento: o extrato de janeiro e o que a gestora pagou em cada mês. */
-export const FUND_INCOME = {
-  initial: 10_000,
-  statement: [
-    { label: "Dividendos das ações", value: 60 },
-    { label: "Juros da renda fixa", value: 32.5 },
-    { label: "Ganho nas vendas", value: 20 },
-    { label: "Taxas da gestora", value: -12.5 },
-  ],
-  payoutRate: 0.95,
-  paid: [95, 40, 55, 60, 0, 45, 50, 65, 30, 70, 35, 55],
-  yearEnd: 10_800,
-} as const;
-
-export function fundIncomeExample() {
-  const { initial, statement, payoutRate, paid, yearEnd } = FUND_INCOME;
-  const profit = statement.reduce((total, line) => total + line.value, 0);
-  const payout = profit * payoutRate;
-  const received = paid.reduce<number>((total, value) => total + value, 0);
-  const priceGain = yearEnd - initial;
-  return {
-    profit,
-    payout,
-    kept: profit - payout,
-    beforePayment: initial + profit,
-    afterPayment: initial + profit - payout,
-    received,
-    priceGain,
-    totalGain: priceGain + received,
-    priceReturn: priceGain / initial,
-    totalReturn: (priceGain + received) / initial,
-  };
-}
-
-/**
- * Linha do tempo do rendimento. `rows`: linhas do extrato na tela (a quinta é o lucro); `split`: 1 a sua parte, 2 o que fica na
- * cota; `paid`: o dinheiro caiu na conta; `months`: meses pagos no gráfico do ano (0 antes dele); `totals`: 1 só a cota, 2 a
- * soma com o rendimento, 3 a conclusão.
- */
-export const FUND_INCOME_TIMELINE = (() => {
-  const at = (
-    start: number,
-    step: number,
-    state: Partial<{ rows: number; split: number; paid: boolean; months: number; totals: number }>,
-  ) => ({ start, step, rows: 5, split: 0, paid: false, months: 0, totals: 0, ...state });
-  const split = { split: 2 };
-  const year = { split: 2, paid: true };
-  const full = { ...year, months: FUND_INCOME.paid.length };
-  return timeline(
-    at(0, 0, { rows: 0 }),
-    at(0.3, 0, { rows: 1 }),
-    at(1.15, 0, { rows: 2 }),
-    at(2, 0, { rows: 3 }),
-    at(2.85, 0, { rows: 4 }),
-    at(3.9, 0, {}),
-    at(5.5, 1, {}),
-    at(5.9, 1, { split: 1 }),
-    at(6.8, 1, split),
-    at(9, 2, split),
-    at(10.1, 2, { ...split, paid: true }),
-    at(13.5, 3, { ...year, months: 1 }),
-    ...FUND_INCOME.paid.slice(1).map((_, index) => at(14.5 + index * 0.4, 3, { ...year, months: index + 2 })),
-    at(20, 4, full),
-    at(20.6, 4, { ...full, totals: 1 }),
-    at(21.5, 4, { ...full, totals: 2 }),
-    at(22.8, 4, { ...full, totals: 3 }),
-  );
-})();
-
-/** A gestora do exemplo de controle e a fusão em que ela some numa de cota mais cara. */
+/** A gestora do exemplo de controle: as cotas dela, as suas e as que uma emissão acrescenta. */
 export const FUND_CONTROL = {
   quotas: 10_000,
   yours: 5_800,
   issued: 2_000,
-  merger: { quotas: 100, price: 50, survivorPrice: 100 },
-  /** A parte que votou a favor em cada gestora. */
-  votes: { absorbed: 0.64, survivor: 0.71 },
 } as const;
 
 /** As cotas que garantem o controle: a primeira acima da metade. */
 export const controlQuotas = (total: number) => Math.floor(total / 2) + 1;
 
 export function fundControlExample() {
-  const { quotas, yours, issued, merger } = FUND_CONTROL;
-  const value = merger.quotas * merger.price;
+  const { quotas, yours, issued } = FUND_CONTROL;
   return {
     control: controlQuotas(quotas),
     slack: yours - controlQuotas(quotas),
     diluted: yours / (quotas + issued),
     missing: controlQuotas(quotas + issued) - yours,
-    swapped: value / merger.survivorPrice,
-    value,
   };
 }
 
-/**
- * Linha do tempo do controle. `yours` e `total`: as suas cotas e as da gestora; `view`: o plenário, a troca de cotas ou a
- * votação; `swapped`: as cotas já trocadas; `voted`: os placares; `fork`: o destino de cada voto; `covered`: o caixa das saídas.
- */
+/** Linha do tempo do controle. `yours` e `total`: as suas cotas e as da gestora. */
 export const FUND_CONTROL_TIMELINE = (() => {
   const { quotas, yours, issued } = FUND_CONTROL;
   const { control } = fundControlExample();
-  const at = (
-    start: number,
-    step: number,
-    state: Partial<{
-      yours: number;
-      total: number;
-      view: "seats" | "swap" | "vote";
-      swapped: boolean;
-      voted: boolean;
-      fork: boolean;
-      covered: boolean;
-    }>,
-  ) => ({
+  const at = (start: number, step: number, state: Partial<{ yours: number; total: number }>) => ({
     start,
     step,
     yours,
     total: quotas as number,
-    view: "seats" as const,
-    swapped: false,
-    voted: false,
-    fork: false,
-    covered: false,
     ...state,
   });
-  const vote = { view: "vote" as const, swapped: true };
   return timeline(
     at(0, 0, { yours: 0 }),
     at(0.3, 0, {}),
@@ -2263,12 +2092,6 @@ export const FUND_CONTROL_TIMELINE = (() => {
     at(7.6, 1, { yours: control - 1 }),
     at(9.5, 2, {}),
     at(10.4, 2, { total: quotas + issued }),
-    at(14.5, 3, { view: "swap" }),
-    at(16.2, 3, { view: "swap", swapped: true }),
-    at(20, 4, vote),
-    at(20.8, 4, { ...vote, voted: true }),
-    at(22.2, 4, { ...vote, voted: true, fork: true }),
-    at(23.6, 4, { ...vote, voted: true, fork: true, covered: true }),
   );
 })();
 
@@ -4291,4 +4114,43 @@ export const TURNOVER_IMPACT_TIMELINE = storyline(
   [5.2, 1, { until: 10.4 }],
   [10.4, 2, { until: 16 }],
   [16, 3, { until: 22 }],
+);
+
+// Fundos e gestoras: cenas com fala
+
+export const FUND_PREMIUM_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 12.35 }],
+  [12.4, 1, { until: 21.35 }],
+  [21.4, 2, { until: 34.15 }],
+  [34.2, 3, { until: 46.35 }],
+  [46.4, 4, { until: 63.15 }],
+  [63.2, 5, { until: 70 }],
+);
+
+export const FUND_MANAGEMENT_FEE_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 11.35 }],
+  [11.4, 1, { until: 24.35 }],
+  [24.4, 2, { until: 40.95 }],
+  [41, 3, { until: 60.35 }],
+  [60.4, 4, { until: 67 }],
+);
+
+export const FUND_INCOME_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 13.35 }],
+  [13.4, 1, { until: 28.55 }],
+  [28.6, 2, { until: 40.35 }],
+  [40.4, 3, { until: 56.95 }],
+  [57, 4, { until: 70 }],
+);
+
+export const FUND_MERGER_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 12.75 }],
+  [12.8, 1, { until: 27.95 }],
+  [28, 2, { until: 34.95 }],
+  [35, 3, { until: 52.95 }],
+  [53, 4, { until: 68 }],
 );

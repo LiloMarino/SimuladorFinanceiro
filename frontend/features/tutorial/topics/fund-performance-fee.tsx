@@ -1,17 +1,21 @@
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
-import { displayMoney, displayMoneyWhole } from "@/shared/lib/utils/display";
+import { displayMoneyWhole } from "@/shared/lib/utils/display";
 import { MONTHS } from "../figure/format";
 import { Figure } from "../figure/figure";
 import { useTween } from "../figure/motion-core";
 import { valueAtIndex } from "../figure/plot";
 import { HATCH } from "../figure/tones";
-import { FUND_FEES, FUND_FEES_TIMELINE, fundFeesExample } from "../lib/concept-examples";
+import {
+  FUND_PERFORMANCE_FEE,
+  FUND_PERFORMANCE_FEE_TIMELINE,
+  fundPerformanceFeeExample,
+} from "../lib/concept-examples";
 import type { IllustrationProps } from "../lib/topics";
 
-const FEES = fundFeesExample();
-const { initial, firstSemester, secondSemester, thirdSemester, cash, income, cdiPerSemester } = FUND_FEES;
+const FEES = fundPerformanceFeeExample();
+const { initial, firstSemester, secondSemester, thirdSemester, cdiPerSemester } = FUND_PERFORMANCE_FEE;
 const DATES = Array.from({ length: 19 }, (_, index) => `${MONTHS[index % 12]}/${2026 + Math.floor(index / 12)}`);
 const TICKS = [10_000, 10_500, 11_000, 11_500, 12_000, 12_500];
 // O tanque vai de R$ 9.750 a R$ 12.500; abaixo disso ele aparece resumido, sob o corte
@@ -42,7 +46,7 @@ function lineAt(month: number, drawn: number, firstCut: number, secondCut: numbe
 }
 
 /** As 100 cotas como um tanque: a linha d'água sobe com o CDI, e só o que passa dela paga performance. */
-export default function FundFeesIllustration({ beat, still = false }: IllustrationProps) {
+export default function FundPerformanceFeeIllustration({ beat, still = false }: IllustrationProps) {
   return (
     <Figure.Frame still={still}>
       <Scene beat={beat} />
@@ -51,7 +55,7 @@ export default function FundFeesIllustration({ beat, still = false }: Illustrati
 }
 
 function Scene({ beat }: { beat: number }) {
-  const now = FUND_FEES_TIMELINE[beat] ?? FUND_FEES_TIMELINE[0];
+  const now = FUND_PERFORMANCE_FEE_TIMELINE[beat] ?? FUND_PERFORMANCE_FEE_TIMELINE[0];
   const month = useTween(now.month, now.move, "easeInOut");
   const drawn = useTween(now.line ? 1 : 0, 1, "easeOut");
   const firstCut = useTween(now.firstCut ? 1 : 0, 0.5, "easeInOut");
@@ -62,9 +66,7 @@ function Scene({ beat }: { beat: number }) {
   const line = useTransform([month, drawn, firstCut, secondCut], ([at = 0, ink = 0, one = 0, two = 0]: number[]) =>
     lineAt(at, ink, one, two),
   );
-  const date = useTransform(month, (value) =>
-    now.cash >= 3 ? DATES.length - 1 : Math.max(0, Math.ceil(value - 0.001) - 1),
-  );
+  const date = useTransform(month, (value) => Math.max(0, Math.ceil(value - 0.001) - 1));
   const mark = now.secondCut ? FEES.secondMark : now.firstCut ? FEES.firstMark : initial;
   const performance = (now.firstCut ? FEES.firstFee : 0) + (now.secondCut ? FEES.thirdFee : 0);
 
@@ -72,47 +74,32 @@ function Scene({ beat }: { beat: number }) {
     <>
       {/* Título e calendário */}
       <div className="flex shrink-0 items-center justify-between gap-2">
-        <Figure.Heading>
-          {now.cash > 0
-            ? "A parte das suas 100 cotas no caixa e na taxa"
-            : `Suas 100 cotas · CDI de ${cdiPerSemester * 100}% por semestre`}
-        </Figure.Heading>
+        <Figure.Heading>{`Suas 100 cotas · CDI de ${cdiPerSemester * 100}% por semestre`}</Figure.Heading>
         <Figure.DayChip day={date} labels={DATES} />
       </div>
 
-      {now.cash > 0 ? (
-        <Debt stage={now.cash} />
-      ) : (
-        <div className="flex min-h-0 flex-1 gap-2">
-          <Tank level={level} line={line} mark={mark} showLine={now.line} slice={now.slice} />
+      <div className="flex min-h-0 flex-1 gap-2">
+        <Tank level={level} line={line} mark={mark} showLine={now.line} slice={now.slice} />
 
-          {/* Os três semestres */}
-          <div className="flex w-46 shrink-0 flex-col divide-y rounded-lg border bg-card">
-            {SEMESTERS.map((semester, index) => (
-              <Semester
-                key={semester.name}
-                {...semester}
-                index={index}
-                month={month}
-                closed={now.results > index}
-                running={now.month > index * 6}
-              />
-            ))}
-          </div>
+        {/* Os três semestres */}
+        <div className="flex w-46 shrink-0 flex-col divide-y rounded-lg border bg-card">
+          {SEMESTERS.map((semester, index) => (
+            <Semester
+              key={semester.name}
+              {...semester}
+              index={index}
+              month={month}
+              closed={now.results > index}
+              running={now.month > index * 6}
+            />
+          ))}
         </div>
-      )}
+      </div>
 
       <Figure.Readout
         items={[
           { label: "Suas cotas", value: <Figure.Live of={[level]} format={displayMoneyWhole} /> },
           { label: "Linha d'água", value: <Figure.Live of={[line]} format={displayMoneyWhole} /> },
-          {
-            label: "Administração",
-            value: (
-              <Figure.Live of={[month]} format={(value) => displayMoneyWhole(FEES.management(Math.floor(value)))} />
-            ),
-            note: `${displayMoney(FEES.monthlyManagement)} no 1º mês`,
-          },
           {
             label: "Performance",
             value: <Figure.Counting value={performance} format={displayMoneyWhole} bump />,
@@ -272,51 +259,5 @@ function Semester({
         </b>
       </Figure.Reveal>
     </div>
-  );
-}
-
-/** A taxa maior que o caixa: paga o que há, fica devendo o resto, e o dinheiro que entra quita a dívida primeiro. */
-function Debt({ stage }: { stage: number }) {
-  const paid = stage >= 4 ? FEES.due : stage >= 2 ? FEES.paidNow : 0;
-  const balance = stage >= 4 ? FEES.left : stage >= 3 ? income : stage >= 2 ? cash - FEES.paidNow : cash;
-  const owed = FEES.due - paid;
-
-  return (
-    <Figure.Columns
-      max={120}
-      ticks={[0, 50, 100]}
-      format={displayMoneyWhole}
-      columns={[
-        {
-          id: "cash",
-          label: "caixa",
-          note: stage === 3 && (
-            <Badge variant="outline" size="chip" numeric>
-              +{displayMoneyWhole(income)} de dividendos
-            </Badge>
-          ),
-          segments: [{ value: balance, tone: "soft" }],
-          cap: <Figure.Counting value={balance} format={displayMoneyWhole} />,
-        },
-        {
-          id: "fee",
-          label: "performance",
-          note: stage >= 4 && (
-            <Badge variant="success" size="chip">
-              dívida quitada
-            </Badge>
-          ),
-          segments: [
-            { value: paid, tone: "fee", text: paid > 0 && `pago ${displayMoneyWhole(paid)}` },
-            {
-              value: owed,
-              tone: "late",
-              text: owed > 0 && `${stage >= 2 ? "falta" : "a pagar"} ${displayMoneyWhole(owed)}`,
-            },
-          ],
-          cap: displayMoneyWhole(FEES.due),
-        },
-      ]}
-    />
   );
 }

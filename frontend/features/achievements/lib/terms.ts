@@ -56,7 +56,7 @@ export const ACHIEVEMENT_TERMS = {
     name: "Taxa de performance",
     summary:
       "Parte do ganho que fica com o gestor do fundo. A cada 6 meses é cobrada só sobre o que passar do CDI, o rendimento de referência. Ex.: R$ 600 acima do CDI, com taxa de 20%, dão R$ 120 ao gestor.",
-    topic: "fund-fees",
+    topic: "fund-performance-fee",
   },
   sale_tax_exemption: {
     name: "Isenção de IR",

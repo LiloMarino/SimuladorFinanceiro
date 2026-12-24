@@ -22,7 +22,7 @@ export const FEE_PAYABLE: MetricInfo = {
   reading:
     "Zero é o normal. Enquanto houver taxa a pagar, a recompra trava e o rendimento do mês paga só o que sobrar depois dela.",
   format: (value) => `${value}`,
-  topic: "fund-fees",
+  topic: "fund-management-fee",
 };
 
 export const LOAN_DEBT: MetricInfo = {
@@ -70,7 +70,6 @@ export const RANKING_PRICE: MetricInfo = {
   reading:
     "Perto do patrimônio por cota, é um preço honesto. Colado no teto de +30% ou no piso de −30%, o mercado está forçando o preço.",
   format: (value) => `${value}`,
-  topic: "fund-premium",
 };
 
 export const RANKING_BAND: MetricInfo = {
@@ -82,7 +81,6 @@ export const RANKING_BAND: MetricInfo = {
   reading:
     "A faixa anda junto com o patrimônio por cota. Um negócio fora dela não muda o preço de ranking além do teto ou do piso.",
   format: (value) => `${value}`,
-  topic: "fund-premium",
 };
 
 export const DIVIDEND_YIELD: MetricInfo = {
@@ -132,7 +130,7 @@ export const MANAGEMENT_FEE: MetricInfo = {
   reading:
     "Taxa baixa atrai cotista; taxa alta come o rendimento. Até 1% ao ano é leve; acima de 2% pesa, a menos que o gestor entregue bem acima do CDI.",
   format: (value) => `${value}%`,
-  topic: "fund-fees",
+  topic: "fund-management-fee",
 };
 
 export const PERFORMANCE_FEE: MetricInfo = {
@@ -145,7 +143,7 @@ export const PERFORMANCE_FEE: MetricInfo = {
   reading:
     "Alinha o gestor com o cotista: ele só ganha se render mais que o CDI. Até 20% é o usual; acima disso fica caro para quem cota.",
   format: (value) => `${value}%`,
-  topic: "fund-fees",
+  topic: "fund-performance-fee",
 };
 
 export const HIGH_WATER_MARK: MetricInfo = {
@@ -158,7 +156,7 @@ export const HIGH_WATER_MARK: MetricInfo = {
   reading:
     "Marca d'água longe da cota de hoje: o gestor precisa recuperar a perda antes de voltar a receber performance. Colada na cota: está no pico.",
   format: (value) => `${value}`,
-  topic: "fund-fees",
+  topic: "fund-performance-fee",
 };
 
 export const CONTROL: MetricInfo = {

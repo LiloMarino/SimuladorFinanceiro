@@ -95,8 +95,8 @@ describe("bom e ruim dos conceitos", () => {
     return topic.kind === "concept" && topic.verdict ? [[topic.id, topic.verdict] as const] : [];
   });
 
-  it("cobre os 83 tópicos de conceito que têm o aviso", () => {
-    expect(withVerdict).toHaveLength(83);
+  it("cobre os 85 tópicos de conceito que têm o aviso", () => {
+    expect(withVerdict).toHaveLength(85);
   });
 
   it.each(withVerdict)("%s traz bom e ruim em texto que segue o rótulo", (_, verdict) => {
