@@ -149,7 +149,7 @@ class FundIssuanceDTO(BaseDTO):
 
 
 class FundIssuanceEstimateDTO(BaseDTO):
-    """A captação que bots cotistas e o Mercado devem trazer na sobra, entre a opinião mais pessimista e a mais otimista dos bots."""
+    """A captação que bots cotistas e o formador de mercado devem trazer na sobra, entre a opinião mais pessimista e a mais otimista dos bots."""
 
     # As cotas da sobra que os dois compram nos dois extremos, o dinheiro que entra no caixa da gestora (já sem a comissão) e a comissão dos Banqueiros, que incide só na compra dos bots
     quotas_min: Decimal
@@ -243,7 +243,7 @@ class FundSummaryDTO(FundTermsDTO):
 
     nav: Decimal | None
     ranking_price: Decimal | None
-    # O preço do último negócio da cota; nulo enquanto ela nunca negociou. O ágio é preço / nav - 1
+    # O preço da cota no mercado: o último negócio de hoje, senão o último fechamento; nulo antes do primeiro. O ágio é preço / nav - 1
     price: Decimal | None
     manager_nickname: str | None
     # O pregão da oferta pública (1 a 5) e o dia em que ela fecha sozinha; nulos sem oferta aberta
@@ -441,7 +441,7 @@ class FundIssuanceStatusDTO(FundIssuanceDTO):
     # O direito de preferência de quem consulta e o quanto ele já usou; nulos sem direito
     my_rights: Decimal | None
     my_bought: Decimal | None
-    # A captação estimada da sobra por bots e Mercado; nula sem sobra a vender ou sem PL por cota
+    # A captação estimada da sobra por bots e formador de mercado; nula sem sobra a vender ou sem PL por cota
     estimate: FundIssuanceEstimateDTO | None
 
 
@@ -503,7 +503,7 @@ class FundClosedOfferDTO(BaseDTO):
     quotas: Decimal
     sold: Decimal
     closed_on: date
-    # O preço do último negócio da cota; nulo se nunca negociou
+    # O preço da cota no mercado; nulo antes do primeiro fechamento
     market_price: Decimal | None
 
 
@@ -966,7 +966,7 @@ class FundIssuancePreviewDTO(BaseDTO):
     # O direito de preferência do gestor e o que custa usá-lo inteiro
     manager_rights: Decimal
     manager_cost: Decimal
-    # A captação estimada da sobra por bots e Mercado; nula sem PL por cota
+    # A captação estimada da sobra por bots e formador de mercado; nula sem PL por cota
     estimate: FundIssuanceEstimateDTO | None
 
 

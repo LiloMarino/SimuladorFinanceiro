@@ -43,14 +43,14 @@ def performance_premium(performance: float) -> float:
 
 
 def maker_attractiveness(fund: FundReference) -> float:
-    """O quanto a cota atrai o Mercado na sobra da emissão: o maior entre o prêmio do desempenho e o ágio."""
+    """O quanto a cota atrai o formador de mercado na sobra da emissão: o maior entre o prêmio do desempenho e o ágio."""
     return max(performance_premium(fund.performance), fund.premium)
 
 
 def maker_leftover(leftover: Decimal, attractiveness: float) -> Decimal:
-    """As cotas da sobra que o Mercado compra: a fração `attractiveness / PREMIUM_LIMIT` dela, até a sobra inteira.
+    """As cotas da sobra que o formador de mercado compra: a fração `attractiveness / PREMIUM_LIMIT` dela, até a sobra inteira.
 
-    Sem atratividade positiva o Mercado não compra.
+    Sem atratividade positiva o formador de mercado não compra.
     """
     if attractiveness <= 0 or leftover <= 0:
         return Decimal(0)

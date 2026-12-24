@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import pairwise
 from uuid import UUID, uuid4
 
 import pytest
@@ -41,9 +42,10 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
-from backend.core.fund_reference import FundReference
+from backend.core.fund_reference import FundReference, performance_premium
 from backend.core.maker_account import DayTrades
 from backend.core.runtime.simulation_manager import SimulationManager
+from backend.core.utils import next_business_day
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds import fund_book as fund_book_module
 from backend.features.funds.distribution import drained_since, holder_payment
@@ -54,9 +56,10 @@ from backend.features.funds.fund_book import (
     offer_ends_on,
     offer_session,
 )
-from backend.features.funds.performance import PERFORMANCE_WINDOW
+from backend.features.funds.performance import NAV_HISTORY, PREMIUM_SESSIONS
 from backend.features.funds.ranking_price import RANKING_WINDOW
 from backend.features.market_maker.candle import close_candle
+from backend.features.market_maker.deviation import Noise, no_noise, seeded_noise
 from backend.features.notifications.news import Headline
 from backend.features.simulation.simulation_engine import (
     BalanceSheet,
@@ -346,14 +349,6 @@ class MemoryFunds:
         closes = [c.close for c in self.candles if c.price_date <= until]
         return closes[-1] if closes else None
 
-    def last_traded_close(
-        self, simulation_id: int, stock_id: int, until: date
-    ) -> float | None:
-        closes = [
-            c.close for c in self.candles if c.price_date <= until and c.volume > 0
-        ]
-        return closes[-1] if closes else None
-
     def quota_trades(
         self, simulation_id: int, stock_id: int, player_id: int, limit: int
     ) -> list[EquityEventDTO]:
@@ -508,10 +503,17 @@ def _setup(
     publish: Callable[[date, Headline], None] | None = None,
     frozen_until: Callable[[int], date | None] | None = None,
     participants: Callable[[], list[PlayerDTO]] | None = None,
+    noise: Noise = no_noise,
 ) -> Setup:
     engine = FundEngine()
     book = FundBook(
-        1, engine, lambda user_id: MANAGER, publish, frozen_until, participants
+        1,
+        engine,
+        lambda user_id: MANAGER,
+        publish,
+        frozen_until,
+        participants,
+        noise=noise,
     )
     book.found(
         ticker=TICKER,
@@ -592,7 +594,7 @@ def test_open_offer_lists_the_fund_and_sets_the_maker_stake(memory: MemoryFunds)
         FUND_ISSUER_CLIENT_ID,
     }
     assert {o.to_dto().player_nickname for o in orders} == {
-        "Mercado",
+        "Formador de mercado",
         "Oferta pública",
     }
 
@@ -627,7 +629,9 @@ def test_close_writes_candle_day_and_ranking_price(memory: MemoryFunds):
     assert fund.account.day.quantity == 0
 
 
-def test_close_without_trades_repeats_the_close_with_zero_volume(memory: MemoryFunds):
+def test_close_without_trades_goes_to_the_reference_with_zero_volume(
+    memory: MemoryFunds,
+):
     setup = _setup(memory)
     setup.book.open_offer(TICKER, Decimal(200))
     setup.tick(TODAY + timedelta(days=1))
@@ -638,8 +642,109 @@ def test_close_without_trades_repeats_the_close_with_zero_volume(memory: MemoryF
     setup.book.on_close(setup.engine.current_date)
 
     first, second = memory.candles
-    assert second.close == first.close
+    fund = setup.book.get(TICKER)
+    assert fund.nav is not None
+    reference = setup.book._reference_price(fund, fund.nav, setup.engine.current_date)
+    assert second.open == first.close
+    assert second.close == float(reference)
     assert second.volume == 0
+
+
+def _business_days(count: int) -> list[date]:
+    """Os `count` dias úteis seguintes a `TODAY`."""
+    days, day = [], TODAY
+    for _ in range(count):
+        day = next_business_day(day)
+        days.append(day)
+    return days
+
+
+def _after_the_offer(memory: MemoryFunds, noise: Noise = no_noise) -> Setup:
+    """A gestora listada, com a oferta de abertura já fechada."""
+    setup = _setup(memory, noise=noise)
+    setup.book.open_offer(TICKER, Decimal(200))
+    setup.book._close_offer(setup.book.get(TICKER), TODAY)
+    return setup
+
+
+def test_price_moves_in_almost_every_session_without_trades(memory: MemoryFunds):
+    setup = _after_the_offer(memory, seeded_noise)
+    for day in _business_days(100):
+        setup.tick(day)
+        setup.book.on_close(day)
+
+    closes = [candle.close for candle in memory.candles]
+    moved = sum(a != b for a, b in pairwise(closes))
+    assert moved >= 0.95 * (len(closes) - 1)
+
+
+def test_a_strong_buy_leaves_the_price_in_the_next_idle_session(memory: MemoryFunds):
+    setup = _after_the_offer(memory)
+    first, second = _business_days(2)
+    setup.tick(first)
+    setup.buy(20)
+    setup.book.on_close(first)
+    setup.tick(second)
+    setup.book.on_close(second)
+
+    spike, back = memory.candles
+    assert spike.close > 100.5
+    assert back.close == pytest.approx(100, abs=0.2)
+
+
+def test_the_reference_is_the_same_live_and_after_reload(memory: MemoryFunds):
+    setup = _after_the_offer(memory, seeded_noise)
+    days = _business_days(30)
+    for i, day in enumerate(days):
+        setup.engine.cash[setup.fund_client] += 100 * (i % 7)
+        setup.tick(day)
+        setup.book.on_close(day)
+    fund = setup.book.get(TICKER)
+    assert fund.nav is not None
+    live = setup.book._reference_price(fund, fund.nav, days[-1])
+
+    reloaded = FundBook(1, setup.engine, lambda user_id: MANAGER)
+
+    assert reloaded._reference_price(reloaded.get(TICKER), fund.nav, days[-1]) == live
+
+
+def test_the_reference_stops_at_the_fixed_price_while_the_issuer_sells(
+    memory: MemoryFunds,
+):
+    setup = _setup(memory, noise=lambda _seed, _day: 0.05)
+    setup.book.open_offer(TICKER, Decimal(200))
+    fund = setup.book.get(TICKER)
+    day = _business_days(1)[0]
+
+    selling = setup.book._reference_price(fund, Decimal(100), day)
+    setup.book._close_offer(fund, day)
+
+    assert selling == 100
+    assert setup.book._reference_price(fund, Decimal(100), day) > 104
+
+
+def test_a_performance_jump_enters_the_price_over_a_month(memory: MemoryFunds):
+    """O salto de 5% do PL dá 10% de prêmio: um pregão leva 1/21 dele, e um mês, o inteiro."""
+    setup = _after_the_offer(memory)
+    days = _business_days(PREMIUM_SESSIONS + 21)
+    premiums = []
+    for i, day in enumerate(days):
+        if i == PREMIUM_SESSIONS:
+            setup.engine.cash[setup.fund_client] += 5000
+        setup.tick(day)
+        setup.book.on_close(day)
+        fund = setup.book.get(TICKER)
+        assert fund.nav is not None
+        premiums.append(setup.book._premium(fund, fund.nav, day))
+
+    fund = setup.book.get(TICKER)
+    assert fund.nav is not None
+    today = performance_premium(
+        float(setup.book._performance(fund, fund.nav, days[-1]))
+    )
+    jump = premiums[PREMIUM_SESSIONS] - premiums[PREMIUM_SESSIONS - 1]
+    assert jump == pytest.approx(0.10 / PREMIUM_SESSIONS, abs=0.002)
+    assert premiums[-1] == pytest.approx(today, abs=0.01)
 
 
 def test_trades_between_open_and_close_are_counted_once(memory: MemoryFunds):
@@ -692,12 +797,12 @@ def test_close_adds_the_nav_of_the_day_to_the_performance_window(
     setup.book.open_offer(TICKER, Decimal(200))
     fund = setup.book.get(TICKER)
     day = TODAY
-    for _ in range(PERFORMANCE_WINDOW + 5):
+    for _ in range(NAV_HISTORY + 5):
         day += timedelta(days=1)
         setup.tick(day)
         setup.book.on_close(day)
 
-    assert len(fund.navs) == PERFORMANCE_WINDOW
+    assert len(fund.navs) == NAV_HISTORY
     assert fund.navs[-1].day == day
     assert fund.navs[-1].nav == fund.nav
 
@@ -708,7 +813,7 @@ def test_reload_rebuilds_the_performance_window_from_the_saved_days(
     setup = _setup(memory)
     setup.book.open_offer(TICKER, Decimal(200))
     day = TODAY
-    for _ in range(PERFORMANCE_WINDOW + 5):
+    for _ in range(NAV_HISTORY + 5):
         day += timedelta(days=1)
         setup.tick(day)
         setup.book.on_close(day)
@@ -716,7 +821,7 @@ def test_reload_rebuilds_the_performance_window_from_the_saved_days(
 
     reloaded = FundBook(1, setup.engine, lambda user_id: MANAGER).get(TICKER)
 
-    assert len(reloaded.navs) == PERFORMANCE_WINDOW
+    assert len(reloaded.navs) == NAV_HISTORY
     assert reloaded.navs == before
     # A janela do ranking continua curta, mesmo com a de desempenho longa
     assert len(reloaded.days) == RANKING_WINDOW
@@ -1058,7 +1163,7 @@ def test_summary_carries_the_live_nav_and_the_ranking_price(memory: MemoryFunds)
     assert summary.ticker == TICKER
 
 
-def test_summary_price_is_the_last_trade_and_empty_before_the_first(
+def test_summary_price_is_the_last_trade_of_the_day_or_the_last_close(
     memory: MemoryFunds,
 ):
     setup = _setup(memory)
@@ -1076,22 +1181,27 @@ def test_summary_price_is_the_last_trade_and_empty_before_the_first(
     assert during_the_day == Decimal(100)
     assert next_day == during_the_day
 
+    setup.book.on_close(setup.engine.current_date)
+    setup.tick(TODAY + timedelta(days=3))
+    after_an_idle_day = setup.book.summary(fund).price
+    assert after_an_idle_day is not None
+    assert float(after_an_idle_day) == memory.candles[-1].close != 100
 
-def test_reload_recovers_the_last_trade_price_from_the_traded_candles(
-    memory: MemoryFunds,
-):
+
+def test_reload_recovers_the_price_from_the_last_candle(memory: MemoryFunds):
     setup = _setup(memory)
     setup.book.open_offer(TICKER, Decimal(200))
-    setup.tick(TODAY + timedelta(days=1))
-    setup.buy(10)
-    setup.book.on_close(setup.engine.current_date)
-    setup.tick(TODAY + timedelta(days=2))
-    setup.book.on_close(setup.engine.current_date)
+    for day in (1, 2):
+        setup.tick(TODAY + timedelta(days=day))
+        if day == 1:
+            setup.buy(10)
+        setup.book.on_close(setup.engine.current_date)
+    before = setup.book.price(setup.book.get(TICKER))
+
+    reloaded = FundBook(1, setup.engine, lambda user_id: MANAGER)
+
     assert memory.candles[-1].volume == 0
-
-    reloaded = FundBook(1, setup.engine, lambda user_id: MANAGER).get(TICKER)
-
-    assert reloaded.last_trade_price == Decimal(100)
+    assert reloaded.price(reloaded.get(TICKER)) == before
 
 
 def test_summary_names_the_manager_from_the_participants(memory: MemoryFunds):

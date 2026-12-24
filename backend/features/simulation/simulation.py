@@ -839,6 +839,7 @@ class Simulation:
                 (lambda: repository.player.player_teams(settings.id))
                 if settings.is_takeover_teams
                 else None,
+                random_seed,
             )
             if settings.funds_enabled
             else None

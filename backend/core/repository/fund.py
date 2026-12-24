@@ -856,23 +856,6 @@ class FundRepository:
         return {day.replace(day=1): close for day, close in rows}
 
     @transactional
-    def last_traded_close(
-        self, session: Session, simulation_id: int, stock_id: int, until: date
-    ) -> float | None:
-        """O fechamento do último pregão em que a cota negociou até `until`, ou None se nunca negociou."""
-        return session.execute(
-            select(StockPriceHistory.close)
-            .where(
-                StockPriceHistory.stock_id == stock_id,
-                StockPriceHistory.simulation_id == simulation_id,
-                StockPriceHistory.price_date <= until,
-                StockPriceHistory.volume > 0,
-            )
-            .order_by(StockPriceHistory.price_date.desc())
-            .limit(1)
-        ).scalar_one_or_none()
-
-    @transactional
     def quota_trades(
         self,
         session: Session,

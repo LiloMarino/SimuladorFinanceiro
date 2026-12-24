@@ -10910,7 +10910,7 @@
           "Gestoras"
         ],
         "summary": "Levar um aumento de taxa à assembleia",
-        "description": "Só o gestor principal propõe, sem exigir cotas. A votação abre já por 5 pregões entre os cotistas que não operam a gestora; os bots cotistas e o Mercado votam com o peso das cotas, a favor quando a gestora bateu o CDI nos últimos 126 pregões e contra quando não. Vence quem tem mais cotas a favor que contra, e sem voto nenhum a proposta cai. Aprovada, a taxa nova vale no primeiro dia útil do mês seguinte ao resultado. Uma votação aberta por vez, sem intervalo entre propostas.",
+        "description": "Só o gestor principal propõe, sem exigir cotas. A votação abre já por 5 pregões entre os cotistas que não operam a gestora; os bots cotistas e o formador de mercado votam com o peso das cotas, a favor quando a gestora bateu o CDI nos últimos 126 pregões e contra quando não. Vence quem tem mais cotas a favor que contra, e sem voto nenhum a proposta cai. Aprovada, a taxa nova vale no primeiro dia útil do mês seguinte ao resultado. Uma votação aberta por vez, sem intervalo entre propostas.",
         "operationId": "propose_fund_fee_increase_api_funds__fund_id__assembly_fee_increase_post",
         "security": [
           {
@@ -11201,7 +11201,7 @@
           "Gestoras"
         ],
         "summary": "Votar na assembleia",
-        "description": "O cotista vota a favor ou contra a pauta, e muda o voto até o fim da votação. O peso é o das cotas dele no fechamento do último pregão. Na troca de gestor o gestor não vota e as cotas dele contam contra; no aumento de taxa o gestor e os co-gestores não votam e não pesam, e os bots e o Mercado votam pelo desempenho. Cada pauta tem a sua votação.",
+        "description": "O cotista vota a favor ou contra a pauta, e muda o voto até o fim da votação. O peso é o das cotas dele no fechamento do último pregão. Na troca de gestor o gestor não vota e as cotas dele contam contra; no aumento de taxa o gestor e os co-gestores não votam e não pesam, e os bots e o formador de mercado votam pelo desempenho. Cada pauta tem a sua votação.",
         "operationId": "vote_fund_assembly_api_funds__fund_id__assembly_vote_put",
         "security": [
           {
@@ -30905,7 +30905,7 @@
           "premium"
         ],
         "title": "FundIssuanceEstimateDTO",
-        "description": "A captação que bots cotistas e o Mercado devem trazer na sobra, entre a opinião mais pessimista e a mais otimista dos bots."
+        "description": "A captação que bots cotistas e o formador de mercado devem trazer na sobra, entre a opinião mais pessimista e a mais otimista dos bots."
       },
       "FundIssuancePhase": {
         "type": "string",

@@ -1,4 +1,4 @@
-"""A referência da cota: o prêmio do desempenho, o ágio da foto e a fração da sobra que o Mercado compra."""
+"""A referência da cota: o prêmio do desempenho, o ágio da foto e a fração da sobra que o formador de mercado compra."""
 
 from __future__ import annotations
 

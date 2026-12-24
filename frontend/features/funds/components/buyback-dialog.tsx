@@ -123,7 +123,6 @@ export function BuybackDialog({ open, onOpenChange, fund }: BuybackDialogProps) 
                 <KeyValueRow
                   label="Patrimônio por cota"
                   value={`${displayMoney(preview.nav)} → ${displayMoney(preview.nav_after)}`}
-                  valueClassName={premium > 0 ? "text-destructive" : "text-success"}
                   note={`${premium > 0 ? "Ágio" : "Deságio"} de ${displayPercent(Math.abs(premium), 1)} sobre o patrimônio`}
                 />
                 <KeyValueRow

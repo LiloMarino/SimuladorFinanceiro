@@ -21,6 +21,12 @@ from backend.core.enum import (
 from backend.core.maker_account import DayTrades
 from backend.core.repository.economic import IndicatorHistory
 from backend.features.market_maker.candle import close_candle
+from backend.features.market_maker.deviation import (
+    HALF_LIFE_SESSIONS,
+    Noise,
+    no_noise,
+    seeded_noise,
+)
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.state_companies import fair_value, reference
 from backend.features.state_companies.book import StateCompanyBook
@@ -40,9 +46,7 @@ def returns_of(values: list[float]) -> list[tuple[date, float]]:
 
 def test_market_drop_moves_the_price_by_beta():
     # Bolsa em -2% num pregão, sem ruído: a ação cai 0,8 de 2%, ou seja, 1,6%
-    path = reference.deviation_path(
-        returns_of([math.log(0.98)]), 1, noise=reference.no_noise
-    )
+    path = reference.deviation_path(returns_of([math.log(0.98)]), 1, noise=no_noise)
     assert path[0] == pytest.approx(0.8 * math.log(0.98))
     assert math.exp(path[0]) - 1 == pytest.approx(-0.0159, abs=1e-3)
 
@@ -51,9 +55,9 @@ def test_deviation_halves_after_half_life():
     # Um choque de 10% e depois a meia-vida inteira de bolsa parada: sobra a metade do desvio
     shock = math.log(1.10) / 0.8
     path = reference.deviation_path(
-        returns_of([shock] + [0.0] * reference.HALF_LIFE_SESSIONS),
+        returns_of([shock] + [0.0] * HALF_LIFE_SESSIONS),
         1,
-        noise=reference.no_noise,
+        noise=no_noise,
     )
     assert path[0] == pytest.approx(math.log(1.10))
     assert path[-1] == pytest.approx(path[0] / 2)
@@ -61,11 +65,9 @@ def test_deviation_halves_after_half_life():
 
 def test_noise_is_seeded_by_company_and_day():
     day = date(2004, 7, 1)
-    assert reference.seeded_noise(7, day) == reference.seeded_noise(7, day)
-    assert reference.seeded_noise(7, day) != reference.seeded_noise(8, day)
-    assert reference.seeded_noise(7, day) != reference.seeded_noise(
-        7, day + timedelta(days=1)
-    )
+    assert seeded_noise(7, day) == seeded_noise(7, day)
+    assert seeded_noise(7, day) != seeded_noise(8, day)
+    assert seeded_noise(7, day) != seeded_noise(7, day + timedelta(days=1))
 
 
 def test_path_continues_from_where_it_stopped():
@@ -194,7 +196,7 @@ def founded_company() -> StateCompanyDTO:
 
 
 def market_over(
-    monkeypatch: pytest.MonkeyPatch, levels: list[float], noise: reference.Noise
+    monkeypatch: pytest.MonkeyPatch, levels: list[float], noise: Noise
 ) -> StateCompanyMarket:
     """O pregão sobre um Ibovespa de `levels`, um nível por dia a partir de `START`."""
     days = sessions(len(levels))
@@ -210,12 +212,12 @@ def market_over(
 
 
 def test_deviation_is_zero_on_the_founding_day(monkeypatch: pytest.MonkeyPatch):
-    market = market_over(monkeypatch, [100.0, 98.0], reference.no_noise)
+    market = market_over(monkeypatch, [100.0, 98.0], no_noise)
     assert market.deviation(founded_company(), START) == 0.0
 
 
 def test_deviation_follows_the_market_index(monkeypatch: pytest.MonkeyPatch):
-    market = market_over(monkeypatch, [100.0, 98.0], reference.no_noise)
+    market = market_over(monkeypatch, [100.0, 98.0], no_noise)
     day = START + timedelta(days=1)
     assert market.deviation(founded_company(), day) == pytest.approx(
         0.8 * math.log(0.98)
@@ -228,10 +230,10 @@ def test_deviation_is_the_same_live_and_after_reload(
     levels = [100.0, 101.0, 99.0, 102.0, 104.0, 103.0]
     company = founded_company()
     days = sessions(len(levels))
-    live = market_over(monkeypatch, levels, reference.seeded_noise)
+    live = market_over(monkeypatch, levels, seeded_noise)
     # Ao vivo o desvio é pedido dia a dia
     live_values = [live.deviation(company, day) for day in days]
     # Depois de recarregar, o pregão do último dia é pedido de uma vez
-    reloaded = market_over(monkeypatch, levels, reference.seeded_noise)
+    reloaded = market_over(monkeypatch, levels, seeded_noise)
     assert reloaded.deviation(company, days[-1]) == live_values[-1]
     assert reloaded.deviation(company, days[2]) == live_values[2]

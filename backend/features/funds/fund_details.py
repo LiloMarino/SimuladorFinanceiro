@@ -64,7 +64,7 @@ if TYPE_CHECKING:
 # Pregões lidos da série de fechamentos: de sobra para os últimos 12 meses
 SERIES_LIMIT = 500
 
-MAKER_NICKNAME = "Mercado"
+MAKER_NICKNAME = "Formador de mercado"
 BOTS_NICKNAME = "Bots"
 
 _CLASSES: tuple[FundHoldingClass, ...] = (

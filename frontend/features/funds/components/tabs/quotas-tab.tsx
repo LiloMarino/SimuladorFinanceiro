@@ -33,7 +33,7 @@ const OFFER_COMMISSION_RATE = 0.01;
 
 /** O papel do cotista na gestora. */
 function roleOf(fund: FundDetails, holder: Holder): string {
-  if (holder.kind === "maker") return "Mercado";
+  if (holder.kind === "maker") return "Formador de mercado";
   if (holder.kind === "bot") return "Bot";
   if (holder.player_id === fund.manager_player_id) return "Gestor";
   const comanager = fund.comanagers.some((item) => item.player_id === holder.player_id && item.status === "ACTIVE");

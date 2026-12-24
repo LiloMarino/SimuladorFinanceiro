@@ -6,11 +6,11 @@ import { emptyEstimateReason, estimateNote, estimateRaisedText, isEmptyEstimate 
 
 type IssuanceEstimateProps = {
   estimate: FundIssuanceEstimate;
-  /** Quando bots e Mercado decidem: "no último pregão da sobra" */
+  /** Quando os bots e o formador de mercado decidem: "no último pregão da sobra" */
   decidesAt: string;
 };
 
-/** A captação que bots e Mercado devem trazer; a faixa vazia diz o que falta para eles comprarem. */
+/** A captação que os bots e o formador de mercado devem trazer; a faixa vazia diz o que falta para eles comprarem. */
 export function IssuanceEstimate({ estimate, decidesAt }: IssuanceEstimateProps) {
   const empty = isEmptyEstimate(estimate);
 
@@ -20,8 +20,8 @@ export function IssuanceEstimate({ estimate, decidesAt }: IssuanceEstimateProps)
         label={<MetricLabel metric={ISSUANCE_ESTIMATE} />}
         note={
           empty
-            ? `Bots e Mercado decidem ${decidesAt}`
-            : `${estimateNote(estimate)}. Bots e Mercado decidem ${decidesAt}`
+            ? `Os bots e o formador de mercado decidem ${decidesAt}`
+            : `${estimateNote(estimate)}. Os bots e o formador de mercado decidem ${decidesAt}`
         }
         value={estimateRaisedText(estimate)}
         valueClassName="shrink-0 whitespace-nowrap"

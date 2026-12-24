@@ -8,6 +8,12 @@ from backend.core.dto.fund import FundDistributionDTO
 # Pregões da janela de desempenho da cota, contados antes de hoje
 PERFORMANCE_WINDOW = 126
 
+# Pregões da média do prêmio do desempenho no preço da cota, contando o de hoje: um mês
+PREMIUM_SESSIONS = 21
+
+# Pregões fechados guardados: a janela inteira do pregão mais antigo da média
+NAV_HISTORY = PERFORMANCE_WINDOW + PREMIUM_SESSIONS - 1
+
 
 @dataclass(frozen=True)
 class NavPoint:
@@ -49,5 +55,5 @@ def excess_return(
 
 
 def cut_window(points: Sequence[NavPoint]) -> list[NavPoint]:
-    """Os últimos `PERFORMANCE_WINDOW` pontos."""
-    return list(points[-PERFORMANCE_WINDOW:])
+    """Os últimos `NAV_HISTORY` pontos."""
+    return list(points[-NAV_HISTORY:])

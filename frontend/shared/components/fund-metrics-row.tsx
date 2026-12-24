@@ -57,7 +57,7 @@ export function CommonKpis({ fund, cellClassName = "" }: { fund: FundDetails; ce
         className={cellClassName}
         label={<MetricLabel metric={MARKET_PRICE} />}
         value={price === null ? EMPTY : displayMoney(price)}
-        note={price === null ? "Ainda sem negócio no mercado" : MARKET_PRICE.description}
+        note={price === null ? "O preço sai no fechamento do primeiro pregão" : MARKET_PRICE.description}
       />
       <Kpi
         className={cellClassName}

@@ -42,7 +42,7 @@ function VoterRow({ voter, managerVotes }: { voter: Voter; managerVotes: boolean
 
 type AutoVoteRowProps = { label: string; bot: boolean; vote: AutoVote };
 
-/** Bots cotistas ou o Mercado: as cotas do grupo e o lado em que ele vota pelo desempenho. */
+/** Bots cotistas ou o formador de mercado: as cotas do grupo e o lado em que ele vota pelo desempenho. */
 function AutoVoteRow({ label, bot, vote }: AutoVoteRowProps) {
   const badge = STANCE_BADGE[vote.stance];
   return (
@@ -60,12 +60,12 @@ function AutoVoteRow({ label, bot, vote }: AutoVoteRowProps) {
   );
 }
 
-/** Bots e Mercado votam o aumento de taxa pelo desempenho da gestora; a dica diz a regra. */
+/** Os bots e o formador de mercado votam o aumento de taxa pelo desempenho da gestora; a dica diz a regra. */
 function AutoVoteHint() {
   return (
-    <InfoHint label="Como bots e Mercado votam">
-      Bots e Mercado votam a favor quando a gestora rendeu acima do CDI nos últimos 6 meses (126 pregões), contra quando
-      não.
+    <InfoHint label="Como os bots e o formador de mercado votam">
+      Os bots e o formador de mercado votam a favor quando a gestora rendeu acima do CDI nos últimos 6 meses (126
+      pregões), contra quando não.
     </InfoHint>
   );
 }
@@ -112,7 +112,7 @@ export function AssemblyScoreboard({ assembly, tally }: AssemblyScoreboardProps)
             <VoterRow key={voter.player_id} voter={voter} managerVotes={assembly.agenda === "MERGE"} />
           ))}
           {showBots && <AutoVoteRow label="Bots cotistas" bot vote={bots} />}
-          {showMarket && <AutoVoteRow label="Mercado" bot={false} vote={market} />}
+          {showMarket && <AutoVoteRow label="Formador de mercado" bot={false} vote={market} />}
         </ul>
       )}
     </div>

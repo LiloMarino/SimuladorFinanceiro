@@ -2,14 +2,17 @@
 # ruff: noqa: F401, F811
 from __future__ import annotations
 
+import uuid
 from decimal import Decimal
 
 import pytest
 
+from backend.core.enum import OrderAction
 from backend.core.fund_reference import FundReference
 from backend.features.funds.fund_book import FundBook
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
+from backend.features.variable_income.entities.order import LimitOrder
 from tests.test_fund_book import MemoryFunds, isolated, memory
 from tests.test_fund_issuance import NAV, QUOTAS, TICKER, _issuable
 
@@ -73,6 +76,31 @@ def test_the_bots_never_buy_more_than_the_leftover(memory: MemoryFunds):
 
     assert result is not None
     assert (result.quotas_min, result.quotas_max) == (200, 200)
+
+
+def test_the_bots_take_the_cheaper_quotas_of_the_book_before_the_leftover(
+    memory: MemoryFunds,
+):
+    """Com 10 cotas à venda abaixo do preço da emissão, só o resto da compra dos bots chega à sobra."""
+    setup = _issuable(memory)
+    book = setup.engine.matching_engine.order_book
+    for price, size in ((99.0, 10), (100.0, 40)):
+        book.add(
+            LimitOrder(
+                client_id=uuid.uuid4(),
+                ticker=TICKER,
+                size=Decimal(size),
+                action=OrderAction.SELL,
+                price=price,
+                placed_on=setup.engine.current_date,
+            )
+        )
+    demand = {-OPINION_RANGE: 8, OPINION_RANGE: 60}
+
+    result = estimate(setup, demand, None)
+
+    assert result is not None
+    assert (result.quotas_min, result.quotas_max) == (0, 50)
 
 
 def test_without_demand_the_range_is_zero_and_says_why(memory: MemoryFunds):

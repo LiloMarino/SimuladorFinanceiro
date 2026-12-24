@@ -5,6 +5,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from backend.core.dto.fund import FundIssuanceEstimateDTO
+from backend.core.enum import OrderAction
 from backend.core.fund_reference import (
     FundReference,
     maker_attractiveness,
@@ -12,6 +13,7 @@ from backend.core.fund_reference import (
 )
 from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
+from backend.features.variable_income.entities.order import LimitOrder
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine
@@ -23,7 +25,7 @@ BotDemand = Callable[[str, FundReference, float, Decimal], Decimal]
 
 class IssuanceEstimator:
     """A captação que a sobra de uma emissão deve trazer: o que cada bot cotista compra pela
-    própria estratégia, e o Mercado a fração da sobra que o desempenho e o ágio pedem.
+    própria estratégia, e o formador de mercado a fração da sobra que o desempenho e o ágio pedem.
 
     A conta usa as mesmas funções da compra de verdade, com o dia da decisão (o último pregão
     da sobra) montado a partir do que cada bot tem hoje.
@@ -75,9 +77,25 @@ class IssuanceEstimator:
         total: Decimal,
         bias: float,
     ) -> tuple[Decimal, Decimal, Decimal]:
-        """As cotas, o dinheiro que entra no caixa da gestora e a comissão da sobra quando todo bot tem a opinião `bias`; os bots compram antes do Mercado."""
-        bots = min(self._bot_demand(fund.ticker, reference, bias, total), leftover)
+        """As cotas, o dinheiro que entra no caixa da gestora e a comissão da sobra quando todo bot tem a opinião `bias`; os bots compram antes do formador de mercado."""
+        demand = self._bot_demand(fund.ticker, reference, bias, total)
+        from_issuer = max(Decimal(0), demand - self._cheaper_quotas(fund.ticker, price))
+        bots = min(from_issuer, leftover)
         maker = maker_leftover(leftover - bots, attractiveness)
-        # Só a compra dos bots paga comissão: o Mercado subscreve com caixa sintético
+        # Só a compra dos bots paga comissão: o formador de mercado subscreve com caixa sintético
         commission = self._engine.offer_commission_on(bots * price)
         return (bots + maker, (bots + maker) * price - commission, commission)
+
+    def _cheaper_quotas(self, ticker: str, price: Decimal) -> Decimal:
+        """As cotas à venda no livro abaixo de `price`: a compra dos bots passa por elas antes de chegar à sobra."""
+        orders = self._engine.matching_engine.order_book.get_orders(ticker)
+        return sum(
+            (
+                order.remaining
+                for order in orders
+                if isinstance(order, LimitOrder)
+                and order.action is OrderAction.SELL
+                and order.price < float(price)
+            ),
+            Decimal(0),
+        )

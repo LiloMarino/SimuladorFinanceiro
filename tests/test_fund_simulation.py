@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -180,8 +181,8 @@ def test_fund_portfolio_stays_out_of_the_snapshots(match):
 
     sim.next_tick()
 
-    player_of_user = repository.player.ids(sim.settings.id)
-    assert set(player_of_user) == {user_id}
+    players = repository.player.ids(sim.settings.id).values()
+    assert set(players) == {user_id}
 
 
 def test_resumed_match_rebuilds_the_fund_from_the_saved_rows(match, started):  # noqa: F811
@@ -232,7 +233,7 @@ def test_resumed_match_keeps_the_merged_quota_in_the_catalog(started):  # noqa: 
     plan = book._merge_plan(mother, daughter)
     book._merge(mother, daughter, plan, sim._current_date)
     EventManager.flush()
-    player_id = repository.player.ids(sim.settings.id)[ana.id]
+    player_id = ana.id
     assert book.is_merged("BORE11")
     assert sim._engine.stocks["BORE11"].asset_class is AssetClass.FUND
     summary = repository.simulation.get_simulation(sim.settings.id)
@@ -316,9 +317,14 @@ def test_the_estimate_ceiling_is_what_the_bot_and_the_maker_buy_and_the_fund_rec
 
     Nos outros dias o bot opina no extremo de baixo e não compra pelo livro: o caixa dele chega
     inteiro ao pregão da decisão, que é o que a estimativa lê."""
-    # Desempenho de 1 ponto sobre o CDI dá prêmio de 2%: o Mercado leva 10% do que sobra
+    # Desempenho de 1 ponto sobre o CDI dá prêmio de 2%: o formador de mercado leva 10% do que sobra
     monkeypatch.setattr(
         FundBook, "_performance", lambda self, fund, nav, today: Decimal("0.01")
+    )
+    # A cota fecha 2% abaixo do PL por cota: menos que o preço da emissão, e mais que o valor
+    # que o bot dá a ela no extremo de baixo
+    monkeypatch.setattr(
+        FundBook, "_deviation", lambda self, fund, today: math.log(0.98 / 1.02)
     )
     decision: dict[str, date] = {}
     monkeypatch.setattr(
@@ -340,7 +346,7 @@ def test_the_estimate_ceiling_is_what_the_bot_and_the_maker_buy_and_the_fund_rec
         {"quota_pct": 100, "fund_pct": 100},
         sim._current_date,
     )
-    # Um Banqueiro de ofertas: a comissão sai da compra do bot, não da do Mercado
+    # Um Banqueiro de ofertas: a comissão sai da compra do bot, não da do formador de mercado
     banker = new_user("Banqueiro")
     sim._engine.use_offer_bankers(lambda: [banker.client_id])
     while fund.account.offer_remaining is not None:
@@ -358,7 +364,7 @@ def test_the_estimate_ceiling_is_what_the_bot_and_the_maker_buy_and_the_fund_rec
     assert details is not None
     estimate = details.estimate
     assert estimate is not None
-    # O bot só compra com a opinião de cima; o Mercado compra nos dois extremos
+    # O bot só compra com a opinião de cima; o formador de mercado compra nos dois extremos
     assert 0 < estimate.quotas_min < estimate.quotas_max
     assert estimate.commission_min == 0 < estimate.commission_max
     quotas_before = fund.account.quotas

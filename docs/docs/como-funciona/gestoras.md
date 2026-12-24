@@ -14,6 +14,18 @@ O valor de uma cota é o **patrimônio por cota**: tudo o que a gestora tem (cai
 
 A cota também negocia no livro de ofertas, e o preço do livro pode ficar acima do patrimônio por cota (**ágio**) ou abaixo (**deságio**). Um ágio de 5% quer dizer que o mercado paga R$ 105,00 por uma cota que vale R$ 100,00 de patrimônio.
 
+### Como o preço da cota se move
+
+O **preço no mercado** é o último negócio do dia. Sem negócio, a cota fecha no **preço de referência**, que sai de três partes:
+
+- **o patrimônio por cota do dia**;
+- **o desempenho sobre o CDI**: cada 1 ponto que a gestora rende acima do CDI nos últimos 126 pregões (cerca de 6 meses) soma 2% ao preço, e cada ponto abaixo tira 2%, até o limite de 20% para cada lado. Vale a média do último mês (21 pregões), e uma fase boa ou ruim entra no preço aos poucos;
+- **a oscilação do dia**: uma variação sorteada, em geral de até 1,2%, que se desfaz com o tempo. Metade do que ela afastou o preço some em 30 pregões.
+
+Ex.: com patrimônio por cota de R$ 100,00 e a gestora 3 pontos acima do CDI durante o mês inteiro, a referência fica em torno de R$ 106,00. Se alguém compra muitas cotas de uma vez e leva o preço a R$ 125,00, ele volta para perto da referência no pregão seguinte sem negócio.
+
+O **[formador de mercado](./preco-e-ofertas.md#formador-de-mercado-em-cotas-e-empresas-estatais)** põe as ofertas dele em volta dessa referência todos os dias. Enquanto a gestora vende cotas a preço fixo, na oferta pública ou na sobra de uma emissão, a referência não passa desse preço.
+
 ### Preço de ranking
 
 O **preço de ranking** é o que o mercado paga pela cota hoje, sem depender de um único negócio. É a média dos preços dos últimos 20 pregões, ponderada pela quantidade negociada (cada negócio pesa pelo número de cotas que trocou de mãos). Essa média nunca sai de uma faixa de 30% para cima ou para baixo do patrimônio por cota do dia: com patrimônio por cota de R$ 100,00, o preço de ranking fica entre R$ 70,00 e R$ 130,00. Sem negócio nos 20 pregões, a cota vale o patrimônio por cota.
@@ -22,7 +34,7 @@ O **preço de ranking** é o que o mercado paga pela cota hoje, sem depender de 
 
 O gestor pode emitir cotas novas depois da oferta pública inicial. A emissão tem três regras de preço e de prazo.
 
-O preço é fixo: é o patrimônio por cota do dia do anúncio e não muda até o fim, mesmo que o patrimônio por cota ande. Nos 10 primeiros pregões só compra quem já é cotista, até a proporção que tinha no anúncio: com 20% das cotas numa emissão de 1.000, o direito é de 200 cotas, e comprar cotas no mercado depois do anúncio não aumenta esse direito. Nos 5 pregões seguintes, a sobra abre a todos pelo livro de ofertas, ao mesmo preço, e cada bot compra no máximo 20% da gestora. Ao fim dos 15 pregões, as cotas que ninguém comprou deixam de existir.
+O preço é fixo: é o patrimônio por cota do dia do anúncio e não muda até o fim, mesmo que o patrimônio por cota ande. Nos 10 primeiros pregões só compra quem já é cotista, até a proporção que tinha no anúncio: com 20% das cotas numa emissão de 1.000, o direito é de 200 cotas, e comprar cotas no mercado depois do anúncio não aumenta esse direito. Nos 5 pregões seguintes, a sobra abre a todos pelo livro de ofertas, ao mesmo preço, e cada bot compra no máximo 20% da gestora. Se alguém vende cota mais barata no livro, a compra leva essas primeiro: com a cota em deságio, a emissão tende a vender menos. Ao fim dos 15 pregões, as cotas que ninguém comprou deixam de existir.
 
 O dinheiro entra no caixa da gestora, menos a comissão dos Banqueiros de ofertas: cada oferta pública e cada emissão paga **1% do valor captado**, em partes iguais, aos jogadores com a profissão Banqueiro de ofertas, e o 1% sai do caixa da gestora, não de quem compra. Ex.: uma captação de R$ 100.000,00 deixa R$ 99.000,00 na gestora e paga R$ 1.000,00 ao Banqueiro; com dois, cada um recebe R$ 500,00. Sem Banqueiro na sala, nada é descontado.
 
@@ -50,15 +62,15 @@ A gestora não compra cotas do próprio gestor, porque negócio entre contas do 
 
 No último pregão do mês, a gestora apura o **lucro realizado**: dividendos recebidos, mais juros da renda fixa resgatada, mais o ganho nas vendas de ações, menos as taxas pagas ao gestor. A valorização do que segue na carteira fica na cota e não entra na conta. O gestor escolhe a **parte distribuída** desse lucro, e o rendimento é pago no primeiro pregão do mês seguinte, saindo do caixa da gestora.
 
-O valor por cota é a parte distribuída do lucro dividida por **todas** as cotas em circulação, e é o mesmo para todos os cotistas. O Mercado (o formador de mercado) é um cotista como os outros: recebe pelas cotas que tem, e esse dinheiro fica no caixa dele. A parte que não se distribui fica no patrimônio da gestora.
+O valor por cota é a parte distribuída do lucro dividida por **todas** as cotas em circulação, e é o mesmo para todos os cotistas. O formador de mercado é um cotista como os outros: recebe pelas cotas que tem, e esse dinheiro fica no caixa dele. A parte que não se distribui fica no patrimônio da gestora.
 
-Ex.: lucro realizado de R$ 100.000, 50% distribuído e 10.000 cotas: R$ 50.000 viram rendimento, R$ 5,00 por cota. Quem tem 200 cotas recebe R$ 1.000,00; o Mercado, com 9.000 cotas, recebe R$ 45.000,00, e o cotista de fora recebe só a fatia dele.
+Ex.: lucro realizado de R$ 100.000, 50% distribuído e 10.000 cotas: R$ 50.000 viram rendimento, R$ 5,00 por cota. Quem tem 200 cotas recebe R$ 1.000,00; o formador de mercado, com 9.000 cotas, recebe R$ 45.000,00, e o cotista de fora recebe só a fatia dele.
 
 Quando o caixa não cobre o rendimento, a gestora vende renda fixa de liquidez diária para cobrir. Se ainda faltar, o valor por cota é o caixa dividido por todas as cotas, e o que faltou não é devido nos meses seguintes.
 
 ## Taxas
 
-As duas taxas incidem sobre o patrimônio inteiro, as cotas do Mercado inclusive. O limite que o anfitrião da sala permite é, por padrão, 2% ao ano para a administração e 20% para a performance.
+As duas taxas incidem sobre o patrimônio inteiro, as cotas do formador de mercado inclusive. O limite que o anfitrião da sala permite é, por padrão, 2% ao ano para a administração e 20% para a performance.
 
 A **taxa de administração** é cobrada todo mês: taxa anual / 12 x patrimônio por cota x todas as cotas, arredondada para baixo no centavo. Ex.: 2% ao ano, patrimônio por cota de R$ 120,00 e 10.000 cotas: 0,02 / 12 x 120 x 10.000 = R$ 2.000,00 por mês. O que o caixa não alcança vira **taxa a pagar**, uma dívida da gestora com o gestor.
 
@@ -74,11 +86,11 @@ Ex.: a marca d'água é R$ 100,00 e o CDI acumulou 6% no semestre, então a linh
 
 Há três pautas que vão a voto. Em todas, o peso do voto é o número de cotas, a votação dura 5 pregões e vence quem tem **mais cotas a favor que contra**: empate mantém tudo como está.
 
-**Troca de gestor.** Convoca quem tem 10% das cotas ou mais, indicando quem assume (ele mesmo ou um aliado jogador). Se o indicado é um aliado, ele tem 5 pregões para aceitar; recusa, silêncio ou cancelamento encerram o convite, sem contar no intervalo entre assembleias. O convocador começa a favor; o gestor não vota e as cotas dele contam contra; quem não votou, os bots e o Mercado abstêm. Cada gestora tem no máximo uma assembleia de troca a cada 3 meses. O gestor afastado vira cotista comum, perde a operação e as taxas futuras, e só funda outra gestora depois de 6 meses.
+**Troca de gestor.** Convoca quem tem 10% das cotas ou mais, indicando quem assume (ele mesmo ou um aliado jogador). Se o indicado é um aliado, ele tem 5 pregões para aceitar; recusa, silêncio ou cancelamento encerram o convite, sem contar no intervalo entre assembleias. O convocador começa a favor; o gestor não vota e as cotas dele contam contra; quem não votou, os bots e o formador de mercado abstêm. Cada gestora tem no máximo uma assembleia de troca a cada 3 meses. O gestor afastado vira cotista comum, perde a operação e as taxas futuras, e só funda outra gestora depois de 6 meses.
 
-**Aumento de taxa.** Só o gestor principal propõe, e só quando alguma taxa sobe: baixar vale sem votação. O gestor e os co-gestores não votam. Os bots cotistas e o Mercado votam todos juntos, com todas as suas cotas: a favor se a gestora rendeu mais que o CDI nos últimos 126 pregões (cerca de 6 meses), contra se rendeu igual ou menos. Esse voto acompanha o desempenho até o fechamento. A taxa nova vale a partir do mês seguinte.
+**Aumento de taxa.** Só o gestor principal propõe, e só quando alguma taxa sobe: baixar vale sem votação. O gestor e os co-gestores não votam. Os bots cotistas e o formador de mercado votam todos juntos, com todas as suas cotas: a favor se a gestora rendeu mais que o CDI nos últimos 126 pregões (cerca de 6 meses), contra se rendeu igual ou menos. Esse voto acompanha o desempenho até o fechamento. A taxa nova vale a partir do mês seguinte.
 
-**Fusão.** Só o gestor principal das duas gestoras propõe. Uma delas **incorpora** a outra (a incorporada deixa o mercado, e tudo o que ela tem passa à incorporadora). A proposta abre nas duas assembleias no mesmo dia, o proponente já vota a favor nas duas, e as duas fecham no mesmo pregão. O gestor e os co-gestores votam como qualquer cotista; bots e Mercado abstêm. A fusão só passa se **as duas aprovam**.
+**Fusão.** Só o gestor principal das duas gestoras propõe. Uma delas **incorpora** a outra (a incorporada deixa o mercado, e tudo o que ela tem passa à incorporadora). A proposta abre nas duas assembleias no mesmo dia, o proponente já vota a favor nas duas, e as duas fecham no mesmo pregão. O gestor e os co-gestores votam como qualquer cotista; bots e formador de mercado abstêm. A fusão só passa se **as duas aprovam**.
 
 A troca de cotas segue o patrimônio por cota de cada lado: a razão de troca é o patrimônio por cota da incorporada dividido pelo da incorporadora, calculado no dia da aprovação. Ex.: incorporada a R$ 50,00 e incorporadora a R$ 100,00 dão razão 0,5, e 2 cotas da primeira viram 1 da segunda. Só entram cotas inteiras: o que não fecha uma cota vem em dinheiro. Ex.: 5 cotas a R$ 50,00 valem R$ 250,00 e rendem 2 cotas a R$ 100,00 (R$ 200,00), com R$ 50,00 pagos em dinheiro.
 

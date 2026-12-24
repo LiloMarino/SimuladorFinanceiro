@@ -64,7 +64,7 @@ Quem tem 10% das cotas ou mais convoca pelo botão **Convocar**, indicando quem 
 
 ### Aumento de taxa
 
-Só o gestor principal leva a proposta, pelo diálogo de taxas. Ele e os co-gestores não votam; os bots e o Mercado votam a favor se a gestora rendeu mais que o CDI nos últimos 126 pregões. A taxa nova vale a partir do mês seguinte à aprovação.
+Só o gestor principal leva a proposta, pelo diálogo de taxas. Ele e os co-gestores não votam; os bots e o formador de mercado votam a favor se a gestora rendeu mais que o CDI nos últimos 126 pregões. A taxa nova vale a partir do mês seguinte à aprovação.
 
 ### Fusão
 

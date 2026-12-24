@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from backend.core.dto.fund import FundDistributionDTO
 from backend.features.funds.performance import (
-    PERFORMANCE_WINDOW,
+    NAV_HISTORY,
     NavPoint,
     cut_window,
     excess_return,
@@ -59,14 +59,14 @@ def test_excess_return_without_history_is_zero():
     assert excess_return([], Decimal(100), START, [], cdi("1.04")) == 0
 
 
-def test_the_window_has_one_hundred_and_twenty_six_points():
+def test_the_history_covers_the_window_of_every_day_of_the_monthly_average():
     points = [NavPoint(START + timedelta(days=i), Decimal(100)) for i in range(200)]
 
     cut = cut_window(points)
 
-    assert len(cut) == PERFORMANCE_WINDOW == 126
+    assert len(cut) == NAV_HISTORY == 126 + 20
     assert cut[-1] == points[-1]
-    assert cut[0] == points[-126]
+    assert cut[0] == points[-146]
 
 
 def test_what_the_fund_paid_per_quota_in_the_window_counts_as_return():

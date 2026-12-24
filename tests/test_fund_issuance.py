@@ -515,12 +515,12 @@ def test_buying_the_whole_right_keeps_the_share_when_the_whole_issuance_sells(
 
 
 # =========================
-# A foto do preço e a compra do Mercado na sobra
+# A foto do preço e a compra do formador de mercado na sobra
 # =========================
 
 
 def _flat_performance(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A cota rende igual ao CDI: só o ágio da foto move o Mercado."""
+    """A cota rende igual ao CDI: só o ágio da foto move o formador de mercado."""
     monkeypatch.setattr(
         FundBook, "_performance", lambda self, fund, nav, today: Decimal(0)
     )
@@ -531,7 +531,7 @@ def _announce_with_photo(
 ) -> tuple[Setup, Decimal]:
     """Anuncia 200 cotas com a foto dada; Ana usa os 20 do direito dela e a sobra abre com 180."""
     setup = _issuable(memory)
-    setup.book.get(TICKER).last_trade_price = photo
+    setup.book.get(TICKER).last_close = None if photo is None else float(photo)
     setup.book.announce_issuance(TICKER, Decimal(200))
     setup.book.subscribe_issuance(TICKER, ANA, Decimal(20))
     return setup, Decimal(180)
@@ -544,9 +544,9 @@ def _run_sessions(setup: Setup, last: int) -> None:
         setup.book.on_close(date(2020, 1, day))
 
 
-def test_announce_records_the_last_trade_price_as_the_book_price(memory: MemoryFunds):
+def test_announce_records_the_last_close_as_the_book_price(memory: MemoryFunds):
     setup = _issuable(memory)
-    setup.book.get(TICKER).last_trade_price = Decimal("110")
+    setup.book.get(TICKER).last_close = 110.0
 
     issuance = setup.book.announce_issuance(TICKER, Decimal(200))
 
@@ -568,7 +568,7 @@ def test_the_book_price_stays_fixed_until_the_issuance_ends(memory: MemoryFunds)
     setup, _ = _announce_with_photo(memory, Decimal("110"))
     fund = setup.book.get(TICKER)
 
-    fund.last_trade_price = Decimal("130")
+    fund.last_close = 130.0
     setup.tick(LEFTOVER_START)
 
     assert fund.issuance is not None and fund.issuance.book_price == 110
@@ -578,7 +578,7 @@ def test_the_book_price_stays_fixed_until_the_issuance_ends(memory: MemoryFunds)
 def test_the_maker_buys_the_fraction_of_the_leftover_that_the_premium_asks_in_the_last_session(
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
 ):
-    """Ágio de 10% sobre o limite de 20% leva metade da sobra de 180, paga com o caixa sintético do Mercado e sem comissão."""
+    """Ágio de 10% sobre o limite de 20% leva metade da sobra de 180, paga com o caixa sintético do formador de mercado e sem comissão."""
     _flat_performance(monkeypatch)
     setup, leftover = _announce_with_photo(memory, Decimal("110"))
     fund = setup.book.get(TICKER)
@@ -651,7 +651,7 @@ def test_the_maker_buys_by_performance_when_there_is_no_premium(
 def test_the_maker_buys_after_the_players_and_the_bots(
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
 ):
-    """O Mercado leva a fração do que sobrou depois de quem comprou no livro."""
+    """O formador de mercado leva a fração do que sobrou depois de quem comprou no livro."""
     _flat_performance(monkeypatch)
     setup, _ = _announce_with_photo(memory, Decimal("110"))
     fund = setup.book.get(TICKER)
@@ -659,7 +659,7 @@ def test_the_maker_buys_after_the_players_and_the_bots(
     setup.buy(80)
     _run_sessions(setup, 24)
 
-    # Sobraram 100 depois dos 80 comprados no livro: metade vai ao Mercado
+    # Sobraram 100 depois dos 80 comprados no livro: metade vai ao formador de mercado
     assert fund.account.quotas == QUOTAS + 20 + 80 + 50
 
 

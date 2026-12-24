@@ -99,7 +99,7 @@ export function voteShares(tally: AssemblyTally) {
     : { favor: 0, against: 0 };
 }
 
-/** As cotas que votaram e as que podem votar (o total menos bots, Mercado e quem opera a gestora). */
+/** As cotas que votaram e as que podem votar (o total menos bots, formador de mercado e quem opera a gestora). */
 export function participation(tally: AssemblyTally, nonVoting: string) {
   const voted = Number(tally.in_favor) + Number(tally.against);
   const eligible = Number(tally.total) - Number(nonVoting);

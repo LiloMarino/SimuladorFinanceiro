@@ -5,6 +5,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
+from statistics import fmean
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
@@ -61,10 +62,11 @@ from backend.core.fund_reference import (
     FundReference,
     maker_attractiveness,
     maker_leftover,
+    performance_premium,
 )
 from backend.core.indicators import index_daily_rate
 from backend.core.maker_account import DayTrades
-from backend.core.money import RealizedKind, round_cents, to_decimal
+from backend.core.money import RealizedKind, cents, round_cents, to_decimal
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import (
     format_quantity,
@@ -121,7 +123,9 @@ from backend.features.funds.fund_merge import (
 )
 from backend.features.funds.fund_offer import FundOffer
 from backend.features.funds.performance import (
+    NAV_HISTORY,
     PERFORMANCE_WINDOW,
+    PREMIUM_SESSIONS,
     NavPoint,
     cut_window,
     excess_return,
@@ -132,6 +136,12 @@ from backend.features.funds.ranking_price import (
     ranking_price,
 )
 from backend.features.market_maker.candle import close_candle
+from backend.features.market_maker.deviation import (
+    Noise,
+    next_deviation,
+    seeded_noise,
+    ticker_seed,
+)
 from backend.features.market_maker.maker import MarketMaker
 from backend.features.market_maker.sessions import window_end, window_session
 from backend.features.notifications.news import Headline
@@ -276,10 +286,12 @@ class Fund:
     days: list[TradedDay] = field(default_factory=list)
     # O PL por cota dos últimos pregões fechados, em ordem cronológica, para o desempenho
     navs: list[NavPoint] = field(default_factory=list)
+    # O prêmio do desempenho de cada pregão fechado que entra na média do preço
+    premiums: dict[date, float] = field(default_factory=dict)
     nav: Decimal | None = None
     last_close: float | None = None
-    # O preço do último negócio da cota, de pregões já fechados; nulo se nunca negociou
-    last_trade_price: Decimal | None = None
+    # O último pregão com o desvio do preço calculado e o desvio dele, em log; nulo antes do primeiro
+    deviation: tuple[date, float] | None = None
     # O relatório mensal do último fechamento de mês, guardado pelo dia da virada que o gerou
     report: tuple[date, FundReportDTO] | None = None
     # A emissão aberta e o direito de preferência de cada jogador (por id de jogador)
@@ -307,6 +319,11 @@ class Fund:
     @property
     def ticker(self) -> str:
         return self.terms.ticker
+
+    @property
+    def market_close(self) -> Decimal | None:
+        """O último fechamento da cota; nulo antes do primeiro pregão."""
+        return _decimal_or_none(self.last_close)
 
     @property
     def listed(self) -> bool:
@@ -356,8 +373,13 @@ class FundBook:
         automatic: Callable[[UUID], bool] | None = None,
         stop_automatic: Callable[[Fund, str], None] | None = None,
         teams: Callable[[], dict[int, int]] | None = None,
+        seed: int = 0,
+        noise: Noise = seeded_noise,
     ) -> None:
         self._simulation_id = simulation_id
+        # A semente da partida e o ruído diário do preço de cada cota
+        self._seed = seed
+        self._noise = noise
         self._engine = engine
         self._client_of_player = client_of_player
         self._publish = publish
@@ -498,14 +520,14 @@ class FundBook:
         return None if self.automatic(fund) else self.frozen_until(fund)
 
     def price(self, fund: Fund) -> Decimal | None:
-        """O preço do último negócio da cota: o de hoje se já negociou, senão o do último pregão com negócio."""
+        """O preço da cota no mercado: o último negócio de hoje, senão o último fechamento."""
         today = fund.account.day
-        return today.close if today.open is not None else fund.last_trade_price
+        return today.close if today.open is not None else fund.market_close
 
     def summary(
         self, fund: Fund, nicknames: Mapping[int, str] | None = None
     ) -> FundSummaryDTO:
-        """A gestora com o PL por cota de agora, o preço de ranking, o último negócio, a oferta e o congelamento.
+        """A gestora com o PL por cota de agora, o preço de ranking, o preço no mercado, a oferta e o congelamento.
 
         `nicknames` são os apelidos por id de jogador; sem eles a consulta lê os participantes.
         """
@@ -903,7 +925,7 @@ class FundBook:
                 ends_on=ends_on,
                 sold=Decimal(0),
                 closed_on=None,
-                book_price=fund.last_trade_price,
+                book_price=fund.market_close,
             ),
             rights,
         )
@@ -1174,10 +1196,10 @@ class FundBook:
             fund.account.offer_remaining = leftover if leftover > 0 else None
 
     def _maker_buys_leftover(self, fund: Fund, today: date) -> None:
-        """No último pregão da sobra, depois dos jogadores e dos bots, o Mercado compra a fração da sobra que a atratividade da cota pede.
+        """No último pregão da sobra, depois dos jogadores e dos bots, o formador de mercado compra a fração da sobra que a atratividade da cota pede.
 
         A atratividade é o maior entre o prêmio do desempenho e o ágio da foto; as cotas nascem
-        nas mãos do Mercado ao preço fixo da emissão, pagas com o caixa sintético dele.
+        nas mãos do formador de mercado ao preço fixo da emissão, pagas com o caixa sintético dele.
         """
         issuance, account = fund.issuance, fund.account
         left = account.offer_remaining
@@ -2322,10 +2344,15 @@ class FundBook:
             self._maker_buys_leftover(fund, today)
             trades = fund.account.take_day()
             stock = self._engine.stocks[fund.ticker]
-            candle = close_candle(stock, today, trades, fund.last_close, fund.nav)
+            candle = close_candle(
+                stock,
+                today,
+                trades,
+                fund.last_close,
+                fund.nav,
+                idle_close=self._reference_price(fund, fund.nav, today),
+            )
             fund.last_close = candle.close
-            if trades.open is not None:
-                fund.last_trade_price = trades.close
             fund.days = [*fund.days, TradedDay(trades.quantity, trades.value)][
                 -RANKING_WINDOW:
             ]
@@ -2667,9 +2694,7 @@ class FundBook:
         repository.fund.drop_days_from(terms.id, after)
         repository.fund.drop_offer_sales_from(terms.id, after)
         repository.fund.drop_distributions_from(terms.id, after)
-        days = repository.fund.days(
-            terms.id, after, max(RANKING_WINDOW, PERFORMANCE_WINDOW)
-        )
+        days = repository.fund.days(terms.id, after, max(RANKING_WINDOW, NAV_HISTORY))
         # A retomada desfaz as ordens abertas: a recompra em aberto fica cancelada
         repository.fund.cancel_open_buybacks(terms.id)
         issuance = next(
@@ -2693,11 +2718,6 @@ class FundBook:
             navs=cut_window([NavPoint(d.day, d.nav) for d in days]),
             last_close=repository.fund.last_close(
                 self._simulation_id, terms.stock_id, self._engine.current_date
-            ),
-            last_trade_price=_decimal_or_none(
-                repository.fund.last_traded_close(
-                    self._simulation_id, terms.stock_id, self._engine.current_date
-                )
             ),
             issuance=issuance,
             issuance_rights={
@@ -2836,7 +2856,9 @@ class FundBook:
         A janela termina no pregão anterior a `today`, de manhã e no fechamento do dia.
         """
         points = [point for point in fund.navs if point.day < today]
-        return excess_return(points, nav, today, fund.distributions, cdi_growth)
+        return excess_return(
+            points[-PERFORMANCE_WINDOW:], nav, today, fund.distributions, cdi_growth
+        )
 
     def _beat_cdi(self, fund: Fund, today: date) -> bool:
         """Se a gestora rendeu acima do CDI na janela de desempenho; igual ao CDI, ou sem PL, é não."""
@@ -2872,9 +2894,58 @@ class FundBook:
             ),
         )
 
+    def _deviation(self, fund: Fund, today: date) -> float:
+        """O desvio em log do preço da cota no pregão de `today`; 0 na estreia.
+
+        Sai só da semente e dos dias úteis desde a estreia: a partida retomada refaz o mesmo
+        desvio que teria ao vivo.
+        """
+        if fund.terms.listed_on is None:
+            return 0.0
+        day, value = fund.deviation or (fund.terms.listed_on, 0.0)
+        seed = ticker_seed(self._seed, fund.ticker)
+        while (session := next_business_day(day)) <= today:
+            day = session
+            value = next_deviation(value, self._noise(seed, day))
+        fund.deviation = (day, value)
+        return value
+
+    def _premium(self, fund: Fund, nav: Decimal, today: date) -> float:
+        """O prêmio do desempenho no preço da cota: a média dos últimos `PREMIUM_SESSIONS`
+        pregões, contando o de hoje.
+
+        O prêmio de um pregão fechado sai do PL por cota e da janela dele: a partida retomada
+        chega à mesma média que teria ao vivo.
+        """
+        closed = [point for point in fund.navs if point.day < today]
+        fund.premiums = {
+            point.day: fund.premiums[point.day]
+            if point.day in fund.premiums
+            else self._day_premium(fund, point.nav, point.day)
+            for point in closed[1 - PREMIUM_SESSIONS :]
+        }
+        return fmean([*fund.premiums.values(), self._day_premium(fund, nav, today)])
+
+    def _day_premium(self, fund: Fund, nav: Decimal, day: date) -> float:
+        return performance_premium(float(self._performance(fund, nav, day)))
+
+    def _reference_price(self, fund: Fund, nav: Decimal, today: date) -> Decimal:
+        """O preço em volta do qual a cota negocia hoje: o PL por cota com o prêmio médio do
+        desempenho e o desvio do dia.
+
+        Com o emissor vendendo a preço fixo, ele é o teto: a cota está à venda por ele no livro.
+        """
+        factor = (1 + self._premium(fund, nav, today)) * math.exp(
+            self._deviation(fund, today)
+        )
+        price = cents(nav * to_decimal(factor))
+        if fund.account.offer_remaining is not None:
+            price = min(price, fund.issuance.price if fund.issuance else nav)
+        return price
+
     def _refresh_orders(self, fund: Fund, today: date) -> None:
-        """A escada do formador e a ordem de venda do emissor: ao PL do dia na oferta de abertura,
-        ao preço fixo do anúncio na sobra da emissão."""
+        """A escada do formador, em volta do preço de referência do dia, e a ordem de venda do
+        emissor: ao PL do dia na oferta de abertura, ao preço fixo do anúncio na sobra da emissão."""
         if fund.nav is None:
             return
         issuance = fund.issuance
@@ -2882,7 +2953,7 @@ class FundBook:
         selling = fund.account.offer_remaining is not None
         self._maker.refresh(
             fund.ticker,
-            float(fund.nav),
+            float(self._reference_price(fund, fund.nav, today)),
             fund.account.quotas,
             today,
             bid_ceiling=fair_value if selling else None,

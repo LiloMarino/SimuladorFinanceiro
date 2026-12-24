@@ -17,9 +17,9 @@ export type IssuanceRow = {
   unsoldReason: string | null;
 };
 
-/** Bots e Mercado compram no último pregão da sobra: o bot quando o preço cabe no valor que dá à cota, o Mercado quando há desempenho acima do CDI ou ágio. */
+/** Os bots e o formador de mercado compram no último pregão da sobra: o bot quando o preço cabe no valor que dá à cota, o formador de mercado quando há desempenho acima do CDI ou ágio. */
 const UNSOLD_REASON =
-  "Encerrada sem venda: ninguém comprou, nenhum bot achou o preço dentro do valor que dá à cota e o Mercado não viu desempenho acima do CDI nem ágio.";
+  "Encerrada sem venda: ninguém comprou, nenhum bot achou o preço dentro do valor que dá à cota e o formador de mercado não viu desempenho acima do CDI nem ágio.";
 
 const investors = (count: number) => `${count} ${count === 1 ? "investidor" : "investidores"}`;
 

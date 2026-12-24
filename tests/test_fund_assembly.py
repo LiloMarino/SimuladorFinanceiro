@@ -716,7 +716,7 @@ def test_manager_and_comanagers_do_not_vote_the_fee(memory: MemoryFunds):
     fund = setup.book.get(TICKER)
     _performance(setup, beats_cdi=True)
     result = setup.book._assemblies.score(fund, FEE)
-    # Pesam Ana (300), o bot (100) e o Mercado; as 400 do gestor e as 200 do co-gestor ficam fora
+    # Pesam Ana (300), o bot (100) e o formador de mercado; as 400 do gestor e as 200 do co-gestor ficam fora
     automatic = Decimal(100) + fund.account.maker_quotas
     assert (result.in_favor, result.against) == (Decimal(300) + automatic, Decimal(0))
 
@@ -867,12 +867,12 @@ def test_an_open_vote_is_pending_for_who_can_vote_and_has_not_voted(
 
 
 # =========================
-# Bots e Mercado no aumento de taxa
+# Bots e formador de mercado no aumento de taxa
 # =========================
 
 
 def test_fee_tally_weighs_the_automatic_quotas_on_the_side_given():
-    """Os 150 de bots e Mercado pesam a favor ou contra; o gestor (300) segue fora."""
+    """Os 150 de bots e formador de mercado pesam a favor ou contra; o gestor (300) segue fora."""
     kwargs = {
         "total": Decimal(1000),
         "holdings": {1: Decimal(300), 3: Decimal(100)},
@@ -943,7 +943,7 @@ def test_a_fee_vote_without_history_counts_bots_and_the_market_against(
 def test_the_manager_with_most_of_the_quotas_raises_the_fee_only_when_the_fund_beats_the_cdi(
     memory: MemoryFunds, beats_cdi: bool, expected: bool
 ):
-    """O gestor (e a Ana, Beto e Caio) saem das cotas; só bots e Mercado decidem."""
+    """O gestor (e a Ana, Beto e Caio) saem das cotas; só bots e formador de mercado decidem."""
     setup = _assemblable(memory)
     fund = setup.book.get(TICKER)
     # Os jogadores passam as cotas ao gestor, que ainda compra mais: ele fica com 90% do total
@@ -979,7 +979,7 @@ def test_the_vote_of_bots_and_the_market_follows_the_performance_until_the_close
     assert not setup.book._assemblies.score(fund, FEE).wins
     _close_all_sessions(setup)
     assert fund.assembly_history[-1].status is FundAssemblyStatus.REJECTED
-    # O fechamento grava o placar apurado, com bots e Mercado contra
+    # O fechamento grava o placar apurado, com bots e formador de mercado contra
     assert fund.assembly_history[-1].against_quotas == Decimal(100) + (
         fund.account.maker_quotas
     )
@@ -994,7 +994,7 @@ def test_operators_stay_out_of_the_fee_vote_with_bots_voting(memory: MemoryFunds
 
     result = setup.book._assemblies.score(fund, FEE)
 
-    # Gestor (400) e co-gestor (200) não pesam; contra só o bot e o Mercado
+    # Gestor (400) e co-gestor (200) não pesam; contra só o bot e o formador de mercado
     assert result.against == Decimal(100) + fund.account.maker_quotas
     assert result.in_favor == Decimal(0)
     # Fora de quem pode votar: o gestor, o co-gestor e o que sobra do total
@@ -1033,7 +1033,7 @@ def test_swap_and_merge_votes_have_no_bot_or_market_vote(memory: MemoryFunds):
     swap = setup.book._assemblies.score(fund, SWAP)
     merge = setup.book._assemblies.score(fund, FundAssemblyAgenda.MERGE)
 
-    # Só o convocador (Ana, 300) vota na troca; Bots e Mercado abstêm em ambas as pautas
+    # Só o convocador (Ana, 300) vota na troca; Bots e formador de mercado abstêm em ambas as pautas
     assert (swap.in_favor, swap.against) == (Decimal(300), Decimal(400))
     assert (merge.in_favor, merge.against) == (Decimal(0), Decimal(0))
     panel = setup.book.assembly_panel(fund, ANA, {}, {})

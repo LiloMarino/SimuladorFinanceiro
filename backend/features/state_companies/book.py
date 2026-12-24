@@ -2,7 +2,6 @@
 
 import calendar
 import logging
-import random
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -35,6 +34,7 @@ from backend.core.utils import (
     next_business_day,
     required,
 )
+from backend.features.market_maker.deviation import ticker_seed
 from backend.features.market_maker.sessions import window_end
 from backend.features.state_companies import (
     fair_value,
@@ -259,7 +259,7 @@ class StateCompanyBook:
             size=size,
             invested=invested,
             mean_return=fair_value.mean_annual_return(real_interest),
-            seed=random.Random(f"{self._seed}:{ticker}").getrandbits(31),
+            seed=ticker_seed(self._seed, ticker),
             founded_on=today,
         )
         self._companies[ticker] = company

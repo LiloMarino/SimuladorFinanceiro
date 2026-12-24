@@ -5,10 +5,10 @@ import { AssemblyScoreboard } from "./assembly-scoreboard";
 
 type AutoVote = NonNullable<AssemblyCurrent["bots"]>;
 
-// A linha leva o nome no title; "Mercado" solto também aparece no rótulo da dica
+// A linha leva o nome no title; o nome solto também aparece no rótulo da dica
 const BOTS_LABEL = 'title="Bots cotistas"';
-const MARKET_LABEL = 'title="Mercado"';
-const HINT_LABEL = 'aria-label="Como bots e Mercado votam"';
+const MARKET_LABEL = 'title="Formador de mercado"';
+const HINT_LABEL = 'aria-label="Como os bots e o formador de mercado votam"';
 
 const autoVote = (overrides: Partial<AutoVote> = {}): AutoVote => ({
   quotas: "300",
@@ -59,7 +59,7 @@ const render = (current: AssemblyCurrent) =>
   renderToStaticMarkup(<AssemblyScoreboard assembly={current} tally={current.tally ?? tally()} />);
 
 describe("AssemblyScoreboard", () => {
-  it("no aumento de taxa mostra Bots cotistas e Mercado em linhas separadas e a dica da regra", () => {
+  it("no aumento de taxa mostra Bots cotistas e formador de mercado em linhas separadas e a dica da regra", () => {
     const html = render(assembly());
 
     expect(html).toContain(BOTS_LABEL);
@@ -67,14 +67,14 @@ describe("AssemblyScoreboard", () => {
     expect(html).toContain(HINT_LABEL);
   });
 
-  it("sem cotas de bots, some a linha dos bots e a do Mercado fica", () => {
+  it("sem cotas de bots, some a linha dos bots e a do formador de mercado fica", () => {
     const html = render(assembly({ bots: autoVote({ quotas: "0", share: "0" }) }));
 
     expect(html).not.toContain(BOTS_LABEL);
     expect(html).toContain(MARKET_LABEL);
   });
 
-  it("sem cotas do Mercado, some a linha do Mercado e a dos bots fica", () => {
+  it("sem cotas do formador de mercado, some a linha do formador de mercado e a dos bots fica", () => {
     const html = render(assembly({ market: autoVote({ quotas: "0", share: "0" }) }));
 
     expect(html).toContain(BOTS_LABEL);
@@ -96,7 +96,7 @@ describe("AssemblyScoreboard", () => {
     expect(html).toContain("O formador de mercado e os bots não votam.");
   });
 
-  it("na troca de gestor e na fusão o painel não traz bots nem Mercado e as linhas não aparecem", () => {
+  it("na troca de gestor e na fusão o painel não traz bots nem formador de mercado e as linhas não aparecem", () => {
     for (const agenda of ["REPLACE_MANAGER", "MERGE"] as const) {
       const html = render(assembly({ agenda, fee: null, bots: null, market: null }));
 

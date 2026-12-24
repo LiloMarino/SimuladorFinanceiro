@@ -278,7 +278,7 @@ def test_ranking_counts_the_quotas_once_and_keeps_the_fund_out_as_a_player(start
     assert sim._engine.get_cash(fund.account.client_id) == fund_cash - received
 
     # A gestora não é jogador: sem carteira de usuário, sem snapshot e sem linha no ranking
-    assert set(repository.player.ids(sim.settings.id)) == {ana.id}
+    assert set(repository.player.ids(sim.settings.id).values()) == {ana.id}
     history = repository.statistics.get_players_history([sim.settings.id])
     assert [h.player_nickname for h in history] == ["Ana"]
     last = history[0].history[-1]
@@ -568,7 +568,7 @@ def run_days(sim: Simulation, days: int) -> None:
         sim.next_tick()
 
 
-def test_list_shows_the_last_trade_price_and_the_manager_nickname(started):  # noqa: F811
+def test_list_shows_the_market_price_and_the_manager_nickname(started):  # noqa: F811
     sim, ana = empty_match("Bruno")
     bruno = player(sim, "Bruno")
     fund_id = fund_with_cash(sim, ana)
@@ -606,7 +606,7 @@ def test_holders_are_listed_from_the_largest_with_color_and_share(started):  # n
 
     assert [(h.kind, h.nickname, h.quotas, h.color) for h in page.holders] == [
         ("player", "Ana", 50, "chart-1"),
-        ("maker", "Mercado", 7, None),
+        ("maker", "Formador de mercado", 7, None),
         ("player", "Bruno", 5, "chart-2"),
     ]
     assert page.holders[0].player_id == ana.id

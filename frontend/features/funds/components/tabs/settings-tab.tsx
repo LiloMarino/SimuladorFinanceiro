@@ -26,7 +26,7 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
   const [points, setPoints] = useState(start);
   const setDistribution = useSetFundDistribution(fund.id);
 
-  // O rendimento é dividido entre todas as cotas em circulação, as do Mercado inclusive
+  // O rendimento é dividido entre todas as cotas em circulação, as do formador de mercado inclusive
   const total = Number(fund.quotas);
   const profit = Number(plan.realized_profit);
   const perQuotaAt = (value: number) => (total > 0 ? distributedOf(profit, value) / total : 0);

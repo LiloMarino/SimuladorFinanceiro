@@ -21,7 +21,7 @@ const BUYERS: { name: string; note: string; bought: number; swatch: Swatch }[] =
   { name: "Você", note: "10% das novas", bought: ISSUANCE.right, swatch: "strong" },
   { name: "Outros cotistas", note: "a parte de cada um", bought: othersBuy, swatch: "soft" },
   { name: "Bots cotistas", note: "no 15º pregão", bought: botsBuy, swatch: "bot" },
-  { name: "Mercado", note: "ágio de 10%: metade", bought: ISSUANCE.market, swatch: "market" },
+  { name: "Formador de mercado", note: "ágio de 10%: metade", bought: ISSUANCE.market, swatch: "market" },
 ];
 
 // Os quadrados são pintados em sequência: cada comprador começa onde o anterior parou

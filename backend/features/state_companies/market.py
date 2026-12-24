@@ -14,6 +14,7 @@ from backend.core.enum import IndicatorSeries, StateCompanyStatus
 from backend.core.maker_account import MakerAccount
 from backend.core.utils import required
 from backend.features.market_maker.candle import close_candle
+from backend.features.market_maker.deviation import Noise, seeded_noise
 from backend.features.market_maker.maker import MarketMaker
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.state_companies import reference
@@ -42,7 +43,7 @@ class StateCompanyMarket:
         simulation_id: int,
         engine: SimulationEngine,
         book: StateCompanyBook,
-        noise: reference.Noise = reference.seeded_noise,
+        noise: Noise = seeded_noise,
     ) -> None:
         self._simulation_id = simulation_id
         self._engine = engine

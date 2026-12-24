@@ -1,40 +1,14 @@
 """Desvio do preço da estatal fundada em volta do valor justo: a bolsa da partida mais um ruído próprio, que volta ao valor justo com o tempo."""
 
-import random
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 
 from backend.core.volatility import log_return as daily_log_return
+from backend.features.market_maker.deviation import Noise, next_deviation, seeded_noise
 
 # Quanto do retorno diário do Ibovespa da partida (em log) a ação acompanha
 MARKET_BETA = 0.8
-
-# Desvio-padrão do ruído próprio da ação, em log por pregão
-NOISE_VOLATILITY = 0.012
-
-# Pregões para o desvio inteiro (bolsa e ruído) cair pela metade
-HALF_LIFE_SESSIONS = 30
-
-# Fração do desvio que sobra de um pregão para o seguinte: a raiz 30 de 1/2
-PERSISTENCE = 0.5 ** (1 / HALF_LIFE_SESSIONS)
-
-# O ruído do pregão: gaussiano de média 0, semeado por (semente, dia)
-type Noise = Callable[[int, date], float]
-
-
-def seeded_noise(seed: int, day: date) -> float:
-    """O ruído do dia: o mesmo (seed, day) dá sempre o mesmo valor."""
-    return random.Random(f"{seed}:{day.isoformat()}").gauss(0.0, NOISE_VOLATILITY)
-
-
-def no_noise(_seed: int, _day: date) -> float:
-    return 0.0
-
-
-def next_deviation(previous: float, market_return: float, noise: float) -> float:
-    """O desvio em log do pregão: a parte que persiste do anterior, o beta vezes o retorno da bolsa e o ruído."""
-    return PERSISTENCE * previous + MARKET_BETA * market_return + noise
 
 
 def deviation_path(
@@ -53,7 +27,9 @@ def deviation_path(
     path: list[float] = []
     current = initial
     for day, market_return in returns:
-        current = next_deviation(current, market_return, noise(seed, day))
+        current = next_deviation(
+            current, MARKET_BETA * market_return + noise(seed, day)
+        )
         path.append(current)
     return path
 

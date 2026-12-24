@@ -50,12 +50,12 @@ export const NAV_PER_QUOTA: MetricInfo = {
 
 export const MARKET_PRICE: MetricInfo = {
   label: "Preço no mercado",
-  description: "O último preço a que a cota foi negociada",
+  description: "Quanto a cota custa hoje no livro de ofertas",
   definition:
-    "É o preço do último negócio da cota no livro de ofertas. Pode ficar acima ou abaixo do patrimônio por cota, conforme a procura.",
+    "É o último negócio de hoje ou, sem negócio, o fechamento do pregão anterior. Ele muda todo dia, mesmo sem ninguém negociar, e pode ficar acima ou abaixo do patrimônio por cota.",
   example: "Ex.: a cota vale R$ 128,40 pelo patrimônio, mas alguém pagou R$ 141,20: é o preço no mercado.",
   reading:
-    "Preço acima do patrimônio por cota é ágio: o mercado aposta no gestor. Abaixo é deságio: o mercado desconfia, ou há cotista com pressa de vender.",
+    "Preço acima do patrimônio por cota é ágio: a gestora vem rendendo mais que o CDI, ou alguém comprou com pressa. Abaixo é deságio: ela vem rendendo menos, ou alguém vendeu com pressa.",
   format: (value) => `${value}`,
   topic: "fund-premium",
 };
@@ -105,7 +105,7 @@ export const PREMIUM: MetricInfo = {
   example:
     "Ex.: R$ 141,20 ÷ R$ 128,40 = P/VP 1,10, ou seja, +10,0% de ágio: quem compra paga R$ 12,80 a mais por cota do que ela vale. P/VP 0,90 seria 10% de deságio.",
   reading:
-    "Ágio é bom para o gestor, que vende cotas mais caras na oferta, e ruim para quem compra, que paga a mais. Deságio é o contrário. Perto de zero, o preço é justo.",
+    "Com ágio, quem compra paga a mais e quem vende recebe a mais; com deságio é o contrário. O preço tende ao ágio quando a gestora rende mais que o CDI por meses e ao deságio quando rende menos. O deságio também cresce quando o patrimônio sobe antes do preço.",
   format: (value) => `${value}%`,
   topic: "fund-premium",
 };
@@ -200,10 +200,11 @@ export const OFFER_COMMISSION: MetricInfo = {
 
 export const ISSUANCE_ESTIMATE: MetricInfo = {
   label: "Captação estimada",
-  description: "Quanto os bots cotistas e o Mercado devem comprar da sobra",
-  definition: "O que bots cotistas e o Mercado devem comprar da sobra, no último pregão dela, já sem a comissão.",
+  description: "Quanto os bots cotistas e o formador de mercado devem comprar da sobra",
+  definition:
+    "O que bots cotistas e o formador de mercado devem comprar da sobra, no último pregão dela, já sem a comissão.",
   example: "Ex.: sobra de 200 cotas a R$ 100 com ágio de 10% → cerca de R$ 11.470.",
-  reading: "Faixa em zero: nenhum bot acha o preço justo, e o Mercado não vê ágio nem lucro acima do CDI.",
+  reading: "Faixa em zero: nenhum bot acha o preço justo, e o formador de mercado não vê ágio nem lucro acima do CDI.",
   format: (value) => `${value}`,
   topic: "fund-issuance",
 };
@@ -250,7 +251,7 @@ export const YIELD_PER_QUOTA: MetricInfo = {
   label: "Rendimento por cota",
   description: "Quanto cada cota recebeu em dinheiro no mês",
   definition:
-    "É o lucro distribuído dividido por todas as cotas da gestora. O valor por cota é o mesmo para todos, o Mercado inclusive: ele recebe pelas cotas que tem, e esse dinheiro fica no caixa dele.",
+    "É o lucro distribuído dividido por todas as cotas da gestora. O valor por cota é o mesmo para todos, o formador de mercado inclusive: ele recebe pelas cotas que tem, e esse dinheiro fica no caixa dele.",
   example: "Ex.: R$ 9.500 distribuídos para 1.000 cotas: R$ 9,50 por cota. Quem tem 40 cotas recebe R$ 380,00.",
   reading:
     "Compare com o patrimônio por cota: R$ 9,50 sobre uma cota de R$ 125,00 é 7,6% no mês. Rendimento alto sustentado por meses é sinal de carteira que realiza lucro de verdade.",
