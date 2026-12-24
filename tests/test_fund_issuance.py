@@ -13,6 +13,7 @@ from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
 )
+from backend.core.fund_reference import NEUTRAL_AUDIENCES
 from backend.features.funds.fund_book import FundBook, issuance_windows
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.funds.fund_preview import FundPreviewBuilder
@@ -519,10 +520,19 @@ def test_buying_the_whole_right_keeps_the_share_when_the_whole_issuance_sells(
 # =========================
 
 
-def _flat_performance(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A cota rende igual ao CDI: só o ágio da foto move o formador de mercado."""
+# Um fio acima do CDI: passa na porta do desempenho sem levar uma cota sozinho
+BARELY_ABOVE_CDI = Decimal("0.000001")
+
+
+def _performing(
+    monkeypatch: pytest.MonkeyPatch, performance: Decimal = BARELY_ABOVE_CDI
+) -> None:
+    """A cota rende `performance` sobre o CDI e os dois públicos compram pela atratividade pura."""
     monkeypatch.setattr(
-        FundBook, "_performance", lambda self, fund, nav, today: Decimal(0)
+        FundBook, "_performance", lambda self, fund, nav, today: performance
+    )
+    monkeypatch.setattr(
+        FundBook, "audiences", lambda self, fund, nav, today: NEUTRAL_AUDIENCES
     )
 
 
@@ -604,7 +614,7 @@ def test_the_maker_buys_the_fraction_of_the_leftover_that_the_premium_asks_in_th
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
 ):
     """Ágio de 10% sobre o limite de 20% leva metade da sobra de 180, paga com o caixa sintético do formador de mercado e sem comissão."""
-    _flat_performance(monkeypatch)
+    _performing(monkeypatch)
     setup, leftover = _announce_with_photo(memory, Decimal("110"))
     fund = setup.book.get(TICKER)
     maker_before = fund.account.maker_quotas
@@ -633,7 +643,7 @@ def test_the_maker_buys_the_fraction_of_the_leftover_that_the_premium_asks_in_th
 def test_the_maker_takes_the_whole_leftover_when_the_premium_reaches_the_limit(
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
 ):
-    _flat_performance(monkeypatch)
+    _performing(monkeypatch)
     setup, _ = _announce_with_photo(memory, Decimal("125"))
     fund = setup.book.get(TICKER)
 
@@ -644,11 +654,12 @@ def test_the_maker_takes_the_whole_leftover_when_the_premium_reaches_the_limit(
     assert closed.sold == 200
 
 
-def test_the_maker_buys_nothing_without_premium_or_performance(
-    memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("performance", [Decimal(0), Decimal("-0.02")])
+def test_the_maker_buys_nothing_without_performance_above_the_cdi_even_with_premium(
+    memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch, performance: Decimal
 ):
-    _flat_performance(monkeypatch)
-    setup, _ = _announce_with_photo(memory, None)
+    _performing(monkeypatch, performance)
+    setup, _ = _announce_with_photo(memory, Decimal("125"))
     fund = setup.book.get(TICKER)
 
     _run_sessions(setup, 24)
@@ -662,9 +673,7 @@ def test_the_maker_buys_by_performance_when_there_is_no_premium(
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
 ):
     """Desempenho de 5 pontos sobre o CDI dá prêmio de 10%: metade da sobra."""
-    monkeypatch.setattr(
-        FundBook, "_performance", lambda self, fund, nav, today: Decimal("0.05")
-    )
+    _performing(monkeypatch, Decimal("0.05"))
     setup, _ = _announce_with_photo(memory, None)
     fund = setup.book.get(TICKER)
 
@@ -677,7 +686,7 @@ def test_the_maker_buys_after_the_players_and_the_bots(
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
 ):
     """O formador de mercado leva a fração do que sobrou depois de quem comprou no livro."""
-    _flat_performance(monkeypatch)
+    _performing(monkeypatch)
     setup, _ = _announce_with_photo(memory, Decimal("110"))
     fund = setup.book.get(TICKER)
     setup.tick(LEFTOVER_START)

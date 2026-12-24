@@ -25,7 +25,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { useBotStrategies } from "@/shared/hooks/queries/useBotStrategies";
 import { useBotTickers } from "@/shared/hooks/queries/useBotTickers";
 import { RANDOM_STRATEGY, type BotFormValues, type TakenSlot } from "@/shared/lib/bot-form";
-import { drawBotName, isDrawnName, nameTaken } from "@/shared/lib/bot-names";
+import { drawBotName, isDrawnName, nameTaken, namingChanged } from "@/shared/lib/bot-names";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG } from "@/shared/lib/name-limit";
 import { PLAYER_SWATCHES, playerOwners } from "@/shared/lib/player-colors";
 import { PROFESSIONS } from "@/shared/lib/professions";
@@ -309,7 +309,7 @@ function BotForm({
     form.setValue("strategyKey", next.key);
     // O nome sorteado acompanha a estratégia; o digitado fica
     if (isDrawnName(nickname, strategy)) {
-      form.setValue("nickname", drawBotName(next, takenNames), { shouldValidate: true });
+      form.setValue("nickname", drawBotName(next, takenNames, drafts[next.key] ?? {}), { shouldValidate: true });
     }
   };
 
@@ -333,8 +333,13 @@ function BotForm({
     void form.trigger();
   };
 
-  const setDraft = (next: BotFormValues["drafts"][string]) =>
+  const setDraft = (next: BotFormValues["drafts"][string]) => {
     form.setValue("drafts", { ...drafts, [strategy.key]: next }, { shouldValidate: true });
+    // O nome sorteado acompanha os parâmetros que o nome pede; o digitado fica
+    if (namingChanged(strategy, draft, next) && isDrawnName(nickname, strategy)) {
+      form.setValue("nickname", drawBotName(strategy, takenNames, next), { shouldValidate: true });
+    }
+  };
 
   const submit = form.handleSubmit((formValues) => {
     const params = random ? {} : values;
@@ -532,7 +537,7 @@ function BotForm({
                     error={fieldState.error}
                     help={nameHelp}
                     onDraw={() =>
-                      form.setValue("nickname", drawBotName(strategy, [...takenNames, nickname]), {
+                      form.setValue("nickname", drawBotName(strategy, [...takenNames, nickname], draft), {
                         shouldValidate: true,
                       })
                     }

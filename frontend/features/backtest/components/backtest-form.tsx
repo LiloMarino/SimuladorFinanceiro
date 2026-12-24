@@ -100,6 +100,7 @@ export function BacktestForm({ setup, futures, strategies, tickerOptions, values
       nickname: drawBotName(
         strategy,
         list.map((p) => p.nickname),
+        source.drafts[strategy.key] ?? {},
       ),
       color: nextFreeColor(list),
     });

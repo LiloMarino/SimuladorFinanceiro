@@ -38,6 +38,8 @@ Depois da oferta pública, o gestor pode pôr dinheiro novo na gestora de dois j
 
 No diálogo, o gestor escolhe a quantidade, até o total de cotas que existem hoje, e vê antes de confirmar quanto entra no caixa, o que acontece com o controle e, com a regra ligada, quanto há de [dinheiro dos investidores](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) livre. O preço é o patrimônio por cota do dia do anúncio e não muda até o fim. Nos 10 primeiros pregões só compra quem já é cotista, até a proporção que tinha; nos 5 seguintes a sobra abre a todos, pelo livro de ofertas. Ao fim dos 15 pregões, o que ninguém comprou deixa de existir. O dinheiro entra no caixa da gestora, menos a comissão de 1% dos [Banqueiros de ofertas](./lobby.md), se a sala tiver algum; o diálogo mostra a comissão antes de confirmar.
 
+Na sobra, o formador de mercado só compra de gestora que rendeu acima do CDI, e compra mais de quem agrada os dois públicos dele: quem busca renda quer rendimento todo mês, e quem busca crescimento quer taxa baixa e lucro guardado na gestora. O cartão **Público das emissões** (aba **Configurações** para o gestor, aba **Rendimento** para os demais) diz quem a gestora mais atrai hoje, o que afasta o outro público e como o dinheiro se divide. Por isso mudar uma taxa ou a parte distribuída muda quanto a próxima emissão vende. A conta está em [Gestoras, por dentro](../como-funciona/gestoras.md#o-formador-de-mercado-nas-cotas-novas).
+
 Quem não compra não perde valor, mas perde peso: a parte dele no total diminui. Por isso o gestor vê um aviso de controle: com menos de 50% das cotas, os outros cotistas podem juntar mais votos que ele numa assembleia.
 
 ### Emissão dirigida

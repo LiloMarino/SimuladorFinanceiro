@@ -203,8 +203,9 @@ export const ISSUANCE_ESTIMATE: MetricInfo = {
   description: "Quanto os bots cotistas e o formador de mercado devem comprar da sobra",
   definition:
     "O que bots cotistas e o formador de mercado devem comprar da sobra, no último pregão dela, já sem a comissão.",
-  example: "Ex.: sobra de 200 cotas a R$ 100 com ágio de 10% → cerca de R$ 11.470.",
-  reading: "Faixa em zero: nenhum bot acha o preço justo, e o formador de mercado não vê ágio nem lucro acima do CDI.",
+  example: "Ex.: sobra de 200 cotas a R$ 100, com ágio de 10% e desempenho acima do CDI → cerca de R$ 11.470.",
+  reading:
+    "Faixa em zero: nenhum bot acha o preço justo, e o formador de mercado não compra, porque a gestora não rende acima do CDI ou o dinheiro dos investidores não alcança.",
   format: (value) => `${value}`,
   topic: "fund-issuance",
 };
@@ -216,6 +217,19 @@ export const INVESTOR_MONEY: MetricInfo = {
   example: "Ex.: com R$ 10.000,00 livres e a cota a R$ 100,00, o formador de mercado compra no máximo 100 cotas.",
   reading:
     "Só o que está livre paga compra nova. Ele cresce com o que a sala aporta e com a economia, e recebe de volta os rendimentos que as gestoras pagam.",
+  format: (value) => `${value}`,
+  topic: "fund-issuance",
+};
+
+export const FUND_AUDIENCES: MetricInfo = {
+  label: "Público das emissões",
+  description: "Quem o formador de mercado representa ao comprar a sobra",
+  definition:
+    "O formador de mercado compra a sobra com o dinheiro de dois públicos. Quem busca renda quer um rendimento pago todo mês. Quem busca crescimento quer taxas baixas e o lucro guardado na gestora. Cada um compra mais da gestora que o agrada, e nenhum compra a que não rende acima do CDI.",
+  example:
+    "Ex.: com o dinheiro dividido meio a meio, a gestora que agrada muito só quem busca renda vende bem para essa metade e pouco para a outra.",
+  reading:
+    "A divisão muda com a SELIC, o juro básico do país: com ela baixa, mais dinheiro procura renda; com ela alta, mais procura crescimento. Agradar os dois vende mais da sobra.",
   format: (value) => `${value}`,
   topic: "fund-issuance",
 };

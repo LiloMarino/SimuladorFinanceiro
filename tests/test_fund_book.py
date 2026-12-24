@@ -383,6 +383,10 @@ def isolated(
     monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda *_args: [])
     monkeypatch.setattr(SimulationManager, "_fund_players", {})
     monkeypatch.setattr(fund_book_module, "index_daily_rate", lambda *_: DAILY_CDI)
+    # SELIC de 8% ao ano: o dinheiro do formador de mercado meio a meio entre os dois públicos
+    monkeypatch.setattr(
+        fund_book_module, "annual_index_rate", lambda *_, **__: Decimal("0.08")
+    )
     return captured_events
 
 

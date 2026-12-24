@@ -17,8 +17,8 @@ type BatchChoice = {
 };
 
 /**
- * Os pedidos de um lote de bots: cada um com o nome sorteado da lista da própria estratégia,
- * fora dos nomes da sala e dos já sorteados no lote. Uma profissão escolhida vale para o lote todo; sem ela
+ * Os pedidos de um lote de bots: cada um com o nome sorteado da lista da própria estratégia
+ * que serve aos parâmetros dele, fora dos nomes da sala e dos já sorteados no lote. Uma profissão escolhida vale para o lote todo; sem ela
  * (nula), o servidor sorteia uma para cada bot. `RANDOM_STRATEGY` sorteia, para cada bot, um preset
  * entre os que `draw` deixa entrar (de qualquer estratégia da lista): o bot joga a estratégia e leva os
  * parâmetros do preset, a alavancagem inclusa. Uma estratégia escolhida leva os parâmetros do formulário.
@@ -39,12 +39,13 @@ export function batchRequests(
     const strategy = drawing ? drawn?.strategy : strategies.find((s) => s.key === strategyKey);
     if (!strategy) break;
 
-    const nickname = drawBotName(strategy, taken, random);
+    const botParams = drawn?.preset.params ?? params;
+    const nickname = drawBotName(strategy, taken, botParams, random);
     taken.push(nickname);
     requests.push({
       nickname,
       strategy_key: strategy.key,
-      params: drawn?.preset.params ?? params,
+      params: botParams,
       profession,
     });
   }

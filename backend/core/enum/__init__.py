@@ -1854,6 +1854,24 @@ class ToastType(Enum):
     COMANAGER_ANSWER = "COMANAGER_ANSWER"
 
 
+class FundAudience(StrEnum):
+    """O público que compra a sobra de uma emissão no formador de mercado; o valor é o do parâmetro Público da estratégia de cotas."""
+
+    INCOME = "income"
+    GROWTH = "growth"
+
+
+class FundAudienceDrag(Enum):
+    """O que mais afasta um público da gestora hoje."""
+
+    MANAGEMENT_FEE = "MANAGEMENT_FEE"
+    PERFORMANCE_FEE = "PERFORMANCE_FEE"
+    DISTRIBUTION = "DISTRIBUTION"
+    MISSED_MONTHS = "MISSED_MONTHS"
+    LOW_YIELD = "LOW_YIELD"
+    SHORT_HISTORY = "SHORT_HISTORY"
+
+
 class FundAssemblyAgenda(Enum):
     """A pauta de uma assembleia de cotistas; cada pauta tem a sua votação."""
 

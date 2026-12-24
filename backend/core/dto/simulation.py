@@ -5,6 +5,10 @@ from pydantic import Field, model_validator
 
 from backend.core.dto.backtest import BacktestProgressDTO
 from backend.core.dto.base import BaseDTO
+from backend.core.dto.fund import (
+    DEFAULT_MAX_MANAGEMENT_FEE,
+    DEFAULT_MAX_PERFORMANCE_FEE,
+)
 from backend.core.dto.life import (
     LifeEventTypes,
     LifeFrequenciesDTO,
@@ -198,10 +202,10 @@ class SimulationSettingsDTO(BaseDTO):
     funds_enabled: bool = False
     # Os tetos das taxas que o gestor escolhe: administração e performance, por ano
     fund_max_management_fee: Decimal = Field(
-        default=Decimal("0.02"), ge=0, le=1, decimal_places=4
+        default=DEFAULT_MAX_MANAGEMENT_FEE, ge=0, le=1, decimal_places=4
     )
     fund_max_performance_fee: Decimal = Field(
-        default=Decimal("0.20"), ge=0, le=1, decimal_places=4
+        default=DEFAULT_MAX_PERFORMANCE_FEE, ge=0, le=1, decimal_places=4
     )
     # Vitória por aquisição hostil: meses em que a assembleia de troca de gestor não abre,
     # a contar do início da partida

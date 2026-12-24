@@ -12,6 +12,7 @@ from datetime import date
 from backend.core import repository
 from backend.core.dto.strategy import (
     AssetTargetDTO,
+    StrategyBotNameDTO,
     StrategyInfoDTO,
     StrategyParamDTO,
     StrategyParamValue,
@@ -73,7 +74,12 @@ def infos(
             StrategyInfoDTO(
                 key=cls.key.value,
                 name=cls.name,
-                bot_names=list(cls.bot_names),
+                bot_names=[
+                    StrategyBotNameDTO(
+                        name=name, params=cls.bot_name_params.get(name, {})
+                    )
+                    for name in cls.bot_names
+                ],
                 summary=cls.summary,
                 description=cls.description,
                 group=cls.group,

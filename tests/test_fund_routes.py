@@ -398,6 +398,7 @@ def _page(fund_id: int) -> FundDetailsDTO:
             bot_opinion_range=0.05,
         ),
         investor_money=None,
+        audiences=None,
         buyback=None,
         assembly=FundAssemblyPanelDTO(
             current=[],

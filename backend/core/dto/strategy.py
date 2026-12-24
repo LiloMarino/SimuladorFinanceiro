@@ -94,11 +94,18 @@ class StrategyPresetDTO(BaseDTO):
     score_high: float
 
 
+class StrategyBotNameDTO(BaseDTO):
+    """Um nome sugerido para o bot e os parâmetros que ele exige; vazio serve a qualquer um."""
+
+    name: str
+    params: dict[str, str]
+
+
 class StrategyInfoDTO(BaseDTO):
     key: str
     name: str
     # Nomes sugeridos para o bot que joga esta estratégia
-    bot_names: list[str]
+    bot_names: list[StrategyBotNameDTO]
     # Uma linha, para a lista
     summary: str
     # A regra completa, para o detalhe

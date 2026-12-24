@@ -21,6 +21,7 @@ import {
 import type { FundDetails } from "@/types";
 import type { FundTabActions } from "../../lib/fund-tabs";
 import { fundYield } from "../../lib/fund-yield";
+import { FundAudiencesCard } from "../fund-audiences-card";
 
 type Distribution = FundDetails["distributions"][number];
 
@@ -185,6 +186,8 @@ export function IncomeTab({ fund, actions, manager }: IncomeTabProps) {
         <CurrentMonthCard fund={fund} actions={actions} manager={manager} />
         <YieldCard fund={fund} />
       </div>
+      {/* Públicos, que o gestor vê nas configurações */}
+      {!manager && <FundAudiencesCard fund={fund} />}
       <HistoryCard fund={fund} />
     </div>
   );

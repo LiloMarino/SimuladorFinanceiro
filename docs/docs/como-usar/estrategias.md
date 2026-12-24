@@ -92,6 +92,8 @@ O automático vale para a conta ativa. Quem gere uma [gestora](./gestoras.md) es
 
 Na conta da gestora a lista não traz as estratégias que ela não pode usar, como as **Cotas de gestoras**, e a estratégia não alavanca. Quando o gestor é presidente, voltar ao manual **congela a carteira até o fim do mandato**: o aviso aparece no cartão e na confirmação. O Fundo Soberano, a carteira do governo descrita em [Governo & Política](./governo.md), não tem automático: a tela oferece o botão **Usar minha carteira**.
 
+As **Cotas de gestoras** têm o parâmetro **Público**. Em **Só desempenho e ágio**, o padrão, o valor da cota sai do quanto ela rendeu contra o CDI e do ágio. Em **Renda** ou **Crescimento**, o bot também olha quanto a gestora agrada aquele [público](../como-funciona/gestoras.md#o-formador-de-mercado-nas-cotas-novas) e só compra a que rendeu acima do CDI. O nome sorteado de um bot acompanha o parâmetro: **Dona Cota** busca renda, **Cotista** busca crescimento e **Caçador de Ágio** olha só desempenho e ágio. O nome digitado à mão fica como está.
+
 ## Preparar as estratégias no lobby
 
 Antes da partida, a aba **Estratégias** de **Minha preparação**, no [lobby](./lobby.md), mostra a mesma lista e o mesmo formulário para deixar os parâmetros prontos. Eles valem para o automático em toda partida, e a aba mostra quantas estratégias estão **ajustadas**. O ajuste é salvo sozinho. Se um ticker salvo não existe nas ações cadastradas da partida, o campo volta ao padrão e a tela avisa.

@@ -36,7 +36,7 @@ Se a sua ordem a mercado é maior que a quantidade na melhor oferta, ela consome
 
 ## Formador de mercado em cotas e empresas estatais
 
-Cotas de gestora e ações de empresas estatais não vêm de um histórico de candles. Nelas, um **formador de mercado** refaz a cada dia uma escada de 10 níveis de ofertas de compra e 10 de venda em volta do preço de referência do papel, abrangendo até 20% para cada lado, e cada lado oferece até 2% dos papéis em circulação. As ofertas mais perto da referência são as maiores. A venda sai do estoque do formador; a compra no livro não tem limite. As cotas novas que ele compra nas ofertas e nas emissões saem do [dinheiro dos investidores](./gestoras.md#o-dinheiro-dos-investidores).
+Cotas de gestora e ações de empresas estatais não vêm de um histórico de candles. Nelas, um **formador de mercado** refaz a cada dia uma escada de 10 níveis de ofertas de compra e 10 de venda em volta do preço de referência do papel, abrangendo até 20% para cada lado, e cada lado oferece até 2% dos papéis em circulação. As ofertas mais perto da referência são as maiores. A venda sai do estoque do formador; a compra no livro não tem limite. As cotas novas que ele compra nas ofertas e nas emissões saem do [dinheiro dos investidores](./gestoras.md#o-dinheiro-dos-investidores), e quanto ele compra na sobra de uma emissão depende de quanto a gestora agrada [os dois públicos dela](./gestoras.md#o-formador-de-mercado-nas-cotas-novas).
 
 A referência muda a cada pregão: na cota, ela parte do [patrimônio por cota](./gestoras.md#como-o-preço-da-cota-se-move); na estatal, do valor justo da ação. No dia sem negócio, o papel fecha nela. No livro de ofertas, o Mercado aparece com a sigla **MC** e o formador de mercado, com **FM**.
 

@@ -13,12 +13,15 @@ from backend.core import repository
 from backend.core.dates import months_between
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.fund import (
+    DEFAULT_MAX_MANAGEMENT_FEE,
+    DEFAULT_MAX_PERFORMANCE_FEE,
     FundAssemblyBlock,
     FundAssemblyDTO,
     FundAssemblyMergeDTO,
     FundAssemblyOptionDTO,
     FundAssemblyPanelDTO,
     FundAssemblyTallyDTO,
+    FundAudiencesDTO,
     FundBuybackDTO,
     FundComanagerDTO,
     FundDayDTO,
@@ -44,6 +47,8 @@ from backend.core.enum import (
     CashflowEventType,
     FundAssemblyAgenda,
     FundAssemblyStatus,
+    FundAudience,
+    FundAudienceDrag,
     FundBuybackState,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
@@ -60,12 +65,17 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.fund_account import FundAccount
 from backend.core.fund_reference import (
+    INCOME_WINDOW_MONTHS,
+    FundAudiences,
     FundReference,
-    maker_attractiveness,
+    GrowthCosts,
+    IncomeRecord,
+    income_share,
     maker_leftover,
     performance_premium,
+    share_of_cap,
 )
-from backend.core.indicators import index_daily_rate
+from backend.core.indicators import annual_index_rate, index_daily_rate
 from backend.core.maker_account import DayTrades
 from backend.core.money import RealizedKind, cents, round_cents, to_decimal
 from backend.core.runtime.simulation_manager import SimulationManager
@@ -329,6 +339,8 @@ class Fund:
     # Os rendimentos mensais já apurados, do mais antigo ao mais novo; o último ainda pode
     # estar sem pagamento (entre a data-com e o primeiro pregão do mês seguinte)
     distributions: list[FundDistributionDTO] = field(default_factory=list)
+    # O CDI acumulado entre os dois dias do período de rendimentos já somado
+    income_cdi: tuple[date, date, float] | None = None
 
     @property
     def ticker(self) -> str:
@@ -401,8 +413,13 @@ class FundBook:
         seed: int = 0,
         noise: Noise = seeded_noise,
         investor_pool: InvestorPool | None = None,
+        max_management_fee: Decimal = DEFAULT_MAX_MANAGEMENT_FEE,
+        max_performance_fee: Decimal = DEFAULT_MAX_PERFORMANCE_FEE,
     ) -> None:
         self._simulation_id = simulation_id
+        # Os tetos das taxas da sala, contra os quais o público de crescimento mede as da gestora
+        self._max_management_fee = max_management_fee
+        self._max_performance_fee = max_performance_fee
         # O dinheiro dos investidores de onde o formador de mercado paga o que compra nas emissões
         # e nas ofertas de abertura; nulo sem o limite
         self._investor_pool = investor_pool
@@ -1254,19 +1271,44 @@ class FundBook:
             total=pool.total, free=free, offer_quotas_covered=covered
         )
 
+    def audiences_view(self, fund: Fund) -> FundAudiencesDTO | None:
+        """Como os dois públicos da sobra veem a gestora hoje; nulo na que ainda não negocia ou sem PL por cota."""
+        nav = self._nav(fund)
+        if not fund.listed or nav is None:
+            return None
+        reference = self._reference(fund, nav, self._engine.current_date)
+        audiences, attracts = reference.audiences, reference.attracts
+        others = [audience for audience in FundAudience if audience not in attracts]
+        drag = audiences.drag(others[0]) if len(others) == 1 else None
+        fee_fractions = {
+            FundAudienceDrag.MANAGEMENT_FEE: audiences.costs.management_fee,
+            FundAudienceDrag.PERFORMANCE_FEE: audiences.costs.performance_fee,
+        }
+        return FundAudiencesDTO(
+            attracts=attracts,
+            income_share=audiences.income_share,
+            drag=drag,
+            drag_cap_fraction=None if drag is None else fee_fractions.get(drag),
+            income_months=audiences.income.months,
+            income_paid_months=audiences.income.paid_months,
+            income_yield=audiences.income.paid_yield,
+            income_cdi=audiences.income.cdi,
+        )
+
     def _leftover_claim(
         self, fund: Fund, today: date
     ) -> tuple[Decimal, Decimal] | None:
         """As cotas e o preço que o formador de mercado pede no último pregão da sobra, ou nulo.
 
-        Ele compra a fração da sobra que a atratividade da cota pede: o maior entre o prêmio do
-        desempenho e o ágio da foto.
+        Com desempenho acima do CDI, cada público compra a parte dele no dinheiro na medida da
+        atratividade da cota: o maior entre o prêmio do desempenho e o ágio da foto, vezes o fator
+        do público.
         """
         issuance, left = fund.issuance, fund.account.offer_remaining
         if issuance is None or fund.nav is None or not left or today < issuance.ends_on:
             return None
         reference = self._reference(fund, fund.nav, today)
-        quotas = maker_leftover(left, maker_attractiveness(reference))
+        quotas = maker_leftover(left, reference)
         return (quotas, issuance.price) if quotas > 0 else None
 
     def _leftover_purchases(self, today: date) -> dict[str, Decimal]:
@@ -2870,6 +2912,7 @@ class FundBook:
             fixed_price=float(price),
             fixed_price_last_session=True,
             book_price=None if book_price is None else float(book_price),
+            audiences=self.audiences(fund, nav, self._engine.current_date),
         )
 
     def quotas_of(self, fund: Fund, player: PlayerDTO) -> Decimal:
@@ -2985,6 +3028,45 @@ class FundBook:
                 if issuance is not None and issuance.book_price is not None
                 else None
             ),
+            audiences=self.audiences(fund, nav, today),
+        )
+
+    def audiences(self, fund: Fund, nav: Decimal, today: date) -> FundAudiences:
+        """Os públicos da sobra em `today`: a parte de cada um pela SELIC do dia, e as taxas, a parte distribuída e os rendimentos da gestora em vigor."""
+        terms = fund.terms
+        return FundAudiences(
+            income_share=income_share(
+                float(annual_index_rate(IndicatorSeries.SELIC, today))
+            ),
+            income=self._income_record(fund, nav),
+            costs=GrowthCosts(
+                management_fee=share_of_cap(
+                    terms.management_fee, self._max_management_fee
+                ),
+                performance_fee=share_of_cap(
+                    terms.performance_fee, self._max_performance_fee
+                ),
+                distribution=float(terms.distribution_rate),
+            ),
+        )
+
+    def _income_record(self, fund: Fund, nav: Decimal) -> IncomeRecord:
+        """Os últimos `INCOME_WINDOW_MONTHS` meses fechados desde a estreia; o mês fecha no pagamento do rendimento dele."""
+        closed = [d for d in fund.distributions if d.paid_on is not None]
+        window = closed[-INCOME_WINDOW_MONTHS:]
+        listed_on = fund.terms.listed_on
+        if not window or listed_on is None:
+            return IncomeRecord()
+        before = closed[: -len(window)]
+        start, end = before[-1].cum_date if before else listed_on, window[-1].cum_date
+        if fund.income_cdi is None or fund.income_cdi[:2] != (start, end):
+            fund.income_cdi = (start, end, float(cdi_growth(start, end) - 1))
+        paid = [d.paid_per_quota or Decimal(0) for d in window]
+        return IncomeRecord(
+            months=len(window),
+            paid_months=sum(value > 0 for value in paid),
+            paid_yield=float(sum(paid, Decimal(0)) / nav) if nav > 0 else 0.0,
+            cdi=fund.income_cdi[2],
         )
 
     def _deviation(self, fund: Fund, today: date) -> float:

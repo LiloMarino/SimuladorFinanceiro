@@ -1,12 +1,125 @@
 from dataclasses import dataclass
 from decimal import ROUND_FLOOR, Decimal
 
+from backend.core.enum import FundAudience, FundAudienceDrag
+
 # O maior preço de uma compra automática de cota, em múltiplo do patrimônio por cota (P/VP)
 MAX_PREMIUM = 1.2
 
 # O prêmio da cota é duas vezes o desempenho sobre o CDI, limitado a esta fração do PL por cota
 PREMIUM_LEVERAGE = 2
 PREMIUM_LIMIT = 0.20
+
+# Os meses fechados de rendimento que o público de renda olha, e o mínimo para ele julgar
+INCOME_WINDOW_MONTHS = 12
+INCOME_MIN_MONTHS = 3
+
+# A parte do público de renda no dinheiro: (SELIC ao ano, parte) nas duas pontas, linear entre elas
+LOW_SELIC = (0.02, 0.65)
+HIGH_SELIC = (0.14, 0.35)
+
+
+def income_share(selic: float) -> float:
+    """A parte do público de renda no dinheiro com a SELIC `selic` ao ano; o resto é do de crescimento."""
+    (low, most), (high, least) = LOW_SELIC, HIGH_SELIC
+    position = max(0.0, min(1.0, (selic - low) / (high - low)))
+    return most + (least - most) * position
+
+
+def share_of_cap(fee: Decimal, cap: Decimal) -> float:
+    """A taxa em fração do teto da sala, até 1; com o teto zero, 0."""
+    return min(1.0, float(fee / cap)) if cap > 0 else 0.0
+
+
+@dataclass(frozen=True)
+class IncomeRecord:
+    """O rendimento pago nos meses fechados que o público de renda olha."""
+
+    months: int = 0
+    paid_months: int = 0
+    # O pago por cota no período sobre o PL por cota de hoje
+    paid_yield: float = 0.0
+    # O CDI acumulado no mesmo período, em fração
+    cdi: float = 0.0
+
+    @property
+    def judged(self) -> bool:
+        return self.months >= INCOME_MIN_MONTHS
+
+    @property
+    def yield_ratio(self) -> float:
+        """O rendimento sobre o CDI do período, até 1; com o CDI zero, 1 se pagou algo."""
+        if self.cdi <= 0:
+            return 1.0 if self.paid_yield > 0 else 0.0
+        return min(1.0, self.paid_yield / self.cdi)
+
+    @property
+    def regularity(self) -> float:
+        """A fração dos meses fechados que pagaram."""
+        return self.paid_months / self.months if self.months else 0.0
+
+    @property
+    def factor(self) -> float:
+        """O fator do público de renda, de 0,5 a 1,5; 1 até haver meses para julgar."""
+        if not self.judged:
+            return 1.0
+        return 0.5 + self.yield_ratio * self.regularity
+
+
+@dataclass(frozen=True)
+class GrowthCosts:
+    """O que a gestora cobra e distribui hoje, de 0 a 1: cada taxa em fração do teto da sala e a parte do lucro distribuída."""
+
+    management_fee: float
+    performance_fee: float
+    distribution: float
+
+    @property
+    def factor(self) -> float:
+        """O fator do público de crescimento, de 0,5 a 1,5."""
+        return (
+            1.5 - (self.management_fee + self.performance_fee + self.distribution) / 3
+        )
+
+
+@dataclass(frozen=True)
+class FundAudiences:
+    """Os dois públicos da sobra de uma emissão: a parte de cada um no dinheiro e o fator com que cada um vê a gestora."""
+
+    income_share: float
+    income: IncomeRecord
+    costs: GrowthCosts
+
+    def share(self, audience: FundAudience) -> float:
+        if audience is FundAudience.INCOME:
+            return self.income_share
+        return 1 - self.income_share
+
+    def factor(self, audience: FundAudience) -> float:
+        if audience is FundAudience.INCOME:
+            return self.income.factor
+        return self.costs.factor
+
+    def drag(self, audience: FundAudience) -> FundAudienceDrag:
+        """O que mais baixa o fator de `audience`; no empate entre os custos, a administração e depois a performance."""
+        if audience is FundAudience.GROWTH:
+            costs = (
+                (self.costs.management_fee, FundAudienceDrag.MANAGEMENT_FEE),
+                (self.costs.performance_fee, FundAudienceDrag.PERFORMANCE_FEE),
+                (self.costs.distribution, FundAudienceDrag.DISTRIBUTION),
+            )
+            return max(costs, key=lambda cost: cost[0])[1]
+        if not self.income.judged:
+            return FundAudienceDrag.SHORT_HISTORY
+        if self.income.regularity < 1 and (
+            self.income.regularity <= self.income.yield_ratio
+        ):
+            return FundAudienceDrag.MISSED_MONTHS
+        return FundAudienceDrag.LOW_YIELD
+
+
+# O dinheiro meio a meio e os dois fatores em 1: cada público compra pela atratividade pura
+NEUTRAL_AUDIENCES = FundAudiences(0.5, IncomeRecord(), GrowthCosts(0.5, 0.5, 0.5))
 
 
 @dataclass(frozen=True)
@@ -23,6 +136,8 @@ class FundReference:
     fixed_price_last_session: bool
     # A média dos fechamentos da cota nos 20 pregões antes do anúncio da emissão; nulo = sem ágio
     book_price: float | None = None
+    # Os públicos da sobra, com a SELIC, as taxas e os rendimentos de hoje
+    audiences: FundAudiences = NEUTRAL_AUDIENCES
 
     @property
     def premium(self) -> float:
@@ -30,6 +145,18 @@ class FundReference:
         if self.book_price is None or self.nav <= 0:
             return 0.0
         return self.book_price / self.nav - 1
+
+    @property
+    def attracts(self) -> list[FundAudience]:
+        """Os públicos de maior fator: um, os dois no empate, nenhum sem desempenho acima do CDI."""
+        if self.performance <= 0:
+            return []
+        factors = {
+            audience: round(self.audiences.factor(audience), 6)
+            for audience in FundAudience
+        }
+        best = max(factors.values())
+        return [audience for audience, factor in factors.items() if factor == best]
 
 
 def price_ceiling(nav: float) -> float:
@@ -43,16 +170,26 @@ def performance_premium(performance: float) -> float:
 
 
 def maker_attractiveness(fund: FundReference) -> float:
-    """O quanto a cota atrai o formador de mercado na sobra da emissão: o maior entre o prêmio do desempenho e o ágio."""
+    """O quanto a cota atrai o formador de mercado na sobra da emissão: o maior entre o prêmio do desempenho e o ágio; zero sem desempenho acima do CDI."""
+    if fund.performance <= 0:
+        return 0.0
     return max(performance_premium(fund.performance), fund.premium)
 
 
-def maker_leftover(leftover: Decimal, attractiveness: float) -> Decimal:
-    """As cotas da sobra que o formador de mercado compra: a fração `attractiveness / PREMIUM_LIMIT` dela, até a sobra inteira.
+def maker_leftover(leftover: Decimal, fund: FundReference) -> Decimal:
+    """As cotas da sobra que o formador de mercado compra, somando os dois públicos.
 
-    Sem atratividade positiva o formador de mercado não compra.
+    Cada público leva a parte dele no dinheiro vezes a fração que a atratividade, multiplicada
+    pelo fator dele, é de `PREMIUM_LIMIT`, até a parte inteira.
     """
+    attractiveness = maker_attractiveness(fund)
     if attractiveness <= 0 or leftover <= 0:
         return Decimal(0)
-    share = Decimal(str(round(min(1.0, attractiveness / PREMIUM_LIMIT), 6)))
+    audiences = fund.audiences
+    taken = sum(
+        audiences.share(audience)
+        * min(1.0, attractiveness * audiences.factor(audience) / PREMIUM_LIMIT)
+        for audience in FundAudience
+    )
+    share = Decimal(str(round(min(1.0, taken), 6)))
     return (leftover * share).to_integral_value(rounding=ROUND_FLOOR)

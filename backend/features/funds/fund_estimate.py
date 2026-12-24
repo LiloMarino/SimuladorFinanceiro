@@ -6,11 +6,7 @@ from typing import TYPE_CHECKING
 
 from backend.core.dto.fund import FundIssuanceEstimateDTO
 from backend.core.enum import OrderAction
-from backend.core.fund_reference import (
-    FundReference,
-    maker_attractiveness,
-    maker_leftover,
-)
+from backend.core.fund_reference import FundReference, maker_leftover
 from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
 from backend.features.variable_income.entities.order import LimitOrder
@@ -25,7 +21,7 @@ BotDemand = Callable[[str, FundReference, float, Decimal], Decimal]
 
 class IssuanceEstimator:
     """A captação que a sobra de uma emissão deve trazer: o que cada bot cotista compra pela
-    própria estratégia, e o formador de mercado a fração da sobra que o desempenho e o ágio pedem.
+    própria estratégia, e o formador de mercado a fração da sobra que os dois públicos dele pedem.
 
     A conta usa as mesmas funções da compra de verdade, com o dia da decisão (o último pregão
     da sobra) montado a partir do que cada bot tem hoje e o dinheiro dos investidores livre agora.
@@ -49,10 +45,9 @@ class IssuanceEstimator:
         reference = self._book.leftover_reference(fund, price, book_price)
         if reference is None or leftover <= 0:
             return None
-        attractiveness = maker_attractiveness(reference)
         total = fund.account.quotas
         rows = [
-            self._bound(fund, reference, attractiveness, leftover, price, total, bias)
+            self._bound(fund, reference, leftover, price, total, bias)
             for bias in (-OPINION_RANGE, OPINION_RANGE)
         ]
         low, high = rows
@@ -64,7 +59,6 @@ class IssuanceEstimator:
             commission_min=low[2],
             commission_max=high[2],
             performance=reference.performance,
-            premium=reference.premium,
             pool_limited=low[3] or high[3],
         )
 
@@ -72,7 +66,6 @@ class IssuanceEstimator:
         self,
         fund: Fund,
         reference: FundReference,
-        attractiveness: float,
         leftover: Decimal,
         price: Decimal,
         total: Decimal,
@@ -82,7 +75,7 @@ class IssuanceEstimator:
         demand = self._bot_demand(fund.ticker, reference, bias, total)
         from_issuer = max(Decimal(0), demand - self._cheaper_quotas(fund.ticker, price))
         bots = min(from_issuer, leftover)
-        wanted = maker_leftover(leftover - bots, attractiveness)
+        wanted = maker_leftover(leftover - bots, reference)
         (maker,) = self._book.maker_quotas_affordable([(wanted, price)])
         # Só a compra dos bots paga comissão: o formador de mercado subscreve com caixa sintético
         commission = self._engine.offer_commission_on(bots * price)

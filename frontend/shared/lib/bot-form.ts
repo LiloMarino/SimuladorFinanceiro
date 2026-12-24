@@ -43,6 +43,7 @@ export function addValues(strategies: StrategyInfo[], taken: TakenSlot[]): BotFo
       ? drawBotName(
           strategy,
           taken.map((p) => p.nickname),
+          {},
         )
       : "",
     strategyKey: strategy?.key ?? "",

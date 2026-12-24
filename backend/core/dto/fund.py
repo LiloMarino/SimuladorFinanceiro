@@ -11,6 +11,8 @@ from backend.core.dto.base import BaseDTO
 from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
+    FundAudience,
+    FundAudienceDrag,
     FundBuybackState,
     FundComanagerEventKind,
     FundComanagerStatus,
@@ -30,6 +32,9 @@ DistributionRate = Annotated[Decimal, Field(ge=0, le=1, decimal_places=4)]
 # A parte das taxas de um co-gestor: 0,30 é 30%; o principal fica com o que sobra
 ComanagerShare = Annotated[Decimal, Field(gt=0, lt=1, decimal_places=4)]
 DEFAULT_DISTRIBUTION_RATE = Decimal("0.95")
+# Os tetos das taxas da sala, quando o host não escolhe outros
+DEFAULT_MAX_MANAGEMENT_FEE = Decimal("0.02")
+DEFAULT_MAX_PERFORMANCE_FEE = Decimal("0.20")
 
 
 class FundTermsDTO(BaseDTO):
@@ -158,9 +163,8 @@ class FundIssuanceEstimateDTO(BaseDTO):
     raised_max: Decimal
     commission_min: Decimal
     commission_max: Decimal
-    # O que move a compra: o desempenho da cota sobre o CDI na janela (0,03 é 3 pontos acima) e o ágio da foto sobre o PL por cota (0,10 é 10%)
+    # O desempenho da cota sobre o CDI na janela (0,03 é 3 pontos acima), que a faixa vazia cita
     performance: float
-    premium: float
     # O formador de mercado compraria mais, e o dinheiro dos investidores livre não dá para tudo
     pool_limited: bool
 
@@ -793,6 +797,25 @@ class FundIssuanceRulesDTO(BaseDTO):
     bot_opinion_range: float
 
 
+class FundAudiencesDTO(BaseDTO):
+    """Como os dois públicos da sobra de uma emissão veem a gestora hoje."""
+
+    # Os públicos que ela mais atrai: um, os dois no empate, nenhum sem desempenho acima do CDI
+    attracts: list[FundAudience]
+    # A parte do público de renda no dinheiro de hoje, pela SELIC; o resto é do de crescimento
+    income_share: float
+    # O que mais afasta o outro público; nulo sem um preferido
+    drag: FundAudienceDrag | None
+    # A taxa que o `drag` cita, em fração do teto da sala; nulo nos outros
+    drag_cap_fraction: float | None
+    # Os meses fechados que o público de renda olha, quantos pagaram, o que pagaram sobre o
+    # patrimônio por cota de hoje e o CDI deles
+    income_months: int
+    income_paid_months: int
+    income_yield: float
+    income_cdi: float
+
+
 class FundDetailsDTO(FundSummaryDTO):
     """A página da gestora: quem tem as cotas, a carteira, o desempenho, as taxas e a oferta."""
 
@@ -830,6 +853,8 @@ class FundDetailsDTO(FundSummaryDTO):
     issuance_rules: FundIssuanceRulesDTO
     # Nulo com a partida sem limite para o formador de mercado
     investor_money: FundInvestorMoneyDTO | None
+    # Nulo na gestora que ainda não negocia
+    audiences: FundAudiencesDTO | None
     buyback: FundBuybackDTO | None
     # A troca de gestor pela assembleia dos cotistas
     assembly: FundAssemblyPanelDTO

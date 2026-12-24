@@ -841,6 +841,8 @@ class Simulation:
                 if settings.is_takeover_teams
                 else None,
                 random_seed,
+                max_management_fee=settings.fund_max_management_fee,
+                max_performance_fee=settings.fund_max_performance_fee,
                 investor_pool=InvestorPool(
                     settings.id,
                     self._invested_by_player,

@@ -13,7 +13,6 @@ const estimate = (overrides: Partial<FundIssuanceEstimate> = {}): FundIssuanceEs
   commission_min: "30",
   commission_max: "60",
   performance: 0.02,
-  premium: 0.1,
   pool_limited: false,
   ...overrides,
 });
@@ -59,18 +58,18 @@ describe("estimateNote", () => {
 });
 
 describe("estimateReason", () => {
-  it("gestora abaixo do CDI e sem ágio: diz os dois motivos", () => {
-    expect(estimateReason(empty({ performance: -0.02, premium: 0 }))).toBe(
-      "Nenhum bot acha o preço justo, e o formador de mercado só compra com a gestora acima do CDI ou a cota em ágio: a gestora rende 2 pontos abaixo do CDI e a cota não tem ágio.",
+  it("gestora abaixo do CDI: diz o desempenho", () => {
+    expect(estimateReason(empty({ performance: -0.02 }))).toBe(
+      "Nenhum bot acha o preço justo, e o formador de mercado só compra de gestora que rende acima do CDI: a gestora rende 2 pontos abaixo do CDI.",
     );
   });
 
   it("desempenho igual ao CDI", () => {
-    expect(estimateReason(empty({ performance: 0, premium: 0 }))).toContain("rende o mesmo que o CDI");
+    expect(estimateReason(empty({ performance: 0 }))).toContain("rende o mesmo que o CDI");
   });
 
-  it("com atrativo mas sem compra, o problema é o tamanho da sobra", () => {
-    expect(estimateReason(empty({ performance: 0.03, premium: 0 }))).toContain("sobra é pequena demais");
+  it("acima do CDI e sem compra, a parte do formador de mercado não chega a uma cota", () => {
+    expect(estimateReason(empty({ performance: 0.03 }))).toContain("não chega a uma cota inteira");
   });
 
   it("faixa cheia sem limite não tem o que explicar", () => {

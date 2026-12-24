@@ -8,13 +8,28 @@ import pytest
 
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.enum import OrderAction, StrategyAction
-from backend.core.fund_reference import FundReference, price_ceiling
+from backend.core.fund_reference import (
+    NEUTRAL_AUDIENCES,
+    FundAudiences,
+    FundReference,
+    GrowthCosts,
+    IncomeRecord,
+    price_ceiling,
+)
 from backend.features.strategy.context import Holding, OpenOrder, Quote
-from backend.features.strategy.fund_quotas import FundQuotas, fair_value, opinion
+from backend.features.strategy.fund_quotas import (
+    AUDIENCE_KEY,
+    FundQuotas,
+    fair_value,
+    offer_value,
+    opinion,
+)
 from tests.strategy_helpers import TODAY, context, offer
 
 PARAMS: dict[str, StrategyParamValue] = {"quota_pct": 40, "fund_pct": 15}
 LIQUID = offer(daily_liquidity=True, name="CDB Liquidez Diária")
+# Paga todo mês o CDI (fator de renda 1,5) e cobra o teto distribuindo tudo (crescimento 0,5)
+PAYER = FundAudiences(0.5, IncomeRecord(12, 12, 0.10, 0.10), GrowthCosts(1.0, 1.0, 1.0))
 
 
 def reference(
@@ -23,8 +38,11 @@ def reference(
     fixed_price: float | None = None,
     last_session: bool = False,
     book_price: float | None = None,
+    audiences: FundAudiences = NEUTRAL_AUDIENCES,
 ) -> FundReference:
-    return FundReference(nav, performance, fixed_price, last_session, book_price)
+    return FundReference(
+        nav, performance, fixed_price, last_session, book_price, audiences
+    )
 
 
 def with_quote(
@@ -40,11 +58,22 @@ def with_quote(
     )
 
 
-def run(fund: FundReference | None, *, bid: float | None = None, **kwargs):
+def run(
+    fund: FundReference | None,
+    *,
+    bid: float | None = None,
+    audience: str | None = None,
+    **kwargs,
+):
     ctx = context(cash=kwargs.pop("cash", "10000"), offers=[LIQUID], **kwargs)
     with_quote(ctx, fund, bid=bid)
-    FundQuotas().next(ctx, PARAMS)
+    params = PARAMS if audience is None else {**PARAMS, AUDIENCE_KEY: audience}
+    FundQuotas().next(ctx, params)
     return ctx
+
+
+def buys(ctx):
+    return [i for i in ctx.intents if i.action is StrategyAction.BUY]
 
 
 def zero_opinion(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -195,3 +224,87 @@ def test_the_opinion_given_to_run_replaces_the_daily_one():
 
     [buy, *_] = [i for i in ctx.intents if i.action is StrategyAction.BUY]
     assert buy.limit == 105.0
+
+
+@pytest.mark.parametrize(("audience", "limit"), [(None, 106.0), ("performance", 106.0)])
+def test_without_an_audience_the_fees_and_the_distribution_do_not_change_the_value(
+    monkeypatch, audience, limit
+):
+    """A estratégia gravada sem o campo compra pelo mesmo valor de quem escolhe só desempenho e ágio."""
+    zero_opinion(monkeypatch)
+    ctx = run(reference(performance=0.03, audiences=PAYER), audience=audience)
+
+    assert buys(ctx)[0].limit == limit
+
+
+@pytest.mark.parametrize(("audience", "limit"), [("income", 109.0), ("growth", 103.0)])
+def test_each_audience_multiplies_the_performance_premium_by_its_factor(
+    monkeypatch, audience, limit
+):
+    """Prêmio de 6%: 9% para quem busca renda nesta gestora e 3% para quem busca crescimento."""
+    zero_opinion(monkeypatch)
+    ctx = run(reference(performance=0.03, audiences=PAYER), audience=audience)
+
+    assert buys(ctx)[0].limit == pytest.approx(limit)
+
+
+def test_the_audience_factor_leaves_a_negative_premium_and_the_opinion_as_they_are():
+    assert fair_value(reference(performance=-0.05), 0.0, 1.5) == pytest.approx(90.0)
+    assert fair_value(reference(performance=0.03), 0.05, 1.5) == pytest.approx(114.0)
+
+
+def test_the_audience_factor_multiplies_the_premium_of_the_photo_up_to_the_ceiling():
+    fund = reference(performance=0.01, book_price=110.0)
+
+    assert offer_value(fund, 100.0) == pytest.approx(110.0)
+    assert offer_value(fund, 100.0, 1.5) == pytest.approx(115.0)
+    assert offer_value(fund, 100.0, 0.5) == pytest.approx(105.0)
+    assert offer_value(reference(book_price=150.0), 100.0, 1.5) == 120.0
+
+
+@pytest.mark.parametrize("audience", ["income", "growth"])
+@pytest.mark.parametrize("performance", [0.0, -0.02])
+def test_an_audience_bot_does_not_buy_without_performance_above_the_cdi(
+    monkeypatch, audience, performance
+):
+    """Nem no livro, nem na venda do emissor com ágio."""
+    zero_opinion(monkeypatch)
+    book = run(reference(performance=performance), audience=audience)
+    assert not buys(book)
+
+    issuer = run(
+        reference(
+            performance=performance,
+            fixed_price=90.0,
+            last_session=True,
+            book_price=130.0,
+        ),
+        audience=audience,
+    )
+    assert not buys(issuer)
+
+
+def test_an_audience_bot_sells_above_the_value_without_performance(monkeypatch):
+    zero_opinion(monkeypatch)
+    holdings = {"AURA11": Holding("AURA11", Decimal(50), Decimal(0), Decimal(100))}
+    ctx = run(reference(), bid=110.0, holdings=holdings, audience="growth")
+
+    [sell] = [i for i in ctx.intents if i.action is StrategyAction.SELL]
+    assert sell.limit == 100.0
+    assert not buys(ctx)
+
+
+def test_each_bot_name_asks_for_one_of_the_audiences():
+    [audience] = [spec for spec in FundQuotas.params if spec.key == AUDIENCE_KEY]
+    wanted = {
+        name: FundQuotas.bot_name_params[name][AUDIENCE_KEY]
+        for name in FundQuotas.bot_names
+    }
+
+    assert wanted == {
+        "Cotista": "growth",
+        "Caçador de Ágio": audience.default,
+        "Dona Cota": "income",
+    }
+    assert audience.options is not None
+    assert set(wanted.values()) == {option.value for option in audience.options}

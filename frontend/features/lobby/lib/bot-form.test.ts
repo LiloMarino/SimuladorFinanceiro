@@ -19,8 +19,21 @@ const preset = (
   score_high: score + 2,
 });
 
-const strategy = (key: string, bot_names: string[], presets: StrategyPreset[] = []) =>
-  ({ key, name: key, bot_names, params: [], presets }) as unknown as StrategyInfo;
+const strategy = (key: string, names: string[], presets: StrategyPreset[] = []) => {
+  const bot_names = names.map((name) => ({ name, params: {} }));
+  return { key, name: key, bot_names, params: [], presets } as unknown as StrategyInfo;
+};
+
+const quotas = {
+  key: "fund_quotas",
+  name: "Cotas de gestoras",
+  bot_names: [
+    { name: "Cotista", params: { audience: "growth" } },
+    { name: "Dona Cota", params: { audience: "income" } },
+  ],
+  params: [{ key: "audience", default: "performance" }],
+  presets: [preset("fund_quotas.income", "easy", 8, { audience: "income" })],
+} as unknown as StrategyInfo;
 
 const hold = strategy(
   "buy_and_hold",
@@ -87,6 +100,18 @@ describe("batchRequests", () => {
     const requests = batchRequests([hold], [], choice({ quantity: 2 }));
 
     expect(requests.map((r) => r.profession)).toEqual([null, null]);
+  });
+
+  it("o nome sorteado é o que pede os parâmetros do bot, do formulário ou do preset", () => {
+    const [chosen] = batchRequests(
+      [quotas],
+      [],
+      choice({ strategyKey: "fund_quotas", params: { audience: "growth" } }),
+    );
+    const [drawn] = batchRequests([quotas], [], choice({ strategyKey: RANDOM_STRATEGY }), () => 0);
+
+    expect(chosen?.nickname).toBe("Cotista");
+    expect(drawn?.nickname).toBe("Dona Cota");
   });
 
   describe("sorteio de presets", () => {

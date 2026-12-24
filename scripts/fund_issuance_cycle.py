@@ -59,6 +59,8 @@ MONTHLY = Decimal(500)
 FOUNDING = Decimal(5000)
 OFFER = Decimal(300)
 DAILY_CDI = Decimal("0.0004")
+# A SELIC ao ano que divide o dinheiro dos dois públicos: o CDI do roteiro, composto
+ANNUAL_CDI = (1 + DAILY_CDI) ** 252 - 1
 # Quanto a gestora honesta rende acima do CDI, ao ano
 HONEST_EXCESS = 0.06
 # PIB de 2% mais IPCA de 5% ao ano
@@ -133,6 +135,7 @@ def _in_memory(memory: MemoryFunds) -> Generator[None]:
         patch.object(UserManager, "get_player_id", lambda _: FOUNDER.id),
         patch.object(RealtimeBrokerManager, "get_broker", lambda: Silent()),
         patch.object(fund_book_module, "index_daily_rate", lambda *_: DAILY_CDI),
+        patch.object(fund_book_module, "annual_index_rate", lambda *_: ANNUAL_CDI),
     ):
         yield
 

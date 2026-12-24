@@ -134,10 +134,15 @@ Fica, em partes iguais, com as ações de maior rendimento de proventos em 12 me
 
 | Parâmetro | Padrão | Limite |
 | --- | --- | --- |
+| Público | Só desempenho e ágio | Só desempenho e ágio, Renda ou Crescimento |
 | Parte do patrimônio em cotas | 40% | 5% a 100% |
 | Teto por gestora | 15% | 1% a 100% |
 
-Opera até um quarto do teto por dia, e o resto vai para renda fixa de liquidez diária. Estima o valor da cota pelo patrimônio por cota mais ou menos um prêmio (o dobro do que a gestora rendeu acima do CDI nos últimos 126 pregões, limitado a 20%, mais uma opinião do dia de até 5%) e nunca paga mais de 1,2 vez o patrimônio por cota. P/VP de 1,10 quer dizer ágio de 10% sobre o patrimônio por cota. Veja [Gestoras](../como-usar/gestoras.md).
+Opera até um quarto do teto por dia, e o resto vai para renda fixa de liquidez diária. Estima o valor da cota pelo patrimônio por cota mais ou menos um prêmio (o dobro do que a gestora rendeu acima do CDI nos últimos 126 pregões, limitado a 20%, mais uma opinião do dia de até 5%) e nunca paga mais de 1,2 vez o patrimônio por cota. Na sobra de uma emissão, o ágio que a cota tinha antes do anúncio também conta como valor.
+
+Com o **Público** em Renda ou Crescimento, o prêmio positivo e o ágio são multiplicados pelo [fator daquele público](../como-funciona/gestoras.md#os-dois-públicos), de 0,5 a 1,5, antes de virarem valor; a opinião do dia soma depois e o teto de 1,2 vez continua. Ex.: cota de R$ 100,00 que rendeu 5% acima do CDI tem prêmio de 10%; numa gestora com fator 1,3 para o público escolhido, o prêmio vira 13% e a cota vale R$ 113,00. Sem desempenho acima do CDI, esse bot não compra, e vende pela mesma regra do padrão.
+
+P/VP de 1,10 quer dizer ágio de 10% sobre o patrimônio por cota. Veja [Gestoras](../como-usar/gestoras.md).
 
 ### Estatais
 
@@ -206,7 +211,7 @@ Nenhuma configuração do catálogo chega a Lendário hoje: a maior nota é 18,0
 
 ### Notas medidas
 
-Razão mediana contra o 100% CDI, nota e faixa de 95%, medidas em 100 futuros de 5 anos. Cotas de gestoras e Estatais foram medidas com a expansão correspondente ligada.
+Razão mediana contra o 100% CDI, nota e faixa de 95%, medidas em 100 futuros de 5 anos. Cotas de gestoras e Estatais foram medidas com a expansão correspondente ligada. As três configurações de Cotas de gestoras foram medidas com um só bot de cotas na partida, porque bots de cotas na mesma partida disputam as mesmas cotas.
 
 | Estratégia | Configuração | Nota | Faixa de 95% | Nível |
 | --- | --- | --- | --- | --- |
@@ -239,7 +244,9 @@ Razão mediana contra o 100% CDI, nota e faixa de 95%, medidas em 100 futuros de
 | Momentum de 12 meses | Melhor nos testes | 11,3 | 10,0 a 13,2 | Médio |
 | Dividendos | Padrão | 10,0 | 8,7 a 11,3 | Médio |
 | Dividendos | Giro alto | 9,5 | 9,1 a 10,4 | Fácil |
-| Cotas de gestoras | Padrão | 7,8 | 7,6 a 8,1 | Fácil |
+| Cotas de gestoras | Padrão | 9,4 | 9,1 a 9,6 | Fácil |
+| Cotas de gestoras | Público de renda | 8,9 | 8,8 a 9,1 | Fácil |
+| Cotas de gestoras | Público de crescimento | 9,4 | 9,2 a 9,8 | Fácil |
 | Estatais | Padrão | 8,8 | 8,7 a 8,9 | Fácil |
 
 Os 100 futuros são uma amostra: uma nota de 13,0 com faixa de 11,3 a 14,8, como a do Rompimento com volume, está na fronteira entre Médio e Difícil, e uma nova rodada pode cair de um lado ou do outro.
@@ -269,3 +276,5 @@ Todas partem do padrão da estratégia, e as colunas mostram só o que mudou. As
 | Rompimento com volume | Melhor por setor | Máxima de 77 dias, volume 163%, saída em 47 dias, 95% do caixa, 9 ações uma por setor |
 | Momentum de 12 meses | Melhor nos testes | 2 ações, lista das 11 de maior alta em 12 meses, alavancado com dívida de 32% |
 | Dividendos | Giro alto | 10 ações, revisão semestral |
+| Cotas de gestoras | Público de renda | Público: Renda |
+| Cotas de gestoras | Público de crescimento | Público: Crescimento |

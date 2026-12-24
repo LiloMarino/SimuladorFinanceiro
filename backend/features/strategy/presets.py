@@ -431,6 +431,26 @@ _HIGH_TURNOVER: tuple[tuple[str, str, str, dict[str, StrategyParamValue]], ...] 
     ),
 )
 
+# Um bot de cotas por público, com os tetos do padrão
+_AUDIENCE: tuple[tuple[str, str, str, dict[str, StrategyParamValue]], ...] = tuple(
+    (
+        "fund_quotas",
+        f"{audience}_audience",
+        name,
+        {
+            "audience": audience,
+            "quota_pct": 40,
+            "fund_pct": 15,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    )
+    for audience, name in (
+        ("income", "Público de renda"),
+        ("growth", "Público de crescimento"),
+    )
+)
+
 # A medição de cada preset contra o 100% CDI nos futuros de teste, que a busca nunca viu:
 # 100 futuros de 5 anos, temperatura 1, impacto de preço desligado, com as expansões
 # ligadas só para quem as exige. A faixa sai de mil sorteios dos 100 futuros, com
@@ -466,20 +486,22 @@ _MEASURED: dict[str, PresetMeasurement] = {
         "0.94", "0.86", "1.14"
     ),
     "target_rebalance.default": PresetMeasurement.of("0.94", "0.90", "1.00"),
+    "fund_quotas.growth_audience": PresetMeasurement.of("0.94", "0.92", "0.98"),
+    "fund_quotas.default": PresetMeasurement.of("0.94", "0.91", "0.96"),
     "bollinger.best_top_dividends": PresetMeasurement.of("0.91", "0.78", "0.98"),
     "bollinger.best": PresetMeasurement.of("0.91", "0.82", "0.97"),
+    "fund_quotas.income_audience": PresetMeasurement.of("0.89", "0.88", "0.91"),
     "state_companies.default": PresetMeasurement.of("0.88", "0.87", "0.89"),
     "buy_and_hold.default": PresetMeasurement.of("0.87", "0.80", "0.98"),
     "rsi.default": PresetMeasurement.of("0.83", "0.78", "0.88"),
     "bollinger.default": PresetMeasurement.of("0.80", "0.76", "0.85"),
-    "fund_quotas.default": PresetMeasurement.of("0.78", "0.76", "0.81"),
     "volume_breakout.default": PresetMeasurement.of("0.78", "0.77", "0.83"),
     "market_thermometer.high_turnover": PresetMeasurement.of("0.76", "0.70", "0.85"),
 }
 
 
 def _listed_presets() -> Iterator[StrategyPreset]:
-    for strategy_key, suffix, name, params in (*_TUNED, *_HIGH_TURNOVER):
+    for strategy_key, suffix, name, params in (*_TUNED, *_HIGH_TURNOVER, *_AUDIENCE):
         yield _preset(StrategyKey(strategy_key), suffix, name, params)
 
 

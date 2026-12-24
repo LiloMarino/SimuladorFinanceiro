@@ -9580,6 +9580,39 @@ export interface components {
             is_manager: boolean;
         };
         /**
+         * FundAudience
+         * @description O público que compra a sobra de uma emissão no formador de mercado; o valor é o do parâmetro Público da estratégia de cotas.
+         * @enum {string}
+         */
+        FundAudience: "income" | "growth";
+        /**
+         * FundAudienceDrag
+         * @description O que mais afasta um público da gestora hoje.
+         * @enum {string}
+         */
+        FundAudienceDrag: "MANAGEMENT_FEE" | "PERFORMANCE_FEE" | "DISTRIBUTION" | "MISSED_MONTHS" | "LOW_YIELD" | "SHORT_HISTORY";
+        /**
+         * FundAudiencesDTO
+         * @description Como os dois públicos da sobra de uma emissão veem a gestora hoje.
+         */
+        FundAudiencesDTO: {
+            /** Attracts */
+            attracts: components["schemas"]["FundAudience"][];
+            /** Income Share */
+            income_share: number;
+            drag: components["schemas"]["FundAudienceDrag"] | null;
+            /** Drag Cap Fraction */
+            drag_cap_fraction: number | null;
+            /** Income Months */
+            income_months: number;
+            /** Income Paid Months */
+            income_paid_months: number;
+            /** Income Yield */
+            income_yield: number;
+            /** Income Cdi */
+            income_cdi: number;
+        };
+        /**
          * FundBuybackDTO
          * @description Uma recompra: a ordem de compra da gestora, com o que já foi comprado e pago.
          */
@@ -9924,6 +9957,7 @@ export interface components {
             issuance: components["schemas"]["FundIssuanceStatusDTO"] | null;
             issuance_rules: components["schemas"]["FundIssuanceRulesDTO"];
             investor_money: components["schemas"]["FundInvestorMoneyDTO"] | null;
+            audiences: components["schemas"]["FundAudiencesDTO"] | null;
             buyback: components["schemas"]["FundBuybackDTO"] | null;
             assembly: components["schemas"]["FundAssemblyPanelDTO"];
             /** Positions */
@@ -10265,8 +10299,6 @@ export interface components {
             commission_max: string;
             /** Performance */
             performance: number;
-            /** Premium */
-            premium: number;
             /** Pool Limited */
             pool_limited: boolean;
         };
@@ -18056,6 +18088,18 @@ export interface components {
              */
             since: string;
         };
+        /**
+         * StrategyBotNameDTO
+         * @description Um nome sugerido para o bot e os parâmetros que ele exige; vazio serve a qualquer um.
+         */
+        StrategyBotNameDTO: {
+            /** Name */
+            name: string;
+            /** Params */
+            params: {
+                [key: string]: string;
+            };
+        };
         /** StrategyErrorDTO */
         StrategyErrorDTO: {
             strategy_key: components["schemas"]["StrategyKey"] | null;
@@ -18083,7 +18127,7 @@ export interface components {
             /** Name */
             name: string;
             /** Bot Names */
-            bot_names: string[];
+            bot_names: components["schemas"]["StrategyBotNameDTO"][];
             /** Summary */
             summary: string;
             /** Description */

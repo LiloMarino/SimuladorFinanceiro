@@ -19,12 +19,12 @@ export type IssuanceRow = {
 
 /**
  * Os bots e o formador de mercado compram no último pregão da sobra: o bot quando o preço cabe no valor que dá à cota,
- * o formador de mercado quando há desempenho acima do CDI ou ágio e, com o limite ligado, dinheiro dos investidores livre.
+ * o formador de mercado quando há desempenho acima do CDI e, com o limite ligado, dinheiro dos investidores livre.
  */
 function unsoldReason(limited: boolean) {
   const maker = limited
-    ? "o formador de mercado não viu desempenho acima do CDI nem ágio, ou não tinha dinheiro dos investidores livre"
-    : "o formador de mercado não viu desempenho acima do CDI nem ágio";
+    ? "o formador de mercado não viu desempenho acima do CDI ou não tinha dinheiro dos investidores livre"
+    : "o formador de mercado não viu desempenho acima do CDI";
   return `Encerrada sem venda: ninguém comprou, nenhum bot achou o preço dentro do valor que dá à cota e ${maker}.`;
 }
 

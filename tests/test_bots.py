@@ -91,6 +91,17 @@ def test_the_catalog_suggests_names_for_every_strategy(room):
 
     assert infos
     assert all(info.bot_names for info in infos)
+    # Só as cotas de gestoras têm nome preso a um parâmetro: cada nome pede o público dele
+    for info in infos:
+        asked = {bot.name: bot.params for bot in info.bot_names}
+        if info.key == "fund_quotas":
+            assert asked == {
+                "Cotista": {"audience": "growth"},
+                "Caçador de Ágio": {"audience": "performance"},
+                "Dona Cota": {"audience": "income"},
+            }
+        else:
+            assert not any(asked.values())
 
 
 def test_the_catalog_marks_leverage_only_on_the_strategies_that_support_it(room):

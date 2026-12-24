@@ -13,6 +13,7 @@ import type { FundDetails } from "@/types";
 import { useSetFundDistribution } from "../../hooks/mutations/useSetFundDistribution";
 import { DISTRIBUTION_STEP, distributedOf, rateToBody, rateToPoints } from "../../lib/fund-distribution";
 import type { FundTabActions } from "../../lib/fund-tabs";
+import { FundAudiencesCard } from "../fund-audiences-card";
 import { FundAutomaticSummary } from "../fund-automatic-summary";
 import { FundFeesCard } from "../fund-fees-card";
 
@@ -102,6 +103,9 @@ export function SettingsTab({ fund, actions }: SettingsTabProps) {
     <div className="grid items-start gap-5 pt-3 xl:grid-cols-2">
       <FundFeesCard fund={fund} onChange={() => actions.open("fees")} />
       <DistributionCard fund={fund} />
+      <div className="empty:hidden xl:col-span-2">
+        <FundAudiencesCard fund={fund} />
+      </div>
       <div className="xl:col-span-2">
         <FundAutomaticSummary fund={fund} />
       </div>

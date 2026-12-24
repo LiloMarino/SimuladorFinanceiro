@@ -42,9 +42,43 @@ Quem não compra não perde valor: como o preço é o patrimônio por cota do di
 
 ### O formador de mercado nas cotas novas
 
-O formador de mercado também compra cotas novas. Na oferta pública inicial, ele subscreve 10% do total (o que já existe mais o que vai à venda), ao patrimônio por cota. Na emissão, ele chega no último pregão da sobra, depois dos jogadores e dos bots, e leva uma parte que cresce com o maior entre o ágio e o prêmio do desempenho (o dobro do que a gestora rendeu acima do CDI nos últimos 126 pregões): com 20% em um dos dois, leva a sobra inteira; com 10%, metade; sem nenhum dos dois, nada.
+O formador de mercado também compra cotas novas. Na oferta pública inicial, ele subscreve 10% do total (o que já existe mais o que vai à venda), ao patrimônio por cota. Na emissão, ele chega no último pregão da sobra, depois dos jogadores e dos bots, e compra com o dinheiro de dois públicos de fora da sala.
 
-O ágio que vale na emissão sai da média dos fechamentos dos 20 pregões antes do anúncio (com menos pregões, dos que houver), e por isso um dia isolado de preço alto pesa 1/20. Ex.: a cota, com patrimônio de R$ 100,00 por cota, fechou a R$ 100,00 em 19 pregões e a R$ 140,00 no último. A média é R$ 102,00, o ágio é de 2%, e o formador de mercado leva 10% da sobra.
+**O desempenho abre a porta.** Gestora que rendeu o mesmo que o CDI ou menos nos últimos 126 pregões não vende nada a ele, mesmo com ágio. Acima do CDI, a **atratividade** dela é o maior entre o prêmio do desempenho (o dobro do que rendeu acima do CDI, até 20%) e o ágio.
+
+O ágio que vale na emissão sai da média dos fechamentos dos 20 pregões antes do anúncio (com menos pregões, dos que houver), e por isso um dia isolado de preço alto pesa 1/20. Ex.: a cota, com patrimônio de R$ 100,00 por cota, fechou a R$ 100,00 em 19 pregões e a R$ 140,00 no último. A média é R$ 102,00, e o ágio é de 2%.
+
+#### Os dois públicos
+
+Cada público tem um **fator** de 0,5 a 1,5, que diz o quanto a gestora o agrada:
+
+- **Quem busca crescimento** quer pagar pouca taxa e ver o lucro guardado na gestora. O fator é 1,5 menos a média de três frações de 0 a 1: a taxa de administração dividida pelo teto da sala, a taxa de performance dividida pelo teto da sala e a parte do lucro distribuída. Com o teto em zero, a fração daquela taxa é zero. Valem as taxas e a parte em vigor no dia: a mudança anunciada conta a partir do mês em que passa a valer.
+- **Quem busca renda** quer rendimento todo mês. O fator é 0,5 mais o produto de duas frações: o rendimento do período dividido pelo CDI do período (até 1) e os meses que pagaram divididos pelos meses do período. O período são os últimos 12 meses fechados desde a estreia da cota; com menos de 12, os que houver, a partir do terceiro. Antes disso o fator é 1. O rendimento do período é a soma do pago por cota sobre o patrimônio por cota de hoje. Com o CDI do período em zero, a primeira fração é 1 se a gestora pagou algo e 0 se não pagou.
+
+O dinheiro se divide pela **SELIC** (o juro básico do país) do dia. Com a SELIC em até 2% ao ano, 65% são de quem busca renda; de 14% para cima, 35%; entre as duas pontas a parte anda em linha reta, e com 8% é metade. O resto é de quem busca crescimento. A direção vem da vida real: a SELIC chegou a 2% ao ano em agosto de 2020 ([Banco Central, ata da 232ª reunião do Copom](https://www.bcb.gov.br/content/copom/atascopom/Copom232-not20200805232.pdf)), e o número de investidores com fundos imobiliários, que pagam rendimento periódico, passou de 645 mil em dezembro de 2019 para 1,17 milhão em dezembro de 2020 ([B3, Boletim Mensal de Fundos Imobiliários de dezembro de 2020](https://www.b3.com.br/data/files/F7/B1/01/2B/81707710FB5A3B67AC094EA8/Boletim%20FII%20-%20Dados%20para%20o%20Mercado%20-%20Dez20.pdf)). Os 65% e 35% são calibragem do jogo, não uma medida do mercado.
+
+#### Quanto cada público compra
+
+> cotas = sobra × parte do público no dinheiro × (atratividade × fator do público ÷ 20%, até 1)
+
+As cotas dos dois se somam e o total é arredondado para baixo. Com a atratividade vezes o fator em 20% ou mais nos dois, o formador de mercado leva a sobra inteira. Depois disso vale o limite do [dinheiro dos investidores](#o-dinheiro-dos-investidores); com a regra desligada, os públicos compram do mesmo jeito, sem limite.
+
+Ex.: a Aurora e a Boreal renderam 5% acima do CDI e não têm ágio, então a atratividade das duas é de 10%. Cada uma tem 1.000 cotas sobrando, o teto da sala é de 2% e 20%, a SELIC está em 8% (metade do dinheiro de cada público) e o CDI do período foi de 10%.
+
+| | Aurora | Boreal |
+| --- | --- | --- |
+| Taxa de administração | 2% | 0,5% |
+| Taxa de performance | 20% | 0% |
+| Parte do lucro distribuída | 95% | 20% |
+| Meses que pagaram | 12 de 12 | 4 de 12 |
+| Rendimento em 12 meses | 8% | 2% |
+| Fator de quem busca crescimento | 0,52 | 1,35 |
+| Fator de quem busca renda | 1,30 | 0,57 |
+| Cotas compradas por quem busca crescimento | 129,2 | 337,5 |
+| Cotas compradas por quem busca renda | 325,0 | 141,7 |
+| **Total** | **454** | **479** |
+
+A Boreal cobra pouco e vende 337,5 cotas a quem busca crescimento, contra 129,2 da Aurora; a Aurora paga todo mês e vende 325 a quem busca renda, contra 141,7 da Boreal. A SELIC muda qual das duas leva mais: a 2% ao ano, a Aurora vende 512 cotas e a Boreal, 420; a 14%, a Aurora vende 395 e a Boreal, 537.
 
 ### O dinheiro dos investidores
 

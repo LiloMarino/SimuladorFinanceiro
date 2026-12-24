@@ -1,4 +1,4 @@
-import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
+import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
 import type { FundIssuanceEstimate } from "@/types";
 
 /** A faixa vazia: nem os bots nem o formador de mercado devem comprar nada da sobra. */
@@ -41,16 +41,13 @@ export function estimateReason(estimate: FundIssuanceEstimate) {
     : null;
 }
 
-/** O que a faixa vazia diz sobre o que falta: o dinheiro dos investidores, ou o desempenho sobre o CDI e o ágio, os dois motivos que levam o formador de mercado a comprar. */
+/** O que a faixa vazia diz sobre o que falta: o dinheiro dos investidores, ou o desempenho acima do CDI, que leva o formador de mercado a comprar. */
 function emptyEstimateReason(estimate: FundIssuanceEstimate) {
   if (estimate.pool_limited) {
     return "O formador de mercado quer comprar, mas o dinheiro dos investidores livre não paga nenhuma cota, e os bots não têm caixa ou opinião para comprar.";
   }
-  const attractive = estimate.performance > 0 || estimate.premium > 0;
-  if (attractive) {
-    return "O formador de mercado quer comprar, mas a sobra é pequena demais para uma cota inteira, e os bots não têm caixa ou opinião para comprar.";
+  if (estimate.performance > 0) {
+    return "O formador de mercado quer comprar, mas a parte dele não chega a uma cota inteira, e os bots não têm caixa ou opinião para comprar.";
   }
-  const premium =
-    estimate.premium > 0 ? `a cota tem ${displayPercent(estimate.premium, 1)} de ágio` : "a cota não tem ágio";
-  return `Nenhum bot acha o preço justo, e o formador de mercado só compra com a gestora acima do CDI ou a cota em ágio: ${performanceText(estimate.performance)} e ${premium}.`;
+  return `Nenhum bot acha o preço justo, e o formador de mercado só compra de gestora que rende acima do CDI: ${performanceText(estimate.performance)}.`;
 }

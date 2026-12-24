@@ -34,8 +34,8 @@ from tests.test_fund_issuance import (
     NAV,
     ROBOT,
     _announce_with_photo,
-    _flat_performance,
     _issuable,
+    _performing,
     _run_sessions,
 )
 from tests.test_fund_takeover_offer import _run_window, _takeover
@@ -223,7 +223,7 @@ def test_the_maker_buys_of_the_leftover_only_what_the_pool_covers(
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch, free: int, bought: int
 ):
     """Ágio de 10% pede metade das 180 cotas da sobra: 90, a R$ 100."""
-    _flat_performance(monkeypatch)
+    _performing(monkeypatch)
     setup, _ = _announce_with_photo(memory, Decimal("110"))
     pool = _with_free(setup, free)
     fund = setup.book.get(TICKER)
@@ -239,7 +239,7 @@ def test_the_maker_buys_of_the_leftover_only_what_the_pool_covers(
 def test_the_estimate_is_what_the_maker_buys(
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch, free: int
 ):
-    _flat_performance(monkeypatch)
+    _performing(monkeypatch)
     setup, leftover = _announce_with_photo(memory, Decimal("110"))
     _with_free(setup, free)
     fund = setup.book.get(TICKER)
@@ -258,7 +258,7 @@ def test_two_issuances_closing_on_the_same_day_split_the_pool(
     memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
 ):
     """Uma venderia R$ 10 mil ao formador e a outra R$ 20 mil: com R$ 15 mil livres, cada uma leva metade."""
-    _flat_performance(monkeypatch)
+    _performing(monkeypatch)
     setup = _issuable(memory)
     setup.book.found(
         ticker=SECOND,

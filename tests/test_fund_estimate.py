@@ -9,12 +9,11 @@ import pytest
 
 from backend.core.enum import OrderAction
 from backend.core.fund_reference import FundReference
-from backend.features.funds.fund_book import FundBook
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
 from backend.features.variable_income.entities.order import LimitOrder
 from tests.test_fund_book import MemoryFunds, isolated, memory
-from tests.test_fund_issuance import NAV, QUOTAS, TICKER, _issuable
+from tests.test_fund_issuance import NAV, QUOTAS, TICKER, _issuable, _performing
 
 
 def estimator(setup, demand: dict[float, int]) -> IssuanceEstimator:
@@ -33,10 +32,9 @@ def estimate(setup, demand, photo: Decimal | None, leftover: int = 200):
 
 
 @pytest.fixture(autouse=True)
-def flat_performance(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        FundBook, "_performance", lambda self, fund, nav, today: Decimal(0)
-    )
+def premium_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Nos testes daqui quem move o formador de mercado é o ágio da foto."""
+    _performing(monkeypatch)
 
 
 NO_BOTS = {-OPINION_RANGE: 0, OPINION_RANGE: 0}
@@ -50,8 +48,7 @@ def test_the_maker_alone_fills_the_same_amount_at_both_extremes(memory: MemoryFu
     assert (result.quotas_min, result.quotas_max) == (100, 100)
     assert (result.raised_min, result.raised_max) == (10000, 10000)
     assert (result.commission_min, result.commission_max) == (0, 0)
-    assert result.premium == pytest.approx(0.10)
-    assert result.performance == 0
+    assert result.performance == pytest.approx(0, abs=1e-5)
 
 
 def test_the_bots_buy_first_and_the_maker_takes_a_fraction_of_what_is_left(
@@ -103,14 +100,17 @@ def test_the_bots_take_the_cheaper_quotas_of_the_book_before_the_leftover(
     assert (result.quotas_min, result.quotas_max) == (0, 50)
 
 
-def test_without_demand_the_range_is_zero_and_says_why(memory: MemoryFunds):
+def test_without_demand_the_range_is_zero_and_says_why(
+    memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
+):
     """Sem foto e com o CDI rendendo igual, a faixa é zero e o desempenho e o ágio explicam."""
+    _performing(monkeypatch, Decimal(0))
     result = estimate(_issuable(memory), NO_BOTS, None)
 
     assert result is not None
     assert (result.quotas_min, result.quotas_max) == (0, 0)
     assert (result.raised_min, result.raised_max) == (0, 0)
-    assert (result.performance, result.premium) == (0.0, 0.0)
+    assert result.performance == 0.0
 
 
 def test_no_leftover_has_no_estimate(memory: MemoryFunds):

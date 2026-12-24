@@ -138,6 +138,8 @@ class BaseStrategy:
     term_hint: ClassVar[str | None] = None
     # Nomes sugeridos para o bot que joga esta estratégia
     bot_names: ClassVar[tuple[str, ...]] = ()
+    # Os parâmetros que um nome sugerido exige, por nome; o nome de fora serve a qualquer parâmetro
+    bot_name_params: ClassVar[dict[str, dict[str, str]]] = {}
     # A expansão da partida que a estratégia exige; nulo é a que toda sala tem
     requires_expansion: ClassVar[Expansion | None] = None
     # Se a estratégia também opera a carteira de uma gestora; a gestora não compra cota de outras gestoras

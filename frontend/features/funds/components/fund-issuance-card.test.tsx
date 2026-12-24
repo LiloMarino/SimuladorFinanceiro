@@ -20,7 +20,6 @@ const estimate = (overrides: Partial<FundIssuanceEstimate> = {}): FundIssuanceEs
   commission_min: "30",
   commission_max: "60",
   performance: 0.02,
-  premium: 0.1,
   pool_limited: false,
   ...overrides,
 });
@@ -88,11 +87,11 @@ describe("FundIssuanceCard", () => {
   });
 
   it("com a estimativa zerada mostra o motivo", () => {
-    const content = text(render(issuance({ estimate: emptyEstimate({ performance: -0.02, premium: 0 }) })));
+    const content = text(render(issuance({ estimate: emptyEstimate({ performance: -0.02 }) })));
 
     expect(content).toContain("R$ 0,00");
     expect(content).toContain(
-      "Nenhum bot acha o preço justo, e o formador de mercado só compra com a gestora acima do CDI ou a cota em ágio: a gestora rende 2 pontos abaixo do CDI e a cota não tem ágio.",
+      "Nenhum bot acha o preço justo, e o formador de mercado só compra de gestora que rende acima do CDI: a gestora rende 2 pontos abaixo do CDI.",
     );
   });
 
