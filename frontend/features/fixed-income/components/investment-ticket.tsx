@@ -123,7 +123,7 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
             if (canSubmit) submit();
           }}
         >
-          <Field data-invalid={invalid}>
+          <Field data-invalid={invalid} data-guided-target="invest-amount">
             <FieldLabel htmlFor="invest-amount">Quanto investir</FieldLabel>
             <Input
               id="invest-amount"

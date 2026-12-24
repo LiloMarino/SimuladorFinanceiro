@@ -12,6 +12,9 @@ const highlightVariants = cva("pointer-events-none rounded-lg", {
       // Contorno do alvo sem escurecer o resto da tela
       outline:
         "shadow-[0_0_0_2px_var(--color-primary),0_0_0_6px_color-mix(in_oklab,var(--color-primary)_25%,transparent)]",
+      // O contorno claro, para o alvo sobre fundo escuro (barra lateral)
+      "outline-inverse":
+        "shadow-[0_0_0_2px_var(--color-card),0_0_0_6px_color-mix(in_oklab,var(--color-card)_35%,transparent)]",
       // Anel no alvo e um véu claro sobre o resto
       spotlight:
         "shadow-[0_0_0_2px_var(--color-primary),0_0_0_9999px_color-mix(in_oklab,var(--color-background)_40%,transparent)]",
@@ -20,10 +23,11 @@ const highlightVariants = cva("pointer-events-none rounded-lg", {
       // Anel no alvo e um véu escuro que cobre o resto da tela
       veil: "shadow-[0_0_0_2px_var(--color-primary),0_0_0_9999px_color-mix(in_oklab,var(--color-foreground)_55%,transparent)]",
     },
-    // `stage` posiciona dentro de um palco relativo; `screen` posiciona sobre a janela
+    // `stage` posiciona dentro de um palco relativo, `screen` sobre a janela e `dialog` sobre um diálogo aberto
     placement: {
       stage: "absolute z-20",
       screen: "fixed z-50",
+      dialog: "fixed z-[60]",
     },
   },
   defaultVariants: { variant: "ring", placement: "stage" },
@@ -33,6 +37,7 @@ const highlightVariants = cva("pointer-events-none rounded-lg", {
 const PAD: Record<NonNullable<VariantProps<typeof highlightVariants>["variant"]>, number> = {
   ring: 0,
   outline: 3,
+  "outline-inverse": 3,
   focus: 4,
   spotlight: 4,
   veil: 4,

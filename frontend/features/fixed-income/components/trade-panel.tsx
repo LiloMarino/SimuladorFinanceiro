@@ -52,7 +52,12 @@ export function TradePanel({
               if (values[0] === "invest" || values[0] === "redeem") onTabChange(values[0]);
             }}
           >
-            <ToggleGroupItem value="invest" tone="success" disabled={leftCatalogOn !== null}>
+            <ToggleGroupItem
+              value="invest"
+              tone="success"
+              disabled={leftCatalogOn !== null}
+              data-guided-target="invest-tab"
+            >
               Investir
             </ToggleGroupItem>
             <ToggleGroupItem value="redeem" tone="dark">

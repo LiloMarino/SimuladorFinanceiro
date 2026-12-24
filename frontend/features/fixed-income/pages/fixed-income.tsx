@@ -248,7 +248,7 @@ export default function FixedIncomePage() {
       <Card className="overflow-hidden">
         {/* Filtros */}
         <CardHeader>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3" data-guided-target="offer-filters">
             <ToggleGroup
               variant="segmented"
               size="field"

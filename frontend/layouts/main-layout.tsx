@@ -12,7 +12,9 @@ import { PausedRoundResult } from "@/features/government/components/paused-round
 import { GuidePanel } from "@/features/guided-match/components/guide-panel";
 import { GuidedHighlightLayer } from "@/features/guided-match/components/guided-highlight-layer";
 import { useGuidedSession } from "@/features/guided-match/lib/guided-session";
+import { useHighlightState } from "@/features/guided-match/lib/guided-highlight";
 import { useSimulation } from "@/shared/hooks/useSimulation";
+import { cn } from "@/shared/lib/utils";
 
 interface LayoutProps {
   navItems: NavItem[];
@@ -23,6 +25,7 @@ export default function MainLayout({ navItems }: LayoutProps) {
   const { label: pageLabel } = usePageLabel();
   const { simulation } = useSimulation();
   const guided = useGuidedSession();
+  const { panelOpen } = useHighlightState();
 
   return (
     <NewsPresenterProvider>
@@ -31,7 +34,8 @@ export default function MainLayout({ navItems }: LayoutProps) {
         style={{ "--sidebar-width": "14.5rem" } as React.CSSProperties}
       >
         <Sidebar navItems={navItems} activePage={activePage} />
-        <SidebarInset className="overflow-auto">
+        {/* Com o painel dos objetivos ao lado, a rolagem do conteúdo é fina */}
+        <SidebarInset className={cn("overflow-auto", guided && panelOpen && "scrollbar-thin")}>
           <Topbar pageLabel={pageLabel} />
           <main className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-7 pt-6 pb-10">
             <Outlet />

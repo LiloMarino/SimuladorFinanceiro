@@ -5,6 +5,8 @@ import { frames, recording } from "./first-match.frames";
 
 const { ticker, orderQuantity, cdbUuid, frameOf } = recording;
 const investAmount = Number(recording.investAmount);
+const stockScreen = `/variable-income/${ticker}`;
+const cdbScreen = `/fixed-income/${cdbUuid}`;
 const simulationQuery = `?simulation_ids=${recording.simulationId}`;
 
 const bought = frames[frameOf.purchase]?.routes.find(
@@ -37,19 +39,34 @@ const objectives: GuidedObjective[] = [
     hint: `Em Renda variável, abra a ${ticker} e compre ${orderQuantity} pela boleta.`,
     hintInfo: "Ação não tem rendimento combinado: o preço sobe e desce a cada pregão, e pode render mais ou perder.",
     hintTopic: "risk-return",
-    trigger: { kind: "order", ticker, quantity: orderQuantity, frame: frameOf.purchase },
+    trigger: {
+      kind: "order",
+      ticker,
+      quantity: orderQuantity,
+      frame: frameOf.purchase,
+      refusal: `Este tutorial pede ${orderQuantity} ${ticker}.`,
+    },
     completed: () =>
       `Comprou ${orderQuantity} ${ticker} por ${displayMoney(boughtTotal)}. O preço muda a cada pregão: aperte o play para ver para onde ele vai.`,
     summary: () => `Comprou ${orderQuantity} ${ticker} por ${displayMoney(boughtTotal)}.`,
-    refusal: `este tutorial pede ${orderQuantity} ${ticker}`,
     holdTime: `O tempo anda depois da compra: compre ${orderQuantity} ${ticker} primeiro.`,
+    // A boleta volta à compra a mercado à vista, sem gatilho e medida em quantidade, antes de receber o número
     pointers: [
+      { screen: stockScreen, target: "order-buy", balloon: "Volte para Comprar.", expects: true },
+      { screen: stockScreen, target: "order-market", balloon: "Volte para A mercado.", expects: true },
+      { screen: stockScreen, target: "order-trigger", balloon: "Desligue o gatilho.", expects: false },
+      { screen: stockScreen, target: "order-quantity-mode", balloon: "Volte para Quantidade.", expects: true },
+      { screen: stockScreen, target: "order-margin", balloon: "Desligue a compra com margem.", expects: false },
+      { screen: stockScreen, target: "order-exit", balloon: "Desligue o alvo e a proteção.", expects: false },
       {
-        screen: `/variable-income/${ticker}`,
-        target: "order-submit",
-        balloon: `Confirme a compra de ${orderQuantity} ${ticker}.`,
+        screen: stockScreen,
+        target: "order-size",
+        balloon: `Digite ${orderQuantity} na quantidade.`,
+        expects: orderQuantity,
       },
+      { screen: stockScreen, target: "order-submit", balloon: `Confirme a compra de ${orderQuantity} ${ticker}.` },
       { screen: "/variable-income", target: `row:${ticker}`, balloon: `Abra a ${ticker} para comprar.` },
+      { screen: "/variable-income", target: "clear-filters", balloon: `Limpe os filtros para achar a ${ticker}.` },
       { screen: "", target: "menu:variable-income", balloon: "Comece por Renda variável." },
     ],
     onDone: {
@@ -64,19 +81,37 @@ const objectives: GuidedObjective[] = [
     hint: `Em Renda fixa, escolha o ${cdbName} e aplique ${displayMoneyWhole(investAmount)}.`,
     hintInfo: "O CDB rende um pouco a cada dia útil, e o rendimento de hoje também rende amanhã: são juros compostos.",
     hintTopic: "compound-interest",
-    trigger: { kind: "invest", assetUuid: cdbUuid, amount: investAmount, frame: frameOf.investment },
+    trigger: {
+      kind: "invest",
+      assetUuid: cdbUuid,
+      amount: investAmount,
+      frame: frameOf.investment,
+      refusal: `Este tutorial pede ${displayMoneyWhole(investAmount)} neste CDB.`,
+    },
     completed: () =>
       `Aplicou ${displayMoneyWhole(investAmount)} no ${cdbName}, que paga ${cdbRate} do CDI. Ele rende um pouco a cada dia útil: acompanhe o saldo na Carteira.`,
     summary: () => `Aplicou ${displayMoneyWhole(investAmount)} no ${cdbName}.`,
-    refusal: `este tutorial pede ${displayMoneyWhole(investAmount)} neste CDB`,
     holdTime: `O tempo anda depois da aplicação: aplique ${displayMoneyWhole(investAmount)} no ${cdbName} primeiro.`,
     pointers: [
+      { screen: cdbScreen, target: "invest-tab", balloon: "Volte para Investir.", expects: true },
       {
-        screen: `/fixed-income/${cdbUuid}`,
+        screen: cdbScreen,
+        target: "invest-amount",
+        // Com os centavos: o campo lê os dígitos digitados como centavos
+        balloon: `Digite ${displayMoney(investAmount)} no valor.`,
+        expects: investAmount,
+      },
+      {
+        screen: cdbScreen,
         target: "invest-submit",
         balloon: `Aplique ${displayMoneyWhole(investAmount)} neste título.`,
       },
       { screen: "/fixed-income", target: `row:${cdbUuid}`, balloon: `Abra o ${cdbName}.` },
+      {
+        screen: "/fixed-income",
+        target: "offer-filters",
+        balloon: "Um filtro esconde o título: escolha Todos e desligue as chaves.",
+      },
       { screen: "", target: "menu:fixed-income", balloon: "Agora vá a Renda fixa." },
     ],
   },
@@ -88,9 +123,12 @@ const objectives: GuidedObjective[] = [
     completed: () =>
       `Virou o mês. Desde a compra a ${ticker} subiu ${displayPercent(Number(stock?.return_pct ?? 0), 1)} e o ${cdbName} rendeu ${displayMoney(cdbYield)}.`,
     summary: () => `Fevereiro chegou: o ${cdbName} rendeu ${displayMoney(cdbYield)}.`,
-    refusal: "o tempo só anda com o play",
     holdTime: "Aperte o play para o tempo andar.",
-    pointers: [{ screen: "", target: "play", balloon: "Aperte o play: os pregões passam até virar o mês." }],
+    pointers: [
+      // Sugestão com o tempo andando: o mês vira em qualquer velocidade
+      { screen: "", target: "speed", balloon: "Quer ir mais rápido? Aumente aqui.", whileRunning: true },
+      { screen: "", target: "play", balloon: "Aperte o play: os pregões passam até virar o mês." },
+    ],
   },
   {
     id: "beat-cdi",
@@ -103,10 +141,11 @@ const objectives: GuidedObjective[] = [
     completed: () =>
       `Em janeiro a carteira rendeu ${displayPercent(portfolioReturn)} e o CDI ${displayPercent(cdiReturn)}: você ficou ${portfolioReturn >= cdiReturn ? "acima" : "abaixo"}.`,
     summary: () => `Carteira ${displayPercent(portfolioReturn)} contra CDI ${displayPercent(cdiReturn)}.`,
-    refusal: "este tutorial pede a aba Rentabilidade",
     holdTime: "Os dias de janeiro já passaram: veja o resultado em Estatísticas.",
     pointers: [
-      { screen: "/statistics", target: "tab:returns", balloon: "Abra Rentabilidade." },
+      { screen: "/statistics", target: "tab:returns", balloon: "Abra Rentabilidade.", expects: true },
+      // A aba lê o resultado ao abrir: com ela já aberta, sair e voltar é o que o atualiza
+      { screen: "/statistics", target: "tab:overview", balloon: "Abra Geral e volte: o resultado se atualiza." },
       { screen: "", target: "menu:statistics", balloon: "Abra Estatísticas." },
     ],
   },

@@ -52,7 +52,7 @@ describe("GuidedEngine", () => {
   it("a compra de outra quantidade é recusada com o motivo e não mexe no quadro", () => {
     const { post, state } = setup();
     const answer = post(`/api/variable-income/${ticker}/orders`, market(9));
-    expect(answer).toEqual({ status: 409, body: { message: `este tutorial pede 10 ${ticker}` } });
+    expect(answer).toEqual({ status: 409, body: { message: `Este tutorial pede 10 ${ticker}.` } });
     expect(state().cursor).toBe(0);
     expect(state().step).toBe(0);
   });
@@ -94,7 +94,7 @@ describe("GuidedEngine", () => {
     buyStock();
     expect(invest("4000")).toEqual({
       status: 409,
-      body: { message: `este tutorial pede ${displayMoneyWhole(5000)} neste CDB` },
+      body: { message: `Este tutorial pede ${displayMoneyWhole(5000)} neste CDB.` },
     });
     expect(state().step).toBe(1);
     expect(invest().status).toBe(204);
@@ -107,7 +107,7 @@ describe("GuidedEngine", () => {
     const path = `/api/fixed-income/${cdbUuid}/buy`;
     buyStock();
     expect(engine.check(path, { method: "POST", body: { quantity: "4000" } })).toBe(
-      `este tutorial pede ${displayMoneyWhole(5000)} neste CDB`,
+      `Este tutorial pede ${displayMoneyWhole(5000)} neste CDB.`,
     );
     expect(engine.check(path, { method: "POST", body: { quantity: "5000" } })).toBeNull();
     expect(engine.check("/api/portfolio", { method: "GET", body: undefined })).toBeNull();
@@ -166,6 +166,18 @@ describe("GuidedEngine", () => {
     play();
     expect(state().notice).toBeNull();
     expect(state().pausedByObjective).toBe(false);
+  });
+
+  it("o play fecha o cartão mesmo quando o tempo espera o objetivo", () => {
+    const { buyStock, invest, play, state, runDays } = setup();
+    buyStock();
+    invest();
+    play();
+    runDays(60);
+    play();
+    expect(state().speed).toBe(0);
+    expect(state().notice).toBeNull();
+    expect(state().blocked).toContain("Estatísticas");
   });
 
   it("o aviso de partida iniciada na sala encerra o tutorial e os demais avisos da partida não chegam", () => {

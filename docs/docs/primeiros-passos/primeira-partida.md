@@ -21,7 +21,7 @@ A partida roda de 1º de janeiro a 31 de dezembro de 2019, sempre com os mesmos 
 
 ![Abrindo a Primeira partida pelo lobby e comprando 10 PETR4 com o painel de objetivos ao lado](/demo/gifs/guided.gif)
 
-O botão **Mostrar onde** de cada objetivo aponta para o lugar na tela. A partida guiada usa só quatro telas (carteira, renda variável, renda fixa e estatísticas); o resto do menu fica com um cadeado. No fim, o painel mostra quanto a carteira rendeu em janeiro contra o CDI, e **Encerrar** volta ao lobby. **Sair**, no painel, abandona a partida a qualquer momento.
+Do começo ao fim, um destaque na tela aponta o próximo passo, com um balão que diz o que fazer: abrir um menu, escolher a ação, digitar a quantidade, confirmar, apertar o play. Se você mudar a boleta (para vender ou medir em valor, por exemplo), o destaque mostra como voltar. Ele começa ligado e fica assim até você desligar, pelo **Ocultar** do balão ou pelo **Ocultar o destaque** do painel; **Mostrar onde** liga de novo. Enquanto o mês passa, o destaque sugere aumentar a velocidade, e você segue no ritmo que quiser. A partida guiada usa só quatro telas (carteira, renda variável, renda fixa e estatísticas); o resto do menu fica com um cadeado. No fim, o painel mostra quanto a carteira rendeu em janeiro contra o CDI, e **Encerrar** volta ao lobby. **Sair**, no painel, abandona a partida a qualquer momento.
 
 ![A Carteira com o painel da Primeira partida marcando três de quatro objetivos cumpridos](/demo/screens/guided-goals.png)
 

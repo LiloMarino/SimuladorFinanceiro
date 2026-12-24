@@ -40,7 +40,7 @@ export function StockListBar({
           <strong className="font-semibold text-foreground">{visibleCount}</strong> de {totalCount} ativos
         </span>
         {activeFilterCount > 0 && (
-          <Button variant="link" size="sm" onClick={onClearFilters}>
+          <Button variant="link" size="sm" data-guided-target="clear-filters" onClick={onClearFilters}>
             Limpar filtros
             <Badge variant="info" size="count">
               {activeFilterCount}

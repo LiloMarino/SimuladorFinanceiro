@@ -1,11 +1,21 @@
-import { useState } from "react";
-import { Check, ChevronRight, Lock, LogOut, PanelRightClose, PanelRightOpen, Play, Target } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Lock,
+  LogOut,
+  PanelRightClose,
+  PanelRightOpen,
+  Play,
+  Target,
+} from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { InfoHint } from "@/shared/components/info-hint";
 import { useTutorial } from "@/shared/hooks/useTutorial";
 import { cn } from "@/shared/lib/utils";
-import { hideWhere, showWhere, useHighlightState } from "../lib/guided-highlight";
+import { setHighlightEnabled, setPanelOpen, useHighlightState } from "../lib/guided-highlight";
 import { endGuided, type GuidedSession, useGuidedSnapshot } from "../lib/guided-session";
 import type { GuidedSnapshot } from "../lib/guided-engine";
 import type { GuidedObjective } from "../lib/script-types";
@@ -17,6 +27,8 @@ type ObjectiveRowProps = {
   /** Quadro em que o objetivo anterior fechou: a régua de pregões parte dele. */
   startFrame: number;
 };
+
+const toggleLabel = (enabled: boolean) => (enabled ? "Ocultar o destaque" : "Mostrar onde");
 
 /** O que falta de pregões para o objetivo de tempo, como régua e texto. */
 function RemainingDays({
@@ -39,9 +51,8 @@ function RemainingDays({
 }
 
 function ObjectiveRow({ objective, state, snapshot, startFrame }: ObjectiveRowProps) {
-  const { shownObjective } = useHighlightState();
-  const showing = shownObjective === objective.id;
-  const running = objective.trigger.kind === "time" && snapshot.speed > 0;
+  const { enabled } = useHighlightState();
+  const showing = enabled && state === "current";
 
   return (
     <div className={cn("flex gap-3 rounded-lg p-3", showing && "bg-info-soft")}>
@@ -69,15 +80,10 @@ function ObjectiveRow({ objective, state, snapshot, startFrame }: ObjectiveRowPr
           )}
         </p>
         {state === "current" && <RemainingDays objective={objective} snapshot={snapshot} startFrame={startFrame} />}
-        {state === "current" && !running && (
-          <Button
-            variant="link"
-            size="xs"
-            className="mt-2 -ml-2"
-            onClick={() => (showing ? hideWhere() : showWhere(objective.id))}
-          >
-            {showing ? "Ocultar o destaque" : "Mostrar onde"}
-            {!showing && <ChevronRight />}
+        {state === "current" && (
+          <Button variant="link" size="xs" className="mt-2 -ml-2" onClick={() => setHighlightEnabled(!enabled)}>
+            {toggleLabel(enabled)}
+            {!enabled && <ChevronRight />}
           </Button>
         )}
       </div>
@@ -96,7 +102,7 @@ function TopCard({ guided, snapshot }: { guided: GuidedSession; snapshot: Guided
         <div className="text-sm font-semibold text-success">Pronto: os {script.objectives.length} objetivos</div>
         <p className="mt-1.5">{snapshot.notice.text}</p>
         <p className="mt-1.5">{script.finish()}</p>
-        <Button className="mt-3 w-full" onClick={endGuided}>
+        <Button className="mt-3 w-full" data-guided-target="end-guided" onClick={endGuided}>
           Encerrar
         </Button>
       </div>
@@ -129,25 +135,40 @@ function TopCard({ guided, snapshot }: { guided: GuidedSession; snapshot: Guided
 /** Coluna fixa à direita com os objetivos do tutorial; aberta desde o início e recolhível. */
 export function GuidePanel({ guided }: { guided: GuidedSession }) {
   const snapshot = useGuidedSnapshot();
-  const [collapsed, setCollapsed] = useState(false);
+  const { enabled, panelOpen } = useHighlightState();
   const { open: openHowToPlay } = useTutorial();
   if (!snapshot) return null;
 
   const { script, meta } = guided;
   const total = script.objectives.length;
 
-  if (collapsed) {
+  if (!panelOpen) {
     return (
       <aside
         aria-label="Objetivos da partida guiada"
         className="flex h-svh w-12 shrink-0 flex-col items-center gap-3 border-l border-border bg-card py-3"
       >
-        <Button variant="ghost" size="icon" aria-label="Abrir os objetivos" onClick={() => setCollapsed(false)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Abrir os objetivos"
+          data-guided-target="open-guide"
+          onClick={() => setPanelOpen(true)}
+        >
           <PanelRightOpen />
         </Button>
         <span className="font-mono text-xs text-muted-foreground">
           {snapshot.step}/{total}
         </span>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={toggleLabel(enabled)}
+          title={toggleLabel(enabled)}
+          onClick={() => setHighlightEnabled(!enabled)}
+        >
+          {enabled ? <EyeOff /> : <Eye />}
+        </Button>
       </aside>
     );
   }
@@ -167,7 +188,7 @@ export function GuidePanel({ guided }: { guided: GuidedSession }) {
             Sair
           </Button>
         )}
-        <Button variant="ghost" size="icon-sm" aria-label="Recolher os objetivos" onClick={() => setCollapsed(true)}>
+        <Button variant="ghost" size="icon-sm" aria-label="Recolher os objetivos" onClick={() => setPanelOpen(false)}>
           <PanelRightClose />
         </Button>
       </div>

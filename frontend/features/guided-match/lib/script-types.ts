@@ -82,25 +82,35 @@ export type GuidedFrame = {
   routes: RecordedRoute[];
 };
 
-/** O gesto do jogador que cumpre um objetivo. */
+/** O gesto do jogador que cumpre um objetivo; `refusal` é a resposta à boleta ou ao título que pede outra coisa. */
 type GuidedTrigger =
   /** Ordem de compra a mercado desta quantidade; o quadro `frame` é o que a compra gravou. */
-  | { kind: "order"; ticker: string; quantity: number; frame: number }
+  | { kind: "order"; ticker: string; quantity: number; frame: number; refusal: string }
   /** Aplicação deste valor neste título de renda fixa; o quadro `frame` é o que a aplicação gravou. */
-  | { kind: "invest"; assetUuid: string; amount: number; frame: number }
+  | { kind: "invest"; assetUuid: string; amount: number; frame: number; refusal: string }
   /** Tempo passando até o quadro `frame`. */
   | { kind: "time"; frame: number }
   /** Abrir a tela que lê esta rota. */
   | { kind: "visit"; path: string };
 
-/** Onde o "Mostrar onde" aponta: o alvo da tela cujo caminho começa por `screen`. */
-type GuidedPointer = {
+/**
+ * Um passo do objetivo: o alvo da tela cujo caminho começa por `screen`. O destaque vai para o primeiro
+ * da lista que está na página e ainda pede uma ação.
+ */
+export type GuidedPointer = {
   /** Prefixo do caminho da tela; vazio vale para qualquer tela (o item do menu). */
   screen: string;
   /** Identificador do alvo marcado na tela (`data-guided-target`). */
   target: string;
   /** O que o balão diz: a próxima ação. */
   balloon: string;
+  /**
+   * O que o controle precisa mostrar para o passo estar feito: o número do campo, ou o estado marcado do
+   * botão, da chave ou da aba. Sem valor, o passo é o gesto no próprio alvo.
+   */
+  expects?: number | boolean;
+  /** O passo vale só com o tempo andando */
+  whileRunning?: boolean;
 };
 
 /** Destaque que o roteiro mostra por conta própria, com ou sem véu. */
@@ -123,8 +133,6 @@ export type GuidedObjective = {
   completed: () => string;
   /** A linha curta que fica sob o objetivo depois de cumprido. */
   summary: () => string;
-  /** O motivo da recusa quando a boleta ou o título pedem algo diferente do que o objetivo pede. */
-  refusal: string;
   /** O aviso quando o jogador aperta o play e o tempo ainda não pode andar neste objetivo. */
   holdTime: string;
   pointers: GuidedPointer[];

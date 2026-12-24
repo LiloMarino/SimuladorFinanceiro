@@ -94,7 +94,7 @@ export function TopbarCash({ cash, independence }: TopbarCashProps) {
   }
 
   return (
-    <div className="border-l border-border pl-2">
+    <div data-guided-target="cash" className="border-l border-border pl-2">
       <DropdownMenu>
         <DropdownMenuTrigger variant="block" className={alignment}>
           {content}

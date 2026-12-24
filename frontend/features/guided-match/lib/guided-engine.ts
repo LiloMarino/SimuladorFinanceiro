@@ -128,8 +128,8 @@ export class GuidedEngine implements GuidedTransport {
 
     // Só o título do roteiro abre; os demais respondem com o motivo
     const asset = /^\/api\/fixed-income\/([^/]+)$/.exec(pathname);
-    const invest = this.investObjective();
-    if (asset && invest && invest.trigger.assetUuid !== asset[1]) return refusal(invest.refusal);
+    const invest = this.investTrigger();
+    if (asset && invest && invest.assetUuid !== asset[1]) return refusal(invest.refusal);
 
     const route = this.lookup("get", url.pathname + url.search) ?? this.lookupByPath("get", pathname);
     return route ? ok(route.response) : missing();
@@ -162,18 +162,18 @@ export class GuidedEngine implements GuidedTransport {
 
   /** A projeção do valor do roteiro é a gravada; qualquer outro valor mostra a projeção de R$ 0, e a recusa vem ao aplicar. */
   private projection(uuid: string, url: URL): GuidedAnswer {
-    const invest = this.investObjective();
-    if (invest && invest.trigger.assetUuid !== uuid) return refusal(invest.refusal);
+    const invest = this.investTrigger();
+    if (invest && invest.assetUuid !== uuid) return refusal(invest.refusal);
     const amount = Number(url.searchParams.get("amount") ?? 0);
-    const wanted = invest && amount === invest.trigger.amount ? amount : 0;
+    const wanted = invest && amount === invest.amount ? amount : 0;
     const base = `/api/fixed-income/${uuid}/projection?amount=`;
     const route = this.lookup("get", `${base}${wanted}`) ?? this.lookupByPath("get", url.pathname);
     return route ? ok(route.response) : missing();
   }
 
-  private investObjective() {
-    for (const objective of this.script.objectives) {
-      if (objective.trigger.kind === "invest") return { ...objective, trigger: objective.trigger };
+  private investTrigger() {
+    for (const { trigger } of this.script.objectives) {
+      if (trigger.kind === "invest") return trigger;
     }
     return undefined;
   }
@@ -218,7 +218,7 @@ export class GuidedEngine implements GuidedTransport {
     }
     const trigger = objective.trigger;
     if (ticker !== trigger.ticker || body.type !== "market" || !this.fitsOrder(trigger, body)) {
-      return refusal(objective.refusal);
+      return refusal(trigger.refusal);
     }
     const route = this.script.frames[trigger.frame]?.routes.find(
       (candidate) => candidate.method === "post" && candidate.url === `/api/variable-income/${ticker}/orders`,
@@ -235,7 +235,7 @@ export class GuidedEngine implements GuidedTransport {
       return objective ? `Agora o tutorial pede: ${objective.title.toLowerCase()}.` : "Os objetivos acabaram.";
     }
     const { trigger } = objective;
-    return uuid === trigger.assetUuid && Number(body.quantity) === trigger.amount ? null : objective.refusal;
+    return uuid === trigger.assetUuid && Number(body.quantity) === trigger.amount ? null : trigger.refusal;
   }
 
   check(path: string, init: { method: string; body: unknown }) {
@@ -276,7 +276,13 @@ export class GuidedEngine implements GuidedTransport {
     const limit = this.playLimit();
     if (this.snapshot.cursor >= limit) {
       this.stopTicker();
-      this.update({ speed: 0, blocked: this.objective?.holdTime ?? "Os objetivos acabaram: encerre quando quiser." });
+      // O play fecha o cartão verde também quando o tempo espera o objetivo; no fim, o cartão fica com o Encerrar
+      const objective = this.objective;
+      this.update({
+        speed: 0,
+        blocked: objective?.holdTime ?? "Os objetivos acabaram: encerre quando quiser.",
+        ...(objective && { notice: null, pausedByObjective: false }),
+      });
       return ok({ speed: 0 });
     }
     this.update({ speed, notice: null, pausedByObjective: false, blocked: null });

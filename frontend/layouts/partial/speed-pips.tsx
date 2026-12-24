@@ -25,6 +25,7 @@ export function SpeedPips({ speed, resumeSpeed, disabled, onChange }: SpeedPipsP
     <div
       role="group"
       aria-label="Velocidade da simulação"
+      data-guided-target="speed"
       className="flex h-8 items-center gap-2 rounded-md bg-muted px-2.5"
     >
       <span className="flex items-center">

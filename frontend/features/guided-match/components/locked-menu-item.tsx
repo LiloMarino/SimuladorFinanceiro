@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Lock } from "lucide-react";
+import { Balloon } from "@/shared/components/ui/balloon";
 import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem } from "@/shared/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
 
@@ -23,7 +24,9 @@ export function LockedMenuItem({ label, icon: Icon, off }: LockedMenuItemProps) 
             </SidebarMenuButton>
           }
         />
-        <TooltipContent side="right">{off?.hint ?? "Fora deste tutorial"}</TooltipContent>
+        <TooltipContent side="right" variant="bare">
+          <Balloon tone="inverse">{off?.hint ?? "Fora deste tutorial"}</Balloon>
+        </TooltipContent>
       </Tooltip>
       <SidebarMenuBadge tone="plain">{off ? off.badge : <Lock className="size-3.5" />}</SidebarMenuBadge>
     </SidebarMenuItem>

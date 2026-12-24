@@ -59,7 +59,9 @@ export function OrderSizeField({
               dispatch({ type: "selectMode", mode: values[0] as SizeMode });
             }}
           >
-            <ToggleGroupItem value="quantity">Quantidade</ToggleGroupItem>
+            <ToggleGroupItem value="quantity" data-guided-target="order-quantity-mode">
+              Quantidade
+            </ToggleGroupItem>
             <ToggleGroupItem value="amount">Valor</ToggleGroupItem>
           </ToggleGroup>
         )}
@@ -67,6 +69,7 @@ export function OrderSizeField({
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5">
         <Input
           id={orderFieldId("size", compact)}
+          data-guided-target="order-size"
           autoFocus={!compact}
           fieldSize={compact ? "dense" : "default"}
           numeric
@@ -164,7 +167,7 @@ export function OrderActionToggle({
       }}
       className="w-full *:flex-1"
     >
-      <ToggleGroupItem value="buy" tone="success">
+      <ToggleGroupItem value="buy" tone="success" data-guided-target="order-buy">
         Comprar
       </ToggleGroupItem>
       <ToggleGroupItem value="sell" tone="destructive">
@@ -209,7 +212,9 @@ export function OrderExecutionToggle({
         }}
         className="w-full *:flex-1"
       >
-        <ToggleGroupItem value="market">A mercado</ToggleGroupItem>
+        <ToggleGroupItem value="market" data-guided-target="order-market">
+          A mercado
+        </ToggleGroupItem>
         <ToggleGroupItem value="limit">Limitada</ToggleGroupItem>
         {ocoAvailable && <ToggleGroupItem value="oco">Alvo e proteção</ToggleGroupItem>}
       </ToggleGroup>
@@ -239,13 +244,15 @@ type OrderSwitchProps = {
   hint: ReactNode;
   /** O tópico do Como jogar que o clique no ⓘ abre */
   topic: TopicId;
+  /** Nome da chave para o destaque da partida guiada */
+  guidedTarget?: string;
 };
 
 /** Chave com rótulo e dica: a forma única do gatilho e da margem. */
-function OrderSwitch({ id, label, checked, onCheckedChange, hintLabel, hint, topic }: OrderSwitchProps) {
+function OrderSwitch({ id, label, checked, onCheckedChange, hintLabel, hint, topic, guidedTarget }: OrderSwitchProps) {
   return (
     <div className="flex items-center gap-2">
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} data-guided-target={guidedTarget} />
       <Label htmlFor={id}>{label}</Label>
       <InfoHint label={hintLabel} topic={topic}>
         <div className="grid gap-1 text-left text-xs leading-snug">{hint}</div>
@@ -267,6 +274,7 @@ export function OrderTriggerSwitch({
   return (
     <OrderSwitch
       id={orderFieldId("triggerSwitch", compact)}
+      guidedTarget="order-trigger"
       label="Esperar um gatilho (stop)"
       checked={triggered}
       onCheckedChange={(checked) => dispatch({ type: "toggleTrigger", triggered: checked })}
@@ -302,6 +310,7 @@ export function OrderExitSwitch({
   return (
     <OrderSwitch
       id={orderFieldId("exitSwitch", compact)}
+      guidedTarget="order-exit"
       label="Com alvo e proteção"
       checked={withExit}
       onCheckedChange={(checked) => dispatch({ type: "toggleExit", withExit: checked })}
@@ -330,6 +339,7 @@ export function OrderMarginField({
   return (
     <OrderSwitch
       id={orderFieldId("margin", compact)}
+      guidedTarget="order-margin"
       label="Comprar com margem"
       checked={margin}
       onCheckedChange={(checked) => dispatch({ type: "toggleMargin", margin: checked })}

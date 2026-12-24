@@ -1,9 +1,15 @@
 import { useSyncExternalStore } from "react";
 
-/** O que o jogador pediu para ver no destaque: o objetivo cujo "Mostrar onde" está aceso. */
-type HighlightState = { shownObjective: string | null; dismissedDone: readonly string[] };
+/** O que o jogador escolheu sobre a ajuda da partida guiada, igual para todos os objetivos. */
+type HighlightState = {
+  /** O destaque do próximo passo está ligado */
+  enabled: boolean;
+  panelOpen: boolean;
+  dismissedDone: readonly string[];
+};
 
-let state: HighlightState = { shownObjective: null, dismissedDone: [] };
+const initial: HighlightState = { enabled: true, panelOpen: true, dismissedDone: [] };
+let state = initial;
 const listeners = new Set<() => void>();
 
 function update(patch: Partial<HighlightState>) {
@@ -16,10 +22,10 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-export const showWhere = (objectiveId: string) => update({ shownObjective: objectiveId });
-export const hideWhere = () => update({ shownObjective: null });
+export const setHighlightEnabled = (enabled: boolean) => update({ enabled });
+export const setPanelOpen = (panelOpen: boolean) => update({ panelOpen });
 export const dismissDone = (objectiveId: string) => update({ dismissedDone: [...state.dismissedDone, objectiveId] });
-export const resetHighlight = () => update({ shownObjective: null, dismissedDone: [] });
+export const resetHighlight = () => update(initial);
 
 export function useHighlightState() {
   return useSyncExternalStore(subscribe, () => state);
