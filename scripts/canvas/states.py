@@ -17,7 +17,7 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from datetime import date, timedelta
 from decimal import Decimal
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import parse_qs, urljoin, urlparse
 
 from playwright.sync_api import (
@@ -25,6 +25,7 @@ from playwright.sync_api import (
     Page,
     Playwright,
     Route,
+    WebSocketRoute,
     expect,
     sync_playwright,
 )
@@ -5024,6 +5025,452 @@ def achievements_default(page: Page) -> None:
     expect(page.locator("[data-sonner-toast]")).to_have_count(0, timeout=30_000)
 
 
+# --- Eleição de 2022 forjada: o 1º turno sai sem vencedor; o 2º turno, ou a virada, vem depois ---
+
+ELECTION_YEAR = 2022
+FIRST_ROUND_DAY = "2022-10-02"
+RUNOFF_DAY = "2022-10-30"
+IMPEACHMENT_DAY = "2025-06-01"
+ELECTION_GLOB = "**/api/government/election"
+MAP_GLOB = "**/api/government/map"
+SOCKET_GLOB = re.compile(r".*/socket\.io/.*")
+# O partido do jogador ficou de fora do 2º turno
+VIEWER_PARTY_ID = 3
+# Os dois primeiros do 1º turno disputam o 2º
+FINALISTS = (1, 2)
+# Partidos abaixo dessa fração dos votos válidos não ganham cadeira
+BARRIER = Decimal("0.05")
+HOUSE_SEATS = 101
+# Pontos por 100 eleitores: só 80 de cada 100 votam
+TURNOUT = Decimal("80")
+# Os de fora apoiam um finalista (chave: id do partido que apoia; valor: id do finalista apoiado)
+ENDORSEMENTS: dict[int, int | None] = {3: 2, 4: 1, 5: None}
+
+
+class ForgedParty(NamedTuple):
+    id: int
+    abbr: str
+    name: str
+    color: str
+    candidate: str
+
+
+FORGED_PARTIES = (
+    ForgedParty(1, "PAS", "Partido da Ação Social", "#1d4ed8", "Marina Costa"),
+    ForgedParty(2, "PDC", "Partido Democrata Cívico", "#dc2626", "Renato Vidal"),
+    ForgedParty(3, "PVL", "Partido Verde Local", "#16a34a", "Helena Duarte"),
+    ForgedParty(4, "PTR", "Partido do Trabalho Regional", "#eab308", "Paulo Nery"),
+    ForgedParty(5, "PNM", "Partido Nacional Municipal", "#7c3aed", "Jorge Tavares"),
+)
+# Fatia de cada partido nos votos válidos (fração)
+FIRST_ROUND_SHARES = {
+    1: Decimal("0.432"),
+    2: Decimal("0.386"),
+    3: Decimal("0.091"),
+    4: Decimal("0.057"),
+    5: Decimal("0.034"),
+}
+# A virada: quem ficou em 2º no 1º turno vence por 50,9% a 49,1%
+RUNOFF_SHARES = {1: Decimal("0.491"), 2: Decimal("0.509")}
+RUNOFF_WINNER = 2
+# Quem venceu em cada região, por turno: é o que pinta os 27 estados do mapa
+FIRST_ROUND_WINNERS = {
+    "NORTH": 2,
+    "NORTHEAST": 1,
+    "MIDWEST": 1,
+    "SOUTHEAST": 1,
+    "SOUTH": 2,
+}
+RUNOFF_WINNERS = {"NORTH": 2, "NORTHEAST": 1, "MIDWEST": 2, "SOUTHEAST": 2, "SOUTH": 2}
+
+
+def party_by_id(party_id: int) -> ForgedParty:
+    return next(party for party in FORGED_PARTIES if party.id == party_id)
+
+
+def round_party(party: ForgedParty, share: Decimal) -> dict[str, Any]:
+    return {
+        "party_id": party.id,
+        "abbr": party.abbr,
+        "name": party.name,
+        "color": party.color,
+        "is_computer": party.id != VIEWER_PARTY_ID,
+        "candidate": {"nickname": None, "name": party.candidate, "color": party.color},
+        "vice": None,
+        "points": str(share * TURNOUT),
+        "share": str(share),
+        "promises": [],
+    }
+
+
+def forged_round(
+    round_no: int,
+    day: str,
+    shares: dict[int, Decimal],
+    winner: int | None,
+    not_voted: str,
+) -> dict[str, Any]:
+    """Um turno apurado: a fatia de cada partido que disputou, os finalistas e o vencedor, se já há."""
+    return {
+        "date": day,
+        "election_year": ELECTION_YEAR,
+        "round": round_no,
+        "parties": [
+            round_party(party, shares[party.id])
+            for party in FORGED_PARTIES
+            if party.id in shares
+        ],
+        "finalists": list(FINALISTS),
+        "winner": winner,
+        "groups": [],
+        "not_voted": not_voted,
+        "donations": [],
+    }
+
+
+def forged_race(day: str) -> dict[str, Any]:
+    """O 2º turno que o 1º abre: quem apoia um finalista e quem fica neutro."""
+    return {
+        "finalists": list(FINALISTS),
+        "polls": [],
+        "next_poll": None,
+        "transfers": [],
+        "declarations": [
+            {
+                "date": day,
+                "party_id": party_id,
+                "nickname": None,
+                "endorsed_party_id": endorsed,
+            }
+            for party_id, endorsed in ENDORSEMENTS.items()
+        ],
+        "contributions": [],
+        "my_contribution": None,
+        "can_declare": False,
+        "can_contribute": False,
+        "can_add_promise": False,
+        "promise_limit": 0,
+    }
+
+
+def elected_house(real: dict[str, Any]) -> dict[str, Any]:
+    """A casa eleita em 2022: as cadeiras pelos partidos acima da barreira, pelo método dos maiores restos."""
+    above = [
+        party for party in FORGED_PARTIES if FIRST_ROUND_SHARES[party.id] >= BARRIER
+    ]
+    total = sum(FIRST_ROUND_SHARES[party.id] for party in above)
+    quotas = {
+        party.id: FIRST_ROUND_SHARES[party.id] / total * HOUSE_SEATS for party in above
+    }
+    seats = {party_id: int(quota) for party_id, quota in quotas.items()}
+    leftover = HOUSE_SEATS - sum(seats.values())
+    by_remainder = sorted(
+        quotas, key=lambda pid: quotas[pid] - seats[pid], reverse=True
+    )
+    for party_id in by_remainder[:leftover]:
+        seats[party_id] += 1
+    blocs = [
+        {
+            "key": party.id,
+            "party_id": party.id,
+            "abbr": party.abbr,
+            "name": party.name,
+            "color": party.color,
+            "is_computer": party.id != VIEWER_PARTY_ID,
+            "votes": str(FIRST_ROUND_SHARES[party.id]),
+            "seats": seats[party.id],
+            "previous_seats": None,
+            "governing": False,
+            "votes_cast": 0,
+            "yes_share": None,
+            "defection_share": None,
+            "is_mine": party.id == VIEWER_PARTY_ID,
+            "federation_id": None,
+            "orienting_party_id": None,
+        }
+        for party in above
+    ]
+    below = [
+        party.abbr for party in FORGED_PARTIES if FIRST_ROUND_SHARES[party.id] < BARRIER
+    ]
+    return real | {
+        "elected": FIRST_ROUND_DAY,
+        "takes_office": "2023-01-01",
+        "seats": HOUSE_SEATS,
+        "majority": HOUSE_SEATS // 2 + 1,
+        "blocs": blocs,
+        "below": below,
+        "slates": [],
+        "federations": [],
+    }
+
+
+def forged_map_result(
+    round_no: int,
+    day: str,
+    previous_day: str,
+    shares: dict[int, Decimal],
+    winners: dict[str, int],
+    places_meta: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    A apuração do turno em cada estado e região. O vencedor da região leva cada estado dela com
+    uma linha de vantagem; a região soma os votos dos seus estados, para o veredito do jogador
+    ler o mesmo número que o mapa.
+    """
+    places: list[dict[str, Any]] = []
+    points_by_state: dict[str, dict[int, Decimal]] = {}
+    for place in places_meta:
+        if place["kind"] != "STATE":
+            continue
+        points = {party_id: share * TURNOUT for party_id, share in shares.items()}
+        points[winners[place["region"]]] = max(points.values()) + Decimal(1)
+        points_by_state[place["code"]] = points
+    for place in places_meta:
+        if place["kind"] == "STATE":
+            points = points_by_state[place["code"]]
+        else:
+            members = [
+                points_by_state[state["code"]]
+                for state in places_meta
+                if state["kind"] == "STATE" and state["region"] == place["code"]
+            ]
+            points = {
+                party_id: sum(member[party_id] for member in members)
+                for party_id in shares
+            }
+        total = sum(points.values())
+        places.append(
+            {
+                "code": place["code"],
+                "entries": [
+                    {
+                        "party_id": party_id,
+                        "share": str(value / total * 100),
+                        "points": str(value),
+                    }
+                    for party_id, value in points.items()
+                ],
+                "previous_entries": [],
+            }
+        )
+    return {
+        "round": round_no,
+        "previous_date": previous_day,
+        "date": day,
+        "national": [
+            {
+                "party_id": party_id,
+                "share": str(share * 100),
+                "points": str(share * TURNOUT),
+            }
+            for party_id, share in shares.items()
+        ],
+        "places": places,
+    }
+
+
+def forge_pause(page: Page, *, day: str, reason: str) -> None:
+    """Dado forjado: a partida pausada no dia pedido, pelo motivo pedido."""
+
+    def change(state: dict | list) -> None:
+        assert isinstance(state, dict)
+        state["current_date"] = day
+        state["pause_reason"] = reason
+        state["speed"] = 0
+
+    patch_get(page, STATE_GLOB, change)
+
+
+def forge_election_round(page: Page, round_no: int) -> None:
+    """
+    Dado forjado: o turno `round_no` de 2022 acabou de ser apurado e a partida pausa nele. O
+    painel da eleição traz os turnos apurados, o do governo traz a casa eleita e o mapa pinta
+    os estados. O 1º turno não tem vencedor; o 2º é a virada do 2º colocado.
+    """
+    first = round_no == 1
+    day = FIRST_ROUND_DAY if first else RUNOFF_DAY
+    shares = FIRST_ROUND_SHARES if first else RUNOFF_SHARES
+    winners = FIRST_ROUND_WINNERS if first else RUNOFF_WINNERS
+    previous_day = "2022-09-25" if first else "2022-10-23"
+    rounds = [forged_round(1, FIRST_ROUND_DAY, FIRST_ROUND_SHARES, None, "20.0")]
+    if not first:
+        rounds.append(forged_round(2, RUNOFF_DAY, RUNOFF_SHARES, RUNOFF_WINNER, "18.5"))
+    forge_pause(
+        page,
+        day=day,
+        reason="FIRST_ROUND_RESULT" if first else "RUNOFF_RESULT",
+    )
+
+    def panel(body: dict | list) -> None:
+        assert isinstance(body, dict)
+        body["today"] = day
+        body["phase"] = "BETWEEN_ROUNDS" if first else "AWAITING_TERM"
+        body["election_year"] = ELECTION_YEAR
+        body["dates"].update(
+            first_round=FIRST_ROUND_DAY,
+            runoff=RUNOFF_DAY,
+            donation_deadline="2022-10-28",
+            inauguration="2023-01-01",
+        )
+        body["can_donate"] = first
+        body["finalists"] = list(FINALISTS)
+        body["runoff_race"] = forged_race(day) if first else None
+        body["results"] = rounds
+        body["last_result"] = rounds[-1]
+
+    def government(body: dict | list) -> None:
+        assert isinstance(body, dict)
+        body["today"] = day
+        body["congress"]["elected"] = elected_house(body["congress"]["house"])
+
+    def election_map(body: dict | list) -> None:
+        assert isinstance(body, dict)
+        body["result"] = forged_map_result(
+            round_no, day, previous_day, shares, winners, body["places"]
+        )
+        body["parties"] = [
+            {
+                "id": party.id,
+                "abbr": party.abbr,
+                "name": party.name,
+                "color": party.color,
+            }
+            for party in FORGED_PARTIES
+        ]
+        body["viewer_party_id"] = VIEWER_PARTY_ID
+        body["first_round"] = FIRST_ROUND_DAY
+        body["runoff"] = RUNOFF_DAY
+        body["phase"] = "BETWEEN_ROUNDS" if first else "AWAITING_TERM"
+
+    patch_get(page, ELECTION_GLOB, panel)
+    patch_get(page, GOVERNMENT_GLOB, government)
+    patch_get(page, MAP_GLOB, election_map)
+
+
+def reopen_on_home(page: Page, dialog_name: str) -> None:
+    """Recarrega a Carteira com as rotas forjadas ligadas e espera o diálogo pedido."""
+    page.reload()
+    page.get_by_role("heading", name="Carteira").wait_for()
+    page.wait_for_load_state("networkidle")
+    expect(page.get_by_role("dialog", name=dialog_name)).to_be_visible()
+
+
+def announce_election(page: Page, dialog_name: str, notice: dict[str, Any]) -> None:
+    """
+    Recarrega a Carteira com o diálogo do turno aberto e, depois, manda o aviso do turno pelo
+    socket: o toast da sala aparece por cima do diálogo.
+    """
+    sockets = capture_socket(page)
+    reopen_on_home(page, dialog_name)
+    page.wait_for_timeout(1500)
+    sockets[-1].send("42" + json.dumps(["government_update", notice]))
+    expect(page.get_by_text(re.compile(r"vão ao 2º turno|venceu com"))).to_be_visible()
+
+
+def election_first_round_runoff(page: Page) -> None:
+    """
+    Dado forjado: o 1º turno de 2022 (2 de outubro) sai sem vencedor. Os dois primeiros vão ao
+    2º turno, os de fora apoiam um finalista ou ficam neutros, e o partido do jogador ficou de
+    fora. A partida pausa no resultado; o painel do governo traz a casa eleita e o mapa pinta
+    os 27 estados.
+    """
+    fund_match(page, funds=False, government=True)
+    forge_election_round(page, 1)
+    announce_election(
+        page,
+        "Resultado do 1º turno",
+        {
+            "kind": "ELECTION_RESULT",
+            "round": 1,
+            "finalists": ["PAS", "PDC"],
+            "endorsers": {"PVL": "Helena Duarte", "PTR": "Paulo Nery"},
+            "runoff": RUNOFF_DAY,
+        },
+    )
+
+
+def election_runoff_turnaround(page: Page) -> None:
+    """
+    Dado forjado: o 2º turno de 2022 (30 de outubro) vira o jogo. Quem ficou em 2º no 1º turno
+    vence por 50,9% a 49,1%; os dois turnos vêm no painel e o mapa mostra o 2º turno.
+    """
+    fund_match(page, funds=False, government=True)
+    forge_election_round(page, 2)
+    announce_election(
+        page,
+        "Resultado do 2º turno",
+        {
+            "kind": "ELECTION_RESULT",
+            "round": 2,
+            "winner_abbr": "PDC",
+            "winner_name": "Renato Vidal",
+            "winner_share": "0.509",
+            "inauguration": "2023-01-01",
+            "finalists": ["PAS", "PDC"],
+        },
+    )
+
+
+def capture_socket(page: Page) -> list[WebSocketRoute]:
+    """
+    O socket do app vira um socket forjado: o handshake do socket.io é respondido aqui e o
+    servidor não recebe nada. Assim o aviso forjado é o único que chega, sem o dado real.
+    """
+    routes: list[WebSocketRoute] = []
+
+    def handle(route: WebSocketRoute) -> None:
+        route.send(
+            '0{"sid":"forjado","upgrades":[],"pingInterval":25000,"pingTimeout":20000,"maxPayload":1000000}'
+        )
+
+        def answer(message: str | bytes) -> None:
+            if message == "40":
+                route.send('40{"sid":"forjado"}')
+            elif message == "2":
+                route.send("3")
+
+        route.on_message(answer)
+        routes.append(route)
+
+    page.route_web_socket(SOCKET_GLOB, handle)
+    return routes
+
+
+def government_impeachment(page: Page) -> None:
+    """
+    Dado forjado: a casa aprova o impeachment do presidente, com o vice assumindo. O aviso do
+    websocket abre o diálogo para todos, com a partida pausada; o aviso sai pelo socket do app.
+    """
+    fund_match(page, funds=False, government=True)
+    forge_pause(page, day=IMPEACHMENT_DAY, reason="IMPEACHMENT")
+    sockets = capture_socket(page)
+    page.reload()
+    page.get_by_role("heading", name="Carteira").wait_for()
+    page.wait_for_load_state("networkidle")
+    # O socket conecta e o diálogo assina o aviso antes do envio
+    page.wait_for_timeout(1500)
+    notice = {
+        "kind": "IMPEACHMENT",
+        "party_abbr": "PDC",
+        "actor": "Renato Vidal",
+        "target": None,
+        "impeachment": {
+            "date": IMPEACHMENT_DAY,
+            "president": "Marina Costa",
+            "successor": "Renato Vidal",
+            "months": 3,
+            "floor": 40,
+            "yes": 71,
+            "no": 30,
+        },
+    }
+    sockets[-1].send("42" + json.dumps(["government_update", notice]))
+    expect(
+        page.get_by_role("dialog").get_by_text(re.compile("sofreu impeachment"))
+    ).to_be_visible()
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -5231,4 +5678,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "conquista/aviso": achievement_toast,
     "conquista/destaque": achievement_highlight,
     "conquistas/padrao": achievements_default,
+    "election_first_round_runoff": election_first_round_runoff,
+    "election_runoff_turnaround": election_runoff_turnaround,
+    "government_impeachment": government_impeachment,
 }
