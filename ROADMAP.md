@@ -896,16 +896,16 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 **Aceite:** a janela abre no centro em 1920 e em 1366, funciona só pelo teclado, nos dois temas, e busca na versão da docs que está aberta.
 
 <a id="f464"></a>
-**F464 — Contribuição começa por Issue ou Discussion.** Do playtest de 23/12/2026: a docs convida a mandar código ("contribuições são bem-vindas") e só sugere abrir uma Issue "se for algo maior". Não é assim que o projeto funciona: quem decide o que entra é o roadmap.
+**F464 — Contribuição começa por Issue ou Discussion.** Do playtest de 23/12/2026: quem é de fora encontra dois caminhos simples, a Issue para reportar um bug e a Discussion para ideias, sugestões e dúvidas.
 
 **O que muda.**
-- `docs/docs/desenvolvimento/contribuindo.md` abre com a regra: defeito vai em Issue, ideia vai em Discussion, e o código vem depois do combinado. Pull request sem Issue aceita pode ser fechado sem revisão. Ideia nova entra só se combinar com o roadmap; correção de defeito é bem-vinda. O passo a passo técnico continua, depois disso, para quem já combinou.
-- `README.md` e a página de introdução ao desenvolvimento dizem o mesmo em uma frase.
-- `.github/`: modelo de Issue de defeito (versão, o que fez, o que viu, o log), a tela de escolha apontando ideias para as Discussions e um modelo de pull request que pede o número da Issue.
+- `docs/docs/desenvolvimento/contribuindo.md` abre com os dois links, diz o que ajuda num reporte de bug e guarda as convenções do código (checagem e commits).
+- `README.md` e a página de introdução ao desenvolvimento apontam para os mesmos dois lugares.
+- `.github/`: modelo de Issue de bug (versão, o que fez, o que viu, o log) e a tela de escolha apontando ideias para as Discussions.
 
-O tom é direto e cordial: explica que é um projeto de uma pessoa só, com um plano definido.
+O tom é leve: reporte de bug e sugestão são sempre bem-vindos.
 
-**Aceite:** quem lê o README, a página de contribuição ou abre um pull request encontra a mesma regra.
+**Aceite:** quem lê o README ou a página de contribuição, ou abre uma Issue nova, encontra os mesmos dois caminhos.
 
 <a id="f465"></a>
 **F465 — Catálogo de padrões de vela maior e à mão.** Serve N25 e N43. Do playtest de 23/12/2026.
