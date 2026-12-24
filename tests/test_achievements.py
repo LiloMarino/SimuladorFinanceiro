@@ -13,6 +13,7 @@ from backend.core.enum import (
     AchievementCategory,
     AchievementCode,
     AchievementIcon,
+    AchievementTerm,
     EquityEventType,
     GameType,
     GovernmentIntensity,
@@ -107,6 +108,25 @@ def test_every_achievement_points_to_a_registered_metric(achievement):
 @pytest.mark.parametrize("achievement", CATALOG, ids=lambda a: a.code)
 def test_secret_achievements_belong_to_the_secret_category(achievement):
     assert achievement.secret == (achievement.category is AchievementCategory.SECRET)
+
+
+@pytest.mark.parametrize("achievement", CATALOG, ids=lambda a: a.code)
+def test_every_description_is_plain_text(achievement):
+    assert not set("[]{}<>|*_`") & set(achievement.description)
+
+
+@pytest.mark.parametrize(
+    "achievement", [a for a in CATALOG if a.terms], ids=lambda a: a.code
+)
+def test_every_term_is_a_passage_that_appears_once_in_its_description(achievement):
+    for mention in achievement.terms:
+        assert achievement.description.count(mention.text) == 1
+
+
+def test_every_explained_term_is_cited_by_some_achievement():
+    cited = {mention.term for a in CATALOG for mention in a.terms}
+
+    assert cited == set(AchievementTerm)
 
 
 class FakeAchievements:
@@ -250,6 +270,18 @@ def test_secret_locked_achievement_hides_name_and_description(fake: FakeAchievem
     assert secret.progress is None
     assert secret.icon is BY_CODE[AchievementCode.MONK_PATIENCE].icon
     assert listed[AchievementCode.FIRST_BUY].name == "Agora sou sócio"
+
+
+def test_the_listing_delivers_the_terms_beside_the_description(fake: FakeAchievements):
+    listed = {a.code: a for a in service.list_achievements(1)}
+
+    signed = listed[AchievementCode.SIGNED_CARD]
+    assert signed.description == BY_CODE[AchievementCode.SIGNED_CARD].description
+    assert [(t.text, t.term) for t in signed.terms] == [
+        ("Auxílio", AchievementTerm.WELFARE),
+        ("CLT", AchievementTerm.CLT),
+    ]
+    assert all(not a.terms for a in listed.values() if a.description is None)
 
 
 def test_locked_goal_achievement_shows_best_progress_capped_at_the_goal(

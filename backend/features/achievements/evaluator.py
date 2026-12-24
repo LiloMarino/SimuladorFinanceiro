@@ -140,6 +140,16 @@ class AchievementEvaluator:
         self._unlocked_by(user_id).update(new_codes)
         return bool(new_codes)
 
+    def reset(self, user_id: int, achievement: Achievement | None = None) -> None:
+        """
+        Apaga as conquistas e o progresso do jogador (só os da conquista, quando ela vem)
+        e esquece o que a partida guardava dele: a próxima avaliação relê o banco.
+        """
+        repository.achievements.reset(
+            user_id, None if achievement is None else achievement.code
+        )
+        self._unlocked.pop(user_id, None)
+
     def _unlocked_by(self, user_id: int) -> set[AchievementCode]:
         if user_id not in self._unlocked:
             self._unlocked[user_id] = repository.achievements.unlocked_codes(user_id)

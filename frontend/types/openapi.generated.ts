@@ -5708,6 +5708,8 @@ export interface components {
             name: string | null;
             /** Description */
             description: string | null;
+            /** Terms */
+            terms: components["schemas"]["AchievementTermDTO"][];
             icon: components["schemas"]["AchievementIcon"];
             category: components["schemas"]["AchievementCategory"];
             /** Secret */
@@ -5733,6 +5735,21 @@ export interface components {
             /** Goal */
             goal: string;
             unit: components["schemas"]["AchievementUnit"];
+        };
+        /**
+         * AchievementTerm
+         * @description Termo do jogo que a descrição de uma conquista cita e a tela explica; o front tem a explicação de cada um.
+         * @enum {string}
+         */
+        AchievementTerm: "welfare" | "clt" | "retiree" | "landlord" | "entrepreneur" | "exporter" | "bank_employee" | "hostile_takeover" | "performance_fee" | "sale_tax_exemption" | "margin_buy";
+        /**
+         * AchievementTermDTO
+         * @description Um trecho da descrição que a tela sublinha e explica.
+         */
+        AchievementTermDTO: {
+            /** Text */
+            text: string;
+            term: components["schemas"]["AchievementTerm"];
         };
         /**
          * AchievementUnit

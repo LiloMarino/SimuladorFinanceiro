@@ -16,6 +16,7 @@ const make = (code: AchievementCode, category: Achievement["category"], override
     code,
     name: `Nome de ${code}`,
     description: "Descrição",
+    terms: [],
     icon: "TROPHY",
     category,
     secret: false,

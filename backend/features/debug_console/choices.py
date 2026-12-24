@@ -6,6 +6,7 @@ from backend.core.dto.debug_console import DebugChoiceDTO
 from backend.core.enum import PlayerKind
 from backend.features.achievements.catalog import CATALOG
 from backend.features.debug_console.registry import (
+    CONFIRMATION_WORD,
     Argument,
     ArgumentKind,
     Command,
@@ -42,6 +43,8 @@ def _own_choices(
             ]
         case ArgumentKind.ACHIEVEMENT:
             return [DebugChoiceDTO(value=a.code.value, label=a.name) for a in CATALOG]
+        case ArgumentKind.CONFIRMATION:
+            return [DebugChoiceDTO(value=CONFIRMATION_WORD, label="apaga de verdade")]
         case ArgumentKind.PARTY:
             return [
                 DebugChoiceDTO(value=abbr, label=None)

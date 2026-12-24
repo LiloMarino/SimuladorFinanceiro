@@ -12,6 +12,7 @@ from backend.core.money import round_cents
 from backend.features.achievements.catalog import BY_CODE, Achievement
 from backend.features.debug_console.commands import COMMANDS
 from backend.features.debug_console.registry import (
+    CONFIRMATION_WORD,
     Argument,
     ArgumentKind,
     Command,
@@ -37,18 +38,29 @@ def parse(line: str, context: ConsoleContext) -> tuple[Command, list[object]]:
             f"Comando desconhecido: {words[0]}. help lista os disponíveis."
         )
     given = words[1:]
-    required = sum(1 for argument in found.arguments if argument.required)
+    arguments = found.arguments
+    # A confirmação é a palavra no fim da linha, com ou sem os opcionais antes dela
+    confirms = bool(arguments) and arguments[-1].kind is ArgumentKind.CONFIRMATION
+    confirmed = False
+    if confirms:
+        arguments = arguments[:-1]
+        if given and given[-1].casefold() == CONFIRMATION_WORD:
+            given, confirmed = given[:-1], True
+    required = sum(1 for argument in arguments if argument.required)
     if len(given) < required:
-        missing = found.arguments[len(given)]
+        missing = arguments[len(given)]
         raise UnprocessableEntityError(
             f"Falta o argumento <{missing.name}>. Uso: {found.usage}"
         )
-    if len(given) > len(found.arguments):
+    if len(given) > len(arguments):
         raise UnprocessableEntityError(f"Argumentos demais. Uso: {found.usage}")
     values = [
         _convert(argument, text, context)
-        for argument, text in zip(found.arguments, given, strict=False)
+        for argument, text in zip(arguments, given, strict=False)
     ]
+    # O handler de um comando com confirmação recebe os opcionais omitidos como nulos
+    if confirms:
+        values += [None] * (len(arguments) - len(given)) + [confirmed]
     return found, values
 
 

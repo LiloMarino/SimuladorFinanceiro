@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from sqlalchemy import case, func, select, update
+from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -121,6 +121,17 @@ class AchievementsRepository:
             .returning(Achievements.code)
         )
         return [AchievementCode(code) for code in session.scalars(stmt)]
+
+    @transactional
+    def reset(
+        self, session: Session, user_id: int, code: AchievementCode | None = None
+    ) -> None:
+        """Apaga as conquistas e o progresso do jogador; com `code`, só os daquela conquista."""
+        for model in (Achievements, AchievementProgress):
+            statement = delete(model).where(model.user_id == user_id)
+            if code is not None:
+                statement = statement.where(model.code == code.value)
+            session.execute(statement)
 
     @transactional
     def unlocks(self, session: Session, user_id: int) -> list[UnlockRow]:

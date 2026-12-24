@@ -28,6 +28,7 @@ No alto da lista:
 
 Em cada linha:
 
+- O termo do jogo sublinhado em pontilhado na descrição (uma profissão, aquisição hostil, taxa de performance, isenção de IR ou compra com margem) abre, com o mouse em cima, um cartão que diz o que é. O botão **Como jogar** do cartão abre o tópico dele; o de aquisição hostil fica sem o botão.
 - Desbloqueada: mostra a data e o nome da partida em que saiu, com "(excluída)" quando ela foi apagada (ou só "partida excluída", se o nome não ficou guardado). As do desafio da vela ganhas no lobby mostram "no desafio da vela". Fora de uma partida, clicar no nome abre o fechamento daquela partida. Durante a partida o nome é só texto.
 - Bloqueada: mostra o progresso ("R$ 10 mil de R$ 1 mi", "64 de 100 ordens") e uma barra, quando já há algum.
 - O selo **Nova** marca as que você ainda não tinha visto. Ao abrir a tela, elas passam a vistas.

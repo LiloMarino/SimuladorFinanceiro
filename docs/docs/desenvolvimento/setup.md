@@ -222,6 +222,7 @@ Os comandos valem para a partida em andamento (sem partida, o console recusa), l
 | `join_party <jogador> <sigla>` | Filia o jogador a um partido, já valendo para a próxima eleição. |
 | `pass_exam <jogador>` | Garante a aprovação do Administrador inscrito no concurso. |
 | `unlock_achievement <jogador> <código>` | Desbloqueia a conquista e dispara o aviso na tela do jogador, como se ele a tivesse ganhado. |
+| `reset_achievements [código] [confirmar]` | Apaga as conquistas e o progresso de quem digitou, todas ou só a do código, para elas saírem de novo na mesma partida. Sem `confirmar`, só diz o que vai apagar. O placar do desafio da vela fica, e as conquistas dele voltam no pregão seguinte. |
 | `unban_fund <jogador>` | Encerra a quarentena de 6 meses para fundar uma gestora. |
 
 Dá para chamar sem a interface, com o cookie `client_id` do host (porta 8000, ou a de `[server] port`):

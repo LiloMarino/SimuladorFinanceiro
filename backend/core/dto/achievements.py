@@ -6,6 +6,7 @@ from backend.core.enum import (
     AchievementCategory,
     AchievementCode,
     AchievementIcon,
+    AchievementTerm,
     AchievementUnit,
 )
 
@@ -29,11 +30,20 @@ class AchievementUnlockDTO(BaseDTO):
     is_new: bool
 
 
+class AchievementTermDTO(BaseDTO):
+    """Um trecho da descrição que a tela sublinha e explica."""
+
+    text: str
+    term: AchievementTerm
+
+
 class AchievementDTO(BaseDTO):
     code: AchievementCode
     # Secreta e bloqueada: sem nome nem descrição, o servidor não os revela
     name: str | None
     description: str | None
+    # Os termos do jogo que a descrição cita; vazio quando ela não cita nenhum ou não é revelada
+    terms: list[AchievementTermDTO]
     icon: AchievementIcon
     category: AchievementCategory
     secret: bool

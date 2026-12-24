@@ -9,7 +9,12 @@ export function useRunDebugCommand() {
   return useMutation({
     mutationFn: (line: string) =>
       apiFetch<DebugCommandResult>("/api/debug/command", { method: "POST", body: { line } }),
-    // O comando muda a partida: as escolhas do catálogo (títulos, partidos, jogadores) voltam a ser lidas
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.debugCommands() }),
+    // O comando muda a partida e as conquistas: as escolhas do catálogo (títulos, partidos,
+    // jogadores) e a lista de conquistas voltam a ser lidas
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.debugCommands() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.achievements() }),
+      ]),
   });
 }

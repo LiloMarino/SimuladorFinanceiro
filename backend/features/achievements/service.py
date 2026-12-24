@@ -4,6 +4,7 @@ from backend.core import repository
 from backend.core.dto.achievements import (
     AchievementDTO,
     AchievementProgressDTO,
+    AchievementTermDTO,
     AchievementUnlockDTO,
 )
 from backend.features.achievements.catalog import CATALOG, Achievement
@@ -27,6 +28,12 @@ def _describe(achievement: Achievement, unlock, best: Decimal | None) -> Achieve
         code=achievement.code,
         name=None if hidden else achievement.name,
         description=None if hidden else achievement.description,
+        terms=[]
+        if hidden
+        else [
+            AchievementTermDTO(text=mention.text, term=mention.term)
+            for mention in achievement.terms
+        ],
         icon=achievement.icon,
         category=achievement.category,
         secret=achievement.secret,

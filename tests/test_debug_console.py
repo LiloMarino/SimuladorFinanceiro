@@ -16,6 +16,7 @@ from backend import config
 from backend.core import repository
 from backend.core.administrator import exam_passed
 from backend.core.dto.player import PlayerDTO
+from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     AchievementCode,
     CashflowEventType,
@@ -33,7 +34,8 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
-from backend.features.achievements.catalog import CATALOG
+from backend.core.utils import required
+from backend.features.achievements.catalog import BY_CODE, CATALOG
 from backend.features.debug_console import service
 from backend.features.debug_console.commands import COMMANDS
 from backend.features.profession.administrator import clear_exam
@@ -52,8 +54,13 @@ from tests.test_simulation_loader import in_match, started
 pytestmark = pytest.mark.usefixtures("room")
 
 
+def typist() -> UserDTO:
+    """A conta de quem digita no console: a Ana, host dos testes."""
+    return required(repository.user.get_by_nickname("Ana"))
+
+
 def run(sim: Simulation, line: str) -> str:
-    return service.run(sim, line).message
+    return service.run(sim, line, typist()).message
 
 
 def cash_of(sim: Simulation, user: PlayerDTO) -> Decimal:
@@ -165,7 +172,7 @@ def test_help_lists_the_commands_with_options_and_explains_one(table):
 def test_the_catalog_lists_the_choices_of_the_match(table):
     sim, *_ = table
 
-    catalog = {c.name: c for c in service.catalog(sim).commands}
+    catalog = {c.name: c for c in service.catalog(sim, typist()).commands}
 
     assert set(catalog) == set(COMMANDS) - {"join_party"}
     players = catalog["add_cash"].arguments[0].choices
@@ -183,7 +190,7 @@ def test_the_catalog_lists_the_choices_of_the_match(table):
 def test_the_catalog_omits_the_command_without_an_option(table):
     sim, *_ = table
 
-    names = {c.name for c in service.catalog(sim).commands}
+    names = {c.name for c in service.catalog(sim, typist()).commands}
 
     # Sem o Governo & Política a lista de partidos é vazia
     assert "join_party" not in names
@@ -201,7 +208,7 @@ def test_the_command_typed_by_hand_still_reaches_its_handler(table):
 def test_the_help_choices_follow_the_listed_commands(table):
     sim, *_ = table
 
-    catalog = {c.name: c for c in service.catalog(sim).commands}
+    catalog = {c.name: c for c in service.catalog(sim, typist()).commands}
 
     choices = catalog["help"].arguments[0].choices
     assert choices is not None
@@ -447,7 +454,7 @@ def test_the_catalog_omits_give_event_in_a_match_without_life_events(monkeypatch
     SimulationLoader.create(settings)
     sim = SimulationManager.get_active_simulation()
 
-    names = {c.name for c in service.catalog(sim).commands}
+    names = {c.name for c in service.catalog(sim, typist()).commands}
 
     assert "give_event" not in names
     assert "give_event" not in run(sim, "help")
@@ -598,11 +605,108 @@ def test_unlock_achievement_refuses_an_unknown_code(table, sent):
 def test_the_catalog_lists_the_achievement_codes(table):
     sim, *_ = table
 
-    catalog = {c.name: c for c in service.catalog(sim).commands}
+    catalog = {c.name: c for c in service.catalog(sim, typist()).commands}
 
     choices = catalog["unlock_achievement"].arguments[1].choices
     assert choices is not None
     assert [c.value for c in choices] == [a.code.value for a in CATALOG]
+
+
+# reset_achievements
+
+
+def stored(player: PlayerDTO) -> tuple[set[AchievementCode], set[AchievementCode]]:
+    """O que a conta tem guardado: as conquistas desbloqueadas e as com progresso."""
+    user_id = required(player.user_id)
+    return (
+        repository.achievements.unlocked_codes(user_id),
+        set(repository.achievements.best_progress(user_id)),
+    )
+
+
+@pytest.fixture
+def achieved(table) -> tuple[Simulation, PlayerDTO, PlayerDTO]:
+    """Ana e Bia com conquistas e progresso guardados."""
+    sim, ana, bia, _ = table
+    run(sim, "unlock_achievement ana first_buy")
+    run(sim, "unlock_achievement ana networth_100k")
+    run(sim, "unlock_achievement bia first_buy")
+    for player in (ana, bia):
+        repository.achievements.save_progress(
+            required(player.user_id),
+            {
+                AchievementCode.NETWORTH_100K: Decimal(100_000),
+                AchievementCode.NETWORTH_1M: Decimal(100_000),
+            },
+        )
+    return sim, ana, bia
+
+
+def test_reset_achievements_without_the_confirmation_deletes_nothing(achieved):
+    sim, ana, _ = achieved
+    before = stored(ana)
+
+    everything = run(sim, "reset_achievements")
+    one = run(sim, "reset_achievements networth_100k")
+
+    assert "2 conquistas desbloqueadas" in everything
+    assert everything.endswith("rode reset_achievements confirmar.")
+    assert BY_CODE[AchievementCode.NETWORTH_100K].name in one
+    assert one.endswith("rode reset_achievements networth_100k confirmar.")
+    assert stored(ana) == before
+
+
+def test_reset_achievements_confirmed_deletes_only_who_typed(achieved):
+    sim, ana, bia = achieved
+    kept = stored(bia)
+
+    message = run(sim, "reset_achievements confirmar")
+
+    assert message.startswith("Apagado")
+    assert stored(ana) == (set(), set())
+    assert stored(bia) == kept
+
+
+def test_reset_achievements_of_a_code_deletes_only_it_and_its_progress(achieved):
+    sim, ana, bia = achieved
+    unlocked, progress = stored(ana)
+    kept = stored(bia)
+
+    run(sim, "reset_achievements NETWORTH_100K CONFIRMAR")
+
+    assert stored(ana) == (
+        unlocked - {AchievementCode.NETWORTH_100K},
+        progress - {AchievementCode.NETWORTH_100K},
+    )
+    assert AchievementCode.NETWORTH_1M in progress
+    assert stored(bia) == kept
+
+
+def test_reset_achievements_refuses_an_unknown_code(achieved):
+    sim, ana, _ = achieved
+    before = stored(ana)
+
+    with pytest.raises(NotFoundError, match="conquista com o código nao_existe"):
+        run(sim, "reset_achievements nao_existe confirmar")
+
+    assert stored(ana) == before
+
+
+def test_reset_achievements_lets_the_same_one_come_out_again_in_the_match(table, sent):
+    sim, ana, *_ = table
+    run(sim, "add_cash ana 100000")
+    sim.next_tick()
+    assert AchievementCode.NETWORTH_100K in stored(ana)[0]
+
+    run(sim, "reset_achievements networth_100k confirmar")
+    assert AchievementCode.NETWORTH_100K not in stored(ana)[0]
+    sent.clear()
+    sim.next_tick()
+
+    assert AchievementCode.NETWORTH_100K in stored(ana)[0]
+    [(payload, to)] = achievement_notices(sent)
+    assert to == ana.client_id
+    assert [a["code"] for a in payload["achievements"]] == ["networth_100k"]
 
 
 # unban_fund e a partida sem gestoras
@@ -683,7 +787,7 @@ def senate(monkeypatch: pytest.MonkeyPatch):
 def test_the_catalog_lists_the_parties_of_players(senate):
     sim, *_ = senate
 
-    catalog = {c.name: c for c in service.catalog(sim).commands}
+    catalog = {c.name: c for c in service.catalog(sim, typist()).commands}
 
     assert set(catalog) == set(COMMANDS)
     assert "join_party" in run(sim, "help")
@@ -736,12 +840,11 @@ def test_set_selic_refuses_a_rate_off_the_step(senate):
 
 @pytest.fixture
 def host_client(table, monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    _, ana, *_ = table
     monkeypatch.setattr(config.toml.debug, "enabled", True)
     monkeypatch.setattr(config.toml.host, "nickname", "Ana")
     app = FastAPI()
     app.include_router(debug_router)
-    app.dependency_overrides[get_current_user] = lambda: ana
+    app.dependency_overrides[get_current_user] = typist
     return TestClient(app)
 
 

@@ -3,14 +3,18 @@ import type { TopicId } from "@/shared/lib/tutorial-topic-ids";
 import { displayPercent } from "@/shared/lib/utils/display";
 import type { EconomyLinkEffect, EconomyPanel, GovernmentMonetary, TreasuryThermometer } from "@/types";
 
-/** Um conceito de economia real que a tela cita pelo nome, com o estado da partida que o cartão dele lê. */
-export type Concept<Game> = {
+/** O que o cartão de um termo conta; o que o termo não tem fica fora do cartão. */
+export type Explanation = {
   name: string;
-  /** Uma frase do que o conceito é, sem fórmula */
+  /** O que o termo é, sem fórmula */
   summary: string;
   /** A página em docs/docs, sem a extensão */
-  docs: string;
-  topic: TopicId;
+  docs?: string;
+  topic?: TopicId;
+};
+
+/** Um conceito de economia real que a tela cita pelo nome, com o estado da partida que o cartão dele lê. */
+export type Concept<Game> = Required<Explanation> & {
   /** O conceito aplicado à partida de hoje */
   now: (game: Game) => string;
 };

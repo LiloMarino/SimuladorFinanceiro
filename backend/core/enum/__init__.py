@@ -578,6 +578,22 @@ class AchievementUnit(Enum):
     POINTS = "POINTS"
 
 
+class AchievementTerm(Enum):
+    """Termo do jogo que a descrição de uma conquista cita e a tela explica; o front tem a explicação de cada um."""
+
+    WELFARE = "welfare"
+    CLT = "clt"
+    RETIREE = "retiree"
+    LANDLORD = "landlord"
+    ENTREPRENEUR = "entrepreneur"
+    EXPORTER = "exporter"
+    BANK_EMPLOYEE = "bank_employee"
+    HOSTILE_TAKEOVER = "hostile_takeover"
+    PERFORMANCE_FEE = "performance_fee"
+    SALE_TAX_EXEMPTION = "sale_tax_exemption"
+    MARGIN_BUY = "margin_buy"
+
+
 class LifeEventEffect(Enum):
     # Sai do caixa o múltiplo da despesa mensal do dia
     CASH_OUT = "CASH_OUT"

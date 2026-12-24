@@ -2817,6 +2817,13 @@ class Simulation:
         return True
 
     @synchronized
+    def debug_reset_achievements(
+        self, user_id: int, achievement: Achievement | None = None
+    ) -> None:
+        """Apaga as conquistas do jogador, todas ou só uma, para elas saírem de novo nesta partida."""
+        self._achievements.reset(user_id, achievement)
+
+    @synchronized
     def debug_unban_fund(self, player: PlayerDTO) -> None:
         """Encerra a quarentena de 6 meses de quem foi afastado da gestão de uma gestora."""
         if self._funds is None:

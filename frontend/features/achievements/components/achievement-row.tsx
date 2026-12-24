@@ -1,5 +1,7 @@
+import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import { AchievementSeal } from "@/shared/components/achievement-seal";
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { Badge } from "@/shared/components/ui/badge";
 import { Progress } from "@/shared/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
@@ -8,6 +10,7 @@ import { cn } from "@/shared/lib/utils";
 import { displayShortDate } from "@/shared/lib/utils/display";
 import type { Achievement } from "@/types";
 import { achievementRowId, displayUnlockedAt, displayUnlockedMoment, progressFraction } from "../lib/format";
+import { ACHIEVEMENT_TERMS, splitByTerms } from "../lib/terms";
 
 type AchievementRowProps = {
   achievement: Achievement;
@@ -61,7 +64,11 @@ export function AchievementRow({ achievement, simulationActive, highlighted = fa
           )}
         </div>
         <span className="text-[13px] leading-[1.4] text-muted-foreground">
-          {hidden ? "O que pede só aparece quando você desbloquear." : achievement.description}
+          {achievement.description === null ? (
+            "O que pede só aparece quando você desbloquear."
+          ) : (
+            <Description description={achievement.description} terms={achievement.terms} />
+          )}
         </span>
       </div>
 
@@ -83,6 +90,24 @@ export function AchievementRow({ achievement, simulationActive, highlighted = fa
         )
       )}
     </li>
+  );
+}
+
+type DescriptionProps = {
+  description: NonNullable<Achievement["description"]>;
+  terms: Achievement["terms"];
+};
+
+/** A descrição com cada termo do jogo sublinhado: no mouse, o cartão que o explica. */
+function Description({ description, terms }: DescriptionProps) {
+  return splitByTerms(description, terms).map(({ text, term }) =>
+    term ? (
+      <ConceptTerm key={text} concept={ACHIEVEMENT_TERMS[term]}>
+        {text}
+      </ConceptTerm>
+    ) : (
+      <Fragment key={text}>{text}</Fragment>
+    ),
   );
 }
 

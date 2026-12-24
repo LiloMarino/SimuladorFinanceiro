@@ -19,6 +19,7 @@ const make = (code: AchievementCode, overrides: Partial<Achievement> = {}): Achi
   code,
   name: `Nome de ${code}`,
   description: "Descrição",
+  terms: [],
   icon: "TROPHY",
   category: "FIRST_STEPS",
   secret: false,
@@ -42,6 +43,14 @@ const achievements: Achievement[] = [
   make("garage_fund", { category: "FUNDS" }),
   make("monk_patience", { category: "SECRET", secret: true, name: null, description: null }),
 ];
+
+const explained = make("signed_card", {
+  description: "Comece no Auxílio e vire CLT.",
+  terms: [
+    { text: "Auxílio", term: "welfare" },
+    { text: "CLT", term: "clt" },
+  ],
+});
 
 type RenderOptions = { highlightCodes?: AchievementCode[]; simulationActive?: boolean; list?: Achievement[] };
 
@@ -138,6 +147,14 @@ describe("AchievementsList", () => {
 
     expect(html).toContain("80 de 100");
     expect(html).not.toContain("Bloqueada</span>");
+  });
+
+  it("abre um cartão em cada termo da descrição, sem mudar a frase", () => {
+    const html = render({ list: [explained] });
+    const triggers = [...html.matchAll(/<button[^>]*data-slot="hover-card-trigger"[^>]*>([^<]*)<\/button>/g)];
+
+    expect(triggers.map(([, term]) => term)).toEqual(["Auxílio", "CLT"]);
+    expect(html.replace(/<[^>]*>/g, "")).toContain("Comece no Auxílio e vire CLT.");
   });
 
   it("marca as conquistas do aviso", () => {

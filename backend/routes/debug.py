@@ -16,7 +16,7 @@ from backend.core.metrics import metrics
 from backend.core.profiling import profiler
 from backend.core.runtime.user_manager import UserManager
 from backend.features.debug_console import service as console
-from backend.routes.dependencies import ActiveSimulation, HostVerified
+from backend.routes.dependencies import ActiveSimulation, CurrentUser, HostVerified
 from backend.routes.tags import ApiTag
 
 
@@ -277,9 +277,12 @@ def stop_engine_profile(_debug: DebugOnly, _host: HostVerified) -> EngineProfile
     ),
 )
 def get_debug_commands(
-    _debug: DebugOnly, _host: HostVerified, simulation: ActiveSimulation
+    _debug: DebugOnly,
+    _host: HostVerified,
+    simulation: ActiveSimulation,
+    user: CurrentUser,
 ) -> DebugCommandsDTO:
-    return console.catalog(simulation)
+    return console.catalog(simulation, user)
 
 
 @debug_router.post(
@@ -296,5 +299,6 @@ def run_debug_command(
     _debug: DebugOnly,
     _host: HostVerified,
     simulation: ActiveSimulation,
+    user: CurrentUser,
 ) -> DebugCommandResultDTO:
-    return console.run(simulation, payload.line)
+    return console.run(simulation, payload.line, user)

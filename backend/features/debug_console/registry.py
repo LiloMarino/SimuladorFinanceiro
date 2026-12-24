@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from backend.core.dto.player import PlayerDTO
+from backend.core.dto.user import UserDTO
 from backend.features.simulation.simulation import Simulation
 
 
@@ -21,6 +22,8 @@ class ArgumentKind(StrEnum):
     MONEY = "money"
     QUANTITY = "quantity"
     PERCENT = "percent"
+    # A palavra `confirmar` no fim da linha; o handler a recebe como verdadeiro ou falso
+    CONFIRMATION = "confirmation"
 
 
 @dataclass(frozen=True)
@@ -33,13 +36,16 @@ class Argument:
 
 @dataclass(frozen=True)
 class ConsoleContext:
-    """A partida e os jogadores dela no instante do comando; os handlers agem só por aqui."""
+    """A partida, os jogadores dela e quem digitou, no instante do comando; os handlers agem só por aqui."""
 
     simulation: Simulation
     players: list[PlayerDTO]
+    author: UserDTO
 
 
 Handler = Callable[..., str]
+
+CONFIRMATION_WORD = "confirmar"
 
 
 @dataclass(frozen=True)

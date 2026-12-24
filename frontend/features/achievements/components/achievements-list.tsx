@@ -93,7 +93,7 @@ export function AchievementsList({
         </Alert>
       )}
 
-      {/* Busca, interruptor e contagem */}
+      {/* Busca à esquerda; interruptor e contagem à direita */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
         <InputGroup className="w-75">
           <InputGroupAddon>
@@ -114,20 +114,22 @@ export function AchievementsList({
             <Kbd>{SEARCH_SHORTCUT}</Kbd>
           </InputGroupAddon>
         </InputGroup>
-        <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <Switch
-            size="sm"
-            checked={hideUnlocked}
-            disabled={achievements === undefined}
-            onCheckedChange={setHideUnlocked}
-          />
-          Esconder desbloqueadas
-        </label>
-        {achievements && (
-          <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
-            {filtering ? shownCount : all.length} de {all.length}
-          </span>
-        )}
+        <div className="ml-auto flex items-center gap-5">
+          <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
+            <Switch
+              size="sm"
+              checked={hideUnlocked}
+              disabled={achievements === undefined}
+              onCheckedChange={setHideUnlocked}
+            />
+            Esconder desbloqueadas
+          </label>
+          {achievements && (
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              {filtering ? shownCount : all.length} de {all.length}
+            </span>
+          )}
+        </div>
       </div>
 
       {error && achievements === undefined ? (

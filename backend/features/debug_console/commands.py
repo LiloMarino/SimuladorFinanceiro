@@ -2,12 +2,14 @@
 
 from decimal import Decimal
 
+from backend.core import repository
 from backend.core.dto.player import PlayerDTO
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.utils import format_money
 from backend.features.achievements.catalog import Achievement
 from backend.features.debug_console.choices import available_commands
 from backend.features.debug_console.registry import (
+    CONFIRMATION_WORD,
     Argument,
     ArgumentKind,
     Command,
@@ -104,6 +106,35 @@ def _unlock_achievement(
     if context.simulation.debug_unlock_achievement(player, achievement):
         return f"Conquista {achievement.name} desbloqueada para {player.nickname}, com o aviso na tela dele."
     return f"{player.nickname} já tem a conquista {achievement.name} desbloqueada."
+
+
+def _reset_achievements(
+    context: ConsoleContext, achievement: Achievement | None, confirmed: bool
+) -> str:
+    author = context.author
+    unlocked = repository.achievements.unlocked_codes(author.id)
+    line = "reset_achievements"
+    if achievement is None:
+        noun = (
+            "conquista desbloqueada"
+            if len(unlocked) == 1
+            else "conquistas desbloqueadas"
+        )
+        target = f"{len(unlocked)} {noun} e o progresso de todas"
+    else:
+        line += f" {achievement.code.value}"
+        target = (
+            f"a conquista {achievement.name} e o progresso dela"
+            if achievement.code in unlocked
+            else f"o progresso da conquista {achievement.name}, ainda não desbloqueada"
+        )
+    if not confirmed:
+        return (
+            f"Vai apagar da sua conta: {target}. Nada foi apagado ainda; "
+            f"para apagar, rode {line} {CONFIRMATION_WORD}."
+        )
+    context.simulation.debug_reset_achievements(author.id, achievement)
+    return f"Apagado da sua conta: {target}."
 
 
 def _unban_fund(context: ConsoleContext, player: PlayerDTO) -> str:
@@ -211,6 +242,25 @@ COMMANDS: dict[str, Command] = {
                 Argument("código", ArgumentKind.ACHIEVEMENT, "o código da conquista"),
             ),
             _unlock_achievement,
+        ),
+        Command(
+            "reset_achievements",
+            "apaga as suas conquistas e o progresso, todas ou uma só, com confirmação",
+            (
+                Argument(
+                    "código",
+                    ArgumentKind.ACHIEVEMENT,
+                    "a única conquista a apagar; sem ele, todas",
+                    required=False,
+                ),
+                Argument(
+                    CONFIRMATION_WORD,
+                    ArgumentKind.CONFIRMATION,
+                    "apaga de verdade; sem ela o comando só diz o que vai apagar",
+                    required=False,
+                ),
+            ),
+            _reset_achievements,
         ),
         Command(
             "unban_fund",

@@ -9,7 +9,8 @@ existe, uma função `@metric` nova em `metrics.py`. O `code` é o valor de
 `AchievementCode`, gravado no banco, e nunca muda; nome, descrição, ícone e categoria
 podem mudar quando quiser.
 
-A descrição diz o que fazer e o valor, numa frase. As conquistas de Governo & Política
+A descrição diz o que fazer e o valor, numa frase em texto corrido; o termo do jogo que
+ela cita entra em `terms`, com o trecho como a frase o escreve. As conquistas de Governo & Política
 e de Gestoras ficam no catálogo mesmo para quem nunca ligou a expansão: a medida só
 cresce numa partida com a expansão ligada.
 """
@@ -21,17 +22,27 @@ from backend.core.enum import (
     AchievementCategory,
     AchievementCode,
     AchievementIcon,
+    AchievementTerm,
     AchievementUnit,
 )
 
 Category = AchievementCategory
 Icon = AchievementIcon
+Term = AchievementTerm
 Unit = AchievementUnit
 
 # As medidas do desafio da vela, o que se conquista no lobby, sem partida
 CANDLE_CHALLENGE_METRICS = frozenset(
     {"candle_challenge_hits", "candle_challenge_best_streak"}
 )
+
+
+@dataclass(frozen=True)
+class TermMention:
+    """Um trecho da descrição, como a frase o escreve, e o termo que a tela explica nele."""
+
+    text: str
+    term: AchievementTerm
 
 
 @dataclass(frozen=True)
@@ -45,6 +56,7 @@ class Achievement:
     goal: Decimal = Decimal(1)
     unit: AchievementUnit | None = None
     secret: bool = False
+    terms: tuple[TermMention, ...] = ()
 
     @property
     def from_candle_challenge(self) -> bool:
@@ -307,6 +319,7 @@ CATALOG: tuple[Achievement, ...] = (
         Icon.RECEIPT,
         Category.MARKET,
         "exempt_month",
+        terms=(TermMention("limite de isenção", Term.SALE_TAX_EXEMPTION),),
     ),
     Achievement(
         AchievementCode.DAY_TRADER,
@@ -359,6 +372,7 @@ CATALOG: tuple[Achievement, ...] = (
         "margin_buy_profit",
         Decimal(100_000),
         Unit.BRL,
+        terms=(TermMention("compra com margem", Term.MARGIN_BUY),),
     ),
     Achievement(
         AchievementCode.ON_THE_TIGHTROPE,
@@ -472,6 +486,7 @@ CATALOG: tuple[Achievement, ...] = (
         Icon.BRIEFCASE,
         Category.CAREER,
         "technical_course_concluded",
+        terms=(TermMention("Auxílio", Term.WELFARE), TermMention("CLT", Term.CLT)),
     ),
     Achievement(
         AchievementCode.RAGS_TO_RICHES,
@@ -480,6 +495,7 @@ CATALOG: tuple[Achievement, ...] = (
         Icon.GEM,
         Category.CAREER,
         "won_on_welfare",
+        terms=(TermMention("Auxílio", Term.WELFARE),),
     ),
     Achievement(
         AchievementCode.WORK_WHILE_THEY_SLEEP,
@@ -490,6 +506,7 @@ CATALOG: tuple[Achievement, ...] = (
         "overtime_months",
         Decimal(24),
         Unit.MONTHS,
+        terms=(TermMention("CLT", Term.CLT),),
     ),
     Achievement(
         AchievementCode.LONG_AND_PROSPEROUS,
@@ -498,6 +515,7 @@ CATALOG: tuple[Achievement, ...] = (
         Icon.SUNRISE,
         Category.CAREER,
         "won_after_pension_conversion",
+        terms=(TermMention("Aposentado", Term.RETIREE),),
     ),
     Achievement(
         AchievementCode.SOUND_OF_CANNONS,
@@ -516,6 +534,7 @@ CATALOG: tuple[Achievement, ...] = (
         "rented_properties",
         Decimal(5),
         Unit.COUNT,
+        terms=(TermMention("Locador", Term.LANDLORD),),
     ),
     Achievement(
         AchievementCode.UNICORN,
@@ -526,6 +545,7 @@ CATALOG: tuple[Achievement, ...] = (
         "full_sale_payout",
         Decimal(1_000_000),
         Unit.BRL,
+        terms=(TermMention("Empreendedor", Term.ENTREPRENEUR),),
     ),
     Achievement(
         AchievementCode.VALUE_YOUR_WORK,
@@ -544,6 +564,7 @@ CATALOG: tuple[Achievement, ...] = (
         Icon.SHIELD_CHECK,
         Category.CAREER,
         "exchange_lock_saved",
+        terms=(TermMention("Exportador", Term.EXPORTER),),
     ),
     Achievement(
         AchievementCode.EMPLOYEE_OF_THE_MONTH,
@@ -562,6 +583,7 @@ CATALOG: tuple[Achievement, ...] = (
         "house_cdb_balance",
         Decimal(500_000),
         Unit.BRL,
+        terms=(TermMention("Bancário", Term.BANK_EMPLOYEE),),
     ),
     # Governo & Política
     Achievement(
@@ -696,6 +718,7 @@ CATALOG: tuple[Achievement, ...] = (
         Icon.BRIEFCASE,
         Category.FUNDS,
         "performance_fee_from_popular_fund",
+        terms=(TermMention("taxa de performance", Term.PERFORMANCE_FEE),),
     ),
     Achievement(
         AchievementCode.TOO_BIG_TO_FAIL,
@@ -738,6 +761,7 @@ CATALOG: tuple[Achievement, ...] = (
         Icon.SWORDS,
         Category.FUNDS,
         "won_fund_takeover",
+        terms=(TermMention("aquisição hostil", Term.HOSTILE_TAKEOVER),),
     ),
     Achievement(
         AchievementCode.TAKING_A_CUT,

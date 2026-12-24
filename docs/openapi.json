@@ -17656,6 +17656,13 @@
             ],
             "title": "Description"
           },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementTermDTO"
+            },
+            "type": "array",
+            "title": "Terms"
+          },
           "icon": {
             "$ref": "#/components/schemas/AchievementIcon"
           },
@@ -17697,6 +17704,7 @@
           "code",
           "name",
           "description",
+          "terms",
           "icon",
           "category",
           "secret",
@@ -17786,6 +17794,43 @@
         ],
         "title": "AchievementProgressDTO",
         "description": "Onde a conquista com meta numérica está: `current` de `goal`, na unidade `unit`."
+      },
+      "AchievementTerm": {
+        "type": "string",
+        "enum": [
+          "welfare",
+          "clt",
+          "retiree",
+          "landlord",
+          "entrepreneur",
+          "exporter",
+          "bank_employee",
+          "hostile_takeover",
+          "performance_fee",
+          "sale_tax_exemption",
+          "margin_buy"
+        ],
+        "title": "AchievementTerm",
+        "description": "Termo do jogo que a descrição de uma conquista cita e a tela explica; o front tem a explicação de cada um."
+      },
+      "AchievementTermDTO": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "term": {
+            "$ref": "#/components/schemas/AchievementTerm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "term"
+        ],
+        "title": "AchievementTermDTO",
+        "description": "Um trecho da descrição que a tela sublinha e explica."
       },
       "AchievementUnit": {
         "type": "string",
