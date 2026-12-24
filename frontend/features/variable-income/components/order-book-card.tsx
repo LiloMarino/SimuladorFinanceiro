@@ -34,7 +34,7 @@ type OrderBookCardProps = {
 
 function OrderBookHint() {
   return (
-    <InfoHint label="De onde vêm essas ofertas" topic="order-book-offers">
+    <InfoHint label="De onde vêm essas ofertas" topic="order-types">
       O Mercado põe compras abaixo e vendas acima do preço típico do dia, e os jogadores e robôs entram na mesma fila. A
       barra compara a quantidade da linha com a maior do livro.
     </InfoHint>

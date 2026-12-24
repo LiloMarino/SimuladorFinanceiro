@@ -12,7 +12,7 @@ export function Ticket({
 }: {
   title: string;
   rows: readonly (readonly [label: string, value: string])[];
-  status: string;
+  status?: string | undefined;
   done?: boolean;
   dimmed?: boolean;
   children?: ReactNode;
@@ -27,11 +27,11 @@ export function Ticket({
       <b className="font-semibold">{title}</b>
       {rows.map(([label, value]) => (
         <span key={label} className="flex justify-between gap-2">
-          <span className="text-muted-foreground">{label}</span>
+          {label && <span className="text-muted-foreground">{label}</span>}
           <span className="font-mono font-semibold">{value}</span>
         </span>
       ))}
-      <span className={cn("font-semibold", done ? "text-success" : "text-primary")}>{status}</span>
+      {status && <span className={cn("font-semibold", done ? "text-success" : "text-primary")}>{status}</span>}
       {children}
     </div>
   );

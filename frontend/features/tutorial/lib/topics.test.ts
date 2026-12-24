@@ -48,6 +48,23 @@ describe("trilhas da lista", () => {
     }
   });
 
+  it("reúne as ordens da renda variável no grupo Operações, na ordem de quem aprende", () => {
+    const [group] = groupTopics(topicList).filter(({ key }) => key === "variable-income");
+    const [operations] = group!.tracks;
+
+    expect(operations?.label).toBe("Operações");
+    expect(operations?.topics.map((topic) => topic.title)).toEqual([
+      "Ordem a mercado e limitada",
+      "Comprar a mercado",
+      "Comprar com ordem limitada",
+      "Preço médio",
+      "IR na venda e isenção",
+      "Stop loss",
+      "Stop a mercado ou limitada",
+      "Alvo e proteção",
+    ]);
+  });
+
   it("não lista trilha sem tópico", () => {
     for (const { tracks } of groupTopics(topicList)) {
       for (const track of tracks) expect(track.topics.length).toBeGreaterThan(0);
@@ -64,8 +81,8 @@ describe("bom e ruim dos conceitos", () => {
     return topic.kind === "concept" && topic.verdict ? [[topic.id, topic.verdict] as const] : [];
   });
 
-  it("cobre os 81 tópicos de conceito que têm o aviso", () => {
-    expect(withVerdict).toHaveLength(81);
+  it("cobre os 82 tópicos de conceito que têm o aviso", () => {
+    expect(withVerdict).toHaveLength(82);
   });
 
   it.each(withVerdict)("%s traz bom e ruim em texto que segue o rótulo", (_, verdict) => {

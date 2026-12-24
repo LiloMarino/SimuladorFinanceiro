@@ -42,6 +42,7 @@ import {
   leverageExample,
   LONG_PERIOD,
   ORDER_BOOK_EXAMPLE,
+  ORDER_TIMELINE,
   orderTypesExample,
   ownShare,
   pearson,
@@ -134,12 +135,18 @@ import {
   PATTERN_TIMELINE,
   retracement,
   STOP_CANDLES,
+  STOP_CHOICE_SESSIONS,
+  STOP_CHOICE_TIMELINE,
   STOP_EXAMPLE,
   STOP_PATH,
   STOP_TIMELINE,
   STOP_TRIGGER_DAY,
-  TARGET_FALL,
-  TARGET_RISE,
+  stopChoice,
+  stopMarketSale,
+  PAIR_PRICES,
+  pairOutcome,
+  pairVerdict,
+  TARGET_ENDINGS,
   TARGET_TIMELINE,
   tradingDayLabels,
   controlQuotas,
@@ -266,11 +273,29 @@ describe("ordem a mercado e limitada", () => {
     expect(saving).toBeCloseTo(24, 4);
   });
 
-  it("a ordem limitada espera abaixo da melhor compra e a melhor venda está acima dela", () => {
-    const { buys, sells, limitPrice } = ORDER_BOOK_EXAMPLE;
+  it("a diferença do livro é de R$ 0,02, e a espera em vão na alta custa R$ 176", () => {
+    const { spread, riseGain } = orderTypesExample();
 
-    expect(limitPrice).toBeLessThan(buys[0].price);
-    expect(sells[0].price).toBeGreaterThan(buys[0].price);
+    expect(spread).toBe(0.02);
+    expect(riseGain).toBe(176);
+  });
+
+  it("a ordem limitada espera abaixo da melhor compra e a melhor venda está acima dela", () => {
+    const { queues, limitPrice } = ORDER_BOOK_EXAMPLE;
+
+    expect(limitPrice).toBeLessThan(queues.b1.price);
+    expect(queues.s1.price).toBeGreaterThan(queues.b1.price);
+  });
+
+  it("a cena tem a abertura do livro e um trecho por passo seguinte", () => {
+    expect(ORDER_TIMELINE.map((beat) => [beat.start, beat.step])).toEqual([
+      [0, 0],
+      [9.5, 1],
+      [22.5, 2],
+      [35.5, 3],
+      [47.5, 4],
+      [60.5, 5],
+    ]);
   });
 });
 
@@ -281,7 +306,9 @@ describe("texto dos passos", () => {
     expect(findTopic("correlation").steps.join(" ")).toContain("+0,97");
     expect(findTopic("correlation").steps.join(" ")).toContain("−0,95");
     expect(findTopic("order-types").steps.join(" ")).toContain("R$ 12,36");
-    expect(findTopic("order-types").steps.join(" ")).toContain("R$ 24");
+    for (const price of ["R$ 17,99", "R$ 16,69", "R$ 650", "R$ 331", "R$ 220"]) {
+      expect(findTopic("stop-market-or-limit").steps.join(" ")).toContain(price);
+    }
   });
 });
 
@@ -588,18 +615,74 @@ describe("cenas da renda variável", () => {
 
     expect(lows.findIndex((low) => low <= STOP_EXAMPLE.trigger)).toBe(STOP_TRIGGER_DAY);
     expect([bar.open, bar.high, bar.low, bar.close]).toEqual([...STOP_CANDLES[STOP_TRIGGER_DAY]]);
-    expect(barAt(STOP_PATH, 0.65).close).toBeCloseTo(17.8);
+    expect(barAt(STOP_PATH, 0.567).close).toBeCloseTo(STOP_EXAMPLE.trigger);
+    expect(barAt(STOP_PATH, 0.8).close).toBeCloseTo(17.2);
     expect(STOP_CANDLES.at(-1)?.[3]).toBe(STOP_EXAMPLE.floor);
-    expect(STOP_TIMELINE.at(-1)).toMatchObject({ step: 3, sold: true, saved: true });
+    expect(STOP_TIMELINE.at(-1)).toMatchObject({ step: 4, sold: true, saved: true });
   });
 
-  it("alvo e proteção saem do preço médio, e o alvo cancela a proteção", () => {
-    expect(exitPrice(0.1)).toBeCloseTo(22);
-    expect(exitPrice(-0.05)).toBeCloseTo(19);
+  it("pela regra da partida, o stop a mercado do exemplo vende a R$ 18,00", () => {
+    expect(stopMarketSale(STOP_CANDLES[STOP_TRIGGER_DAY])).toBe(18);
+  });
+
+  it("o passo da venda limitada vem antes de os pregões andarem", () => {
+    const why = STOP_TIMELINE.filter((beat) => beat.step === 1);
+
+    expect(why.map((beat) => beat.why)).toEqual([1, 2, 3]);
+    expect(why.every((beat) => beat.day === 1)).toBe(true);
+  });
+
+  it("stop a mercado ou limitada: as duas empatam no dia calmo", () => {
+    expect(stopChoice(STOP_CHOICE_SESSIONS.calm)).toEqual({
+      market: 17.99,
+      limit: 17.99,
+      marketResult: -201,
+      limitResult: -201,
+    });
+  });
+
+  it("na abertura em queda que segue, a limitada não vende e perde R$ 650", () => {
+    expect(stopChoice(STOP_CHOICE_SESSIONS.falling)).toEqual({
+      market: 16.69,
+      limit: null,
+      marketResult: -331,
+      limitResult: -650,
+    });
+  });
+
+  it("na abertura em queda que volta, a limitada vende a R$ 17,80 e perde R$ 220", () => {
+    expect(stopChoice(STOP_CHOICE_SESSIONS.recovering)).toEqual({
+      market: 16.69,
+      limit: 17.8,
+      marketResult: -331,
+      limitResult: -220,
+    });
+    expect(new Set(STOP_CHOICE_TIMELINE.map((beat) => beat.step))).toEqual(new Set([0, 1, 2, 3, 4, 5]));
+  });
+
+  it("alvo e proteção saem do preço médio: R$ 22,00 e R$ 19,00", () => {
+    expect(PAIR_PRICES).toEqual({ target: 22, protection: 19 });
     expect(exitPrice(0.1, 20.6)).toBeCloseTo(22.66);
-    expect(TARGET_RISE.at(-1)).toBeCloseTo(exitPrice(0.1));
-    expect(TARGET_FALL.at(-1)).toBeCloseTo(exitPrice(-0.05));
-    expect(TARGET_TIMELINE.at(-1)).toMatchObject({ step: 3, hit: true, canceled: true, fell: true });
+    for (const ending of TARGET_ENDINGS) expect(ending.to.at(-1)).toBe(PAIR_PRICES[ending.exit]);
+    expect(new Set(TARGET_TIMELINE.map((beat) => beat.step))).toEqual(new Set([0, 1, 2, 3, 4]));
+  });
+
+  it("os quatro finais comparam o par com carregar a ação", () => {
+    const outcomes = TARGET_ENDINGS.map((ending) => pairOutcome(ending));
+
+    expect(outcomes.map(({ withPair, without }) => [withPair, without])).toEqual([
+      [-100, -300],
+      [-100, 100],
+      [200, 50],
+      [200, 500],
+    ]);
+    // O valor em reais sai com o espaço que não quebra
+    expect(outcomes.map((outcome) => pairVerdict(outcome).replaceAll("\u00a0", " "))).toEqual([
+      "evitou perder mais R$ 200",
+      "deixou de ganhar R$ 100",
+      "garantiu R$ 150 a mais",
+      "deixou de ganhar mais R$ 300",
+    ]);
   });
 
   it("a correção para perto de 38,2%, e a que falha passa de 61,8%", () => {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RichText } from "../components/rich-text";
 import { settle } from "./scene-math";
 import { useElementSize } from "./use-element-size";
 
@@ -29,7 +30,7 @@ export function Narrated({
         className="min-h-[42px] shrink-0 text-[15px] leading-[21px] font-semibold text-balance short:min-h-[38px] short:text-sm short:leading-[19px]"
         style={{ opacity: since === 0 ? 1 : settle(t, since, 0.3) }}
       >
-        {line}
+        <RichText text={line} />
       </p>
       <div ref={setBox} className="relative min-h-0 flex-1">
         {size.width > 0 ? (

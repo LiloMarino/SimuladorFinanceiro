@@ -41,3 +41,31 @@ export const CHAR_WIDTH = { mono: 7.3, sans: 6.4 } as const;
 
 /** A largura de uma placa de `Plate` com esse texto. */
 export const plateWidth = (text: string) => text.length * CHAR_WIDTH.mono + 10;
+
+/** A caixa do gráfico em pixels, a faixa de preço dela e quantas posições cabem na horizontal. */
+export function priceScale({
+  x,
+  y,
+  w,
+  h,
+  top,
+  bottom,
+  n,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  top: number;
+  bottom: number;
+  n: number;
+}) {
+  return {
+    box: { x, y, w, h },
+    slot: w / n,
+    x: (at: number) => x + ((at + 0.5) / n) * w,
+    y: (price: number) => y + ((top - price) / (top - bottom)) * h,
+  };
+}
+
+export type PriceScale = ReturnType<typeof priceScale>;

@@ -2,6 +2,7 @@ import { motion, useTransform } from "motion/react";
 import { Lock, Zap } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { displayMoney, displayMoneyWhole, displayPercent } from "@/shared/lib/utils/display";
+import { RichText } from "../components/rich-text";
 import { Figure } from "../figure/figure";
 import { useTween } from "../figure/motion-core";
 import {
@@ -36,6 +37,13 @@ const change = (price: number) => {
 };
 const outcome = (price: number) => `${signed(Math.round(result(price)))} · ${change(price)}`;
 
+/** As falas da comparação com a venda limitada, na ordem dos momentos `why` da cena. */
+const WHY_LINES = [
+  `Por que não uma **limitada** a ${displayMoney(TRIGGER)}?`,
+  `“${displayMoney(TRIGGER)} ou mais” já serve a ${displayMoney(BUY)}: **venderia na hora**.`,
+  "O **stop** fica guardado até o preço cair lá.",
+];
+
 /** O preço pregão a pregão, o gatilho esperando, o toque que vende e a queda que viria sem ele. */
 export default function StopOrderIllustration({ beat, still = false }: IllustrationProps) {
   return (
@@ -63,15 +71,23 @@ function Scene({ beat }: { beat: number }) {
   );
   const protectedPrice = useTransform(price, (value) => (now.sold ? TRIGGER : value));
   const dotTop = useTransform(live, (t) => `${py(barAt(STOP_PATH, t).close)}%`);
-  const status = now.sold ? "vendida a R$ 18,00" : now.touched ? "disparou: a mercado" : "esperando";
+  const waiting = now.why > 0 ? `guardado: só vende se cair a ${displayMoney(TRIGGER)}` : "esperando";
+  const status = now.sold ? `vendida a ${displayMoney(TRIGGER)}` : now.touched ? "disparou: a mercado" : waiting;
+  const comparing = now.why === 1 || now.why === 2;
 
   return (
     <>
-      {/* Título e calendário */}
+      {/* Título ou fala, e calendário */}
       <div className="flex shrink-0 items-center justify-between gap-2">
-        <Figure.Heading>
-          {SIZE} ações compradas a {displayMoney(BUY)}
-        </Figure.Heading>
+        {now.why > 0 ? (
+          <p className="text-[15px] leading-[21px] font-semibold text-balance short:text-sm">
+            <RichText text={WHY_LINES[now.why - 1]!} />
+          </p>
+        ) : (
+          <Figure.Heading>
+            {SIZE} ações compradas a {displayMoney(BUY)}
+          </Figure.Heading>
+        )}
         <Figure.DayChip day={clock} labels={DAYS} />
       </div>
 
@@ -138,6 +154,9 @@ function Scene({ beat }: { beat: number }) {
 
           {/* A compra */}
           <Figure.Dot show left={px(0)} top={py(BUY)} tone="primary" />
+          <Figure.Pin show={now.why === 2} left={px(0)} top={py(BUY)}>
+            <span className="block size-6 rounded-full border-2 border-split" />
+          </Figure.Pin>
           <Figure.Pin show left={0} top={py(20.75)} anchor="-translate-y-1/2">
             <Figure.Tag tone="primary">compra {displayMoney(BUY)}</Figure.Tag>
           </Figure.Pin>
@@ -203,6 +222,16 @@ function Scene({ beat }: { beat: number }) {
               Esperar um gatilho
             </Badge>
           </Figure.Reveal>
+          <div className="absolute inset-x-0 -translate-y-1/2" style={{ top: `${py(TRIGGER)}%` }}>
+            <Figure.Reveal show={comparing}>
+              <Figure.Ticket
+                title="Venda limitada"
+                rows={[["", `${displayMoney(TRIGGER)} ou mais`]]}
+                status={now.why === 2 ? `vendeu na hora, perto de ${displayMoney(BUY)}` : undefined}
+                done
+              />
+            </Figure.Reveal>
+          </div>
           <div className="absolute inset-x-0 -translate-y-1/2" style={{ top: `${py(TRIGGER)}%` }}>
             <Figure.Reveal show={now.ticket}>
               <Figure.Ticket

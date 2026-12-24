@@ -1,6 +1,6 @@
 /** Contas dos exemplos fixos dos tópicos de conceito: a cena e os testes leem os mesmos números. */
 
-import { displayNumericDayMonth, parseLocalDate } from "@/shared/lib/utils/display";
+import { displayMoneyWhole, displayNumericDayMonth, parseLocalDate } from "@/shared/lib/utils/display";
 import { BACKTEST_ALL, BACKTEST_REPEATS, BACKTEST_RUN } from "./backtest-futures-runs";
 
 // Alavancagem
@@ -134,50 +134,95 @@ export function pearson(x: readonly number[], y: readonly number[]) {
 
 // Ordem a mercado e limitada
 
-interface BookOffer {
+/** Uma fila do livro: o lado, o preço e quantos lotes esperam nele. */
+export interface BookQueue {
+  side: "sell" | "buy";
   price: number;
-  size: number;
+  lots: number;
 }
 
-/** O livro da dica "De onde vêm essas ofertas" (preço típico R$ 12,33): ofertas da mais próxima do preço típico para a mais distante. */
+/** O livro da cena. `mine` é a ordem limitada do jogador, abaixo da melhor compra, então espera na fila. */
 export const ORDER_BOOK_EXAMPLE = {
-  sells: [
-    { price: 12.35, size: 200 },
-    { price: 12.37, size: 300 },
-    { price: 12.4, size: 500 },
-  ],
-  buys: [
-    { price: 12.33, size: 400 },
-    { price: 12.31, size: 300 },
-    { price: 12.28, size: 600 },
-  ],
+  lot: 100,
   /** Quantidade que o jogador quer comprar, nas duas ordens. */
   quantity: 400,
-  /** Preço da ordem limitada: abaixo da melhor compra, então espera na fila. */
   limitPrice: 12.3,
-} as const satisfies { sells: readonly BookOffer[]; buys: readonly BookOffer[]; quantity: number; limitPrice: number };
+  queues: {
+    s1: { side: "sell", price: 12.35, lots: 2 },
+    s2: { side: "sell", price: 12.37, lots: 3 },
+    s3: { side: "sell", price: 12.4, lots: 5 },
+    b1: { side: "buy", price: 12.33, lots: 4 },
+    b2: { side: "buy", price: 12.31, lots: 3 },
+    b3: { side: "buy", price: 12.3, lots: 1 },
+    mine: { side: "buy", price: 12.3, lots: 4 },
+    b4: { side: "buy", price: 12.28, lots: 6 },
+    // O livro enquanto o preço sobe
+    r1: { side: "sell", price: 12.52, lots: 2 },
+    r2: { side: "sell", price: 12.55, lots: 4 },
+    q1: { side: "buy", price: 12.5, lots: 3 },
+    q2: { side: "buy", price: 12.46, lots: 2 },
+    u1: { side: "sell", price: 12.82, lots: 3 },
+    u2: { side: "sell", price: 12.85, lots: 5 },
+    v1: { side: "buy", price: 12.8, lots: 4 },
+    v2: { side: "buy", price: 12.76, lots: 3 },
+    v3: { side: "buy", price: 12.71, lots: 2 },
+  },
+  /** As filas em cena em cada momento: as vendas da mais cara à melhor e as compras da melhor à mais barata. */
+  stages: {
+    open: { sells: ["s3", "s2", "s1"], buys: ["b1", "b2", "b3", "b4"] },
+    queued: { sells: ["s3", "s2", "s1"], buys: ["b1", "b2", "b3", "mine", "b4"] },
+    rising: { sells: ["r2", "r1"], buys: ["q1", "q2", "b3", "mine"] },
+    risen: { sells: ["u2", "u1"], buys: ["v1", "v2", "v3", "b3", "mine"] },
+  },
+} as const satisfies {
+  lot: number;
+  quantity: number;
+  limitPrice: number;
+  queues: Record<string, BookQueue>;
+  stages: Record<string, { sells: readonly string[]; buys: readonly string[] }>;
+};
+
+const cents = (value: number) => Math.round(value * 100) / 100;
 
 /** A ordem a mercado percorre as vendas da mais barata para a mais cara até completar a quantidade. */
-function marketFill(sells: readonly BookOffer[], quantity: number) {
+function marketFill(sells: readonly { price: number; size: number }[], quantity: number) {
   let missing = quantity;
-  const fills: BookOffer[] = [];
+  const fills: { price: number; size: number }[] = [];
   for (const offer of sells) {
     const size = Math.min(offer.size, missing);
     if (size <= 0) break;
     fills.push({ price: offer.price, size });
     missing -= size;
   }
-  const total = fills.reduce((sum, fill) => sum + fill.price * fill.size, 0);
+  const total = cents(fills.reduce((sum, fill) => sum + fill.price * fill.size, 0));
   return { fills, total, average: total / (quantity - missing) };
 }
 
-/** Quanto a compra custa a mercado e na limitada, com a mesma quantidade. */
+/** A mesma compra a mercado e na limitada, a diferença entre as pontas do livro e o ganho se o preço sobe. */
 export function orderTypesExample() {
-  const { sells, quantity, limitPrice } = ORDER_BOOK_EXAMPLE;
+  const { lot, quantity, limitPrice, queues } = ORDER_BOOK_EXAMPLE;
+  const sells = [queues.s1, queues.s2, queues.s3].map(({ price, lots }) => ({ price, size: lots * lot }));
   const market = marketFill(sells, quantity);
-  const limitTotal = limitPrice * quantity;
-  return { market, limitTotal, saving: market.total - limitTotal };
+  const limitTotal = cents(limitPrice * quantity);
+  return {
+    market,
+    limitTotal,
+    saving: cents(market.total - limitTotal),
+    spread: cents(queues.s1.price - queues.b1.price),
+    riseGain: cents((queues.v1.price - market.average) * quantity),
+  };
 }
+
+/** A abertura no livro é o primeiro trecho; cada um para um quadro antes do seguinte. */
+export const ORDER_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 9.45 }],
+  [9.5, 1, { until: 22.45 }],
+  [22.5, 2, { until: 35.45 }],
+  [35.5, 3, { until: 47.45 }],
+  [47.5, 4, { until: 60.45 }],
+  [60.5, 5, { until: 71.5 }],
+);
 
 // Fundamentos de investir
 
@@ -364,17 +409,7 @@ export const monthsToGoal = (pace: number) => (GOAL.target - GOAL.worth) / pace;
 
 // Boleta e renda variável
 
-/** O livro do exemplo: o preço típico do dia e as ofertas do Mercado em volta dele. */
-export const BOOK_EXAMPLE = {
-  high: 12.67,
-  low: 12.13,
-  close: 12.2,
-  sells: [12.39, 12.37, 12.35],
-  buys: [12.33, 12.31, 12.29],
-} as const;
-
-export const typicalPrice = ({ high, low, close }: { high: number; low: number; close: number }) =>
-  (high + low + close) / 3;
+const typicalPrice = ({ high, low, close }: { high: number; low: number; close: number }) => (high + low + close) / 3;
 
 /** Preço médio: duas compras da mesma ação a preços diferentes. */
 export const AVERAGE_LOTS = [
@@ -1002,9 +1037,9 @@ export const STOP_CANDLES = [
   [19.1, 19.4, 18.4, 18.9],
   [18.9, 19.7, 18.8, 19.5],
   [19.5, 19.6, 18.9, 19],
-  [19, 19.1, 17.8, 18.6],
-  [18.6, 18.7, 17.4, 17.6],
-  [17.6, 17.8, 16.6, 16.8],
+  [19, 19.1, 17.2, 17.74],
+  [17.7, 17.8, 17.1, 17.3],
+  [17.3, 17.4, 16.6, 16.8],
   [16.8, 17, 16, 16.2],
   [16.2, 16.4, 15.3, 15.5],
   [15.5, 15.7, 14.8, 15],
@@ -1015,16 +1050,27 @@ export const STOP_TRIGGER_DAY = 7;
 export const STOP_PATH = [
   [0, 19],
   [0.15, 19.1],
-  [0.65, 17.8],
-  [1, 18.6],
+  [0.567, 18],
+  [0.8, 17.2],
+  [1, 17.74],
 ] as const;
 
-/** `day`: pregões fechados em cena; `live`: quanto do pregão do disparo já passou; `ghost`: pregões sem o gatilho. */
+/** Um pregão: [abertura, máxima, mínima, fechamento]. */
+type SessionCandle = readonly [open: number, high: number, low: number, close: number];
+
+/** A venda a mercado do stop sai na melhor compra do pregão: o preço típico menos um centavo. */
+export const stopMarketSale = ([, high, low, close]: SessionCandle) => cents(typicalPrice({ high, low, close }) - 0.01);
+
+/**
+ * `day`: pregões fechados em cena; `live`: quanto do pregão do disparo já passou; `ghost`: pregões sem o gatilho;
+ * `why`: o momento da comparação com a venda limitada (1 a limitada entra, 2 ela vende, 3 o stop fica guardado).
+ */
 export const STOP_TIMELINE = storyline(
   {
     day: 1,
     live: 0,
     ghost: 0,
+    why: 0,
     mode: false,
     line: false,
     ticket: false,
@@ -1039,16 +1085,73 @@ export const STOP_TIMELINE = storyline(
   [1.6, 0, { line: true }],
   [2.4, 0, { ticket: true }],
   [3, 0, { loss: true }],
-  [4.5, 1, { loss: false }],
-  [4.8, 1, { day: 5, move: 2.9 }],
-  [7.7, 1, { low: true, day: 7, move: 1.4 }],
-  [9.5, 2, { low: false }],
-  [9.9, 2, { live: 1, move: 3 }],
-  [11.6, 2, { touched: true }],
-  [12.6, 2, { sold: true }],
-  [15, 3, { touched: false }],
-  [15.5, 3, { ghost: 5, move: 3 }],
-  [19.6, 3, { saved: true }],
+  [4.5, 1, { loss: false, ticket: false, why: 1 }],
+  [7, 1, { why: 2 }],
+  [10.5, 1, { ticket: true, why: 3 }],
+  [13.5, 2, { why: 0 }],
+  [13.8, 2, { day: 5, move: 2.9 }],
+  [16.7, 2, { low: true, day: 7, move: 1.4 }],
+  [18.5, 3, { low: false }],
+  [18.9, 3, { live: 1, move: 3 }],
+  [20.6, 3, { touched: true }],
+  [21.6, 3, { sold: true }],
+  [24, 4, { touched: false }],
+  [24.5, 4, { ghost: 5, move: 3 }],
+  [28.6, 4, { saved: true }],
+);
+
+/** Stop a mercado ou limitada: o mesmo gatilho, e o preço mínimo que a limitada aceita. */
+export const STOP_LIMIT_PRICE = 17.8;
+
+/** Os pregões da comparação: os de antes e o do disparo em cada um dos três casos, com o que vem depois dele. */
+export const STOP_CHOICE_SESSIONS = {
+  before: [
+    [20.2, 20.5, 19.8, 20.1],
+    [20.1, 20.2, 19.3, 19.5],
+    [19.5, 19.7, 18.8, 18.9],
+    [18.9, 19.1, 18.4, 18.6],
+  ],
+  calm: [[18.6, 18.6, 17.55, 17.85]],
+  falling: [
+    [17.1, 17.3, 16.3, 16.5],
+    [16.4, 16.5, 15.6, 15.7],
+    [15.7, 15.9, 14.8, 14.9],
+    [14.9, 15, 14, 14.1],
+    [14.1, 14.3, 13.3, 13.5],
+  ],
+  recovering: [
+    [17.1, 17.3, 16.3, 16.5],
+    [16.6, 17.2, 16.5, 17.1],
+    [17.1, 17.7, 17, 17.6],
+    [17.7, 18.5, 17.6, 18.4],
+    [18.4, 18.9, 18.2, 18.8],
+  ],
+} as const;
+
+/** Quanto a venda por `price` ganha ou perde sobre a compra do exemplo. */
+export const stopResult = (price: number) => cents((price - STOP_EXAMPLE.buy) * STOP_EXAMPLE.size);
+
+/**
+ * O que cada stop consegue nos pregões a partir do disparo. A mercado leva a melhor compra do primeiro. A limitada leva
+ * a mesma compra se ela alcança o limite; senão espera no livro e sai pelo próprio preço quando um pregão alcança. Sem
+ * venda (`limit` nulo), o resultado dela é o do último fechamento.
+ */
+export function stopChoice([trigger, ...later]: readonly [SessionCandle, ...SessionCandle[]]) {
+  const market = stopMarketSale(trigger);
+  const waited = later.some((session) => stopMarketSale(session) >= STOP_LIMIT_PRICE) ? STOP_LIMIT_PRICE : null;
+  const limit = market >= STOP_LIMIT_PRICE ? market : waited;
+  const last = (later.at(-1) ?? trigger)[3];
+  return { market, limit, marketResult: stopResult(market), limitResult: stopResult(limit ?? last) };
+}
+
+export const STOP_CHOICE_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 9.45 }],
+  [9.5, 1, { until: 18.95 }],
+  [19, 2, { until: 29.95 }],
+  [30, 3, { until: 39.95 }],
+  [40, 4, { until: 49.95 }],
+  [50, 5, { until: 58 }],
 );
 
 /** Alvo e proteção: as duas saídas em % sobre o preço médio e o preço de hoje. */
@@ -1058,50 +1161,47 @@ export const TARGET_EXAMPLE = { size: 100, average: 20, today: 20.6, target: 0.1
 export const exitPrice = (percent: number, base: number = TARGET_EXAMPLE.average) => base * (1 + percent);
 
 export const TARGET_HISTORY = [20.1, 19.9, 20.3, 20, 20.5, 20.2, 20.4, 20.8, 20.6] as const;
-export const TARGET_RISE = [20.6, 20.9, 21.2, 21, 21.5, 21.8, 22] as const;
-export const TARGET_FALL = [20.6, 20.3, 19.9, 20.1, 19.6, 19.3, 19] as const;
+
+/** Os quatro finais: o caminho de hoje até a venda (`to`) e o que a ação faz depois dela (`after`). */
+export const TARGET_ENDINGS = [
+  { key: "fallGoesOn", exit: "protection", to: [20.3, 19.9, 19.6, 19.3, 19], after: [18.5, 18.2, 17.7, 17.4, 17] },
+  { key: "fallTurns", exit: "protection", to: [20.2, 19.8, 19.9, 19.4, 19], after: [19.5, 19.9, 20.3, 20.8, 21] },
+  { key: "riseTurns", exit: "target", to: [20.9, 21.2, 21.1, 21.6, 22], after: [21.6, 21.4, 21, 20.8, 20.5] },
+  { key: "riseGoesOn", exit: "target", to: [20.9, 21.1, 21.5, 21.7, 22], after: [22.7, 23.2, 23.9, 24.3, 25] },
+] as const;
+
+export type TargetEnding = (typeof TARGET_ENDINGS)[number];
+
+/** O preço em que cada saída vende. */
+export const PAIR_PRICES = {
+  target: cents(exitPrice(TARGET_EXAMPLE.target)),
+  protection: cents(exitPrice(-TARGET_EXAMPLE.protection)),
+} as const;
+
+/** O resultado da posição que sai por `price`. */
+export const pairResult = (price: number) => cents((price - TARGET_EXAMPLE.average) * TARGET_EXAMPLE.size);
+
+/** O final com o par, que vende na saída, e sem ele, que carrega a ação até o último preço. */
+export function pairOutcome({ exit, after }: Pick<TargetEnding, "exit" | "after">) {
+  const sale = PAIR_PRICES[exit];
+  const last = after[4];
+  return { sale, last, withPair: pairResult(sale), without: pairResult(last) };
+}
+
+/** O que o par fez pelo jogador num final, comparado com carregar a ação. */
+export function pairVerdict({ withPair, without }: Pick<ReturnType<typeof pairOutcome>, "withPair" | "without">) {
+  const difference = displayMoneyWhole(Math.abs(withPair - without));
+  if (withPair > without) return withPair < 0 ? `evitou perder mais ${difference}` : `garantiu ${difference} a mais`;
+  return withPair < 0 ? `deixou de ganhar ${displayMoneyWhole(without)}` : `deixou de ganhar mais ${difference}`;
+}
 
 export const TARGET_TIMELINE = storyline(
-  {
-    hist: 0,
-    up: 0,
-    down: 0,
-    today: false,
-    mode: false,
-    gain: false,
-    targetLine: false,
-    targetTicket: false,
-    onToday: false,
-    loss: false,
-    stopLine: false,
-    stopTicket: false,
-    pair: false,
-    hit: false,
-    broken: false,
-    canceled: false,
-    fell: false,
-  },
-  [0, 0],
-  [0.3, 0, { hist: 8, move: 1.9 }],
-  [2.3, 0, { today: true }],
-  [2.9, 0, { mode: true }],
-  [4, 1],
-  [4.4, 1, { gain: true }],
-  [5.2, 1, { targetLine: true }],
-  [5.8, 1, { targetTicket: true }],
-  [6.8, 1, { onToday: true }],
-  [9, 2, { onToday: false }],
-  [9.4, 2, { loss: true }],
-  [10, 2, { stopLine: true }],
-  [10.6, 2, { stopTicket: true }],
-  [11.8, 2, { pair: true }],
-  [14, 3, { gain: false, loss: false }],
-  [14.4, 3, { up: 6, move: 3 }],
-  [17.4, 3, { hit: true }],
-  [17.9, 3, { broken: true }],
-  [18.1, 3, { canceled: true }],
-  [18.8, 3, { down: 6, move: 1.6 }],
-  [20.6, 3, { fell: true }],
+  { until: 0 },
+  [0, 0, { until: 10.95 }],
+  [11, 1, { until: 19.95 }],
+  [20, 2, { until: 33.95 }],
+  [34, 3, { until: 47.95 }],
+  [48, 4, { until: 60 }],
 );
 
 /** `rise` e `pullback`: índice do pregão em cena; `lines`: quantos níveis já correram (0% e 100%, 23,6%, 38,2%, 50%, 61,8%). */
@@ -1339,8 +1439,6 @@ export const LOAN_RATE = {
   term: 24,
   longTerm: 48,
 } as const;
-
-const cents = (value: number) => Math.round(value * 100) / 100;
 
 /** A taxa mensal equivalente à anual. */
 const monthlyRate = (annual: number) => (1 + annual) ** (1 / 12) - 1;
