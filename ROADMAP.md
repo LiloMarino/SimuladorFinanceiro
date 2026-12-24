@@ -54,7 +54,7 @@
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | 🔍 |
+| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | 🔍 |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
@@ -152,7 +152,7 @@
 | 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | ⏳ Pendente |
 | 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | ⏳ Pendente |
 | 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | ⏳ Pendente |
-| 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
+| 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | ⏳ Pendente |
 | 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
 | 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
 | 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | ⏳ Pendente |
@@ -206,7 +206,7 @@
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 1 | Médio | Bom | ⏳ |
-| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 23º | 1 | — | — | 🔍 |
+| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 23º | 1 | Médio | Bom | ⏳ |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | — | — | 🔍 |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
@@ -239,6 +239,7 @@
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
+| **F466** | Melhoria | Medidas a caminho redesenhado, com voto mais curto | N34, N15 | D29 | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
@@ -477,6 +478,24 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 **Custo:** o desenho da cena 1, o do tópico novo e o dos quatro finais pela impeccable, com duas variantes; a implementação, a lista, os textos e os passos novos vão para o Sonnet.
 
 **Aceite:** o grupo Operações aparece na ordem acima; a fila, a prioridade e o preço de execução de cada cena batem com `order_book.py` e `matching_engine.py`; nenhum ⓘ abre um tópico que não existe.
+
+<a id="f466"></a>
+**F466 — Medidas a caminho redesenhado, com voto mais curto.** Serve N34 e N15; condicionado por D29. Do playtest de 23/12/2026: o cartão (`queue-card.tsx`) incomoda sem que dê para apontar um motivo único, e votar exige abrir "Ver a votação" e decidir lá dentro.
+
+**Hoje.** Votar custa três cliques por medida, e a linha não diz como o partido vai votar. A janela mostra o voto automático como se já fosse escolha, e quem concorda com ele não tem como confirmar: a pendência fica. São sete colunas, com a mesma data repetida em cada linha, e "Placar previsto" mostra três coisas diferentes. O cartão fica abaixo do Congresso, a mais de 600 px do topo.
+
+**Decidido em 24/12/2026: a pauta.** Escolhida entre duas variantes desenhadas com a impeccable (a outra punha cada medida num cartão, com a chance dentro do botão).
+
+- **Lugar e cabeçalho:** o cartão sobe para cima do Congresso. "A casa vota em 31 mar, daqui a 19 dias", com a regra da casa na dica ⓘ, e o selo "Falta orientar 2 de 3" ou "Tudo orientado", só para quem orienta.
+- **Uma linha por medida:** o título, o selo "cumpre a promessa" e o efeito em reais por ano, com o % do PIB ao lado, e em pontos de inflação; a chance de passar em duas barras, "com Sim 88 em 100" e "com Não 34 em 100", com a do voto atual em destaque; e os botões Sim e Não.
+- **A linha inteira abre a votação completa,** com uma seta ao lado do título e o fundo que muda ao passar o mouse; pelo teclado, o foco vai no título. Sim, Não, "Retirar" e "Propor de novo" fazem só a ação deles. Não há botão "Detalhes".
+- **Nada vem marcado para o líder.** Embaixo dos botões, "Sem você, o PRL vota Não". Clicar em qualquer opção, mesmo igual à automática, conta como orientação e tira a pendência; dá para trocar até o dia da votação. A janela da votação segue a mesma regra.
+- **Propor já vale como Sim:** a medida do presidente nasce com o Sim do partido dele marcado, sem pendência, e ele pode trocar até o dia.
+- **Com acordo em vigor,** o Não abre a confirmação numa faixa sob a linha, com o que se perde, e as ações "Voltar para Sim" e "Orientar Não e romper". O voto só muda depois da confirmação.
+- **Quem não orienta** vê o voto do próprio partido, só leitura, e quem decidiu ("O PRL vota Sim, orientado por Bia"; na federação, o partido que decide por ela), com uma barra só. Sem partido, só a chance de passar.
+- **Embaixo:** "Se tudo passar, somado ao que já foi aprovado…" numa frase, e "Já votadas" em separado, com a espera das aprovadas e o placar das rejeitadas.
+
+**No servidor,** o painel do governo passa a trazer o valor em reais por ano de cada medida e o nome de quem orientou.
 
 <a id="f469"></a>
 **F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
@@ -790,7 +809,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | — | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
 | **F456** | Feature | Opções e futuros | N43, N41 | — | — | — | Escolher o formato (opção da sala ou expansão), como se forma o preço e o que entra primeiro |
-| **F466** | Melhoria | Medidas a caminho redesenhado, com voto mais curto | N34, N15 | D29 | M30 · 5.2 | — | Rodar a crítica e as duas variantes pela impeccable, e escolher, inclusive se o Sim e o Não ficam na linha |
 | **F467** | Melhoria | Tela da estatal revista, com o resultado por ano | N34, N15 | — | M30 · 5.2 | — | Rodar a crítica e as duas variantes pela impeccable, e escolher o que sai por repetição |
 | **F468** | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | N23, N15 | — | M30 · 5.2 | [F467](#f467) | Fechar a análise de fluxo, rodar as duas variantes pela impeccable e escolher quais abas se juntam |
 
@@ -907,14 +925,6 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - **Quem está do outro lado:** o formador de mercado, sempre.
 - **O que entra primeiro:** a compra de call e put tem perda limitada ao que se pagou; vender opção e operar futuro exigem garantia e chamada de margem.
 - **Como ensinar** a um leigo, com um tópico próprio no Como jogar.
-
-<a id="f466"></a>
-**F466 — Medidas a caminho redesenhado, com voto mais curto.** Serve N34 e N15; condicionado por D29. Do playtest de 23/12/2026: o cartão (`queue-card.tsx`) incomoda sem que dê para apontar um motivo único, e votar exige abrir "Ver a votação" e decidir lá dentro.
-
-**O que o desenho responde.** Crítica da tela de hoje pela impeccable e duas variantes, com a atual ao lado:
-- o que o jogador precisa saber em cada linha: o que é a medida, quando vota, se deve passar, qual é a posição dele e o que falta fazer;
-- **Sim e Não direto na linha.** A favor: são dois cliques a menos na ação mais comum. Contra: vota-se sem ler o efeito. Ponto de partida: os botões ficam na linha, com o efeito principal da medida escrito ao lado, a escolha aparece marcada e pode ser trocada até o dia da votação, e o diálogo continua para quem quer ler tudo;
-- a diferença entre presidente, líder de partido e quem não vota: cada um vê só a ação que tem.
 
 <a id="f467"></a>
 **F467 — Tela da estatal revista, com o resultado por ano.** Serve N34 e N15. Do playtest de 23/12/2026.
