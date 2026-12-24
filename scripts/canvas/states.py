@@ -5062,7 +5062,9 @@ def how_to_play_topic(page: Page, title: str) -> None:
     dismiss_topic(page)
     page.get_by_role("button", name=re.compile("Como jogar")).first.click()
     dialog = page.get_by_role("dialog")
-    dialog.get_by_role("button", name=re.compile(f"^{re.escape(title)}")).click()
+    # O seletor do Playwright delimita a expressão com barra: a do título vai escapada
+    label = re.escape(title).replace("/", r"\/")
+    dialog.get_by_role("button", name=re.compile(f"^{label}")).click()
     expect(dialog.get_by_role("heading", name=title).first).to_be_visible()
     # A figura é carregada sob demanda: o esqueleto sai quando ela chega
     dialog.locator("[aria-busy=true]").wait_for(state="hidden")
