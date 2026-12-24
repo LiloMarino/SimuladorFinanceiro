@@ -1558,7 +1558,7 @@ class GovernmentBook:
     def measure_orientations(
         self, measure: Measure, day: date
     ) -> tuple[dict[int, bool], dict[int, bool], dict[int, Decimal]]:
-        """Por bancada da casa em exercício: a orientação, se o líder a deu e o que os eleitores querem."""
+        """Por bancada da casa em exercício: a orientação, se o líder já decidiu e o que os eleitores querem."""
         effects = self.effects_of(measure)
         by_group = house.reactions(effects)
         proposer = self.proposer_party(measure)
@@ -1572,7 +1572,7 @@ class GovernmentBook:
             # A bancada do partido que propôs a medida vota Sim sem orientação
             lead = self.orienting_party(bloc, day)
             own = proposer is not None and proposer.id in (bloc.party_id, lead)
-            orientations[bloc.key], guided[bloc.key] = self.bloc_orientation(
+            orientations[bloc.key], chosen = self.bloc_orientation(
                 bloc,
                 measure_ref(measure.id),
                 lambda rules, effects=effects, own=own: (
@@ -1580,6 +1580,13 @@ class GovernmentBook:
                 ),
                 day,
             )
+            # Propor já vale como o Sim de quem orienta, quando é o próprio partido proponente
+            proposed = (
+                measure.proposer_id is not None
+                and proposer is not None
+                and lead == proposer.id
+            )
+            guided[bloc.key] = chosen or proposed
             wanted[bloc.key] = house.wants(bloc.mix, by_group)
         return orientations, guided, wanted
 
@@ -2690,6 +2697,16 @@ class GovernmentBook:
 
     def _founder_of(self, party: Party) -> PlayerDTO | None:
         return self._people.get(party.founder_id) if party.founder_id else None
+
+    def leader_nickname(self, party_id: int) -> str | None:
+        leader = self._founder_of(self.state.parties[party_id])
+        return leader.nickname if leader else None
+
+    def guidance_author(self, ref: str, party_id: int) -> str | None:
+        """O apelido de quem orientou a votação pelo partido; nulo enquanto ninguém orientou."""
+        author = self.state.orientation_authors.get(ref, {}).get(party_id)
+        person = self._people.get(author) if author is not None else None
+        return person.nickname if person else None
 
     def _resolve_federations(self, today: date) -> None:
         """O computador responde no pregão seguinte à proposta; a federação que passou do prazo acaba."""

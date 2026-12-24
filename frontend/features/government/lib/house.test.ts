@@ -66,6 +66,7 @@ const vote = (blocs: Vote["blocs"], overrides: Partial<Vote> = {}): Vote => ({
   high: null,
   pass_chance: null,
   guide: null,
+  own_bloc: null,
   ...overrides,
 });
 
@@ -183,6 +184,13 @@ describe("unguidedCount", () => {
 
   it("conta a votação em que o líder ainda não orientou", () => {
     expect(unguidedCount({ impeachment_request: null } as Parameters<typeof unguidedCount>[0], queue(false))).toBe(1);
+  });
+
+  it("não conta a da federação que o partido parceiro decide", () => {
+    const locked = [
+      { vote: vote([blocVote({ key: 1, guided: false })], { guide: { ...guide, led_by: "UNB" } }) },
+    ] as Parameters<typeof unguidedCount>[1];
+    expect(unguidedCount({ impeachment_request: null } as Parameters<typeof unguidedCount>[0], locked)).toBe(0);
   });
 
   it("não conta a que ele já orientou", () => {

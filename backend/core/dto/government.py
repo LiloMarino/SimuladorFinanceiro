@@ -596,7 +596,7 @@ class BlocVoteDTO(BaseDTO):
     seats: int
     # A orientação: Sim (verdadeiro) ou Não
     orientation: bool
-    # O líder orientou; falso quando vale a orientação padrão
+    # O líder orientou, ou o partido dele é o que propôs; falso quando vale a orientação padrão
     guided: bool
     # Na fila: quantos deputados devem votar contra a orientação (o esperado, arredondado para cima); o sorteio pode dar mais ou menos
     expected_defectors: int
@@ -645,6 +645,17 @@ class GuideDTO(BaseDTO):
     by_deal: bool
 
 
+class OwnBlocDTO(BaseDTO):
+    """A bancada do partido de quem vê numa medida da fila, e quem decide o voto dela."""
+
+    bloc_key: int
+    # Na federação, a sigla do partido que decide quando não é o de quem vê
+    led_by: str | None
+    # Quem lidera o partido que decide, e quem de fato orientou (nulo enquanto ninguém orientou)
+    leader: str | None
+    guided_by: str | None
+
+
 class VoteDTO(BaseDTO):
     """O placar de uma votação: previsto em faixa na fila, exato depois de votada."""
 
@@ -661,6 +672,8 @@ class VoteDTO(BaseDTO):
     pass_chance: float | None
     # Presente quando quem vê é o líder de uma bancada e ainda dá tempo de orientar
     guide: GuideDTO | None
+    # Na fila de medidas: presente quando o partido de quem vê tem cadeira
+    own_bloc: OwnBlocDTO | None
 
 
 class ImpeachmentRequestDTO(BaseDTO):
@@ -885,6 +898,8 @@ class MeasureDTO(BaseDTO):
     impact: int
     # Quanto a medida muda o resultado do governo (receita menos gasto), em fração do PIB por ano
     budget_effect: Decimal
+    # O mesmo em reais por ano, pelo PIB do último fechamento
+    budget_amount: Decimal
     # Pontos de IPCA que a medida soma no pico, em 12 meses; negativo é corte. Zero nos impostos
     inflation_effect: Decimal
     # A medida cumpre uma promessa da chapa que governa

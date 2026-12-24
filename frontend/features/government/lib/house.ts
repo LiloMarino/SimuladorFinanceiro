@@ -39,8 +39,14 @@ export function outlook(vote: Pick<Vote, "pass_chance">): "passes" | "falls" | "
 export function chanceLabel(chance: number): string {
   if (chance === 1) return "Passa";
   if (chance === 0) return "Cai";
-  const inHundred = chance > 0.99 ? "mais de 99" : chance < 0.01 ? "menos de 1" : `${Math.round(chance * 100)}`;
-  return `Passa em ${inHundred} de cada 100`;
+  return `Passa em ${inHundred(chance)} de cada 100`;
+}
+
+/** A chance em cada 100; perto das pontas, sem arredondar para o certo. */
+export function inHundred(chance: number): string {
+  if (chance === 1 || chance === 0) return `${chance * 100}`;
+  if (chance > 0.99) return "mais de 99";
+  return chance < 0.01 ? "menos de 1" : `${Math.round(chance * 100)}`;
 }
 
 /** A chance da votação na fila; votada, "—". */
@@ -135,7 +141,8 @@ export function pad(seats: HemicycleSeat[]): HemicycleSeat[] {
 
 /** A votação em que o líder de quem vê ainda não orientou a bancada. */
 function isUnguided(vote: Vote | null | undefined): boolean {
-  const mine = vote?.guide ? vote.blocs.find((bloc) => bloc.key === vote.guide?.bloc_key) : undefined;
+  const guide = vote?.guide && !vote.guide.led_by ? vote.guide : undefined;
+  const mine = guide ? vote?.blocs.find((bloc) => bloc.key === guide.bloc_key) : undefined;
   return mine !== undefined && !mine.guided;
 }
 

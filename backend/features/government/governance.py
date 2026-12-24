@@ -157,6 +157,11 @@ def build_governance(
         else {}
     )
 
+    gdp = book.budget().latest(today).gdp
+
+    def result_change(measure: Measure) -> Decimal:
+        return budget_panel.result_change(book.policy_before(measure), measure)
+
     def dto(measure: Measure) -> MeasureDTO:
         return _measure(
             measure,
@@ -166,7 +171,8 @@ def build_governance(
             is_president,
             measures,
             promised_keys,
-            budget_panel.result_change(book.policy_before(measure), measure),
+            result_change(measure),
+            gdp,
             spending_panel.peak_inflation(measure, book.economy().intensity),
         )
 
@@ -209,7 +215,7 @@ def build_governance(
         spending=spending_panel.spending_card(
             book.spending_timeline(),
             book.economy(),
-            book.budget().latest(today).gdp,
+            gdp,
             today,
             {m.kind: dto(m) for m in pending if m.kind.is_spending},
             promised,
@@ -225,6 +231,14 @@ def build_governance(
             book.latest_policy(),
             [m for m in pending if m.status is MeasureStatus.QUEUED],
             today,
+            sum(
+                (
+                    result_change(m)
+                    for m in pending
+                    if m.status is MeasureStatus.APPROVED
+                ),
+                Decimal(0),
+            ),
         ),
         next_vote=congress.next_vote_date(today),
         portfolio=(
@@ -403,6 +417,7 @@ def _measure(
     measures: list[Measure],
     promised: set[tuple[MeasureKind, str | None, str | None]],
     budget_effect: Decimal,
+    gdp: Decimal,
     inflation_effect: Decimal,
 ) -> MeasureDTO:
     queued = measure.status is MeasureStatus.QUEUED
@@ -428,6 +443,7 @@ def _measure(
         days_left=days_left,
         impact=approval_rules.measure_impact(measure),
         budget_effect=budget_effect,
+        budget_amount=budget_effect * gdp,
         inflation_effect=inflation_effect,
         fulfills_promise=(
             measure.status in (MeasureStatus.QUEUED, MeasureStatus.APPROVED)

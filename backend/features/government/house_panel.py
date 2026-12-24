@@ -13,6 +13,7 @@ from backend.core.dto.government import (
     GuideScenarioDTO,
     HouseDTO,
     ImpeachmentRequestDTO,
+    OwnBlocDTO,
     PastVoteDTO,
     SlateDTO,
     ValueMoveDTO,
@@ -24,7 +25,7 @@ from backend.features.government import congress, house, voters
 from backend.features.government import measures as rules
 from backend.features.government.federation_panel import congress_federations
 from backend.features.government.federations import Federation
-from backend.features.government.government_book import GovernmentBook
+from backend.features.government.government_book import GovernmentBook, measure_ref
 from backend.features.government.state import ElectedHouse, Measure, Party
 
 PERCENT = Decimal(100)
@@ -119,6 +120,7 @@ def vote_dto(
                 today,
             ),
             with_deals=True,
+            own_bloc=_own_bloc(book, viewer, measure_ref(measure.id), today),
         )
     if measure.tally is None or measure.decided is None:
         return None
@@ -144,6 +146,7 @@ def _open_vote(
     yes_moves: list[ValueMoveDTO],
     standard: Callable[[house.Bloc], bool],
     with_deals: bool = False,
+    own_bloc: OwnBlocDTO | None = None,
 ) -> VoteDTO:
     current = book.state.house_on(today)
     low, high = house.forecast(current, orientations, wanted)
@@ -222,6 +225,26 @@ def _open_vote(
         high=high,
         pass_chance=chance,
         guide=guide,
+        own_bloc=own_bloc,
+    )
+
+
+def _own_bloc(
+    book: GovernmentBook, viewer: PlayerDTO, ref: str, today: date
+) -> OwnBlocDTO | None:
+    """A bancada do partido de quem vê, líder ou filiado, e quem decide o voto dela."""
+    party = book.state.party_of(viewer.id)
+    if party is None:
+        return None
+    bloc = book.state.house_on(today).of_party(party.id)
+    if bloc is None or bloc.seats == 0:
+        return None
+    lead = book.orienting_party(bloc, today) or party.id
+    return OwnBlocDTO(
+        bloc_key=bloc.key,
+        led_by=book.state.parties[lead].abbr if lead != party.id else None,
+        leader=book.leader_nickname(lead),
+        guided_by=book.guidance_author(ref, lead),
     )
 
 
@@ -320,6 +343,7 @@ def _closed_vote(
         high=None,
         pass_chance=None,
         guide=None,
+        own_bloc=None,
     )
 
 

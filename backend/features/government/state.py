@@ -603,6 +603,8 @@ class GovernmentState:
     houses: list[ElectedHouse] = field(default_factory=list)
     # A orientação de cada bancada em cada votação aberta: "measure:7" ou "impeachment"
     orientations: dict[str, dict[int, bool]] = field(default_factory=dict)
+    # Quem deu cada orientação, pela mesma votação e partido
+    orientation_authors: dict[str, dict[int, int]] = field(default_factory=dict)
     request: ImpeachmentRequest | None = None
     # Os partidos que já abriram um pedido neste mandato: cada um abre um só
     requesters: set[int] = field(default_factory=set)
@@ -1217,6 +1219,7 @@ def _apply_approval_measured(
 
 def _apply_bloc_guided(state: GovernmentState, p: BlocGuidedPayload) -> None:
     state.orientations.setdefault(p["ref"], {})[p["party_id"]] = p["yes"]
+    state.orientation_authors.setdefault(p["ref"], {})[p["party_id"]] = p["player_id"]
 
 
 def _apply_guidance_rule_set(state: GovernmentState, p: GuidanceRuleSetPayload) -> None:

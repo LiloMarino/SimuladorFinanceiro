@@ -62,6 +62,9 @@ export const buttonVariants = cva(
         "toast-action": "text-toast-info hover:bg-toast-info/12",
         // Ação secundária em texto, ao lado de um título ("Restaurar padrão")
         "link-muted": "h-auto px-0 font-normal text-muted-foreground hover:text-foreground",
+        // Título de uma linha clicável: o ::after estica o clique e o anel do foco sobre a linha, que é `relative`
+        "row-title":
+          "inline justify-start rounded-none border-0 text-left text-[15px] whitespace-normal text-foreground transition-none after:absolute after:inset-0 focus-visible:ring-0 focus-visible:after:inset-ring-2 focus-visible:after:inset-ring-ring active:not-aria-[haspopup]:translate-none [&_svg]:ml-1 [&_svg]:inline [&_svg]:align-[-2px] [&_svg]:text-faint-foreground",
       },
       size: {
         default: "h-10 gap-2 px-4",
@@ -89,6 +92,8 @@ export const buttonVariants = cva(
     compoundVariants: [
       // O link não tem caixa: o espaçamento do tamanho não se aplica
       { variant: ["link", "link-destructive", "link-fund", "link-government", "link-muted"], className: "px-0" },
+      // O título da linha é texto corrido: sem a altura e a folga do tamanho
+      { variant: "row-title", className: "h-auto px-0" },
       // O link da faixa da conta tem a altura do texto, qualquer que seja o tamanho
       { variant: ["link-fund", "link-government"], className: "h-auto" },
       // O fechar do aviso é um quadrado de 28 px de canto arredondado

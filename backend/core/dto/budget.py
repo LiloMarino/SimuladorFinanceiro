@@ -106,10 +106,11 @@ class BudgetEffectDTO(BaseDTO):
 
 
 class QueueBudgetDTO(BaseDTO):
-    """A fila inteira do Congresso, se passar: o que muda no resultado do governo."""
+    """Se a fila passar, somada ao que já foi aprovado: o que muda no resultado do governo."""
 
-    # Variação do resultado (receita menos gasto), em fração do PIB por ano
+    # Variação do resultado (receita menos gasto), em fração do PIB por ano e em reais por ano
     total: Decimal
+    total_amount: Decimal
     result_now: Decimal
     result_if_passes: Decimal
 

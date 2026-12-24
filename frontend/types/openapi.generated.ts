@@ -13148,6 +13148,8 @@ export interface components {
             impact: number;
             /** Budget Effect */
             budget_effect: string;
+            /** Budget Amount */
+            budget_amount: string;
             /** Inflation Effect */
             inflation_effect: string;
             /** Fulfills Promise */
@@ -14020,6 +14022,20 @@ export interface components {
             goal_steps: components["schemas"]["SeriesPointDTO"][];
             /** Survivor Nickname */
             survivor_nickname: string | null;
+        };
+        /**
+         * OwnBlocDTO
+         * @description A bancada do partido de quem vê numa medida da fila, e quem decide o voto dela.
+         */
+        OwnBlocDTO: {
+            /** Bloc Key */
+            bloc_key: number;
+            /** Led By */
+            led_by: string | null;
+            /** Leader */
+            leader: string | null;
+            /** Guided By */
+            guided_by: string | null;
         };
         /**
          * PartyCandidateDTO
@@ -15580,11 +15596,13 @@ export interface components {
         };
         /**
          * QueueBudgetDTO
-         * @description A fila inteira do Congresso, se passar: o que muda no resultado do governo.
+         * @description Se a fila passar, somada ao que já foi aprovado: o que muda no resultado do governo.
          */
         QueueBudgetDTO: {
             /** Total */
             total: string;
+            /** Total Amount */
+            total_amount: string;
             /** Result Now */
             result_now: string;
             /** Result If Passes */
@@ -19400,6 +19418,7 @@ export interface components {
             /** Pass Chance */
             pass_chance: number | null;
             guide: components["schemas"]["GuideDTO"] | null;
+            own_bloc: components["schemas"]["OwnBlocDTO"] | null;
         };
         /**
          * VoterGroup

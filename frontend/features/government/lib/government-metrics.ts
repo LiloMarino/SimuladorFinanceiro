@@ -216,24 +216,14 @@ export const RESULT: MetricInfo = {
   topic: "public-debt",
 };
 
-export const QUEUE_BUDGET: MetricInfo = {
-  label: "No orçamento",
-  description: "Quanto a medida muda o resultado do governo",
-  definition: "O quanto a medida melhora ou piora o resultado do governo, em % do PIB por ano.",
-  example: "Ex.: −0,08% → uns R$ 5,9 bi a mais de déficit por ano.",
-  reading: "Verde melhora o resultado; vermelho piora.",
-  format: (value) => displayPercent(value, 2),
-  topic: "taxes-spending",
-};
-
-export const QUEUE_INFLATION: MetricInfo = {
-  label: "Na inflação",
-  description: "Pontos que a medida soma ao IPCA de 12 meses, no pico",
-  definition: "Só as medidas de gasto mexem aqui: o quanto somam ou tiram do IPCA de 12 meses.",
-  example: "Ex.: +0,25 com o IPCA em 3,3% → 3,55% no pico.",
-  reading: "Enche em 6 meses e cai pela metade a cada 12.",
-  format: (value) => `${signedIpca(value)} ponto`,
-  topic: "taxes-spending",
+export const PASS_CHANCE: MetricInfo = {
+  label: "Chance de passar",
+  description: "Em quantas de cada 100 votações como esta a medida passa",
+  definition: "De cada 100 votações como esta, em quantas a medida passa. Cada deputado decide por si.",
+  example: "Ex.: 88 em 100 quer dizer que, em 88 de cada 100 votações assim, a medida passa.",
+  reading: "Perto de 100 é quase certo passar, perto de 0 é quase certo cair, perto de 50 é cara ou coroa.",
+  format: (value) => `${value} em 100`,
+  topic: "congress-base",
 };
 
 export const INFLATION_EXPECTED: MetricInfo = {

@@ -1,16 +1,13 @@
-import { useEffect, useRef, useState } from "react";
 import { Handshake } from "lucide-react";
-import { toast } from "sonner";
-import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
-import { Button } from "@/shared/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { cn } from "@/shared/lib/utils";
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import { useGuideBloc } from "../hooks/mutations/useGuideBloc";
-import { useBase } from "../hooks/queries/useBase";
-import { groupsLabel } from "../lib/base";
+import { useBreakConfirmation } from "../hooks/useBreakConfirmation";
 import { causeLabel, chanceLabel, orientationLabel, outlook, rangeLabel, type Vote } from "../lib/house";
 import { VALUE_INFO } from "@/shared/lib/party-flags";
+import { BreakOrientationAlert } from "./break-orientation-alert";
 
 type Guide = NonNullable<Vote["guide"]>;
 
@@ -20,8 +17,8 @@ type GuideTileProps = {
   guide: Guide;
   /** A medida votada; nulo orienta o pedido de impeachment */
   measureId: number | null;
-  /** Orientação que a bancada do líder tem hoje (a dele ou a padrão) */
-  current: boolean;
+  /** A orientação já dada à bancada do líder; ausente enquanto vale a padrão */
+  current: boolean | undefined;
   /** O que a votação decide, na frase da causa: "a medida" */
   subject: string;
 };
@@ -29,25 +26,10 @@ type GuideTileProps = {
 /** "Você orienta o PRL": o líder escolhe Sim ou Não vendo a chance de passar em cada cenário. */
 export function GuideTile({ guide, measureId, current, subject }: GuideTileProps) {
   const orient = useGuideBloc();
-  const [confirming, setConfirming] = useState(false);
-  const confirmingRef = useRef(false);
-  const { data: base } = useBase({ enabled: guide.by_deal });
-  const governmentGroups = base?.my_deal?.government_groups ?? [];
+  const { asking, setConfirming } = useBreakConfirmation(guide.abbr, guide.by_deal);
   const pulled = guide.pulled_value ? VALUE_INFO[guide.pulled_value].label : null;
   const locked = guide.led_by !== null;
-
-  useEffect(() => {
-    confirmingRef.current = confirming;
-  }, [confirming]);
-
-  // Fechar a votação com o Não ainda sem confirmar descarta a escolha: a orientação segue Sim
-  useEffect(
-    () => () => {
-      if (confirmingRef.current)
-        toast.info(`Orientação não alterada: o ${guide.abbr} segue Sim, porque o rompimento não foi confirmado.`);
-    },
-    [guide.abbr],
-  );
+  const marked = asking ? false : current;
 
   return (
     <div className="grid gap-3 rounded-lg border border-info/30 bg-info-soft/30 p-3.5">
@@ -64,14 +46,15 @@ export function GuideTile({ guide, measureId, current, subject }: GuideTileProps
         <ToggleGroup
           variant="segmented"
           aria-label={`Orientação do ${guide.abbr}`}
-          value={[confirming || !current ? "no" : "yes"]}
+          value={marked === undefined ? [] : [marked ? "yes" : "no"]}
           disabled={orient.isPending || locked}
           onValueChange={(values) => {
             const yes = values[0] === "yes";
             if (!values[0]) return;
             // Com acordo em vigor, orientar Não rompe o acordo e pede confirmação
-            if (guide.by_deal && !yes) setConfirming(true);
-            else orient.mutate({ measure_id: measureId, yes, break_deal: false });
+            if (guide.by_deal && !yes) return setConfirming(true);
+            setConfirming(false);
+            orient.mutate({ measure_id: measureId, yes, break_deal: false });
           }}
         >
           <ToggleGroupItem value="yes">Sim</ToggleGroupItem>
@@ -79,40 +62,28 @@ export function GuideTile({ guide, measureId, current, subject }: GuideTileProps
         </ToggleGroup>
       </div>
 
-      {guide.by_deal && (
-        <Alert variant={confirming ? "warning" : "info"}>
-          <Handshake />
-          <AlertTitle>
-            {confirming ? "Orientar Não rompe o acordo com o governo" : "A orientação Sim vem do acordo com o governo"}
-          </AlertTitle>
-          <AlertDescription>
-            {confirming
-              ? `A emenda para${governmentGroups.length > 0 ? `, e ${groupsLabel(governmentGroups).toLowerCase()} somam rejeição ao ${guide.abbr}` : ` e o ${guide.abbr} soma rejeição`}.`
-              : `Enquanto o acordo valer, o ${guide.abbr} orienta Sim em tudo o que o governo propõe.`}
-          </AlertDescription>
-          {confirming && (
-            <AlertAction>
-              <span className="flex gap-2">
-                <Button size="xs" variant="outline" onClick={() => setConfirming(false)}>
-                  Voltar para Sim
-                </Button>
-                <Button
-                  size="xs"
-                  variant="destructive"
-                  disabled={orient.isPending}
-                  onClick={() =>
-                    orient.mutate(
-                      { measure_id: measureId, yes: false, break_deal: true },
-                      { onSuccess: () => setConfirming(false) },
-                    )
-                  }
-                >
-                  Orientar Não e romper
-                </Button>
-              </span>
-            </AlertAction>
-          )}
-        </Alert>
+      {asking ? (
+        <BreakOrientationAlert
+          abbr={guide.abbr}
+          pending={orient.isPending}
+          onCancel={() => setConfirming(false)}
+          onConfirm={() =>
+            orient.mutate(
+              { measure_id: measureId, yes: false, break_deal: true },
+              { onSuccess: () => setConfirming(false) },
+            )
+          }
+        />
+      ) : (
+        guide.by_deal && (
+          <Alert variant="info">
+            <Handshake />
+            <AlertTitle>A orientação Sim vem do acordo com o governo</AlertTitle>
+            <AlertDescription>
+              Enquanto o acordo valer, o {guide.abbr} orienta Sim em tudo o que o governo propõe.
+            </AlertDescription>
+          </Alert>
+        )
       )}
 
       <div className="grid gap-2.5 sm:grid-cols-2">

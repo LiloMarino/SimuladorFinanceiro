@@ -12,6 +12,9 @@ export const toggleVariants = cva(
           "rounded-md px-3 text-[13px] text-secondary-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs data-peek:bg-info-soft data-peek:text-info data-peek:inset-ring-1 data-peek:inset-ring-info",
         // Lista vertical de opções (as lentes do mapa): a ligada ganha fundo suave e uma barra à esquerda
         list: "relative rounded-lg text-[13px] text-faint-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-info before:opacity-0 aria-pressed:bg-info-soft aria-pressed:text-info aria-pressed:before:opacity-100 aria-pressed:hover:bg-info-soft aria-pressed:hover:text-info",
+        // Cédula de voto: opções em caixas lado a lado, a escolhida cheia e escura
+        ballot:
+          "border border-input bg-card hover:border-foreground hover:bg-card aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:font-semibold aria-pressed:text-primary-foreground aria-pressed:hover:bg-foreground aria-pressed:hover:text-primary-foreground",
         // Troca de modo da página (manual | automático): itens altos, em destaque
         mode: "rounded-[9px] text-[15px] font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm",
       },

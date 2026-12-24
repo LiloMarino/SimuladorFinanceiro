@@ -223,16 +223,31 @@ def measure_budget(
 
 
 def queue_budget(
-    course: BudgetCourse, policy: TaxPolicy, queued: Iterable[Measure], today: date
+    course: BudgetCourse,
+    policy: TaxPolicy,
+    queued: Iterable[Measure],
+    today: date,
+    approved_change: Decimal = ZERO,
 ) -> QueueBudgetDTO:
-    """A fila inteira aplicada em ordem sobre a política de hoje: a receita a mais menos o gasto a mais."""
+    """
+    A fila inteira aplicada em ordem sobre a política final (a receita a mais menos o gasto a mais),
+    somada ao que as aprovadas em espera ainda vão mudar.
+    """
     final = policy
     outlay = ZERO
     for measure in sorted(queued, key=lambda m: m.id):
         final = rules.apply_measure(final, measure)
         outlay += spending_change(measure)
     total = (
-        budget_rules.game_revenue(final) - budget_rules.game_revenue(policy) - outlay
+        budget_rules.game_revenue(final)
+        - budget_rules.game_revenue(policy)
+        - outlay
+        + approved_change
     )
     now = current_result(course, today)
-    return QueueBudgetDTO(total=total, result_now=now, result_if_passes=now + total)
+    return QueueBudgetDTO(
+        total=total,
+        total_amount=total * course.latest(today).gdp,
+        result_now=now,
+        result_if_passes=now + total,
+    )

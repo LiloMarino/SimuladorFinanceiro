@@ -8,7 +8,6 @@ import {
   impactSentence,
   isSectorBenefit,
   lowStreakLabel,
-  nextStep,
   percentLabel,
   pointsToFraction,
   rateRange,
@@ -73,33 +72,6 @@ describe("daysUntil", () => {
     // De 14 mar a 29 mai: 17 + 30 + 29 = 76 dias
     expect(daysUntil("2020-03-14", "2020-05-29")).toBe(76);
     expect(daysUntil("2020-06-01", "2020-05-29")).toBe(0);
-  });
-});
-
-describe("nextStep", () => {
-  it("diz quando o Congresso vota a medida na fila", () => {
-    expect(nextStep(measure({}), "2020-03-14")).toBe("Congresso vota em 31 mar");
-  });
-
-  it("conta os dias que faltam para a medida aprovada valer", () => {
-    expect(nextStep(measure({ status: "APPROVED", effective: "2020-05-29" }), "2020-03-14")).toBe(
-      "Vale em 29 mai · faltam 76 dias",
-    );
-  });
-
-  it("lembra o placar da votação que derrubou a medida", () => {
-    const vote = {
-      blocs: [],
-      needed: 51,
-      yes: 44,
-      no: 57,
-      defected: 2,
-      low: null,
-      high: null,
-      guide: null,
-      pass_chance: null,
-    };
-    expect(nextStep(measure({ status: "REJECTED", vote }), "2020-03-14")).toBe("Rejeitada por 57 a 44");
   });
 });
 

@@ -39294,6 +39294,10 @@
             "type": "string",
             "title": "Budget Effect"
           },
+          "budget_amount": {
+            "type": "string",
+            "title": "Budget Amount"
+          },
           "inflation_effect": {
             "type": "string",
             "title": "Inflation Effect"
@@ -39331,6 +39335,7 @@
           "days_left",
           "impact",
           "budget_effect",
+          "budget_amount",
           "inflation_effect",
           "fulfills_promise",
           "can_withdraw",
@@ -41877,6 +41882,57 @@
           "survivor_nickname"
         ],
         "title": "OverviewReportDTO"
+      },
+      "OwnBlocDTO": {
+        "properties": {
+          "bloc_key": {
+            "type": "integer",
+            "title": "Bloc Key"
+          },
+          "led_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Led By"
+          },
+          "leader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader"
+          },
+          "guided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guided By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bloc_key",
+          "led_by",
+          "leader",
+          "guided_by"
+        ],
+        "title": "OwnBlocDTO",
+        "description": "A bancada do partido de quem vê numa medida da fila, e quem decide o voto dela."
       },
       "PartyCandidateDTO": {
         "properties": {
@@ -46530,6 +46586,10 @@
             "type": "string",
             "title": "Total"
           },
+          "total_amount": {
+            "type": "string",
+            "title": "Total Amount"
+          },
           "result_now": {
             "type": "string",
             "title": "Result Now"
@@ -46543,11 +46603,12 @@
         "type": "object",
         "required": [
           "total",
+          "total_amount",
           "result_now",
           "result_if_passes"
         ],
         "title": "QueueBudgetDTO",
-        "description": "A fila inteira do Congresso, se passar: o que muda no resultado do governo."
+        "description": "Se a fila passar, somada ao que já foi aprovado: o que muda no resultado do governo."
       },
       "RankingRowDTO": {
         "properties": {
@@ -57480,6 +57541,16 @@
                 "type": "null"
               }
             ]
+          },
+          "own_bloc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnBlocDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -57493,7 +57564,8 @@
           "low",
           "high",
           "pass_chance",
-          "guide"
+          "guide",
+          "own_bloc"
         ],
         "title": "VoteDTO",
         "description": "O placar de uma votação: previsto em faixa na fila, exato depois de votada."

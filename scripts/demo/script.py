@@ -420,7 +420,7 @@ def president(director: Director, page: Page) -> None:
         director.wait(1.5)
         director.click(page.get_by_role("tab", name="Congresso"))
         director.wait(1.5)
-        director.click(page.get_by_role("button", name="Ver a votação").first)
+        director.click(page.get_by_role("button", name=re.compile("^Empresas: IR de")))
         director.wait(4.0)
 
 

@@ -321,7 +321,6 @@ export type GovernmentStatus = components["schemas"]["GovernmentStatusDTO"];
 export type GovernmentMeasure = components["schemas"]["MeasureDTO"];
 export type GovernmentNotice = components["schemas"]["GovernmentUpdateEventDTO"];
 export type MeasureKind = components["schemas"]["MeasureKind"];
-export type MeasureStatus = components["schemas"]["MeasureStatus"];
 export type ProposeMeasureRequest = components["schemas"]["ProposeMeasureRequest"];
 export type MeasurePreview = components["schemas"]["MeasurePreviewDTO"];
 export type GovernmentApproval = NonNullable<GovernmentPanel["approval"]>;

@@ -16,7 +16,7 @@ A casa tem 101 cadeiras. Ela vota todas as medidas da fila no último dia útil 
 
 Cada partido com cadeiras forma uma bancada, e a bancada tem uma orientação, Sim ou Não. O líder do partido pode orientar a bancada em cada votação, até o dia da votação; numa federação, quem orienta é o líder do partido com mais cadeiras. Sem orientação do líder, a bancada segue:
 
-- Sim, se for a bancada do partido que propôs a medida ou a de um partido com acordo de apoio com o governo (o acordo orienta Sim em tudo o que o governo propõe).
+- Sim, se for a bancada do partido que propôs a medida ou a de um partido com acordo de apoio com o governo (o acordo orienta Sim em tudo o que o governo propõe). Para o líder do partido que propôs, propor já vale como orientar Sim: a votação não fica pendente, e ele pode trocar para Não.
 - A orientação padrão do partido, nos demais casos: uma lista de Sim ou Não para cada valor que a medida pode puxar (por exemplo, mercado livre ou justiça social). A medida vale pelo valor que ela mais avança, e Não se ela não puxa nenhum. Os partidos do computador seguem as bandeiras deles.
 
 Nem todo deputado obedece. Cada bancada tem eleitores com opiniões sobre a medida, e quanto mais a orientação contraria o que esses eleitores querem, maior a chance de cada deputado votar contra o líder. Essa chance nunca passa de 1 em 3. Ex.: numa bancada de 15 deputados cujos eleitores rejeitam por completo a medida que o líder orientou Sim, devem votar Não cerca de 5 (um terço de 15); no dia podem ser mais ou menos. Se os eleitores só se incomodam um pouco, a fatia é proporcionalmente menor. O sorteio de quem desobedece é feito deputado a deputado, e a mesma partida sempre sorteia igual.

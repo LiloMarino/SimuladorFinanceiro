@@ -6,7 +6,6 @@ import type {
   GovernmentPanel,
   MeasureKind,
   MeasurePreview,
-  MeasureStatus,
   PartyCandidate,
   ProposeMeasureRequest,
 } from "@/types";
@@ -102,35 +101,6 @@ export function daysUntil(today: string, day: string) {
 /** O dia em que uma medida votada em `vote` passa a valer, depois da espera. */
 export function effectiveDate(vote: string, vigenceDays: number) {
   return format(addDays(parseLocalDate(vote), vigenceDays), "yyyy-MM-dd");
-}
-
-export const STAGES: Record<
-  MeasureStatus,
-  { label: string; variant: "warning" | "info" | "destructive" | "secondary" }
-> = {
-  QUEUED: { label: "Na fila", variant: "warning" },
-  APPROVED: { label: "Aprovada", variant: "info" },
-  REJECTED: { label: "Rejeitada", variant: "destructive" },
-  WITHDRAWN: { label: "Retirada", variant: "secondary" },
-  DROPPED: { label: "Descartada", variant: "secondary" },
-};
-
-/** A coluna "Próximo passo" da fila, conforme a etapa da medida. */
-export function nextStep(measure: GovernmentMeasure, today: string) {
-  switch (measure.status) {
-    case "QUEUED":
-      return measure.vote_date ? `Congresso vota em ${displayDayMonth(measure.vote_date)}` : "Aguarda a votação";
-    case "APPROVED":
-      return measure.effective
-        ? `Vale em ${displayDayMonth(measure.effective)} · faltam ${daysUntil(today, measure.effective)} dias`
-        : "Vale após a espera";
-    case "REJECTED":
-      return measure.vote?.yes != null
-        ? `Rejeitada por ${measure.vote.no} a ${measure.vote.yes}`
-        : "Rejeitada pelo Congresso";
-    default:
-      return "";
-  }
 }
 
 /** A medida de setor que dá desconto de IR: a isenção ou a alíquota abaixo da geral. */

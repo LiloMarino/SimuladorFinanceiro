@@ -108,7 +108,12 @@ export function VoteDialog({
                 </Alert>
               )}
               {vote.guide && mine && (
-                <GuideTile guide={vote.guide} measureId={measureId} current={mine.orientation} subject={subject} />
+                <GuideTile
+                  guide={vote.guide}
+                  measureId={measureId}
+                  current={mine.guided ? mine.orientation : undefined}
+                  subject={subject}
+                />
               )}
             </div>
           </div>

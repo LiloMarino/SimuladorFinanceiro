@@ -222,7 +222,7 @@ def test_the_scenario_of_a_federation_leader_matches_the_vote_after_the_guidance
     assert scenario.pass_chance == after.pass_chance
 
 
-def test_a_guided_bloc_follows_the_leader_and_an_unguided_one_follows_the_default(
+def test_proposing_already_counts_as_yes_until_the_leader_chooses_otherwise(
     book: GovernmentBook, engine, market
 ):
     govern(book, engine)
@@ -230,8 +230,11 @@ def test_a_guided_bloc_follows_the_leader_and_an_unguided_one_follows_the_defaul
     measure = book.state.measures[1]
     key = alice_bloc(book).key
 
-    _, guided, _ = book.measure_orientations(measure, QUEUED_DAY)
-    assert guided[key] is False
+    orientations, guided, _ = book.measure_orientations(measure, QUEUED_DAY)
+    assert (orientations[key], guided[key]) == (True, True)
+    assert PendingType.UNGUIDED_VOTE not in [
+        p.type for p in book.pending(ALICE, QUEUED_DAY)
+    ]
 
     book.guide(ALICE, QUEUED_DAY, 1, False)
     orientations, guided, _ = book.measure_orientations(measure, QUEUED_DAY)
@@ -239,6 +242,84 @@ def test_a_guided_bloc_follows_the_leader_and_an_unguided_one_follows_the_defaul
     book.guide(ALICE, QUEUED_DAY, 1, True)
     orientations, _, _ = book.measure_orientations(measure, QUEUED_DAY)
     assert orientations[key] is True
+
+
+def test_the_partner_that_decides_for_the_federation_still_has_to_guide(
+    book: GovernmentBook, engine, market, monkeypatch: pytest.MonkeyPatch
+):
+    engine.classification = SECTORS
+    found(book, ALICE, "AAA", RED, "8000")
+    found(book, BOB, "BBB", BLUE, "8000")
+    run_campaign(book)
+    for day in (FIRST_ROUND, RUNOFF, TERM_START):
+        book.on_tick(USERS, day, False)
+    proposer, partner = party_of(book, ALICE), party_of(book, BOB)
+    assert book.state.term is not None and book.state.term.president_id == ALICE.id
+    propose(book)
+    book.state.federations[1] = Federation(
+        id=1,
+        parties=(proposer.id, partner.id),
+        candidate_party_id=proposer.id,
+        candidate_id=ALICE.id,
+        name="Federação",
+        cycle=1,
+        formed_on=CAMPAIGN_OPEN,
+        in_force_from=CAMPAIGN_OPEN,
+        ends_on=date(2026, 1, 1),
+    )
+    monkeypatch.setattr(
+        "backend.features.government.federations.orientation_party",
+        lambda *_: partner.id,
+    )
+
+    _, guided, _ = book.measure_orientations(book.state.measures[1], QUEUED_DAY)
+
+    house_now = book.state.house_on(QUEUED_DAY)
+    blocs = [house_now.of_party(proposer.id), house_now.of_party(partner.id)]
+    assert [guided[b.key] for b in blocs if b is not None] == [False, False]
+    assert PendingType.UNGUIDED_VOTE in [p.type for p in book.pending(BOB, QUEUED_DAY)]
+
+
+def test_the_member_reads_how_the_party_votes_and_who_decided(
+    book: GovernmentBook, engine, market, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(governance, "_portfolio", lambda *_: None)
+    govern(book, engine, vice=True)
+    propose(book)
+
+    def own():
+        panel = build_governance(book, engine, USERS, BOB, QUEUED_DAY, no_pay)
+        vote = panel.queue[0].vote
+        assert vote is not None and vote.guide is None and vote.own_bloc is not None
+        return vote.own_bloc
+
+    before = own()
+    assert (before.bloc_key, before.led_by) == (alice_bloc(book).key, None)
+    assert (before.leader, before.guided_by) == (ALICE.nickname, None)
+
+    book.guide(ALICE, QUEUED_DAY, 1, False)
+
+    assert own().guided_by == ALICE.nickname
+
+
+def test_the_queue_shows_the_yearly_effect_in_reais_with_what_was_approved(
+    book: GovernmentBook, engine, market, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(governance, "_portfolio", lambda *_: None)
+    votes_say(monkeypatch, 60)
+    govern(book, engine)
+    propose(book)
+    hold_vote_day(book)
+    day = FIRST_VOTE + timedelta(days=1)
+
+    panel = build_governance(book, engine, USERS, ALICE, day, no_pay)
+
+    [measure] = panel.queue
+    assert measure.status is MeasureStatus.APPROVED
+    gdp = book.budget().latest(day).gdp
+    assert measure.budget_amount == measure.budget_effect * gdp
+    assert panel.queue_budget.total == measure.budget_effect
+    assert panel.queue_budget.total_amount == measure.budget_amount
 
 
 def test_the_leader_overrides_the_default_on_a_computer_government_measure(
@@ -298,18 +379,22 @@ def test_a_member_who_is_not_the_leader_cannot_change_the_default_guidance(
 
 
 def test_the_unguided_vote_is_a_pending_for_the_leader_until_the_bloc_is_guided(
-    book: GovernmentBook, engine, market
+    book: GovernmentBook, engine, market, bleak
 ):
-    govern(book, engine, vice=True)
-    propose(book)
+    govern(book, engine)
+    close_months(book, 19)
+    day = date(2023, 8, 1)
+    book.on_tick(USERS, day, False)
+    [measure] = book._queue()
+    book.join_party(BOB, day, party_of(book, ALICE).id, Decimal(0))
 
-    def types(user, day=QUEUED_DAY):
+    def types(user):
         return [p.type for p in book.pending(user, day)]
 
     assert PendingType.UNGUIDED_VOTE in types(ALICE)
     assert PendingType.UNGUIDED_VOTE not in types(BOB)
 
-    book.guide(ALICE, QUEUED_DAY, 1, True)
+    book.guide(ALICE, day, measure.id, True)
 
     assert PendingType.UNGUIDED_VOTE not in types(ALICE)
 

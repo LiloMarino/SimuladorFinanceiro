@@ -43,7 +43,7 @@ Antes de enviar, o diálogo mostra a prévia: o que a medida faz na carteira de 
 
 ## Acompanhar o Congresso e a aprovação
 
-Na aba **Congresso**, o cartão **Medidas a caminho** lista a fila, com a etapa de cada medida e a data da próxima votação, e **Ver votações anteriores** abre o histórico. O hemiciclo mostra as 101 cadeiras por partido, com marcas nos 51 votos que aprovam uma medida e nos 68 que derrubam um presidente. Em cada votação, a tela mostra a chance de passar (80 de cada 100: em 80 de cada 100 votações assim, a medida passa), o placar provável em faixa e quantos deputados de cada partido devem desobedecer. Quem lidera um partido compara a chance dos dois caminhos antes de orientar. "Com o governo" é a fatia de votos Sim que o governo teve nas votações passadas, ao lado do número de votações.
+Na aba **Congresso**, o cartão **Medidas a caminho** vem no topo, com a data da próxima votação e uma linha por medida: o que ela custa ou rende ao governo por ano, o que faz na inflação, a chance de passar e o voto do seu partido. Clicar na linha abre a votação. Embaixo, **Já votadas** mostra quanto falta para a aprovada valer e o placar da rejeitada, e **Ver votações anteriores** abre o histórico. O hemiciclo mostra as 101 cadeiras por partido, com marcas nos 51 votos que aprovam uma medida e nos 68 que derrubam um presidente. Em cada votação, a tela mostra a chance de passar (80 de cada 100: em 80 de cada 100 votações assim, a medida passa), o placar provável em faixa e quantos deputados de cada partido devem desobedecer. Quem lidera um partido compara a chance dos dois caminhos antes de orientar. "Com o governo" é a fatia de votos Sim que o governo teve nas votações passadas, ao lado do número de votações.
 
 ![A aba Congresso, com as 101 cadeiras, as bancadas e a medida a caminho](/demo/screens/government-congress.png)
 
@@ -80,7 +80,7 @@ Os movimentos recentes aparecem numa lista na própria aba. O que cada ação fa
 
 ## Orientar a bancada
 
-O líder de um partido com cadeiras orienta o voto da bancada. Na aba Congresso, em cada medida a caminho, há o botão **Você orienta o X**, com Sim e Não, e dois cenários lado a lado: "Se orientar Sim" e "Se ficar Não", cada um com a faixa de Sim esperada e até quantos deputados do partido votariam contra a orientação. Se o seu partido tem acordo com o governo e você orienta Não numa medida dele, a tela avisa que isso rompe o acordo e pede confirmação.
+O líder de um partido com cadeiras orienta o voto da bancada. Na aba Congresso, cada medida a caminho traz **Sim** e **Não** na própria linha, com a chance de passar em cada caso. Nada fica marcado até você escolher; na medida que o seu partido propôs, o Sim já vem marcado. Abrindo a votação, o quadro **Você orienta o X** compara os dois cenários, "Se orientar Sim" e "Se ficar Não", cada um com a faixa de Sim esperada e até quantos deputados do partido votariam contra a orientação. Se o seu partido tem acordo com o governo e você orienta Não numa medida dele, a tela avisa que isso rompe o acordo e pede confirmação. Quem é filiado e não lidera o partido lê na mesma linha como a bancada vota e quem decidiu.
 
 Sem orientação sua, a bancada vota pela **Orientação padrão da bancada**, uma lista de Sim ou Não para cada valor que a medida pode puxar; só o líder muda essa lista. Quando há votação marcada sem orientação, a pendência "Sem você, o X vota pelo padrão" aparece em Suas ações e a aba Congresso ganha um selo.
 
