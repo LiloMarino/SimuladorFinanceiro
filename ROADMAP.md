@@ -53,7 +53,6 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
-| [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | Médio | Excelente | ⏳ |
@@ -72,7 +71,7 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (29 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (30 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,6 +104,7 @@
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
+| [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
 
@@ -120,11 +120,11 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 1/24 concluídos
+> **Progresso:** 2/24 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ⏳ Pendente |
+| 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ✅ Concluído |
 | 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | — | ⏳ Pendente |
 | 3 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | [F473](#f473) | ⏳ Pendente |
 | 4 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
@@ -190,7 +190,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 · 1º | 0 | Médio | Excelente | ⏳ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 4 | Médio | Excelente | ⏳ |
 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 · 7º | 3 | Médio | Excelente | ⏳ |
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 · 8º | 0 | Médio | Bom | ⏳ |
@@ -226,7 +225,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
-| **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
@@ -306,32 +304,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Estatal:** a queixa de que ela também varia pouco é medida antes, na mesma partida de teste. O card só mexe nela se a medida confirmar.
 
 **Aceite:** numa partida de teste de dois anos, a cota fecha diferente do dia anterior em pelo menos 95% dos pregões, e o ágio de uma compra forte isolada some no pregão seguinte sem negócio.
-
-<a id="f457"></a>
-**F457 — Correções da 5.1.0.** O lote de consertos da versão: dois defeitos vistos numa partida com a expansão Governo e os achados do playtest de 23/12/2026.
-
-**Governo e Economia**
-
-1. **Próxima reunião do Copom no passado.** Sintoma: com a Selic nas mãos do governo e presidente do computador, o cartão "Selic no Copom" mostra "Próxima reunião 14 fev · Hoje" em 01/07/2013. Causa: até o primeiro presidente de jogador tomar posse, `selic_by_government()` é falso e nenhuma reunião acontece, então `next_selic_meeting` devolve a primeira do mandato, já passada. Conserto: em `selic-card.tsx`, o indicador "Próxima reunião" aparece só com `by_government`; o texto do cartão já diz que quem decide até lá é o Banco Central.
-2. **Parcelas do IPCA que não somam o total.** Sintoma: em "De onde vem o IPCA" as parcelas somam 6,31% e o total mostra 6,19%. Causa, pela leitura do código: `IpcaBreakdown` (`effects-card.tsx`) soma ao IPCA da história os pontos em vigor hoje, e o IPCA da partida é o acumulado de 12 meses, em que cada mês leva só a sua fração dos pontos que havia nele. Decidido em 23/12/2026: separar as duas leituras. As parcelas seguem sendo a pressão de hoje, iguais às da tabela acima; a tela mostra o IPCA atual e, à parte, quanto ele seria com essa pressão valendo o ano inteiro, com título e legenda dizendo isso.
-3. **Dois ⓘ no "Placar previsto"** do cartão Medidas a caminho. Causa: o `MetricLabel` já desenha um, e `queue-card.tsx` acrescenta outro ao lado. Fica um só, com os dois textos juntos.
-4. **Pontilhado e ⓘ explicando a mesma coisa.** Nas telas Economia, Tesouro e Governo, termos como "juro real" têm o sublinhado pontilhado (com o cartão que traz "Na partida agora", "Como jogar" e "Saiba mais") e, ao lado, um ⓘ com quase o mesmo texto. Regra: o termo que tem `ConceptTerm` perde o ⓘ, e o que só o ⓘ dizia (o exemplo de como ler) passa para o cartão, em `concepts.ts`. O ⓘ continua onde não há conceito. Conferir `economy-chart.tsx`, `risk-thermometer.tsx`, `debt-card.tsx`, `dollar-card.tsx`, `growth-card.tsx`, `unemployment-card.tsx` e `effects-card.tsx`.
-
-**Lobby**
-
-5. **Iniciar travado sem dizer por quê.** Sintoma: em equipes com Aquisição hostil, o botão fica apagado e nada explica. Causa: `canStart` (`lobby-match/index.tsx`) junta sete condições, e três não têm aviso: gestoras preparadas em conflito com a expansão Governo desligada (o `RoomPreparationSummary` só aparece com ela ligada), backtest rodando e formulário inválido. Qual delas travou o caso visto não foi provado. Conserto: uma função devolve a lista de motivos, o botão trava quando a lista tem algo, e os motivos aparecem escritos embaixo dele. Condição nova sem motivo deixa de ser possível. Vale também para "Continuar" uma partida salva. Texto na tela, e não só dica no mouse: botão desligado não recebe foco, e quem está travado precisa ver sem procurar.
-6. **"Não há preço real: a partida repete o último valor" com futuro gerado.** Causa: `checkCoverage` (`features/lobby/lib/coverage.ts`) compara só o `real_end` com a data final e ignora o `generated_end`, que já vem no mesmo DTO. Conserto: avisar só quando nem o dado real nem o gerado chegam à data final, e citar a data em que o último deles acaba. A mesma afirmação está em `docs/docs/referencia/regras-da-partida.md` e `docs/docs/como-usar/central-de-dados.md`.
-7. **Tipo de jogo das expansões fora do padrão.** Política e Aquisição hostil mostram avisos diferentes no mesmo lugar ("Quem vence já está definido" e "Como se vence"): os dois passam a usar o mesmo aviso, com o mesmo título, "Como se vence", e a cor e o ícone da expansão (`rules-sheet/index.tsx`, `goal-fields.tsx`, `takeover-fields.tsx`). A bolinha marcada é verde só na Aquisição hostil: `RadioGroupItem` ganha a variante `government`, na cor da expansão. A frase "Em equipes o time já está definido…" sai, porque repete o selo "Só em Todos contra todos" do próprio cartão (`game-type-fields.tsx`).
-8. **Ordem dos cartões do lobby** (`offline-tools.tsx`), do que mais se usa para começar ao que é manutenção: Simulações salvas, Tutoriais, Testar estratégias, Comparar simulações, Correlação entre ativos, Central de dados.
-
-**Conquistas, boleta e ajuda**
-
-9. **"No lobby" numa conquista de partida** (visto em "Bola de neve"). Causa: a tela lê "sem nome de partida" como "no lobby", mas a conquista antiga cuja partida foi excluída antes da 5.1 também ficou sem nome, porque a migração não tinha de onde tirá-lo. Conserto: o backend diz se a conquista é do desafio da vela. Ela mostra "no desafio da vela", e as outras sem nome, "partida excluída".
-10. **Recusas da boleta que começam em minúscula e mostram o nome do campo** ("limit_price é obrigatório para ordem limitada"), em `backend/routes/operation.py`: viram frases com maiúscula e o nome que a tela usa ("Informe o preço limite").
-11. **"Saiba mais" de "Onde pôr o dinheiro" dá 404.** O tópico aponta para `intro`, e a introdução da docs mora na raiz. Conserto no `topics.ts`, com um teste que confere cada endereço de docs dos tópicos e dos conceitos contra as páginas que existem, lendo o `slug`.
-12. **"Comprar com margem": no primeiro passo o cursor clica no canto da boleta.** Causa: o tutorial procura a chave pelo id (`margin-buy-script.ts`), e o `Switch` do Base UI põe o id num checkbox invisível, fixo no canto (0, 0), e não na chave que se vê. Conserto: em `stage/targets.ts`, a busca por id que cai num campo escondido de chave ou de caixa de seleção devolve o controle visível dele. Conferir pela tela, porque o teste do roteiro só confere que o alvo existe.
-
-**Aceite:** a data da próxima reunião nunca é anterior à data do jogo; todo total apresentado como soma das parcelas é igual à soma delas; não existe estado do lobby com o Iniciar travado e nenhum motivo na tela; com futuro gerado até a data final, o aviso de cobertura não aparece; o teste dos endereços da docs passa.
 
 <a id="f458"></a>
 **F458 — Cenas dos Fundamentos mais claras.** Serve N25; condicionado por D17 e D28. Do playtest de 23/12/2026, com os tópicos vistos um a um. O texto dos tópicos está bom; o que falha é a cena.
@@ -916,6 +888,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
+| **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
 
 <a id="f450"></a>
 **F450 — Tesouro Selic na renda fixa automática e no rebalanceamento.** Serve N4. Do playtest de 23/12: não dá para mandar a estratégia aplicar todo o caixa no Tesouro Selic. O título já existe no jogo (`backend/features/fixed_income/treasury.py`, três anos, SELIC + 0,10 ponto), e nenhuma regra justifica a ausência dele.
@@ -929,6 +902,32 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - **Documentação:** o catálogo de estratégias cita a opção nova.
 
 **Aceite:** um teste em que a estratégia, com o indexador na SELIC, aplica o caixa de cada pregão no Tesouro Selic, e outro em que o rebalanceamento mantém o alvo dele.
+
+<a id="f457"></a>
+**F457 — Correções da 5.1.0.** O lote de consertos da versão: dois defeitos vistos numa partida com a expansão Governo e os achados do playtest de 23/12/2026.
+
+**Governo e Economia**
+
+1. **Próxima reunião do Copom no passado.** Sintoma: com a Selic nas mãos do governo e presidente do computador, o cartão "Selic no Copom" mostra "Próxima reunião 14 fev · Hoje" em 01/07/2013. Causa: até o primeiro presidente de jogador tomar posse, `selic_by_government()` é falso e nenhuma reunião acontece, então `next_selic_meeting` devolve a primeira do mandato, já passada. Conserto: em `selic-card.tsx`, o indicador "Próxima reunião" aparece só com `by_government`; o texto do cartão já diz que quem decide até lá é o Banco Central.
+2. **Parcelas do IPCA que não somam o total.** Sintoma: em "De onde vem o IPCA" as parcelas somam 6,31% e o total mostra 6,19%. Causa, pela leitura do código: `IpcaBreakdown` (`effects-card.tsx`) soma ao IPCA da história os pontos em vigor hoje, e o IPCA da partida é o acumulado de 12 meses, em que cada mês leva só a sua fração dos pontos que havia nele. Decidido em 23/12/2026: separar as duas leituras. As parcelas seguem sendo a pressão de hoje, iguais às da tabela acima; a tela mostra o IPCA atual e, à parte, quanto ele seria com essa pressão valendo o ano inteiro, com título e legenda dizendo isso.
+3. **Dois ⓘ no "Placar previsto"** do cartão Medidas a caminho. Causa: o `MetricLabel` já desenha um, e `queue-card.tsx` acrescenta outro ao lado. Fica um só, com os dois textos juntos.
+4. **Pontilhado e ⓘ explicando a mesma coisa.** Nas telas Economia, Tesouro e Governo, termos como "juro real" têm o sublinhado pontilhado (com o cartão que traz "Na partida agora", "Como jogar" e "Saiba mais") e, ao lado, um ⓘ com quase o mesmo texto. Regra: o termo que tem `ConceptTerm` perde o ⓘ, e o que só o ⓘ dizia (o exemplo de como ler) passa para o cartão, em `concepts.ts`. O ⓘ continua onde não há conceito. Conferir `economy-chart.tsx`, `risk-thermometer.tsx`, `debt-card.tsx`, `dollar-card.tsx`, `growth-card.tsx`, `unemployment-card.tsx` e `effects-card.tsx`.
+
+**Lobby**
+
+5. **Iniciar travado sem dizer por quê.** Sintoma: em equipes com Aquisição hostil, o botão fica apagado e nada explica. Causa: `canStart` (`lobby-match/index.tsx`) junta sete condições, e três não têm aviso: gestoras preparadas em conflito com a expansão Governo desligada (o `RoomPreparationSummary` só aparece com ela ligada), backtest rodando e formulário inválido. Qual delas travou o caso visto não foi provado. Conserto: uma função devolve a lista de motivos, o botão trava quando a lista tem algo, e os motivos aparecem escritos embaixo dele. Condição nova sem motivo deixa de ser possível. Vale também para "Continuar" uma partida salva. Texto na tela, e não só dica no mouse: botão desligado não recebe foco, e quem está travado precisa ver sem procurar.
+6. **"Não há preço real: a partida repete o último valor" com futuro gerado.** Causa: `checkCoverage` (`features/lobby/lib/coverage.ts`) compara só o `real_end` com a data final e ignora o `generated_end`, que já vem no mesmo DTO. Conserto: avisar só quando nem o dado real nem o gerado chegam à data final, e citar a data em que o último deles acaba. A mesma afirmação está em `docs/docs/referencia/regras-da-partida.md` e `docs/docs/como-usar/central-de-dados.md`.
+7. **Tipo de jogo das expansões fora do padrão.** Política e Aquisição hostil mostram avisos diferentes no mesmo lugar ("Quem vence já está definido" e "Como se vence"): os dois passam a usar o mesmo aviso, com o mesmo título, "Como se vence", e a cor e o ícone da expansão (`rules-sheet/index.tsx`, `goal-fields.tsx`, `takeover-fields.tsx`). A bolinha marcada é verde só na Aquisição hostil: `RadioGroupItem` ganha a variante `government`, na cor da expansão. A frase "Em equipes o time já está definido…" sai, porque repete o selo "Só em Todos contra todos" do próprio cartão (`game-type-fields.tsx`).
+8. **Ordem dos cartões do lobby** (`offline-tools.tsx`), do que mais se usa para começar ao que é manutenção: Simulações salvas, Tutoriais, Testar estratégias, Comparar simulações, Correlação entre ativos, Central de dados.
+
+**Conquistas, boleta e ajuda**
+
+9. **"No lobby" numa conquista de partida** (visto em "Bola de neve"). Causa: a tela lê "sem nome de partida" como "no lobby", mas a conquista antiga cuja partida foi excluída antes da 5.1 também ficou sem nome, porque a migração não tinha de onde tirá-lo. Conserto: o backend diz se a conquista é do desafio da vela. Ela mostra "no desafio da vela", e as outras sem nome, "partida excluída".
+10. **Recusas da boleta que começam em minúscula e mostram o nome do campo** ("limit_price é obrigatório para ordem limitada"), em `backend/routes/operation.py`: viram frases com maiúscula e o nome que a tela usa ("Informe o preço limite").
+11. **"Saiba mais" de "Onde pôr o dinheiro" dá 404.** O tópico aponta para `intro`, e a introdução da docs mora na raiz. Conserto no `topics.ts`, com um teste que confere cada endereço de docs dos tópicos e dos conceitos contra as páginas que existem, lendo o `slug`.
+12. **"Comprar com margem": no primeiro passo o cursor clica no canto da boleta.** Causa: o tutorial procura a chave pelo id (`margin-buy-script.ts`), e o `Switch` do Base UI põe o id num checkbox invisível, fixo no canto (0, 0), e não na chave que se vê. Conserto: em `stage/targets.ts`, a busca por id que cai num campo escondido de chave ou de caixa de seleção devolve o controle visível dele. Conferir pela tela, porque o teste do roteiro só confere que o alvo existe.
+
+**Aceite:** a data da próxima reunião nunca é anterior à data do jogo; todo total apresentado como soma das parcelas é igual à soma delas; não existe estado do lobby com o Iniciar travado e nenhum motivo na tela; com futuro gerado até a data final, o aviso de cobertura não aparece; o teste dos endereços da docs passa.
 
 ---
 
