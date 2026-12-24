@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-24):** Entraram na 5.2 os tutoriais de médias móveis e indicadores técnicos, refeitos para mostrar na cena quando comprar, quando vender e quando o sinal engana.
+> **Última mudança (2026-12-24):** Quarta leva do playtest de 23/12: a cena piloto do roteiro novo entra antes das outras cenas da 5.2, e os tutoriais de ATR, OBV, Resumo técnico e padrão de vela entram no card dos indicadores.
 
 ## Glossário
 
@@ -25,7 +25,7 @@
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F451](#f451), [F462](#f462), [F466](#f466), [F467](#f467), [F468](#f468) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F446](#f446), [F447](#f447), [F448](#f448), [F449](#f449), [F452](#f452), [F453](#f453), [F454](#f454), [F468](#f468), [F470](#f470) | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F451](#f451) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F445](#f445) | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F466](#f466), [F467](#f467), [F469](#f469) | — | — | — |
@@ -68,7 +68,8 @@
 | [**F469**](#f469) | Feature | Partida guiada do presidente | M30 · 5.2 | — | — | — | 🔍 |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | — | — | 🔍 |
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F472**](#f472) | Melhoria | Tutoriais de médias e indicadores com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (29 itens — clique pra expandir)</strong></summary>
@@ -90,7 +91,7 @@
 | **D14** | — | Como o futuro é gerado: bootstrap em blocos conjunto, com biomas e encaixe de nível | — | — | — | — | ✅ |
 | **D15** | — | Lint com oxlint, formatação com oxfmt e o TypeScript 7 com a API do 6 ao lado | — | — | — | — | ✅ |
 | **D16** | — | Estratégias do app no host, personalização pela API | — | [F347](#f347) | — | — | ✅ |
-| **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | [F458](#f458), [F459](#f459), [F471](#f471), [F472](#f472) | — | — | ✅ |
+| **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | [F458](#f458), [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
 | **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | — | — | — | ✅ |
 | **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176) | — | — | ✅ |
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | — | — | — | ✅ |
@@ -100,8 +101,8 @@
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
-| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472) | — | — | ✅ |
-| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472) | — | — | ✅ |
+| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
+| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 
@@ -119,33 +120,34 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 1/23 concluídos
+> **Progresso:** 1/24 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ⏳ Pendente |
-| 2 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | — | ⏳ Pendente |
-| 3 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | — | ⏳ Pendente |
-| 4 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | — | ⏳ Pendente |
-| 5 | [**F472**](#f472) | Melhoria | Tutoriais de médias e indicadores com compra, venda e o erro na cena | — | ⏳ Pendente |
-| 6 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ⏳ Pendente |
-| 7 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ⏳ Pendente |
-| 8 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ⏳ Pendente |
-| 9 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ⏳ Pendente |
-| 10 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ⏳ Pendente |
-| 11 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
-| 12 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ⏳ Pendente |
-| 13 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
-| 14 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
-| 15 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
-| 16 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
-| 17 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
-| 18 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
-| 19 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
-| 20 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
-| 21 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
-| 22 | [**F469**](#f469) | Feature | Partida guiada do presidente | [F461](#f461), [F466](#f466) | 🔍 Em avaliação |
-| 23 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | 🔍 Em avaliação |
+| 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | — | ⏳ Pendente |
+| 3 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | [F473](#f473) | ⏳ Pendente |
+| 4 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
+| 5 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
+| 6 | [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | [F473](#f473) | ⏳ Pendente |
+| 7 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ⏳ Pendente |
+| 8 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ⏳ Pendente |
+| 9 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ⏳ Pendente |
+| 10 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ⏳ Pendente |
+| 11 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ⏳ Pendente |
+| 12 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
+| 13 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ⏳ Pendente |
+| 14 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
+| 15 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
+| 16 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
+| 17 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
+| 18 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
+| 19 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
+| 20 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
+| 21 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
+| 22 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
+| 23 | [**F469**](#f469) | Feature | Partida guiada do presidente | [F461](#f461), [F466](#f466) | 🔍 Em avaliação |
+| 24 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | 🔍 Em avaliação |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -189,19 +191,16 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 · 1º | 0 | Médio | Excelente | ⏳ |
-| [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 · 2º | 0 | Médio | Excelente | ⏳ |
-| [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 · 3º | 0 | Alto | Bom | ⏳ |
-| [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 · 4º | 0 | Alto | Bom | ⏳ |
-| [**F472**](#f472) | Melhoria | Tutoriais de médias e indicadores com compra, venda e o erro na cena | M30 · 5.2 · 5º | 0 | Alto | Bom | ⏳ |
-| [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 · 6º | 3 | Médio | Excelente | ⏳ |
-| [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 · 7º | 0 | Médio | Bom | ⏳ |
-| [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 · 8º | 0 | Baixo | Excelente | ⏳ |
-| [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 · 9º | 0 | Médio | Bom | ⏳ |
-| [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 · 10º | 0 | Médio | Bom | ⏳ |
-| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 · 12º | 6 | Médio | Bom | ⏳ |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 16º | 0 | — | — | 🔍 |
-| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 17º | 1 | — | — | 🔍 |
-| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 18º | 2 | — | — | 🔍 |
+| [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 4 | Médio | Excelente | ⏳ |
+| [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 · 7º | 3 | Médio | Excelente | ⏳ |
+| [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 · 8º | 0 | Médio | Bom | ⏳ |
+| [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 · 9º | 0 | Baixo | Excelente | ⏳ |
+| [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 · 10º | 0 | Médio | Bom | ⏳ |
+| [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 · 11º | 0 | Médio | Bom | ⏳ |
+| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 · 13º | 6 | Médio | Bom | ⏳ |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 17º | 0 | — | — | 🔍 |
+| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 18º | 1 | — | — | 🔍 |
+| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 19º | 2 | — | — | 🔍 |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -228,16 +227,17 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
-| **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
-| **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | — | Alto | Médio | Alto | Bom |
+| **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
+| **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
 | **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 | [F460](#f460) | Médio | Médio | Médio | Bom |
 | **F462** | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | N15, N25 | — | M30 · 5.2 | — | Médio | Baixo | Médio | Bom |
 | **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 | — | Médio | Baixo | Médio | Bom |
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
 | **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 | — | Médio | Baixo | Alto | Bom |
-| **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | — | Alto | Médio | Alto | Bom |
-| **F472** | Melhoria | Tutoriais de médias e indicadores com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | — | Alto | Baixo | Alto | Bom |
+| **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
+| **F472** | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
+| **F473** | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -519,28 +519,22 @@ Conclusão: a multiplicação é a mesma nos três; o que muda é quem decide a 
 **Aceite:** todo número das cenas sai de `concept-examples.ts`, coberto por teste, e a chamada de margem bate com `leverage.py`; nenhum passo mostra mais de uma fala nova por vez; nenhum texto diz que o provento vai para quem emprestou as ações.
 
 <a id="f472"></a>
-**F472 — Tutoriais de médias e indicadores com compra, venda e o erro na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 23/12/2026, com médias móveis, Bollinger, IFR, estocástico e MACD vistos um a um. A queixa é a mesma nos cinco: o texto ao lado ensina mais do que a cena, e quem só assiste não vê quando comprar, quando vender nem quando o indicador engana.
+**F472 — Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 23/12/2026, com o grupo inteiro visto um a um. A queixa é a mesma em todos: o texto ao lado ensina mais do que a cena, e quem só assiste não vê quando comprar, quando vender nem quando o indicador engana.
 
-**O molde dos cinco.** Cada cena responde, nesta ordem:
-1. **O que ele mede**, com a conta montada na frente do jogador.
-2. **Quando se lê compra e quando se lê venda**, com os dois pontos marcados no preço no momento em que o sinal nasce.
-3. **Quando dá certo:** compra no sinal, vende no sinal, e o resultado em % aparece.
-4. **Quando dá errado:** a mesma regra seguida à risca em outro mercado, e o resultado em % também aparece.
-5. **O bom e o ruim**, com os dois resultados lado a lado.
-
-Regras da cena: todo dia citado no texto é apontado no gráfico na hora em que é citado, com uma linha até o eixo e o número do dia nele (o gráfico de 70 pregões não tem eixo de dias hoje); a leitura aparece em fala curta sobre a cena; o resultado conta sempre do **primeiro** sinal, porque é nele que alguém seguindo a regra compraria. O texto de passo encolhe para o que a cena já mostra.
+**O molde.** Todas as cenas seguem o roteiro e as regras aprovados na cena piloto, "Como ler as médias móveis" (F473): a conta, quando compra e quando vende, o caso que dá certo, o que dá errado e o fecho com os dois resultados. O gráfico do preço é de velas quando a conta usa abertura, máxima ou mínima.
 
 **O que os exemplos de hoje dão a quem segue a regra** (`indicator-examples.ts`, `concept-examples.ts`), no fechamento do dia do sinal:
 
 | Indicador | Compra → venda | Resultado | O que isso diz da cena |
 | --- | --- | --- | --- |
-| Médias 3 e 5, 25 pregões | R$ 31,00 → R$ 28,00 | −9,7% | a cena apresenta como o sinal que funciona, e ele perde |
-| Médias 3 e 5, 70 pregões | R$ 25,60 → R$ 37,40 | +46% | serve de caso bom |
-| As mesmas, de lado no fim | 5 operações do dia 61 ao 70 | −11% somadas | serve de caso ruim, no mesmo gráfico |
 | Bollinger | R$ 29,40 (dia 21) → R$ 30,10 (dia 42) | +2,4% | a cena mostra a compra do dia 29, o nono dia seguido de sinal |
 | IFR | R$ 25,50 (dia 27) → R$ 30,90 (dia 43) | +21% | ganhou, e deixou os 24,6% seguintes na mesa |
 | Estocástico | R$ 29,40 (dia 21) → R$ 28,10 (dia 38) | −4,4% | a cena mostra como acerto a compra do dia 30 |
 | MACD | R$ 26,20 (dia 34) → R$ 38,10 (dia 61) | +45% | falta o caso ruim, de lado |
+| OBV | R$ 26,20 (dia 34) → R$ 37,30 (dia 60) | +42% | serve de caso bom |
+| OBV, de lado no fim | 3 operações do dia 61 ao 70 | −2,4%, −2,9% e −1,9% | serve de caso ruim |
+| Resumo técnico | Compra forte a R$ 27,50 (dia 37), ação a R$ 38,50 no dia 55 | +40% | serve de caso bom |
+| Resumo técnico | Venda a R$ 25,60 (dia 32), ação a R$ 38,50 no dia 55 | ficou fora de +50% | serve de caso ruim |
 
 O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 
@@ -548,29 +542,74 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 - Abre dizendo o que é curta e longa: é só o número de dias. Entre duas médias, a de menos dias é a curta e a de mais dias é a longa; a de 5 é longa ao lado da de 3 e curta ao lado da de 20.
 - Mostra a graduação com o tempo andando: 3, 10 e 20 dias na mesma ação, que faz o fundo no dia 30. A de 3 vira para cima no dia 32, a de 10 no dia 35 e a de 20 só no dia 42. A troca fica à vista: a curta avisa cedo e se assusta à toa; a longa é calma e avisa tarde.
 
-**2. "Como ler as médias móveis"** (`reading-averages.tsx`). Compra quando a curta passa para cima da longa, venda quando passa para baixo. Usa a série de 70 pregões: a alta (+46%) e depois o mercado de lado (−11%), com o caixa mudando a cada operação. Uma frase sobre a terceira média: é opcional, e costuma ser uma bem longa que mostra a tendência maior (só comprar no cruzamento com o preço acima dela).
-
-**3. "Bandas de Bollinger"** (`bollinger-bands.tsx`).
-- **Erro no texto:** "uns 95% dos fechamentos ficam dentro da faixa" é a conta do sino (a distribuição normal), e preço de ação não a segue. Medido em 55 ações do jogo de 2010 a 2026, 202 mil fechamentos: **88%** ficam dentro, 5% abaixo e 7% acima. No exemplo da cena são 73%. O texto passa a "quase 9 de cada 10".
+**2. "Bandas de Bollinger"** (`bollinger-bands.tsx`).
+- **Erro no texto:** "uns 95% dos fechamentos ficam dentro da faixa" é a conta do sino (a distribuição normal), que preço de ação não segue. O número está escrito no texto e vale para qualquer jogador, com qualquer base de ações, então ele sai: "na maior parte do tempo o preço fica dentro da faixa", como a docs já diz. Nenhum número medido na base de uma instalação entra no lugar.
 - A cena monta a faixa: a média de 20, o quanto o preço costuma se afastar dela e o dobro disso para cada lado. A agitação cresce e a faixa abre junto.
 - O caso ruim é o preço andando colado na banda, na queda e na alta.
 
-**4. "IFR"** (`rsi.tsx`). A conta que falta: de tudo o que o preço andou nos últimos pregões, quanto foi para cima. No dia 30, a média das altas é R$ 0,098 e a das baixas, R$ 0,344: 0,098 ÷ (0,098 + 0,344) = **22%**. Duas barras, altas em verde e baixas em vermelho, viram essa fração. A média é a de Wilder, que pesa mais os dias recentes e guarda um resto dos antigos: a média simples dos 14 dias daria 4, então o texto não diz "média simples". Um trecho curto mostra o preço oscilando de lado, com passos pequenos e grandes: nos dois o IFR fica perto de 50, porque conta a proporção, e não o tamanho.
+**3. "IFR"** (`rsi.tsx`). A conta que falta: de tudo o que o preço andou nos últimos pregões, quanto foi para cima. No dia 30, a média das altas é R$ 0,098 e a das baixas, R$ 0,344: 0,098 ÷ (0,098 + 0,344) = **22%**. Duas barras, altas em verde e baixas em vermelho, viram essa fração. A média é a de Wilder, que pesa mais os dias recentes e guarda um resto dos antigos: a média simples dos 14 dias daria 4, então o texto não diz "média simples". Um trecho curto mostra o preço oscilando de lado, com passos pequenos e grandes: nos dois o IFR fica perto de 50, porque conta a proporção, e não o tamanho.
 
-**5. "Estocástico"** (`stochastic.tsx`).
+**4. "Estocástico"** (`stochastic.tsx`).
 - Abre sem símbolo: "de 0 a 100, em que altura da faixa dos últimos 14 pregões o preço fechou". O nome **%K** entra depois da conta, e o **%D** é apresentado como o que é, a média móvel de 3 dias do %K.
 - O gráfico do preço passa a ser de **velas** (`Figure.Candles`), porque a conta usa a máxima e a mínima, que a linha de fechamento não tem. A faixa dos 14 pregões vira uma caixa sobre as velas, com 0 no chão e 100 no teto, e o fechamento marcado dentro dela.
 
-**6. "MACD"** (`macd.tsx`).
+**5. "MACD"** (`macd.tsx`).
 - "Acima do sinal" se lê como "acima de zero". O sinal é outra linha, a média de 9 dias da própria linha do MACD; no dia 34 a linha está em −1,47 e o sinal em −1,50. A cena ganha as **barras** (linha menos sinal) que o painel do jogo já tem: nelas a regra é a intuitiva, acima de zero é compra e abaixo é venda.
 - A ideia vem antes da conta: a linha mostra a velocidade do preço, e as barras, se ele está acelerando ou freando. Por isso dá compra com a linha ainda negativa: a queda está perdendo força.
 - No dia 34 não há cruzamento: é o primeiro dia em que o sinal existe. O exemplo passa a ter pregões suficientes antes, para a compra nascer de um cruzamento que se vê.
 
-**7. "IFR ou estocástico?"** (tópico novo, curto, depois dos dois). É a dúvida que sobra de quem lê os dois em sequência: ambos vão de 0 a 100 e falam em sobrecomprado. O IFR mede **força** (quanto do caminho foi para cima); o estocástico mede **posição** (onde o preço fechou dentro da faixa). A cena usa os dias 66 a 68, de lado: o estocástico vai de 14 a 52 e volta a 14, e o IFR quase não sai do lugar (58, 62 e 57). Conclusão: o estocástico avisa antes e dá mais alarme falso; o IFR é mais calmo. Os dois leem o mesmo preço, então os dois concordando não são duas provas.
+**6. "IFR ou estocástico?"** (tópico novo, curto, depois dos dois). É a dúvida que sobra de quem lê os dois em sequência: ambos vão de 0 a 100 e falam em sobrecomprado. O IFR mede **força** (quanto do caminho foi para cima); o estocástico mede **posição** (onde o preço fechou dentro da faixa). A cena usa os dias 66 a 68, de lado: o estocástico vai de 14 a 52 e volta a 14, e o IFR quase não sai do lugar (58, 62 e 57). Conclusão: o estocástico avisa antes e dá mais alarme falso; o IFR é mais calmo. Os dois leem o mesmo preço, então os dois concordando não são duas provas.
 
-**Custo:** a impeccable desenha primeiro "Como ler as médias móveis", com duas variantes, e a escolhida vira o molde; Bollinger, IFR, estocástico e MACD seguem o molde e vão para o Sonnet, com desenho próprio só na parte da conta. Os outros tópicos do grupo (volume, ATR, OBV e Resumo técnico) entram aqui se o playtest pedir.
+**7. "ATR"** (`atr.tsx`). A ideia passa (baixo oscila pouco, alto oscila muito), mas a cena usa a linha do fechamento para uma conta de máxima e mínima.
+- Velas no lugar da linha, com a amplitude de três ou quatro dias medida por uma régua da mínima à máxima, e a média delas virando o ATR.
+- O que ele orienta, dito com todas as letras: a **distância da proteção**. Apertada, a oscilação normal do dia vende à toa; a 2 ATR, aguenta o vai e vem. O ATR não diz compra nem venda.
+- O quarto passo hoje não acende nada. Ele passa a mostrar a falha: dias calmos, ATR baixo, uma notícia ruim, e a ação abre muito abaixo da proteção. A venda sai no preço da abertura, por menos que o preço escolhido.
 
-**Aceite:** com o texto lateral coberto, dá para dizer de cada cena quando comprar, quando vender e quando não confiar; cada resultado em % sai do primeiro sinal e está coberto por teste; a leitura da cena bate com a do Resumo técnico; nenhum texto promete 95% dentro das bandas.
+**8. "OBV"** (`obv.tsx`), refeito do zero: é a cena que não se entendeu. Ela fala de volume e não o desenha.
+- Três andares alinhados no mesmo dia: as velas, as barras de volume (as do tópico Volume) e o saldo.
+- A conta, dia a dia, em cinco pregões: subiu, a barra verde soma no saldo; caiu, a vermelha tira. A barra desce até a linha do saldo e a empurra.
+- O que ele conta: o preço diz para onde foi; o OBV, se teve gente comprando junto. O número em si não importa, só se o saldo sobe ou desce.
+- Compra com o saldo acima do de 5 pregões atrás, venda abaixo. O caso ruim é o trecho de lado, com o dia de volume fora do normal que faz o saldo votar compra sozinho.
+
+**9. "Resumo técnico"** (`technical-summary.tsx`). A votação e a régua da nota estão boas e continuam. Falta o caso em que ele erra, e o exemplo já o tem: no dia 27 dá Compra a R$ 25,50, e o preço ainda cai a R$ 24,30; no dia 32 dá **Venda** a R$ 25,60, no começo da alta que vai a R$ 38,50. O motivo cabe numa frase: a maioria dos votos vem de médias, que chegam atrasadas. O gráfico do preço, hoje espremido em cima, cresce para o espaço vazio de baixo, porque é nele que o erro se vê; nada de cartões ali.
+
+**10. "Como ler um padrão de vela"** (`reading-candles.tsx`). O quarto passo diz que a forma não é promessa e, em vez de mostrar uma falha, transforma o martelo em enforcado diante do jogador. São duas lições, e viram dois passos:
+- **Pode falhar:** outro martelo, depois de outra queda, e o preço continua caindo nos 5 pregões. O placar "acertou X de Y vezes" entra aqui.
+- **O que veio antes muda o nome:** dois gráficos lado a lado, com a mesma vela no fim. Depois da queda é o **martelo**, que sugere alta; depois da alta é o **enforcado**, que sugere baixa. A vela é a mesma, e o que muda é a tendência antes dela.
+- "Os 11 que o jogo reconhece" sai do texto e da cena: a contagem vem da lista do catálogo.
+
+**Custo:** com o molde aprovado, Bollinger, IFR, estocástico, MACD, ATR, Resumo técnico e padrão de vela vão para o Sonnet, com desenho próprio só na parte da conta. O OBV é desenhado do zero pela impeccable, com duas variantes. O tópico Volume entra aqui só se perder sentido ao lado do OBV novo.
+
+**Aceite:** com o texto lateral coberto, dá para dizer de cada cena quando comprar, quando vender e quando não confiar; cada resultado em % sai do primeiro sinal e está coberto por teste; a leitura da cena bate com a do Resumo técnico; nenhum texto traz número medido numa base de ações, e toda cena que cita volume, máxima ou mínima os desenha.
+
+<a id="f473"></a>
+**F473 — Cena piloto do roteiro novo dos tutoriais: "Como ler as médias móveis".** Serve N25; condicionado por D17, D27 e D28. Do playtest de 23/12/2026. As cenas dos indicadores repetem o mesmo molde (`indicator-price.tsx`: a linha do fechamento em cima, a linha do indicador embaixo e o texto ao lado), e a crítica a uma vale para todas: é o molde que não ensina. O roteiro novo é provado numa cena só, pronta no app e aprovada num playtest, antes de qualquer outra ser refeita.
+
+**Por que esta cena:** ela tem as cinco partes do roteiro, e a mesma série de preços do exemplo já traz o caso bom e o ruim.
+
+**O roteiro:**
+1. **A conta**, montada na cena, com cada termo explicado antes de ser usado.
+2. **Quando se lê compra e quando se lê venda**, marcado no preço no momento em que o sinal nasce.
+3. **Quando dá certo:** compra no sinal, vende no sinal, e o resultado aparece.
+4. **Quando dá errado:** a mesma regra, seguida à risca, em outro mercado, também com o resultado.
+5. **O fecho com os dois resultados**, porque a troca é a lição.
+
+**Regras da cena:** tudo o que o texto ao lado diz aparece nela; todo dia citado é apontado na hora, com uma linha até o eixo e o número do dia nele; falas curtas sobre a cena, sem cartões embaixo; o resultado conta do **primeiro** sinal. O gráfico do preço é de **velas** quando a conta usa abertura, máxima ou mínima, e de linha só quando ela usa apenas o fechamento, como aqui.
+
+**"Como ler as médias móveis"** (`reading-averages.tsx`), com a série de 70 pregões:
+- A de 3 é a curta e a de 5 é a longa: o que decide é o número de dias.
+- A curta passa para cima da longa: compra. Passa para baixo: venda.
+- **Certo:** compra a R$ 25,60 (dia 32), vende a R$ 37,40 (dia 58): **+46%**.
+- **Errado:** de lado, do dia 61 ao 70, são 5 compras e 5 vendas: **−11%** somadas. A cena de hoje chama de sinal que funciona uma compra a R$ 31,00 com venda a R$ 28,00, que perde 9,7%.
+- Uma frase sobre a terceira média: é opcional, costuma ser bem longa e serve de filtro (só comprar no cruzamento com o preço acima dela).
+
+**O fecho em duas variantes,** que é o ponto em aberto do roteiro:
+- **A, no mesmo gráfico:** a alta e o trecho de lado já estão nele. No fim os dois trechos ficam acesos, cada um com o seu resultado em cima.
+- **B, dois quadros:** a mesma regra em dois mercados, um ao lado do outro, tocando ao mesmo tempo.
+
+**Custo:** desenho pela impeccable, com as duas variantes; a escolhida vira cena no app. Aprovada, a parte comum (marca de compra e venda, resultado, dia no eixo) vira peça de `figure/`, e as outras cenas a reaproveitam. Se for reprovada, o roteiro é corrigido aqui, e os cards das outras cenas mudam junto.
+
+**Aceite:** o estilo foi aprovado num playtest da cena no app; com o texto ao lado coberto, dá para dizer quando comprar, quando vender e quando não confiar; os resultados estão cobertos por teste.
 
 ---
 
