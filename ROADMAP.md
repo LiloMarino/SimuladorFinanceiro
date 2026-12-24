@@ -46,7 +46,7 @@
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | 🔍 |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | — | — | — | 🔍 |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
@@ -151,7 +151,7 @@
 | 19 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | ⏳ Pendente |
 | 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | ⏳ Pendente |
 | 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | ⏳ Pendente |
-| 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
+| 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | ⏳ Pendente |
 | 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
 | 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
 | 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
@@ -206,7 +206,7 @@
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 · 11º | 0 | Médio | Bom | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 1 | — | — | 🔍 |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 1 | Médio | Bom | ⏳ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 23º | 1 | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | — | — | 🔍 |
 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 27º | 3 | Médio | Bom | ⏳ |
@@ -238,6 +238,7 @@
 | **F447** | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | N23 | — | M30 · 5.2 | [F446](#f446) | Alto | Alto | Alto | Bom |
 | **F448** | Melhoria | Taxa e distribuição que pesam na escolha do cotista | N23 | — | M30 · 5.2 | [F447](#f447) | Médio | Médio | Alto | Bom |
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
+| **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 | [F460](#f460) | Médio | Médio | Médio | Bom |
@@ -398,6 +399,26 @@ Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a dist
 - **O backtest,** que roda sem gestoras, dá o mesmo resultado de hoje.
 
 **Aceite:** numa partida de teste, a gestora que paga mais do que as ações da lista é comprada por um bot da regra do maior dividendo, e a que quase não negocia não é; a opção desligada e o backtest dão a mesma lista de hoje.
+
+<a id="f451"></a>
+**F451 — Resultado da eleição e jornal sem disputar a tela.** Serve N15 e N31. Do playtest de 23/12/2026: o diálogo do resultado é pequeno e centralizado, e o jornal da eleição sai por baixo dele, então ninguém lê.
+
+**Hoje.** No mesmo instante aparecem três avisos da mesma notícia: o toast (`government-notifications.tsx`), a janela "Edição extra" do jornal (`frontend/features/news/components/news-window.tsx`, que some em 8 segundos) e o diálogo com a partida pausada (`round-result-dialog.tsx`). No 1º turno, o diálogo tem cerca de 1.400 px de conteúdo para 575 px visíveis em 1366×768. O impeachment tem o mesmo conflito, com o `ImpeachmentDialog`, que ainda some quando a página recarrega.
+
+**Decidido em 24/12/2026: o resultado é a edição extra.** Escolhida entre duas variantes desenhadas com a impeccable (a outra mostrava o resultado e abria o jornal ao fechar). É uma peça só para notícia grande com a partida pausada, em três estados: 1º turno, 2º turno e impeachment aprovado.
+
+- **Forma:** diálogo de 1.040 px em papel de jornal, com o cabeçalho "Diário do Pregão", o selo "Edição extra" e a data; abaixo, a manchete do dia e uma frase de apoio. O 1º turno diz se já elegeu ou quem vai ao 2º e quando; o 2º, quem venceu e por quanto.
+- **Coluna da esquerda, votos válidos no país:** uma linha por partido, com candidato, selo "2º turno" ou "Eleito", barra e percentual, e uma marca contínua em "50% dos votos válidos elege". No 2º turno entram também a fatia do eleitorado todo e as doações entre os turnos. Uma frase conta como foi o partido do jogador: percentual, votos, se ficou fora do 2º turno, melhor e pior estado.
+- **Coluna da direita, quem venceu em cada estado:** o mapa, a contagem de estados e "Vence quem tem mais votos no país, e não em mais estados."
+- **Faixa de baixo:** à esquerda, a agenda. Até o 2º turno: a data, o apoio (com "Escolher" para quem pode, e quais eliminados ainda podem declarar) e o prazo da doação. Com vencedor: a posse, o vice e as promessas. À direita, o Congresso eleito resumido, com o plenário, as cadeiras e a mudança de cada partido e quem ficou abaixo de 5%; "Votos e cadeiras" abre a tabela completa.
+- **Impeachment na mesma peça:** como a casa votou, com a marca dos votos que derrubam; a causa; o plenário; e quem governa agora: o vice, o partido do computador com mais cadeiras ou o governo neutro. Quem deixa ou assume o governo lê o texto na segunda pessoa. Abre pela pausa da partida, como os turnos, e sobrevive ao recarregar. Pedido e rejeição de impeachment e a abertura da campanha ficam como estão.
+- **Rodapé:** "Continuar a partida" fecha e volta a correr na última velocidade; "Fechar" só fecha, e a partida segue pausada. Numa sala, o play de um jogador não fecha o diálogo dos outros: cada um fecha o seu, e uma linha avisa que a partida voltou a correr.
+- **Sem repetição:** o toast do turno sai, e nenhuma janela do jornal abre por cima do diálogo. As outras manchetes do dia vão para o cartão do canto, e a do resultado fica no histórico do jornal.
+- **Detalhes:** o foco começa no diálogo, então Enter não aciona nada; carregando, o mapa é uma silhueta; se o mapa falhar, o placar continua e há "Tentar de novo". Em 1366×768 nada rola com até sete partidos.
+
+**No design system** nascem o tamanho largo e a aparência de papel do `DialogContent`, como variantes do componente.
+
+**No servidor,** o painel do governo passa a dizer, no último impeachment, qual partido assume sem vice e quando acaba o mandato, e a frase de apoio do 1º turno sem vencedor passa a trazer a data do 2º.
 
 <a id="f458"></a>
 **F458 — Cenas dos Fundamentos mais claras.** Serve N25; condicionado por D17 e D28. Do playtest de 23/12/2026, com os tópicos vistos um a um. O texto dos tópicos está bom; o que falha é a cena.
@@ -805,7 +826,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 | — | Desenhar as duas variantes pela impeccable, com 1º turno, 2º turno e impeachment, e escolher vendo |
 | **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | — | — | Escolher o que acontece com quem fica sem dinheiro sem meta, como a nota e o ranking tratam salários diferentes e os valores padrão |
 | **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | D29 | — | [F447](#f447) | Escolher as decisões do mês, quem pega emprestado, como o banco começa e como os bancões do jogo entram no ranking |
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
@@ -838,21 +858,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
-
-<a id="f451"></a>
-**F451 — Resultado da eleição e jornal sem disputar a tela.** Serve N15 e N31. Do playtest de 23/12: o diálogo do resultado é pequeno e centralizado, e o jornal da eleição sai por baixo dele, então ninguém lê.
-
-**Hoje.** No mesmo instante aparecem três avisos da mesma notícia: o toast (`government-notifications.tsx`), a janela "Edição extra" do jornal (`frontend/features/news/components/news-window.tsx`, que some em 8 segundos) e o diálogo com a partida pausada (`round-result-dialog.tsx`). O impeachment tem o mesmo conflito, com o `ImpeachmentDialog`.
-
-**Primeira etapa: desenho.** A impeccable desenha num HTML local, com o "Hoje" ao lado, em 1920 e conferido em 1366×768, duas variantes:
-- **Fundida:** o resultado é a edição extra. O diálogo largo, de cerca de 1.000 px, traz a manchete no topo e o placar e o mapa em duas colunas.
-- **Em sequência:** o diálogo largo mostra só o resultado, e o jornal abre quando ele fecha, com a manchete guardada no histórico.
-
-A tela só muda depois da escolha entre as duas. Em qualquer uma, a manchete fica no histórico do jornal, e o toast deixa de repetir o que o diálogo já mostra.
-
-**Decidido.** O impeachment segue a mesma forma: é uma peça só para notícia grande com a partida pausada, e o desenho mostra os três estados, 1º turno, 2º turno e impeachment. O 1º turno diz se já elegeu ou quem vai ao 2º e quando; o 2º, quem venceu e por quanto.
-
-**Falta** só a escolha entre as duas variantes, feita vendo.
 
 <a id="f452"></a>
 **F452 — Expansão Vida e profissão, em qualquer tipo de partida.** Serve N23 e N41; condicionado por D23. Do playtest de 23/12: jogar com profissão exige a meta de viver de renda, e a meta acaba a partida cedo demais.
