@@ -43,7 +43,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 | — | — | — | 🔍 |
-| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | — | — | 🔍 |
 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | — | — | 🔍 |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | — | — | 🔍 |
@@ -71,7 +70,7 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (30 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -103,6 +102,7 @@
 | **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
+| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
 
@@ -120,7 +120,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 2/24 concluídos
+> **Progresso:** 3/24 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -136,7 +136,7 @@
 | 10 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ⏳ Pendente |
 | 11 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ⏳ Pendente |
 | 12 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
-| 13 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ⏳ Pendente |
+| 13 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
 | 14 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
 | 15 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
 | 16 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
@@ -196,7 +196,8 @@
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 · 9º | 0 | Baixo | Excelente | ⏳ |
 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 · 10º | 0 | Médio | Bom | ⏳ |
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 · 11º | 0 | Médio | Bom | ⏳ |
-| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 · 13º | 6 | Médio | Bom | ⏳ |
+| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 14º | 4 | — | — | 🔍 |
+| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 16º | 0 | — | — | 🔍 |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 17º | 0 | — | — | 🔍 |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 18º | 1 | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 19º | 2 | — | — | 🔍 |
@@ -224,7 +225,6 @@
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
-| **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
@@ -288,22 +288,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
-
-<a id="f446"></a>
-**F446 — Cota de gestora que oscila todo dia.** Serve N23. Do playtest de 23/12: o preço da cota é uma linha reta, e uma compra forte deixa 20% de ágio por meses. Medido em duas partidas, o fechamento repete o do dia anterior, com volume zero, em 98% a 99% dos pregões.
-
-**Causa.** No dia sem negócio, a estatal fundada fecha na própria referência (`idle_close` do `close_candle`, `backend/features/market_maker/candle.py`), e a cota repete o último negócio, porque o `on_close` de `backend/features/funds/fund_book.py` não passa o `idle_close`. O patrimônio anda por baixo do preço parado, e daí vêm o ágio e o deságio que nunca se desfazem. A escada do formador também é centrada no patrimônio puro (`_refresh_orders`).
-
-**O que muda.**
-- **Referência própria da cota:** patrimônio por cota × (1 + prêmio do desempenho, o `performance_premium` de `backend/core/fund_reference.py`) × um ruído que volta ao justo. O ruído reaproveita `next_deviation` e `seeded_noise` da estatal (`backend/features/state_companies/reference.py`) sem a parte da bolsa, que já está no patrimônio da gestora, e sobe para um lugar comum aos dois. Semeado por gestora e dia, ele se refaz igual na partida retomada, sem coluna nova.
-- **O dia sem negócio fecha na referência**, passada como `idle_close`: o ágio de uma compra isolada some no pregão seguinte sem negócio.
-- **A escada do formador** passa a ser centrada na referência. Durante a oferta e a sobra da emissão, o preço fixo e o `bid_ceiling` ficam como estão.
-- **Ponto de partida da calibragem:** o ruído da estatal, 1,2% por pregão com metade do desvio sumindo em 30 pregões, que mantém o preço quase sempre a até 11% da referência.
-- **Dois nomes na tela:** "Mercado" é a contraparte das ações e "Formador de mercado" é quem negocia a cota e a estatal. Hoje os dois se chamam "Mercado" (`backend/features/variable_income/entities/order.py`), e as telas alternam os termos: `quotas-tab.tsx`, `assembly-scoreboard.tsx`, `state-company-holders-card.tsx`, `statement-types.ts`, `privatization-offer-card.tsx`, `government-metrics.ts` e `order-book.ts`.
-- **Ágio e deságio sem cor de bom ou ruim:** deságio pode ser só o patrimônio que cresceu, e ágio é preço mais caro para quem compra.
-- **Estatal:** a queixa de que ela também varia pouco é medida antes, na mesma partida de teste. O card só mexe nela se a medida confirmar.
-
-**Aceite:** numa partida de teste de dois anos, a cota fecha diferente do dia anterior em pelo menos 95% dos pregões, e o ágio de uma compra forte isolada some no pregão seguinte sem negócio.
 
 <a id="f458"></a>
 **F458 — Cenas dos Fundamentos mais claras.** Serve N25; condicionado por D17 e D28. Do playtest de 23/12/2026, com os tópicos vistos um a um. O texto dos tópicos está bom; o que falha é a cena.
@@ -887,8 +871,25 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
+
+<a id="f446"></a>
+**F446 — Cota de gestora que oscila todo dia.** Serve N23. Do playtest de 23/12: o preço da cota é uma linha reta, e uma compra forte deixa 20% de ágio por meses. Medido em duas partidas, o fechamento repete o do dia anterior, com volume zero, em 98% a 99% dos pregões.
+
+**Causa.** No dia sem negócio, a estatal fundada fecha na própria referência (`idle_close` do `close_candle`, `backend/features/market_maker/candle.py`), e a cota repete o último negócio, porque o `on_close` de `backend/features/funds/fund_book.py` não passa o `idle_close`. O patrimônio anda por baixo do preço parado, e daí vêm o ágio e o deságio que nunca se desfazem. A escada do formador também é centrada no patrimônio puro (`_refresh_orders`).
+
+**O que muda.**
+- **Referência própria da cota:** patrimônio por cota × (1 + prêmio do desempenho, o `performance_premium` de `backend/core/fund_reference.py`) × um ruído que volta ao justo. O ruído reaproveita `next_deviation` e `seeded_noise` da estatal (`backend/features/state_companies/reference.py`) sem a parte da bolsa, que já está no patrimônio da gestora, e sobe para um lugar comum aos dois. Semeado por gestora e dia, ele se refaz igual na partida retomada, sem coluna nova.
+- **O dia sem negócio fecha na referência**, passada como `idle_close`: o ágio de uma compra isolada some no pregão seguinte sem negócio.
+- **A escada do formador** passa a ser centrada na referência. Durante a oferta e a sobra da emissão, o preço fixo e o `bid_ceiling` ficam como estão.
+- **Ponto de partida da calibragem:** o ruído da estatal, 1,2% por pregão com metade do desvio sumindo em 30 pregões, que mantém o preço quase sempre a até 11% da referência.
+- **Dois nomes na tela:** "Mercado" é a contraparte das ações e "Formador de mercado" é quem negocia a cota e a estatal. Hoje os dois se chamam "Mercado" (`backend/features/variable_income/entities/order.py`), e as telas alternam os termos: `quotas-tab.tsx`, `assembly-scoreboard.tsx`, `state-company-holders-card.tsx`, `statement-types.ts`, `privatization-offer-card.tsx`, `government-metrics.ts` e `order-book.ts`.
+- **Ágio e deságio sem cor de bom ou ruim:** deságio pode ser só o patrimônio que cresceu, e ágio é preço mais caro para quem compra.
+- **Estatal:** a queixa de que ela também varia pouco é medida antes, na mesma partida de teste. O card só mexe nela se a medida confirmar.
+
+**Aceite:** numa partida de teste de dois anos, a cota fecha diferente do dia anterior em pelo menos 95% dos pregões, e o ágio de uma compra forte isolada some no pregão seguinte sem negócio.
 
 <a id="f450"></a>
 **F450 — Tesouro Selic na renda fixa automática e no rebalanceamento.** Serve N4. Do playtest de 23/12: não dá para mandar a estratégia aplicar todo o caixa no Tesouro Selic. O título já existe no jogo (`backend/features/fixed_income/treasury.py`, três anos, SELIC + 0,10 ponto), e nenhuma regra justifica a ausência dele.
