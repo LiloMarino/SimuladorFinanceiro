@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ATR,
+  averagesReading,
   BANDS,
   CANDLES,
   change,
@@ -22,6 +23,7 @@ import {
   TIGHT_STOP,
   WIDE_STOP,
 } from "./indicator-examples";
+import { findTopic } from "./topics";
 
 // Os números conferidos contra as funções do servidor (indicators.py e summary.py) com o mesmo histórico
 
@@ -159,5 +161,57 @@ describe("martelo", () => {
     const after = HAMMER_CANDLES[HAMMER_DAY + 5]?.close ?? 0;
 
     expect(after / close - 1).toBeCloseTo(0.104, 3);
+  });
+});
+
+describe("como ler as médias móveis", () => {
+  const { closes, short, long, trend, side } = averagesReading();
+  const day = (values: readonly (number | null)[], number: number) => values[number - 1];
+
+  it("usa 51 pregões, do 20º em diante", () => {
+    expect(closes).toHaveLength(51);
+    expect(closes.slice(0, 3)).toEqual([30, 29.4, 28.9]);
+  });
+
+  it("tem as médias dos dias 11 a 13 e 39 que a cena mostra", () => {
+    expect(day(short, 11)).toBeCloseTo(24.63, 2);
+    expect(day(long, 11)).toBeCloseTo(25.12, 2);
+    expect(day(short, 12)).toBeCloseTo(24.6, 2);
+    expect(day(long, 12)).toBeCloseTo(24.86, 2);
+    expect(day(short, 13)).toBeCloseTo(24.93, 2);
+    expect(day(long, 13)).toBeCloseTo(24.88, 2);
+    expect(day(short, 39)).toBeCloseTo(37.77, 2);
+    expect(day(long, 39)).toBeCloseTo(37.98, 2);
+  });
+
+  it("com direção, compra a R$ 25,60 no dia 13 e vende a R$ 37,40 no dia 39: +46,1%", () => {
+    expect(trend.trades.map(({ buy, sell }) => [buy.day, buy.price, sell.day, sell.price])).toEqual([
+      [13, 25.6, 39, 37.4],
+    ]);
+    expect(trend.change).toBeCloseTo(0.461, 3);
+    expect(Math.round(trend.money)).toBe(1_461);
+  });
+
+  it("de lado, são cinco compras e cinco vendas com perda, somando −10,8%", () => {
+    expect(side.trades.map(({ buy, sell }) => [buy.day, buy.price, sell.day, sell.price])).toEqual([
+      [42, 38.1, 43, 37.2],
+      [44, 38, 45, 37.1],
+      [46, 37.9, 47, 37],
+      [48, 37.8, 49, 36.9],
+      [50, 37.7, 51, 37],
+    ]);
+    [-0.024, -0.024, -0.024, -0.024, -0.019].forEach((change, index) => {
+      expect(side.trades[index]?.change).toBeCloseTo(change, 3);
+    });
+    expect(side.change).toBeCloseTo(-0.108, 3);
+    expect(Math.round(side.money)).toBe(892);
+  });
+
+  it("o texto dos passos cita os números do exemplo", () => {
+    const steps = findTopic("reading-averages").steps.join(" ");
+
+    expect(steps).toContain("no dia 13, a R$ 25,60");
+    expect(steps).toContain("No dia 39, a R$ 37,40: **+46,1%**");
+    expect(steps).toContain("5 compras, 5 vendas e **−10,8%**");
   });
 });

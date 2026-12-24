@@ -60,6 +60,7 @@ import {
   TREASURY_TIMELINE,
   VOTER_AFFINITY_TIMELINE,
   WELFARE_TIMELINE,
+  READING_AVERAGES_TIMELINE,
 } from "./concept-examples";
 
 /** Parte da linha do tempo da animação: a partir de `start` (s) vale o passo `step` do texto. */
@@ -1073,21 +1074,20 @@ const registry = {
     minutes: 1,
     summary: "O que o cruzamento das médias costuma sinalizar, e quando ele falha.",
     screens: [],
-    intro: "Quando a média curta e a longa se cruzam, o gráfico costuma ser lido como uma virada. Nem sempre é.",
+    intro: "O cruzamento de duas médias do preço é um sinal de compra ou de venda. Ele nem sempre acerta.",
     steps: [
-      "Quando a média curta **cruza a longa para cima** (no dia 11, R$ 28,67 contra R$ 27,40), costuma ser lido como sinal de alta: o preço recente já está acima do mais antigo.",
-      "Quando a curta **cruza a longa para baixo** (no dia 16, R$ 30,67 contra R$ 30,80), costuma ser lido como sinal de baixa.",
-      "O sinal **vem atrasado**. A alta começou no dia 8, a R$ 25, e o sinal só veio no dia 11, com o preço em R$ 31: 24% acima. O de baixa veio no dia 16, com o preço em R$ 28, 15% abaixo do pico de R$ 33.",
-      "Num mercado que anda de lado as linhas **se cruzam toda hora**, e cada sinal falha: são 5 cruzamentos em 5 pregões. Quem comprasse no sinal de alta, a R$ 26, veria o de baixa no dia seguinte com o preço em R$ 24.",
+      "A **média móvel** é a média dos últimos fechamentos: a curta usa 3 dias e a longa, 5.",
+      "A curta passa **para cima** da longa: **compra**. Aqui, no dia 13, a R$ 25,60.",
+      "A curta passa **para baixo** da longa: **venda**. No dia 39, a R$ 37,40: **+46,1%**.",
+      "De lado, as médias se cruzam todo dia: 5 compras, 5 vendas e **−10,8%**.",
+      "Com direção, siga o cruzamento; de lado, não confie nele. Uma **terceira média**, bem longa, é opcional: evita comprar na queda, mas não resolve o preço de lado.",
     ],
-    duration: 20,
-    beats: [
-      { start: 0, step: 0 },
-      { start: 3, step: 0 },
-      { start: 7, step: 1 },
-      { start: 11, step: 2 },
-      { start: 15, step: 3 },
-    ],
+    verdict: {
+      good: "preço com direção. Uma compra e uma venda pegam quase toda a subida.",
+      bad: "preço de lado. As perdas pequenas se somam.",
+    },
+    duration: 68,
+    beats: READING_AVERAGES_TIMELINE,
     loadIllustration: () => import("../topics/reading-averages"),
   },
   "forced-loss-cut": {

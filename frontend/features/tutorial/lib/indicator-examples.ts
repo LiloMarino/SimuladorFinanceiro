@@ -3,7 +3,8 @@
  * indicador, as mesmas do servidor. A cena e os testes leem os mesmos números.
  */
 
-import { simpleAverage } from "./concept-examples";
+import { crossovers, type SeriesPoint } from "@/features/variable-income/lib/crossovers";
+import { LONG_PERIOD, SHORT_PERIOD, simpleAverage } from "./concept-examples";
 
 /**
  * Fechamentos de 70 pregões: de lado perto de R$ 30, a queda até R$ 24,30 (dia 30), a volta até
@@ -30,6 +31,35 @@ export const PHASES = {
   top: 54,
   sidewaysEnd: 69,
 } as const;
+
+/** O dinheiro posto em cada trecho da leitura das médias. */
+export const READING_STAKE = 1_000;
+
+/**
+ * A leitura do cruzamento das médias, do 20º pregão em diante, renumerado a partir do dia 1: as médias só com os dias à
+ * vista e a regra seguida à risca, comprando quando a curta passa para cima e vendendo quando passa para baixo. O
+ * primeiro par é o trecho com direção; os demais, o preço de lado.
+ */
+export function averagesReading() {
+  const closes = CLOSES.slice(PHASES.fallStart - 1);
+  const short = simpleAverage(closes, SHORT_PERIOD);
+  const long = simpleAverage(closes, LONG_PERIOD);
+  const points = (values: Series): SeriesPoint[] =>
+    values.flatMap((value, index) => (value === null ? [] : [{ date: String(index + 1), value }]));
+  const signals = crossovers(points(short), points(long)).map(({ date, direction }) => {
+    const day = Number(date);
+    return { day, direction, price: closes[day - 1] ?? 0 };
+  });
+  const trades = signals.flatMap((buy, index) => {
+    const sell = signals[index + 1];
+    return buy.direction === "up" && sell ? [{ buy, sell, change: sell.price / buy.price - 1 }] : [];
+  });
+  const stretch = (list: typeof trades) => {
+    const factor = list.reduce((total, trade) => total * (1 + trade.change), 1);
+    return { trades: list, change: factor - 1, money: READING_STAKE * factor };
+  };
+  return { closes, short, long, trend: stretch(trades.slice(0, 1)), side: stretch(trades.slice(1)) };
+}
 
 /** O pregão de volume fora do normal, no fim de lado: uma alta de R$ 0,80 com quase 4 vezes o volume. */
 export const SPIKE_DAY = 62;

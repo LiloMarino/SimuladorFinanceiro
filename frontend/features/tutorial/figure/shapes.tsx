@@ -4,13 +4,15 @@ import { cn } from "@/shared/lib/utils";
 import { CHAR_WIDTH, clamp, lerp, linear, plateWidth } from "./scene-math";
 import { SvgText, type SvgTextKind } from "./svg-text";
 
-/** As cores de uma placa: a neutra, sobre o fundo do cartão, e as cheias, com o texto claro. */
+/** As cores de uma placa: a neutra, a da cor do fundo, sem borda, as cheias, com o texto claro, e a suave. */
 const PLATE_TONES = {
   card: { plate: "fill-card stroke-border", text: "" },
+  ground: { plate: "fill-background stroke-transparent", text: "" },
   ink: { plate: "fill-foreground stroke-foreground", text: "fill-background" },
   success: { plate: "fill-success stroke-success", text: "fill-primary-foreground" },
   primary: { plate: "fill-primary stroke-primary", text: "fill-primary-foreground" },
   danger: { plate: "fill-destructive stroke-destructive", text: "fill-primary-foreground" },
+  dangerSoft: { plate: "fill-destructive-soft stroke-destructive/30", text: "fill-destructive" },
 } as const;
 
 export type PlateTone = keyof typeof PLATE_TONES;

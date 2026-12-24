@@ -1,6 +1,5 @@
 /** Contas dos exemplos fixos dos tópicos de conceito: a cena e os testes leem os mesmos números. */
 
-import { crossovers, type SeriesPoint } from "@/features/variable-income/lib/crossovers";
 import { displayNumericDayMonth, parseLocalDate } from "@/shared/lib/utils/display";
 import { BACKTEST_ALL, BACKTEST_REPEATS, BACKTEST_RUN } from "./backtest-futures-runs";
 
@@ -71,64 +70,6 @@ export function simpleAverage(values: readonly number[], period: number): (numbe
     const window = values.slice(index + 1 - period, index + 1);
     return window.reduce((sum, value) => sum + value, 0) / period;
   });
-}
-
-/** Fechamentos de 25 pregões: os 14 do exemplo, a virada para baixo e um mercado que anda de lado. */
-export const READING_PRICES: readonly number[] = [...AVERAGE_PRICES, 31, 28, 25, 24, 26, 24, 26, 24, 26, 24, 26];
-
-interface AverageSignal {
-  /** Pregão do cruzamento, contado de 1. */
-  day: number;
-  /** `up`: a média curta passou para cima da longa. */
-  direction: "up" | "down";
-  /** O fechamento do dia do cruzamento. */
-  price: number;
-  short: number;
-  long: number;
-}
-
-/** Os cruzamentos da média curta com a longa, achados pela mesma conta do gráfico do app. */
-export function averageSignals(): AverageSignal[] {
-  const short = simpleAverage(READING_PRICES, SHORT_PERIOD);
-  const long = simpleAverage(READING_PRICES, LONG_PERIOD);
-  const toPoints = (values: (number | null)[]): SeriesPoint[] =>
-    values.flatMap((value, index) => (value === null ? [] : [{ date: String(index + 1), value }]));
-
-  return crossovers(toPoints(short), toPoints(long)).map(({ date, direction }) => {
-    const day = Number(date);
-    return {
-      day,
-      direction,
-      price: READING_PRICES[day - 1] ?? 0,
-      short: short[day - 1] ?? 0,
-      long: long[day - 1] ?? 0,
-    };
-  });
-}
-
-/** O quanto o preço já andou quando cada sinal chega: a mínima antes da alta e o pico antes da queda. */
-export function signalLag() {
-  const [up, down] = averageSignals();
-  if (!up || !down) throw new Error("O exemplo precisa de um cruzamento para cima e outro para baixo");
-
-  const extreme = (until: number, pick: (...values: number[]) => number) => {
-    const price = pick(...READING_PRICES.slice(0, until));
-    return { price, day: READING_PRICES.indexOf(price) + 1 };
-  };
-  const low = extreme(up.day, Math.min);
-  const peak = extreme(down.day, Math.max);
-  return {
-    up: { low, signal: up, rise: up.price / low.price - 1 },
-    down: { peak, signal: down, drop: 1 - down.price / peak.price },
-  };
-}
-
-/** Os cruzamentos do trecho de lado (depois do primeiro sinal de baixa) e o que o primeiro par custa a quem seguiu os sinais. */
-export function sidewaysSignals() {
-  const signals = averageSignals().slice(2);
-  const [buy, sell] = signals;
-  if (!buy || !sell) throw new Error("O trecho de lado precisa de um sinal de alta e um de baixa");
-  return { signals, buyPrice: buy.price, sellPrice: sell.price, lossPerShare: buy.price - sell.price };
 }
 
 // Nota de risco
@@ -1052,6 +993,19 @@ function storyline<S extends object>(initial: S, ...cues: [Cue<S>, ...Cue<S>[]])
   const [first, ...rest] = frames;
   return timeline(first!, ...rest);
 }
+
+/**
+ * Como ler as médias móveis. Cada trecho para um quadro antes do seguinte: a fala e a câmera de um passo começam no
+ * `start` dele.
+ */
+export const READING_AVERAGES_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 12.45 }],
+  [12.5, 1, { until: 21.45 }],
+  [21.5, 2, { until: 37.95 }],
+  [38, 3, { until: 53.95 }],
+  [54, 4, { until: 68 }],
+);
 
 /** Preço médio. `lot1` e `lot2`: a compra em cena; `merge`: a fatia de cima desce até as duas alturas se igualarem. */
 export const AVERAGE_TIMELINE = storyline(

@@ -38,7 +38,6 @@ import {
   lifeRisksExample,
   professionIncomeExample,
   sectorCareerExample,
-  averageSignals,
   callPrice,
   gradeFor,
   leftAfterSale,
@@ -49,11 +48,8 @@ import {
   ownShare,
   pearson,
   ratingExample,
-  READING_PRICES,
   RETURNS,
   SHORT_PERIOD,
-  sidewaysSignals,
-  signalLag,
   simpleAverage,
   COMPOUND_TIMELINE,
   compoundYear,
@@ -233,58 +229,6 @@ describe("médias móveis", () => {
   });
 });
 
-describe("como ler as médias móveis", () => {
-  it("os 14 primeiros pregões são os do exemplo de médias móveis", () => {
-    expect(READING_PRICES.slice(0, AVERAGE_PRICES.length)).toEqual([...AVERAGE_PRICES]);
-  });
-
-  it("tem 7 cruzamentos: a alta, a queda e 5 no mercado de lado, sempre alternando", () => {
-    const signals = averageSignals();
-
-    expect(signals.map(({ day, direction }) => [day, direction])).toEqual([
-      [11, "up"],
-      [16, "down"],
-      [21, "up"],
-      [22, "down"],
-      [23, "up"],
-      [24, "down"],
-      [25, "up"],
-    ]);
-  });
-
-  it("o sinal de alta vem no dia 11 com o preço 24% acima da mínima de R$ 25 do dia 8", () => {
-    const { up } = signalLag();
-
-    expect(up.low).toEqual({ price: 25, day: 8 });
-    expect(up.signal.day).toBe(11);
-    expect(up.signal.price).toBe(31);
-    expect(up.rise).toBeCloseTo(0.24);
-    expect(up.signal.short).toBeCloseTo(28.67, 2);
-    expect(up.signal.long).toBeCloseTo(27.4, 2);
-  });
-
-  it("o sinal de baixa vem no dia 16 com o preço 15% abaixo do pico de R$ 33", () => {
-    const { down } = signalLag();
-
-    expect(down.peak).toEqual({ price: 33, day: 14 });
-    expect(down.signal.day).toBe(16);
-    expect(down.signal.price).toBe(28);
-    expect(down.drop).toBeCloseTo(0.152, 3);
-    expect(down.signal.short).toBeCloseTo(30.67, 2);
-    expect(down.signal.long).toBeCloseTo(30.8, 2);
-  });
-
-  it("no mercado de lado são 5 cruzamentos e comprar no primeiro sinal de alta perde R$ 2 no dia seguinte", () => {
-    const { signals, buyPrice, sellPrice, lossPerShare } = sidewaysSignals();
-
-    expect(signals).toHaveLength(5);
-    expect(buyPrice).toBe(26);
-    expect(sellPrice).toBe(24);
-    expect(lossPerShare).toBe(2);
-    expect(signals[1]?.day).toBe((signals[0]?.day ?? 0) + 1);
-  });
-});
-
 describe("nota de risco", () => {
   it("soma 30 + 18 + 30 = 78, a nota A", () => {
     const example = ratingExample();
@@ -350,11 +294,6 @@ describe("texto dos passos", () => {
     expect(findTopic("correlation").steps.join(" ")).toContain("−0,95");
     expect(findTopic("order-types").steps.join(" ")).toContain("R$ 12,36");
     expect(findTopic("order-types").steps.join(" ")).toContain("R$ 24");
-    expect(findTopic("reading-averages").steps.join(" ")).toContain("R$ 28,67 contra R$ 27,40");
-    expect(findTopic("reading-averages").steps.join(" ")).toContain("R$ 30,67 contra R$ 30,80");
-    expect(findTopic("reading-averages").steps.join(" ")).toContain("24% acima");
-    expect(findTopic("reading-averages").steps.join(" ")).toContain("15% abaixo do pico de R$ 33");
-    expect(findTopic("reading-averages").steps.join(" ")).toContain("5 cruzamentos em 5 pregões");
     expect(findTopic("moving-averages").steps.join(" ")).not.toContain("cruza");
   });
 });
