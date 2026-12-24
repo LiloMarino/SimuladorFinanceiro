@@ -52,7 +52,6 @@
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
@@ -61,7 +60,7 @@
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (47 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -109,6 +108,7 @@
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | — | — | ✅ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | ✅ |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | ✅ |
+| [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | — | — | ✅ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | — | — | ✅ |
 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | — | — | ✅ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
@@ -127,7 +127,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 19/31 concluídos
+> **Progresso:** 20/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -136,7 +136,7 @@
 | 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | — | ✅ Concluído |
 | 4 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | — | ✅ Concluído |
 | 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | — | ✅ Concluído |
-| 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
+| 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | — | ✅ Concluído |
 | 7 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | [F473](#f473) | ⏳ Pendente |
 | 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | [F473](#f473) | ⏳ Pendente |
 | 9 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | [F473](#f473) | ⏳ Pendente |
@@ -204,7 +204,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 · 6º | 0 | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 · 7º | 0 | Alto | Bom | ⏳ |
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 · 8º | 0 | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 · 9º | 0 | Alto | Bom | ⏳ |
@@ -244,7 +243,6 @@
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
-| **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
@@ -383,57 +381,6 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 **Vem depois** do balanceamento da gestora e do redesenho das telas dela: a gravação guarda os preços e o que as telas leem, e as duas coisas mudam nesta versão.
 
 **Aceite:** quem nunca fundou uma gestora termina seguindo só o destaque, em até 8 minutos, e o fecho mostra a taxa ganha e a diluição com os números da própria partida.
-
-<a id="f471"></a>
-**F471 — Tutoriais de operar alavancado refeitos.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026: quem assiste ao grupo inteiro sai sem saber quanto perde quando o preço anda, nem por que a margem e a venda a descoberto são mais perigosas que um empréstimo.
-
-**A lição que liga o grupo:** alavancar multiplica o ganho e a perda pelo mesmo número. Todos os tópicos usam a mesma conta e as mesmas cores (o seu dinheiro, o emprestado, a perda). Ordem: Alavancagem → Comprar com margem → Vender a descoberto → Corte de perdas forçado → Empréstimo, margem ou descoberto (novo).
-
-**1. "Alavancagem"** (`topics/leverage.tsx`). Hoje a cena começa em 100% sem mostrar a conta, a queda de 10% aparece sem a ação, e o ganho não aparece. Roteiro:
-- **A conta primeiro:** o seu dinheiro é R$ 10.000. Pega R$ 5.000: 5 ÷ 10 = **50%**. Pega R$ 10.000: 10 ÷ 10 = **100%**.
-- **Compra a ação** com os R$ 20.000 e aparece o gráfico dela. Ela sobe 10%: +R$ 2.000, ou **+20%** do seu dinheiro.
-- **Volta e cai 10%:** os R$ 20.000 viram R$ 18.000. A dívida continua em R$ 10.000, então o seu dinheiro cai a **R$ 8.000 (−20%)**, e a mesma conta agora dá 10 ÷ 8 = **125%**, sem ter pegado nada a mais.
-- **O perigo:** com 50% de alavancagem, a ação precisa cair 67% para zerar o seu dinheiro; com 100%, 50%; com 200%, 33%. Quanto mais alavancado, menor a queda que leva tudo, e depois dela vender não paga a dívida.
-
-O "ruim" de hoje, "passar de 100%: você passa a dever mais do que tem", confunde: com R$ 18.000 em ações e R$ 10.000 de dívida, vender ainda paga tudo. O texto novo compara a dívida com **o seu dinheiro**, e não com tudo o que você tem, e diz a queda que zera.
-
-**2. "Comprar com margem" e "Vender a descoberto".** Continuam passo a passo na boleta. O último passo, o do gráfico, passa a mostrar o preço andando e a perda ou o ganho em reais e em % da sua parte:
-
-| O preço anda contra você | Comprado com margem (cai) | Vendido a descoberto (sobe) |
-| --- | --- | --- |
-| 10% | −20% da sua parte | −20% |
-| Chamada de margem | na queda de 28,6%: −57% | na alta de 15,4%: −31% |
-| 50% | −100% | −100% |
-| 100% | −200%, e o preço não cai mais que isso | −200%, e pode continuar subindo |
-
-As contas partem de metade própria e metade emprestada na margem, e da garantia de 50% na venda a descoberto, sem juros nem aluguel.
-
-**3. Proventos na venda a descoberto,** no diálogo de confirmação e no tutorial. A regra do motor (`SHORT_DIVIDEND_PAID`): quem está vendido **paga** o provento do próprio caixa. Por isso "você não receberá os proventos" não serve, porque esconde um custo. O texto fica direto: "**Você paga os proventos**: as ações são de outra pessoa, e o que a empresa pagar enquanto a venda estiver aberta sai do seu caixa". Sai "esse valor vai para o dono das ações", que contradiz a docs (quem emprestou já recebe o provento dele normalmente).
-- O diálogo fica mais curto (`leverage-confirm-dialog.tsx`, `leverage-text.ts`): as duas linhas de garantia viram uma, com a divisão embaixo, e a linha dos proventos some quando o ativo não pagou nada em 12 meses. O risco e a chamada de margem continuam em destaque.
-- O tutorial usa o mesmo diálogo, então muda junto.
-
-**4. "Corte de perdas forçado" refeito do zero** (`topics/forced-loss-cut.tsx`). A cena de hoje empilha gráfico, barra da operação, seis etiquetas e os números de baixo, e no quarto passo tudo aparece junto. Roteiro, uma ideia por passo e uma fala de cada vez na cena, sem cartões embaixo:
-- a operação é um bloco só: a sua parte em cima da dívida;
-- o preço cai, a dívida não muda e só a sua parte encolhe;
-- a sua parte chega a 30%: chamada de margem, com o prazo "até a abertura do próximo pregão" e as duas saídas, reduzir a operação ou fechá-la;
-- ninguém agiu: a venda acontece na abertura, a dívida é paga primeiro, e o que resta é seu: **R$ 700 dos R$ 2.000**;
-- na venda a descoberto é o espelho: o corte vem com a alta, e a recompra é que acontece à força.
-
-**5. "Empréstimo, margem ou descoberto"** (tópico novo, curto). Os três lado a lado, com a mesma ação andando contra o jogador:
-- **Empréstimo:** tem parcela todo mês e juro, mas o preço da ação não obriga a vender. Dá para esperar a volta, enquanto houver caixa para a parcela.
-- **Margem:** juro a cada pregão e venda forçada na chamada.
-- **Descoberto:** aluguel e proventos a pagar, recompra forçada na chamada, que chega com uma alta menor, e perda sem teto.
-
-Conclusão: a multiplicação é a mesma nos três; o que muda é quem decide a hora de sair.
-
-**Decidido em 24/12/2026, a partir dos desenhos:**
-- **Alavancagem:** o bloco e o gráfico. Um bloco com o seu dinheiro em cima do emprestado, ao lado do gráfico da ação; a conta da alavancagem se forma junto dele, e o fecho mostra a queda que zera em cada tamanho de dívida.
-- **Corte de perdas forçado:** o espaço que encolhe. A distância entre o preço e a dívida é a sua parte, e ela diminui até a venda forçada; a venda a descoberto é a mesma figura de cabeça para baixo, com a recompra na alta.
-- **Empréstimo, margem ou descoberto:** três pistas, uma para cada forma, com o mesmo preço andando contra você e o que sobra do seu dinheiro em cada uma. Juro, aluguel e parcela ficam fora do que sobra, e a cena diz isso.
-
-**Custo:** as cenas 1, 4 e 5 são desenhadas pela impeccable, com duas variantes. Os passos e textos de 2 e 3 vão para o Sonnet.
-
-**Aceite:** todo número das cenas sai de `concept-examples.ts`, coberto por teste, e a chamada de margem bate com `leverage.py`; nenhum passo mostra mais de uma fala nova por vez; nenhum texto diz que o provento vai para quem emprestou as ações.
 
 <a id="f472"></a>
 **F472 — Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 23/12/2026, com o grupo inteiro visto um a um. A queixa é a mesma em todos: o texto ao lado ensina mais do que a cena, e quem só assiste não vê quando comprar, quando vender nem quando o indicador engana.
@@ -806,6 +753,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 |
 | **F466** | Melhoria | Medidas a caminho redesenhado, com voto mais curto | N34, N15 | D29 | M30 · 5.2 |
 | **F467** | Melhoria | Tela da estatal revista, com o resultado por ano | N34, N15 | — | M30 · 5.2 |
+| **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
@@ -1120,6 +1068,57 @@ Antes de escrever os textos, a detecção roda na base inteira de ações: o pad
 - **Sem mês fechado:** a tela diz quando sai o primeiro lucro. Trocar de ano mostra o esqueleto só no cartão, e o erro de um ano tem "Tentar de novo" sem derrubar o resto.
 
 **No servidor,** a rota dos meses recebe o ano e devolve só ele, com os totais do ano anterior e os anos que existem; cada ano visto fica no cache. A história de preço e valor justo tem busca própria. O aviso de cada pregão leva o que muda no dia, sem os meses, e o fechamento do mês pede a releitura. O detalhe passa a dizer se quem olha pode mandar na estatal e qual ordem vale no mês seguinte, e cada mês leva o controle de preço e a fração paga.
+
+<a id="f471"></a>
+**F471 — Tutoriais de operar alavancado refeitos.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026: quem assiste ao grupo inteiro sai sem saber quanto perde quando o preço anda, nem por que a margem e a venda a descoberto são mais perigosas que um empréstimo.
+
+**A lição que liga o grupo:** alavancar multiplica o ganho e a perda pelo mesmo número. Todos os tópicos usam a mesma conta e as mesmas cores (o seu dinheiro, o emprestado, a perda). Ordem: Alavancagem → Comprar com margem → Vender a descoberto → Corte de perdas forçado → Empréstimo, margem ou descoberto (novo).
+
+**1. "Alavancagem"** (`topics/leverage.tsx`). Hoje a cena começa em 100% sem mostrar a conta, a queda de 10% aparece sem a ação, e o ganho não aparece. Roteiro:
+- **A conta primeiro:** o seu dinheiro é R$ 10.000. Pega R$ 5.000: 5 ÷ 10 = **50%**. Pega R$ 10.000: 10 ÷ 10 = **100%**.
+- **Compra a ação** com os R$ 20.000 e aparece o gráfico dela. Ela sobe 10%: +R$ 2.000, ou **+20%** do seu dinheiro.
+- **Volta e cai 10%:** os R$ 20.000 viram R$ 18.000. A dívida continua em R$ 10.000, então o seu dinheiro cai a **R$ 8.000 (−20%)**, e a mesma conta agora dá 10 ÷ 8 = **125%**, sem ter pegado nada a mais.
+- **O perigo:** com 50% de alavancagem, a ação precisa cair 67% para zerar o seu dinheiro; com 100%, 50%; com 200%, 33%. Quanto mais alavancado, menor a queda que leva tudo, e depois dela vender não paga a dívida.
+
+O "ruim" de hoje, "passar de 100%: você passa a dever mais do que tem", confunde: com R$ 18.000 em ações e R$ 10.000 de dívida, vender ainda paga tudo. O texto novo compara a dívida com **o seu dinheiro**, e não com tudo o que você tem, e diz a queda que zera.
+
+**2. "Comprar com margem" e "Vender a descoberto".** Continuam passo a passo na boleta. O último passo, o do gráfico, passa a mostrar o preço andando e a perda ou o ganho em reais e em % da sua parte:
+
+| O preço anda contra você | Comprado com margem (cai) | Vendido a descoberto (sobe) |
+| --- | --- | --- |
+| 10% | −20% da sua parte | −20% |
+| Chamada de margem | na queda de 28,6%: −57% | na alta de 15,4%: −31% |
+| 50% | −100% | −100% |
+| 100% | −200%, e o preço não cai mais que isso | −200%, e pode continuar subindo |
+
+As contas partem de metade própria e metade emprestada na margem, e da garantia de 50% na venda a descoberto, sem juros nem aluguel.
+
+**3. Proventos na venda a descoberto,** no diálogo de confirmação e no tutorial. A regra do motor (`SHORT_DIVIDEND_PAID`): quem está vendido **paga** o provento do próprio caixa. Por isso "você não receberá os proventos" não serve, porque esconde um custo. O texto fica direto: "**Você paga os proventos**: as ações são de outra pessoa, e o que a empresa pagar enquanto a venda estiver aberta sai do seu caixa". Sai "esse valor vai para o dono das ações", que contradiz a docs (quem emprestou já recebe o provento dele normalmente).
+- O diálogo fica mais curto (`leverage-confirm-dialog.tsx`, `leverage-text.ts`): as duas linhas de garantia viram uma, com a divisão embaixo, e a linha dos proventos some quando o ativo não pagou nada em 12 meses. O risco e a chamada de margem continuam em destaque.
+- O tutorial usa o mesmo diálogo, então muda junto.
+
+**4. "Corte de perdas forçado" refeito do zero** (`topics/forced-loss-cut.tsx`). A cena de hoje empilha gráfico, barra da operação, seis etiquetas e os números de baixo, e no quarto passo tudo aparece junto. Roteiro, uma ideia por passo e uma fala de cada vez na cena, sem cartões embaixo:
+- a operação é um bloco só: a sua parte em cima da dívida;
+- o preço cai, a dívida não muda e só a sua parte encolhe;
+- a sua parte chega a 30%: chamada de margem, com o prazo "até a abertura do próximo pregão" e as duas saídas, reduzir a operação ou fechá-la;
+- ninguém agiu: a venda acontece na abertura, a dívida é paga primeiro, e o que resta é seu: **R$ 700 dos R$ 2.000**;
+- na venda a descoberto é o espelho: o corte vem com a alta, e a recompra é que acontece à força.
+
+**5. "Empréstimo, margem ou descoberto"** (tópico novo, curto). Os três lado a lado, com a mesma ação andando contra o jogador:
+- **Empréstimo:** tem parcela todo mês e juro, mas o preço da ação não obriga a vender. Dá para esperar a volta, enquanto houver caixa para a parcela.
+- **Margem:** juro a cada pregão e venda forçada na chamada.
+- **Descoberto:** aluguel e proventos a pagar, recompra forçada na chamada, que chega com uma alta menor, e perda sem teto.
+
+Conclusão: a multiplicação é a mesma nos três; o que muda é quem decide a hora de sair.
+
+**Decidido em 24/12/2026, a partir dos desenhos:**
+- **Alavancagem:** o bloco e o gráfico. Um bloco com o seu dinheiro em cima do emprestado, ao lado do gráfico da ação; a conta da alavancagem se forma junto dele, e o fecho mostra a queda que zera em cada tamanho de dívida.
+- **Corte de perdas forçado:** o espaço que encolhe. A distância entre o preço e a dívida é a sua parte, e ela diminui até a venda forçada; a venda a descoberto é a mesma figura de cabeça para baixo, com a recompra na alta.
+- **Empréstimo, margem ou descoberto:** três pistas, uma para cada forma, com o mesmo preço andando contra você e o que sobra do seu dinheiro em cada uma. Juro, aluguel e parcela ficam fora do que sobra, e a cena diz isso.
+
+**Custo:** as cenas 1, 4 e 5 são desenhadas pela impeccable, com duas variantes. Os passos e textos de 2 e 3 vão para o Sonnet.
+
+**Aceite:** todo número das cenas sai de `concept-examples.ts`, coberto por teste, e a chamada de margem bate com `leverage.py`; nenhum passo mostra mais de uma fala nova por vez; nenhum texto diz que o provento vai para quem emprestou as ações.
 
 <a id="f473"></a>
 **F473 — Cena piloto do roteiro novo dos tutoriais: "Médias móveis".** Serve N25; condicionado por D17, D27 e D28. Do playtest de 23/12/2026. As cenas dos indicadores repetem o mesmo molde (`indicator-price.tsx`: a linha do fechamento em cima, a linha do indicador embaixo e o texto ao lado), e a crítica a uma vale para todas: é o molde que não ensina. O roteiro novo é provado numa cena só, pronta no app e aprovada num playtest, antes de qualquer outra ser refeita.
