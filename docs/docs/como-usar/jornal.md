@@ -32,7 +32,7 @@ Quatro tipos de notícia são raros e por isso abrem a **janela central por padr
 - **Ruptura de partido**: expulsão, federação formada ou desfeita, acordo de apoio rompido ou deixado.
 - **Abertura de oferta pública**: uma gestora abre a venda de cotas a qualquer investidor. A janela traz o botão **Comprar cotas**, que leva ao detalhe da cota na renda variável. A emissão de cotas novas não abre janela e segue no cartão do canto, com o botão **Ver**, que leva à página **Ofertas públicas**. Nas configurações, o tipo oferece **Só ativos da minha carteira**, desligado por padrão: ligado, a emissão só aparece, no canto e no Jornal, para quem tem cotas da gestora.
 
-Dois tipos têm nível fixo, **Janela com pausa**: o resultado do turno com o impeachment e a abertura da campanha. Quem já salvou as preferências do Jornal antes de um tipo de notícia existir precisa subir esse tipo para **Janela** à mão, porque o mapa completo já está gravado; quem nunca mexeu recebe o padrão novo. **Restaurar padrão**, nas configurações, volta tudo ao padrão.
+Dois tipos têm nível fixo, **Janela com pausa**: o resultado do turno com o impeachment e a abertura da campanha. O resultado de um turno e o impeachment aprovado saem como edição extra, que fica aberta até você fechar: nenhuma janela de manchete abre por cima dela, e as outras manchetes do mesmo pregão vão para o cartão do canto. O pedido e a rejeição do impeachment abrem a janela central, sem pausar a partida. Quem já salvou as preferências do Jornal antes de um tipo de notícia existir precisa subir esse tipo para **Janela** à mão, porque o mapa completo já está gravado; quem nunca mexeu recebe o padrão novo. **Restaurar padrão**, nas configurações, volta tudo ao padrão.
 
 ## Movimento forte e máxima de 52 semanas
 

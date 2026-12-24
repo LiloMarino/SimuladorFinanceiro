@@ -18,7 +18,7 @@ from backend.core.utils import required
 from backend.features.government import second_round, voters
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.poll_panel import entries, poll_dto, publish
-from backend.features.government.state import GovernmentState
+from backend.features.government.state import Declaration, GovernmentState
 
 ZERO = Decimal(0)
 
@@ -51,15 +51,7 @@ def build_race(
             for pid in sorted(eliminated)
             if pid in state.parties
         ],
-        declarations=[
-            DeclarationDTO(
-                date=d.day,
-                party_id=d.party_id,
-                nickname=_nickname(people, d.player_id),
-                endorsed_party_id=d.endorsed_id,
-            )
-            for d in state.declarations
-        ],
+        declarations=[declaration_dto(d, people) for d in state.declarations],
         contributions=[
             RunoffContributionDTO(
                 date=c.day,
@@ -149,4 +141,15 @@ def _transfer(
         undecided=undecided,
         declared=declared,
         endorsed_party_id=race.endorsements.get(eliminated),
+    )
+
+
+def declaration_dto(
+    declaration: Declaration, people: dict[int, PlayerDTO]
+) -> DeclarationDTO:
+    return DeclarationDTO(
+        date=declaration.day,
+        party_id=declaration.party_id,
+        nickname=_nickname(people, declaration.player_id),
+        endorsed_party_id=declaration.endorsed_id,
     )

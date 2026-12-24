@@ -33726,102 +33726,6 @@
             ],
             "title": "Amount"
           },
-          "round": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Round"
-          },
-          "winner_abbr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Winner Abbr"
-          },
-          "winner_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Winner Name"
-          },
-          "winner_share": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Winner Share"
-          },
-          "finalists": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Finalists"
-          },
-          "inauguration": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Inauguration"
-          },
-          "runoff": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Runoff"
-          },
-          "endorsers": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Endorsers"
-          },
           "accepted": {
             "anyOf": [
               {
@@ -33924,73 +33828,6 @@
               }
             ],
             "title": "Approval"
-          },
-          "impeachment": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ImpeachmentDTO"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "term_end": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Term End"
-          },
-          "next_election": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Election"
-          },
-          "heir_abbr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Heir Abbr"
-          },
-          "heir_seats": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Heir Seats"
-          },
-          "heir_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Heir Name"
           },
           "previous_approval": {
             "anyOf": [
@@ -34215,14 +34052,6 @@
           "target",
           "party_abbr",
           "amount",
-          "round",
-          "winner_abbr",
-          "winner_name",
-          "winner_share",
-          "finalists",
-          "inauguration",
-          "runoff",
-          "endorsers",
           "accepted",
           "measure_title",
           "yes",
@@ -34232,12 +34061,6 @@
           "tickers",
           "months_below_floor",
           "approval",
-          "impeachment",
-          "term_end",
-          "next_election",
-          "heir_abbr",
-          "heir_seats",
-          "heir_name",
           "previous_approval",
           "groups_approved",
           "groups_reproved",
@@ -35421,12 +35244,22 @@
       },
       "ImpeachmentDTO": {
         "properties": {
+          "term_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Term End"
+          },
+          "next_election": {
+            "type": "string",
+            "format": "date",
+            "title": "Next Election"
+          },
           "date": {
             "type": "string",
             "format": "date",
             "title": "Date"
           },
-          "president": {
+          "headline": {
             "anyOf": [
               {
                 "type": "string"
@@ -35435,18 +35268,59 @@
                 "type": "null"
               }
             ],
-            "title": "President"
+            "title": "Headline"
+          },
+          "dek": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dek"
+          },
+          "president": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartyCandidateDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "party_abbr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Abbr"
           },
           "successor": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/PartyCandidateDTO"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Successor"
+            ]
+          },
+          "heir": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImpeachmentHeirDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "months": {
             "type": "integer",
@@ -35463,20 +35337,67 @@
           "no": {
             "type": "integer",
             "title": "No"
+          },
+          "votes_needed": {
+            "type": "integer",
+            "title": "Votes Needed"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "term_end",
+          "next_election",
           "date",
+          "headline",
+          "dek",
           "president",
+          "party_abbr",
           "successor",
+          "heir",
           "months",
           "floor",
           "yes",
-          "no"
+          "no",
+          "votes_needed"
         ],
         "title": "ImpeachmentDTO"
+      },
+      "ImpeachmentHeirDTO": {
+        "properties": {
+          "abbr": {
+            "type": "string",
+            "title": "Abbr"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/PartyCandidateDTO"
+          },
+          "seats": {
+            "type": "integer",
+            "title": "Seats"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "abbr",
+          "color",
+          "candidate",
+          "seats"
+        ],
+        "title": "ImpeachmentHeirDTO",
+        "description": "O partido do computador que assume sem vice."
       },
       "ImpeachmentRequestDTO": {
         "properties": {
@@ -40735,6 +40656,81 @@
         ],
         "title": "NewsPosition",
         "description": "Onde o jornal aparece na tela; os toasts ficam embaixo, no lado oposto."
+      },
+      "NewsPublishedEventDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "news_date": {
+            "type": "string",
+            "format": "date",
+            "title": "News Date"
+          },
+          "news_type": {
+            "$ref": "#/components/schemas/NewsType"
+          },
+          "headline": {
+            "type": "string",
+            "title": "Headline"
+          },
+          "dek": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dek"
+          },
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tickers"
+          },
+          "party_abbrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Party Abbrs"
+          },
+          "change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Pct"
+          },
+          "has_dialog": {
+            "type": "boolean",
+            "title": "Has Dialog"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "news_date",
+          "news_type",
+          "headline",
+          "dek",
+          "tickers",
+          "party_abbrs",
+          "change_pct",
+          "has_dialog"
+        ],
+        "title": "NewsPublishedEventDTO",
+        "description": "O aviso ao vivo de uma manchete recém-publicada."
       },
       "NewsSection": {
         "type": "string",
@@ -47096,7 +47092,7 @@
             "$ref": "#/components/schemas/SummaryDTO"
           },
           "news_published": {
-            "$ref": "#/components/schemas/NewsDTO"
+            "$ref": "#/components/schemas/NewsPublishedEventDTO"
           },
           "credit_installment_paid": {
             "$ref": "#/components/schemas/CreditInstallmentPaidEventDTO"
@@ -47879,6 +47875,28 @@
             "type": "integer",
             "title": "Round"
           },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "dek": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dek"
+          },
           "parties": {
             "items": {
               "$ref": "#/components/schemas/RoundPartyDTO"
@@ -47915,6 +47933,13 @@
             "type": "string",
             "title": "Not Voted"
           },
+          "declarations": {
+            "items": {
+              "$ref": "#/components/schemas/DeclarationDTO"
+            },
+            "type": "array",
+            "title": "Declarations"
+          },
           "donations": {
             "items": {
               "$ref": "#/components/schemas/RoundDonationDTO"
@@ -47929,11 +47954,14 @@
           "date",
           "election_year",
           "round",
+          "headline",
+          "dek",
           "parties",
           "finalists",
           "winner",
           "groups",
           "not_voted",
+          "declarations",
           "donations"
         ],
         "title": "RoundResultDTO"

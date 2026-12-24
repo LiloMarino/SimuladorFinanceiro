@@ -52,7 +52,7 @@ from backend.features.government.government_book import GovernmentBook
 from backend.features.government.house_panel import guidance_rules
 from backend.features.government.poll_panel import group_polls, poll_dto, publish
 from backend.features.government.promise_panel import promise_dto, record_dto
-from backend.features.government.runoff_panel import build_race
+from backend.features.government.runoff_panel import build_race, declaration_dto
 from backend.features.government.state import (
     GovernmentState,
     Party,
@@ -166,8 +166,10 @@ def build_panel(
             and mine.id not in (state.runoff or [])
             and today <= cycle.donation_deadline
         ),
-        last_result=_round(state.results[-1], people) if state.results else None,
-        results=[_round(r, people) for r in state.results],
+        last_result=(
+            _round(book, state.results[-1], people) if state.results else None
+        ),
+        results=[_round(book, r, people) for r in state.results],
         term=build_term(state.term, state, people),
         pending_term=build_term(state.pending_term, state, people),
         decides_match=settings.game_type is GameType.POLITICAL,
@@ -345,7 +347,7 @@ def _vice_options(
     return options
 
 
-def _person(
+def person_dto(
     people: dict[int, PlayerDTO], player_id: int | None
 ) -> PartyCandidateDTO | None:
     if player_id is None:
@@ -365,7 +367,7 @@ def _candidate(
 ) -> PartyCandidateDTO | None:
     if computer_name is not None:
         return PartyCandidateDTO(nickname=None, name=computer_name, color=None)
-    return _person(people, candidate_id)
+    return person_dto(people, candidate_id)
 
 
 def _party(
@@ -424,7 +426,7 @@ def _party(
         ),
         candidate=_candidate(people, candidate_id, party.candidate_name),
         # O convidado aparece na chapa mesmo antes de aceitar
-        vice=_person(people, shown_vice if shown_vice is not None else vice_id),
+        vice=person_dto(people, shown_vice if shown_vice is not None else vice_id),
         vice_phase=vice_phase,
         ticket_chosen=party.candidate_id is not None,
         promises=[promise_dto(p) for p in party.promises],
@@ -432,7 +434,12 @@ def _party(
     )
 
 
-def _round(result: RoundResult, people: dict[int, PlayerDTO]) -> RoundResultDTO:
+def _round(
+    book: GovernmentBook, result: RoundResult, people: dict[int, PlayerDTO]
+) -> RoundResultDTO:
+    headline = book.round_headline(result, people)
+    # Os apoios são declarados entre os turnos: é o resultado do 2º que os conta
+    history = book.state.history_of(result.cycle) if result.round == 2 else None
     parties = [
         _round_party(pid, ticket, result, people)
         for pid, ticket in sorted(result.tickets.items())
@@ -441,6 +448,8 @@ def _round(result: RoundResult, people: dict[int, PlayerDTO]) -> RoundResultDTO:
         date=result.day,
         election_year=result.day.year,
         round=result.round,
+        headline=headline.text if headline else None,
+        dek=headline.dek if headline else None,
         parties=parties,
         finalists=result.finalists,
         winner=result.winner_id,
@@ -449,6 +458,10 @@ def _round(result: RoundResult, people: dict[int, PlayerDTO]) -> RoundResultDTO:
             with_margin=False,
         ),
         not_voted=result.not_voted,
+        declarations=[
+            declaration_dto(d, people)
+            for d in (history.declarations if history else [])
+        ],
         donations=[
             RoundDonationDTO(party_id=pid, amount=amount)
             for pid, amount in sorted(result.donations.items())
@@ -466,7 +479,7 @@ def _round_party(
         color=ticket.color,
         is_computer=ticket.is_computer,
         candidate=_candidate(people, ticket.candidate_id, ticket.candidate_name),
-        vice=_person(people, ticket.vice_id),
+        vice=person_dto(people, ticket.vice_id),
         points=result.points.get(pid, Decimal(0)),
         share=result.shares.get(pid, Decimal(0)),
         promises=[promise_dto(p) for p in ticket.promises],
@@ -493,7 +506,7 @@ def build_term(
     return TermDTO(
         party_id=term.party_id,
         president=build_term_president(term, state, people),
-        vice=_person(people, term.vice_id),
+        vice=person_dto(people, term.vice_id),
         start=term.start,
         consecutive=term.consecutive,
         succession=term.succession,

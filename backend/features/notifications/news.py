@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from backend.core import repository
+from backend.core.dto.news import NewsPublishedEventDTO
 from backend.core.enum import NewsType
 from backend.core.runtime.realtime import notify
 
@@ -18,6 +19,8 @@ class Headline:
     change_pct: float | None = None
     # As siglas dos partidos que a manchete cita, na ordem do texto, para o selo no jornal
     party_abbrs: tuple[str, ...] = ()
+    # O fato narrado tem um diálogo próprio na tela, e a manchete é o título dele
+    has_dialog: bool = False
 
 
 def publish(simulation_id: int, day: date, headline: Headline) -> None:
@@ -32,4 +35,5 @@ def publish(simulation_id: int, day: date, headline: Headline) -> None:
         list(headline.party_abbrs),
         headline.change_pct,
     )
-    notify("news_published", news.to_json())
+    event = NewsPublishedEventDTO(**news.model_dump(), has_dialog=headline.has_dialog)
+    notify("news_published", event.to_json())

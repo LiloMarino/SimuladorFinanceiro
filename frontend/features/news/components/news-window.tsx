@@ -5,8 +5,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import type { News } from "@/types";
+import { NewsMasthead } from "@/shared/components/news-masthead";
 import { WINDOW_MS } from "../lib/presenter";
-import { NewsKicker, NewsMasthead, NewsParties } from "./news-parts";
+import { NewsKicker, NewsParties } from "./news-parts";
 
 type NewsWindowProps = {
   news: News;

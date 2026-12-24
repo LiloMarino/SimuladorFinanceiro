@@ -11095,24 +11095,6 @@ export interface components {
             party_abbr: string | null;
             /** Amount */
             amount: string | null;
-            /** Round */
-            round: number | null;
-            /** Winner Abbr */
-            winner_abbr: string | null;
-            /** Winner Name */
-            winner_name: string | null;
-            /** Winner Share */
-            winner_share: string | null;
-            /** Finalists */
-            finalists: string[] | null;
-            /** Inauguration */
-            inauguration: string | null;
-            /** Runoff */
-            runoff: string | null;
-            /** Endorsers */
-            endorsers: {
-                [key: string]: string;
-            } | null;
             /** Accepted */
             accepted: boolean | null;
             /** Measure Title */
@@ -11131,17 +11113,6 @@ export interface components {
             months_below_floor: number | null;
             /** Approval */
             approval: number | null;
-            impeachment: components["schemas"]["ImpeachmentDTO"] | null;
-            /** Term End */
-            term_end: string | null;
-            /** Next Election */
-            next_election: string | null;
-            /** Heir Abbr */
-            heir_abbr: string | null;
-            /** Heir Seats */
-            heir_seats: number | null;
-            /** Heir Name */
-            heir_name: string | null;
             /** Previous Approval */
             previous_approval: number | null;
             /** Groups Approved */
@@ -11612,14 +11583,29 @@ export interface components {
         /** ImpeachmentDTO */
         ImpeachmentDTO: {
             /**
+             * Term End
+             * Format: date
+             */
+            term_end: string;
+            /**
+             * Next Election
+             * Format: date
+             */
+            next_election: string;
+            /**
              * Date
              * Format: date
              */
             date: string;
-            /** President */
-            president: string | null;
-            /** Successor */
-            successor: string | null;
+            /** Headline */
+            headline: string | null;
+            /** Dek */
+            dek: string | null;
+            president: components["schemas"]["PartyCandidateDTO"] | null;
+            /** Party Abbr */
+            party_abbr: string | null;
+            successor: components["schemas"]["PartyCandidateDTO"] | null;
+            heir: components["schemas"]["ImpeachmentHeirDTO"] | null;
             /** Months */
             months: number;
             /** Floor */
@@ -11628,6 +11614,21 @@ export interface components {
             yes: number;
             /** No */
             no: number;
+            /** Votes Needed */
+            votes_needed: number;
+        };
+        /**
+         * ImpeachmentHeirDTO
+         * @description O partido do computador que assume sem vice.
+         */
+        ImpeachmentHeirDTO: {
+            /** Abbr */
+            abbr: string;
+            /** Color */
+            color: string | null;
+            candidate: components["schemas"]["PartyCandidateDTO"];
+            /** Seats */
+            seats: number;
         };
         /** ImpeachmentRequestDTO */
         ImpeachmentRequestDTO: {
@@ -13611,6 +13612,32 @@ export interface components {
          * @enum {string}
          */
         NewsPosition: "BOTTOM_LEFT" | "BOTTOM_RIGHT" | "TOP_LEFT" | "STRIP";
+        /**
+         * NewsPublishedEventDTO
+         * @description O aviso ao vivo de uma manchete recém-publicada.
+         */
+        NewsPublishedEventDTO: {
+            /** Id */
+            id: number;
+            /**
+             * News Date
+             * Format: date
+             */
+            news_date: string;
+            news_type: components["schemas"]["NewsType"];
+            /** Headline */
+            headline: string;
+            /** Dek */
+            dek: string | null;
+            /** Tickers */
+            tickers: string[];
+            /** Party Abbrs */
+            party_abbrs: string[];
+            /** Change Pct */
+            change_pct: number | null;
+            /** Has Dialog */
+            has_dialog: boolean;
+        };
         /**
          * NewsSection
          * @description A seção do jornal da partida; a ordem é a da importância numa rajada.
@@ -15749,7 +15776,7 @@ export interface components {
             future_recording_progress: components["schemas"]["FutureRecordingProgressEventDTO"];
             achievement_unlocked: components["schemas"]["AchievementUnlockedEventDTO"];
             summary_delivered: components["schemas"]["SummaryDTO"];
-            news_published: components["schemas"]["NewsDTO"];
+            news_published: components["schemas"]["NewsPublishedEventDTO"];
             credit_installment_paid: components["schemas"]["CreditInstallmentPaidEventDTO"];
             credit_monthly_summary: components["schemas"]["CreditMonthlySummaryEventDTO"];
             credit_installment_late: components["schemas"]["CreditInstallmentLateEventDTO"];
@@ -15993,6 +16020,10 @@ export interface components {
             election_year: number;
             /** Round */
             round: number;
+            /** Headline */
+            headline: string | null;
+            /** Dek */
+            dek: string | null;
             /** Parties */
             parties: components["schemas"]["RoundPartyDTO"][];
             /** Finalists */
@@ -16003,6 +16034,8 @@ export interface components {
             groups: components["schemas"]["GroupPollDTO"][];
             /** Not Voted */
             not_voted: string;
+            /** Declarations */
+            declarations: components["schemas"]["DeclarationDTO"][];
             /** Donations */
             donations: components["schemas"]["RoundDonationDTO"][];
         };

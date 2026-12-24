@@ -505,6 +505,12 @@ class Impeachment:
     successor_id: int | None
     # O início do mandato derrubado
     term_start: date
+    # O que o dia da queda sabia e depois pode mudar, porque partido sem filiado se desfaz:
+    # a sigla do presidente e, sem vice, o partido do computador que assume, com o nome na
+    # chapa dele (nulos com vice ou no governo neutro)
+    party_abbr: str | None = None
+    heir_party_id: int | None = None
+    heir_candidate: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1422,6 +1428,9 @@ def _record_governed_month(state: GovernmentState, day: date, approval: int) -> 
 def _apply_impeachment(state: GovernmentState, day: date, p: ImpeachedPayload) -> None:
     term = required(state.term)
     successor = p["successor_id"]
+    party = state.parties.get(term.party_id) if term.party_id is not None else None
+    heir_id = p["party_id"] if successor is None else None
+    heir = state.parties.get(heir_id) if heir_id is not None else None
     state.impeachments.append(
         Impeachment(
             day=day,
@@ -1429,6 +1438,9 @@ def _apply_impeachment(state: GovernmentState, day: date, p: ImpeachedPayload) -
             party_id=term.party_id,
             successor_id=successor,
             term_start=term.start,
+            party_abbr=party.abbr if party else None,
+            heir_party_id=heir_id,
+            heir_candidate=heir.candidate_name if heir else None,
         )
     )
     # Sem vice, governa o partido do computador com mais cadeiras; nulo, o governo neutro

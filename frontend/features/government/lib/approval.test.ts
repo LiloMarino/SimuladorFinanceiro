@@ -143,10 +143,10 @@ describe("frases dos grupos", () => {
 
 describe("monthsSpan", () => {
   it("mostra o ano uma vez quando os meses são do mesmo ano", () => {
-    expect(monthsSpan("2021-11-30", 6)).toBe("jun a nov 2021");
+    expect(monthsSpan("2021-11-30", 6)).toBe("junho a novembro de 2021");
   });
 
   it("mostra os dois anos quando a contagem atravessa a virada", () => {
-    expect(monthsSpan("2021-02-26", 6)).toBe("set 2020 a fev 2021");
+    expect(monthsSpan("2021-02-26", 6)).toBe("setembro de 2020 a fevereiro de 2021");
   });
 });

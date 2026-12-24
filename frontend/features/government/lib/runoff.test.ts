@@ -7,7 +7,6 @@ import {
   roundByLargestRemainder,
   runoffLeaderId,
   sentTo,
-  turnaroundGap,
   undecidedNow,
   undecidedPointsText,
 } from "./runoff";
@@ -94,64 +93,13 @@ describe("undecidedPointsText", () => {
   });
 });
 
-describe("turnaroundGap", () => {
-  const round = (number: number, date: string, shares: [number, string][], winner: number | null) =>
-    ({
-      round: number,
-      date,
-      winner,
-      finalists: [1, 2],
-      parties: shares.map(([party_id, share]) => ({ party_id, share })),
-    }) as unknown as ElectionRound;
-  const first = round(
-    1,
-    "2022-10-02",
-    [
-      [1, "0.387"],
-      [2, "0.347"],
-      [3, "0.266"],
-    ],
-    null,
-  );
-
-  it("mede a distância quando o vencedor terminou o 1º turno atrás", () => {
-    expect(
-      turnaroundGap(
-        first,
-        round(
-          2,
-          "2022-10-23",
-          [
-            [2, "0.507"],
-            [1, "0.493"],
-          ],
-          2,
-        ),
-      ),
-    ).toBeCloseTo(4);
-  });
-
-  it("não há virada quando o líder do 1º turno vence", () => {
-    expect(
-      turnaroundGap(
-        first,
-        round(
-          2,
-          "2022-10-23",
-          [
-            [1, "0.52"],
-            [2, "0.48"],
-          ],
-          1,
-        ),
-      ),
-    ).toBeNull();
-  });
+describe("firstRoundBefore", () => {
+  const round = (number: number, date: string) => ({ round: number, date }) as unknown as ElectionRound;
 
   it("acha o 1º turno anterior ao 2º", () => {
-    const runoff = round(2, "2022-10-23", [], 2);
-    const older = round(1, "2018-10-07", [], null);
-    expect(firstRoundBefore([older, first, runoff], runoff)).toBe(first);
+    const first = round(1, "2022-10-02");
+    const runoff = round(2, "2022-10-23");
+    expect(firstRoundBefore([round(1, "2018-10-07"), first, runoff], runoff)).toBe(first);
   });
 });
 

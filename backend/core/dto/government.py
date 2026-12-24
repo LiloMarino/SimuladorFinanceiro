@@ -290,6 +290,9 @@ class RoundResultDTO(BaseDTO):
     date: date
     election_year: int
     round: int
+    # A manchete e a linha de apoio que o jornal publicou sobre o turno
+    headline: str | None
+    dek: str | None
     parties: list[RoundPartyDTO]
     finalists: list[int]
     # Nulo quando o 1º turno não decidiu
@@ -297,6 +300,8 @@ class RoundResultDTO(BaseDTO):
     # No 2º turno: o voto de cada grupo entre os finalistas, exato, e quem não votou (em pontos do eleitorado)
     groups: list[GroupPollDTO]
     not_voted: Decimal
+    # No 2º turno: os apoios que os partidos eliminados declararam entre os turnos
+    declarations: list[DeclarationDTO]
     # O que se doou a cada finalista entre os turnos
     donations: list[RoundDonationDTO]
 
@@ -1100,16 +1105,38 @@ class SectorOptionDTO(BaseDTO):
     segments: list[SegmentOptionDTO]
 
 
+class ImpeachmentHeirDTO(BaseDTO):
+    """O partido do computador que assume sem vice."""
+
+    abbr: str
+    color: str | None
+    candidate: PartyCandidateDTO
+    # As cadeiras dele na casa do dia da queda
+    seats: int
+
+
 class ImpeachmentDTO(BaseDTO):
+    # O fim do mandato que o sucessor completa e o 1º turno seguinte
+    term_end: date
+    next_election: date
     date: date
-    president: str | None
-    successor: str | None
+    # A manchete e a linha de apoio que o jornal publicou sobre a queda
+    headline: str | None
+    dek: str | None
+    president: PartyCandidateDTO | None
+    # A sigla do partido do presidente que caiu
+    party_abbr: str | None
+    # O vice que assumiu; nulo sem vice
+    successor: PartyCandidateDTO | None
+    # Nulo com vice ou no governo neutro
+    heir: ImpeachmentHeirDTO | None
     # A regra que o abriu: fechamentos seguidos abaixo do piso de aprovação
     months: int
     floor: int
-    # O placar da votação que derrubou o presidente
+    # O placar da votação que derrubou o presidente e os votos Sim que ela pedia
     yes: int
     no: int
+    votes_needed: int
 
 
 class MonetaryDTO(BaseDTO):

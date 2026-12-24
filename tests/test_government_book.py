@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -629,12 +630,7 @@ def test_two_rounds_end_with_the_term_starting_in_january(
     assert book.state.term.consecutive == 1
     # A posse é 1º de janeiro, mesmo que o primeiro pregão do ano seja o dia 3
     assert book.state.term.start == date(2022, 1, 1)
-    posse = notices[-1]
-    assert posse["kind"] == GovernmentNoticeKind.TERM_STARTED.value
-    # O aviso da posse diz quem governa: sigla do partido eleito e nome do presidente
-    assert book.state.term.party_id is not None
-    assert posse["winner_abbr"] == book.state.parties[book.state.term.party_id].abbr
-    assert posse["winner_name"]
+    assert notices[-1]["kind"] == GovernmentNoticeKind.TERM_STARTED.value
 
 
 def test_winning_party_keeps_members_but_restarts_the_support(book: GovernmentBook):
@@ -2358,14 +2354,17 @@ def test_the_runoff_headline_calls_a_turnaround_when_the_first_round_leader_lose
     book: GovernmentBook, engine, headlines
 ):
     govern(book, engine)
-    first = next(r for r in book.state.results if r.round == 1)
-    finalists = first.finalists
+    first, second = book.state.results[0], book.state.results[1]
+    finalists = second.finalists
     leader = max(finalists, key=lambda f: (first.points[f], -f))
     other = next(f for f in finalists if f != leader)
 
-    assert book._turned_from(2, finalists, leader) is None
-    assert book._turned_from(2, finalists, other) == book.state.parties[leader].abbr
-    assert book._turned_from(1, finalists, other) is None
+    assert book._turned_from(replace(second, winner_id=leader)) is None
+    assert (
+        book._turned_from(replace(second, winner_id=other))
+        == second.tickets[leader].abbr
+    )
+    assert book._turned_from(replace(first, winner_id=other)) is None
 
 
 @pytest.fixture

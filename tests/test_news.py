@@ -68,6 +68,28 @@ def test_a_published_headline_stays_in_the_history_and_reaches_the_room(
     assert sent[1][1]["news_type"] == "MEASURE_VOTED"
 
 
+def test_the_live_notice_says_whether_the_headline_titles_a_dialog(
+    simulation_id: int, monkeypatch: pytest.MonkeyPatch
+):
+    sent: list[dict[str, object]] = []
+    monkeypatch.setattr(
+        news, "notify", lambda _event, payload, **_: sent.append(payload)
+    )
+
+    news.publish(
+        simulation_id,
+        date(2020, 1, 2),
+        Headline(NewsType.ELECTION_RESULT, "Alice vence", has_dialog=True),
+    )
+    news.publish(
+        simulation_id,
+        date(2020, 1, 2),
+        Headline(NewsType.ELECTION_RESULT, "A casa abre o pedido de impeachment"),
+    )
+
+    assert [payload["has_dialog"] for payload in sent] == [True, False]
+
+
 def test_a_headline_keeps_the_parties_it_cites(
     simulation_id: int, monkeypatch: pytest.MonkeyPatch
 ):

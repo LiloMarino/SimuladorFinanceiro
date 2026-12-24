@@ -1,5 +1,11 @@
 import { addDays, addMonths, format, startOfMonth, subMonths } from "date-fns";
-import { displayList, displayMonthShort, parseLocalDate } from "@/shared/lib/utils/display";
+import {
+  displayList,
+  displayMonthName,
+  displayMonthNameYear,
+  displayMonthShort,
+  parseLocalDate,
+} from "@/shared/lib/utils/display";
 import type { GovernmentApproval, GovernmentPanel, VoterGroup } from "@/types";
 import { GROUP_INFO } from "./voters";
 
@@ -215,12 +221,12 @@ export function neutralGovernmentSentence(panel: Pick<GovernmentPanel, "term_end
     : "Sem presidente, ninguém é aprovado nem reprovado: os grupos ficam onde estavam e nenhum partido ganha apoio ou rejeição.";
 }
 
-/** "jun a nov 2021": os `count` meses até o mês de `last`; o ano aparece em cada ponta só se mudar. */
+/** "junho a novembro de 2021": os `count` meses até o mês de `last`; o ano aparece em cada ponta só se mudar. */
 export function monthsSpan(last: string, count: number) {
   const end = parseLocalDate(last);
   const start = subMonths(startOfMonth(end), count - 1);
-  const label = (day: Date) => displayMonthShort(format(day, "yyyy-MM-dd"));
+  const [from, to] = [start, end].map((day) => format(day, "yyyy-MM-dd")) as [string, string];
   return start.getFullYear() === end.getFullYear()
-    ? `${label(start)} a ${label(end)} ${end.getFullYear()}`
-    : `${label(start)} ${start.getFullYear()} a ${label(end)} ${end.getFullYear()}`;
+    ? `${displayMonthName(from)} a ${displayMonthNameYear(to)}`
+    : `${displayMonthNameYear(from)} a ${displayMonthNameYear(to)}`;
 }

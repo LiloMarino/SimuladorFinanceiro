@@ -299,6 +299,11 @@ export function displayMonthYear(isoDate: string) {
   return `${displayMonthShort(isoDate)} ${parseLocalDate(isoDate).getFullYear()}`;
 }
 
+/** "2026-12-31" → "dezembro de 2026". */
+export function displayMonthNameYear(isoDate: string) {
+  return `${displayMonthName(isoDate)} de ${parseLocalDate(isoDate).getFullYear()}`;
+}
+
 /** ["Ana", "Bia", "Lilo"] → "Ana, Bia e Lilo". */
 export function displayList(items: string[]) {
   return new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" }).format(items);

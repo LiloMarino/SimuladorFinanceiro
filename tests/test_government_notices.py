@@ -113,7 +113,7 @@ def test_the_month_close_reaches_only_the_members_of_the_governing_party(
     assert all(p["approval"] is not None for p, _to in closed)
 
 
-def test_the_impeachment_notice_carries_the_dialog_data_to_the_whole_room(
+def test_the_impeachment_notice_reaches_the_whole_room(
     book: GovernmentBook, engine, delivered: Delivered, market, bleak
 ):
     govern(book, engine)
@@ -121,14 +121,11 @@ def test_the_impeachment_notice_carries_the_dialog_data_to_the_whole_room(
 
     close_months(book, 19)
 
-    [(payload, to)] = of_kind(delivered, GovernmentNoticeKind.IMPEACHMENT)
+    [(_payload, to)] = of_kind(delivered, GovernmentNoticeKind.IMPEACHMENT)
     assert to is None
-    assert payload["impeachment"]["president"]
-    assert payload["term_end"] is not None
-    assert payload["next_election"] is not None
 
 
-def test_the_round_result_carries_the_vote_to_the_whole_room(
+def test_the_round_result_reaches_the_whole_room(
     book: GovernmentBook, engine, delivered: Delivered
 ):
     govern(book, engine)
@@ -136,6 +133,3 @@ def test_the_round_result_carries_the_vote_to_the_whole_room(
     results = of_kind(delivered, GovernmentNoticeKind.ELECTION_RESULT)
     assert results
     assert all(to is None for _payload, to in results)
-    last, _to = results[-1]
-    assert last["winner_abbr"] == "AAA"
-    assert last["winner_share"] is not None

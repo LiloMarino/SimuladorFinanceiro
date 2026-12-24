@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import type { News } from "@/types";
-import { NewsKicker, NewsMasthead, NewsParties } from "./news-parts";
+import { NewsMasthead } from "@/shared/components/news-masthead";
+import { NewsKicker, NewsParties } from "./news-parts";
 
 type NewsCardProps = {
   news: News;

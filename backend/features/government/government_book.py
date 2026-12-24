@@ -7,10 +7,11 @@ eventos e só muda por `_emit`, que grava o evento e o aplica.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import count
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -23,7 +24,6 @@ from backend.core.dto.government import (
     PARTY_ABBR_MAX_LENGTH,
     PARTY_ABBR_MIN_LENGTH,
     PARTY_ABBR_PATTERN,
-    ImpeachmentDTO,
     MeasurePreviewDTO,
     ValueMoveDTO,
 )
@@ -134,8 +134,10 @@ from backend.features.government.state import (
     VIGENCE_DAYS,
     CampaignRecord,
     GovernmentState,
+    Impeachment,
     Measure,
     Party,
+    RoundResult,
     Term,
     apply,
     replay,
@@ -4384,44 +4386,69 @@ class GovernmentBook:
             self._on_leave_office(out, today)
         if successor is not None:
             self._on_office(successor, today)
-        heir_party = (
-            self.state.parties.get(heir.party_id)
-            if heir is not None and heir.party_id is not None
-            else None
-        )
         self._notice(
             GovernmentNoticeKind.IMPEACHMENT,
             out,
             target=successor,
             party_abbr=self._party_abbr(term.party_id),
-            impeachment=ImpeachmentDTO(
-                date=today,
-                president=out.nickname if out else None,
-                successor=successor.nickname if successor else None,
-                months=approval_rules.IMPEACHMENT_MONTHS,
-                floor=approval_rules.FLOOR,
-                yes=tally.yes,
-                no=tally.no,
-            ),
-            term_end=self.term_end(),
-            next_election=self.cycle().first_round,
-            heir_abbr=heir.abbr if heir else None,
-            heir_seats=heir.seats if heir else None,
-            heir_name=heir_party.candidate_name if heir_party else None,
         )
-        if out is not None:
-            self._on_news(
-                today,
-                headlines.impeachment(
-                    out.nickname,
-                    self._party_abbr(term.party_id),
-                    successor.nickname if successor else None,
-                    tally.yes,
-                    tally.no,
-                    heir.abbr if heir else None,
-                    seed=self._headline_seed(today, out.id),
-                ),
-            )
+        headline = self.impeachment_headline(self.state.impeachments[-1], self._people)
+        if headline is not None:
+            self._on_news(today, headline)
+
+    def impeachment_headline(
+        self, fact: Impeachment, people: Mapping[int, PlayerDTO]
+    ) -> Headline | None:
+        """
+        A manchete do impeachment, montada só do que o estado gravou: a publicação no
+        jornal e o painel chegam à mesma frase em qualquer dia da partida. Fica nula
+        quando quem ela cita não é mais um jogador da partida.
+        """
+        president, successor = (
+            people.get(player_id) if player_id is not None else None
+            for player_id in (fact.president_id, fact.successor_id)
+        )
+        if president is None or (fact.successor_id is not None and successor is None):
+            return None
+        tally = self.ousting_tally(fact)
+        heir = self.heir_bloc(fact)
+        return headlines.impeachment(
+            president.nickname,
+            fact.party_abbr,
+            successor.nickname if successor else None,
+            tally.yes,
+            tally.no,
+            heir.abbr if heir else None,
+            seed=self._headline_seed(fact.day, president.id),
+        )
+
+    def ousting_tally(self, fact: Impeachment) -> house.Tally:
+        """O placar da votação que derrubou o presidente."""
+        return next(
+            v.tally
+            for v in reversed(self.state.impeachment_votes)
+            if v.approved and v.day == fact.day
+        )
+
+    def heir_bloc(self, fact: Impeachment) -> house.Bloc | None:
+        """A bancada do computador que assumiu sem vice, na casa do dia da queda."""
+        if fact.heir_party_id is None:
+            return None
+        return self.state.house_on(fact.day).of_party(fact.heir_party_id)
+
+    def mandate_after(self, day: date) -> tuple[date, date]:
+        """O último dia do mandato em vigor em `day` e o 1º turno seguinte a ele."""
+        inauguration = next(
+            cycle.inauguration
+            for cycle in map(self.cycle, count())
+            if cycle.inauguration > day
+        )
+        first_round = next(
+            cycle.first_round
+            for cycle in map(self.cycle, count())
+            if cycle.first_round > day
+        )
+        return inauguration - timedelta(days=1), first_round
 
     def _propose_as_caretaker(self, today: date) -> None:
         """
@@ -5195,68 +5222,52 @@ class GovernmentBook:
             },
             not_voted=str(not_voted),
         )
-        winner_party = self.state.parties.get(winner) if winner is not None else None
-        winner_ticket = (
-            election.effective_ticket(self.state, winner_party)[0]
-            if winner_party is not None
-            else None
-        )
-        # Os fundadores dos eliminados do turno: são eles que podem declarar apoio
-        endorsers = {
-            party.abbr: founder.nickname
-            for party in running
-            if party.id not in finalists
-            and party.founder_id is not None
-            and (founder := self._people.get(party.founder_id)) is not None
-        }
-        self._notice(
-            GovernmentNoticeKind.ELECTION_RESULT,
-            round_number=round_number,
-            winner_abbr=winner_party.abbr if winner_party else None,
-            winner_name=(
-                self.candidate_name(winner_party, winner_ticket)
-                if winner_party is not None
-                else None
-            ),
-            winner_share=shares[winner_party.id] if winner_party else None,
-            finalists=[self.state.parties[f].abbr for f in finalists],
-            inauguration=cycle.inauguration,
-            runoff=cycle.runoff,
-            endorsers=endorsers,
-        )
-        if winner_party is not None:
-            candidate, _ = election.effective_ticket(self.state, winner_party)
-            self._on_news(
-                today,
-                headlines.round_won(
-                    round_number,
-                    self.candidate_name(winner_party, candidate),
-                    winner_party.abbr,
-                    shares[winner_party.id],
-                    self._turned_from(round_number, finalists, winner_party.id),
-                    seed=self._headline_seed(today, round_number, winner_party.id),
-                ),
-            )
-        elif len(finalists) == 2:
-            self._on_news(
-                today,
-                headlines.runoff_called(
-                    [(self.state.parties[f].abbr, shares[f]) for f in finalists],
-                    cycle.runoff,
-                    seed=self._headline_seed(today, cycle.runoff),
-                ),
-            )
+        self._notice(GovernmentNoticeKind.ELECTION_RESULT)
+        headline = self.round_headline(self.state.results[-1], self._people)
+        if headline is not None:
+            self._on_news(today, headline)
 
-    def _turned_from(
-        self, round_number: int, finalists: list[int], winner: int
-    ) -> str | None:
+    def round_headline(
+        self, result: RoundResult, people: Mapping[int, PlayerDTO]
+    ) -> Headline | None:
+        """
+        A manchete do turno, montada só do resultado gravado: a publicação no jornal e o
+        painel chegam à mesma frase em qualquer dia da partida.
+        """
+        if result.winner_id is None:
+            if len(result.finalists) != 2:
+                return None
+            runoff = self.cycle(result.cycle).runoff
+            return headlines.runoff_called(
+                [(result.tickets[f].abbr, result.shares[f]) for f in result.finalists],
+                runoff,
+                seed=self._headline_seed(result.day, runoff),
+            )
+        ticket = result.tickets[result.winner_id]
+        person = (
+            people.get(ticket.candidate_id) if ticket.candidate_id is not None else None
+        )
+        return headlines.round_won(
+            result.round,
+            person.nickname if person else ticket.candidate_name or ticket.abbr,
+            ticket.abbr,
+            result.shares[result.winner_id],
+            self._turned_from(result),
+            seed=self._headline_seed(result.day, result.round, result.winner_id),
+        )
+
+    def _turned_from(self, result: RoundResult) -> str | None:
         """Num 2º turno virado, a sigla de quem liderou o 1º turno e perdeu; nulo quando o líder venceu."""
-        first = next((r for r in reversed(self.state.results) if r.round == 1), None)
-        if round_number != 2 or len(finalists) != 2 or first is None:
+        first = next(
+            (r for r in self.state.results if r.cycle == result.cycle and r.round == 1),
+            None,
+        )
+        if result.round != 2 or len(result.finalists) != 2 or first is None:
             return None
-        first_round = first.points
-        leader = max(finalists, key=lambda f: (first_round.get(f, Decimal(0)), -f))
-        return self._party_abbr(leader) if leader != winner else None
+        leader = max(
+            result.finalists, key=lambda f: (first.points.get(f, Decimal(0)), -f)
+        )
+        return result.tickets[leader].abbr if leader != result.winner_id else None
 
     def _start_term(
         self, today: date, people: dict[int, PlayerDTO], incoming: Term
@@ -5286,11 +5297,7 @@ class GovernmentBook:
         name = president.nickname if president else None
         if party is not None and party.is_computer:
             name = party.candidate_name
-        self._notice(
-            GovernmentNoticeKind.TERM_STARTED,
-            winner_abbr=party.abbr if party else None,
-            winner_name=name,
-        )
+        self._notice(GovernmentNoticeKind.TERM_STARTED)
         if name is not None:
             self._on_news(
                 today,
@@ -5450,9 +5457,6 @@ class GovernmentBook:
         target: PlayerDTO | None = None,
         party_abbr: str | None = None,
         amount: Decimal | None = None,
-        round_number: int | None = None,
-        winner_abbr: str | None = None,
-        winner_name: str | None = None,
         accepted: bool | None = None,
         measure_title: str | None = None,
         yes: int | None = None,
@@ -5476,17 +5480,6 @@ class GovernmentBook:
         federation_name: str | None = None,
         partner_abbr: str | None = None,
         requested_by: str | None = None,
-        winner_share: Decimal | None = None,
-        finalists: list[str] | None = None,
-        inauguration: date | None = None,
-        runoff: date | None = None,
-        endorsers: dict[str, str] | None = None,
-        impeachment: ImpeachmentDTO | None = None,
-        term_end: date | None = None,
-        next_election: date | None = None,
-        heir_abbr: str | None = None,
-        heir_seats: int | None = None,
-        heir_name: str | None = None,
         support: Decimal | None = None,
         rejection: Decimal | None = None,
         band: DiceBand | None = None,
@@ -5504,9 +5497,6 @@ class GovernmentBook:
             target=target.nickname if target else None,
             party_abbr=party_abbr,
             amount=amount,
-            round=round_number,
-            winner_abbr=winner_abbr,
-            winner_name=winner_name,
             accepted=accepted,
             measure_title=measure_title,
             yes=yes,
@@ -5530,17 +5520,6 @@ class GovernmentBook:
             federation_name=federation_name,
             partner_abbr=partner_abbr,
             requested_by=requested_by,
-            winner_share=winner_share,
-            finalists=finalists,
-            inauguration=inauguration,
-            runoff=runoff,
-            endorsers=endorsers,
-            impeachment=impeachment,
-            term_end=term_end,
-            next_election=next_election,
-            heir_abbr=heir_abbr,
-            heir_seats=heir_seats,
-            heir_name=heir_name,
             support=support,
             rejection=rejection,
             band=band,

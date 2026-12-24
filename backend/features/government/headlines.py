@@ -230,6 +230,7 @@ def round_won(
                 "dek",
             ),
             party_abbrs=(abbr, turned_from),
+            has_dialog=True,
         )
     title: Wordings = (
         (
@@ -257,6 +258,7 @@ def round_won(
             "dek",
         ),
         party_abbrs=(abbr,),
+        has_dialog=True,
     )
 
 
@@ -290,6 +292,7 @@ def runoff_called(
             "dek",
         ),
         party_abbrs=(first, second),
+        has_dialog=True,
     )
 
 
@@ -407,6 +410,7 @@ def impeachment(
                 "dek",
             ),
             party_abbrs=_abbrs(abbr),
+            has_dialog=True,
         )
     if heir:
         return Headline(
@@ -433,6 +437,7 @@ def impeachment(
                 "dek",
             ),
             party_abbrs=_abbrs(abbr, heir),
+            has_dialog=True,
         )
     return Headline(
         NewsType.ELECTION_RESULT,
@@ -454,6 +459,7 @@ def impeachment(
             "dek",
         ),
         party_abbrs=_abbrs(abbr),
+        has_dialog=True,
     )
 
 

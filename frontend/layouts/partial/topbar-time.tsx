@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { Pause, Play } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { useSetSimulationSpeed } from "@/shared/hooks/mutations/useSetSimulationSpeed";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
+import { useResumeSpeed } from "@/shared/hooks/useResumeSpeed";
 import { displayShortDate } from "@/shared/lib/utils/display";
 import type { SimulationState } from "@/types";
 import { useGuidedSnapshot } from "@/features/guided-match/lib/guided-session";
@@ -25,8 +26,8 @@ export function TopbarTime() {
   const guidedPause = useGuidedSnapshot()?.pausedByObjective ?? false;
   const { mutate: setSpeedApi, isPending: loading } = useSetSimulationSpeed();
 
-  // Velocidade 0 é a pausa; o play retoma na última velocidade escolhida
-  const [resumeSpeed, setResumeSpeed] = useState(1);
+  // Velocidade 0 é a pausa; o play retoma na última velocidade em que a partida correu
+  const resumeSpeed = useResumeSpeed();
   const speed = simData?.speed ?? 0;
   const paused = speed === 0;
   const pauseHint = PAUSE_REASON_HINTS[simData?.pause_reason ?? "HOST"];
@@ -43,9 +44,7 @@ export function TopbarTime() {
 
   const changeSpeed = useCallback(
     (newSpeed: number) => {
-      if (newSpeed === speed) return;
-      setResumeSpeed(newSpeed > 0 ? newSpeed : speed || 1);
-      setSpeedApi(newSpeed);
+      if (newSpeed !== speed) setSpeedApi(newSpeed);
     },
     [speed, setSpeedApi],
   );

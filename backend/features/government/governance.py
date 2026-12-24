@@ -21,9 +21,11 @@ from backend.core.dto.government import (
     GovernmentStatusDTO,
     GroupApprovalDTO,
     ImpeachmentDTO,
+    ImpeachmentHeirDTO,
     InterestDTO,
     MeasureDTO,
     MonetaryDTO,
+    PartyCandidateDTO,
     PresidencyDTO,
     SectorMeasureDTO,
     SectorOptionDTO,
@@ -55,6 +57,7 @@ from backend.features.government import budget as budget_rules
 from backend.features.government import (
     budget_panel,
     congress,
+    house,
     house_panel,
     presidency,
     promises,
@@ -68,7 +71,11 @@ from backend.features.government.government_book import (
     SECTOR_EXTRA_LIMIT,
     GovernmentBook,
 )
-from backend.features.government.panel import build_term, build_term_president
+from backend.features.government.panel import (
+    build_term,
+    build_term_president,
+    person_dto,
+)
 from backend.features.government.promise_panel import build_term_promises
 from backend.features.government.state import (
     NEUTRAL_SATISFACTION,
@@ -179,10 +186,6 @@ def build_governance(
     policy = book.policy(today)
     tax_rows = budget_rules.tax_rows(policy)
     end = book.term_end()
-    impeachment = state.impeachments[-1] if state.impeachments else None
-    # O voto que aprovou o impeachment mais recente
-    ousting = next((v for v in reversed(state.impeachment_votes) if v.approved), None)
-
     return GovernmentPanelDTO(
         today=today,
         term=build_term(term, state, people),
@@ -236,23 +239,61 @@ def build_governance(
         ),
         sectors=sector_options(engine, policy),
         sector_extra_limit=SECTOR_EXTRA_LIMIT,
-        last_impeachment=(
-            ImpeachmentDTO(
-                date=impeachment.day,
-                president=_nickname(people, impeachment.president_id),
-                successor=_nickname(people, impeachment.successor_id),
-                months=approval_rules.IMPEACHMENT_MONTHS,
-                floor=approval_rules.FLOOR,
-                yes=ousting.tally.yes if ousting else 0,
-                no=ousting.tally.no if ousting else 0,
-            )
-            if impeachment
-            else None
-        ),
+        last_impeachment=_last_impeachment(book, people),
         vigence_days=VIGENCE_DAYS,
         promises=build_term_promises(book, viewer, today),
         monetary=monetary_card(book, today),
     )
+
+
+def _last_impeachment(
+    book: GovernmentBook, people: dict[int, PlayerDTO]
+) -> ImpeachmentDTO | None:
+    if not book.state.impeachments:
+        return None
+    fact = book.state.impeachments[-1]
+    headline = book.impeachment_headline(fact, people)
+    tally = book.ousting_tally(fact)
+    bloc = book.heir_bloc(fact)
+    term_end, next_election = book.mandate_after(fact.day)
+    return ImpeachmentDTO(
+        date=fact.day,
+        headline=headline.text if headline else None,
+        dek=headline.dek if headline else None,
+        president=_player(people, fact.president_id),
+        party_abbr=fact.party_abbr,
+        successor=_player(people, fact.successor_id),
+        heir=(
+            ImpeachmentHeirDTO(
+                abbr=bloc.abbr,
+                color=bloc.color,
+                candidate=PartyCandidateDTO(
+                    nickname=None,
+                    name=fact.heir_candidate or bloc.abbr,
+                    color=bloc.color,
+                ),
+                seats=bloc.seats,
+            )
+            if bloc
+            else None
+        ),
+        term_end=term_end,
+        next_election=next_election,
+        months=approval_rules.IMPEACHMENT_MONTHS,
+        floor=approval_rules.FLOOR,
+        yes=tally.yes,
+        no=tally.no,
+        votes_needed=house.IMPEACHMENT_VOTES,
+    )
+
+
+def _player(
+    people: dict[int, PlayerDTO], player_id: int | None
+) -> PartyCandidateDTO | None:
+    """Quem ainda é jogador da partida, com o nome e a cor."""
+    if player_id is None or player_id not in people:
+        return None
+    return person_dto(people, player_id)
 
 
 def build_government_status(

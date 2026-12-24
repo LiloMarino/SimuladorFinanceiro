@@ -18,3 +18,10 @@ class NewsDTO(BaseDTO):
     party_abbrs: list[str]
     # Variação do dia do ativo, em pontos percentuais com sinal (-5,2 para "recua 5,2%"); vazia nas manchetes sem ativo
     change_pct: float | None = None
+
+
+class NewsPublishedEventDTO(NewsDTO):
+    """O aviso ao vivo de uma manchete recém-publicada."""
+
+    # A manchete é o título de um diálogo que abre na tela (resultado de turno e impeachment aprovado)
+    has_dialog: bool

@@ -32,6 +32,8 @@ type BrazilMapProps = {
   /** Sem interação o mapa é só desenho: sem foco, hover nem clique. */
   interactive?: boolean;
   className?: string;
+  /** Siglas também abaixo da largura mínima, num mapa que só mostra quem venceu */
+  labels?: boolean;
 };
 
 const LABEL_FONT_PX = 12;
@@ -52,6 +54,7 @@ export function BrazilMap({
   tip,
   interactive = true,
   className,
+  labels = false,
 }: BrazilMapProps) {
   const uid = useId();
   const [hovered, setHovered] = useState<string | null>(null);
@@ -62,7 +65,7 @@ export function BrazilMap({
   const paths: Record<string, string> = division === "state" ? STATE_PATHS : REGION_PATHS;
   const shown = hovered ?? focused;
   const flipped = anchor !== null && anchor.x > width * 0.6;
-  const showLabels = width >= (division === "state" ? STATE_LABEL_MIN_WIDTH : REGION_LABEL_MIN_WIDTH);
+  const showLabels = labels || width >= (division === "state" ? STATE_LABEL_MIN_WIDTH : REGION_LABEL_MIN_WIDTH);
 
   const fillOf = (code: string) => {
     const fill = fills[code];

@@ -92,6 +92,8 @@ O presidente propõe um acordo a um partido com bancada pelo cartão da base, na
 
 Qualquer líder de partido com cadeira na casa, que não seja o partido do presidente, pode pedir o impeachment enquanto a aprovação do presidente estiver abaixo de 25. O pedido sai da aba Congresso (**Pedir o impeachment**) ou de Suas ações, e o diálogo explica o custo antes de confirmar: se a casa rejeitar o pedido, o seu partido perde apoio. O presidente vê o aviso de impeachment quando a aprovação está perto do piso, com o número de meses seguidos abaixo dele. Quando o pedido abre sozinho, quem vota e quem assume está em [O impeachment](../como-funciona/governo-congresso-e-impeachment.md#o-impeachment).
 
+Com o pedido aprovado, a partida pausa e todos veem a edição extra do **Diário do Pregão**, com o voto da casa, o plenário e quem passa a governar.
+
 ## O que o presidente ganha
 
 A aba Mandato mostra, em resumo, o que a presidência paga:

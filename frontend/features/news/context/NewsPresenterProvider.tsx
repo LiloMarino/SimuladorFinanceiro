@@ -22,8 +22,8 @@ export function NewsPresenterProvider({ children }: PropsWithChildren) {
 
   useRealtime("news_published", (news) => {
     if (!preferences || !catalog) return;
-    const level = newsLevelOf(preferences, news, held);
-    if (!level) return;
+    // A manchete com diálogo próprio libera a tela qualquer que seja o nível que o jogador deu ao tipo
+    const level = newsLevelOf(preferences, news, held) ?? "OFF";
     dispatch({ type: "arrived", news, level, rank: rankOf(catalog, news.news_type) });
   });
 

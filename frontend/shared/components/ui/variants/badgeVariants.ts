@@ -51,6 +51,8 @@ export const badgeVariants = cva(
         "owner-player": "min-w-[34px] rounded-md bg-(--owner) font-bold tracking-wide text-(--owner-foreground)",
         "owner-fund": "min-w-[34px] rounded-md bg-fund font-bold tracking-wide text-fund-foreground",
         "owner-neutral": "min-w-[34px] rounded-md bg-sidebar-muted font-bold tracking-wide text-white",
+        // Selo de edição extra do jornal
+        breaking: "rounded-md bg-destructive font-bold tracking-wide text-white",
         // Contagem do que espera resposta do jogador ("1" convite): vermelho cheio
         count: "bg-destructive font-bold text-white",
         // Selo da oferta que só a profissão do jogador recebe: o tom suave da cor primária

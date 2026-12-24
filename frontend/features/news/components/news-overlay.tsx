@@ -24,7 +24,7 @@ export function NewsOverlay() {
     <>
       {window && (
         <div className="fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-[56%] rounded-xl shadow-[0_24px_64px_rgba(15,23,41,.28)]">
-          <NewsWindow key={window.id} news={window} onClose={closeWindow} />
+          <NewsWindow key={window.news.id} news={window.news} onClose={closeWindow} />
         </div>
       )}
       {corner && lead && (

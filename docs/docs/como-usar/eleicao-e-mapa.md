@@ -22,7 +22,7 @@ O host escolhe nas regras da partida a data do 1º turno da primeira eleição; 
 
 Quem governa pode concorrer a uma reeleição; depois de dois mandatos seguidos, não concorre de novo.
 
-Os dois turnos pausam a partida quando o resultado sai: todos veem o diálogo do resultado e retomam pelo controle de velocidade no topo. A abertura da campanha também pausa a partida e aparece numa janela no centro da tela, que não dá para desligar nas notificações. As outras datas (chapas fecham, chapas fechadas, véspera do turno) são manchetes do Jornal e seguem o nível de notificação que você escolher.
+Os dois turnos pausam a partida quando o resultado sai: todos veem a edição extra do **Diário do Pregão**, com o placar, o mapa e o que vem até o 2º turno ou até a posse. **Continuar a partida** fecha a edição e volta a correr na última velocidade; **Fechar** só fecha, e a partida segue pausada. Na sala, a edição continua aberta para quem ainda lê, mesmo que outro jogador solte a partida. Recarregar a página com a partida ainda pausada pelo resultado abre a edição de novo. A abertura da campanha também pausa a partida e aparece numa janela no centro da tela, que não dá para desligar nas notificações. As outras datas (chapas fecham, chapas fechadas, véspera do turno) são manchetes do Jornal e seguem o nível de notificação que você escolher.
 
 ## As abas da Eleição
 

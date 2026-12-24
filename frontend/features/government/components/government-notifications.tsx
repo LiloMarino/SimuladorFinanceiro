@@ -1,18 +1,15 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/shared/hooks/useAuth";
 import { useNotificationPreferences } from "@/shared/hooks/useNotificationPreferences";
 import { useRealtime } from "@/shared/hooks/useRealtime";
-import type { GovernmentNotice } from "@/types";
 import { campaignToast } from "../lib/campaign";
 import { dealAnsweredToast, dealBrokenToast, dealEndedToast, dealLeftToast } from "../lib/deal-toast";
 import { federationAnsweredToast, federationLeftToast, federationProposedToast } from "../lib/federation-toast";
 import { impeachmentToast, measureVotedToast, monthClosedToast } from "../lib/measure-toast";
-import { endorsementToast, roundResultToast } from "../lib/runoff-toast";
+import { endorsementToast } from "../lib/runoff-toast";
 import { useDealDialog } from "../hooks/useDealDialog";
 import { DealProposalDialog } from "./deal-proposal-dialog";
-import { ImpeachmentDialog } from "./impeachment-dialog";
 
 // Votos Sim para a casa tirar o presidente
 const IMPEACHMENT_VOTES = 68;
@@ -21,14 +18,13 @@ const IMPEACHMENT_VOTES = 68;
  * Dono único dos avisos da eleição em tempo real: cada evento conta o que aconteceu com o dado
  * que o próprio aviso carrega. Os painéis chegam pelos seus eventos, e o servidor entrega cada
  * aviso a quem ele interessa.
- * O impeachment abre um diálogo para todos, ao vivo, com a partida pausada; o do resultado de um turno é o `PausedRoundResult`.
+ * O resultado de um turno e o impeachment aprovado são a edição extra do jornal, que abre pela pausa (`PausedResultEdition`).
  * A abertura da campanha e o convite de vice são pendências: o diálogo abre pela lista.
  */
 export function GovernmentNotifications() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isToastOn } = useNotificationPreferences();
-  const [impeachment, setImpeachment] = useState<GovernmentNotice | null>(null);
   const me = user?.nickname;
 
   const dealDialog = useDealDialog();
@@ -76,11 +72,6 @@ export function GovernmentNotifications() {
           });
         }
         break;
-      case "ELECTION_RESULT": {
-        const notice = roundResultToast(event);
-        toast[notice.tone](notice.title, { description: notice.description });
-        break;
-      }
       case "ENDORSEMENT": {
         const notice = endorsementToast(event);
         toast[notice.tone](notice.title, { description: notice.description });
@@ -95,9 +86,6 @@ export function GovernmentNotifications() {
         });
         break;
       }
-      case "IMPEACHMENT":
-        setImpeachment(event);
-        break;
       case "MEASURE_VOTED": {
         const notice = measureVotedToast(event);
         toast[notice.tone](notice.title, { description: notice.description });
@@ -105,7 +93,7 @@ export function GovernmentNotifications() {
       }
       case "IMPEACHMENT_REQUESTED":
       case "IMPEACHMENT_VOTED": {
-        // O pedido aprovado vira o diálogo do impeachment; aqui só o aberto e o rejeitado
+        // O pedido aprovado vira a edição extra do impeachment; aqui só o aberto e o rejeitado
         if (event.kind === "IMPEACHMENT_VOTED" && event.accepted) break;
         const notice = impeachmentToast(event, IMPEACHMENT_VOTES);
         toast[notice.tone](notice.title, { description: notice.description });
@@ -211,15 +199,12 @@ export function GovernmentNotifications() {
       case "HOUSE_ELECTED":
       case "PROMISES_SET":
       case "PROMISES_SETTLED":
+      case "ELECTION_RESULT":
+      case "IMPEACHMENT":
       case "UPDATED":
         break;
     }
   });
 
-  return (
-    <>
-      <DealProposalDialog open={dealDialog.open} onOpenChange={dealDialog.setOpen} />
-      <ImpeachmentDialog notice={impeachment} onClose={() => setImpeachment(null)} />
-    </>
-  );
+  return <DealProposalDialog open={dealDialog.open} onOpenChange={dealDialog.setOpen} />;
 }

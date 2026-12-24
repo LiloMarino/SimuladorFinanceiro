@@ -50,7 +50,6 @@ from backend.core.dto.government import (
     ElectionPanelDTO,
     GovernmentPanelDTO,
     GovernmentStatusDTO,
-    ImpeachmentDTO,
     MapPanelDTO,
     MapTimelineDTO,
     PromisesPanelDTO,
@@ -61,7 +60,7 @@ from backend.core.dto.monte_carlo import (
     MonteCarloProgressDTO,
     MonteCarloStatusDTO,
 )
-from backend.core.dto.news import NewsDTO
+from backend.core.dto.news import NewsPublishedEventDTO
 from backend.core.dto.order import OrderDTO
 from backend.core.dto.order_preview import OrderPreviewDTO, OrderPreviewRequest
 from backend.core.dto.patrimonial_history import PortfolioHistoryPointDTO
@@ -577,17 +576,6 @@ class GovernmentUpdateEventDTO(BaseDTO):
     target: str | None = None
     party_abbr: str | None = None
     amount: Decimal | None = None
-    # No resultado: o turno e o vencedor (sigla), se já houver; na posse, a sigla e o nome do presidente
-    round: int | None = None
-    winner_abbr: str | None = None
-    winner_name: str | None = None
-    # No resultado: a fatia dos votos válidos do vencedor, as siglas que vão ao 2º turno, as datas da posse e do 2º turno,
-    # e os fundadores (apelido por sigla) dos partidos eliminados, que podem declarar apoio
-    winner_share: Decimal | None = None
-    finalists: list[str] | None = None
-    inauguration: date | None = None
-    runoff: date | None = None
-    endorsers: dict[str, str] | None = None
     # Na resposta ao convite de vice: se aceitou
     accepted: bool | None = None
     # Nas votações da casa: o título da medida, o placar (Sim, Não e quantos desobedeceram), o dia em que passa a valer e os ativos que atinge
@@ -600,13 +588,6 @@ class GovernmentUpdateEventDTO(BaseDTO):
     # No impeachment: quem saiu (actor) e quem assumiu (target, nulo sem vice); no aviso, os meses abaixo do piso
     months_below_floor: int | None = None
     approval: int | None = None
-    # No impeachment: a votação, o fim do mandato, a eleição seguinte e a bancada do computador que assume sem vice
-    impeachment: ImpeachmentDTO | None = None
-    term_end: date | None = None
-    next_election: date | None = None
-    heir_abbr: str | None = None
-    heir_seats: int | None = None
-    heir_name: str | None = None
     # No fechamento do mês: a aprovação do mês anterior e os grupos que aprovaram e reprovaram
     previous_approval: int | None = None
     groups_approved: list[VoterGroup] | None = None
@@ -760,7 +741,7 @@ class RealtimeEventCatalog(BaseDTO):
     future_recording_progress: FutureRecordingProgressEventDTO
     achievement_unlocked: AchievementUnlockedEventDTO
     summary_delivered: SummaryDTO
-    news_published: NewsDTO
+    news_published: NewsPublishedEventDTO
     credit_installment_paid: CreditInstallmentPaidEventDTO
     credit_monthly_summary: CreditMonthlySummaryEventDTO
     credit_installment_late: CreditInstallmentLateEventDTO

@@ -3,7 +3,6 @@ import { Badge } from "@/shared/components/ui/badge";
 import { useElection } from "@/shared/hooks/queries/useElection";
 import { useNotificationCatalog } from "@/shared/hooks/queries/useNotificationCatalog";
 import { cn } from "@/shared/lib/utils";
-import { displayShortDate } from "@/shared/lib/utils/display";
 import type { News, NewsType } from "@/types";
 import { SECTION_TONE, sectionLabel, sectionOf } from "../lib/catalog";
 
@@ -82,20 +81,5 @@ export function DayHeading({ children, className }: DayHeadingProps) {
     >
       {children}
     </h3>
-  );
-}
-
-type NewsMastheadProps = {
-  date: string;
-  children?: React.ReactNode;
-};
-
-/** O título do jornal com a data da manchete, no alto do cartão e da janela. */
-export function NewsMasthead({ date, children }: NewsMastheadProps) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 border-b-[3px] border-double border-foreground px-3.5 pt-2 pb-1.5">
-      <b className="font-serif lining-nums text-[15px] font-bold tracking-tight">Diário do Pregão</b>
-      {children ?? <span className="font-mono text-xs text-muted-foreground">{displayShortDate(date)}</span>}
-    </div>
   );
 }

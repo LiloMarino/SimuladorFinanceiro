@@ -245,7 +245,7 @@ NEWS: tuple[NewsSpec, ...] = (
         NewsType.ELECTION_RESULT,
         NewsSection.POLITICS,
         "Resultado do turno e impeachment",
-        "A sala inteira pausa e a janela abre no centro",
+        "Turno e impeachment aprovado param a sala num diálogo; pedido e rejeição abrem a janela",
         NewsLevel.WINDOW,
         fixed=True,
     ),
