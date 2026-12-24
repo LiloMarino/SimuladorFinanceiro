@@ -4982,6 +4982,11 @@ def how_to_play_reading_averages(page: Page) -> None:
     how_to_play_topic(page, "Como ler as médias móveis")
 
 
+def how_to_play_graduate_career(page: Page) -> None:
+    """A carreira do Recém-formado no fecho: a escada completa e os quatro tanques com tudo o que entrou."""
+    how_to_play_topic(page, "A carreira do Recém-formado")
+
+
 def achievement_toast(page: Page) -> None:
     """
     O aviso de "Agora sou sócio": a compra de 100 PETR4 a mercado destrava a conquista no
@@ -5681,6 +5686,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "como-jogar/comprar-com-margem": how_to_play_margin_buy,
     "como-jogar/risco-e-retorno": how_to_play_risk_return,
     "como-jogar/como-ler-as-medias": how_to_play_reading_averages,
+    "como-jogar/carreira-do-recem-formado": how_to_play_graduate_career,
     "conquista/aviso": achievement_toast,
     "conquista/destaque": achievement_highlight,
     "conquistas/padrao": achievements_default,
