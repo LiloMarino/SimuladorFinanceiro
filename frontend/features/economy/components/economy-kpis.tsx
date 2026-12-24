@@ -28,7 +28,7 @@ type EconomyKpisProps = { panel: EconomyPanel };
 
 type TileProps = {
   metric: typeof SELIC;
-  /** O rótulo quando ele é mais que o nome da métrica */
+  /** O rótulo que abre o cartão de um conceito, no lugar do nome com a dica */
   label?: ReactNode;
   value: string;
   note: string;
@@ -36,17 +36,19 @@ type TileProps = {
   tone?: "destructive" | "warning" | "default";
 };
 
-function Tile({ metric, label = metric.label, value, note, description, tone = "default" }: TileProps) {
+function Tile({ metric, label, value, note, description, tone = "default" }: TileProps) {
   return (
     <Card size="sm">
       <CardContent>
         <div className="grid gap-2">
           <Kpi
             label={
-              <>
-                {label}
-                <MetricHint metric={metric} />
-              </>
+              label ?? (
+                <>
+                  {metric.label}
+                  <MetricHint metric={metric} />
+                </>
+              )
             }
             value={value}
             note={note}
@@ -131,7 +133,7 @@ export function EconomyKpis({ panel }: EconomyKpisProps) {
       <Tile
         metric={REAL_RATE}
         label={
-          <ConceptTerm concept={CONCEPTS.realRate} game={today}>
+          <ConceptTerm concept={CONCEPTS.realRate} game={today} metric={REAL_RATE}>
             {REAL_RATE.label}
           </ConceptTerm>
         }

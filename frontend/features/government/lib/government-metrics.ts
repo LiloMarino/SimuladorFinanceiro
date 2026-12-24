@@ -272,7 +272,7 @@ export const SPENDING_INFLATION_NOW: MetricInfo = {
 export const COPOM_SELIC: MetricInfo = {
   label: "Selic",
   description: "O juro básico do país, ao ano; muda só nas reuniões do Copom",
-  definition: "A taxa base de todos os juros, decidida pelo presidente nas 8 reuniões do Copom do ano.",
+  definition: "A taxa base de todos os juros, revista nas 8 reuniões do Copom do ano.",
   example: "Ex.: a 10,75%, R$ 100 viram R$ 110,75 em um ano.",
   reading: "Mais alta esfria a inflação e encarece o crédito e a dívida.",
   format: (value) => displayPercent(value, 2),
@@ -293,7 +293,7 @@ export const POLICY_REAL_RATE: MetricInfo = {
   label: "Juro real",
   description: "A Selic menos a inflação: quanto o dinheiro rende de verdade",
   definition: "A Selic menos o IPCA de 12 meses: é ele que mexe na inflação.",
-  example: "Ex.: 10,75% com IPCA de 4,5% → 6,25%.",
+  example: "Ex.: Selic de 10,75% com IPCA de 4,5% em 12 meses dá 6,25%.",
   reading: "Abaixo da história aquece a economia; a inflação sobe até um ano depois.",
   format: (value) => displayPercent(value, 2),
   topic: "real-rate",
@@ -312,9 +312,10 @@ export const MEETING_CAP: MetricInfo = {
 export const CREDIBILITY: MetricInfo = {
   label: "Credibilidade",
   description: "O quanto o mercado confia que a Selic vai segurar a inflação, de 0 a 100",
-  definition: "Começa em 100 e cai a cada reunião com juro real abaixo da história e inflação acima da meta.",
+  definition: "O quanto o mercado confia que a Selic vai segurar a inflação.",
   example: "Ex.: 4 pontos abaixo da história tiram 16: vai a 84.",
-  reading: "Credibilidade baixa faz a inflação esperada subir.",
+  reading:
+    "Começa em 100 e cai a cada reunião com juro real abaixo da história e inflação acima da meta. Baixa, faz a inflação esperada subir.",
   format: (value) => `${Math.round(Number(value))} de 100`,
   topic: "selic-copom",
 };

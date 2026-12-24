@@ -8,6 +8,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { displayPoints, displayPremiumPoints } from "@/shared/lib/budget-metrics";
 import { CONCEPTS } from "@/shared/lib/concepts";
+import { cn } from "@/shared/lib/utils";
 import { displayDayMonth, displayPercent } from "@/shared/lib/utils/display";
 import type { GovernmentMonetary } from "@/types";
 import { useSetSelic } from "../hooks/mutations/useSetSelic";
@@ -53,7 +54,9 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
           </div>
 
           {/* Números de hoje */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div
+            className={cn("grid gap-4 sm:grid-cols-2", monetary.by_government ? "xl:grid-cols-5" : "xl:grid-cols-4")}
+          >
             <Kpi
               label={
                 <>
@@ -84,35 +87,31 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
             />
             <Kpi
               label={
-                <>
-                  <ConceptTerm concept={CONCEPTS.realRate} game={monetary}>
-                    {POLICY_REAL_RATE.label}
-                  </ConceptTerm>
-                  <MetricHint metric={POLICY_REAL_RATE} />
-                </>
+                <ConceptTerm concept={CONCEPTS.realRate} game={monetary} metric={POLICY_REAL_RATE}>
+                  {POLICY_REAL_RATE.label}
+                </ConceptTerm>
               }
               value={POLICY_REAL_RATE.format(monetary.real_rate)}
               tone={realRateTone(monetary.real_rate)}
               note={`Neutro em ${displayPercent(monetary.neutral_real_rate, 0)}. ${realRateReading(monetary.real_rate)}`}
             />
+            {monetary.by_government && (
+              <Kpi
+                label={
+                  <>
+                    Próxima reunião
+                    <MetricHint metric={MEETING_CAP} />
+                  </>
+                }
+                value={displayDayMonth(monetary.next_meeting)}
+                note={`${days === 0 ? "Hoje" : `Faltam ${days} ${days === 1 ? "dia" : "dias"}`}. Anda até ${MEETING_CAP.format(monetary.cap)}.`}
+              />
+            )}
             <Kpi
               label={
-                <>
-                  Próxima reunião
-                  <MetricHint metric={MEETING_CAP} />
-                </>
-              }
-              value={displayDayMonth(monetary.next_meeting)}
-              note={`${days === 0 ? "Hoje" : `Faltam ${days} ${days === 1 ? "dia" : "dias"}`}. Anda até ${MEETING_CAP.format(monetary.cap)}.`}
-            />
-            <Kpi
-              label={
-                <>
-                  <ConceptTerm concept={CONCEPTS.credibility} game={monetary}>
-                    {CREDIBILITY.label}
-                  </ConceptTerm>
-                  <MetricHint metric={CREDIBILITY} />
-                </>
+                <ConceptTerm concept={CONCEPTS.credibility} game={monetary} metric={CREDIBILITY}>
+                  {CREDIBILITY.label}
+                </ConceptTerm>
               }
               value={CREDIBILITY.format(monetary.credibility)}
               tone={credibilityTone(monetary.credibility)}
@@ -134,14 +133,14 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
   );
 }
 
-/** A distância entre o esperado e a SELIC de hoje, e o que a decisão diferente faz com a bolsa. */
-function focusNote({ focus, selic }: GovernmentMonetary) {
+/** A distância entre o esperado e a SELIC de hoje; com o presidente decidindo, o que uma decisão diferente faz com a bolsa. */
+function focusNote({ focus, selic, by_government }: GovernmentMonetary) {
   const gap = (Number(focus) - Number(selic)) * 100;
   const reading =
     Math.abs(gap) < 0.005
       ? "Igual à Selic de hoje."
       : `${displayPoints(Math.abs(gap), 2)} ${gap > 0 ? "acima" : "abaixo"} da Selic de hoje.`;
-  return `${reading} Decidir diferente move a bolsa no dia.`;
+  return by_government ? `${reading} Decidir diferente move a bolsa no dia.` : reading;
 }
 
 /** O controle da decisão: a SELIC dentro da janela que a reunião alcança, marcada para a próxima reunião. */

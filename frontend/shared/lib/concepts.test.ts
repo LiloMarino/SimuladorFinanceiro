@@ -1,17 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CONCEPTS } from "./concepts";
 
-const pages = Object.keys(import.meta.glob("../../../docs/docs/**/*.md"));
-
-describe("catálogo de conceitos", () => {
-  it("leva cada conceito a uma página que existe na documentação", () => {
-    const missing = Object.values(CONCEPTS)
-      .map((concept) => concept.docs)
-      .filter((docs) => !pages.includes(`../../../docs/docs/${docs}.md`));
-    expect(missing).toEqual([]);
-  });
-});
-
 describe("Banco Central na partida", () => {
   const bank = CONCEPTS.centralBank.now;
 

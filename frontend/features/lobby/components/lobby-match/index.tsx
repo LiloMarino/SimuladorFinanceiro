@@ -31,6 +31,7 @@ import {
   toSettingsBody,
   type SimulationFormValues,
 } from "../../lib/simulation-form";
+import { continueBlockers, startBlockers } from "../../lib/start-blockers";
 import { checkTeams, usesTeamPicker } from "../../lib/teams-check";
 import { CoverageAlerts } from "../coverage-alerts";
 import { RoomPreparationSummary } from "../preparation/room-preparation";
@@ -105,7 +106,6 @@ export function LobbyMatch({
   const coverageCheck = datesComplete
     ? checkCoverage(coverage ?? [], values.startDate, values.endDate)
     : { missingAtStart: [], endingBeforeEnd: [] };
-  const blockedByCoverage = coverageCheck.missingAtStart.length > 0;
 
   // Ativo do exemplo de impacto: PETR4 se existir na base, senão a primeira ação cadastrada
   const stocks = (coverage ?? []).filter((s) => s.kind === "STOCK");
@@ -146,20 +146,21 @@ export function LobbyMatch({
   const teamsBlock = inTeams && !teams.ready;
   // Iniciar a partida encerra o desafio da vela que estiver rolando; o host é avisado antes
   const challengeQuestion = useRunningChallenge();
-  // Partidos ou gestoras preparados em conflito bloqueiam o início, como as equipes
   const { data: preparations } = usePreparations();
-  const preparationBlock = (preparations?.conflicts.length ?? 0) + (preparations?.fund_conflicts.length ?? 0) > 0;
   const pendingInvites = preparations?.pending_invites ?? 0;
   // A meta abaixo do capital do Herdeiro trava o início e diz o piso
   const heirFloor = blockingHeirFloor(heir, values);
-  const canStart =
-    isHost &&
-    !busy &&
-    !backtestRunning &&
-    !blockedByCoverage &&
-    form.formState.isValid &&
-    !teamsBlock &&
-    !preparationBlock;
+  // Os motivos que travam o botão, cada um escrito embaixo dele
+  const roomConditions = { backtestRunning, teams: inTeams ? teams : null };
+  const newGameBlockers = startBlockers({
+    ...roomConditions,
+    missingAtStart: coverageCheck.missingAtStart,
+    preparations,
+    governmentEnabled: values.governmentEnabled,
+    fundsEnabled: values.fundsEnabled,
+    issues: schema.safeParse(values).error?.issues ?? [],
+    goalFloor: heirFloor === null ? null : minimumGoal(heirFloor),
+  });
 
   // Com partida selecionada o card mostra as regras dela, em só leitura; sem seleção, as da nova partida
   const rules = selectedSimulation ? toFormValues(selectedSimulation) : values;
@@ -272,7 +273,7 @@ export function LobbyMatch({
                   challengeQuestion={challengeQuestion}
                   continuing={continuing}
                   busy={busy}
-                  disabled={busy || teamsBlock || backtestRunning}
+                  blockers={continueBlockers(roomConditions)}
                   onContinue={() => continueSimulation()}
                   onOpenSaved={onOpenSaved}
                 />
@@ -281,8 +282,7 @@ export function LobbyMatch({
                   challengeQuestion={challengeQuestion}
                   creating={creating}
                   busy={busy}
-                  canStart={canStart}
-                  goalFloor={heirFloor === null ? null : minimumGoal(heirFloor)}
+                  blockers={newGameBlockers}
                   pendingInvites={rules.governmentEnabled ? pendingInvites : 0}
                   hasSavedSimulations={!!savedSimulations && savedSimulations.length > 0}
                   onCreate={() => createSimulation(createSimulationBody)}

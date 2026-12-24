@@ -69,15 +69,12 @@ function Reading({ thermometer }: { thermometer: TreasuryThermometer }) {
       <div className="flex items-end justify-between gap-3">
         <Kpi
           label={
-            <>
-              <span>
-                <ConceptTerm concept={CONCEPTS.riskPremium} game={thermometer}>
-                  Prêmio de risco
-                </ConceptTerm>{" "}
-                hoje
-              </span>
-              <MetricHint metric={RISK_PREMIUM} />
-            </>
+            <span>
+              <ConceptTerm concept={CONCEPTS.riskPremium} game={thermometer} metric={RISK_PREMIUM}>
+                Prêmio de risco
+              </ConceptTerm>{" "}
+              hoje
+            </span>
           }
           size="lg"
           value={

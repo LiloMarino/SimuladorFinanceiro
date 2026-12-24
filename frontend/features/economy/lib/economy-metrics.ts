@@ -92,10 +92,9 @@ export const PHILLIPS: MetricInfo = {
 export const FISCAL_RISK: MetricInfo = {
   label: "Risco fiscal",
   description: "O prêmio de risco da dívida acima da história",
-  definition:
-    "Com a dívida crescendo, quem empresta ao governo cobra um prêmio: o crédito encarece, o dólar sobe e a bolsa cai.",
+  definition: "O juro a mais que se cobra do governo pelo risco da dívida, comparado com o da história.",
   example: "Ex.: 2 pontos de prêmio acima da história tiram uns 5,8% da bolsa no trimestre.",
-  reading: "Prêmio baixo é a economia respirando; alto pesa em tudo.",
+  reading: "Prêmio alto encarece o crédito, faz o dólar subir e a bolsa cair; baixo é a economia respirando.",
   format: gapPoints,
   topic: "economy-links",
 };
@@ -126,8 +125,9 @@ export const DOLLAR_LINK: MetricInfo = {
 export const DOLLAR_PREMIUM: MetricInfo = {
   label: "Prêmio de risco",
   description: "O prêmio acima da história afasta o investidor de fora e o dólar sobe",
-  definition: "Com a dívida crescendo, quem investe de fora foge do real e compra dólar.",
-  example: "Ex.: prêmio 5 pontos acima da história leva R$ 5,00 a uns R$ 6,10.",
+  definition: "Quanto o prêmio de risco acima da história mexe no dólar.",
+  example:
+    "Ex.: com o prêmio 5 pontos acima da história, o investidor de fora foge do real e R$ 5,00 viram uns R$ 6,10.",
   reading: "Cada ponto de prêmio soma 4% ao dólar, até 4,5 vezes o da história.",
   format: gapPoints,
   topic: "dollar",
@@ -136,8 +136,8 @@ export const DOLLAR_PREMIUM: MetricInfo = {
 export const DOLLAR_REAL_RATE: MetricInfo = {
   label: "Juro real",
   description: "O juro real acima da história atrai o dinheiro de fora e o dólar cai",
-  definition: "Juro real alto atrai dinheiro de fora, que vende dólar e valoriza o real.",
-  example: "Ex.: 3 pontos acima da história levam R$ 5,00 a uns R$ 4,71.",
+  definition: "Quanto o juro real acima da história mexe no dólar.",
+  example: "Ex.: com o juro real 3 pontos acima da história, entra dinheiro de fora e R$ 5,00 viram uns R$ 4,71.",
   reading: "Cada ponto acima da história tira 2% do dólar; abaixo, soma.",
   format: gapPoints,
   topic: "dollar",
@@ -158,7 +158,7 @@ export const REAL_RATE_GAP: MetricInfo = {
   description: "O juro real abaixo da história puxa a inflação, com até um ano de atraso",
   definition: "O juro real da partida contra o da história: abaixo, a economia aquece e os preços sobem meses depois.",
   example: "Ex.: 3 pontos abaixo por um ano somam uns 0,9 ponto ao IPCA no ano seguinte.",
-  reading: "Cada ponto abaixo, por um ano, soma 0,3 ponto à inflação.",
+  reading: "Cada ponto abaixo do juro real da história, por um ano, soma 0,3 ponto à inflação.",
   format: gapPoints,
   topic: "real-rate",
 };
@@ -227,8 +227,9 @@ export const INFLATION_BRAKE: MetricInfo = {
 export const CROWDING_OUT: MetricInfo = {
   label: "Crédito encarecido",
   description: "O prêmio de risco acima da história encarece o crédito e segura o investimento",
-  definition: "Com a dívida subindo, o prêmio de risco encarece o crédito de empresas e famílias: o efeito expulsão.",
-  example: "Ex.: 4 pontos de prêmio acima da história tiram 3 pontos do crescimento.",
+  definition: "O quanto o prêmio de risco acima da história tira do crescimento.",
+  example:
+    "Ex.: com o prêmio 4 pontos acima da história, o crédito de empresas e famílias encarece (o efeito expulsão) e o crescimento perde 3 pontos.",
   reading: "Cada ponto acima da história tira 0,75 ponto, com um mês de atraso.",
   format: gapPoints,
   topic: "economy-links",

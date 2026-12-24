@@ -1,5 +1,9 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { summaryWithLabel } from "./targets";
+import { Checkbox } from "@/shared/components/ui/checkbox";
+import { Switch } from "@/shared/components/ui/switch";
+import { byId, summaryWithLabel } from "./targets";
 
 const element = (textContent: string, closest: unknown = null) => ({ textContent, closest: () => closest });
 
@@ -25,5 +29,42 @@ describe("summaryWithLabel", () => {
     const root = rootWith([element("Preço", element("x"))]);
 
     expect(summaryWithLabel("Total estimado")(root)).toBeNull();
+  });
+});
+
+describe("byId", () => {
+  type Fake = { getAttribute: () => string | null; matches: () => boolean; previousElementSibling: Fake | null };
+
+  const fake = (hidden: boolean, control: boolean, previous: Fake | null = null): Fake => ({
+    getAttribute: () => (hidden ? "true" : null),
+    matches: () => control,
+    previousElementSibling: previous,
+  });
+  const find = (element: Fake | null) => byId("x")({ querySelector: () => element } as unknown as HTMLElement);
+
+  it("devolve o próprio elemento quando ele se vê", () => {
+    const field = fake(false, false);
+
+    expect(find(field)).toBe(field);
+  });
+
+  it("troca o campo escondido da chave pelo controle que se vê", () => {
+    const control = fake(false, true);
+    const input = fake(true, false, fake(false, false, control));
+
+    expect(find(input)).toBe(control);
+  });
+
+  it("devolve nulo quando o id não está em cena", () => {
+    expect(find(null)).toBeNull();
+  });
+
+  it.each([
+    ["switch", Switch],
+    ["checkbox", Checkbox],
+  ])("conta com o id num campo escondido logo depois do controle (%s)", (role, Control) => {
+    const html = renderToStaticMarkup(createElement(Control, { id: "order-margin" }));
+
+    expect(html).toMatch(new RegExp(`role="${role}".*</span><input[^>]*id="order-margin"[^>]*aria-hidden="true"`));
   });
 });

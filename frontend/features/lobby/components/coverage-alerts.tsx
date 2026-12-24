@@ -3,7 +3,7 @@ import { Ban, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { displayIsoDate } from "@/shared/lib/utils/display";
-import type { CoverageCheck } from "../lib/coverage";
+import { seriesEnd, type CoverageCheck } from "../lib/coverage";
 
 type CoverageAlertsProps = {
   check: CoverageCheck;
@@ -30,7 +30,7 @@ export function CoverageAlerts({ check, startDate, onChangeDate }: CoverageAlert
         .sort()
         .at(-1)
     : undefined;
-  const firstRealEnd = endingBeforeEnd.map((s) => s.real_end as string).sort()[0];
+  const firstDataEnd = endingBeforeEnd.map((s) => seriesEnd(s) as string).sort()[0];
 
   return (
     <>
@@ -58,11 +58,11 @@ export function CoverageAlerts({ check, startDate, onChangeDate }: CoverageAlert
         </Alert>
       )}
 
-      {firstRealEnd !== undefined && (
+      {firstDataEnd !== undefined && (
         <Alert variant="warning">
           <TriangleAlert />
           <AlertDescription>
-            Depois de <b className="font-mono">{displayIsoDate(firstRealEnd)}</b> não há preço real: a partida repete o
+            Depois de <b className="font-mono">{displayIsoDate(firstDataEnd)}</b> não há preço: a partida repete o
             último valor de {listCodes(endingBeforeEnd.map((s) => s.key))}.{" "}
             <Link to="/import-assets" className="font-medium text-primary hover:text-primary-hover">
               Ver séries

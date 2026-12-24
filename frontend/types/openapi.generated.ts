@@ -5712,6 +5712,8 @@ export interface components {
             category: components["schemas"]["AchievementCategory"];
             /** Secret */
             secret: boolean;
+            /** From Candle Challenge */
+            from_candle_challenge: boolean;
             unlock: components["schemas"]["AchievementUnlockDTO"] | null;
             progress: components["schemas"]["AchievementProgressDTO"] | null;
         };

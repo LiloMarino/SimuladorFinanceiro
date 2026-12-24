@@ -35,6 +35,7 @@ from backend.features.variable_income.broker import (
 )
 from backend.features.variable_income.entities.candle import Candle
 from backend.features.variable_income.entities.order import (
+    ATTACHED_EXIT_ORDER_TYPE_REFUSAL,
     LimitOrder,
     MarketOrder,
     Order,
@@ -255,9 +256,7 @@ class MatchingEngine:
         if exit_ is None:
             return
         if not isinstance(order, MarketOrder | LimitOrder):
-            raise UnprocessableEntityError(
-                "O alvo e a proteção na ordem valem na a mercado e na limitada"
-            )
+            raise UnprocessableEntityError(ATTACHED_EXIT_ORDER_TYPE_REFUSAL)
         if order.action is OrderAction.SELL and not order.leveraged:
             raise UnprocessableEntityError(
                 "O alvo e a proteção na venda valem só na venda a descoberto"

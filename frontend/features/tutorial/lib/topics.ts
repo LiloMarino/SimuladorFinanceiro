@@ -225,7 +225,8 @@ const registry = {
     },
     duration: 18,
     beats: OPTIONS_TIMELINE,
-    docs: "intro",
+    // A introdução mora na raiz da documentação
+    docs: "",
     loadIllustration: () => import("../topics/investment-options"),
   },
   "compound-interest": {

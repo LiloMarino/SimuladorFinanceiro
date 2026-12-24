@@ -120,10 +120,9 @@ function StabilizingPrimary({ debt }: StabilizingPrimaryProps) {
   return (
     <div className="grid gap-1.5 border-t pt-2.5 text-[13px]">
       <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-        <ConceptTerm concept={CONCEPTS.stabilizingPrimary} game={debt}>
+        <ConceptTerm concept={CONCEPTS.stabilizingPrimary} game={debt} metric={STABILIZING_PRIMARY}>
           {STABILIZING_PRIMARY.label}
         </ConceptTerm>
-        <MetricHint metric={STABILIZING_PRIMARY} />
       </span>
       <div className="flex items-center justify-between gap-4">
         <span>Resultado primário, sem juros</span>
@@ -161,12 +160,11 @@ function DebtCauses({ debt }: DebtCausesProps) {
     <div className="grid gap-1.5 border-t pt-2.5 text-[13px]">
       <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
         <span>
-          <ConceptTerm concept={CONCEPTS.debt} game={debt}>
+          <ConceptTerm concept={CONCEPTS.debt} game={debt} metric={DEBT_CAUSES}>
             De onde veio a dívida
           </ConceptTerm>{" "}
           em {causes.months} {causes.months === 1 ? "mês" : "meses"}, em pontos do PIB
         </span>
-        <MetricHint metric={DEBT_CAUSES} />
       </span>
       {lines.map((line) => (
         <div key={line.label} className="flex items-center justify-between gap-4">

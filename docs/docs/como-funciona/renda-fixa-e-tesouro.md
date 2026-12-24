@@ -34,7 +34,7 @@ O rendimento de cada dia entra no saldo e passa a render no dia seguinte. É por
 
 ### Depois do último dado real
 
-Depois do último dia com dado real, o simulador repete o último valor conhecido. É a mesma regra usada para os preços das ações.
+Depois do último dia com dado real, o simulador usa o [futuro gerado](./futuro-gerado.md), quando ele existe. Sem futuro gerado, ou depois que ele acaba, repete o último valor conhecido. É a mesma regra usada para os preços das ações.
 
 ### Projeção na compra
 

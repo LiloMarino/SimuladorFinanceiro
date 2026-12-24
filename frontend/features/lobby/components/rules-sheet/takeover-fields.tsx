@@ -1,12 +1,11 @@
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
-import { FUND_TAKEOVER_GAME_TYPE } from "@/shared/lib/game-types";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { InfoHint } from "@/shared/components/info-hint";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/components/ui/input-group";
 import { displayDecimal, displayIsoDate } from "@/shared/lib/utils/display";
 import { graceOpening, managerMaxShare } from "../../lib/fund-rules";
 import type { SimulationFormValues } from "../../lib/simulation-form";
+import { HowToWinAlert } from "./how-to-win-alert";
 
 type TakeoverFieldsProps = {
   form: UseFormReturn<SimulationFormValues>;
@@ -114,14 +113,10 @@ export function TakeoverFields({ form, readOnly }: TakeoverFieldsProps) {
       </div>
 
       {/* Como se vence */}
-      <Alert variant="info">
-        <FUND_TAKEOVER_GAME_TYPE.icon />
-        <AlertDescription>
-          <b className="font-semibold">Como se vence:</b> quem perde para a assembleia a gestora que fundou sai da
-          partida e passa a assistir. A partida acaba quando sobra um jogador; se a data final chegar com mais de um de
-          pé, vence o maior patrimônio do ranking.
-        </AlertDescription>
-      </Alert>
+      <HowToWinAlert expansion="funds">
+        Quem perde para a assembleia a gestora que fundou sai da partida e passa a assistir. A partida acaba quando
+        sobra um jogador; se a data final chegar com mais de um de pé, vence o maior patrimônio do ranking.
+      </HowToWinAlert>
     </>
   );
 }

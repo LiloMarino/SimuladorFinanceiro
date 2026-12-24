@@ -12,7 +12,7 @@ type GameTypeInfo = {
 };
 
 /** O tipo que a expansão Governo & Política acrescenta. */
-export const POLITICAL_GAME_TYPE: GameTypeInfo = {
+const POLITICAL_GAME_TYPE: GameTypeInfo = {
   label: "Política",
   description: "Vence o partido com mais capital político: pontos de cadeiras, presidência e promessas cumpridas.",
   icon: Crown,
@@ -20,7 +20,7 @@ export const POLITICAL_GAME_TYPE: GameTypeInfo = {
 };
 
 /** O tipo que a expansão Gestoras acrescenta. */
-export const FUND_TAKEOVER_GAME_TYPE: GameTypeInfo = {
+const FUND_TAKEOVER_GAME_TYPE: GameTypeInfo = {
   label: "Aquisição hostil",
   description: "Todos começam com a carteira dentro da própria gestora. Vence o último jogador de pé.",
   icon: Building,

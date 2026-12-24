@@ -52,7 +52,7 @@ describe("passo a passo de comprar com ordem limitada", () => {
   });
 
   it("o passo 3 clica nos campos de preço e de quantidade, onde a digitação acontece", () => {
-    const field = (id: string) => ({ id }) as HTMLElement;
+    const field = (id: string) => ({ id, getAttribute: () => null }) as unknown as HTMLElement;
     const withId = (id: string) =>
       ({ querySelector: (selector: string) => (selector === `#${id}` ? field(id) : null) }) as unknown as HTMLElement;
 

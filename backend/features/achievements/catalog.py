@@ -28,6 +28,11 @@ Category = AchievementCategory
 Icon = AchievementIcon
 Unit = AchievementUnit
 
+# As medidas do desafio da vela, o que se conquista no lobby, sem partida
+CANDLE_CHALLENGE_METRICS = frozenset(
+    {"candle_challenge_hits", "candle_challenge_best_streak"}
+)
+
 
 @dataclass(frozen=True)
 class Achievement:
@@ -40,6 +45,10 @@ class Achievement:
     goal: Decimal = Decimal(1)
     unit: AchievementUnit | None = None
     secret: bool = False
+
+    @property
+    def from_candle_challenge(self) -> bool:
+        return self.metric in CANDLE_CHALLENGE_METRICS
 
 
 CATALOG: tuple[Achievement, ...] = (

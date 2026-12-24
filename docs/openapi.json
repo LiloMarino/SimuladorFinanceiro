@@ -17666,6 +17666,10 @@
             "type": "boolean",
             "title": "Secret"
           },
+          "from_candle_challenge": {
+            "type": "boolean",
+            "title": "From Candle Challenge"
+          },
           "unlock": {
             "anyOf": [
               {
@@ -17696,6 +17700,7 @@
           "icon",
           "category",
           "secret",
+          "from_candle_challenge",
           "unlock",
           "progress"
         ],

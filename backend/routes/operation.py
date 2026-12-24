@@ -45,6 +45,7 @@ from backend.features.technical_analysis.assistance import ensure_chart_hints
 from backend.features.technical_analysis.patterns import build_candle_patterns
 from backend.features.technical_analysis.summary import price_frame
 from backend.features.variable_income.entities.order import (
+    ATTACHED_EXIT_ORDER_TYPE_REFUSAL,
     LimitOrder,
     MarketOrder,
     Order,
@@ -257,9 +258,7 @@ def _build_order(
         )
     if order_type == OrderType.LIMIT:
         if payload.limit_price is None:
-            raise UnprocessableEntityError(
-                "limit_price é obrigatório para ordem limitada"
-            )
+            raise UnprocessableEntityError("Informe o preço limite")
         return LimitOrder(
             placed_on=placed_on,
             client_id=client_id,
@@ -271,9 +270,7 @@ def _build_order(
             attached_exit=payload.attached_exit,
         )
     if payload.attached_exit is not None:
-        raise UnprocessableEntityError(
-            "O alvo e a proteção na ordem valem na a mercado e na limitada"
-        )
+        raise UnprocessableEntityError(ATTACHED_EXIT_ORDER_TYPE_REFUSAL)
     return _build_stop(
         order_type,
         payload,
@@ -297,11 +294,9 @@ def _build_stop(
 ) -> StopOrder:
     """A ordem stop (ou stop limitada) com o gatilho e, na limitada, o preço que o corpo traz."""
     if payload.trigger_price is None:
-        raise UnprocessableEntityError("trigger_price é obrigatório para ordem stop")
+        raise UnprocessableEntityError("Informe o preço do gatilho")
     if order_type == OrderType.STOP_LIMIT and payload.limit_price is None:
-        raise UnprocessableEntityError(
-            "limit_price é obrigatório para ordem stop limitada"
-        )
+        raise UnprocessableEntityError("Informe o preço limite")
     return StopOrder(
         placed_on=placed_on,
         client_id=client_id,
@@ -330,7 +325,7 @@ def _build_exit_pair(
             "O tipo da ordem OCO é o da proteção: stop ou stop limitada"
         )
     if payload.target_price is None:
-        raise UnprocessableEntityError("target_price é obrigatório para ordem OCO")
+        raise UnprocessableEntityError("Informe o alvo")
     if payload.quantity is None or payload.max_size or payload.amount is not None:
         raise UnprocessableEntityError("A ordem OCO pede a quantidade")
     if payload.leveraged:

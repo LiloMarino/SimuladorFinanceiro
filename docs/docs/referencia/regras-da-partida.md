@@ -59,7 +59,7 @@ O lobby confere se os dados guardados cobrem o período escolhido. Os alertas ap
 
 O alerta vermelho "Não dá pra começar em" uma data aparece quando o CDI, a Selic ou o IPCA não tem dado na data inicial, como numa data de 1970 ou numa base sem indicadores porque o app nunca conseguiu acessar a internet. O alerta diz quais séries estão sem dado e, quando existe, a primeira data coberta. O botão **Iniciar nova simulação** fica desabilitado e o servidor também recusa a partida. Para resolver, use **Mudar a data** ou **Abrir Central de dados** para atualizar os indicadores.
 
-O alerta amarelo "Depois de" uma data "não há preço real" aparece quando a data final passa do último dado real de alguma série. Ele cita a data e as séries que passam a repetir o último valor conhecido, a mesma regra usada nos preços das ações. Com o último CDI real em 30/09/2026 e a partida indo até 31/12/2026, o CDI de outubro a dezembro repete o último valor conhecido. O link **Ver séries** abre a Central de dados. Esse alerta é só um aviso: a partida pode começar.
+O alerta amarelo "Depois de" uma data "não há preço" aparece quando a data final passa do fim dos dados de alguma série: o último dia real ou, com [futuro gerado](../como-funciona/futuro-gerado.md), o último dia gerado. Ele cita a data e as séries que passam a repetir o último valor conhecido, a mesma regra usada nos preços das ações. Com o último CDI real em 30/09/2026, sem futuro gerado, e a partida indo até 31/12/2026, o CDI de outubro a dezembro repete o último valor conhecido. O link **Ver séries** abre a Central de dados. Esse alerta é só um aviso: a partida pode começar.
 
 ### Saldo inicial
 

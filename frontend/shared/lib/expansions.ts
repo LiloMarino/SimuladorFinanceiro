@@ -8,6 +8,8 @@ type ExpansionInfo = {
   description: string;
   highlights: string[];
   icon: LucideIcon;
+  /** A variante das peças do design system na cor da expansão */
+  variant: "government" | "fund";
   /** Classe do fundo do emblema; literal para o Tailwind enxergar */
   emblemClass: string;
   /** Classe do fundo da faixa do cartão: a cor da expansão escurecendo para o fim */
@@ -26,6 +28,7 @@ export const EXPANSIONS: Record<ExpansionKey, ExpansionInfo> = {
       "Orçamento do país: cada imposto pesa na receita, o déficit vira dívida, e dívida alta encarece os títulos do Tesouro",
     ],
     icon: Landmark,
+    variant: "government",
     emblemClass: "bg-expansion-government",
     bannerClass:
       "bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_2px,transparent_2px_14px),linear-gradient(120deg,var(--expansion-government),var(--foreground))]",
@@ -39,6 +42,7 @@ export const EXPANSIONS: Record<ExpansionKey, ExpansionInfo> = {
       "Taxas todo mês e assembleia: os cotistas votam a troca do gestor",
     ],
     icon: Briefcase,
+    variant: "fund",
     emblemClass: "bg-fund",
     bannerClass:
       "bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_2px,transparent_2px_14px),linear-gradient(120deg,var(--fund),var(--fund-strong))]",

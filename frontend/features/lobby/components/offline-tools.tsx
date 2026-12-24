@@ -49,20 +49,10 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
         : undefined,
     },
     {
-      icon: GitCompareArrows,
-      title: "Comparar simulações",
-      description: "Ponha partidas lado a lado",
-      onClick: () => void navigate("/compare-simulations"),
-    },
-    {
-      icon: CalendarDays,
-      title: "Central de dados",
-      description: "Importe ações e atualize indicadores",
-      onClick: () => void navigate("/import-assets"),
-      badge: outdatedCount
-        ? { text: `${outdatedCount} ${outdatedCount === 1 ? "desatualizada" : "desatualizadas"}`, variant: "warning" }
-        : undefined,
-      lockedBecause: backtestRunning ? "Disponível quando o backtest terminar" : undefined,
+      icon: GraduationCap,
+      title: "Tutoriais",
+      description: "Jogue uma partida gravada, um objetivo de cada vez",
+      onClick: openTutorialsList,
     },
     {
       icon: FlaskConical,
@@ -77,16 +67,26 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
           : undefined,
     },
     {
-      icon: GraduationCap,
-      title: "Tutoriais",
-      description: "Jogue uma partida gravada, um objetivo de cada vez",
-      onClick: openTutorialsList,
+      icon: GitCompareArrows,
+      title: "Comparar simulações",
+      description: "Ponha partidas lado a lado",
+      onClick: () => void navigate("/compare-simulations"),
     },
     {
       icon: Grid3x3,
       title: "Correlação entre ativos",
       description: "Veja quais ações andam juntas",
       onClick: () => void navigate("/correlation"),
+    },
+    {
+      icon: CalendarDays,
+      title: "Central de dados",
+      description: "Importe ações e atualize indicadores",
+      onClick: () => void navigate("/import-assets"),
+      badge: outdatedCount
+        ? { text: `${outdatedCount} ${outdatedCount === 1 ? "desatualizada" : "desatualizadas"}`, variant: "warning" }
+        : undefined,
+      lockedBecause: backtestRunning ? "Disponível quando o backtest terminar" : undefined,
     },
   ];
 

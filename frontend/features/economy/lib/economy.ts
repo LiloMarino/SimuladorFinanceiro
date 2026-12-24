@@ -282,11 +282,27 @@ export function effectShares(
 const effectLabel = (effect: Pick<EconomyEffect, "kind">) =>
   isSpending(effect.kind) ? SPENDING_LABEL[effect.kind] : effect.kind;
 
+const SHOWN_POINTS = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, useGrouping: false });
+
+/** Os pontos com as duas casas com que a tela os mostra. */
+const shownPoints = (value: number) => Number(SHOWN_POINTS.format(value));
+
+/** A soma das parcelas como a tela as mostra: o total é igual à soma do que está escrito. */
+const sumShownPoints = (values: readonly number[]) =>
+  values.reduce((sum, value) => sum + Math.round(shownPoints(value) * 100), 0) / 100;
+
 /** A soma de um campo dos efeitos ativos, de medidas ou de ligações (pontos de IPCA ou de SELIC). */
 export const sumEffects = (
   effects: readonly Pick<EconomyEffect, "inflation" | "selic">[],
   key: "inflation" | "selic",
-) => effects.reduce((sum, effect) => sum + Number(effect[key]), 0);
+) => sumShownPoints(effects.map((effect) => Number(effect[key])));
+
+const SHOWN_PERCENT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1, useGrouping: false });
+
+/** A soma da bolsa dos efeitos ativos (fração), com cada parcela na casa que a tela mostra. */
+export const sumStocks = (effects: readonly Pick<EconomyEffect, "stocks">[]) =>
+  effects.reduce((sum, effect) => sum + Math.round(Number(SHOWN_PERCENT.format(Number(effect.stocks) * 100)) * 10), 0) /
+  1000;
 
 /** A métrica de cada ligação: o rótulo, a dica e o formato do desvio contra a história. */
 export const LINK_METRIC: Record<EconomyLinkEffect["link"], MetricInfo> = {
@@ -378,16 +394,29 @@ export function inflationBreakdown(
   links: readonly EconomyLinkEffect[] = [],
 ): InflationPart[] {
   const byKind = new Map<EconomyEffect["kind"], number>();
-  for (const effect of effects) byKind.set(effect.kind, (byKind.get(effect.kind) ?? 0) + Number(effect.inflation));
+  for (const effect of effects) {
+    byKind.set(effect.kind, sumShownPoints([byKind.get(effect.kind) ?? 0, Number(effect.inflation)]));
+  }
   const measures = [...byKind].map(([kind, points]) => ({ key: kind, label: effectLabel({ kind }), points }));
   const fromLinks = links.map((link) => ({
     key: link.link,
     label: LINK_METRIC[link.link].label,
-    points: Number(link.inflation),
+    points: shownPoints(Number(link.inflation)),
   }));
-  return [...measures, ...fromLinks]
-    .filter((part) => Math.abs(part.points) >= 0.005)
-    .sort((a, b) => b.points - a.points);
+  return [...measures, ...fromLinks].filter((part) => part.points !== 0).sort((a, b) => b.points - a.points);
+}
+
+export type InflationPressure = { history: number; parts: InflationPart[]; total: number };
+
+/** O IPCA com a pressão de hoje valendo o ano inteiro: o da história mais tudo o que soma e o que tira. */
+export function inflationPressure(
+  history: number,
+  effects: readonly EconomyEffect[],
+  links: readonly EconomyLinkEffect[] = [],
+): InflationPressure {
+  const shownHistory = shownPoints(history);
+  const parts = inflationBreakdown(effects, links);
+  return { history: shownHistory, parts, total: sumShownPoints([shownHistory, ...parts.map((part) => part.points)]) };
 }
 
 /** O quanto o governo mexe numa série hoje, em pontos: a partida menos a história; nulo sem a expansão Governo. */

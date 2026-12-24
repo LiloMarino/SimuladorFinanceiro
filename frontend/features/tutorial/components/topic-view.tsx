@@ -54,7 +54,7 @@ export function TopicView({ topic }: { topic: Topic }) {
           topic.verdict && <TopicVerdict verdict={topic.verdict} />
         )}
         {topic.patternCatalog && <PatternCatalogButton />}
-        {topic.docs && (
+        {topic.docs !== undefined && (
           <a
             href={docsUrl(topic.docs)}
             target="_blank"

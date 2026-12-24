@@ -3,10 +3,15 @@ import type { SeriesCoverage } from "@/types";
 // Indexadores da renda fixa: a partida só nasce com os três cobertos no início
 const RATE_SERIES = ["CDI", "SELIC", "IPCA"];
 
+/** O último dia em que a série tem preço, real ou do futuro gerado; nulo na série sem dado. */
+export function seriesEnd({ real_end, generated_end }: SeriesCoverage): string | null {
+  return generated_end && (!real_end || generated_end > real_end) ? generated_end : real_end;
+}
+
 export type CoverageCheck = {
   /** Indexadores sem dado no dia de início: bloqueiam a partida */
   missingAtStart: SeriesCoverage[];
-  /** Séries do mercado cujo dado real acaba antes da data final: dali em diante vale o último valor */
+  /** Séries do mercado cujo dado, real ou gerado, acaba antes da data final: dali em diante vale o último valor */
   endingBeforeEnd: SeriesCoverage[];
 };
 
@@ -18,9 +23,10 @@ export function checkCoverage(coverage: SeriesCoverage[], startDate: string, end
     return !s.start || s.start > reference;
   });
   // O PIB e o desemprego seguem o modelo da partida depois do fim do dado real, e o Focus não entra na partida
-  const endingBeforeEnd = coverage.filter(
-    (s) => s.kind !== "MACRO" && s.kind !== "EXPECTATION" && s.real_end && s.real_end < endDate,
-  );
+  const endingBeforeEnd = coverage.filter((s) => {
+    const end = seriesEnd(s);
+    return s.kind !== "MACRO" && s.kind !== "EXPECTATION" && end !== null && end < endDate;
+  });
 
   return { missingAtStart, endingBeforeEnd };
 }

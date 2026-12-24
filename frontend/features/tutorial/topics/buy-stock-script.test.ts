@@ -26,7 +26,7 @@ describe("passo a passo de comprar uma ação", () => {
   });
 
   it("o passo 2 clica no campo de quantidade, onde a digitação acontece", () => {
-    const field = { id: "order-size" } as HTMLElement;
+    const field = { id: "order-size", getAttribute: () => null } as unknown as HTMLElement;
     const root = { querySelector: (selector: string) => (selector === "#order-size" ? field : null) } as HTMLElement & {
       querySelector: (selector: string) => HTMLElement | null;
     };

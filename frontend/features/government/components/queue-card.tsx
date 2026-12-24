@@ -1,11 +1,9 @@
-import { Info } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
 import { MetricLabel } from "@/shared/components/metric-hint";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
 import { Progress } from "@/shared/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { displayDayMonth } from "@/shared/lib/utils/display";
@@ -19,7 +17,7 @@ import { inflationTone, signedIpca } from "@/shared/lib/effects";
 import { isSpending } from "@/shared/lib/spending-kinds";
 import { FORECAST, QUEUE_BUDGET, QUEUE_INFLATION } from "../lib/government-metrics";
 import { outlook, outlookLabel, resultLabel } from "../lib/house";
-import { MeasureSteps } from "./measure-steps";
+import { ForecastHint } from "./forecast-hint";
 import { VoteDialog } from "./vote-dialog";
 
 type QueueCardProps = {
@@ -82,15 +80,8 @@ export function QueueCard({ panel, onHistory }: QueueCardProps) {
                   <TableHead>Próximo passo</TableHead>
                   <TableHead numeric>
                     <span className="inline-flex items-center gap-1">
-                      <MetricLabel metric={FORECAST} />
-                      <Popover>
-                        <PopoverTrigger type="button" aria-label="Como uma medida vira regra">
-                          <Info className="size-4 text-muted-foreground" />
-                        </PopoverTrigger>
-                        <PopoverContent side="top" className="w-auto">
-                          <MeasureSteps panel={panel} />
-                        </PopoverContent>
-                      </Popover>
+                      {FORECAST.label}
+                      <ForecastHint panel={panel} />
                     </span>
                   </TableHead>
                   <TableHead />

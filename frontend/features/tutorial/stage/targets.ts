@@ -30,10 +30,18 @@ export const tableHeader =
   (root) =>
     all(root, "th").find((cell) => normalize(cell.textContent).includes(text)) ?? null;
 
+/** O controle que se vê: a chave e a caixa de seleção do Base UI põem o id num campo escondido, logo depois dele. */
+function visibleControl(element: HTMLElement | null) {
+  if (element?.getAttribute("aria-hidden") !== "true") return element;
+  let sibling = element.previousElementSibling;
+  while (sibling && !sibling.matches('[role="switch"], [role="checkbox"]')) sibling = sibling.previousElementSibling;
+  return (sibling as HTMLElement | null) ?? element;
+}
+
 export const byId =
   (id: string): Finder =>
   (root) =>
-    root.querySelector<HTMLElement>(`#${id}`);
+    visibleControl(root.querySelector<HTMLElement>(`#${id}`));
 
 /** Botão cujo texto é exatamente este (o seletor "Limitada", o "Comprar" do par Comprar/Vender). */
 export const buttonNamed =

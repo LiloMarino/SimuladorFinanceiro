@@ -9,9 +9,11 @@ import {
   effectShares,
   governmentShift,
   inflationBreakdown,
+  inflationPressure,
   selicByGovernment,
   stocksEffect,
   sumEffects,
+  sumStocks,
   growthLines,
   ipcaExample,
   lastCopomNote,
@@ -250,7 +252,13 @@ describe("efeitos das medidas", () => {
 
   it("soma os pontos de IPCA e de Selic", () => {
     expect(sumEffects(effects, "inflation")).toBeCloseTo(0.9, 6);
-    expect(sumEffects(effects, "selic")).toBeCloseTo(1.35, 6);
+    // 0,825 e 0,375 aparecem como 0,83 e 0,38, e o total soma o que aparece
+    expect(sumEffects(effects, "selic")).toBeCloseTo(1.36, 6);
+  });
+
+  it("soma a bolsa das parcelas na casa em que a tela as mostra", () => {
+    // Aparecem como −1,3%, −1,3% e +0,5%; sem arredondar a soma daria −2,0%
+    expect(sumStocks([{ stocks: "-0.0125" }, { stocks: "-0.0125" }, { stocks: "0.0050" }])).toBe(-0.021);
   });
 
   it("agrupa por tipo de medida, do que mais soma ao que tira", () => {
@@ -272,6 +280,26 @@ describe("efeitos das medidas", () => {
         ["Desemprego baixo", -0.2],
       ],
     );
+  });
+
+  it("fecha o IPCA da pressão de hoje com o que soma e o que tira", () => {
+    const pressure = inflationPressure(2.4, effects, [link("PHILLIPS", "-0.2")]);
+
+    expect(pressure.parts.map((part) => part.points)).toEqual([0.8, 0.2, -0.1, -0.2]);
+    expect(pressure.total).toBe(3.1);
+  });
+
+  it("soma as parcelas já arredondadas como a tela as mostra, sem a que aparece zerada", () => {
+    const pressure = inflationPressure(
+      2.404,
+      [effect("WELFARE_SPENDING", "0.114"), effect("PUBLIC_WORKS", "0.114")],
+      [link("DOLLAR", "0.004")],
+    );
+
+    expect(pressure.history).toBe(2.4);
+    expect(pressure.parts.map((part) => part.points)).toEqual([0.11, 0.11]);
+    // Sem arredondar as parcelas a soma daria 2,64
+    expect(pressure.total).toBe(2.62);
   });
 
   it("guarda só as ligações que mexem em algo hoje", () => {

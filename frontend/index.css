@@ -59,6 +59,7 @@
   --color-expansion-government: var(--expansion-government);
   --color-expansion-government-foreground: var(--expansion-government-foreground);
   --color-expansion-government-soft: var(--expansion-government-soft);
+  --color-expansion-government-border: var(--expansion-government-border);
   --color-expansion-government-strong: var(--expansion-government-strong);
   --color-fund: var(--fund);
   --color-fund-foreground: var(--fund-foreground);
@@ -219,6 +220,7 @@
   --expansion-government: #9a3412;
   --expansion-government-foreground: #ffffff;
   --expansion-government-soft: #fbefe6;
+  --expansion-government-border: #f0c7a8;
   --expansion-government-strong: #7c2d12;
   /* Conta de gestora: faixa, rótulo do caixa e botão da ordem */
   --fund: #0f766e;

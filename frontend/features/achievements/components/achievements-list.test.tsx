@@ -22,6 +22,7 @@ const make = (code: AchievementCode, overrides: Partial<Achievement> = {}): Achi
   icon: "TROPHY",
   category: "FIRST_STEPS",
   secret: false,
+  from_candle_challenge: false,
   unlock: null,
   progress: null,
   ...overrides,
@@ -101,8 +102,24 @@ describe("AchievementsList", () => {
     expect(inLobby).toContain('href="/match-result/7"');
   });
 
-  it("diz que veio do lobby quando a conquista não tem partida nem nome", () => {
-    expect(render()).toContain("no lobby");
+  it("diz que a partida foi excluída quando a conquista dela ficou sem nome", () => {
+    const html = render();
+
+    expect(html).toContain("partida excluída");
+    expect(html).not.toContain("no desafio da vela");
+  });
+
+  it("diz que veio do desafio da vela quando a conquista dele não tem partida nem nome", () => {
+    const list = [
+      make("first_candle_read", {
+        from_candle_challenge: true,
+        unlock: unlockedAt(2, { simulation_id: null, simulation_name: null }),
+      }),
+    ];
+    const html = render({ list });
+
+    expect(html).toContain("no desafio da vela");
+    expect(html).not.toContain("partida excluída");
   });
 
   it("mostra o nome da partida excluída seguido de (excluída), sem link", () => {
@@ -112,7 +129,7 @@ describe("AchievementsList", () => {
     const html = render({ list });
 
     expect(html).toContain("Liga de sexta (excluída)");
-    expect(html).not.toContain("no lobby");
+    expect(html).not.toContain("no desafio da vela");
     expect(html).not.toContain("/match-result/");
   });
 

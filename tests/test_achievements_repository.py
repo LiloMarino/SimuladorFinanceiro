@@ -181,6 +181,22 @@ def test_an_achievement_from_the_lobby_has_neither_match_nor_name(
     assert (unlock.simulation_id, unlock.simulation_name) == (None, None)
 
 
+def test_only_the_candle_challenge_achievements_are_marked_as_coming_from_it(
+    match: tuple[int, int, int],
+):
+    user_id, _, _ = match
+
+    marked = {
+        a.code for a in service.list_achievements(user_id) if a.from_candle_challenge
+    }
+
+    assert marked == {
+        AchievementCode.FIRST_CANDLE_READ,
+        AchievementCode.CANDLE_READER,
+        AchievementCode.CLAIRVOYANT,
+    }
+
+
 def test_other_players_do_not_see_each_others_achievements(match: tuple[int, int, int]):
     user_id, simulation_id, _ = match
     other = repository.user.create_user(client("Bia"), "Bia")

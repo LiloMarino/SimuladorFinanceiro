@@ -69,7 +69,7 @@ export const RISK_PREMIUM: MetricInfo = {
   example:
     "Ex.: com prêmio de 1 ponto, um título que pagaria 10% ao ano passa a pagar 11%. Dívida de 80% do PIB cobra 1,64 ponto; de 90%, 2,45 pontos.",
   reading:
-    "Zero com dívida até 50% do PIB e cada vez maior acima disso. Quem compra Tesouro ganha mais; o governo paga mais juros e perde aprovação.",
+    "Zero com dívida até 50% do PIB e cada vez maior acima disso, nos títulos novos do Tesouro. Quem os compra ganha mais; o governo paga mais juros e perde aprovação.",
   format: displayPremiumPoints,
   topic: "treasury-risk",
 };

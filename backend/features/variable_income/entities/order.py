@@ -30,6 +30,11 @@ SYNTHETIC_OWNERS: dict[uuid.UUID, tuple[str, OrderOwner]] = {
     FUND_ISSUER_CLIENT_ID: ("Oferta pública", OrderOwner.FUND_ISSUER),
 }
 
+# A recusa da saída anexada (alvo e proteção) fora dos tipos de ordem que a aceitam
+ATTACHED_EXIT_ORDER_TYPE_REFUSAL = (
+    "Alvo e proteção só acompanham ordem a mercado ou limitada"
+)
+
 
 @dataclass(kw_only=True)
 class Order(ABC):

@@ -1,9 +1,23 @@
 import { Clock, History, Lock, Play, RefreshCw, Zap } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
-import { displayMoneyWhole } from "@/shared/lib/utils/display";
 import { ChallengeStartWarning } from "@/features/lobby/candle-challenge/components/challenge-start-warning";
 import { PendingInvitesStart } from "../preparation/room-preparation";
+
+/** Os motivos do botão travado, escritos embaixo dele. */
+function BlockerList({ blockers }: { blockers: string[] }) {
+  if (blockers.length === 0) return null;
+  return (
+    <ul className="grid gap-1 text-sm text-muted-foreground">
+      {blockers.map((reason) => (
+        <li key={reason} className="flex items-start justify-center gap-2">
+          <Lock className="mt-0.5 size-4 shrink-0" />
+          {reason}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 type ContinueActionsProps = {
   simulationName: string;
@@ -11,7 +25,8 @@ type ContinueActionsProps = {
   challengeQuestion: number | null;
   continuing: boolean;
   busy: boolean;
-  disabled: boolean;
+  /** Os motivos que travam o botão; vazio quando ele está liberado */
+  blockers: string[];
   onContinue: () => void;
   onOpenSaved: () => void;
 };
@@ -22,10 +37,11 @@ export function ContinueActions({
   challengeQuestion,
   continuing,
   busy,
-  disabled,
+  blockers,
   onContinue,
   onOpenSaved,
 }: ContinueActionsProps) {
+  const disabled = busy || blockers.length > 0;
   return (
     <div className="grid gap-2">
       {challengeQuestion !== null ? (
@@ -41,6 +57,7 @@ export function ContinueActions({
           <span className="min-w-0 truncate">Continuar {simulationName}</span>
         </Button>
       )}
+      <BlockerList blockers={blockers} />
       <Button variant="outline" disabled={busy} onClick={onOpenSaved}>
         <RefreshCw />
         Trocar partida
@@ -54,9 +71,8 @@ type NewGameActionsProps = {
   challengeQuestion: number | null;
   creating: boolean;
   busy: boolean;
-  canStart: boolean;
-  /** O valor que a meta precisa passar por causa do Herdeiro; nulo quando a meta já passa */
-  goalFloor: number | null;
+  /** Os motivos que travam o botão; vazio quando ele está liberado */
+  blockers: string[];
   /** Convites de partido sem resposta; zero quando a expansão do governo está desligada */
   pendingInvites: number;
   hasSavedSimulations: boolean;
@@ -69,36 +85,31 @@ export function NewGameActions({
   challengeQuestion,
   creating,
   busy,
-  canStart,
-  goalFloor,
+  blockers,
   pendingInvites,
   hasSavedSimulations,
   onCreate,
   onOpenSaved,
 }: NewGameActionsProps) {
+  const disabled = busy || blockers.length > 0;
   return (
     <>
-      {/* O motivo do início travado pela meta */}
-      {goalFloor !== null && (
-        <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <Lock className="size-4" />A meta precisa passar de {displayMoneyWhole(goalFloor)}
-        </div>
-      )}
       {challengeQuestion !== null ? (
         <ChallengeStartWarning
           question={challengeQuestion}
           pending={creating}
-          disabled={!canStart}
+          disabled={disabled}
           onConfirm={onCreate}
         />
       ) : pendingInvites > 0 ? (
-        <PendingInvitesStart count={pendingInvites} pending={creating} disabled={!canStart} onConfirm={onCreate} />
+        <PendingInvitesStart count={pendingInvites} pending={creating} disabled={disabled} onConfirm={onCreate} />
       ) : (
-        <Button size="xl" disabled={!canStart} onClick={onCreate}>
+        <Button size="xl" disabled={disabled} onClick={onCreate}>
           {creating ? <Spinner /> : <Zap />}
           Iniciar nova simulação
         </Button>
       )}
+      <BlockerList blockers={blockers} />
       {/* Sem partida salva não há o que escolher */}
       {hasSavedSimulations && (
         <Button variant="outline" disabled={busy} onClick={onOpenSaved}>

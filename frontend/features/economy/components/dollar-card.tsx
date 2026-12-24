@@ -67,7 +67,6 @@ export function DollarCard({ panel }: DollarCardProps) {
                     <span className="grid">
                       <span className="inline-flex items-center gap-1">
                         <LineName line={line} panel={panel} />
-                        <MetricHint metric={line.metric} />
                       </span>
                       <span className="text-xs text-muted-foreground">{line.detail}</span>
                     </span>
@@ -104,22 +103,27 @@ export function DollarCard({ panel }: DollarCardProps) {
 
 type LineNameProps = { line: DollarLine; panel: EconomyPanel };
 
-/** O nome da parcela, que abre o cartão do conceito dela. */
+/** O nome da parcela: abre o cartão do conceito dela ou, sem conceito, vem com a dica. */
 function LineName({ line, panel }: LineNameProps) {
   const today = panel.points.at(-1);
   if (line.key === "premium" && panel.debt) {
     return (
-      <ConceptTerm concept={CONCEPTS.riskPremium} game={panel.debt}>
+      <ConceptTerm concept={CONCEPTS.riskPremium} game={panel.debt} metric={line.metric}>
         {line.label}
       </ConceptTerm>
     );
   }
   if (line.key === "real_rate" && today) {
     return (
-      <ConceptTerm concept={CONCEPTS.realRate} game={today}>
+      <ConceptTerm concept={CONCEPTS.realRate} game={today} metric={line.metric}>
         {line.label}
       </ConceptTerm>
     );
   }
-  return line.label;
+  return (
+    <>
+      {line.label}
+      <MetricHint metric={line.metric} />
+    </>
+  );
 }

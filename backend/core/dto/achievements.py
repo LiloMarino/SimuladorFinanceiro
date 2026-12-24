@@ -21,7 +21,8 @@ class AchievementProgressDTO(BaseDTO):
 class AchievementUnlockDTO(BaseDTO):
     unlocked_at: datetime
     game_date: date
-    # Sem partida (simulation_id nulo): o nome vem preenchido quando a partida foi excluída e nulo quando a conquista saiu no lobby
+    # Sem partida (simulation_id nulo): o nome vem preenchido quando a partida foi excluída e nulo quando a conquista
+    # saiu no desafio da vela ou quando a partida excluída não deixou o nome
     simulation_id: int | None
     simulation_name: str | None
     # Ainda não vista: o jogador não abriu a tela depois que ela saiu
@@ -36,6 +37,8 @@ class AchievementDTO(BaseDTO):
     icon: AchievementIcon
     category: AchievementCategory
     secret: bool
+    # Conta o desafio da vela, que se joga no lobby, fora de uma partida
+    from_candle_challenge: bool
     unlock: AchievementUnlockDTO | None
     progress: AchievementProgressDTO | None
 

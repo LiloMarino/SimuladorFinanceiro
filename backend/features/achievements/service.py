@@ -30,6 +30,7 @@ def _describe(achievement: Achievement, unlock, best: Decimal | None) -> Achieve
         icon=achievement.icon,
         category=achievement.category,
         secret=achievement.secret,
+        from_candle_challenge=achievement.from_candle_challenge,
         unlock=(
             None
             if unlock is None

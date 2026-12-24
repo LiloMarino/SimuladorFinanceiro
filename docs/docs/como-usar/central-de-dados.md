@@ -16,7 +16,7 @@ A tela tem o resumo da base no topo (os cartões **Período com dado real pra to
 
 Nas duas abas a barra de cada série usa a mesma régua de tempo, de 1980 até 20 anos depois de hoje, então dá para comparar quais séries cobrem mais anos. O trecho com dado real aparece em uma cor, a linha vertical marca hoje, e o que vem depois do último dado real depende da série:
 
-- **Futuro gerado** é o trecho montado pelo gerador, em outra cor.
+- **Futuro gerado** é o trecho montado pelo gerador, em outra cor. A partida o usa como o dado real, e só repete o último valor depois que ele acaba. O aviso de dado que acaba antes do fim, no lobby, conta até esse ponto.
 - **Sem futuro gerado ainda: repete o último valor** aparece listrado: a partida repete o último valor da série (veja [Gerar dados futuros](#gerar-dados-futuros)).
 - **Calculado na partida** vale para o PIB, o desemprego e a PTAX: elas não recebem futuro gravado, e a partida as calcula mês a mês a partir da Selic, da inflação e da bolsa.
 - As séries do Focus terminam na última pesquisa, sem nada depois.
@@ -214,4 +214,4 @@ Há um [arquivo de exemplo](/csv/exemplo-importacao-ohlcv.csv) para baixar.
 
 ## Dicas rápidas
 
-Use **Substituir o que já existe** quando quiser trocar os preços de um código que já está na base: desmarcado, só entram os pregões que ainda não estão lá. A importação só pede confirmação quando vai substituir dados que já existem. Antes de escolher o período no lobby, confira na Central de dados até quando cada série tem dado real.
+Use **Substituir o que já existe** quando quiser trocar os preços de um código que já está na base: desmarcado, só entram os pregões que ainda não estão lá. A importação só pede confirmação quando vai substituir dados que já existem. Antes de escolher o período no lobby, confira na Central de dados até quando cada série tem dado, real ou gerado.

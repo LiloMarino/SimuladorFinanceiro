@@ -67,7 +67,11 @@ export function AchievementRow({ achievement, simulationActive, highlighted = fa
 
       {/* Desbloqueio ou progresso */}
       {unlock ? (
-        <UnlockInfo unlock={unlock} simulationActive={simulationActive} />
+        <UnlockInfo
+          unlock={unlock}
+          fromCandleChallenge={achievement.from_candle_challenge}
+          simulationActive={simulationActive}
+        />
       ) : (
         progress && (
           <div className="grid gap-1.5">
@@ -84,14 +88,21 @@ export function AchievementRow({ achievement, simulationActive, highlighted = fa
 
 type UnlockInfoProps = {
   unlock: NonNullable<Achievement["unlock"]>;
+  fromCandleChallenge: Achievement["from_candle_challenge"];
   simulationActive: boolean;
 };
 
-/** A data do desbloqueio e onde saiu: partida que existe (nome, com link no lobby), partida excluída ("nome (excluída)", só texto) ou sem partida, que é o lobby. */
-function UnlockInfo({ unlock, simulationActive }: UnlockInfoProps) {
+/** A data do desbloqueio e onde saiu: a partida pelo nome, com "(excluída)" quando foi apagada; sem nome, o desafio da vela ou "partida excluída". */
+function UnlockInfo({ unlock, fromCandleChallenge, simulationActive }: UnlockInfoProps) {
   const { simulation_id: simulationId, simulation_name: simulationName } = unlock;
   const place =
-    simulationName === null ? "no lobby" : simulationId === null ? `${simulationName} (excluída)` : simulationName;
+    simulationName === null
+      ? fromCandleChallenge
+        ? "no desafio da vela"
+        : "partida excluída"
+      : simulationId === null
+        ? `${simulationName} (excluída)`
+        : simulationName;
   // Fora da partida o nome leva ao fechamento dela
   const linked = simulationId !== null && !simulationActive;
 

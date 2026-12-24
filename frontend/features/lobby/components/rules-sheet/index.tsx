@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { RefreshCw } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -19,7 +18,6 @@ import { formatMoney } from "@/shared/lib/utils/format";
 import { displayDecimal, toCentsString } from "@/shared/lib/utils/display";
 import type { ExpansionKey } from "@/shared/lib/expansions";
 import { LIFE_DEFAULTS, withdrawalRateToField } from "@/shared/lib/financial-independence";
-import { POLITICAL_GAME_TYPE } from "@/shared/lib/game-types";
 import { DEFAULT_GOAL_MULTIPLE } from "@/shared/lib/goal";
 import { PRICE_IMPACT_PRESETS, priceImpactModeOf, type PriceImpactMode } from "@/shared/lib/price-impact";
 import type { AppliedPreset, GameType, SimulationSettingsData } from "@/types";
@@ -36,6 +34,7 @@ import { BasicsFields } from "./basics-fields";
 import { GameTypeFields } from "./game-type-fields";
 import { GoalFields } from "./goal-fields";
 import { GroupingFields } from "./grouping-fields";
+import { HowToWinAlert } from "./how-to-win-alert";
 import { LeverageFields } from "./leverage-fields";
 import { MarketFields } from "./market-fields";
 import { SaveStatus, type RulesSaveStatus } from "./save-status";
@@ -263,15 +262,11 @@ export function RulesSheet({
 
             {/* Vitória política */}
             {gameType === "POLITICAL" && (
-              <Alert variant="info">
-                <POLITICAL_GAME_TYPE.icon />
-                <AlertTitle>Quem vence já está definido</AlertTitle>
-                <AlertDescription>
-                  O partido com mais capital político: 1 ponto por cadeira a cada mês fechado, a aprovação do governo
-                  para o partido do presidente e 100 pontos por promessa cumprida. A partida joga até a data final, e
-                  todos os filiados do partido vencedor vencem juntos.
-                </AlertDescription>
-              </Alert>
+              <HowToWinAlert expansion="government">
+                O partido com mais capital político: 1 ponto por cadeira a cada mês fechado, a aprovação do governo para
+                o partido do presidente e 100 pontos por promessa cumprida. A partida joga até a data final, e todos os
+                filiados do partido vencedor vencem juntos.
+              </HowToWinAlert>
             )}
 
             {/* Quem vence */}

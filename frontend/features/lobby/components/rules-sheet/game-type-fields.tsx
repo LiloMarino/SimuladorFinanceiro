@@ -1,6 +1,4 @@
 import { Controller, type UseFormReturn } from "react-hook-form";
-import { Info } from "lucide-react";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import {
   Field,
@@ -79,7 +77,7 @@ export function GameTypeFields({ form, readOnly, expansions, grouping, onSelect 
                           <RadioGroupItem
                             value={value}
                             id={`game-type-${value}`}
-                            variant={type.expansion === "funds" ? "fund" : "default"}
+                            variant={EXPANSIONS[type.expansion].variant}
                             disabled={!expansionOn || teamsBlock}
                           />
                         </div>
@@ -102,14 +100,6 @@ export function GameTypeFields({ form, readOnly, expansions, grouping, onSelect 
                   );
                 })}
               </RadioGroup>
-              {grouping === "TEAMS" && (
-                <Alert variant="muted">
-                  <Info />
-                  <AlertDescription>
-                    Em equipes o time já está definido. Para disputar por partidos, volte a Todos contra todos.
-                  </AlertDescription>
-                </Alert>
-              )}
             </div>
           </>
         )}

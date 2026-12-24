@@ -1,13 +1,12 @@
 import { Controller, type UseFormReturn } from "react-hook-form";
-import { Flag } from "lucide-react";
 import { InfoHint } from "@/shared/components/info-hint";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { GOAL_SHORTCUTS } from "@/shared/lib/goal";
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { SimulationFormValues } from "../../lib/simulation-form";
+import { HowToWinAlert } from "./how-to-win-alert";
 
 type GoalFieldsProps = {
   form: UseFormReturn<SimulationFormValues>;
@@ -72,15 +71,11 @@ export function GoalFields({ form, readOnly, startingCashAmount, goalAmount }: G
           </Field>
         )}
       />
-      <Alert variant="info">
-        <Flag />
-        <AlertTitle>Quem vence já está definido</AlertTitle>
-        <AlertDescription>
-          A partida termina no dia em que alguém chega à meta. Chegando dois no mesmo dia, vence o maior patrimônio. Se
-          ninguém chegar até a data final, vence quem ficou mais perto. Em equipes, conta a média do patrimônio dos
-          membros.
-        </AlertDescription>
-      </Alert>
+      <HowToWinAlert>
+        A partida termina no dia em que alguém chega à meta. Chegando dois no mesmo dia, vence o maior patrimônio. Se
+        ninguém chegar até a data final, vence quem ficou mais perto. Em equipes, conta a média do patrimônio dos
+        membros.
+      </HowToWinAlert>
     </FieldSet>
   );
 }

@@ -59,8 +59,7 @@ export function GrowthCard({ panel }: GrowthCardProps) {
                   <span className="grid">
                     <span className="inline-flex items-center gap-1">
                       {line.label}
-                      {line.metric && <MetricHint metric={line.metric} />}
-                      <LineConcept line={line} panel={panel} />
+                      <LineExplanation line={line} panel={panel} />
                     </span>
                     <span className="text-xs text-muted-foreground">{line.detail}</span>
                   </span>
@@ -78,29 +77,31 @@ export function GrowthCard({ panel }: GrowthCardProps) {
   );
 }
 
-type LineConceptProps = { line: GrowthLine; panel: EconomyPanel };
+type LineExplanationProps = { line: GrowthLine; panel: EconomyPanel };
 
-/** O conceito por trás da parcela, ao lado do nome dela. */
-function LineConcept({ line, panel }: LineConceptProps) {
-  if (line.key === "real_rate") {
-    return (
-      <span className="text-xs text-muted-foreground">
-        ·{" "}
-        <ConceptTerm concept={CONCEPTS.isCurve} game={panel.growth_parts}>
-          curva IS
-        </ConceptTerm>
-      </span>
-    );
-  }
+/** O que explica a parcela, ao lado do nome dela: a dica da métrica, o cartão do conceito ou os dois. */
+function LineExplanation({ line, panel }: LineExplanationProps) {
   if (line.key === "crowding_out" && panel.debt) {
     return (
       <span className="text-xs text-muted-foreground">
         ·{" "}
-        <ConceptTerm concept={CONCEPTS.riskPremium} game={panel.debt}>
+        <ConceptTerm concept={CONCEPTS.riskPremium} game={panel.debt} metric={line.metric ?? undefined}>
           prêmio de risco
         </ConceptTerm>
       </span>
     );
   }
-  return null;
+  return (
+    <>
+      {line.metric && <MetricHint metric={line.metric} />}
+      {line.key === "real_rate" && (
+        <span className="text-xs text-muted-foreground">
+          ·{" "}
+          <ConceptTerm concept={CONCEPTS.isCurve} game={panel.growth_parts}>
+            curva IS
+          </ConceptTerm>
+        </span>
+      )}
+    </>
+  );
 }

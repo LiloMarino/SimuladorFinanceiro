@@ -101,14 +101,14 @@ def test_build_order_stop_needs_the_trigger_and_stop_limit_needs_the_limit_too()
     assert isinstance(stop, StopOrder)
     assert (stop.trigger_price, stop.price) == (22, None)
 
-    with pytest.raises(UnprocessableEntityError, match="trigger_price"):
+    with pytest.raises(UnprocessableEntityError, match="Informe o preço do gatilho"):
         _build(
             SubmitOrderRequest(
                 quantity=Decimal(10), type=OrderType.STOP, action=OrderAction.BUY
             ),
             OrderType.STOP,
         )
-    with pytest.raises(UnprocessableEntityError, match="limit_price"):
+    with pytest.raises(UnprocessableEntityError, match="Informe o preço limite"):
         _build(only_trigger, OrderType.STOP_LIMIT)
     limited = _build(
         SubmitOrderRequest(
@@ -180,7 +180,7 @@ def test_oco_request_builds_the_target_and_the_protection_in_the_same_group():
 @pytest.mark.parametrize(
     ("fields", "order_type", "message"),
     [
-        ({"quantity": Decimal(10)}, OrderType.STOP, "target_price"),
+        ({"quantity": Decimal(10)}, OrderType.STOP, "Informe o alvo"),
         (
             {"quantity": Decimal(10), "target_price": 25},
             OrderType.LIMIT,
@@ -249,5 +249,7 @@ def test_build_order_carries_the_attached_exit_only_in_market_and_limit():
     )
     assert _build(request, OrderType.LIMIT).attached_exit == request.attached_exit
     assert _build(request, OrderType.MARKET).attached_exit == request.attached_exit
-    with pytest.raises(UnprocessableEntityError, match="a mercado e na limitada"):
+    with pytest.raises(
+        UnprocessableEntityError, match="só acompanham ordem a mercado ou limitada"
+    ):
         _build(request, OrderType.STOP)

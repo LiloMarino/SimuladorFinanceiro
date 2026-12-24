@@ -9,6 +9,8 @@ export const alertVariants = cva(
         muted: "border-transparent bg-subtle text-foreground",
         info: "border-info-border bg-info-soft text-foreground *:[svg]:text-primary",
         fund: "border-fund-border bg-fund-soft text-foreground *:[svg]:text-fund",
+        government:
+          "border-expansion-government-border bg-expansion-government-soft text-foreground *:[svg]:text-expansion-government",
         success: "border-transparent bg-success-soft text-foreground *:[svg]:text-success",
         warning:
           "border-transparent bg-warning-soft text-foreground *:[svg]:text-warning *:data-[slot=alert-description]:text-foreground",

@@ -36,7 +36,7 @@ Saiba mais: [juro real](../como-funciona/conceitos/juro-real.md), [meta de infla
 
 Esse cartão só existe com a expansão Governo. Ele soma o que cada medida aprovada e cada ligação da economia (dívida, desemprego, dólar) acrescenta hoje à inflação, à Selic e à bolsa. Uma tabela lista cada medida ou ligação, onde o efeito está e quanto vale. O efeito de uma medida chega depois de ela valer, fica cheio por um tempo e cai pela metade a cada 12 meses.
 
-Um exemplo de leitura: se a tabela soma +0,55 ponto à inflação, um IPCA de 2,40% na história aparece como 2,95% na partida, e a Selic sobe junto para responder a isso. Quando o governo soma pontos demais à inflação, um aviso amarelo no topo do cartão diz quanto.
+Um exemplo de leitura: se a tabela soma +0,55 ponto à inflação e o IPCA da história está em 2,40%, o cartão mostra 2,95% como o **IPCA com a pressão de hoje valendo o ano inteiro**, e a Selic sobe junto para responder a isso. O **IPCA atual** aparece à parte e pode ser outro número: é o acumulado dos últimos 12 meses, e cada mês levou só a pressão que havia nele. A linha **Tudo junto** soma cada coluna da tabela. Quando o governo soma 2 pontos ou mais à inflação, um aviso amarelo no topo do cartão compara o IPCA com essa pressão ao da história.
 
 Sem nenhum efeito, o cartão mostra "Nada do governo mexe na economia agora", com o atalho **Propor no Governo ›** para a tela de [Governo](./governo.md). Como cada efeito nasce de uma medida ou de uma ligação está em [a economia interligada](../como-funciona/governo-medidas-e-economia.md#a-economia-interligada).
 

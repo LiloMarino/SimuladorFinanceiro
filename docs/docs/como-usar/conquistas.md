@@ -28,7 +28,7 @@ No alto da lista:
 
 Em cada linha:
 
-- Desbloqueada: mostra a data e o nome da partida em que saiu; conquistas do lobby mostram "no lobby". Fora de uma partida, clicar no nome abre o fechamento daquela partida. Durante a partida o nome é só texto.
+- Desbloqueada: mostra a data e o nome da partida em que saiu, com "(excluída)" quando ela foi apagada (ou só "partida excluída", se o nome não ficou guardado). As do desafio da vela ganhas no lobby mostram "no desafio da vela". Fora de uma partida, clicar no nome abre o fechamento daquela partida. Durante a partida o nome é só texto.
 - Bloqueada: mostra o progresso ("R$ 10 mil de R$ 1 mi", "64 de 100 ordens") e uma barra, quando já há algum.
 - O selo **Nova** marca as que você ainda não tinha visto. Ao abrir a tela, elas passam a vistas.
 - O selo **Secreta** marca as conquistas escondidas que você já desbloqueou. Enquanto bloqueada, aparece como "Conquista secreta", com uma interrogação, e o que ela pede só aparece quando você desbloquear.

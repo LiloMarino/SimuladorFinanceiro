@@ -51,9 +51,9 @@ A aba **Mandato** mostra a aprovação do governo de 0 a 100, em geral e por gru
 
 ## A Selic no Copom
 
-O cartão **SELIC no Copom**, na aba Contas, mostra a Selic de hoje, a data da próxima reunião e, se o presidente decide a taxa, o campo para marcar a decisão. Duas leituras ficam à vista:
+O cartão **SELIC no Copom**, na aba Contas, mostra a Selic de hoje e, se o presidente decide a taxa, a data da próxima reunião e o campo para marcar a decisão. Duas leituras ficam à vista:
 
-- Mercado espera: a Selic que bancos e consultorias esperam para a próxima reunião, segundo a pesquisa Focus do Banco Central. A bolsa já tem esse número no preço; o que mexe nela é a decisão contra o esperado. Ex.: o mercado espera 13,25% e o Copom decide 12,25%. A decisão veio 1 ponto abaixo e a bolsa sobe uns 3% no dia seguinte.
+- Mercado espera: a Selic que bancos e consultorias esperam para a próxima reunião, segundo a pesquisa Focus do Banco Central. A bolsa já tem esse número no preço; com o presidente decidindo, o que mexe nela é a decisão contra o esperado. Ex.: o mercado espera 13,25% e o Copom decide 12,25%. A decisão veio 1 ponto abaixo e a bolsa sobe uns 3% no dia seguinte.
 - Credibilidade do Banco Central, de 0 a 100: acima de 80 é boa; abaixo de 50, a dívida e a inflação já sentem.
 
 ![O cartão da Selic no Copom, com a Selic de hoje, o que o mercado espera, o juro real e a credibilidade](/demo/screens/selic-copom.png)

@@ -19,6 +19,7 @@ const make = (code: AchievementCode, category: Achievement["category"], override
     icon: "TROPHY",
     category,
     secret: false,
+    from_candle_challenge: false,
     unlock: null,
     progress: null,
     ...overrides,

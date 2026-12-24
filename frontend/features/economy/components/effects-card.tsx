@@ -14,6 +14,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ConceptTerm } from "@/shared/components/concept-term";
 import { EffectSpark } from "@/shared/components/effect-spark";
@@ -33,11 +34,12 @@ import type { EconomyEffect, EconomyLinkEffect, EconomyPanel } from "@/types";
 import {
   activeLinks,
   centralBankState,
-  inflationBreakdown,
+  inflationPressure,
   LINK_METRIC,
-  stocksEffect,
   sumEffects,
+  sumStocks,
   type InflationPart,
+  type InflationPressure,
 } from "../lib/economy";
 import { EFFECT_IPCA, EFFECT_SELIC, EFFECT_STOCKS, signedPoints } from "../lib/economy-metrics";
 
@@ -130,9 +132,11 @@ type EffectsBodyProps = {
 };
 
 function EffectsBody({ panel, today, effects, links, bank }: EffectsBodyProps) {
-  const ipcaShift = sumEffects(effects, "inflation") + sumEffects(links, "inflation");
-  const selicShift = sumEffects(effects, "selic") + sumEffects(links, "selic");
-  const stocksShift = stocksEffect(today);
+  const ipcaShift = sumEffects([...effects, ...links], "inflation");
+  const selicShift = sumEffects([...effects, ...links], "selic");
+  const stocksShift = sumStocks([...effects, ...links]);
+  // O alerta e a barra contam a mesma pressão sobre o IPCA da história
+  const pressure = inflationPressure(Number(today.stored_ipca ?? today.ipca) * 100, effects, links);
   // O prêmio de risco aparece em duas ligações, e o sublinhado fica na primeira
   const premiumLink = links.find((link) => link.link === "FISCAL_RISK" || link.link === "CROWDING_OUT");
   const bankTerm = (
@@ -148,15 +152,16 @@ function EffectsBody({ panel, today, effects, links, bank }: EffectsBodyProps) {
           <TriangleAlert />
           <AlertTitle>O governo soma {signedIpca(ipcaShift).replace("+", "")} pontos à inflação</AlertTitle>
           <AlertDescription>
-            IPCA de {displayPercent(today.ipca, 1)}
-            {today.stored_ipca !== null && `, contra ${displayPercent(today.stored_ipca, 1)} na história`}, e a Selic{" "}
-            {signedIpca(selicShift).replace("+", "")} pontos acima. Cortar gasto tira inflação na mesma medida, com
-            meses de atraso.
+            Com essa pressão valendo o ano inteiro, o IPCA vai a {displayPercent(pressure.total / 100, 2)}, contra{" "}
+            {displayPercent(pressure.history / 100, 2)} na história
+            {selicShift !== 0 &&
+              `, e a Selic ${signedIpca(Math.abs(selicShift)).replace("+", "")} pontos ${selicShift > 0 ? "acima" : "abaixo"}`}
+            . Cortar gasto tira inflação na mesma medida, com meses de atraso.
           </AlertDescription>
         </Alert>
       )}
 
-      <IpcaBreakdown today={today} parts={inflationBreakdown(effects, links)} />
+      <IpcaBreakdown today={today} pressure={pressure} />
 
       <Table>
         <TableHeader>
@@ -190,8 +195,8 @@ function EffectsBody({ panel, today, effects, links, bank }: EffectsBodyProps) {
             <TableCell numeric className={TONE[inflationTone(selicShift)]}>
               {signedIpca(selicShift)}
             </TableCell>
-            <TableCell numeric className={stocksShift === null ? "" : stocksTone(stocksShift)}>
-              {stocksShift === null ? "—" : signedStocks(stocksShift)}
+            <TableCell numeric className={stocksTone(stocksShift)}>
+              {signedStocks(stocksShift)}
             </TableCell>
           </TableRow>
         </TableBody>
@@ -277,23 +282,24 @@ type LinkConceptProps = {
 
 /** O conceito por trás da ligação, ao lado do nome dela. */
 function LinkConcept({ link, debt }: LinkConceptProps) {
+  const metric = LINK_METRIC[link.link];
   if (link.link === "PHILLIPS") {
     return (
-      <ConceptTerm concept={CONCEPTS.phillips} game={link}>
+      <ConceptTerm concept={CONCEPTS.phillips} game={link} metric={metric}>
         curva de Phillips
       </ConceptTerm>
     );
   }
   if (link.link === "REAL_RATE") {
     return (
-      <ConceptTerm concept={CONCEPTS.lag} game={link}>
+      <ConceptTerm concept={CONCEPTS.lag} game={link} metric={metric}>
         defasagem
       </ConceptTerm>
     );
   }
   if (debt) {
     return (
-      <ConceptTerm concept={CONCEPTS.riskPremium} game={debt}>
+      <ConceptTerm concept={CONCEPTS.riskPremium} game={debt} metric={metric}>
         prêmio de risco
       </ConceptTerm>
     );
@@ -304,6 +310,8 @@ function LinkConcept({ link, debt }: LinkConceptProps) {
 function LinkRow({ link, debt }: LinkConceptProps) {
   const metric = LINK_METRIC[link.link];
   const { icon: Icon, subject } = LINK_ROW[link.link];
+  // A ligação com conceito se explica no cartão dele; a outra, na dica
+  const hasConcept = link.link === "PHILLIPS" || link.link === "REAL_RATE" || !!debt;
   return (
     <TableRow>
       <TableCell className="max-w-90 whitespace-normal">
@@ -314,11 +322,12 @@ function LinkRow({ link, debt }: LinkConceptProps) {
           <span className="grid min-w-0 gap-0.5">
             <span className="inline-flex items-center gap-1 font-medium">
               {metric.label}
-              <MetricHint metric={metric} />
-              {(link.link === "PHILLIPS" || link.link === "REAL_RATE" || debt) && (
+              {hasConcept ? (
                 <span className="text-xs font-normal text-muted-foreground">
                   · <LinkConcept link={link} debt={debt} />
                 </span>
+              ) : (
+                <MetricHint metric={metric} />
               )}
             </span>
             <span className="text-xs text-muted-foreground">{metric.description}</span>
@@ -351,50 +360,50 @@ function LinkRow({ link, debt }: LinkConceptProps) {
   );
 }
 
-type BreakdownProps = { today: EconomyPanel["points"][number]; parts: InflationPart[] };
+type BreakdownProps = { today: EconomyPanel["points"][number]; pressure: InflationPressure };
 
-/** O IPCA de hoje em barra: a história e, empilhado, o que cada medida e ligação soma; o que tira fica só na lista. */
-function IpcaBreakdown({ today, parts }: BreakdownProps) {
-  const history = (today.stored_ipca === null ? Number(today.ipca) : Number(today.stored_ipca)) * 100;
+/** A pressão de hoje sobre o IPCA, em barra e em lista, com o IPCA atual à parte. */
+function IpcaBreakdown({ today, pressure }: BreakdownProps) {
+  const { history, parts, total } = pressure;
   const adds = parts.filter((part) => part.points > 0);
   const cuts = parts.filter((part) => part.points < 0);
-  const total = history + adds.reduce((sum, part) => sum + part.points, 0) || 1;
-  const cut = cuts.reduce((sum, part) => sum + part.points, 0);
+  const gross = history + adds.reduce((sum, part) => sum + part.points, 0) || 1;
+  const cut = -cuts.reduce((sum, part) => sum + part.points, 0);
+  const width = (points: number) => `${Math.min(Math.max(points / gross, 0), 1) * 100}%`;
 
   return (
     <div className="grid items-center gap-x-7 gap-y-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="grid gap-2">
-        <span className="text-sm font-medium">De onde vem o IPCA de {displayPercent(today.ipca, 1)}</span>
+        <span className="text-sm font-medium">A pressão de hoje sobre o IPCA</span>
         <div
-          className="flex h-8.5 overflow-hidden rounded-md bg-muted"
+          className="relative isolate flex h-8.5 overflow-hidden rounded-md bg-muted"
           role="img"
-          aria-label="Composição do IPCA de hoje"
+          aria-label="Composição do IPCA com a pressão de hoje"
         >
-          <span
-            className="flex items-center justify-center overflow-hidden bg-border text-xs font-semibold whitespace-nowrap"
-            style={{ width: `${(history / total) * 100}%` }}
-          >
-            Na história
-          </span>
+          <BarSegment label="Na história" className="bg-border" style={{ width: width(history) }} />
           {adds.map((part, index) => (
-            <span
+            <BarSegment
               key={part.key}
-              className="flex items-center justify-center overflow-hidden text-xs font-semibold whitespace-nowrap"
-              style={{ width: `${(part.points / total) * 100}%`, background: shade(index) }}
-            >
-              {part.label}
-            </span>
+              label={part.label}
+              style={{ width: width(part.points), background: shade(index) }}
+            />
           ))}
+          {cut > 0 && (
+            <span
+              className="absolute inset-y-0 right-0 rounded-r-md bg-card/70 ring-[1.5px] ring-success ring-inset"
+              style={{ width: width(cut) }}
+            />
+          )}
         </div>
         <div className="flex justify-between gap-3 text-xs text-muted-foreground">
           <span>0%</span>
           {cuts.length > 0 && (
             <span className="text-center">
-              {cuts.map((part) => part.label).join(" e ")} {cuts.length > 1 ? "tiram" : "tira"}{" "}
-              {signedIpca(cut).replace("−", "")} ponto{Math.abs(cut) > 1 ? "s" : ""}, por isso não aparece na barra
+              O trecho vazado é o que {cuts.map((part) => part.label).join(" e ")} {cuts.length > 1 ? "tiram" : "tira"}:{" "}
+              {signedIpca(cut).replace("+", "")} ponto{cut > 1 ? "s" : ""}
             </span>
           )}
-          <span>{displayPercent(total / 100, 1)}</span>
+          <span>Fica em {displayPercent(total / 100, 2)}</span>
         </div>
       </div>
 
@@ -407,10 +416,34 @@ function IpcaBreakdown({ today, parts }: BreakdownProps) {
         {parts.map((part) => (
           <PartLine key={part.key} part={part} index={adds.indexOf(part)} />
         ))}
-        <dt className="border-t pt-1.5 font-semibold">= IPCA da partida</dt>
-        <dd className="border-t pt-1.5 text-right font-mono font-semibold">{displayPercent(today.ipca, 2)}</dd>
+        <dt className="border-t pt-1.5 font-semibold">= IPCA com a pressão de hoje valendo o ano inteiro</dt>
+        <dd className="border-t pt-1.5 text-right font-mono font-semibold">{displayPercent(total / 100, 2)}</dd>
+        {/* IPCA atual */}
+        <dt className="mt-2 font-semibold">IPCA atual</dt>
+        <dd className="mt-2 text-right font-mono font-semibold">{displayPercent(today.ipca, 2)}</dd>
+        <dd className="col-span-2 text-xs text-muted-foreground">
+          É o acumulado dos últimos 12 meses: cada mês levou só a pressão que havia nele.
+        </dd>
       </dl>
     </div>
+  );
+}
+
+type BarSegmentProps = { label: string; className?: string; style: CSSProperties };
+
+/** Um trecho da barra. O rótulo mais largo que o trecho cai na linha de baixo, escondida, e a lista ao lado o nomeia. */
+function BarSegment({ label, className, style }: BarSegmentProps) {
+  return (
+    <span
+      className={cn(
+        "flex flex-wrap content-start justify-center overflow-hidden text-xs font-semibold whitespace-nowrap",
+        className,
+      )}
+      style={style}
+    >
+      <span className="h-8.5" />
+      <span className="relative z-10 leading-8.5">{label}</span>
+    </span>
   );
 }
 
