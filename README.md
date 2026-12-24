@@ -92,7 +92,7 @@ O frontend abre em `http://localhost:5173`. Configure o banco no `.env` (modelo 
 
 O guia completo está em [Desenvolvimento](https://lilomarino.github.io/SimuladorFinanceiro/desenvolvimento/setup).
 
-Para contribuir, defeito vai em [Issue](../../issues/new/choose), ideia vai em [Discussion](../../discussions), e o código vem depois do combinado: pull request sem uma Issue aceita pode ser fechado sem revisão. As regras estão em [Contribuindo](https://lilomarino.github.io/SimuladorFinanceiro/desenvolvimento/contribuindo).
+Achou um bug? Abra uma [Issue](../../issues/new/choose). Ideias e sugestões são bem-vindas nas [Discussions](../../discussions).
 
 ## Licença
 

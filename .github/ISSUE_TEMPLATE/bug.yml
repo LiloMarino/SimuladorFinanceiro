@@ -1,12 +1,11 @@
-name: Defeito
+name: Reportar um bug
 description: Algo no simulador não funcionou como deveria
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Obrigado por avisar. O projeto é de uma pessoa só, então a resposta pode demorar.
-        Quer corrigir você mesmo? Diga aqui e espere a Issue ser aceita antes de abrir o pull request.
+        Obrigado por avisar! Quanto mais detalhe, mais fácil de achar a causa.
   - type: input
     id: version
     attributes:
@@ -19,7 +18,7 @@ body:
     id: steps
     attributes:
       label: O que você fez
-      description: O passo a passo até o defeito aparecer.
+      description: O passo a passo até o bug aparecer.
       placeholder: |
         1. Abri uma partida com ...
         2. Cliquei em ...
