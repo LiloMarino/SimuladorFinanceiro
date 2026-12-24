@@ -396,7 +396,7 @@ Preço médio e IR vêm antes do stop porque o alvo e a proteção em % são con
 - **Quando executa:** as compras da frente são atendidas, a do jogador vira a melhor, chega uma venda que aceita R$ 12,30 e a ordem executa a R$ 12,30.
 - **Conclusão, com as duas lado a lado:** a mercado executa na hora, mas pode pagar mais; a limitada garante o preço, mas pode nunca executar.
 
-**2. "De onde vêm as ofertas": comparar antes de fundir.** O tópico repete o livro e os números da cena 1, e a parte própria dele é pequena: o Mercado põe ofertas dos dois lados, e a diferença entre compra e venda é um custo. O risco de fundir é a cena 1 ficar comprida e perder o foco. A sessão do desenho monta a cena 1 com e sem uma abertura curta (o livro e a diferença) e compara as duas. A fusão só vale se a abertura couber em um passo e a explicação de mercado e limitada continuar igual. Se não couber, o tópico fica, no fim do grupo. Nos dois casos os dois ⓘ do livro de ofertas (`order-book-card.tsx`, `order-book-spread.tsx`) abrem um tópico que existe.
+**2. "De onde vêm as ofertas" deixa de ser um tópico** (decidido em 24/12/2026, com a cena montada das duas formas). A abertura coube num passo só: o livro, a diferença de R$ 0,02 entre a melhor venda e a melhor compra, e o custo de comprar e vender na hora. Ela abre "Ordem a mercado e limitada", e os dois ⓘ do livro de ofertas (`order-book-card.tsx`, `order-book-spread.tsx`) passam a abrir esse tópico.
 
 **3. "Stop loss"** (`topics/stop-order.tsx`). A cena está boa; falta responder "por que não uma venda limitada a R$ 18,00?". Passo novo, com a ação a R$ 20,00: a **limitada** a R$ 18,00 quer dizer "R$ 18,00 ou mais", encontra comprador a R$ 20,00 e **vende na hora**; o **stop** a R$ 18,00 fica guardado e só vende se o preço cair até lá. O texto dá os nomes: stop loss é a saída que limita a perda; stop gain é a saída que realiza o ganho, e no jogo ela se chama **alvo**.
 
@@ -410,6 +410,12 @@ Preço médio e IR vêm antes do stop porque o alvo e a proteção em % são con
 | **Alvo a R$ 22,00** | A ação bate R$ 22,00 e volta a R$ 20,50: guardou R$ 200 em vez de R$ 50 | A ação segue até R$ 25,00: ganhou R$ 200 e deixou R$ 300 na mesa |
 
 O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção perto demais, e o alvo perto demais também custa. No fim, os quatro finais ficam juntos na tela, porque a comparação é a lição. O tópico passa a durar cerca do dobro de hoje (22 s).
+
+**Decidido em 24/12/2026, a partir dos desenhos:**
+- **Ordem a mercado e limitada:** o livro em linhas, como o da tela do ativo, com um quadradinho para cada 100 ações e o bilhete da ordem ao lado, com quatro lugares para encher. O fecho compara as duas ordens com o preço subindo e com o preço caindo.
+- **Stop a mercado ou limitada:** um gráfico só e dois bilhetes, com o ponto da venda ligado ao bilhete que vendeu. Três dias: calmo (as duas vendem perto do gatilho), abre em queda e segue caindo, abre em queda e volta. A tabela no fim junta as perdas.
+- **Alvo e proteção:** um gráfico só com os quatro caminhos e um placar embaixo, no lugar dos quatro quadros. O placar diz em palavras o que a ação fez, o que você ganhou ou perdeu com o par, e o que aconteceu por causa dele: "evitou perder mais R$ 200", "deixou de ganhar R$ 100", "garantiu R$ 150 a mais", "deixou de ganhar mais R$ 300".
+- **Preço da venda do stop:** a stop a mercado vende na melhor compra do pregão, perto do preço típico, e não no gatilho. A vela do disparo em "Stop loss" muda para que a venda perto de R$ 18,00 seja a que o motor faria.
 
 **Custo:** o desenho da cena 1, o do tópico novo e o dos quatro finais pela impeccable, com duas variantes; a implementação, a lista, os textos e os passos novos vão para o Sonnet.
 
