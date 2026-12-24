@@ -60,7 +60,6 @@
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | Alto | Bom | ⏳ |
@@ -109,6 +108,7 @@
 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 | — | — | — | ✅ |
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | — | — | ✅ |
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | — | — | ✅ |
+| [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | — | — | ✅ |
 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | — | — | ✅ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
 
@@ -131,7 +131,7 @@
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ✅ Concluído |
-| 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | — | ⏳ Pendente |
+| 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | — | ✅ Concluído |
 | 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | — | ✅ Concluído |
 | 4 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | [F473](#f473) | ⏳ Pendente |
 | 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
@@ -202,7 +202,13 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 · 2º | 7 | Médio | Excelente | ⏳ |
+| [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 · 4º | 0 | Médio | Excelente | ⏳ |
+| [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 · 5º | 0 | Alto | Bom | ⏳ |
+| [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 · 6º | 0 | Alto | Bom | ⏳ |
+| [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 · 7º | 0 | Alto | Bom | ⏳ |
+| [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 · 8º | 0 | Alto | Bom | ⏳ |
+| [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 · 9º | 0 | Alto | Bom | ⏳ |
+| [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 · 10º | 0 | Alto | Bom | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 23º | 1 | Médio | Bom | ⏳ |
@@ -244,7 +250,6 @@
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
-| **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
 | **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
@@ -634,45 +639,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 
 **Aceite:** com o texto lateral coberto, dá para dizer de cada cena quando comprar, quando vender e quando não confiar; cada resultado em % sai do primeiro sinal e está coberto por teste; a leitura da cena bate com a do Resumo técnico; nenhum texto traz número medido numa base de ações, e toda cena que cita volume, máxima ou mínima os desenha.
 
-<a id="f473"></a>
-**F473 — Cena piloto do roteiro novo dos tutoriais: "Médias móveis".** Serve N25; condicionado por D17, D27 e D28. Do playtest de 23/12/2026. As cenas dos indicadores repetem o mesmo molde (`indicator-price.tsx`: a linha do fechamento em cima, a linha do indicador embaixo e o texto ao lado), e a crítica a uma vale para todas: é o molde que não ensina. O roteiro novo é provado numa cena só, pronta no app e aprovada num playtest, antes de qualquer outra ser refeita.
-
-**Por que esta cena:** ela tem as cinco partes do roteiro, e a mesma série de preços do exemplo já traz o caso bom e o ruim.
-
-**O roteiro:**
-1. **A conta**, montada na cena, com cada termo explicado antes de ser usado.
-2. **Quando se lê compra e quando se lê venda**, marcado no preço no momento em que o sinal nasce.
-3. **Quando dá certo:** compra no sinal, vende no sinal, e o resultado aparece.
-4. **Quando dá errado:** a mesma regra, seguida à risca, em outro mercado, também com o resultado.
-5. **O fecho com os dois resultados**, porque a troca é a lição.
-
-**Regras da cena:** tudo o que o texto ao lado diz aparece nela; todo dia citado é apontado na hora, com uma linha até o eixo e o número do dia nele; falas curtas sobre a cena, sem cartões embaixo; o resultado conta do **primeiro** sinal. O gráfico do preço é de **velas** quando a conta usa abertura, máxima ou mínima, e de linha só quando ela usa apenas o fechamento, como aqui.
-
-**Vale para toda cena do Como jogar:**
-- O desenho nasce do conceito. O estilo de duas ou três barras paradas com cartões de número em cima ou embaixo está banido: ele encaixa qualquer conceito no mesmo molde e não ensina nenhum. Coluna continua valendo quando ela é o próprio conceito, como as parcelas da Tabela Price e o "Retorno sobre o aportado", as duas referências do que funciona.
-- O número de passos segue a explicação. Uma cena mais longa e clara vale mais do que uma curta que junta duas ideias.
-- A cena ensina o conceito da vida real. Regra que existe só para equilibrar o jogo fica na docs.
-
-**A cena** (`moving-averages.tsx`), com a série de 70 pregões a partir do 20º, renumerada de 1 a 51:
-- A de 3 é a curta e a de 5 é a longa: o que decide é o número de dias.
-- A curta passa para cima da longa: compra. Passa para baixo: venda.
-- **Certo:** compra a R$ 25,60 (dia 13), vende a R$ 37,40 (dia 39): **+46,1%**, e R$ 1.000 viram R$ 1.461.
-- **Errado:** de lado, do dia 42 ao 51, são 5 compras e 5 vendas: **−10,8%** somadas, e R$ 1.000 viram R$ 892. A cena de hoje chama de sinal que funciona uma compra a R$ 31,00 com venda a R$ 28,00, que perde 9,7%.
-- Uma frase sobre a terceira média: é opcional, costuma ser bem longa e serve de filtro (só comprar com o preço acima dela). Evita comprar no meio de uma queda, mas não resolve o preço de lado: nesta série, não barra nenhuma das 5 compras ruins.
-
-**Decidido em 24/12/2026, com o desenho da cena:**
-- **O fecho é o de dois quadros:** a mesma regra em dois mercados, um ao lado do outro, tocando ao mesmo tempo, com R$ 1.000 em cada um. Cada quadro mostra o dinheiro correndo, o número de compras e, no fim, o resultado: R$ 1.461 (+46,1%) contra R$ 892 (−10,8%).
-- **A conta:** os fechamentos descem do gráfico para a coluna do próprio dia e viram soma ÷ 3 e soma ÷ 5; o resultado sobe e vira o ponto da média. No dia seguinte a janela da soma anda uma coluna.
-- **O gráfico aproxima e abre:** de perto na conta, no cruzamento da venda e no trecho de lado; inteiro para mostrar o resultado.
-- **Verde e vermelho são só do resultado.** Compra é a seta para cima num círculo cheio, venda é a seta para baixo num círculo vazado.
-- **Quando não confiar:** as médias se cruzando todo dia, por centavos, são o sinal de preço de lado.
-- São 5 passos, em 68 segundos.
-- **Um tópico só:** a cena, com a conta e a leitura, fica com o nome "Médias móveis", e o tópico curto que só dizia o que elas são sai. A escolha do número de dias (3, 10 ou 20) fica fora.
-
-**Custo:** o desenho está pronto e vira cena no app. Aprovada, a parte comum (marca de compra e venda, resultado, dia no eixo) vira peça de `figure/`, e as outras cenas a reaproveitam. Se for reprovada, o roteiro é corrigido aqui, e os cards das outras cenas mudam junto.
-
-**Aceite:** o estilo foi aprovado num playtest da cena no app; com o texto ao lado coberto, dá para dizer quando comprar, quando vender e quando não confiar; os resultados estão cobertos por teste.
-
 <a id="f475"></a>
 **F475 — Tutoriais de imposto, marcação a mercado, amortização e juro real com o dinheiro andando na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. As cenas de IR e IOF e de quitar antes são duas ou mais barras com cartões, o estilo banido na cena piloto (F473): o conceito foi encaixado no molde, e a cena não ensina.
 
@@ -965,6 +931,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 |
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 |
 | **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 |
+| **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
 
@@ -1124,6 +1091,45 @@ Antes de escrever os textos, a detecção roda na base inteira de ações: o pad
 **Desempenho.** A detecção é vetorizada e, durante a partida, só relê os últimos pregões de quem está com a camada aberta. O alcance da releitura cresce com os padrões de cinco velas. Medir antes e depois: a carga do histórico inteiro de uma ação e a atualização por pregão.
 
 **Aceite:** a atualização por pregão com os padrões novos fica no mesmo patamar de hoje, medida; o teste confere que a atualização incremental dá o mesmo resultado da leitura inteira; nenhum padrão existe em um lugar e falta em outro.
+
+<a id="f473"></a>
+**F473 — Cena piloto do roteiro novo dos tutoriais: "Médias móveis".** Serve N25; condicionado por D17, D27 e D28. Do playtest de 23/12/2026. As cenas dos indicadores repetem o mesmo molde (`indicator-price.tsx`: a linha do fechamento em cima, a linha do indicador embaixo e o texto ao lado), e a crítica a uma vale para todas: é o molde que não ensina. O roteiro novo é provado numa cena só, pronta no app e aprovada num playtest, antes de qualquer outra ser refeita.
+
+**Por que esta cena:** ela tem as cinco partes do roteiro, e a mesma série de preços do exemplo já traz o caso bom e o ruim.
+
+**O roteiro:**
+1. **A conta**, montada na cena, com cada termo explicado antes de ser usado.
+2. **Quando se lê compra e quando se lê venda**, marcado no preço no momento em que o sinal nasce.
+3. **Quando dá certo:** compra no sinal, vende no sinal, e o resultado aparece.
+4. **Quando dá errado:** a mesma regra, seguida à risca, em outro mercado, também com o resultado.
+5. **O fecho com os dois resultados**, porque a troca é a lição.
+
+**Regras da cena:** tudo o que o texto ao lado diz aparece nela; todo dia citado é apontado na hora, com uma linha até o eixo e o número do dia nele; falas curtas sobre a cena, sem cartões embaixo; o resultado conta do **primeiro** sinal. O gráfico do preço é de **velas** quando a conta usa abertura, máxima ou mínima, e de linha só quando ela usa apenas o fechamento, como aqui.
+
+**Vale para toda cena do Como jogar:**
+- O desenho nasce do conceito. O estilo de duas ou três barras paradas com cartões de número em cima ou embaixo está banido: ele encaixa qualquer conceito no mesmo molde e não ensina nenhum. Coluna continua valendo quando ela é o próprio conceito, como as parcelas da Tabela Price e o "Retorno sobre o aportado", as duas referências do que funciona.
+- O número de passos segue a explicação. Uma cena mais longa e clara vale mais do que uma curta que junta duas ideias.
+- A cena ensina o conceito da vida real. Regra que existe só para equilibrar o jogo fica na docs.
+
+**A cena** (`moving-averages.tsx`), com a série de 70 pregões a partir do 20º, renumerada de 1 a 51:
+- A de 3 é a curta e a de 5 é a longa: o que decide é o número de dias.
+- A curta passa para cima da longa: compra. Passa para baixo: venda.
+- **Certo:** compra a R$ 25,60 (dia 13), vende a R$ 37,40 (dia 39): **+46,1%**, e R$ 1.000 viram R$ 1.461.
+- **Errado:** de lado, do dia 42 ao 51, são 5 compras e 5 vendas: **−10,8%** somadas, e R$ 1.000 viram R$ 892. A cena de hoje chama de sinal que funciona uma compra a R$ 31,00 com venda a R$ 28,00, que perde 9,7%.
+- Uma frase sobre a terceira média: é opcional, costuma ser bem longa e serve de filtro (só comprar com o preço acima dela). Evita comprar no meio de uma queda, mas não resolve o preço de lado: nesta série, não barra nenhuma das 5 compras ruins.
+
+**Decidido em 24/12/2026, com o desenho da cena:**
+- **O fecho é o de dois quadros:** a mesma regra em dois mercados, um ao lado do outro, tocando ao mesmo tempo, com R$ 1.000 em cada um. Cada quadro mostra o dinheiro correndo, o número de compras e, no fim, o resultado: R$ 1.461 (+46,1%) contra R$ 892 (−10,8%).
+- **A conta:** os fechamentos descem do gráfico para a coluna do próprio dia e viram soma ÷ 3 e soma ÷ 5; o resultado sobe e vira o ponto da média. No dia seguinte a janela da soma anda uma coluna.
+- **O gráfico aproxima e abre:** de perto na conta, no cruzamento da venda e no trecho de lado; inteiro para mostrar o resultado.
+- **Verde e vermelho são só do resultado.** Compra é a seta para cima num círculo cheio, venda é a seta para baixo num círculo vazado.
+- **Quando não confiar:** as médias se cruzando todo dia, por centavos, são o sinal de preço de lado.
+- São 5 passos, em 68 segundos.
+- **Um tópico só:** a cena, com a conta e a leitura, fica com o nome "Médias móveis", e o tópico curto que só dizia o que elas são sai. A escolha do número de dias (3, 10 ou 20) fica fora.
+
+**Custo:** o desenho está pronto e vira cena no app. Aprovada, a parte comum (marca de compra e venda, resultado, dia no eixo) vira peça de `figure/`, e as outras cenas a reaproveitam. Se for reprovada, o roteiro é corrigido aqui, e os cards das outras cenas mudam junto.
+
+**Aceite:** o estilo foi aprovado num playtest da cena no app; com o texto ao lado coberto, dá para dizer quando comprar, quando vender e quando não confiar; os resultados estão cobertos por teste.
 
 <a id="f474"></a>
 **F474 — Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. A animação destes tópicos foi aprovada: o card conserta o pedaço apontado e mantém o resto da cena como está. Não espera a cena piloto.
