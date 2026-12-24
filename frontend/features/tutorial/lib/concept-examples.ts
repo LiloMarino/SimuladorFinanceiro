@@ -58,8 +58,6 @@ export const leftAfterSale = (price: number) => price * MARGIN_EXAMPLE.size - MA
 
 // Médias móveis
 
-/** Fechamentos de 14 pregões. */
-export const AVERAGE_PRICES = [30, 29, 30, 28, 27, 28, 26, 25, 27, 28, 31, 30, 32, 33] as const;
 export const SHORT_PERIOD = 3;
 export const LONG_PERIOD = 5;
 
@@ -995,10 +993,10 @@ function storyline<S extends object>(initial: S, ...cues: [Cue<S>, ...Cue<S>[]])
 }
 
 /**
- * Como ler as médias móveis. Cada trecho para um quadro antes do seguinte: a fala e a câmera de um passo começam no
+ * Médias móveis. Cada trecho para um quadro antes do seguinte: a fala e a câmera de um passo começam no
  * `start` dele.
  */
-export const READING_AVERAGES_TIMELINE = storyline(
+export const MOVING_AVERAGES_TIMELINE = storyline(
   { until: 0 },
   [0, 0, { until: 12.45 }],
   [12.5, 1, { until: 21.45 }],

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crossovers } from "@/features/variable-income/lib/crossovers";
 import {
-  AVERAGE_PRICES,
   BANK_TIMELINE,
   BROKER_TIMELINE,
   CAPITAL_TIMELINE,
@@ -181,9 +179,6 @@ import {
 import { BACKTEST_RUN } from "./backtest-futures-runs";
 import { findTopic } from "./topics";
 
-const points = (values: (number | null)[]) =>
-  values.flatMap((value, index) => (value === null ? [] : [{ date: String(index), value }]));
-
 describe("alavancagem", () => {
   it("vai de 100% a 125% quando a ação cai 10%", () => {
     const { before, after, loss, lossOfOwn } = leverageExample();
@@ -212,20 +207,10 @@ describe("corte de perdas forçado", () => {
 
 describe("médias móveis", () => {
   it("só existem com a janela completa", () => {
-    const short = simpleAverage(AVERAGE_PRICES, SHORT_PERIOD);
+    const closes = [30, 27, 33, 24, 36];
 
-    expect(short.slice(0, 2)).toEqual([null, null]);
-    expect(short[2]).toBeCloseTo(89 / 3);
-    expect(simpleAverage(AVERAGE_PRICES, LONG_PERIOD)[3]).toBeNull();
-  });
-
-  it("a média curta cruza a longa para cima no dia 11, uma única vez", () => {
-    const found = crossovers(
-      points(simpleAverage(AVERAGE_PRICES, SHORT_PERIOD)),
-      points(simpleAverage(AVERAGE_PRICES, LONG_PERIOD)),
-    );
-
-    expect(found).toEqual([{ date: "10", direction: "up" }]);
+    expect(simpleAverage(closes, SHORT_PERIOD)).toEqual([null, null, 30, 28, 31]);
+    expect(simpleAverage(closes, LONG_PERIOD)).toEqual([null, null, null, null, 30]);
   });
 });
 
@@ -294,7 +279,6 @@ describe("texto dos passos", () => {
     expect(findTopic("correlation").steps.join(" ")).toContain("−0,95");
     expect(findTopic("order-types").steps.join(" ")).toContain("R$ 12,36");
     expect(findTopic("order-types").steps.join(" ")).toContain("R$ 24");
-    expect(findTopic("moving-averages").steps.join(" ")).not.toContain("cruza");
   });
 });
 

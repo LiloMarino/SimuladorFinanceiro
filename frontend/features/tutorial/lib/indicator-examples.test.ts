@@ -208,7 +208,7 @@ describe("como ler as médias móveis", () => {
   });
 
   it("o texto dos passos cita os números do exemplo", () => {
-    const steps = findTopic("reading-averages").steps.join(" ");
+    const steps = findTopic("moving-averages").steps.join(" ");
 
     expect(steps).toContain("no dia 13, a R$ 25,60");
     expect(steps).toContain("No dia 39, a R$ 37,40: **+46,1%**");

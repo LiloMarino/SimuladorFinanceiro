@@ -60,7 +60,7 @@ import {
   TREASURY_TIMELINE,
   VOTER_AFFINITY_TIMELINE,
   WELFARE_TIMELINE,
-  READING_AVERAGES_TIMELINE,
+  MOVING_AVERAGES_TIMELINE,
 } from "./concept-examples";
 
 /** Parte da linha do tempo da animação: a partir de `start` (s) vale o passo `step` do texto. */
@@ -1047,36 +1047,11 @@ const registry = {
     kind: "concept",
     title: "Médias móveis",
     minutes: 1,
-    summary: "O preço sem o sobe e desce do dia: a média curta e a longa.",
+    summary: "O que são as médias do preço, o que o cruzamento delas sinaliza e quando ele falha.",
     screens: ["/variable-income/:ticker"],
-    intro:
-      "O fechamento muda todo dia e embaralha a leitura. A média móvel alisa a linha para você enxergar a tendência.",
-    steps: [
-      "O **fechamento** de cada pregão sobe e desce: a linha é irregular e difícil de ler.",
-      "A **MMS 3** é a média dos últimos 3 fechamentos. Cada dia novo entra, o mais antigo sai, e a linha fica mais lisa.",
-      "A **MMS 5** olha 5 dias: fica ainda mais lisa, mas demora mais para reagir ao preço.",
-    ],
-    duration: 11,
-    beats: [
-      { start: 0, step: 0 },
-      { start: 0.6, step: 0 },
-      { start: 3.5, step: 1 },
-      { start: 7, step: 2 },
-    ],
-    loadIllustration: () => import("../topics/moving-averages"),
-  },
-  "reading-averages": {
-    id: "reading-averages",
-    group: "variable-income",
-    track: "read-chart",
-    kind: "concept",
-    title: "Como ler as médias móveis",
-    minutes: 1,
-    summary: "O que o cruzamento das médias costuma sinalizar, e quando ele falha.",
-    screens: [],
     intro: "O cruzamento de duas médias do preço é um sinal de compra ou de venda. Ele nem sempre acerta.",
     steps: [
-      "A **média móvel** é a média dos últimos fechamentos: a curta usa 3 dias e a longa, 5.",
+      "A **média móvel (MMS)** é a média dos últimos fechamentos: 3 dias na curta, 5 na longa.",
       "A curta passa **para cima** da longa: **compra**. Aqui, no dia 13, a R$ 25,60.",
       "A curta passa **para baixo** da longa: **venda**. No dia 39, a R$ 37,40: **+46,1%**.",
       "De lado, as médias se cruzam todo dia: 5 compras, 5 vendas e **−10,8%**.",
@@ -1087,8 +1062,8 @@ const registry = {
       bad: "preço de lado. As perdas pequenas se somam.",
     },
     duration: 68,
-    beats: READING_AVERAGES_TIMELINE,
-    loadIllustration: () => import("../topics/reading-averages"),
+    beats: MOVING_AVERAGES_TIMELINE,
+    loadIllustration: () => import("../topics/moving-averages"),
   },
   "forced-loss-cut": {
     id: "forced-loss-cut",

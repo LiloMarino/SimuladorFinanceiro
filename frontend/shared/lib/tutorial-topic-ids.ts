@@ -20,7 +20,6 @@ export const TOPIC_IDS = [
   "margin-buy",
   "short-sell",
   "moving-averages",
-  "reading-averages",
   "fibonacci",
   "volume",
   "bollinger-bands",
