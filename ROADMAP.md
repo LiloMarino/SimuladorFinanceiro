@@ -63,7 +63,6 @@
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
-| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | Baixo | Excelente | ⏳ |
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | Alto | Bom | ⏳ |
@@ -71,7 +70,7 @@
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -111,6 +110,7 @@
 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 | — | — | — | ✅ |
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | — | — | ✅ |
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | — | — | ✅ |
+| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
 
@@ -126,13 +126,13 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 8/30 concluídos
+> **Progresso:** 9/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ✅ Concluído |
 | 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | — | ⏳ Pendente |
-| 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | — | ⏳ Pendente |
+| 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | — | ✅ Concluído |
 | 4 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | [F473](#f473) | ⏳ Pendente |
 | 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
 | 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
@@ -203,7 +203,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 7 | Médio | Excelente | ⏳ |
-| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 · 3º | 0 | Baixo | Excelente | ⏳ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 · 11º | 0 | Médio | Bom | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
@@ -247,7 +246,6 @@
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
-| **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
 | **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
@@ -660,26 +658,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 
 **Aceite:** o estilo foi aprovado num playtest da cena no app; com o texto ao lado coberto, dá para dizer quando comprar, quando vender e quando não confiar; os resultados estão cobertos por teste.
 
-<a id="f474"></a>
-**F474 — Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. A animação destes tópicos foi aprovada: o card conserta o pedaço apontado e mantém o resto da cena como está. Não espera a cena piloto.
-
-1. **"Aplicar em renda fixa", o título do exemplo** (`topics/apply-fixed-income.tsx`). A cena aplica na oferta rara do mês (`STAGE_FI_RARE_OFFER`, 110% do CDI com teto de R$ 20.000 por jogador), que é exceção. Passa a usar um CDB comum, das ofertas sempre disponíveis, e a frase do teto sai do passo 1.
-2. **O mesmo tópico, voltar do passo 5 ao 4.** O passo 4 reaparece já resgatado. A cena clica em "Resgatar tudo" na boleta de verdade, e a boleta guarda esse estado quando se volta. Cada resgate remonta a sua boleta ao entrar no passo, para a cena ser sempre a mesma, venha o jogador de onde vier.
-3. **O mesmo tópico, os focos.** No fim aparecem "Seu CDB R$ 5.575,81" em cima e "R$ 5.475,04 no caixa" embaixo, e o realce vai para o número maior: o alvo é o primeiro negrito do cartão, e não o valor do caixa. A cena ganha uma fala curta por foco, na ordem da conta: quanto valia, o imposto que sai (R$ 100,77) e quanto caiu no caixa. Só a peça de que a fala trata fica acesa.
-4. **"Emissão de cotas"** (`topics/fund-issuance.tsx`). São emitidas 500 cotas e o jogador também tem 500. A emissão muda de tamanho, e a parte dele continua sendo 10% das que existem, para um número não se passar pelo outro.
-5. **"Pegar crédito"** (`topics/take-loan.tsx`). O diálogo "Revisar e assinar" passa da área da animação. Ele cabe inteiro no palco, com os botões à vista, em 1920 e em 1366×768.
-6. **"Juro do empréstimo e Tabela Price"** (`topics/loan-rate.tsx`). O passo 2, do piso "renda fixa mais cara do dia mais 0,5 ponto", sai: é regra de equilíbrio do jogo e mora na docs. Do passo 1 a cena vai direto à Tabela Price, que passa a dizer **amortização** com todas as letras: a parte da parcela que abate a dívida. Na 1ª parcela de R$ 2.402, R$ 586 são juro e R$ 1.816 amortizam; na última, R$ 28 são juro e o resto amortiza.
-7. **"Retorno sobre o aportado"**: só o texto do "Ruim"; a cena não muda. "Comparar com o retorno anual" não é um mau resultado. Entra o erro de leitura que custa caro: olhar a porcentagem sem o tempo. +10% em um ano é bom; os mesmos +10% em dez anos perdem para o CDI.
-8. **"O regime CLT"** (`topics/clt-regime.tsx`): a cena é uma das melhores do Como jogar e não muda. O passo 4 fala em "40% de multa a seu favor" e não diz quem paga a quem. Passa a dizer: a multa é da **empresa**, que demitiu sem justa causa, e vai para **você**; aqui, 40% de R$ 42.548 = **R$ 17.019**. Quem sai do emprego por conta própria não a recebe: trocar de profissão no jogo devolve o FGTS sem ela.
-9. **"O Auxílio e o Pé-de-Meia"** (`topics/welfare.tsx`): o visual fica, e os passos 1 e 2 mostram a conta.
-   - **"Conta" vira "despesa do mês"**, no texto e no rótulo da coluna, que hoje se lê como uma conta de luz. A coluna começa em R$ 2.400, e a tarifa social tira 15% à vista: R$ 2.040. A dica diz que, na vida real, a tarifa social é o desconto na conta de luz.
-   - **A sobra aparece antes do depósito:** entram R$ 3.800, saem R$ 2.040, sobram **R$ 1.760**; o governo põe 20% disso no cofre, **R$ 352**.
-   - **O rendimento da renda fixa conta na sobra, até o teto.** Com mais R$ 300 de rendimento, a sobra vai a R$ 2.060, e 20% dariam R$ 412: o depósito para em **R$ 380**, 10% da renda. O teto entra na cena como a linha que o depósito não passa.
-
-**Custo:** ajuste de cena pronta, para o Sonnet. O item 3 pede conferir a cena rodando, passo a passo, para a frente e para trás.
-
-**Aceite:** ir e voltar por todos os passos de "Aplicar em renda fixa" mostra sempre a mesma cena; os números novos saem dos dados do exemplo e estão cobertos por teste.
-
 <a id="f475"></a>
 **F475 — Tutoriais de imposto, marcação a mercado, amortização e juro real com o dinheiro andando na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. As cenas de IR e IOF e de quitar antes são duas ou mais barras com cartões, o estilo banido na cena piloto (F473): o conceito foi encaixado no molde, e a cena não ensina.
 
@@ -1029,6 +1007,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 |
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 |
 | **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 |
+| **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 |
 
 <a id="f446"></a>
 **F446 — Cota de gestora que oscila todo dia.** Serve N23. Do playtest de 23/12: o preço da cota é uma linha reta, e uma compra forte deixa 20% de ágio por meses. Medido em duas partidas, o fechamento repete o do dia anterior, com volume zero, em 98% a 99% dos pregões.
@@ -1150,6 +1129,26 @@ Antes de escrever os textos, a detecção roda na base inteira de ações: o pad
 **Desempenho.** A detecção é vetorizada e, durante a partida, só relê os últimos pregões de quem está com a camada aberta. O alcance da releitura cresce com os padrões de cinco velas. Medir antes e depois: a carga do histórico inteiro de uma ação e a atualização por pregão.
 
 **Aceite:** a atualização por pregão com os padrões novos fica no mesmo patamar de hoje, medida; o teste confere que a atualização incremental dá o mesmo resultado da leitura inteira; nenhum padrão existe em um lugar e falta em outro.
+
+<a id="f474"></a>
+**F474 — Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. A animação destes tópicos foi aprovada: o card conserta o pedaço apontado e mantém o resto da cena como está. Não espera a cena piloto.
+
+1. **"Aplicar em renda fixa", o título do exemplo** (`topics/apply-fixed-income.tsx`). A cena aplica na oferta rara do mês (`STAGE_FI_RARE_OFFER`, 110% do CDI com teto de R$ 20.000 por jogador), que é exceção. Passa a usar um CDB comum, das ofertas sempre disponíveis, e a frase do teto sai do passo 1.
+2. **O mesmo tópico, voltar do passo 5 ao 4.** O passo 4 reaparece já resgatado. A cena clica em "Resgatar tudo" na boleta de verdade, e a boleta guarda esse estado quando se volta. Cada resgate remonta a sua boleta ao entrar no passo, para a cena ser sempre a mesma, venha o jogador de onde vier.
+3. **O mesmo tópico, os focos.** No fim aparecem "Seu CDB R$ 5.575,81" em cima e "R$ 5.475,04 no caixa" embaixo, e o realce vai para o número maior: o alvo é o primeiro negrito do cartão, e não o valor do caixa. A cena ganha uma fala curta por foco, na ordem da conta: quanto valia, o imposto que sai (R$ 100,77) e quanto caiu no caixa. Só a peça de que a fala trata fica acesa.
+4. **"Emissão de cotas"** (`topics/fund-issuance.tsx`). São emitidas 500 cotas e o jogador também tem 500. A emissão muda de tamanho, e a parte dele continua sendo 10% das que existem, para um número não se passar pelo outro.
+5. **"Pegar crédito"** (`topics/take-loan.tsx`). O diálogo "Revisar e assinar" passa da área da animação. Ele cabe inteiro no palco, com os botões à vista, em 1920 e em 1366×768.
+6. **"Juro do empréstimo e Tabela Price"** (`topics/loan-rate.tsx`). O passo 2, do piso "renda fixa mais cara do dia mais 0,5 ponto", sai: é regra de equilíbrio do jogo e mora na docs. Do passo 1 a cena vai direto à Tabela Price, que passa a dizer **amortização** com todas as letras: a parte da parcela que abate a dívida. Na 1ª parcela de R$ 2.402, R$ 586 são juro e R$ 1.816 amortizam; na última, R$ 28 são juro e o resto amortiza.
+7. **"Retorno sobre o aportado"**: só o texto do "Ruim"; a cena não muda. "Comparar com o retorno anual" não é um mau resultado. Entra o erro de leitura que custa caro: olhar a porcentagem sem o tempo. +10% em um ano é bom; os mesmos +10% em dez anos perdem para o CDI.
+8. **"O regime CLT"** (`topics/clt-regime.tsx`): a cena é uma das melhores do Como jogar e não muda. O passo 4 fala em "40% de multa a seu favor" e não diz quem paga a quem. Passa a dizer: a multa é da **empresa**, que demitiu sem justa causa, e vai para **você**; aqui, 40% de R$ 42.548 = **R$ 17.019**. Quem sai do emprego por conta própria não a recebe: trocar de profissão no jogo devolve o FGTS sem ela.
+9. **"O Auxílio e o Pé-de-Meia"** (`topics/welfare.tsx`): o visual fica, e os passos 1 e 2 mostram a conta.
+   - **"Conta" vira "despesa do mês"**, no texto e no rótulo da coluna, que hoje se lê como uma conta de luz. A coluna começa em R$ 2.400, e a tarifa social tira 15% à vista: R$ 2.040. A dica diz que, na vida real, a tarifa social é o desconto na conta de luz.
+   - **A sobra aparece antes do depósito:** entram R$ 3.800, saem R$ 2.040, sobram **R$ 1.760**; o governo põe 20% disso no cofre, **R$ 352**.
+   - **O rendimento da renda fixa conta na sobra, até o teto.** Com mais R$ 300 de rendimento, a sobra vai a R$ 2.060, e 20% dariam R$ 412: o depósito para em **R$ 380**, 10% da renda. O teto entra na cena como a linha que o depósito não passa.
+
+**Custo:** ajuste de cena pronta, para o Sonnet. O item 3 pede conferir a cena rodando, passo a passo, para a frente e para trás.
+
+**Aceite:** ir e voltar por todos os passos de "Aplicar em renda fixa" mostra sempre a mesma cena; os números novos saem dos dados do exemplo e estão cobertos por teste.
 
 ---
 
