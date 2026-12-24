@@ -730,9 +730,11 @@ Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a dist
    - o caixa aparece desde o começo, em R$ 0, com a frase "Todo o dinheiro está aplicado";
    - chega a conta de R$ 3.000. Primeiro só o de liquidez diária: ele resgata e paga;
    - depois só o de 2 anos: o resgate está trancado, o caixa vai a −R$ 3.000 e entra o cheque especial;
-   - resultado: o juro da dívida ao lado do que o prazo rendeu a mais, e a dívida come o ganho. Conclusão: "dever para não mexer na aplicação custa mais do que ela rende a mais".
+   - resultado: o juro da dívida ao lado do que o prazo rendeu a mais, e a dívida come o ganho.
    
-   O empréstimo entra como uma segunda barra no resultado, e não como uma segunda história: contar as duas dobraria a cena para chegar à mesma lição. Os números saem de `concept-examples.ts`, com as taxas do jogo, e o texto diz por quanto tempo a dívida dura.
+   O empréstimo entra como uma barra no resultado, e não como uma segunda história: contar as duas dobraria a cena para chegar à mesma lição. Os números saem de `concept-examples.ts`, com as taxas do jogo, e o texto diz por quanto tempo a dívida dura.
+
+   **Decidido em 24/12/2026:** o empréstimo curto custa menos que o ganho do prazo (R$ 124 em 6 meses, contra R$ 351 de ganho e R$ 487 de cheque especial em 2 meses). Por isso ele aparece como terceira barra, e a conclusão muda: "O cheque especial come todo o ganho do prazo. Se a conta apertar, um empréstimo curto sai mais barato".
 
 **Aceite:** cada número da cena e do texto vem de `concept-examples.ts` e está coberto pelo teste; nenhum passo depende de um valor que a cena não mostra.
 
