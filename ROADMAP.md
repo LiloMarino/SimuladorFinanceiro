@@ -47,7 +47,6 @@
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | — | — | 🔍 |
 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | — | — | 🔍 |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | — | — | 🔍 |
-| [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | Baixo | Excelente | ⏳ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | 🔍 |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | — | — | — | 🔍 |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
@@ -71,7 +70,7 @@
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (29 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -103,6 +102,7 @@
 | **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471) | — | — | ✅ |
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
+| [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
 
@@ -118,7 +118,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 0/22 concluídos
+> **Progresso:** 1/22 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -131,7 +131,7 @@
 | 7 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ⏳ Pendente |
 | 8 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ⏳ Pendente |
 | 9 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ⏳ Pendente |
-| 10 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ⏳ Pendente |
+| 10 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
 | 11 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ⏳ Pendente |
 | 12 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
 | 13 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
@@ -195,7 +195,6 @@
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 · 7º | 0 | Baixo | Excelente | ⏳ |
 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 · 8º | 0 | Médio | Bom | ⏳ |
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 · 9º | 0 | Médio | Bom | ⏳ |
-| [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 · 10º | 0 | Baixo | Excelente | ⏳ |
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 · 11º | 6 | Médio | Bom | ⏳ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 15º | 0 | — | — | 🔍 |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 16º | 1 | — | — | 🔍 |
@@ -225,7 +224,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
-| **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | — | Alto | Médio | Alto | Bom |
@@ -304,19 +302,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Estatal:** a queixa de que ela também varia pouco é medida antes, na mesma partida de teste. O card só mexe nela se a medida confirmar.
 
 **Aceite:** numa partida de teste de dois anos, a cota fecha diferente do dia anterior em pelo menos 95% dos pregões, e o ágio de uma compra forte isolada some no pregão seguinte sem negócio.
-
-<a id="f450"></a>
-**F450 — Tesouro Selic na renda fixa automática e no rebalanceamento.** Serve N4. Do playtest de 23/12: não dá para mandar a estratégia aplicar todo o caixa no Tesouro Selic. O título já existe no jogo (`backend/features/fixed_income/treasury.py`, três anos, SELIC + 0,10 ponto), e nenhuma regra justifica a ausência dele.
-
-**Mecanismo.**
-- **Renda fixa automática** (`backend/features/strategy/fixed_income.py`): a opção `selic` entra em `INDEXERS`, ligada a `RateIndexType.SELIC`, e nas opções do parâmetro "Indexador", com a frase e a dica no molde das outras. O texto do parâmetro e a descrição da estratégia passam a citar a SELIC.
-- **Liquidez diária:** o Tesouro não marca `daily_liquidity`, então `selic` entra em `NO_DAILY_LIQUIDITY` e o `validate` recusa a combinação, como já faz com o IPCA+ e o prefixado.
-- **Rebalanceamento por meta** (`backend/features/strategy/rebalance.py`): `TargetKind` ganha `TREASURY_SELIC`, que entra em `_TREASURY_INDEX`, em `_KIND_OPTIONS` e em `KIND_NAMES` (`base_strategy.py`).
-- **Taxa comparada:** conferir que `_net_rate` e `_rate_text` leem o título pós-fixado na SELIC, com um ramo próprio para o texto "SELIC + 0,10%".
-- O formulário do front monta as opções a partir do que o backend manda; `pnpm openapi` regenera os tipos.
-- **Documentação:** o catálogo de estratégias cita a opção nova.
-
-**Aceite:** um teste em que a estratégia, com o indexador na SELIC, aplica o caixa de cada pregão no Tesouro Selic, e outro em que o rebalanceamento mantém o alvo dele.
 
 <a id="f457"></a>
 **F457 — Correções da 5.1.0.** O lote de consertos da versão: dois defeitos vistos numa partida com a expansão Governo e os achados do playtest de 23/12/2026.
@@ -831,7 +816,22 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 
 ## ✅ Concluído
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve | D# | Marco |
+| --- | --- | --- | --- | --- | --- |
+| **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
+
+<a id="f450"></a>
+**F450 — Tesouro Selic na renda fixa automática e no rebalanceamento.** Serve N4. Do playtest de 23/12: não dá para mandar a estratégia aplicar todo o caixa no Tesouro Selic. O título já existe no jogo (`backend/features/fixed_income/treasury.py`, três anos, SELIC + 0,10 ponto), e nenhuma regra justifica a ausência dele.
+
+**Mecanismo.**
+- **Renda fixa automática** (`backend/features/strategy/fixed_income.py`): a opção `selic` entra em `INDEXERS`, ligada a `RateIndexType.SELIC`, e nas opções do parâmetro "Indexador", com a frase e a dica no molde das outras. O texto do parâmetro e a descrição da estratégia passam a citar a SELIC.
+- **Liquidez diária:** o Tesouro não marca `daily_liquidity`, então `selic` entra em `NO_DAILY_LIQUIDITY` e o `validate` recusa a combinação, como já faz com o IPCA+ e o prefixado.
+- **Rebalanceamento por meta** (`backend/features/strategy/rebalance.py`): `TargetKind` ganha `TREASURY_SELIC`, que entra em `_TREASURY_INDEX`, em `_KIND_OPTIONS` e em `KIND_NAMES` (`base_strategy.py`).
+- **Taxa comparada:** conferir que `_net_rate` e `_rate_text` leem o título pós-fixado na SELIC, com um ramo próprio para o texto "SELIC + 0,10%".
+- O formulário do front monta as opções a partir do que o backend manda; `pnpm openapi` regenera os tipos.
+- **Documentação:** o catálogo de estratégias cita a opção nova.
+
+**Aceite:** um teste em que a estratégia, com o indexador na SELIC, aplica o caixa de cada pregão no Tesouro Selic, e outro em que o rebalanceamento mantém o alvo dele.
 
 ---
 
