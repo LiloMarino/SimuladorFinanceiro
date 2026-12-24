@@ -4,6 +4,7 @@ import type { Comanager } from "./fund-comanagers";
 export type FundDialog =
   | "invite"
   | "fees"
+  | "risk"
   | "distribution"
   | "offer"
   | "issuance"

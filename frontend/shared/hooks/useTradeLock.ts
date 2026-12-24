@@ -8,10 +8,10 @@ import { isSovereignAccount } from "@/shared/lib/active-account";
 /**
  * Por que as boletas estão travadas: o automático opera pela conta ativa (a pessoal ou a da gestora), o
  * presidente não opera enquanto governa, a gestora ativa fica parada porque o gestor governa e ela não
- * tem estratégia nem co-gestor, ou o jogador foi eliminado (perdeu a assembleia da própria gestora) e só assiste.
+ * tem estratégia nem co-gestor, ou o jogador foi eliminado (perdeu a própria gestora, na assembleia ou na quebra) e só assiste.
  */
 export type TradeLock =
-  | { reason: "eliminated"; since: string }
+  | { reason: "eliminated"; since: string; broke: boolean }
   | { reason: "automatic" }
   | { reason: "fund-automatic"; name: string; until: string | null }
   | { reason: "president"; until: string }
@@ -26,8 +26,10 @@ export function useTradeLock(): TradeLock | null {
   const { data: government } = useGovernmentStatus({ enabled: !!simulation?.simulation?.government_enabled });
 
   // A eliminação vale em qualquer conta: o jogador só assiste
-  const eliminatedOn = accounts?.find((account) => account.fund_id === null)?.eliminated_on;
-  if (eliminatedOn) return { reason: "eliminated", since: eliminatedOn };
+  const personal = accounts?.find((account) => account.fund_id === null);
+  if (personal?.eliminated_on) {
+    return { reason: "eliminated", since: personal.eliminated_on, broke: personal.eliminated_by_break };
+  }
 
   // Com uma gestora ativa vale o estado dela, não o da conta pessoal: a estratégia da gestora trava a carteira dela
   // O automático solta a carteira da gestora; o fim do mandato só aparece quando o gestor governa

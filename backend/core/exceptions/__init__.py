@@ -22,6 +22,10 @@ class InsufficentCashError(ForbiddenError):
         super().__init__(detail=detail)
 
 
+class LeverageLimitError(InsufficentCashError):
+    """A gestora não pode abrir a operação alavancada: o limite do tipo, as cotas de quem gere ou a fusão."""
+
+
 class InsufficentPositionError(ForbiddenError):
     """O usuário não possui posição suficiente para completar a operação."""
 

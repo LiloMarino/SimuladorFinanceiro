@@ -6,13 +6,14 @@ import { MetricLabel } from "@/shared/components/metric-hint";
 import { ReturnKpi, TotalReturnKpi } from "@/shared/components/fund-metrics-row";
 import { StackedBar } from "@/shared/components/stacked-bar";
 import { DIVIDEND_YIELD } from "@/shared/lib/fund-metrics";
-import { fundStage } from "@/shared/lib/fund-view";
+import { debtsOf, fundStage } from "@/shared/lib/fund-view";
 import { cn } from "@/shared/lib/utils";
-import { displayMoney, displayMonthName, displayPercent } from "@/shared/lib/utils/display";
+import { displayList, displayMoney, displayMonthName, displayPercent } from "@/shared/lib/utils/display";
 import type { FundAssemblyAgenda, FundDetails } from "@/types";
 import { HOLDING_CLASSES } from "../../lib/fund-classes";
 import type { FundTabActions } from "../../lib/fund-tabs";
 import { fundYield } from "../../lib/fund-yield";
+import { FundLeverageCard } from "../fund-leverage-card";
 import { FundPriceChart } from "../fund-price-chart";
 
 type OverviewTabProps = { fund: FundDetails; actions: Pick<FundTabActions, "goTo"> };
@@ -67,6 +68,7 @@ const VOTING_NOTE: Record<FundAssemblyAgenda, string> = {
   REPLACE_MANAGER: "Os cotistas decidem quem gere a gestora",
   MERGE: "Os cotistas decidem se as duas gestoras viram uma",
   FEE_INCREASE: "Os cotistas decidem se a taxa sobe",
+  RISK_TYPE_CHANGE: "Os cotistas decidem se o tipo da gestora muda",
 };
 
 /** O card "Agora na gestora": o que está em andamento e para onde ir ver. */
@@ -106,7 +108,8 @@ function NowCard({ fund, actions }: { fund: FundDetails; actions: Pick<FundTabAc
 
 /** O card "Composição": a barra do patrimônio por classe e as dívidas que saem dele. */
 function CompositionCard({ fund, actions }: { fund: FundDetails; actions: Pick<FundTabActions, "goTo"> }) {
-  const debts = Number(fund.fees.loan_debt) + Number(fund.fees.payable);
+  const debts = debtsOf(fund.fees).filter((debt) => debt.value > 0);
+  const owed = debts.reduce((sum, debt) => sum + debt.value, 0);
 
   return (
     <FundSection title="Composição">
@@ -129,9 +132,9 @@ function CompositionCard({ fund, actions }: { fund: FundDetails; actions: Pick<F
             </li>
           ))}
         </ul>
-        {debts > 0 && (
+        {owed > 0 && (
           <p className="text-xs text-muted-foreground">
-            Dívidas de {displayMoney(debts)} (empréstimo e taxa a pagar) saem do patrimônio.
+            Dívidas de {displayMoney(owed)} ({displayList(debts.map((debt) => debt.name))}) saem do patrimônio.
           </p>
         )}
         <Button size="xs" variant="link-fund" className="justify-self-start" onClick={() => actions.goTo("report")}>
@@ -146,8 +149,9 @@ function CompositionCard({ fund, actions }: { fund: FundDetails; actions: Pick<F
 export function OverviewTab({ fund, actions }: OverviewTabProps) {
   if (fundStage(fund) === "closed") {
     return (
-      <div className="pt-3">
+      <div className="grid gap-5 pt-3">
         <ClosedOverview onSteps={() => actions.goTo("actions")} />
+        <FundLeverageCard fund={fund} />
       </div>
     );
   }
@@ -158,6 +162,7 @@ export function OverviewTab({ fund, actions }: OverviewTabProps) {
       <div className="grid gap-5">
         <ReturnsCard fund={fund} />
         <NowCard fund={fund} actions={actions} />
+        <FundLeverageCard fund={fund} />
       </div>
       <div className="xl:col-span-2">
         <CompositionCard fund={fund} actions={actions} />

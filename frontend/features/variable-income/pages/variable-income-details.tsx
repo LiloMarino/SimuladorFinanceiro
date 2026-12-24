@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import { isSovereignAccount } from "@/shared/lib/active-account";
@@ -56,6 +56,9 @@ function FundStockLoader({ stock, fundId }: { stock: StockDetails; fundId: numbe
   }
 
   if (!fund) return <DetailSkeleton />;
+
+  // A cota encerrada não tem mais mercado: o que resta dela está na página da gestora
+  if (fund.status !== "open") return <Navigate to={`/funds/${fund.id}`} replace />;
 
   return <StockDetailsBody key={stock.ticker} stock={stock} fund={fund} stateCompany={null} />;
 }

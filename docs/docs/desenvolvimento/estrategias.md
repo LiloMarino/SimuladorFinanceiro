@@ -129,7 +129,7 @@ As operações de crédito passam pelas mesmas regras da tela de Crédito (nota,
 
 ## Alavancagem
 
-Uma estratégia declara `supports_leverage = True` quando a regra dela continua valendo com dinheiro emprestado: comprar e segurar, rebalanceamento, cruzamento de médias, RSI, Bandas de Bollinger, Termômetro do mercado, rompimento de volume, momentum de 12 meses, dividendos, estatais e cotas de fundos. Ela recebe da base dois parâmetros: **Alavancar** (`leverage`, tipo `BOOLEAN`, desligado por padrão) e **Dívida-alvo** (`target_debt`, em % do patrimônio, de 5 a 50, padrão 20, habilitado só com Alavancar ligado). O catálogo expõe `supports_leverage`, e a gestora não alavanca.
+Uma estratégia declara `supports_leverage = True` quando a regra dela continua valendo com dinheiro emprestado: comprar e segurar, rebalanceamento, cruzamento de médias, RSI, Bandas de Bollinger, Termômetro do mercado, rompimento de volume, momentum de 12 meses, dividendos, estatais e cotas de fundos. Ela recebe da base dois parâmetros: **Alavancar** (`leverage`, tipo `BOOLEAN`, desligado por padrão) e **Dívida-alvo** (`target_debt`, em % do patrimônio, de 5 a 50, padrão 20, habilitado só com Alavancar ligado). O catálogo expõe `supports_leverage`, e na conta da gestora a estratégia não toma crédito.
 
 Com Alavancar ligado, o motor roda a política comum de [leverage.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/leverage.py) antes de montar o contexto que a estratégia lê. A estratégia já vê o caixa e a dívida atualizados e não precisa conhecer a política:
 

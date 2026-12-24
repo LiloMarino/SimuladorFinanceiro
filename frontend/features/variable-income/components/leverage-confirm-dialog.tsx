@@ -24,6 +24,8 @@ type LeverageConfirmDialogProps = {
   ticker: string;
   /** A operação que a ordem abre; nulo com o diálogo fechado */
   leverage: LeveragePreview | null;
+  /** A ordem sai da conta de uma gestora: o texto fala dela, e não do jogador */
+  byFund?: boolean;
   pending: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -39,11 +41,14 @@ export function LeverageConfirmDialog({
   onCancel,
   onConfirm,
   container,
+  byFund = false,
 }: LeverageConfirmDialogProps) {
   return (
     <AlertDialog open={leverage !== null} onOpenChange={(open) => !open && !pending && onCancel()}>
       <AlertDialogContent container={container}>
-        {leverage && <Body ticker={ticker} leverage={leverage} pending={pending} onConfirm={onConfirm} />}
+        {leverage && (
+          <Body ticker={ticker} leverage={leverage} byFund={byFund} pending={pending} onConfirm={onConfirm} />
+        )}
       </AlertDialogContent>
     </AlertDialog>
   );
@@ -54,20 +59,29 @@ function Body({
   leverage,
   pending,
   onConfirm,
-}: Pick<LeverageConfirmDialogProps, "ticker" | "pending" | "onConfirm"> & { leverage: LeveragePreview }) {
+  byFund,
+}: Pick<LeverageConfirmDialogProps, "ticker" | "pending" | "onConfirm"> & {
+  leverage: LeveragePreview;
+  byFund: boolean;
+}) {
   const short = leverage.side === "short";
   const quantity = displayQuantity(leverage.quantity);
   const value = Number(leverage.value);
   const price = value / Number(leverage.quantity);
   const own = Number(leverage.own_cash) + Number(leverage.own_fi);
   const loss = value * RISK_MOVE;
-  const guarantee = short ? shortGuaranteeRow(leverage) : null;
-  const dividends = short ? trailingDividendRow(leverage) : null;
+  const guarantee = short ? shortGuaranteeRow(leverage, byFund) : null;
+  const dividends = short ? trailingDividendRow(leverage, byFund) : null;
+  // Quem opera e de quem é a parte posta na operação
+  const who = byFund ? "a gestora" : "você";
+  const Who = byFund ? "A gestora" : "Você";
+  const share = byFund ? "parte da gestora" : "sua parte";
+  const Share = byFund ? "Parte da gestora" : "Sua parte";
 
   // O exemplo de risco: a alta que machuca quem vendeu, a queda que machuca quem comprou
   const risk = short
-    ? `Se ${ticker} subir ${displayPercent(RISK_MOVE, 0)}, de ${displayMoney(price)} para ${displayMoney(price * (1 + RISK_MOVE))}, você perde ${displayMoney(loss)}. A alta não tem teto, e a perda pode passar da garantia.`
-    : `Se ${ticker} cair ${displayPercent(RISK_MOVE, 0)}, de ${displayMoney(price)} para ${displayMoney(price * (1 - RISK_MOVE))}, você perde ${displayMoney(loss)}${own > 0 ? `, ${displayPercent(loss / own, 0)} da sua parte de ${displayMoney(own)}` : ""}. O empréstimo segue a pagar por inteiro.`;
+    ? `Se ${ticker} subir ${displayPercent(RISK_MOVE, 0)}, de ${displayMoney(price)} para ${displayMoney(price * (1 + RISK_MOVE))}, ${who} perde ${displayMoney(loss)}. A alta não tem teto, e a perda pode passar da garantia.`
+    : `Se ${ticker} cair ${displayPercent(RISK_MOVE, 0)}, de ${displayMoney(price)} para ${displayMoney(price * (1 - RISK_MOVE))}, ${who} perde ${displayMoney(loss)}${own > 0 ? `, ${displayPercent(loss / own, 0)} da ${share} de ${displayMoney(own)}` : ""}. O empréstimo segue a pagar por inteiro.`;
 
   return (
     <>
@@ -76,9 +90,10 @@ function Body({
           {short ? `Vender ${quantity} ${ticker} a descoberto?` : `Comprar ${quantity} ${ticker} com margem?`}
         </AlertDialogTitle>
         <AlertDialogDescription>
+          {Who}{" "}
           {short
-            ? "Você vende ações emprestadas de outros jogadores e precisa recomprá-las depois. Ganha se o preço cair e perde se subir."
-            : "Você paga uma parte e toma o resto emprestado, com juros. Ganha mais se o preço subir e perde mais se cair."}
+            ? "vende ações emprestadas de outros jogadores e precisa recomprá-las depois. Ganha se o preço cair e perde se subir."
+            : "paga uma parte e toma o resto emprestado, com juros. Ganha mais se o preço subir e perde mais se cair."}
         </AlertDialogDescription>
       </AlertDialogHeader>
 
@@ -91,15 +106,20 @@ function Body({
           note={short ? "Cobrado a cada pregão, sobre o valor vendido." : "Cobrado a cada pregão, sobre o empréstimo."}
         />
         {guarantee && <KeyValueRow label="Garantia" value={guarantee.value} note={guarantee.note} />}
-        {!short && <KeyValueRow label="Sua parte: do seu caixa" value={displayMoney(leverage.own_cash)} />}
+        {!short && (
+          <KeyValueRow
+            label={`${Share}: do ${byFund ? "caixa dela" : "seu caixa"}`}
+            value={displayMoney(leverage.own_cash)}
+          />
+        )}
         {!short && Number(leverage.own_fi) > 0 && (
           <KeyValueRow
-            label="Sua parte: renda fixa bloqueada"
+            label={`${Share}: renda fixa bloqueada`}
             value={displayMoney(leverage.own_fi)}
             note="Continua rendendo, mas não dá para resgatar enquanto durar a operação."
           />
         )}
-        {dividends && <KeyValueRow label="Você paga os proventos" value={dividends.value} note={dividends.note} />}
+        {dividends && <KeyValueRow label={`${Who} paga os proventos`} value={dividends.value} note={dividends.note} />}
         {leverage.call_price !== null && (
           <KeyValueRow
             label={

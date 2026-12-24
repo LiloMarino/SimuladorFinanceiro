@@ -57,6 +57,8 @@ def bare_simulation() -> Simulation:
     simulation._fund_preview_feed = FundPreviewFeed(simulation)
     simulation._profession_book = ProfessionBook(0)
     simulation._property_book = PropertyBook(0)
+    # Sem as expansões: nenhuma conta é do Fundo Soberano
+    simulation._government = None
     return simulation
 
 

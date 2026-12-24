@@ -18,7 +18,7 @@ import threading
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_CEILING, Decimal
 from typing import TYPE_CHECKING, NamedTuple
 from uuid import UUID
 
@@ -33,7 +33,7 @@ from backend.core.enum import (
 from backend.core.exceptions import InsufficentCashError
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.indicators import annual_index_rate
-from backend.core.money import cents
+from backend.core.money import cents, round_cents
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_business_day
 from backend.core.utils.lazy_dict import LazyDict
@@ -63,6 +63,15 @@ MARGIN_BUY_WHILE_SHORT_REFUSAL = (
 )
 
 Kind = CashflowEventType
+
+
+def opening_own_money(value: Decimal) -> Decimal:
+    """O dinheiro próprio que abrir uma operação deste valor prende.
+
+    O arredondamento é para cima: o valor cabe no limite em centavos exatamente quando a
+    quantidade cabe, e quantidade zero sempre vem com o motivo.
+    """
+    return round_cents(value * OPENING_SHARE, ROUND_CEILING)
 
 
 class LeverageRates(NamedTuple):
@@ -137,6 +146,14 @@ class LeveredBook(dict[str, LeveredState]):
     def fi_block(self) -> Decimal:
         return sum((s.fi_block for s in self.values()), ZERO)
 
+    @property
+    def collateral(self) -> Decimal:
+        return sum((s.collateral for s in self.values()), ZERO)
+
+    @property
+    def loan(self) -> Decimal:
+        return sum((s.loan for s in self.values()), ZERO)
+
 
 def replay_leverage(events: Iterable[CashflowEventDTO]) -> LeveredBook:
     """O livro depois de repetir os lançamentos da conta."""
@@ -186,7 +203,7 @@ class LeveragePlan(NamedTuple):
 
 
 class LeverageDesk:
-    """O livro e as regras das operações alavancadas de todas as contas pessoais da partida."""
+    """O livro e as regras das operações alavancadas de todas as contas da partida, pessoais e de gestoras."""
 
     def __init__(self, engine: SimulationEngine, lock: threading.RLock):
         self._engine = engine
@@ -225,10 +242,30 @@ class LeverageDesk:
         return self.book(client_id).fi_block
 
     def collateral_cash(self, client_id: UUID) -> Decimal:
-        return sum((s.collateral for s in self.book(client_id).values()), ZERO)
+        return self.book(client_id).collateral
 
     def loans(self, client_id: UUID) -> Decimal:
-        return sum((s.loan for s in self.book(client_id).values()), ZERO)
+        return self.book(client_id).loan
+
+    def own_money(self, client_id: UUID) -> Decimal:
+        """O dinheiro próprio preso nas operações.
+
+        Na venda a descoberto, a metade do valor vendido na abertura; na compra com margem, o
+        empréstimo menos a renda fixa bloqueada. A oscilação do preço fica de fora.
+        """
+        shorts = sum(
+            (
+                cents(abs(p.total_cost) * OPENING_SHARE)
+                for p in self._engine.broker.get_positions(client_id).values()
+                if p.size < 0
+            ),
+            ZERO,
+        )
+        margins = sum(
+            (max(s.loan - s.fi_block, ZERO) for s in self.book(client_id).values()),
+            ZERO,
+        )
+        return shorts + margins
 
     def blockable(self, client_id: UUID) -> Decimal:
         """O que da renda fixa de liquidez diária ainda pode virar bloqueio."""
@@ -803,6 +840,8 @@ class LeverageDesk:
                 unpaid = missing
                 self._write(client_id, ticker, Kind.LEVERAGE_LOAN_CAPITALIZED, unpaid)
             self._write(client_id, ticker, kind, amount - unpaid)
+            # O custo cobrado abate o lucro realizado, o que entrou no empréstimo também
+            self._engine.record_realized(client_id, "leverage_costs", -amount)
 
     def _pay_lenders(self, clients: Iterable[UUID]) -> None:
         """Quem empresta as ações de uma posição recebe o ganho de empréstimo sobre o valor de agora das ações emprestadas."""

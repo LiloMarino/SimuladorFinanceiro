@@ -39,6 +39,7 @@ from backend.core.enum import (
     FundComanagerEventKind,
     FundComanagerStatus,
     FundIssuanceKind,
+    FundRiskType,
     HouseResult,
     LifeEventKey,
     LoanKind,
@@ -737,6 +738,25 @@ RULES: dict[str, Rule] = {
                 proposed_management_fee=Decimal("0.03"),
             ),
             lambda c: _assembly(c, previous_management_fee=Decimal("0.02")),
+        ],
+    ),
+    "fund_assemblies_risk_types_by_agenda_check": Rule(
+        FundAssemblies,
+        lambda c: _assembly(
+            c,
+            agenda=FundAssemblyAgenda.RISK_TYPE_CHANGE.value,
+            candidate_player_id=None,
+            previous_risk_type=FundRiskType.CONSERVATIVE.value,
+            proposed_risk_type=FundRiskType.STOCK.value,
+        ),
+        [
+            lambda c: _assembly(
+                c,
+                agenda=FundAssemblyAgenda.RISK_TYPE_CHANGE.value,
+                candidate_player_id=None,
+                previous_risk_type=FundRiskType.CONSERVATIVE.value,
+            ),
+            lambda c: _assembly(c, previous_risk_type=FundRiskType.STOCK.value),
         ],
     ),
     "fund_assemblies_partner_by_agenda_check": Rule(

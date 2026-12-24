@@ -97,7 +97,9 @@ TODAY = date(2004, 9, 1)
 
 def builder() -> FundDetailsBuilder:
     engine = SimpleNamespace(
-        credit_book=SimpleNamespace(loan_debt=lambda *_args: Decimal(0))
+        credit_book=SimpleNamespace(loan_debt=lambda *_args: Decimal(0)),
+        leverage=SimpleNamespace(loans=lambda *_args: Decimal(0)),
+        short_obligation=lambda *_args: Decimal(0),
     )
     return FundDetailsBuilder(
         cast("FundBook", None),

@@ -114,8 +114,9 @@ export function TakeoverFields({ form, readOnly }: TakeoverFieldsProps) {
 
       {/* Como se vence */}
       <HowToWinAlert expansion="funds">
-        Quem perde para a assembleia a gestora que fundou sai da partida e passa a assistir. A partida acaba quando
-        sobra um jogador; se a data final chegar com mais de um de pé, vence o maior patrimônio do ranking.
+        Quem perde a gestora que fundou, para a assembleia ou porque ela quebrou, sai da partida e passa a assistir. A
+        partida acaba quando sobra um jogador; se a data final chegar com mais de um de pé, vence o maior patrimônio do
+        ranking.
       </HowToWinAlert>
     </>
   );

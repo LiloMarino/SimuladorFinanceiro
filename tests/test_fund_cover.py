@@ -127,6 +127,8 @@ def test_the_payable_fee_is_settled_by_selling_fixed_income(memory: MemoryFunds)
     setup.book.on_month(date(2020, 2, 3))
     assert fund.terms.management_fee_payable == fee - 10
     fixed = _with_fixed_income(setup, "1000000")
+    # A renda fixa mantém a gestora com patrimônio apesar da taxa a pagar
+    setup.engine.parked[setup.fund_client] = Decimal(1000)
 
     setup.tick(date(2020, 2, 4))
 

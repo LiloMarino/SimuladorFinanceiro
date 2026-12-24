@@ -17,6 +17,7 @@ from backend.core.enum import (
     FundComanagerEventKind,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
+    FundRiskType,
 )
 
 # Quatro letras e o 11 das cotas
@@ -65,6 +66,8 @@ class FundTermsDTO(BaseDTO):
     # A parte do lucro realizado que vira rendimento aos cotistas e a troca pedida (vale em `pending_from`)
     distribution_rate: Decimal = DEFAULT_DISTRIBUTION_RATE
     pending_distribution_rate: Decimal | None = None
+    # Limita quanto do patrimônio pode ficar preso em operações alavancadas
+    risk_type: FundRiskType = FundRiskType.CONSERVATIVE
     # O dia em que o gestor de hoje assumiu a gestora; nulo nas gestoras antigas que nunca listaram
     manager_since: date | None = None
     # O gestor que passou a gestão ao herdeiro na posse da presidência e retoma no fim do
@@ -89,10 +92,14 @@ class FundDTO(FundTermsDTO):
     # A gestora que incorporou esta e o dia da fusão; nulos enquanto ela existe por si
     merged_into_fund_id: int | None = None
     merged_on: date | None = None
+    # O pregão em que o patrimônio acabou e a gestora quebrou; nulo enquanto ela existe
+    broken_on: date | None = None
     # O lucro realizado desde a última data-com, por origem
     month_dividends: Decimal = Decimal(0)
     month_interest: Decimal = Decimal(0)
     month_sales_gain: Decimal = Decimal(0)
+    # O aluguel, o juro e o provento que as operações alavancadas cobraram no mês, negativo
+    month_leverage_costs: Decimal = Decimal(0)
     month_fees: Decimal = Decimal(0)
     # A taxa que o caixa não cobriu, por tipo
     management_fee_payable: Decimal = Decimal(0)
@@ -215,6 +222,9 @@ class FundAssemblyDTO(BaseDTO):
     previous_performance_fee: Decimal | None = None
     proposed_management_fee: Decimal | None = None
     proposed_performance_fee: Decimal | None = None
+    # Na pauta de troca de tipo: o de quando foi proposta e o proposto
+    previous_risk_type: FundRiskType | None = None
+    proposed_risk_type: FundRiskType | None = None
     # Na pauta de fusão: a outra gestora e se esta é a incorporada; nulos nas outras pautas
     partner_fund_id: int | None = None
     absorbed: bool = False
@@ -276,8 +286,11 @@ class FundRoomItemDTO(FundSummaryDTO):
 
 # Quem tem cotas: jogador, bot ou o formador de mercado
 type FundHolderKind = Literal["player", "bot", "maker"]
-# As classes em que a gestora mantém patrimônio: o Tesouro à parte da renda fixa de crédito
-type FundHoldingClass = Literal["cash", "stocks", "fixed_income", "treasury"]
+# As classes em que a gestora mantém patrimônio: o Tesouro à parte da renda fixa de crédito,
+# e o caixa separado em garantia das vendas a descoberto
+type FundHoldingClass = Literal[
+    "cash", "stocks", "fixed_income", "treasury", "collateral"
+]
 type FundMovementType = Literal[
     "contribution",
     "offer_opened",
@@ -338,6 +351,9 @@ class FundReportDTO(BaseDTO):
     positions: list[FundPositionDTO]
     # A taxa a pagar em aberto no fechamento daquele pregão
     fee_payable: Decimal
+    # O empréstimo da compra com margem e o valor das ações vendidas a descoberto naquele pregão
+    margin_loan: Decimal
+    short_obligation: Decimal
 
 
 class FundSeriesPointDTO(BaseDTO):
@@ -365,6 +381,10 @@ class FundFeesDTO(BaseDTO):
     payable: Decimal
     # O saldo devedor dos empréstimos da gestora, à parte da taxa a pagar
     loan_debt: Decimal
+    # O que se deve ao mercado na compra com margem
+    margin_loan: Decimal
+    # O valor de hoje das ações que a gestora vendeu a descoberto e tem de devolver
+    short_obligation: Decimal
 
 
 class FundDistributionPlanDTO(BaseDTO):
@@ -373,10 +393,12 @@ class FundDistributionPlanDTO(BaseDTO):
     rate: Decimal
     pending_rate: Decimal | None
     pending_from: date | None
-    # O lucro realizado do mês até hoje, por origem; as taxas entram com sinal de menos
+    # O lucro realizado do mês até hoje, por origem; os custos e as taxas entram com sinal de menos
     dividends: Decimal
     interest: Decimal
     sales_gain: Decimal
+    # O aluguel, o juro e o provento das operações alavancadas, com sinal de menos
+    leverage_costs: Decimal
     fees: Decimal
     realized_profit: Decimal
     # O que o mês distribuiria se fechasse hoje e o valor por cota, igual para todas as cotas em circulação
@@ -523,7 +545,8 @@ class FundOffersDTO(BaseDTO):
 
 type FundAssemblyStance = Literal["favor", "against", "abstain"]
 # "manager_only" é a pauta que só o gestor principal propõe; "no_partner" é a fusão sem outra
-# gestora que o mesmo gestor gere, e "busy" a que tem emissão, recompra ou oferta em aberto;
+# gestora que o mesmo gestor gere, e "busy" a que tem emissão, recompra, oferta ou operação
+# alavancada em aberto;
 # "frozen" é a gestora congelada pela presidência do gestor, "swap_open" a fusão que espera uma
 # troca de gestor em andamento, "merge_open" a troca que espera uma fusão em votação e "team"
 # a troca pedida por quem é da equipe de quem gere a gestora, na aquisição hostil em equipes
@@ -586,6 +609,13 @@ class FundAssemblyFeeDTO(BaseDTO):
     performance_to: Decimal
 
 
+class FundAssemblyRiskTypeDTO(BaseDTO):
+    """O tipo da gestora de quando a troca foi proposta e o tipo proposto."""
+
+    risk_type_from: FundRiskType
+    risk_type_to: FundRiskType
+
+
 class FundMergeSideDTO(BaseDTO):
     """Uma das duas gestoras de uma fusão: quem incorpora ou quem é incorporada."""
 
@@ -630,6 +660,8 @@ class FundAssemblyStatusDTO(BaseDTO):
     candidate_nickname: str | None
     # As taxas propostas; nulas fora da pauta de aumento
     fee: FundAssemblyFeeDTO | None
+    # A troca de tipo; nula fora da pauta dela
+    risk_type_change: FundAssemblyRiskTypeDTO | None = None
     # A fusão; nula fora da pauta de fusão
     merge: FundAssemblyMergeDTO | None = None
     called_on: date
@@ -667,6 +699,8 @@ class FundAssemblyResultDTO(BaseDTO):
     # As taxas da pauta de aumento e o dia em que a aprovada passa a valer
     fee: FundAssemblyFeeDTO | None
     effective_on: date | None
+    # A troca de tipo; a aprovada vale no próprio fechamento
+    risk_type_change: FundAssemblyRiskTypeDTO | None = None
     # Na pauta de fusão, a outra gestora e se esta foi a incorporada
     partner_ticker: str | None = None
     partner_name: str | None = None
@@ -816,9 +850,44 @@ class FundAudiencesDTO(BaseDTO):
     income_cdi: float
 
 
+class FundLeverageDTO(BaseDTO):
+    """O tipo da gestora e quanto do limite de operações alavancadas está em uso agora."""
+
+    risk_type: FundRiskType
+    # A fração do patrimônio que o tipo deixa prender (0,40 é 40%)
+    limit: Decimal
+    net_worth: Decimal
+    # O limite em reais, o que as operações abertas prendem e o que as ordens pendentes ainda vão prender
+    limit_amount: Decimal
+    used: Decimal
+    pending: Decimal
+    # A parte própria que a gestora põe na abertura, sobre o valor da operação
+    opening_share: Decimal
+    # A fração das cotas que o gestor e os co-gestores têm juntos, e a mínima para alavancar
+    operators_share: Decimal
+    operators_min_share: Decimal
+    # Por que nenhuma operação nova abre agora; nulo quando abre
+    blocked: str | None
+
+
+class FundRiskLimitDTO(BaseDTO):
+    """Um tipo de gestora e a fração do patrimônio que ele deixa prender em operações alavancadas."""
+
+    risk_type: FundRiskType
+    limit: Decimal
+
+
+class FundLeverageRulesDTO(BaseDTO):
+    """As regras de alavancagem das gestoras, iguais em toda partida."""
+
+    types: list[FundRiskLimitDTO]
+    operators_min_share: Decimal
+
+
 class FundDetailsDTO(FundSummaryDTO):
     """A página da gestora: quem tem as cotas, a carteira, o desempenho, as taxas e a oferta."""
 
+    status: Literal["open"] = "open"
     holders: list[FundHolderDTO]
     # Cotas que dão o controle: mais da metade das cotas em circulação
     control_quotas: Decimal
@@ -833,6 +902,7 @@ class FundDetailsDTO(FundSummaryDTO):
     series: list[FundSeriesPointDTO]
     last_report: FundReportDTO | None
     fees: FundFeesDTO
+    leverage: FundLeverageDTO
     # O rendimento do mês corrente e o histórico dos meses, do mais novo ao mais antigo
     distribution: FundDistributionPlanDTO
     distributions: list[FundDistributionDTO]
@@ -875,6 +945,35 @@ class FundDetailsDTO(FundSummaryDTO):
     directed_issuance: FundDirectedIssuanceViewDTO | None
 
 
+class ClosedFundSummaryDTO(BaseDTO):
+    """Uma gestora que quebrou ou foi incorporada, na lista das encerradas."""
+
+    status: Literal["broken", "merged"]
+    id: int
+    name: str
+    ticker: str
+    closed_on: date
+    # A gestora que incorporou esta; nulo na quebra
+    merged_into_name: str | None
+
+
+class ClosedFundDTO(ClosedFundSummaryDTO):
+    """A página da gestora que quebrou ou foi incorporada: só consulta."""
+
+    manager_nickname: str
+    merged_into_id: int | None
+    # Na quebra: as cotas que quem consulta perdeu e o que pagou por elas
+    lost_quotas: Decimal
+    lost: Decimal
+    # Na incorporação: as cotas da outra gestora que quem consulta recebeu
+    received_quotas: Decimal
+    series: list[FundSeriesPointDTO]
+
+
+# A gestora viva ou a encerrada, pela situação
+FundPageDTO = Annotated[FundDetailsDTO | ClosedFundDTO, Field(discriminator="status")]
+
+
 class FundAccountDTO(BaseDTO):
     """Uma conta com que o jogador opera: a pessoal (sem gestora), uma gestora que ele gere ou, ao presidente, o Fundo Soberano."""
 
@@ -890,6 +989,8 @@ class FundAccountDTO(BaseDTO):
     # O dia em que o jogador perdeu a assembleia da própria gestora e passou a só assistir;
     # nulo nas gestoras e para quem segue na partida
     eliminated_on: date | None = None
+    # A eliminação veio da quebra da gestora, e não da assembleia
+    eliminated_by_break: bool = False
     # O papel do jogador na conta; nulo na conta pessoal
     role: Literal["manager", "comanager", "president"] | None
 
@@ -907,6 +1008,7 @@ class FundFoundRequest(BaseDTO):
     ticker: FundTicker
     management_fee: FeeRate
     performance_fee: FeeRate
+    risk_type: FundRiskType = FundRiskType.CONSERVATIVE
 
 
 class FundContributionStockRequest(BaseDTO):
@@ -966,6 +1068,12 @@ class FundAssemblyFeeProposalRequest(BaseDTO):
 
     management_fee: FeeRate
     performance_fee: FeeRate
+
+
+class FundRiskTypeRequest(BaseDTO):
+    """O tipo que o gestor escolhe antes de listar ou leva à votação dos cotistas."""
+
+    risk_type: FundRiskType
 
 
 class FundMergeProposalRequest(BaseDTO):

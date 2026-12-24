@@ -210,6 +210,52 @@ def test_the_last_migration_goes_back_and_forth(scratch_url: URL) -> None:
         engine.dispose()
 
 
+def test_the_break_events_go_down_as_events_that_move_the_same_cash(
+    scratch_url: URL,
+) -> None:
+    """O caixa que a quebra zerou continua zerado no schema antigo, e a baixa do
+    empréstimo vira quitação."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "head")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, last_simulated_at)"
+                " VALUES ('Liga', 1, '{}'::jsonb, now(), now())"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO players (simulation_id, kind, client_id, starting_cash)"
+                " SELECT id, 'FUND', gen_random_uuid(), 0 FROM simulations"
+            )
+        )
+        for event_type in ("FUND_DEBT_ABSORBED", "FUND_CASH_SEIZED"):
+            connection.execute(
+                text(
+                    "INSERT INTO event_cashflow (simulation_id, player_id, event_type, amount, event_date)"
+                    " SELECT simulation_id, id, CAST(:event_type AS cashflow_event_type), 10, current_date"
+                    " FROM players"
+                ),
+                {"event_type": event_type},
+            )
+    engine.dispose()
+
+    command.downgrade(config, "9146fef108a5")
+
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT string_agg(event_type::text, ',' ORDER BY event_type::text)"
+            " FROM event_cashflow",
+        )
+        == "DEBUG_DEPOSIT,DEBUG_WITHDRAW"
+    )
+
+
 def test_the_new_catalog_migration_drops_the_removed_achievement_and_keeps_the_rest(
     scratch_url: URL,
 ) -> None:
@@ -323,3 +369,38 @@ def test_the_investor_pool_migration_turns_the_rule_off_in_the_existing_matches(
         "funds_enabled": True,
         "fund_investor_pool_enabled": False,
     }
+
+
+def test_the_risk_type_migration_goes_down_with_the_news_of_a_change(
+    scratch_url: URL,
+) -> None:
+    """A descida apaga as manchetes que o tipo antigo não tem; as outras ficam."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "head")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, last_simulated_at)"
+                " VALUES ('Liga', 1, '{}'::jsonb, now(), now())"
+            )
+        )
+        for news_type in ("FUND_FEE_CHANGED", "FUND_RISK_TYPE_CHANGED", "FUND_BROKE"):
+            connection.execute(
+                text(
+                    "INSERT INTO news (simulation_id, news_date, news_type, headline, party_abbrs)"
+                    " SELECT id, current_date, CAST(:news_type AS news_type), 'x', '{}'"
+                    " FROM simulations"
+                ),
+                {"news_type": news_type},
+            )
+    engine.dispose()
+
+    command.downgrade(config, "9146fef108a5")
+
+    assert (
+        _scalar(scratch_url, "SELECT string_agg(news_type::text, ',') FROM news")
+        == "FUND_FEE_CHANGED"
+    )

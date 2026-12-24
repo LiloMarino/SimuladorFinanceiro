@@ -10,6 +10,7 @@ const account = (overrides: Partial<FundAccount>): FundAccount => ({
   frozen_until: null,
   automatic: false,
   eliminated_on: null,
+  eliminated_by_break: false,
   role: null,
   ...overrides,
 });

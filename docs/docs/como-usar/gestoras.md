@@ -1,5 +1,5 @@
 ---
-description: Fundar e gerir uma gestora, emitir e recomprar cotas, levar propostas à assembleia, dividir a gestão com co-gestores e comprar cotas de outras gestoras.
+description: Fundar e gerir uma gestora, operar alavancado por ela, emitir e recomprar cotas, levar propostas à assembleia, dividir a gestão com co-gestores e comprar cotas de outras gestoras.
 ---
 
 # Gestoras
@@ -12,9 +12,9 @@ Cada gestora tem uma página com abas: **Suas ações**, **Visão geral**, **Car
 
 ## Fundar uma gestora
 
-Só funda quem não tem gestora: quem já gere uma não funda outra, e a gestora em licença pela presidência conta como dele. Quem perdeu a gestora numa assembleia pode fundar outra, mas só depois de 6 meses. O botão **Fundar minha gestora** fica no topo do menu **Gestoras**, e quem perdeu a gestora vê **Fundar outra gestora**. Ser co-gestor não conta como ter uma.
+Só funda quem não tem gestora: quem já gere uma não funda outra, e a gestora em licença pela presidência conta como dele. Quem perdeu a gestora numa assembleia ou numa [quebra](#quebra) pode fundar outra, mas só depois de 6 meses. O botão **Fundar minha gestora** fica no topo do menu **Gestoras**, e quem perdeu a gestora vê **Fundar outra gestora**. Ser co-gestor não conta como ter uma.
 
-A página **Fundar uma gestora** pede três coisas: o **nome e a sigla** da cota, que não mudam depois; **o que sai da carteira**, em caixa e ações, que você também pode levar mais tarde; e as **taxas**, até o teto da partida. O cartão **Como a gestora nasce** mostra quantas cotas você recebe.
+A página **Fundar uma gestora** pede quatro coisas: o **nome e a sigla** da cota, que não mudam depois; **o que sai da carteira**, em caixa e ações, que você também pode levar mais tarde; as **taxas**, até o teto da partida; e o [**tipo de risco**](#alavancar-pela-gestora). O cartão **Como a gestora nasce** mostra quantas cotas você recebe.
 
 ![Fundando a Aurora Gestão em três passos e vendo a gestora na lista da sala](/demo/gifs/fund.gif)
 
@@ -29,6 +29,28 @@ Quem funda na aba **Gestora** da preparação do [lobby](./lobby.md) já começa
 ## Operar pela gestora
 
 Ao escolher a gestora no seletor de caixa da barra de cima, a boleta de renda variável inteira troca para a cor da expansão Gestoras: o cabeçalho passa a dizer **Operando pela** e o nome da gestora, e o botão diz **Comprar** ou **Vender** o ativo **pela gestora**. A conta pessoal não muda. Quem é co-gestor vê o papel dele no cabeçalho.
+
+## Alavancar pela gestora
+
+Operando a gestora, a boleta oferece **Comprar com margem** e a venda a descoberto como na conta pessoal. O **tipo de risco** diz quanto do patrimônio pode ficar preso nessas operações: 20% na Conservadora, 40% na Ações e 70% na Multimercado. Ex.: uma gestora de Ações com R$ 1.000.000 prende até R$ 400.000 do próprio dinheiro, o que sustenta operações de até R$ 800.000.
+
+A boleta mostra quanto do limite está em uso. Quando a gestora não pode abrir, o campo aparece travado com o motivo: o limite já está cheio, os gestores somam menos de 10% das cotas ou há uma fusão em votação. Reduzir e encerrar o que está aberto é sempre possível. Os custos saem do patrimônio da gestora, e a chamada de margem avisa todos que operam a carteira. A aba **Visão geral** mostra a qualquer cotista o tipo, o limite e o quanto está em uso.
+
+O gestor principal escolhe o tipo ao fundar e o muda pelo botão **Mudar o tipo**, na aba **Configurações**. Antes de a cota ir ao mercado, a troca vale na hora; depois, vai à assembleia. A conta completa está em [Gestoras, por dentro](../como-funciona/gestoras.md#operações-alavancadas).
+
+## Quebra
+
+A gestora quebra quando o patrimônio dela fecha um pregão em zero ou menos. Ex.: uma alta forte contra uma venda a descoberto pode custar mais do que ela tem, mesmo depois do corte forçado.
+
+Na quebra:
+
+- as ordens da gestora e as da cota são canceladas, as ofertas e os convites encerram, o dinheiro reservado volta a quem reservou, e as votações abertas terminam sem resultado;
+- as posições são encerradas ao preço do dia, e a corretora absorve o empréstimo, a margem e a taxa que a carteira não paga;
+- a cota sai do mercado a R$ 0,00: o cotista perde o que pôs e nada além, e a perda entra na apuração de IR dele como uma venda a zero;
+- o gestor e o co-gestor não ficam com dívida, e a nota de crédito deles continua a mesma;
+- o gestor só funda outra gestora depois de 6 meses. Na [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil), ele sai da partida e passa a assistir (em equipes, a equipe dele).
+
+A página da gestora fica só para consulta, como a da incorporada: o que aconteceu, o dia, quem geria, o que você perdeu ou recebeu e o histórico da cota. O caminho até ela é o cartão **Gestoras encerradas**, no fim do menu **Gestoras**.
 
 ## Emitir cotas
 
@@ -58,7 +80,7 @@ Para mudar as taxas, use **Mudar taxas** (ou **Conferir taxas**, antes de abrir 
 
 ## Assembleia
 
-A aba **Assembleia** reúne as votações e o cartão **Convocar uma votação**, com as três pautas: **Trocar o gestor**, **Fusão** e **Aumento de taxa**. Cada pauta mostra o motivo quando você não pode convocá-la (por exemplo, "Convocar exige 10% das cotas da gestora"). Cada votação dura 5 pregões, o placar aparece ao vivo, e cada cotista pode mudar o voto até o fim. As cotas que você tem no fechamento do último pregão são o peso do seu voto, e vence quem tem mais cotas a favor que contra. Quem ainda não votou vê a linha **Votação** em **Para decidir agora**, com o botão **Votar**. Os cotistas recebem um aviso quando a votação abre e quando sai o resultado, e a assembleia vira manchete no [Jornal](./jornal.md).
+A aba **Assembleia** reúne as votações e o cartão **Convocar uma votação**, com as quatro pautas: **Trocar o gestor**, **Fusão**, **Aumento de taxa** e **Troca de tipo de risco**. Cada pauta mostra o motivo quando você não pode convocá-la (por exemplo, "Convocar exige 10% das cotas da gestora"). Cada votação dura 5 pregões, o placar aparece ao vivo, e cada cotista pode mudar o voto até o fim. As cotas que você tem no fechamento do último pregão são o peso do seu voto, e vence quem tem mais cotas a favor que contra. Quem ainda não votou vê a linha **Votação** em **Para decidir agora**, com o botão **Votar**. Os cotistas recebem um aviso quando a votação abre e quando sai o resultado, e a assembleia vira manchete no [Jornal](./jornal.md).
 
 ### Troca de gestor pela assembleia
 
@@ -68,13 +90,19 @@ Quem tem 10% das cotas ou mais convoca pelo botão **Convocar**, indicando quem 
 
 Só o gestor principal leva a proposta, pelo diálogo de taxas. Ele e os co-gestores não votam; os bots e o formador de mercado votam a favor se a gestora rendeu mais que o CDI nos últimos 126 pregões. A taxa nova vale a partir do mês seguinte à aprovação.
 
+### Troca de tipo de risco
+
+Só o gestor principal leva a proposta, também quando o limite diminui. A votação segue a do aumento de taxa, e o tipo aprovado vale no fechamento do resultado. Uma operação já aberta acima do limite novo continua aberta.
+
 ### Fusão
 
-Só o gestor principal das duas gestoras propõe, pelo botão **Propor fusão** (o cartão **Propor fusão** só aparece quando ele gere outra gestora). No diálogo **Propor fusão** ele escolhe **Com qual das suas gestoras** e **Qual gestora incorpora**, e vê a **Relação de troca**, a **Votação** (5 pregões em cada assembleia, e a fusão sai só se as duas aprovam), o que acontece com **Quem votar contra** na incorporada (sai pelo patrimônio por cota) e a gestora que incorpora **depois** da fusão. Só cotista da incorporada pode sair, e, se o caixa e a renda fixa de liquidez diária das duas não pagarem as saídas, a fusão trava e o placar mostra quanto falta. As contas estão em [Gestoras, por dentro](../como-funciona/gestoras.md#assembleias).
+Só o gestor principal das duas gestoras propõe, pelo botão **Propor fusão** (o cartão **Propor fusão** só aparece quando ele gere outra gestora). No diálogo **Propor fusão** ele escolhe **Com qual das suas gestoras** e **Qual gestora incorpora**, e vê a **Relação de troca**, a **Votação** (5 pregões em cada assembleia, e a fusão sai só se as duas aprovam), o que acontece com **Quem votar contra** na incorporada (sai pelo patrimônio por cota) e a gestora que incorpora **depois** da fusão. Só cotista da incorporada pode sair, e, se o caixa e a renda fixa de liquidez diária das duas não pagarem as saídas, a fusão trava e o placar mostra quanto falta. A incorporada deixa o mercado, e a página dela fica para consulta, pelo cartão **Gestoras encerradas**. As contas estão em [Gestoras, por dentro](../como-funciona/gestoras.md#assembleias).
+
+Com operação alavancada aberta ou ordem alavancada pendente em uma delas, a fusão não pode ser proposta, e durante a votação nenhuma das duas abre operação alavancada.
 
 ## Co-gestores
 
-O gestor principal pode chamar até 3 co-gestores pelo botão **Convidar co-gestor** (cartão **Convidar co-gestor**, botão **Convidar**). O co-gestor opera a carteira (compra e vende ações e renda fixa em nome da gestora) e divide as taxas com o principal. Taxas, ofertas, emissões, recompras e a escolha de co-gestores seguem só com o principal. Bots não são convidados.
+O gestor principal pode chamar até 3 co-gestores pelo botão **Convidar co-gestor** (cartão **Convidar co-gestor**, botão **Convidar**). O co-gestor opera a carteira (compra e vende ações e renda fixa em nome da gestora) e divide as taxas com o principal. Taxas, tipo de risco, ofertas, emissões, recompras e a escolha de co-gestores seguem só com o principal. Bots não são convidados.
 
 O principal escolhe quantos por cento das taxas de administração e de performance vão para cada co-gestor, e fica sempre com pelo menos 1%. Ex.: com a administração rendendo R$ 2.000,00 por mês e 20% para um co-gestor, ele recebe R$ 400,00 e o principal fica com R$ 1.600,00. O convite vale 7 dias e já reserva a parte oferecida; o convidado responde pelo aviso da página ou pelas pendências, e ao aceitar o acesso à carteira abre na hora. A parte nova, ou a parte mudada de quem já opera, entra nas taxas do mês seguinte, e o cartão mostra a mudança agendada.
 
@@ -110,7 +138,7 @@ Os bots que escolhem ações por uma regra também compram cotas. A gestora atra
 
 ## A lista da sala
 
-O menu **Gestoras** abre a lista da sala em três blocos: **Você gere** (as que você gere, as em licença e as de que você é co-gestor ativo), **Você tem cotas** e **Outras da sala**. Na linha da gestora que você opera aparecem os co-gestores e o selo "N para decidir", quando há convite, votação ou oferta esperando você, e o aviso de quando a gestora foi ganha em assembleia. A gestora em licença aparece em **Você gere** com o aviso de que volta no fim do mandato.
+O menu **Gestoras** abre a lista da sala em três blocos: **Você gere** (as que você gere, as em licença e as de que você é co-gestor ativo), **Você tem cotas** e **Outras da sala**. Na linha da gestora que você opera aparecem os co-gestores e o selo "N para decidir", quando há convite, votação ou oferta esperando você, e o aviso de quando a gestora foi ganha em assembleia. A gestora em licença aparece em **Você gere** com o aviso de que volta no fim do mandato. No fim da página, o cartão **Gestoras encerradas** lista as que [quebraram](#quebra) e as que foram incorporadas, cada uma com o link para a página de consulta.
 
 ![Gestoras da sala, com a que você gere e a gestora em que você tem cotas](/demo/screens/funds-room.png)
 

@@ -114,6 +114,10 @@ class CashflowEventType(Enum):
     # O aporte do Tesouro ao fundo soberano e o que sobra dele que volta ao Tesouro
     SOVEREIGN_FUND_CONTRIBUTION = "SOVEREIGN_FUND_CONTRIBUTION"
     SOVEREIGN_FUND_RETURN = "SOVEREIGN_FUND_RETURN"
+    # A quebra da gestora zera o caixa dela: a corretora cobre o que ficou negativo ou
+    # recolhe o que sobrou
+    FUND_DEBT_ABSORBED = "FUND_DEBT_ABSORBED"
+    FUND_CASH_SEIZED = "FUND_CASH_SEIZED"
 
     @property
     def sign(self) -> int:
@@ -194,6 +198,8 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.DEBUG_WITHDRAW: -1,
     CashflowEventType.SOVEREIGN_FUND_CONTRIBUTION: 1,
     CashflowEventType.SOVEREIGN_FUND_RETURN: -1,
+    CashflowEventType.FUND_DEBT_ABSORBED: 1,
+    CashflowEventType.FUND_CASH_SEIZED: -1,
 }
 
 # Os lançamentos que a operação alavancada de um ativo grava; o livro dela se refaz deles
@@ -798,6 +804,8 @@ class CreditEventType(Enum):
     # O consignado do Servidor: a contratação e a parcela que sai do salário
     PAYROLL_CONTRACT = "PAYROLL_CONTRACT"
     PAYROLL_INSTALLMENT = "PAYROLL_INSTALLMENT"
+    # A baixa do empréstimo que a corretora absorve na quebra da gestora
+    WRITE_OFF = "WRITE_OFF"
 
 
 class LoanKind(Enum):
@@ -1696,6 +1704,7 @@ class NewsType(Enum):
     WEEK_HIGH = "WEEK_HIGH"
     HISTORICAL_MILESTONE = "HISTORICAL_MILESTONE"
     FUND_FEE_CHANGED = "FUND_FEE_CHANGED"
+    FUND_RISK_TYPE_CHANGED = "FUND_RISK_TYPE_CHANGED"
     FUND_OFFER_OPENED = "FUND_OFFER_OPENED"
     FUND_ISSUANCE_OPENED = "FUND_ISSUANCE_OPENED"
     FUND_ISSUANCE_CLOSED = "FUND_ISSUANCE_CLOSED"
@@ -1704,6 +1713,7 @@ class NewsType(Enum):
     FUND_ASSEMBLY_REPLACED = "FUND_ASSEMBLY_REPLACED"
     FUND_ASSEMBLY_KEPT = "FUND_ASSEMBLY_KEPT"
     FUND_MERGED = "FUND_MERGED"
+    FUND_BROKE = "FUND_BROKE"
     STATE_COMPANY_FOUNDED = "STATE_COMPANY_FOUNDED"
     STATE_PRIVATIZATION_OPENED = "STATE_PRIVATIZATION_OPENED"
     STATE_PRIVATIZATION_CLOSED = "STATE_PRIVATIZATION_CLOSED"
@@ -1872,12 +1882,21 @@ class FundAudienceDrag(Enum):
     SHORT_HISTORY = "SHORT_HISTORY"
 
 
+class FundRiskType(Enum):
+    """O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas."""
+
+    CONSERVATIVE = "CONSERVATIVE"
+    STOCK = "STOCK"
+    MULTIMARKET = "MULTIMARKET"
+
+
 class FundAssemblyAgenda(Enum):
     """A pauta de uma assembleia de cotistas; cada pauta tem a sua votação."""
 
     REPLACE_MANAGER = "REPLACE_MANAGER"
     FEE_INCREASE = "FEE_INCREASE"
     MERGE = "MERGE"
+    RISK_TYPE_CHANGE = "RISK_TYPE_CHANGE"
 
 
 class FundAssemblyStatus(Enum):

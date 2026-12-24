@@ -10,8 +10,8 @@ def propagate_to_teams(
     members: list[tuple[int, int, int, str]],
 ) -> list[tuple[int, int, str, date]]:
     """
-    Eliminado é o fundador afastado da própria gestora por assembleia e, em equipes, a
-    equipe dele inteira, no mesmo dia: o integrante que já foi eliminado antes mantém o
+    Eliminado é o fundador que perdeu a própria gestora, por assembleia ou porque ela
+    quebrou, e, em equipes, a equipe dele inteira, no mesmo dia: o integrante que já foi eliminado antes mantém o
     dia mais cedo. Devolve simulação, id, apelido e o dia.
     """
     removed = [
@@ -35,8 +35,8 @@ def propagate_to_teams(
 
 
 def eliminations(simulation_ids: list[int]) -> list[tuple[int, int, str, date]]:
-    """Os eliminados da aquisição hostil nas partidas: simulação, id, apelido e o dia do primeiro afastamento."""
-    founders = repository.fund.replaced_founders(simulation_ids)
+    """Os eliminados da aquisição hostil nas partidas: simulação, id, apelido e o dia em que saiu."""
+    founders = repository.fund.lost_founders(simulation_ids)
     if not any(day is not None for _, _, _, day in founders):
         return []
     return propagate_to_teams(founders, repository.fund.team_members(simulation_ids))

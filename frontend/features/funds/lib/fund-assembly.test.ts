@@ -48,6 +48,7 @@ const current = (over: Partial<AssemblyCurrent> = {}): AssemblyCurrent => ({
   candidate_player_id: 3,
   candidate_nickname: "Bia",
   fee: null,
+  risk_type_change: null,
   merge: null,
   called_on: "2026-11-18",
   started_on: "2026-11-18",
@@ -98,6 +99,7 @@ const result = (over: Partial<AssemblyResult> = {}): AssemblyResult => ({
   partner_ticker: null,
   partner_name: null,
   absorbed: false,
+  risk_type_change: null,
   merge_shortfall: null,
   ...over,
 });

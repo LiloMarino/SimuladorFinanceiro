@@ -116,7 +116,7 @@ A aba **Estratégias** guarda os parâmetros de cada estratégia que o piloto au
 
 ### Gestora
 
-A aba **Gestora** serve para fundar a sua gestora no primeiro dia da partida ou ficar sem. Ela só funciona com a expansão Gestoras ligada nas regras; desligada, a aba avisa e a sua gestora salva volta quando o host ligar a expansão. Como a gestora funciona está em [Gestoras](./gestoras.md).
+A aba **Gestora** serve para fundar a sua gestora no primeiro dia da partida ou ficar sem. O nome, as taxas e o [tipo de risco](./gestoras.md#alavancar-pela-gestora) ficam salvos no seu perfil. Ela só funciona com a expansão Gestoras ligada nas regras; desligada, a aba avisa e a sua gestora salva volta quando o host ligar a expansão. Como a gestora funciona está em [Gestoras](./gestoras.md).
 
 ## Simulações salvas
 

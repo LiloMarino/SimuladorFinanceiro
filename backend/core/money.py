@@ -5,8 +5,9 @@ from typing import Literal
 
 CENT = Decimal("0.01")
 
-# A origem de um lucro realizado: dividendos, juros da renda fixa ou ganho nas vendas
-RealizedKind = Literal["dividends", "interest", "sales_gain"]
+# A origem de um lucro realizado: dividendos, juros da renda fixa, ganho nas vendas ou o custo
+# das operações alavancadas, que entra negativo
+RealizedKind = Literal["dividends", "interest", "sales_gain", "leverage_costs"]
 
 
 def to_decimal(value: float | str) -> Decimal:

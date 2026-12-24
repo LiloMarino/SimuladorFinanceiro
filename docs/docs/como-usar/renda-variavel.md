@@ -47,7 +47,7 @@ Alguns detalhes da compra a mercado:
 
 Para a ordem só ir ao livro quando o preço tocar um nível, ligue **Esperar um gatilho (stop)** e informe o **Preço do gatilho**. Com a ordem **Limitada**, o **Preço limite depois do gatilho** vale a partir daí. O cabeçalho do card mostra o selo **Stop** ou **Stop limitada**, e a ordem fica no livro até executar ou ser cancelada.
 
-Na compra pela conta pessoal, **Comprar com margem** faz a corretora emprestar o que o caixa não cobre. O botão vira **Comprar com margem**, e o resumo mostra o caixa agora e depois, o empréstimo, os juros de um mês e o preço da chamada de margem. Como a margem e a venda a descoberto funcionam, e o que custam, está em [Venda a descoberto e compra com margem](../referencia/tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem); o acréscimo de juro sobre a Selic é definido no [lobby](../referencia/regras-da-partida.md#alavancagem).
+Na compra pela conta pessoal ou pela [gestora](./gestoras.md#alavancar-pela-gestora), **Comprar com margem** faz a corretora emprestar o que o caixa não cobre. O botão vira **Comprar com margem**, e o resumo mostra o caixa agora e depois, o empréstimo, os juros de um mês e o preço da chamada de margem. Como a margem e a venda a descoberto funcionam, e o que custam, está em [Venda a descoberto e compra com margem](../referencia/tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem); o acréscimo de juro sobre a Selic é definido no [lobby](../referencia/regras-da-partida.md#alavancagem).
 
 ## Vender
 

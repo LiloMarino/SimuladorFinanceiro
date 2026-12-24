@@ -20,6 +20,7 @@ const personal: FundAccount = {
   frozen_until: null,
   automatic: false,
   eliminated_on: null,
+  eliminated_by_break: false,
   role: null,
 };
 const aurora: FundAccount = {
@@ -30,6 +31,7 @@ const aurora: FundAccount = {
   frozen_until: null,
   automatic: false,
   eliminated_on: null,
+  eliminated_by_break: false,
   role: "manager",
 };
 
@@ -41,6 +43,7 @@ const sovereign: FundAccount = {
   frozen_until: null,
   automatic: false,
   eliminated_on: null,
+  eliminated_by_break: false,
   role: "president",
 };
 

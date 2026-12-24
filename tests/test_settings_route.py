@@ -152,10 +152,15 @@ def test_my_fund_starts_empty_and_keeps_the_saved_identity(client: TestClient) -
         "/api/settings/fund", json={"name": "  Aurora ", "ticker": "AURA11"}
     )
 
-    assert saved.json() == {"name": "Aurora", "ticker": "AURA11"}
+    assert saved.json() == {
+        "name": "Aurora",
+        "ticker": "AURA11",
+        "risk_type": "CONSERVATIVE",
+    }
     assert client.get("/api/settings/fund").json() == {
         "name": "Aurora",
         "ticker": "AURA11",
+        "risk_type": "CONSERVATIVE",
     }
 
 
@@ -188,7 +193,11 @@ def test_put_of_the_preferences_keeps_the_profile(
     client.put("/api/settings", json=PREFERENCES)
 
     assert stored.stored["party_contribution"] == "2500"
-    assert stored.stored["my_fund"] == {"name": "Aurora", "ticker": "AURA11"}
+    assert stored.stored["my_fund"] == {
+        "name": "Aurora",
+        "ticker": "AURA11",
+        "risk_type": "CONSERVATIVE",
+    }
     assert stored.stored["fund_choice"] == "FOUND"
     assert stored.stored["strategy_params"] == {"moving_average_cross": CROSS}
 

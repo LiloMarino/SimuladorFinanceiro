@@ -60,9 +60,9 @@ O critério de vitória não se aplica, e o modo de jogo é individual: na Polí
 
 Tipo da expansão [Gestoras](../como-usar/gestoras.md), disponível só com ela ligada. Ao escolher o tipo, a chave da expansão fica ligada e travada até você escolher outro.
 
-Todos começam com a carteira dentro da própria gestora. Quem perde para a [assembleia](../como-usar/gestoras.md#troca-de-gestor-pela-assembleia) a gestora que fundou sai da partida e passa a assistir. Quando resta só um jogador de pé, a partida acaba no dia seguinte e ele vence. Se a data final chegar com mais de um de pé, vence o maior patrimônio. A partida precisa de pelo menos dois jogadores, e o critério de vitória não se aplica.
+Todos começam com a carteira dentro da própria gestora. Quem perde a gestora que fundou, para a [assembleia](../como-usar/gestoras.md#troca-de-gestor-pela-assembleia) ou porque ela [quebrou](../como-usar/gestoras.md#quebra), sai da partida e passa a assistir. Quando resta só um jogador de pé, a partida acaba no dia seguinte e ele vence. Se a data final chegar com mais de um de pé, vence o maior patrimônio. A partida precisa de pelo menos dois jogadores, e o critério de vitória não se aplica.
 
-Em equipes, a equipe é a gestora: cada jogador funda uma gestora ou é co-gestor de uma, e a equipe leva o nome dela. Tomar a gestora de outra equipe elimina a equipe inteira. Vence a última de pé, ou a de maior patrimônio médio na data final, e a sala precisa de pelo menos duas gestoras.
+Em equipes, a equipe é a gestora: cada jogador funda uma gestora ou é co-gestor de uma, e a equipe leva o nome dela. Tomar a gestora de outra equipe, ou a quebra da gestora, elimina a equipe inteira. Vence a última de pé, ou a de maior patrimônio médio na data final, e a sala precisa de pelo menos duas gestoras.
 
 Duas regras aparecem embaixo do tipo, e as duas estão detalhadas em [Regras da partida](./regras-da-partida.md#carência):
 

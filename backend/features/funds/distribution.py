@@ -18,13 +18,18 @@ class MonthSettlement:
 
 
 def realized_profit(
-    dividends: Decimal, interest: Decimal, sales_gain: Decimal, fees: Decimal
+    dividends: Decimal,
+    interest: Decimal,
+    sales_gain: Decimal,
+    leverage_costs: Decimal,
+    fees: Decimal,
 ) -> Decimal:
-    """O lucro realizado do mês: dividendos + juros da renda fixa + ganho nas vendas - taxas pagas.
+    """O lucro realizado do mês: dividendos + juros da renda fixa + ganho nas vendas - custo das operações alavancadas - taxas pagas.
 
-    A valorização do que segue na carteira fica na cota e não entra aqui.
+    O custo das operações chega negativo. A valorização do que segue na carteira fica na cota e
+    não entra aqui.
     """
-    return dividends + interest + sales_gain - fees
+    return dividends + interest + sales_gain + leverage_costs - fees
 
 
 def settle_month(
@@ -32,6 +37,7 @@ def settle_month(
     dividends: Decimal,
     interest: Decimal,
     sales_gain: Decimal,
+    leverage_costs: Decimal,
     fees: Decimal,
     rate: Decimal,
     quotas: Decimal,
@@ -42,7 +48,7 @@ def settle_month(
     mês seguinte. A divisão é entre todas as cotas, as do formador de mercado inclusive: o
     valor por cota é o mesmo para todo cotista.
     """
-    profit = realized_profit(dividends, interest, sales_gain, fees)
+    profit = realized_profit(dividends, interest, sales_gain, leverage_costs, fees)
     if profit <= 0 or quotas <= 0:
         return MonthSettlement(profit, Decimal(0))
     per_quota = (rate * profit / quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN)

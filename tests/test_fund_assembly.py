@@ -13,6 +13,7 @@ from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
     FundComanagerStatus,
+    FundRiskType,
     NewsType,
     OrderStatus,
     PlayerKind,
@@ -1039,3 +1040,77 @@ def test_swap_and_merge_votes_have_no_bot_or_market_vote(memory: MemoryFunds):
     panel = setup.book.assembly_panel(fund, ANA, {}, {})
     [current] = panel.current
     assert (current.bots, current.market) == (None, None)
+
+
+# =========================
+# Troca do tipo de risco
+# =========================
+
+RISK = FundAssemblyAgenda.RISK_TYPE_CHANGE
+
+
+def test_the_risk_type_changes_freely_before_listing(memory: MemoryFunds):
+    setup = _setup(memory)
+
+    setup.book.set_risk_type(TICKER, FundRiskType.MULTIMARKET)
+
+    assert setup.book.get(TICKER).terms.risk_type is FundRiskType.MULTIMARKET
+    assert memory.funds[1].risk_type is FundRiskType.MULTIMARKET
+
+
+@pytest.mark.parametrize("risk_type", [FundRiskType.STOCK, FundRiskType.CONSERVATIVE])
+def test_every_change_of_a_listed_fund_goes_to_the_vote_and_applies_at_the_close(
+    memory: MemoryFunds, risk_type: FundRiskType
+):
+    """Para mais ou para menos risco, o tipo aprovado vale no próprio fechamento da votação."""
+    published: list[Headline] = []
+    setup = _assemblable(memory, published)
+    fund = setup.book.get(TICKER)
+    fund.terms = fund.terms.model_copy(update={"risk_type": FundRiskType.MULTIMARKET})
+    with pytest.raises(ConflictError, match="vai à assembleia"):
+        setup.book.set_risk_type(TICKER, risk_type)
+
+    setup.book.propose_risk_type(TICKER, GESTOR, risk_type)
+    with pytest.raises(ForbiddenError, match="não votam"):
+        setup.book.cast_assembly_vote(TICKER, RISK, GESTOR, True)
+    setup.book.cast_assembly_vote(TICKER, RISK, ANA, True)
+    _performance(setup, beats_cdi=True)
+    assert fund.terms.risk_type is FundRiskType.MULTIMARKET
+
+    _close_all_sessions(setup)
+
+    assert fund.assembly_history[-1].status is FundAssemblyStatus.APPROVED
+    assert fund.terms.risk_type is risk_type
+    assert NewsType.FUND_RISK_TYPE_CHANGED in [h.news_type for h in published]
+
+
+def test_a_risk_type_vote_without_votes_keeps_the_type(memory: MemoryFunds):
+    setup = _assemblable(memory)
+    fund = setup.book.get(TICKER)
+    setup.book.propose_risk_type(TICKER, GESTOR, FundRiskType.STOCK)
+
+    _close_all_sessions(setup)
+
+    assert fund.assembly_history[-1].status is FundAssemblyStatus.REJECTED
+    assert fund.terms.risk_type is FundRiskType.CONSERVATIVE
+
+
+def test_only_the_principal_manager_proposes_another_risk_type(memory: MemoryFunds):
+    setup = _assemblable(memory)
+    _comanage(setup, BETO)
+
+    with pytest.raises(ForbiddenError, match="Só o gestor propõe"):
+        setup.book.propose_risk_type(TICKER, BETO, FundRiskType.STOCK)
+    with pytest.raises(UnprocessableEntityError, match="já é desse tipo"):
+        setup.book.propose_risk_type(TICKER, GESTOR, FundRiskType.CONSERVATIVE)
+
+
+def test_replacing_the_manager_cancels_the_risk_type_proposal(memory: MemoryFunds):
+    setup = _assemblable(memory)
+    fund = setup.book.get(TICKER)
+    setup.book.propose_risk_type(TICKER, GESTOR, FundRiskType.STOCK)
+
+    setup.book._replace_manager(fund, ANA.id)
+
+    assert RISK not in fund.assemblies
+    assert fund.terms.risk_type is FundRiskType.CONSERVATIVE

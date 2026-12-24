@@ -117,8 +117,8 @@ def test_leverage_only_opens_on_the_leasable_classes(
 
 
 @pytest.mark.parametrize("action", [BUY, SELL])
-def test_leverage_is_refused_on_the_fund_account_and_to_a_strategy(action):
-    """A carteira da gestora e a ordem de estratégia (política) recusam a operação alavancada nos dois lados."""
+def test_leverage_is_refused_to_a_strategy_and_to_the_sovereign_fund(action):
+    """A ordem de estratégia (política) e o Fundo Soberano recusam a operação alavancada nos dois lados."""
     engine = LeverageEngine("10000")
     simulation = bare_simulation()
     simulation._engine = engine
@@ -127,6 +127,9 @@ def test_leverage_is_refused_on_the_fund_account_and_to_a_strategy(action):
     with pytest.raises(ConflictError):
         simulation._ensure_can_leverage(order, by_policy=True)
 
-    engine._account_route = lambda _client: ((PLAYER,), 7)
+    sovereign = SimpleNamespace(client_id=order.client_id)
+    simulation._government = cast(
+        Any, SimpleNamespace(sovereign_fund=lambda: sovereign)
+    )
     with pytest.raises(ConflictError):
         simulation._ensure_can_leverage(order, by_policy=False)

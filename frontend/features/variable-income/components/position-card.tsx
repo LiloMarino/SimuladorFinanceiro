@@ -125,7 +125,7 @@ export function PositionCard({
             <PositionRow label="Valor hoje" last={leverage === null}>
               {displayMoney(held.current_value)}
             </PositionRow>
-            {leverage && <LeverageRows leverage={leverage} onClose={onClose} />}
+            {leverage && <LeverageRows leverage={leverage} byFund={fund !== null} onClose={onClose} />}
           </dl>
         )}
       </CardContent>
@@ -134,7 +134,15 @@ export function PositionCard({
 }
 
 /** A operação alavancada da posição: garantia, empréstimo, o resultado em partes, a chamada de margem e o encerramento. */
-function LeverageRows({ leverage, onClose }: { leverage: NonNullable<Position["leverage"]>; onClose: () => void }) {
+function LeverageRows({
+  leverage,
+  byFund,
+  onClose,
+}: {
+  leverage: NonNullable<Position["leverage"]>;
+  byFund: boolean;
+  onClose: () => void;
+}) {
   const short = leverage.side === "short";
   const priceResult = Number(leverage.price_result);
   return (
@@ -184,8 +192,9 @@ function LeverageRows({ leverage, onClose }: { leverage: NonNullable<Position["l
         <Alert variant="destructive" className="mt-3">
           <AlertTitle>Chamada de margem</AlertTitle>
           <AlertDescription>
-            Se a sua parte não voltar acima de 30% até a abertura de {displayIsoDate(leverage.deadline)}, o jogo fecha a
-            operação inteira. Até lá você pode reduzir ou encerrar a posição.
+            Se a {byFund ? "parte da gestora" : "sua parte"} não voltar acima de 30% até a abertura de{" "}
+            {displayIsoDate(leverage.deadline)}, o jogo fecha a operação inteira. Até lá você pode reduzir ou encerrar a
+            posição.
           </AlertDescription>
         </Alert>
       )}

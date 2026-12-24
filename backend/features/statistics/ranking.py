@@ -49,7 +49,7 @@ def build_overview(
     dia, o maior patrimônio; sem ninguém na meta, vence quem ficou mais perto.
 
     `delinquent` traz quem tem parcela em atraso (simulação e apelido), `eliminated`
-    o dia em que cada um perdeu a assembleia da própria gestora no modo aquisição
+    o dia em que cada um perdeu a própria gestora no modo aquisição
     hostil e `unexpected`, quantos imprevistos de vida cada um sofreu (sem eles, zero).
 
     Na aquisição hostil, quem segue de pé vem primeiro, pelo patrimônio, e os

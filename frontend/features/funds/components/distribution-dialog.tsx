@@ -43,6 +43,7 @@ function MonthBreakdown({ plan, points }: { plan: FundDetails["distribution"]; p
         <KeyValueRow label="Juros da renda fixa" value={displayMoney(plan.interest)} />
         <KeyValueRow label="Ganho nas vendas" value={displayMoney(plan.sales_gain)} />
         <KeyValueRow label="Taxas pagas ao gestor" value={displayMoney(plan.fees)} />
+        <KeyValueRow label="Custo das operações alavancadas" value={displayMoney(plan.leverage_costs)} />
         <KeyValueRow label="Lucro realizado" value={displayMoney(plan.realized_profit)} total />
       </div>
       <p className="rounded-lg bg-subtle px-3 py-2 text-xs text-muted-foreground">

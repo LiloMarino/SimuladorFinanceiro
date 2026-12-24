@@ -52,6 +52,7 @@ from backend.core.enum import (
     FundBuybackState,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
+    FundRiskType,
     IndicatorSeries,
     OrderAction,
     OrderStatus,
@@ -101,7 +102,9 @@ from backend.features.funds.fees import (
 )
 from backend.features.funds.fund_assembly import (
     FEE,
+    MANAGER_PROPOSALS,
     MERGE,
+    RISK,
     SWAP,
     FundAssemblies,
     raises_fee,
@@ -134,6 +137,7 @@ from backend.features.funds.fund_merge import (
 )
 from backend.features.funds.fund_offer import FundOffer
 from backend.features.funds.investor_pool import InvestorPool
+from backend.features.funds.leverage_limit import FundExposure
 from backend.features.funds.performance import (
     NAV_HISTORY,
     PERFORMANCE_WINDOW,
@@ -292,6 +296,7 @@ _REALIZED_FIELDS: dict[RealizedKind, str] = {
     "dividends": "month_dividends",
     "interest": "month_interest",
     "sales_gain": "month_sales_gain",
+    "leverage_costs": "month_leverage_costs",
 }
 
 
@@ -415,8 +420,11 @@ class FundBook:
         investor_pool: InvestorPool | None = None,
         max_management_fee: Decimal = DEFAULT_MAX_MANAGEMENT_FEE,
         max_performance_fee: Decimal = DEFAULT_MAX_PERFORMANCE_FEE,
+        sovereign_client: UUID | None = None,
     ) -> None:
         self._simulation_id = simulation_id
+        # A conta do Fundo Soberano, que também compra cota; nula sem a expansão de governo
+        self._sovereign_client = sovereign_client
         # Os tetos das taxas da sala, contra os quais o público de crescimento mede as da gestora
         self._max_management_fee = max_management_fee
         self._max_performance_fee = max_performance_fee
@@ -445,15 +453,15 @@ class FundBook:
         # A ordem de venda das cotas do gestor acima do limite, por ticker
         self._takeover_orders: dict[str, LimitOrder] = {}
         # No modo aquisição hostil, o dia em que cada fundador (e, em equipes, a equipe dele)
-        # perdeu a assembleia da própria gestora e passou a só assistir, por id de jogador
+        # perdeu a própria gestora, por assembleia ou quebra, e passou a só assistir, por id de jogador
         self._eliminated: dict[int, date] = {}
         if manager_cap is not None:
             self._eliminated = {
                 player_id: day for _, player_id, _, day in eliminations([simulation_id])
             }
         self._funds: dict[str, Fund] = {}
-        # As gestoras incorporadas por fusão, por id: saíram do mercado e só guardam o nome
-        self._merged: dict[int, FundDTO] = {}
+        # As gestoras que saíram do mercado, incorporadas por fusão ou quebradas, por id
+        self._closed: dict[int, FundDTO] = {}
         self._accounts: dict[str, FundAccount] = {}
         self._maker = MarketMaker(engine.matching_engine, engine.broker.maker_accounts)
         self._offer = FundOffer(engine.matching_engine, self._accounts)
@@ -469,10 +477,11 @@ class FundBook:
         engine.broker.on_fund_offer_sale = self._record_offer_sale
         engine.broker.on_fund_buyback = self._record_buyback
         engine.on_realized = self._record_realized
+        engine.use_fund_exposure(self.leverage_exposure)
         engine.quota_records = self
         for terms in repository.fund.of_simulation(simulation_id):
-            if terms.merged_into_fund_id is not None:
-                self._merged[terms.id] = terms
+            if terms.merged_into_fund_id is not None or terms.broken_on is not None:
+                self._closed[terms.id] = terms
                 self._register_quota(terms)
                 continue
             self._load(terms)
@@ -481,6 +490,17 @@ class FundBook:
     def eliminated(self) -> dict[int, date]:
         """Os eliminados do modo aquisição hostil e o dia da eliminação, por id de jogador."""
         return dict(self._eliminated)
+
+    def eliminated_by_break(self, player_id: int) -> bool:
+        """Se o que tirou o jogador da disputa foi a quebra da gestora, dele ou da equipe."""
+        day = self._eliminated.get(player_id)
+        if day is None:
+            return False
+        team = self._team_of(player_id)
+        return any(
+            terms.broken_on == day and terms.founder_player_id in team
+            for terms in self._closed.values()
+        )
 
     @property
     def manager_cap(self) -> Decimal | None:
@@ -523,9 +543,20 @@ class FundBook:
         """A gestora dona do ticker, ou nulo quando ele não é de cota."""
         return self._funds.get(ticker)
 
+    def closed(self, ticker: str) -> FundDTO | None:
+        """A gestora encerrada dona do ticker, cuja cota deixou o mercado; nulo para qualquer outro."""
+        return next((t for t in self._closed.values() if t.ticker == ticker), None)
+
+    def closed_by_id(self, fund_id: int) -> FundDTO | None:
+        return self._closed.get(fund_id)
+
+    def closed_funds(self) -> list[FundDTO]:
+        return list(self._closed.values())
+
     def is_merged(self, ticker: str) -> bool:
-        """Se o ticker é de uma gestora incorporada por fusão: a cota deixou o mercado."""
-        return any(terms.ticker == ticker for terms in self._merged.values())
+        """Se o ticker é de uma gestora incorporada por fusão."""
+        terms = self.closed(ticker)
+        return terms is not None and terms.merged_into_fund_id is not None
 
     def by_id(self, fund_id: int) -> Fund:
         for fund in self._funds.values():
@@ -650,6 +681,7 @@ class FundBook:
         manager_player_id: int,
         management_fee: Decimal,
         performance_fee: Decimal,
+        risk_type: FundRiskType = FundRiskType.CONSERVATIVE,
     ) -> Fund:
         """Cria a gestora vazia: a cota entra no catálogo da partida e a carteira dela, no motor."""
         if ticker in self._funds:
@@ -665,6 +697,7 @@ class FundBook:
             manager_player_id=manager_player_id,
             management_fee=management_fee,
             performance_fee=performance_fee,
+            risk_type=risk_type,
             manager_since=self._engine.current_date,
         )
         return self._load(terms)
@@ -1025,6 +1058,26 @@ class FundBook:
         """As cotas do principal e dos co-gestores ativos, somadas, nas carteiras pessoais deles."""
         held = self._assemblies.holdings(fund)
         return sum((held.get(u, Decimal(0)) for u in operators_of(fund)), Decimal(0))
+
+    def leverage_exposure(
+        self, client_id: UUID, skip_order_id: str | None = None
+    ) -> FundExposure | None:
+        """O limite de alavancagem da gestora dona da conta e o quanto está em uso agora; nulo na conta pessoal."""
+        fund = self.of_client(client_id)
+        if fund is None:
+            return None
+        engine = self._engine
+        quotas = fund.account.quotas
+        return FundExposure(
+            risk_type=fund.terms.risk_type,
+            net_worth=self._net_worth(client_id),
+            used=engine.leverage.own_money(client_id),
+            pending=engine.broker.pending_own_money(client_id, skip_order_id),
+            operators_share=self.operators_quotas(fund) / quotas
+            if quotas
+            else Decimal(0),
+            merging=fund.assemblies.get(MERGE) is not None,
+        )
 
     def directed_room(self, fund: Fund) -> Decimal:
         """O máximo de cotas novas de uma emissão dirigida agora.
@@ -1543,6 +1596,15 @@ class FundBook:
             fund, proposer, management_fee, performance_fee, self._engine.current_date
         )
 
+    def propose_risk_type(
+        self, ticker: str, proposer: PlayerDTO, risk_type: FundRiskType
+    ) -> None:
+        """O gestor principal leva a troca do tipo de risco à votação dos cotistas."""
+        fund = self._funds[ticker]
+        self._assemblies.propose_risk_type(
+            fund, proposer, risk_type, self._engine.current_date
+        )
+
     # =========================
     # Fusão
     # =========================
@@ -1588,12 +1650,15 @@ class FundBook:
         ]
 
     def _merge_busy(self, fund: Fund) -> bool:
-        """Se a gestora tem emissão, oferta, recompra ou oferta dirigida em aberto."""
+        """Se a gestora tem emissão, oferta, recompra, oferta dirigida ou operação alavancada (aberta ou em ordem pendente) em aberto."""
+        client_id = fund.account.client_id
         return (
             fund.issuance is not None
             or fund.account.offer_remaining is not None
             or fund.buyback is not None
             or fund.directed is not None
+            or bool(self._engine.leverage.book(client_id))
+            or self._engine.broker.pending_own_money(client_id) > 0
         )
 
     def propose_merge(
@@ -1709,7 +1774,7 @@ class FundBook:
         """O que a fusão da votação faz com esta gestora, para o título da pendência: incorporar a outra ou ser incorporada por ela."""
         partner_id = assembly.partner_fund_id or 0
         partner = self._fund_by_id(partner_id)
-        merged = self._merged.get(partner_id)
+        merged = self._closed.get(partner_id)
         name = (
             partner.terms.name
             if partner is not None
@@ -1850,6 +1915,7 @@ class FundBook:
         m_client = mother.account.client_id
         engine.matching_engine.cancel_ticker(daughter.ticker)
         engine.matching_engine.cancel_all(d_client)
+        self._close_assemblies(daughter, today)
         # A estratégia automática da incorporada acaba com ela
         self._stop_automatic(daughter, "A gestora foi incorporada: o automático acabou")
         # Saída de quem votou contra: venda das cotas ao PL por cota, paga pelo caixa da incorporada
@@ -1922,11 +1988,7 @@ class FundBook:
         self._publish_fee_payable(daughter)
         self._publish_fee_payable(mother)
 
-        # Os convites de co-gestão sem resposta caem com a incorporada
-        for invited in [
-            c for c in daughter.comanagers if c.status is FundComanagerStatus.INVITED
-        ]:
-            self._comanagers.drop(daughter, invited.player_id)
+        self._drop_invites(daughter)
 
         # A incorporada deixa o mercado: a gestora sai dos mapas vivos e guarda só o registro
         daughter.account.quotas = Decimal(0)
@@ -1935,13 +1997,7 @@ class FundBook:
             update={"merged_into_fund_id": mother.terms.id, "merged_on": today}
         )
         self._save(daughter)
-        self._funds.pop(daughter.ticker, None)
-        self._accounts.pop(daughter.ticker, None)
-        engine.broker.maker_accounts.pop(daughter.ticker, None)
-        engine.fund_references.pop(daughter.ticker, None)
-        engine.ranking_prices.pop(daughter.ticker, None)
-        self._takeover_orders.pop(daughter.ticker, None)
-        self._merged[daughter.terms.id] = daughter.terms
+        self._leave_market(daughter)
 
         mother.nav = self._nav(mother)
         self._save(mother)
@@ -1966,6 +2022,139 @@ class FundBook:
         self._assemblies.cancel_open(fund, MERGE, today)
         if partner is not None:
             self._assemblies.cancel_open(partner, MERGE, today)
+
+    def _close_assemblies(self, fund: Fund, today: date) -> None:
+        """As assembleias abertas da gestora que sai do mercado encerram sem resultado, e a
+        parceira de uma fusão em votação volta ao normal."""
+        self._cancel_merge(fund)
+        for agenda in FundAssemblyAgenda:
+            self._assemblies.cancel_open(fund, agenda, today)
+
+    def _drop_invites(self, fund: Fund) -> None:
+        """Os convites de co-gestão sem resposta caem com a gestora."""
+        for invited in [
+            c for c in fund.comanagers if c.status is FundComanagerStatus.INVITED
+        ]:
+            self._comanagers.drop(fund, invited.player_id)
+
+    def _leave_market(self, fund: Fund) -> None:
+        """A gestora encerrada sai dos mapas vivos e guarda só o registro."""
+        ticker = fund.ticker
+        self._funds.pop(ticker, None)
+        self._accounts.pop(ticker, None)
+        self._engine.broker.maker_accounts.pop(ticker, None)
+        self._engine.fund_references.pop(ticker, None)
+        self._engine.ranking_prices.pop(ticker, None)
+        self._takeover_orders.pop(ticker, None)
+        self._closed[fund.terms.id] = fund.terms
+
+    # =========================
+    # Quebra
+    # =========================
+
+    def close_broken(self, today: date) -> None:
+        """Fecha as gestoras sem patrimônio. A quebra de uma zera as cotas dela na carteira das
+        outras, e a que isso deixa sem patrimônio quebra junto."""
+        lost: list[Fund] = []
+        while broken := [f for f in self._funds.values() if self._is_insolvent(f)]:
+            # As cotas de todas saem a zero antes da liquidação: uma não vende a cota da outra
+            for fund in broken:
+                self._write_off_quota(fund, today)
+            for fund in broken:
+                self._liquidate(fund, today)
+            lost += broken
+        # A eliminação vem com o mercado já acertado: os postos que sobram vão a quem tem cota
+        for fund in lost:
+            manager = fund.terms.manager_player_id
+            if (
+                self._manager_cap is not None
+                and manager == fund.terms.founder_player_id
+            ):
+                self._eliminate(manager, fund, today)
+
+    def _net_worth(self, client_id: UUID) -> Decimal:
+        """O patrimônio líquido da gestora; o caixa que as ordens pendentes seguram é dela."""
+        balance = self._engine.balance_sheet(client_id)
+        return (
+            balance.total_cash
+            + self._engine.broker.reserved_cash_of(client_id)
+            + balance.total_equity
+            + balance.total_fixed
+            - balance.total_debt
+        )
+
+    def _is_insolvent(self, fund: Fund) -> bool:
+        """Sem patrimônio: abaixo de zero, ou zerado com cota em circulação."""
+        net_worth = self._net_worth(fund.account.client_id)
+        return net_worth < 0 or (net_worth == 0 and fund.account.quotas > 0)
+
+    def _write_off_quota(self, fund: Fund, today: date) -> None:
+        """A cota sai do mercado a zero: as ordens dela caem com o dinheiro reservado de volta,
+        a oferta, a emissão e a recompra encerram, e cada cotista a vende a zero."""
+        ticker = fund.ticker
+        self._cancel_takeover_order(ticker)
+        if fund.issuance is not None:
+            self._close_issuance(fund, today)
+        elif fund.account.offer_remaining is not None:
+            self._close_offer(fund, today)
+        self._maker.withdraw(ticker)
+        self._engine.matching_engine.cancel_ticker(ticker)
+        self._finish_buyback(fund, FundBuybackState.CANCELED)
+        holders = [player.client_id for player in self.participants()]
+        holders += [c for c in self.client_ids if c != fund.account.client_id]
+        if self._sovereign_client is not None:
+            holders.append(self._sovereign_client)
+        for client_id in holders:
+            self._engine.broker.write_off(client_id, ticker)
+
+    def _liquidate(self, fund: Fund, today: date) -> None:
+        """A carteira da quebrada é encerrada ao preço do dia, e a corretora fica com o que
+        sobra e absorve o que falta: empréstimo, margem e taxa a pagar."""
+        engine = self._engine
+        client_id = fund.account.client_id
+        self._stop_automatic(fund, "A gestora quebrou: o automático acabou")
+        engine.matching_engine.cancel_all(client_id)
+        self._close_assemblies(fund, today)
+        self._directed.cancel(fund)
+        self._drop_invites(fund)
+
+        self._close_positions(client_id)
+        engine.fixed_broker.seize_all(client_id)
+        engine.credit_book.write_off(client_id)
+        fund.terms = fund.terms.model_copy(
+            update={
+                "management_fee_payable": Decimal(0),
+                "performance_fee_payable": Decimal(0),
+                "broken_on": today,
+            }
+        )
+        engine.close_cash(client_id)
+
+        fund.account.quotas = Decimal(0)
+        fund.account.maker_quotas = Decimal(0)
+        self._save(fund)
+        engine.fund_fee_payable.pop(client_id, None)
+        self._leave_market(fund)
+        self._announce(today, headlines.fund_broke(fund.terms.name, fund.ticker))
+
+    def _close_positions(self, client_id: UUID) -> None:
+        """A operação alavancada encerra pelo corte forçado, e o resto é vendido ao formador."""
+        engine = self._engine
+        broker = engine.broker
+        for ticker, position in list(broker.get_positions(client_id).items()):
+            size = position.size
+            if size == 0:
+                continue
+            price = engine.get_current_price(position)
+            if engine.leverage.side(client_id, ticker) is not None:
+                broker.force_close(client_id, ticker, abs(size), price)
+                continue
+            broker.sell_to_fund(client_id, ticker, size, price)
+            # O papel com formador próprio (cota de gestora, estatal) passa ao estoque dele
+            if (account := broker.maker_accounts.get(ticker)) is not None:
+                account.maker_trade(OrderAction.BUY, size, price)
+                if (other := self._funds.get(ticker)) is not None:
+                    self._save(other)
 
     def cast_assembly_vote(
         self, ticker: str, agenda: FundAssemblyAgenda, player: PlayerDTO, in_favor: bool
@@ -1994,7 +2183,7 @@ class FundBook:
         partners = {
             other.terms.id: (other.ticker, other.terms.name)
             for other in self._funds.values()
-        } | {terms.id: (terms.ticker, terms.name) for terms in self._merged.values()}
+        } | {terms.id: (terms.ticker, terms.name) for terms in self._closed.values()}
         panel = self._assemblies.panel(
             fund,
             viewer,
@@ -2120,7 +2309,7 @@ class FundBook:
         ]
 
     def founding_blocked_until(self, player_id: int) -> date | None:
-        """Até quando o gestor afastado por assembleia não funda outra gestora."""
+        """Até quando o gestor que perdeu a gestora, por assembleia ou quebra, não funda outra."""
         return self._assemblies.founding_blocked_until(
             player_id, self._engine.current_date
         )
@@ -2161,6 +2350,9 @@ class FundBook:
         """Aplica o desfecho da pauta que acabou de fechar."""
         if assembly.agenda is FEE:
             self._apply_fee_outcome(fund, assembly, today)
+            return
+        if assembly.agenda is RISK:
+            self._apply_risk_type_outcome(fund, assembly, today)
             return
         candidate_id = assembly.candidate_player_id
         if candidate_id is None:
@@ -2225,10 +2417,21 @@ class FundBook:
                 ),
             )
 
+    def _apply_risk_type_outcome(
+        self, fund: Fund, assembly: FundAssemblyDTO, today: date
+    ) -> None:
+        """O tipo aprovado vale no próprio fechamento; o uso acima do limite novo segue aberto."""
+        risk_type = assembly.proposed_risk_type
+        if assembly.status is not FundAssemblyStatus.APPROVED or risk_type is None:
+            return
+        fund.terms = fund.terms.model_copy(update={"risk_type": risk_type})
+        self._save(fund)
+        self._announce(today, headlines.risk_type_changed(fund.ticker, risk_type))
+
     def _eliminate(self, player_id: int, lost: Fund, today: date) -> None:
-        """Quem perde a assembleia da gestora que fundou sai da disputa, e em equipes a equipe
-        inteira com ele: as ordens saem do livro e as outras gestoras que gerem passam ao maior
-        cotista ativo de cada uma."""
+        """Quem perde a gestora que fundou, por assembleia ou quebra, sai da disputa, e em
+        equipes a equipe inteira com ele: as ordens saem do livro e as outras gestoras que
+        gerem passam ao maior cotista ativo de cada uma."""
         for loser in self._team_of(player_id):
             self._eliminated.setdefault(loser, today)
             self._engine.matching_engine.cancel_all(self._client_of_player(loser))
@@ -2261,12 +2464,14 @@ class FundBook:
     def _replace_manager(self, fund: Fund, manager_player_id: int) -> None:
         """O candidato assume: as ordens do gestor afastado saem do livro e a recompra dele cai.
 
-        A proposta de aumento de taxa é do gestor que sai: a votação dela encerra sem resultado.
+        As propostas de taxa e de tipo de risco são do gestor que sai: as votações delas encerram
+        sem resultado.
         """
         self._sync_buyback(fund)
         # A estratégia da carteira é do principal que sai: a gestora volta ao manual
         self._stop_automatic(fund, "A gestão mudou de mãos: a gestora voltou ao manual")
-        self._assemblies.cancel_open(fund, FEE, self._engine.current_date)
+        for agenda in MANAGER_PROPOSALS:
+            self._assemblies.cancel_open(fund, agenda, self._engine.current_date)
         self._cancel_merge(fund)
         # A oferta de cotas é do principal que sai
         self._directed.cancel(fund)
@@ -2421,6 +2626,16 @@ class FundBook:
                 today, headlines.performance_fee_changed(ticker, performance_fee)
             )
 
+    def set_risk_type(self, ticker: str, risk_type: FundRiskType) -> None:
+        """Troca o tipo de risco antes da listagem; com cotistas, a troca passa pela assembleia (`propose_risk_type`)."""
+        fund = self._funds[ticker]
+        if fund.listed:
+            raise ConflictError(
+                "Trocar o tipo de uma gestora com cotistas vai à assembleia: leve a proposta à votação"
+            )
+        fund.terms = fund.terms.model_copy(update={"risk_type": risk_type})
+        self._save(fund)
+
     def set_distribution(self, ticker: str, rate: Decimal) -> None:
         """Pede a nova parte distribuída do lucro realizado, que vale no primeiro dia útil do mês seguinte.
 
@@ -2451,10 +2666,13 @@ class FundBook:
         O preço de ranking vale desde já na carteira de quem tem a cota.
         """
         for fund in self._funds.values():
-            # A taxa a pagar é a primeira a sair do caixa; o rendimento apurado na data-com
-            # paga só o que sobra, e os dois saem antes de o PL do dia ser calculado
-            self.settle_payable(fund)
-            self._pay_distribution(fund, today)
+            # A gestora sem patrimônio quebra no fechamento, e até lá o dinheiro fica nela
+            insolvent = self._is_insolvent(fund)
+            if not insolvent:
+                # A taxa a pagar é a primeira a sair do caixa; o rendimento apurado na data-com
+                # paga só o que sobra, e os dois saem antes de o PL do dia ser calculado
+                self.settle_payable(fund)
+                self._pay_distribution(fund, today)
             nav = self._nav(fund)
             if nav is None:
                 self._engine.fund_references.pop(fund.ticker, None)
@@ -2471,13 +2689,16 @@ class FundBook:
                 self._seed_candle(fund, nav, today)
             else:
                 self._engine.fund_references.pop(fund.ticker, None)
-            self._advance_takeover(fund, today)
+            if not insolvent:
+                self._advance_takeover(fund, today)
 
     def on_close(self, today: date) -> list[CandleDTO]:
         """Fecha o pregão das gestoras listadas: vela, fechamento do dia, preço de ranking e estado.
 
         Devolve as velas do dia, para o tempo real das cotas.
         """
+        # A quebra é decidida antes de tudo: a quebrada não distribui nem conclui votação hoje
+        self.close_broken(today)
         if self._investor_pool is not None:
             self._investor_pool.settle()
         # As compras do formador saem antes do laço: as emissões do mesmo dia dividem o bolso
@@ -2554,6 +2775,8 @@ class FundBook:
         """Vira as taxas pedidas e cobra as do mês: administração todo mês e performance a cada semestre."""
         if self._investor_pool is not None:
             self._investor_pool.close_month(today)
+        # A quebra é decidida antes das taxas: a quebrada não cobra hoje
+        self.close_broken(today)
         for fund in self._funds.values():
             self._apply_pending(fund, today)
             self._comanagers.apply_pending(fund, today)
@@ -2703,6 +2926,7 @@ class FundBook:
             dividends=terms.month_dividends,
             interest=terms.month_interest,
             sales_gain=terms.month_sales_gain,
+            leverage_costs=terms.month_leverage_costs,
             fees=terms.month_fees,
             rate=terms.distribution_rate,
             quotas=fund.account.quotas,
@@ -2724,6 +2948,7 @@ class FundBook:
                 "month_dividends": Decimal(0),
                 "month_interest": Decimal(0),
                 "month_sales_gain": Decimal(0),
+                "month_leverage_costs": Decimal(0),
                 "month_fees": Decimal(0),
             }
         )
@@ -2799,6 +3024,7 @@ class FundBook:
             dividends=terms.month_dividends,
             interest=terms.month_interest,
             sales_gain=terms.month_sales_gain,
+            leverage_costs=terms.month_leverage_costs,
             fees=terms.month_fees,
             rate=terms.distribution_rate,
             quotas=quotas,
@@ -2815,11 +3041,13 @@ class FundBook:
             dividends=terms.month_dividends,
             interest=terms.month_interest,
             sales_gain=terms.month_sales_gain,
+            leverage_costs=terms.month_leverage_costs,
             fees=-terms.month_fees,
             realized_profit=realized_profit(
                 terms.month_dividends,
                 terms.month_interest,
                 terms.month_sales_gain,
+                terms.month_leverage_costs,
                 terms.month_fees,
             ),
             projected=projected,

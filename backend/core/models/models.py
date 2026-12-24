@@ -79,6 +79,7 @@ from backend.core.enum import (
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
     FundIssuanceKind,
+    FundRiskType,
     GovernmentEventType,
     HouseResult,
     IndicatorSeries,
@@ -1934,8 +1935,16 @@ class Funds(Base):
     # tinha nas taxas antes de virar principal; nulos sem gestor em licença
     leave_manager_player_id: Mapped[int | None] = mapped_column(BigInteger)
     leave_heir_share: Mapped[decimal.Decimal | None] = mapped_column(Numeric(8, 6))
+    # O tipo, que limita quanto do patrimônio pode ficar preso em operações alavancadas
+    risk_type: Mapped[str] = mapped_column(
+        _native_enum(FundRiskType, "fund_risk_type"),
+        nullable=False,
+        server_default=text("'CONSERVATIVE'"),
+    )
+    # O pregão em que o patrimônio zerou e a gestora fechou; nulo enquanto ela opera
+    broken_on: Mapped[datetime.date | None] = mapped_column(Date)
     # O lucro realizado desde a última data-com, por origem: dividendos, juros e cupons da
-    # renda fixa, ganho nas vendas e taxas pagas
+    # renda fixa, ganho nas vendas, custo das operações alavancadas e taxas pagas
     month_dividends: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
@@ -1943,6 +1952,9 @@ class Funds(Base):
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
     month_sales_gain: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False, server_default=text("0")
+    )
+    month_leverage_costs: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
     month_fees: Mapped[decimal.Decimal] = mapped_column(
@@ -2256,6 +2268,11 @@ class FundAssemblies(Base):
             name="fund_assemblies_fees_by_agenda_check",
         ),
         CheckConstraint(
+            "num_nonnulls(previous_risk_type, proposed_risk_type)"
+            f" = (CASE WHEN agenda = '{FundAssemblyAgenda.RISK_TYPE_CHANGE.value}' THEN 2 ELSE 0 END)",
+            name="fund_assemblies_risk_types_by_agenda_check",
+        ),
+        CheckConstraint(
             f"(partner_fund_id IS NOT NULL) = (agenda = '{FundAssemblyAgenda.MERGE.value}')",
             name="fund_assemblies_partner_by_agenda_check",
         ),
@@ -2305,6 +2322,13 @@ class FundAssemblies(Base):
     )
     proposed_performance_fee: Mapped[decimal.Decimal | None] = mapped_column(
         Numeric(8, 6)
+    )
+    # Os tipos da pauta de troca: o de quando foi proposta e o proposto; nulos nas outras pautas
+    previous_risk_type: Mapped[str | None] = mapped_column(
+        _native_enum(FundRiskType, "fund_risk_type")
+    )
+    proposed_risk_type: Mapped[str | None] = mapped_column(
+        _native_enum(FundRiskType, "fund_risk_type")
     )
     # Na pauta de fusão: a outra gestora e se esta é a incorporada; nulos nas outras pautas
     partner_fund_id: Mapped[int | None] = mapped_column(BigInteger)

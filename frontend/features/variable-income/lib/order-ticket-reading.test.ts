@@ -29,6 +29,7 @@ const preview = (overrides: Partial<OrderPreview> = {}): OrderPreview => ({
   tax_due_date: null,
   sovereign: null,
   leverage: null,
+  fund_leverage: null,
   ...overrides,
 });
 

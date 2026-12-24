@@ -36,7 +36,7 @@ from backend.core.enum import (
     Profession,
     ProfessionAction,
 )
-from backend.core.exceptions import InsufficentCashError
+from backend.core.exceptions import InsufficentCashError, LeverageLimitError
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.fund_reference import FundReference, QuotaRecords
 from backend.core.money import RealizedKind, cents, to_decimal
@@ -58,6 +58,10 @@ from backend.features.fixed_income.fixed_broker import FixedBroker
 from backend.features.fixed_income.liquidity import redeemable_today, total_redeemable
 from backend.features.fixed_income.market import FixedIncomeMarket
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
+from backend.features.funds.leverage_limit import (
+    FundExposure,
+    fund_leverage_dto,
+)
 from backend.features.realtime.schemas import AutoRedeemEventDTO, CashUpdateEventDTO
 from backend.features.statistics.sectors import effective_sectors
 from backend.features.tax_policy import DEFAULT_TAX_POLICY, PolicyOn, TaxPolicy
@@ -95,6 +99,7 @@ from backend.features.variable_income.leverage import (
     OPENING_SHARE,
     LeverageDesk,
     LeveragePlan,
+    opening_own_money,
 )
 from backend.features.variable_income.matching_engine import MatchingEngine
 from backend.features.variable_income.price_catalog import PriceCatalog
@@ -379,6 +384,66 @@ class SimulationEngine:
 
     def use_sovereign_room(self, source: Callable[[UUID, str], Decimal | None]) -> None:
         self._sovereign_room = source
+
+    # A situação de alavancagem das gestoras: a fonte recebe a conta e a ordem pendente a deixar de
+    # fora da soma, e devolve nulo para as contas que não são de gestora
+    _fund_exposure: Callable[[UUID, str | None], FundExposure | None] | None = None
+
+    def use_fund_exposure(
+        self, source: Callable[[UUID, str | None], FundExposure | None]
+    ) -> None:
+        self._fund_exposure = source
+
+    def fund_exposure(
+        self, client_id: UUID, skip_order_id: str | None = None
+    ) -> FundExposure | None:
+        """O limite de alavancagem da gestora dona da conta; nulo na conta pessoal."""
+        source = self._fund_exposure
+        return None if source is None else source(client_id, skip_order_id)
+
+    def fund_opening_cap(
+        self, client_id: UUID, ticker: str, selling: bool, price: Decimal | None
+    ) -> Decimal | None:
+        """A maior quantidade que a ordem alavancada da gestora executa a este preço; nulo na conta pessoal.
+
+        Vender o que se tem e recomprar o que se deve passam sempre; o resto cabe no que o tipo
+        ainda deixa prender.
+        """
+        exposure = self.fund_exposure(client_id)
+        if exposure is None:
+            return None
+        free = (
+            self.broker.get_available_position(client_id, ticker)
+            if selling
+            else self.leverage.short_size(client_id, ticker)
+        )
+        money = exposure.headroom / OPENING_SHARE
+        return free + self.affordable(ticker, money, price)
+
+    def fund_opening_refusal(self, order: Order) -> str | None:
+        """Por que a gestora não envia esta ordem alavancada; nulo quando pode, e sempre nulo na conta pessoal."""
+        client_id = order.client_id
+        exposure = self.fund_exposure(client_id)
+        if exposure is None:
+            return None
+        selling = order.action == OrderAction.SELL
+        limit = (
+            order.reserved_price if isinstance(order, LimitOrder | StopOrder) else None
+        )
+        price = self.estimated_price(order.ticker, order.action, limit)
+        if price is None:
+            return None
+        plan = self.leverage.plan(
+            client_id,
+            order.ticker,
+            selling,
+            order.size,
+            price,
+            owned=self.broker.get_available_position(client_id, order.ticker)
+            if selling
+            else Decimal(0),
+        )
+        return exposure.refusal(opening_own_money(plan.value))
 
     def buy_room(self, client_id: UUID, ticker: str) -> Decimal | None:
         """Quantos papéis o teto da conta ainda deixa comprar do ativo; nulo na conta sem teto."""
@@ -771,6 +836,20 @@ class SimulationEngine:
             client_id, amount, CashflowEventType.UNEXPECTED_INCOME, key.value
         )
 
+    def close_cash(self, client_id: UUID) -> None:
+        """Zera o caixa da conta que fecha na quebra: a corretora cobre o que ficou negativo
+        ou recolhe o que sobrou."""
+        cash = self.get_cash(client_id)
+        if cash == 0:
+            return
+        self.add_cash(
+            client_id,
+            -cash,
+            CashflowEventType.FUND_CASH_SEIZED
+            if cash > 0
+            else CashflowEventType.FUND_DEBT_ABSORBED,
+        )
+
     def charge_overdraft_interest(self, client_id: UUID, amount: Decimal) -> None:
         self._move_cash(client_id, -amount, CashflowEventType.OVERDRAFT_INTEREST)
 
@@ -925,6 +1004,8 @@ class SimulationEngine:
         )
         if order.size <= 0:
             raise UnprocessableEntityError("O caixa não paga uma unidade")
+        if order.leveraged:
+            self._cap_max_to_fund(order, price)
         # A conta com teto de fatia compra no máximo o que cabe sob ele
         room = self.buy_room(order.client_id, order.ticker)
         if room is not None:
@@ -943,6 +1024,17 @@ class SimulationEngine:
                 order.budget = self.leverage.cover_funds(
                     order.client_id, order.ticker, cash, order.size
                 )
+
+    def _cap_max_to_fund(self, order: Order, price: Decimal | None) -> None:
+        """O Máx alavancado da gestora para no que o limite dela ainda deixa."""
+        cap = self.fund_opening_cap(order.client_id, order.ticker, False, price)
+        if cap is None or cap >= order.size:
+            return
+        if cap <= 0:
+            exposure = required(self.fund_exposure(order.client_id))
+            one_unit = opening_own_money(required(price))
+            raise LeverageLimitError(required(exposure.refusal(one_unit)))
+        order.size = order.remaining = cap
 
     def _trailing_per_share(self, ticker: str) -> Decimal:
         """O provento por ação dos últimos 12 meses do ativo: o que a venda a descoberto paga ao dono por ação."""
@@ -1063,6 +1155,18 @@ class SimulationEngine:
             if asset_class and asset_class.leasable
             else None
         )
+        leasable = bool(asset_class and asset_class.leasable)
+        exposure = self.fund_exposure(client_id) if leasable else None
+        if exposure is not None:
+            short_cap = required(self.fund_opening_cap(client_id, ticker, True, price))
+            max_short_quantity = min(
+                required(max_short_quantity), max(short_cap - free, Decimal(0))
+            )
+            if leveraged and buying:
+                buy_cap = required(
+                    self.fund_opening_cap(client_id, ticker, False, price)
+                )
+                max_quantity = min(max_quantity, buy_cap)
         # No Máx a quantidade é o limite inteiro; por valor, a que o valor paga ao preço estimado
         if max_size:
             quantity = max_quantity
@@ -1114,12 +1218,15 @@ class SimulationEngine:
             + cash_after
             + (held_after - held) * mark
         )
+        refusal = MARGIN_BUY_WHILE_SHORT_REFUSAL if margin_refused else None
+        if exposure is not None and plan is not None and refusal is None:
+            refusal = exposure.refusal(plan.own_cash + plan.own_fi)
         leverage = self._leverage_preview(
             client_id,
             ticker,
             quantity,
             plan,
-            refusal=MARGIN_BUY_WHILE_SHORT_REFUSAL if margin_refused else None,
+            refusal=refusal,
         )
         preview = OrderPreviewDTO(
             price=price,
@@ -1142,6 +1249,7 @@ class SimulationEngine:
             ),
             tax_due_date=None,
             leverage=leverage,
+            fund_leverage=None if exposure is None else fund_leverage_dto(exposure),
         )
         # O IR só alcança a parte que o jogador tem; o que passa dela é venda a descoberto
         sold = min(quantity, max(held, Decimal(0)))

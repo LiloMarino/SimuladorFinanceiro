@@ -12,7 +12,11 @@ import pytest
 from backend.core import repository
 from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.events.strategy import StrategyEventDTO
-from backend.core.dto.fund import FundDistributionDTO, FundIssuanceRequest
+from backend.core.dto.fund import (
+    FundDetailsDTO,
+    FundDistributionDTO,
+    FundIssuanceRequest,
+)
 from backend.core.dto.player import BotSeatDTO, PlayerDTO
 from backend.core.enum import (
     AssetClass,
@@ -405,7 +409,9 @@ def test_the_estimate_ceiling_is_what_the_bot_and_the_maker_buy_and_the_fund_rec
         sim.next_tick()
     assert next_business_day(sim._current_date) == issuance.ends_on
 
-    details = sim.get_fund(ana, fund.terms.id).issuance
+    page = sim.get_fund(ana, fund.terms.id)
+    assert isinstance(page, FundDetailsDTO)
+    details = page.issuance
     assert details is not None
     estimate = details.estimate
     assert estimate is not None

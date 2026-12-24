@@ -617,8 +617,8 @@ function Ranking({
           <Badge variant="secondary" size="tag">
             Eliminado
           </Badge>{" "}
-          perdeu a assembleia da própria gestora e parou de jogar: o patrimônio dele fica congelado no dia da
-          eliminação.
+          perdeu a própria gestora, na assembleia ou na quebra, e parou de jogar: o patrimônio dele fica congelado no
+          dia da eliminação.
         </p>
       )}
     </Card>

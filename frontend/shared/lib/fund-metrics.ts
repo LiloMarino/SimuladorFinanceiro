@@ -2,10 +2,11 @@ import type { MetricInfo } from "@/shared/lib/metric-info";
 
 export const NET_WORTH: MetricInfo = {
   label: "Patrimônio",
-  description: "Tudo que a gestora tem: caixa, ações e renda fixa, a preço de hoje",
+  description: "O que a gestora tem, a preço de hoje, menos o que ela deve",
   definition:
-    "É a soma do caixa e do valor de mercado de tudo que a gestora carrega. É o dinheiro dos cotistas, somados: dividido pelas cotas, dá o patrimônio por cota.",
-  example: "Ex.: R$ 40.000 em caixa + R$ 100.000 em ações + R$ 60.000 em renda fixa = patrimônio de R$ 200.000.",
+    "É a soma do caixa e do valor de mercado de tudo que a gestora carrega, menos as dívidas dela. É o dinheiro dos cotistas, somados: dividido pelas cotas, dá o patrimônio por cota.",
+  example:
+    "Ex.: R$ 40.000 em caixa + R$ 100.000 em ações + R$ 60.000 em renda fixa - R$ 20.000 de empréstimo = patrimônio de R$ 180.000.",
   reading:
     "Maior patrimônio é uma gestora maior, com mais taxa de administração para o gestor. O que importa para o cotista não é o tamanho, e sim o patrimônio por cota.",
   format: (value) => `${value}`,
@@ -33,6 +34,27 @@ export const LOAN_DEBT: MetricInfo = {
   example: "Ex.: empréstimo de R$ 50.000 com R$ 30.000 ainda por pagar: R$ 30.000 saem do patrimônio da gestora.",
   reading:
     "Dívida alta em relação ao patrimônio deixa a cota mais frágil. O ideal é a gestora pagar as parcelas em dia.",
+  format: (value) => `${value}`,
+};
+
+export const MARGIN_LOAN: MetricInfo = {
+  label: "Empréstimo da margem",
+  description: "O que a gestora tomou emprestado para comprar ações com margem",
+  definition:
+    "Na compra com margem a gestora paga uma parte e o mercado empresta o resto. O emprestado sai do patrimônio até ser devolvido, e cobra juro enquanto durar.",
+  example:
+    "Ex.: R$ 4.000 em ações, R$ 2.000 da gestora e R$ 2.000 emprestados: as ações contam R$ 4.000 e os R$ 2.000 saem do patrimônio.",
+  reading: "Ao vender as ações, o empréstimo é devolvido e o que sobra é da gestora.",
+  format: (value) => `${value}`,
+};
+
+export const SHORT_OBLIGATION: MetricInfo = {
+  label: "Ações vendidas a descoberto",
+  description: "O que custa hoje recomprar as ações que a gestora vendeu sem ter",
+  definition:
+    "A gestora vendeu ações emprestadas e precisa devolvê-las. A dívida é o preço de hoje delas: cresce quando a ação sobe e diminui quando ela cai.",
+  example: "Ex.: 100 ações vendidas a R$ 40 e hoje a R$ 45: saem R$ 4.500 do patrimônio.",
+  reading: "O dinheiro da venda fica na garantia, junto com a parte que a gestora pôs.",
   format: (value) => `${value}`,
 };
 
@@ -248,7 +270,7 @@ export const DISTRIBUTION_RATE: MetricInfo = {
   label: "Parte distribuída",
   description: "Quanto do lucro realizado no mês vira rendimento dos cotistas",
   definition:
-    "É a fatia do lucro realizado do mês (dividendos, juros e ganho nas vendas, menos as taxas) que a gestora paga em dinheiro aos cotistas, como um fundo imobiliário. O que não é distribuído fica no caixa e aumenta o patrimônio por cota.",
+    "É a fatia do lucro realizado do mês (dividendos, juros e ganho nas vendas, menos as taxas e o custo das operações alavancadas) que a gestora paga em dinheiro aos cotistas, como um fundo imobiliário. O que não é distribuído fica no caixa e aumenta o patrimônio por cota.",
   example:
     "Ex.: a gestora realizou R$ 10.000 de lucro no mês e distribui 95%: paga R$ 9.500 aos cotistas e guarda R$ 500.",
   reading:
@@ -261,7 +283,7 @@ export const REALIZED_PROFIT: MetricInfo = {
   label: "Lucro realizado",
   description: "O que a carteira ganhou de fato no mês, em dinheiro",
   definition:
-    "É a soma dos dividendos recebidos, dos juros da renda fixa resgatada e do ganho nas vendas de ações, menos as taxas pagas ao gestor no mês. A valorização do que continua na carteira não entra: só vira lucro realizado quando é vendida.",
+    "É a soma dos dividendos recebidos, dos juros da renda fixa resgatada e do ganho nas vendas de ações, menos as taxas pagas ao gestor e o custo das operações alavancadas (juros da compra com margem, aluguel e provento devido na venda a descoberto) no mês. A valorização do que continua na carteira não entra: só vira lucro realizado quando é vendida.",
   example:
     "Ex.: R$ 6.000 de dividendos + R$ 3.000 de juros + R$ 2.000 de ganho vendendo ações − R$ 1.000 de taxas = R$ 10.000 de lucro realizado.",
   reading:

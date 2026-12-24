@@ -96,13 +96,15 @@ class FundEngine(FakeSimulationEngine):
         self.ranking_prices: dict[str, Decimal] = {}
         self.fund_references: dict[str, FundReference] = {}
         self.created_stocks: dict[str, StockDTO] = {}
+        # O que a gestora tem em ações fora do livro de ordens do teste
+        self.parked: dict[UUID, Decimal] = {}
 
     def balance_sheet(
         self, client_id: UUID, quotes: FixedIncomeQuotes | None = None
     ) -> BalanceSheet:
         # A taxa a pagar é dívida da conta, como no motor real
         return BalanceSheet(
-            Decimal(0),
+            self.parked.get(client_id, Decimal(0)),
             Decimal(0),
             self.cash[client_id],
             self.fund_fee_payable.get(client_id, Decimal(0)),
@@ -999,6 +1001,11 @@ def _owing_setup(memory: MemoryFunds) -> tuple[Setup, Decimal]:
     return setup, fee
 
 
+def _keep_solvent(setup: Setup) -> None:
+    """A carteira em ações que mantém a gestora com patrimônio apesar da taxa a pagar."""
+    setup.engine.parked[setup.fund_client] = Decimal(1000)
+
+
 def test_fee_beyond_the_cash_becomes_payable_and_the_cash_stays_non_negative(
     memory: MemoryFunds,
 ):
@@ -1044,6 +1051,7 @@ def test_partial_cash_pays_part_of_the_payable_fee(memory: MemoryFunds):
     setup, fee = _owing_setup(memory)
     fund = setup.book.get(TICKER)
     setup.book.on_month(date(2020, 2, 3))
+    _keep_solvent(setup)
 
     setup.engine.cash[setup.fund_client] += Decimal(5)
     setup.tick(date(2020, 2, 4))
@@ -1062,6 +1070,7 @@ def test_payable_fee_is_saved_and_reloaded(memory: MemoryFunds):
 def test_the_closing_day_records_the_payable_fee(memory: MemoryFunds):
     setup, fee = _owing_setup(memory)
     setup.book.on_month(date(2020, 2, 3))
+    _keep_solvent(setup)
 
     _close_day(setup, date(2020, 2, 3))
 

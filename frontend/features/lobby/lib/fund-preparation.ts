@@ -20,20 +20,23 @@ export const fundFormSchema = z.object({
     .min(FUND_NAME_MIN_LENGTH, `O nome tem de ${FUND_NAME_MIN_LENGTH} a ${FUND_NAME_MAX_LENGTH} letras.`)
     .max(FUND_NAME_MAX_LENGTH, `O nome vai até ${FUND_NAME_MAX_LENGTH} letras.`),
   letters: z.string().regex(/^[A-Z]{4}$/, "A sigla tem 4 letras."),
+  risk_type: z.enum(["CONSERVATIVE", "STOCK", "MULTIMARKET"]),
 });
 
 export type FundForm = z.infer<typeof fundFormSchema>;
 
-const BLANK_FUND_FORM: FundForm = { name: "", letters: "" };
+const BLANK_FUND_FORM: FundForm = { name: "", letters: "", risk_type: "CONSERVATIVE" };
 
 /** A sigla salva ("AURO11") vira as quatro letras do campo. */
 export function fundToForm(saved: FundIdentity | null): FundForm {
-  return saved ? { name: saved.name, letters: saved.ticker.slice(0, TICKER_LETTERS) } : BLANK_FUND_FORM;
+  return saved
+    ? { name: saved.name, letters: saved.ticker.slice(0, TICKER_LETTERS), risk_type: saved.risk_type }
+    : BLANK_FUND_FORM;
 }
 
 /** O formulário completo vira a identidade da API: nome sem bordas e sigla com o 11. */
 export function fundFromForm(form: FundForm): FundIdentity {
-  return { name: form.name.trim(), ticker: tickerOf(form.letters) };
+  return { name: form.name.trim(), ticker: tickerOf(form.letters), risk_type: form.risk_type };
 }
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

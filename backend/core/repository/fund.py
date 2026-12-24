@@ -40,6 +40,7 @@ from backend.core.enum import (
     FundAssemblyStatus,
     FundBuybackState,
     FundIssuanceKind,
+    FundRiskType,
     PlayerKind,
 )
 from backend.core.models.models import (
@@ -75,6 +76,7 @@ _MUTABLE = (
     "takeover_offer_on",
     "management_fee",
     "performance_fee",
+    "risk_type",
     "pending_management_fee",
     "pending_performance_fee",
     "pending_from",
@@ -86,11 +88,13 @@ _MUTABLE = (
     "month_dividends",
     "month_interest",
     "month_sales_gain",
+    "month_leverage_costs",
     "month_fees",
     "management_fee_payable",
     "performance_fee_payable",
     "merged_into_fund_id",
     "merged_on",
+    "broken_on",
 )
 
 
@@ -166,6 +170,12 @@ def _assembly_dto(row: FundAssemblies) -> FundAssemblyDTO:
         previous_performance_fee=row.previous_performance_fee,
         proposed_management_fee=row.proposed_management_fee,
         proposed_performance_fee=row.proposed_performance_fee,
+        previous_risk_type=None
+        if row.previous_risk_type is None
+        else FundRiskType(row.previous_risk_type),
+        proposed_risk_type=None
+        if row.proposed_risk_type is None
+        else FundRiskType(row.proposed_risk_type),
         partner_fund_id=row.partner_fund_id,
         absorbed=row.absorbed,
         merge_shortfall=row.merge_shortfall,
@@ -250,6 +260,7 @@ class FundRepository:
         manager_player_id: int,
         management_fee: Decimal,
         performance_fee: Decimal,
+        risk_type: FundRiskType = FundRiskType.CONSERVATIVE,
         manager_since: date | None = None,
     ) -> FundDTO:
         """Abre o jogador da gestora (sem usuário dono) e grava a gestora com zero cota."""
@@ -262,11 +273,13 @@ class FundRepository:
             manager_player_id=manager_player_id,
             management_fee=management_fee,
             performance_fee=performance_fee,
+            risk_type=risk_type.value,
             manager_since=manager_since,
             distribution_rate=DEFAULT_DISTRIBUTION_RATE,
             month_dividends=Decimal(0),
             month_interest=Decimal(0),
             month_sales_gain=Decimal(0),
+            month_leverage_costs=Decimal(0),
             month_fees=Decimal(0),
             management_fee_payable=Decimal(0),
             performance_fee_payable=Decimal(0),
@@ -329,7 +342,14 @@ class FundRepository:
         session.execute(
             update(Funds)
             .where(Funds.id == fund.id)
-            .values({column: getattr(fund, column) for column in _MUTABLE})
+            .values(
+                {
+                    column: fund.risk_type.value
+                    if column == "risk_type"
+                    else getattr(fund, column)
+                    for column in _MUTABLE
+                }
+            )
         )
 
     @transactional
@@ -650,6 +670,9 @@ class FundRepository:
         values = assembly.model_dump(exclude={"id"})
         values["status"] = assembly.status.value
         values["agenda"] = assembly.agenda.value
+        for column in ("previous_risk_type", "proposed_risk_type"):
+            if values[column] is not None:
+                values[column] = values[column].value
         row = FundAssemblies(
             simulation_id=fund_simulation(session, fund_id),
             fund_id=fund_id,
@@ -725,48 +748,59 @@ class FundRepository:
     def last_removal(
         self, session: Session, simulation_id: int, player_id: int
     ) -> date | None:
-        """O dia em que `player_id` foi afastado da gestão de uma gestora da partida, o mais recente."""
-        return session.execute(
-            select(FundAssemblies.closed_on)
+        """O dia em que `player_id` perdeu a gestão de uma gestora da partida, por assembleia
+        ou porque ela quebrou: o mais recente."""
+        replaced = session.execute(
+            select(func.max(FundAssemblies.closed_on))
             .join(Funds, Funds.id == FundAssemblies.fund_id)
             .where(
                 Funds.simulation_id == simulation_id,
                 FundAssemblies.previous_manager_player_id == player_id,
                 FundAssemblies.status == FundAssemblyStatus.REPLACED.value,
             )
-            .order_by(FundAssemblies.closed_on.desc())
-            .limit(1)
-        ).scalar_one_or_none()
+        ).scalar_one()
+        broken = session.execute(
+            select(func.max(Funds.broken_on)).where(
+                Funds.simulation_id == simulation_id,
+                Funds.manager_player_id == player_id,
+            )
+        ).scalar_one()
+        return max((day for day in (replaced, broken) if day), default=None)
 
     @transactional
-    def replaced_founders(
+    def lost_founders(
         self, session: Session, simulation_ids: list[int]
     ) -> list[tuple[int, int, str, date | None]]:
-        """Os fundadores afastados da própria gestora por assembleia: simulação, id do jogador, apelido e o dia do primeiro afastamento."""
-        rows = session.execute(
-            select(
-                Funds.simulation_id,
-                Players.id,
-                PLAYER_NICKNAME,
-                func.min(FundAssemblies.closed_on),
-            )
-            .select_from(FundAssemblies)
-            .join(Funds, Funds.id == FundAssemblies.fund_id)
+        """Os fundadores que perderam a própria gestora, por assembleia ou porque ela quebrou
+        nas mãos deles: simulação, id do jogador, apelido e o dia da primeira perda."""
+        founder = (
+            select(Funds.simulation_id, Players.id, PLAYER_NICKNAME)
             .join(
                 Players,
                 (Players.simulation_id == Funds.simulation_id)
                 & (Players.id == Funds.founder_player_id),
             )
             .outerjoin(Users, Users.id == Players.user_id)
-            .where(
-                HAS_NICKNAME,
-                Funds.simulation_id.in_(simulation_ids),
-                FundAssemblies.previous_manager_player_id == Funds.founder_player_id,
-                FundAssemblies.status == FundAssemblyStatus.REPLACED.value,
-            )
-            .group_by(Funds.simulation_id, Players.id, PLAYER_NICKNAME)
-        ).all()
-        return [(sim, user, name, day) for sim, user, name, day in rows]
+            .where(HAS_NICKNAME, Funds.simulation_id.in_(simulation_ids))
+        )
+        replaced = founder.add_columns(FundAssemblies.closed_on).join(
+            FundAssemblies,
+            (FundAssemblies.fund_id == Funds.id)
+            & (FundAssemblies.previous_manager_player_id == Funds.founder_player_id)
+            & (FundAssemblies.status == FundAssemblyStatus.REPLACED.value),
+        )
+        broken = founder.add_columns(Funds.broken_on).where(
+            Funds.manager_player_id == Funds.founder_player_id,
+            Funds.broken_on.is_not(None),
+        )
+        first: dict[tuple[int, int], tuple[str, date]] = {}
+        for sim, user, name, day in (
+            *session.execute(replaced).all(),
+            *session.execute(broken).all(),
+        ):
+            if (sim, user) not in first or day < first[sim, user][1]:
+                first[sim, user] = (name, day)
+        return [(sim, user, name, day) for (sim, user), (name, day) in first.items()]
 
     @transactional
     def team_members(

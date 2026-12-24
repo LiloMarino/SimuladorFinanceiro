@@ -16,6 +16,7 @@ from backend.core.dto.government import (
 from backend.core.enum import (
     FundPreparationComanagerStatus,
     FundPreparationKind,
+    FundRiskType,
     PreparationKind,
     VoterValue,
 )
@@ -35,6 +36,8 @@ class FundIdentityDTO(BaseDTO):
 
     name: FundName
     ticker: FundTicker
+    # O tipo com que a gestora nasce; a partida ainda deixa trocar
+    risk_type: FundRiskType = FundRiskType.CONSERVATIVE
 
 
 class FundPreparationRequest(BaseDTO):

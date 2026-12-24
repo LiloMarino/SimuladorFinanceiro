@@ -14,7 +14,7 @@ import {
   displayShortMonthYear,
   parseLocalDate,
 } from "@/shared/lib/utils/display";
-import type { FundDetails } from "@/types";
+import type { ClosedFund, FundDetails } from "@/types";
 import { RANKING_BAND_FRACTION, rangeCutoff, RANGES, type PriceRange } from "../lib/fund-price-range";
 
 type Row = {
@@ -133,6 +133,29 @@ function PriceChart({ rows }: { rows: Row[] }) {
   );
 }
 
+function ChartLegend() {
+  return (
+    <div className="flex flex-wrap gap-4">
+      <LegendDot color="bg-chart-1" label="Preço no mercado" />
+      <LegendDot color="bg-fund" label="Patrimônio por cota" />
+      <LegendDot color="bg-fund/60" label="Preço de ranking" />
+      <LegendDot color="bg-fund/10" label="Faixa de ±30%" />
+    </div>
+  );
+}
+
+/** O histórico da cota que saiu do mercado, com os 12 meses até o fim dela. */
+export function FundHistoryChart({ series }: { series: ClosedFund["series"] }) {
+  return (
+    <FundSection title="Histórico da cota">
+      <div className="grid gap-4">
+        <PriceChart rows={toRows(series)} />
+        <ChartLegend />
+      </div>
+    </FundSection>
+  );
+}
+
 /** O card "Preço da cota": janela do gráfico, o preço de ranking, a faixa de hoje e as linhas. */
 export function FundPriceChart({ fund }: { fund: FundDetails }) {
   const [range, setRange] = useState<PriceRange>("6m");
@@ -186,12 +209,7 @@ export function FundPriceChart({ fund }: { fund: FundDetails }) {
         <PriceChart rows={rows} />
 
         {/* Legenda */}
-        <div className="flex flex-wrap gap-4">
-          <LegendDot color="bg-chart-1" label="Preço no mercado" />
-          <LegendDot color="bg-fund" label="Patrimônio por cota" />
-          <LegendDot color="bg-fund/60" label="Preço de ranking" />
-          <LegendDot color="bg-fund/10" label="Faixa de ±30%" />
-        </div>
+        <ChartLegend />
       </div>
     </FundSection>
   );

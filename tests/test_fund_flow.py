@@ -15,6 +15,7 @@ from backend.core.dto.fund import (
     FundComanagerInviteRequest,
     FundContributionRequest,
     FundContributionStockRequest,
+    FundDetailsDTO,
     FundDirectedIssuanceRequest,
     FundFeesRequest,
     FundFoundRequest,
@@ -50,6 +51,13 @@ def found_request(ticker: str = TICKER) -> FundFoundRequest:
     )
 
 
+def open_page(sim: Simulation, viewer: PlayerDTO, fund_id: int) -> FundDetailsDTO:
+    """A página de uma gestora que segue no mercado."""
+    page = sim.get_fund(viewer, fund_id)
+    assert isinstance(page, FundDetailsDTO)
+    return page
+
+
 @pytest.fixture
 def flow(started) -> tuple[Simulation, PlayerDTO]:  # noqa: F811
     return empty_match()
@@ -63,7 +71,7 @@ def test_founding_creates_a_fund_without_quotas(flow):
     assert fund.ticker == TICKER
     assert fund.quotas == 0
     assert [f.ticker for f in sim.get_funds(ana)] == [TICKER]
-    assert sim.get_fund(ana, fund.id).series == []
+    assert open_page(sim, ana, fund.id).series == []
 
 
 def test_founding_the_same_ticker_twice_is_a_conflict(flow):
@@ -131,7 +139,7 @@ def test_cash_contribution_moves_the_money_and_issues_quotas_to_the_manager(flow
     assert sim._engine.get_cash(ana.client_id) == cash_before - 5000
     held = sim._engine.broker.get_positions(ana.client_id)[TICKER]
     assert held.size == 50
-    assert sim.get_fund(ana, fund.id).quotas == 50
+    assert open_page(sim, ana, fund.id).quotas == 50
 
 
 def test_only_the_manager_contributes(flow):
@@ -176,7 +184,7 @@ def test_closing_the_offer_stops_the_sale(flow):
 
     sim.close_fund_offer(ana, fund.id)
 
-    assert sim.get_fund(ana, fund.id).offer_remaining in (None, 0)
+    assert open_page(sim, ana, fund.id).offer_remaining in (None, 0)
     with pytest.raises(ConflictError, match="não tem oferta"):
         sim.close_fund_offer(ana, fund.id)
 
@@ -252,7 +260,7 @@ def test_second_player_buys_the_offer_and_the_cash_reaches_the_fund(started):  #
     # O dinheiro da oferta vai inteiro para a conta da gestora
     assert sim._engine.get_cash(fund.account.client_id) == fund_cash + paid
     assert fund.account.offer_remaining == 15
-    assert sim.get_fund(ana, fund_id).offer_remaining == 15
+    assert open_page(sim, ana, fund_id).offer_remaining == 15
 
 
 def test_ranking_counts_the_quotas_once_and_keeps_the_fund_out_as_a_player(started):  # noqa: F811
@@ -442,7 +450,7 @@ def test_offer_sold_out_is_closed_in_the_facade(flow):
     sim.open_fund_offer(ana, fund_id, 20)
     book_of(sim).by_id(fund_id).account.issue(Decimal(20))
 
-    summary = sim.get_fund(ana, fund_id)
+    summary = open_page(sim, ana, fund_id)
 
     assert (summary.offer_session, summary.offer_ends_on) == (None, None)
     with pytest.raises(ConflictError, match="não tem oferta"):
@@ -515,7 +523,7 @@ def test_taking_office_freezes_the_managers_fund_until_the_term_ends(flow):
         )
     # Ler a conta segue valendo, e o DTO e a lista de contas dizem até quando congela
     assert sim.acting_client(ana.client_id, fund_id) == fund_client
-    assert sim.get_fund(ana, fund_id).frozen_until == term_end
+    assert open_page(sim, ana, fund_id).frozen_until == term_end
     accounts = sim.get_fund_accounts(ana)
     fund_account = next(a for a in accounts if a.fund_id == fund_id)
     assert fund_account.frozen_until == term_end
@@ -523,7 +531,7 @@ def test_taking_office_freezes_the_managers_fund_until_the_term_ends(flow):
 
     state["on"] = False
 
-    assert sim.get_fund(ana, fund_id).frozen_until is None
+    assert open_page(sim, ana, fund_id).frozen_until is None
     sim.open_fund_offer(ana, fund_id, 10)
 
 
@@ -535,7 +543,7 @@ def test_a_fund_of_someone_else_keeps_operating_while_the_manager_governs(starte
 
     sim._take_office(ana, sim._current_date)
 
-    assert sim.get_fund(bruno, bruno_fund.id).frozen_until is None
+    assert open_page(sim, bruno, bruno_fund.id).frozen_until is None
     sim._ensure_can_operate(book_of(sim).by_id(bruno_fund.id).account.client_id)
 
 
@@ -602,7 +610,7 @@ def test_list_carries_the_quotas_of_who_asks(started):  # noqa: F811
 def test_holders_are_listed_from_the_largest_with_color_and_share(started):  # noqa: F811
     sim, ana, bruno, fund_id = offered_match()
 
-    page = sim.get_fund(bruno, fund_id)
+    page = open_page(sim, bruno, fund_id)
 
     assert [(h.kind, h.nickname, h.quotas, h.color) for h in page.holders] == [
         ("player", "Ana", 50, "chart-1"),
@@ -620,8 +628,8 @@ def test_control_is_half_plus_one_and_the_manager_alone_sees_what_he_can_sell(
 ):
     sim, ana, bruno, fund_id = offered_match()
 
-    as_manager = sim.get_fund(ana, fund_id)
-    as_other = sim.get_fund(bruno, fund_id)
+    as_manager = open_page(sim, ana, fund_id)
+    as_other = open_page(sim, bruno, fund_id)
 
     # 62 cotas em circulação: o controle começa em 32 e a Ana, com 50, vende 18
     assert as_manager.control_quotas == as_other.control_quotas == 32
@@ -639,8 +647,8 @@ def test_live_portfolio_is_the_managers_and_the_composition_is_the_rooms(started
     buy_for_fund(sim, fund_id, stock, 10)
     sim.next_tick()
 
-    as_manager = sim.get_fund(ana, fund_id)
-    as_other = sim.get_fund(bruno, fund_id)
+    as_manager = open_page(sim, ana, fund_id)
+    as_other = open_page(sim, bruno, fund_id)
 
     assert as_other.positions is None
     assert as_manager.positions is not None
@@ -665,7 +673,7 @@ def test_live_portfolio_is_the_managers_and_the_composition_is_the_rooms(started
 def test_offer_in_progress_shows_sold_raised_and_buyers(started):  # noqa: F811
     sim, _ana, bruno, fund_id = offered_match()
 
-    page = sim.get_fund(bruno, fund_id)
+    page = open_page(sim, bruno, fund_id)
 
     assert (page.offer_sold, page.offer_raised) == (5, 500)
     assert page.offer_buyers is not None
@@ -684,7 +692,7 @@ def test_closed_offer_keeps_what_was_sold_and_leaves_its_marks_in_the_movements(
     sim, ana, _bruno, fund_id = offered_match()
     sim.close_fund_offer(ana, fund_id)
 
-    page = sim.get_fund(ana, fund_id)
+    page = open_page(sim, ana, fund_id)
 
     assert (page.offer_sold, page.offer_raised) == (5, 500)
     assert page.offer_buyers is None
@@ -702,7 +710,7 @@ def test_offer_that_ran_its_course_keeps_what_was_offered_and_closes_on_the_last
     sim, ana, _bruno, fund_id = offered_match()
     run_days(sim, 8)
 
-    page = sim.get_fund(ana, fund_id)
+    page = open_page(sim, ana, fund_id)
 
     opened = next(m for m in page.movements if m.type == "offer_opened")
     closed = next(m for m in page.movements if m.type == "offer_closed")
@@ -753,7 +761,7 @@ def test_a_player_trade_with_the_day_and_value_of_an_offer_sale_is_not_a_buyer(
     )
     sim.next_tick()
 
-    page = sim.get_fund(ana, fund_id)
+    page = open_page(sim, ana, fund_id)
     assert sim._engine.broker.get_positions(caio.client_id)[TICKER].size == 10
     assert (page.offer_sold, page.offer_raised) == (5, 500)
     assert page.offer_buyers is not None
@@ -765,12 +773,12 @@ def resumed_page(sim: Simulation, viewer: PlayerDTO, fund_id: int):
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
     SimulationLoader.load(summary)
-    return SimulationManager.get_active_simulation().get_fund(viewer, fund_id)
+    return open_page(SimulationManager.get_active_simulation(), viewer, fund_id)
 
 
 def test_resumed_match_keeps_the_offer_in_progress(started):  # noqa: F811
     sim, _ana, bruno, fund_id = offered_match()
-    before = sim.get_fund(bruno, fund_id)
+    before = open_page(sim, bruno, fund_id)
 
     after = resumed_page(sim, bruno, fund_id)
 
@@ -783,7 +791,7 @@ def test_resumed_match_keeps_the_offer_in_progress(started):  # noqa: F811
 def test_resumed_match_keeps_the_closed_offer(started):  # noqa: F811
     sim, ana, _bruno, fund_id = offered_match()
     sim.close_fund_offer(ana, fund_id)
-    before = sim.get_fund(ana, fund_id)
+    before = open_page(sim, ana, fund_id)
 
     after = resumed_page(sim, ana, fund_id)
 
@@ -801,9 +809,9 @@ def test_viewer_sees_his_own_quotas_value_and_return(started):  # noqa: F811
     sim.open_fund_offer(ana, fund_id, 20)
     buy_at_market(sim, bruno, TICKER, 5)
 
-    mine = sim.get_fund(bruno, fund_id)
-    manager = sim.get_fund(ana, fund_id)
-    without_quotas = sim.get_fund(caio, fund_id)
+    mine = open_page(sim, bruno, fund_id)
+    manager = open_page(sim, ana, fund_id)
+    without_quotas = open_page(sim, caio, fund_id)
 
     assert (mine.my_quotas, mine.my_value, mine.my_return) == (5, 500, 0)
     assert (manager.my_quotas, manager.my_value) == (50, 5000)
@@ -824,7 +832,7 @@ def test_a_month_in_shows_report_fees_series_and_returns(started):  # noqa: F811
     buy_for_fund(sim, fund_id, stock, 10)
     run_days(sim, 45)
 
-    page = sim.get_fund(ana, fund_id)
+    page = open_page(sim, ana, fund_id)
 
     # A taxa de administração cai na virada do mês e vai para o gestor
     fees = [m for m in page.movements if m.type == "management_fee"]
@@ -868,7 +876,7 @@ def test_a_published_month_can_be_read_with_its_numbers_and_operations(started):
     )
     buy_for_fund(sim, fund_id, stock, 10)
     run_days(sim, 45)
-    page = sim.get_fund(ana, fund_id)
+    page = open_page(sim, ana, fund_id)
 
     april = sim.get_fund_report(fund_id, date(2004, 4, 1))
     march = sim.get_fund_report(fund_id, date(2004, 3, 1))
@@ -895,10 +903,10 @@ def test_a_published_month_can_be_read_with_its_numbers_and_operations(started):
 def test_report_is_kept_until_the_next_month_turn(started):  # noqa: F811
     sim, ana, bruno, fund_id = offered_match()
     run_days(sim, 45)
-    first = sim.get_fund(ana, fund_id).last_report
+    first = open_page(sim, ana, fund_id).last_report
     fund = book_of(sim).by_id(fund_id)
 
-    again = sim.get_fund(bruno, fund_id).last_report
+    again = open_page(sim, bruno, fund_id).last_report
 
     assert first is not None
     assert again is first
@@ -910,7 +918,7 @@ def test_there_is_no_report_before_the_first_month_turn(started):  # noqa: F811
     sim, ana, _bruno, fund_id = offered_match()
     run_days(sim, 5)
 
-    page = sim.get_fund(ana, fund_id)
+    page = open_page(sim, ana, fund_id)
 
     assert page.last_report is None
     assert page.return_since is not None
@@ -1134,7 +1142,7 @@ def test_settled_directed_issuance_resumes_with_the_quotas_the_position_and_the_
     assert after.directed is None
     assert resumed._engine.broker.get_positions(bruno.client_id)[TICKER].size == 10
     assert nav is None or after.nav is not None
-    kinds = [m.type for m in resumed.get_fund(ana, fund_id).movements]
+    kinds = [m.type for m in open_page(resumed, ana, fund_id).movements]
     assert kinds.count("directed_issuance") == 1
 
 

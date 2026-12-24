@@ -11,8 +11,9 @@ export function TradeLockNotice({ lock }: { lock: TradeLock }) {
       <div className="flex items-center gap-2.5 rounded-[10px] bg-destructive-soft px-3 py-2.5 text-[13px]">
         <Lock className="size-4 shrink-0 text-destructive" />
         <span>
-          <b className="font-bold">Você perdeu o controle e agora só assiste:</b> a assembleia da sua gestora trocou o
-          gestor em {displayShortDate(lock.since)}. A partida segue sem você operar.
+          <b className="font-bold">Você perdeu o controle e agora só assiste:</b>{" "}
+          {lock.broke ? "sua gestora quebrou" : "a assembleia da sua gestora trocou o gestor"} em{" "}
+          {displayShortDate(lock.since)}. A partida segue sem você operar.
         </span>
       </div>
     );

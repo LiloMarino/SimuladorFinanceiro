@@ -18,7 +18,10 @@ export function AssemblyVoteCard({ fund, assembly }: AssemblyVoteCardProps) {
 
   const convener = assembly.convener_player_id === playerId ? "você" : assembly.convener_nickname;
   const ends = displayDayMonth(assembly.ends_on);
-  const operatorOnFee = assembly.agenda === "FEE_INCREASE" && !assembly.can_vote && fund.my_role !== "viewer";
+  const operatorOnProposal =
+    (assembly.agenda === "FEE_INCREASE" || assembly.agenda === "RISK_TYPE_CHANGE") &&
+    !assembly.can_vote &&
+    fund.my_role !== "viewer";
 
   return (
     <Card>
@@ -48,10 +51,11 @@ export function AssemblyVoteCard({ fund, assembly }: AssemblyVoteCardProps) {
           {assembly.can_vote && (
             <AssemblyVoteForm fundId={fund.id} assembly={assembly} myQuotas={fund.assembly.my_quotas} />
           )}
-          {operatorOnFee && (
+          {operatorOnProposal && (
             <p className="text-xs text-muted-foreground">
-              O gestor e os co-gestores não votam o aumento da própria taxa: o placar conta só as cotas dos outros
-              cotistas.
+              O gestor e os co-gestores não votam{" "}
+              {assembly.agenda === "FEE_INCREASE" ? "o aumento da própria taxa" : "a troca de tipo da própria gestora"}:
+              o placar conta só as cotas dos outros cotistas.
             </p>
           )}
         </div>

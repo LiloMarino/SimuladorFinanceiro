@@ -27,7 +27,8 @@ class FundOffer:
         """Refaz a ordem da oferta ao valor justo; sem saldo a vender, o livro fica sem ela."""
         self._cancel(ticker)
         remaining = self._accounts[ticker].offer_remaining
-        if not remaining or remaining <= 0:
+        # A gestora sem patrimônio não tem cota a vender
+        if not remaining or remaining <= 0 or round(fair_value, 2) <= 0:
             return
         order = LimitOrder(
             client_id=FUND_ISSUER_CLIENT_ID,

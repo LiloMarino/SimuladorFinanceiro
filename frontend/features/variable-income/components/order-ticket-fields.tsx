@@ -3,14 +3,16 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/compon
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Switch } from "@/shared/components/ui/switch";
+import { FundLeverageHint } from "@/shared/components/fund-leverage-hint";
 import { InfoHint } from "@/shared/components/info-hint";
 import { QuantityShortcuts } from "@/shared/components/quantity-shortcuts";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { displayMoney } from "@/shared/lib/utils/display";
-import type { OrderAction, TriggerDirection } from "@/types";
+import type { FundLeverage, OrderAction, TriggerDirection } from "@/types";
 import { formatMoney, formatQuantityInput } from "@/shared/lib/utils/format";
 import type { OrderTicketDraft, OrderTicketEvent, SizeMode } from "../lib/order-ticket-state";
 import { orderFieldId } from "../lib/order-field-id";
+import { leverageUsage } from "@/shared/lib/fund-risk";
 import { triggerSentence } from "../lib/order-trigger";
 import type { OrderExecution } from "@/shared/lib/order-kind";
 import type { TopicId } from "@/shared/lib/tutorial-topic-ids";
@@ -246,13 +248,30 @@ type OrderSwitchProps = {
   topic: TopicId;
   /** Nome da chave para o destaque da partida guiada */
   guidedTarget?: string;
+  disabled?: boolean;
 };
 
 /** Chave com rótulo e dica: a forma única do gatilho e da margem. */
-function OrderSwitch({ id, label, checked, onCheckedChange, hintLabel, hint, topic, guidedTarget }: OrderSwitchProps) {
+function OrderSwitch({
+  id,
+  label,
+  checked,
+  onCheckedChange,
+  hintLabel,
+  hint,
+  topic,
+  guidedTarget,
+  disabled = false,
+}: OrderSwitchProps) {
   return (
     <div className="flex items-center gap-2">
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} data-guided-target={guidedTarget} />
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        disabled={disabled}
+        data-guided-target={guidedTarget}
+      />
       <Label htmlFor={id}>{label}</Label>
       <InfoHint label={hintLabel} topic={topic}>
         <div className="grid gap-1 text-left text-xs leading-snug">{hint}</div>
@@ -329,10 +348,13 @@ export function OrderExitSwitch({
 /** A chave que transforma a compra em compra com margem: a corretora empresta o que o caixa não cobre. */
 export function OrderMarginField({
   margin,
+  blocked = false,
   compact = false,
   dispatch,
 }: {
   margin: boolean;
+  /** A conta não abre operação alavancada agora: a chave fica travada, e ligada ainda dá para desligar */
+  blocked?: boolean;
   compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
 }) {
@@ -342,6 +364,7 @@ export function OrderMarginField({
       guidedTarget="order-margin"
       label="Comprar com margem"
       checked={margin}
+      disabled={blocked && !margin}
       onCheckedChange={(checked) => dispatch({ type: "toggleMargin", margin: checked })}
       hintLabel="Como funciona a compra com margem"
       topic="margin-buy"
@@ -354,6 +377,23 @@ export function OrderMarginField({
         </>
       }
     />
+  );
+}
+
+/** Na conta de gestora, o quanto do limite do tipo está em uso e, sem poder alavancar, o motivo. */
+export function FundLeverageNote({ leverage, selling }: { leverage: FundLeverage; selling: boolean }) {
+  return (
+    <div className="grid gap-0.5 text-xs">
+      <p className="flex flex-wrap items-center gap-1 text-muted-foreground">
+        Dinheiro da gestora preso em operações: {leverageUsage(leverage)}.
+        <FundLeverageHint leverage={leverage} />
+      </p>
+      {leverage.blocked !== null && (
+        <p className="text-warning">
+          {selling ? "Venda a descoberto" : "Compra com margem"} travada: {leverage.blocked}
+        </p>
+      )}
+    </div>
   );
 }
 

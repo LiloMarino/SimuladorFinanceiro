@@ -16,6 +16,7 @@ import type { FundTabActions } from "../../lib/fund-tabs";
 import { FundAudiencesCard } from "../fund-audiences-card";
 import { FundAutomaticSummary } from "../fund-automatic-summary";
 import { FundFeesCard } from "../fund-fees-card";
+import { FundLeverageCard } from "../fund-leverage-card";
 
 const MARK_GAP = 12;
 
@@ -97,12 +98,13 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
 
 type SettingsTabProps = { fund: FundDetails; actions: Pick<FundTabActions, "open"> };
 
-/** As configurações do gestor: as taxas, a parte do lucro distribuída e o resumo do automático da carteira. */
+/** As configurações do gestor: as taxas, a parte do lucro distribuída, o tipo de risco e o resumo do automático da carteira. */
 export function SettingsTab({ fund, actions }: SettingsTabProps) {
   return (
     <div className="grid items-start gap-5 pt-3 xl:grid-cols-2">
       <FundFeesCard fund={fund} onChange={() => actions.open("fees")} />
       <DistributionCard fund={fund} />
+      <FundLeverageCard fund={fund} onChangeType={() => actions.open("risk")} />
       <div className="empty:hidden xl:col-span-2">
         <FundAudiencesCard fund={fund} />
       </div>

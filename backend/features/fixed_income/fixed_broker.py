@@ -584,6 +584,27 @@ class FixedBroker:
                         )
                     )
 
+    def seize_all(self, client_id: UUID) -> None:
+        """A corretora recolhe todos os títulos da carteira: saem sem resgate, sem imposto e
+        sem dinheiro no caixa."""
+        with self._lock:
+            today = self._simulation_engine.current_date
+            quotes = self._simulation_engine.fixed_quotes()
+            positions = self._assets[client_id]
+            for position in positions.values():
+                EventManager.push_event(
+                    FixedIncomeEventDTO(
+                        simulation_id=self._simulation_engine.simulation_id,
+                        player_id=UserManager.get_player_id(client_id),
+                        event_type=FixedIncomeEventType.TRANSFER_OUT,
+                        asset_id=self._asset_id(position.asset),
+                        amount=_event_amount(position, position.current_value),
+                        fx_rate=quotes.dollar if position.marked_by_dollar else None,
+                        event_date=today,
+                    )
+                )
+            positions.clear()
+
     def apply_daily_interest(self, current_date: date):
         for client_id, assets_by_client in list(self._assets.items()):
             player_id = UserManager.get_player_id(client_id)

@@ -2,6 +2,7 @@ import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { ClosedFundList } from "../components/closed-fund-list";
 import { FundRoomList } from "../components/fund-room-list";
 import { useFunds } from "../hooks/queries/useFunds";
 
@@ -26,5 +27,10 @@ export default function FundsPage() {
     );
   }
 
-  return <FundRoomList funds={funds} playerId={playerId} />;
+  return (
+    <>
+      <FundRoomList funds={funds} playerId={playerId} />
+      <ClosedFundList liveIds={funds.map((fund) => fund.id)} />
+    </>
+  );
 }

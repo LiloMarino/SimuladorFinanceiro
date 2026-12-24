@@ -1,3 +1,4 @@
+import { RISK_TYPE_LABEL } from "@/shared/lib/fund-risk";
 import { displayIsoDate, displayNumericDayMonth, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { FundAssemblyAgenda, FundDetails } from "@/types";
 
@@ -12,6 +13,9 @@ export type AssemblyTally = NonNullable<AssemblyCurrent["tally"]>;
 /** As taxas de uma pauta de aumento: as de quando foi proposta e as propostas. */
 export type AssemblyFee = NonNullable<AssemblyCurrent["fee"]>;
 
+/** Os tipos de uma pauta de troca de tipo: o de quando foi proposta e o proposto. */
+export type AssemblyRiskTypeChange = NonNullable<AssemblyCurrent["risk_type_change"]>;
+
 /** Uma votação concluída do histórico. */
 export type AssemblyResult = Panel["history"][number];
 
@@ -19,12 +23,18 @@ export type AssemblyResult = Panel["history"][number];
 export type AssemblyOption = Panel["options"][number];
 
 /** As pautas, na ordem em que a convocação as lista. */
-export const AGENDAS = ["REPLACE_MANAGER", "MERGE", "FEE_INCREASE"] as const satisfies readonly FundAssemblyAgenda[];
+export const AGENDAS = [
+  "REPLACE_MANAGER",
+  "MERGE",
+  "FEE_INCREASE",
+  "RISK_TYPE_CHANGE",
+] as const satisfies readonly FundAssemblyAgenda[];
 
 export const AGENDA_LABEL: Record<FundAssemblyAgenda, string> = {
   REPLACE_MANAGER: "Trocar o gestor",
   MERGE: "Fusão",
   FEE_INCREASE: "Aumento de taxa",
+  RISK_TYPE_CHANGE: "Troca de tipo de risco",
 };
 
 export const AGENDA_SUMMARY: Record<FundAssemblyAgenda, string> = {
@@ -32,6 +42,8 @@ export const AGENDA_SUMMARY: Record<FundAssemblyAgenda, string> = {
   MERGE: "Junta esta gestora com outra que o mesmo gestor gere.",
   FEE_INCREASE:
     "Sobe a taxa de administração ou de performance; aprovada, vale no mês seguinte ao resultado. Baixar não precisa de votação.",
+  RISK_TYPE_CHANGE:
+    "Muda quanto do patrimônio pode ficar preso em operações alavancadas; aprovada, vale no fechamento do resultado.",
 };
 
 /** A votação em andamento de uma pauta, se houver. */
@@ -69,6 +81,10 @@ export function feeTitle(fee: AssemblyFee): string {
   return `Aumento das taxas (${changes.map((change) => `${change.key === "management" ? "administração" : "performance"} ${change.from} para ${change.to}`).join("; ")})`;
 }
 
+/** O nome da troca de tipo: "Troca de tipo (Conservadora para Ações)". */
+export const riskTypeTitle = (change: AssemblyRiskTypeChange) =>
+  `Troca de tipo (${RISK_TYPE_LABEL[change.risk_type_from]} para ${RISK_TYPE_LABEL[change.risk_type_to]})`;
+
 /** O nome da fusão pelo lado de quem lê: "Incorporar a Boreal Renda" ou "Ser incorporada pela Aurora Gestão". */
 const mergeTitle = (partnerName: string, absorbed: boolean) =>
   absorbed ? `Ser incorporada pela ${partnerName}` : `Incorporar a ${partnerName}`;
@@ -76,6 +92,8 @@ const mergeTitle = (partnerName: string, absorbed: boolean) =>
 /** O título da votação em andamento. */
 export function currentTitle(assembly: AssemblyCurrent): string {
   if (assembly.agenda === "FEE_INCREASE" && assembly.fee !== null) return feeTitle(assembly.fee);
+  if (assembly.agenda === "RISK_TYPE_CHANGE" && assembly.risk_type_change !== null)
+    return riskTypeTitle(assembly.risk_type_change);
   if (assembly.agenda === "MERGE" && assembly.merge !== null) {
     const { merge } = assembly;
     return merge.is_mother ? mergeTitle(merge.daughter.name, false) : mergeTitle(merge.mother.name, true);
@@ -86,6 +104,8 @@ export function currentTitle(assembly: AssemblyCurrent): string {
 /** O título da votação concluída. */
 export function resultTitle(result: AssemblyResult): string {
   if (result.agenda === "FEE_INCREASE" && result.fee !== null) return feeTitle(result.fee);
+  if (result.agenda === "RISK_TYPE_CHANGE" && result.risk_type_change !== null)
+    return riskTypeTitle(result.risk_type_change);
   if (result.agenda === "MERGE" && result.partner_name !== null)
     return mergeTitle(result.partner_name, result.absorbed);
   return `Trocar o gestor (${result.previous_manager_nickname} por ${result.candidate_nickname ?? "—"})`;
@@ -110,12 +130,14 @@ const MISSING_OUTCOME: Record<FundAssemblyAgenda, string> = {
   REPLACE_MANAGER: "a gestão trocar",
   MERGE: "a fusão sair",
   FEE_INCREASE: "a taxa subir",
+  RISK_TYPE_CHANGE: "o tipo mudar",
 };
 
 const MISSING_TIE: Record<FundAssemblyAgenda, string> = {
   REPLACE_MANAGER: "Empate mantém o gestor.",
   MERGE: "Empate, ou sem votos, mantém as duas separadas.",
   FEE_INCREASE: "Empate, ou sem votos, mantém a taxa.",
+  RISK_TYPE_CHANGE: "Empate, ou sem votos, mantém o tipo.",
 };
 
 /** "Faltam N cotas a favor" ou o aviso de que a pauta já vence. */
@@ -146,11 +168,14 @@ export function blockReason(option: AssemblyOption | undefined, panel: Panel): s
     case "manager":
       return "O gestor não convoca assembleia contra si mesmo.";
     case "manager_only":
-      return option.agenda === "MERGE" ? "Só o gestor propõe a fusão." : "Só o gestor propõe aumento de taxa.";
+      if (option.agenda === "MERGE") return "Só o gestor propõe a fusão.";
+      return option.agenda === "RISK_TYPE_CHANGE"
+        ? "Só o gestor propõe a troca de tipo."
+        : "Só o gestor propõe aumento de taxa.";
     case "no_partner":
       return "A fusão precisa de outra gestora sua, listada e livre de votação ou oferta em aberto.";
     case "busy":
-      return "Feche antes a emissão, a oferta ou a recompra em aberto.";
+      return "Feche antes a emissão, a oferta, a recompra ou a operação alavancada em aberto.";
     case "frozen":
       return option.next_allowed_on === null
         ? "O gestor governa o país e a gestora fica congelada."

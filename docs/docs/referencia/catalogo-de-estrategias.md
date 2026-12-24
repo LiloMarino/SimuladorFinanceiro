@@ -207,7 +207,7 @@ A cota que entra no meio do mês e tira uma ação da lista faz essa ação ser 
 
 A estratégia toma crédito até a dívida-alvo quando o Ibovespa está 2% acima da média de 200 pregões, sai da dívida quando ele cai 2% abaixo dela, e entre os dois mantém a decisão anterior. O empréstimo é de 60 meses, a dívida só aumenta quando falta mais de 20% da meta, a operação mínima é de R$ 500 e o limite de crédito da conta também vale.
 
-Alavancar amplia ganhos e perdas. Ex.: com patrimônio de R$ 100.000 e dívida de R$ 20.000, a carteira vale R$ 120.000. Uma queda de 10% na carteira tira R$ 12.000, e o patrimônio cai 12%, para R$ 88.000. Contas de gestora não alavancam. Veja [Crédito](../como-usar/credito.md).
+Alavancar amplia ganhos e perdas. Ex.: com patrimônio de R$ 100.000 e dívida de R$ 20.000, a carteira vale R$ 120.000. Uma queda de 10% na carteira tira R$ 12.000, e o patrimônio cai 12%, para R$ 88.000. Na conta da gestora a estratégia não alavanca: a gestora opera alavancada só pela boleta, com [venda a descoberto e compra com margem](../como-usar/gestoras.md#alavancar-pela-gestora). Veja [Crédito](../como-usar/credito.md).
 
 ## Configurações prontas
 

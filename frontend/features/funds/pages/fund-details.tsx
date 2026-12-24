@@ -17,6 +17,7 @@ import { QuotasTab } from "../components/tabs/quotas-tab";
 import { ReportTab } from "../components/tabs/report-tab";
 import { SettingsTab } from "../components/tabs/settings-tab";
 import { BuybackDialog } from "../components/buyback-dialog";
+import { ClosedFundContent } from "../components/closed-fund-content";
 import { ComanagerInviteDialog } from "../components/comanager-invite-dialog";
 import { ComanagerRemoveDialog } from "../components/comanager-remove-dialog";
 import { ComanagerShareDialog } from "../components/comanager-share-dialog";
@@ -30,6 +31,7 @@ import { IssuanceDialog } from "../components/issuance-dialog";
 import { MergeDialog } from "../components/merge-dialog";
 import { OfferDialog } from "../components/offer-dialog";
 import { PreferenceDialog } from "../components/preference-dialog";
+import { RiskTypeDialog } from "../components/risk-type-dialog";
 import type { Comanager } from "../lib/fund-comanagers";
 import { FIRST_QUOTA_PRICE } from "../lib/fund-math";
 import { votesToCastOf } from "../lib/fund-assembly";
@@ -66,6 +68,8 @@ function FundDetailsLoader({ id }: { id: number }) {
       </CardState>
     );
   }
+
+  if (fund.status !== "open") return <ClosedFundContent fund={fund} />;
 
   return <FundDetailsContent fund={fund} playerId={playerId} />;
 }
@@ -170,6 +174,7 @@ function FundDetailsContent({ fund, playerId }: DetailsContentProps) {
       {manager && (
         <>
           <FeesDialog open={dialog === "fees"} onOpenChange={closeDialog} fund={fund} />
+          <RiskTypeDialog open={dialog === "risk"} onOpenChange={closeDialog} fund={fund} />
           <ComanagerInviteDialog open={dialog === "invite"} onOpenChange={closeDialog} fund={fund} />
           <ComanagerShareDialog comanager={shareTarget} onClose={() => setShareTarget(null)} fund={fund} />
           <ComanagerRemoveDialog comanager={removeTarget} onClose={() => setRemoveTarget(null)} fundId={fund.id} />

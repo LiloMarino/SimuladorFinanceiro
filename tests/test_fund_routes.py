@@ -19,10 +19,11 @@ from backend.core.dto.fund import (
     FundDistributionPlanDTO,
     FundFeesDTO,
     FundIssuanceRulesDTO,
+    FundLeverageDTO,
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.enum import AssetClass, FundAssemblyAgenda, OrderAction
+from backend.core.enum import AssetClass, FundAssemblyAgenda, FundRiskType, OrderAction
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.features.simulation.simulation import Simulation
 from backend.features.variable_income.entities.order import MarketOrder
@@ -60,8 +61,8 @@ class _Book:
     def held_by(self, user_id: int) -> list:
         return []
 
-    def is_merged(self, ticker: str) -> bool:
-        return False
+    def closed(self, ticker: str) -> None:
+        return None
 
     def founding_blocked_until(self, user_id: int) -> date | None:
         return None
@@ -435,6 +436,8 @@ def _page(fund_id: int) -> FundDetailsDTO:
             received_12m=zero,
             payable=zero,
             loan_debt=zero,
+            margin_loan=zero,
+            short_obligation=zero,
         ),
         distribution=FundDistributionPlanDTO(
             rate=Decimal("0.95"),
@@ -443,6 +446,7 @@ def _page(fund_id: int) -> FundDetailsDTO:
             dividends=zero,
             interest=zero,
             sales_gain=zero,
+            leverage_costs=zero,
             fees=zero,
             realized_profit=zero,
             projected=zero,
@@ -462,6 +466,18 @@ def _page(fund_id: int) -> FundDetailsDTO:
         my_quotas=zero,
         my_value=zero,
         my_return=None,
+        leverage=FundLeverageDTO(
+            risk_type=FundRiskType.CONSERVATIVE,
+            limit=Decimal("0.20"),
+            net_worth=zero,
+            limit_amount=zero,
+            used=zero,
+            pending=zero,
+            opening_share=Decimal("0.5"),
+            operators_share=zero,
+            operators_min_share=Decimal("0.10"),
+            blocked=None,
+        ),
     )
 
 

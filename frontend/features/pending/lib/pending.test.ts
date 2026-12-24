@@ -39,6 +39,12 @@ describe("pendingTarget", () => {
     expect(pendingTarget(item)).toEqual({ label: "Ver ativo", to: "/variable-income/ABCD3" });
   });
 
+  it("leva a chamada de margem da gestora à carteira dela", () => {
+    const item = pending({ type: "MARGIN_CALL", key: "MARGIN_CALL:ABCD3:7", fund_id: 7 });
+
+    expect(pendingTarget(item)).toEqual({ label: "Ver carteira da gestora", to: "/funds/7?tab=portfolio" });
+  });
+
   it("leva o convite da assembleia à página da gestora", () => {
     const item = pending({ type: "FUND_ASSEMBLY_INVITE", key: "FUND_ASSEMBLY_INVITE:7" });
 

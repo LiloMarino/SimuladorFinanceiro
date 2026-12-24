@@ -11,7 +11,11 @@ from backend.core.enum import (
     OrderStatus,
     TriggerDirection,
 )
-from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
+from backend.core.exceptions import (
+    InsufficentCashError,
+    InsufficentPositionError,
+    LeverageLimitError,
+)
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     ForbiddenError,
@@ -406,7 +410,7 @@ class MatchingEngine:
 
         # A sobra que cruzaria uma ordem do mesmo dono sai; o livro nunca fica cruzado
         if order.remaining > 0 and self._crosses_own_order(order):
-            self._cancel_same_owner_remainder(order)
+            self._cancel_remainder(order, SAME_OWNER_CANCEL_REASON)
 
         # A sobra entra no book
         elif order.remaining > 0:
@@ -672,8 +676,11 @@ class MatchingEngine:
             origin_type=stop.order_type,
         )
         has_counter = self._has_counter(market)
+        refusal: str | None = None
         try:
             executed = self._consume_book(market)
+        except LeverageLimitError as error:
+            executed, refusal = Decimal(0), str(error.detail)
         except (InsufficentCashError, InsufficentPositionError):
             executed = Decimal(0)
 
@@ -681,7 +688,9 @@ class MatchingEngine:
             market.status = OrderStatus.CANCELED
             market.remaining = Decimal(0)
             self._notify_canceled(
-                market, stop.size, self._unfilled_stop_reason(stop, has_counter)
+                market,
+                stop.size,
+                refusal or self._unfilled_stop_reason(stop, has_counter),
             )
         elif market.remaining > 0:
             self._close_at_executed(market)
@@ -837,8 +846,31 @@ class MatchingEngine:
             price = counter.price
             if isinstance(order, LimitOrder) and order.fills_at_own_price:
                 price = order.price
+
+            # A gestora confere o limite de alavancagem outra vez a cada execução
+            if counter.leveraged and (refusal := self.broker.fund_refusal(counter)):
+                self._cancel_refused(counter, refusal)
+                continue
+            if order.leveraged:
+                if isinstance(order, MarketOrder):
+                    qty = min(qty, self.broker.fund_room(order, counter.price))
+                    if qty <= 0:
+                        self._close_at_executed(order)
+                        break
+                elif isinstance(order, LimitOrder) and (
+                    refusal := self.broker.fund_refusal(order)
+                ):
+                    self._cancel_remainder(order, refusal)
+                    break
+
             self._execute_trade(order, counter, price, qty)
         return order.size - order.remaining
+
+    def _cancel_refused(self, order: LimitOrder, reason: str) -> None:
+        """Tira do book a ordem pendente que a gestora não pode mais executar e conta o motivo."""
+        quantity = order.remaining
+        self.cancel(order_id=order.id, client_id=order.client_id)
+        self._notify_canceled(order, quantity, reason)
 
     def _same_owner_as(self, order: Order) -> Callable[[LimitOrder], bool] | None:
         """Quem pergunta se uma ordem do book é do mesmo dono de `order`; nulo quando `order` não tem dono.
@@ -880,15 +912,15 @@ class MatchingEngine:
             return best.price <= order.price
         return best.price >= order.price
 
-    def _cancel_same_owner_remainder(self, order: LimitOrder) -> None:
+    def _cancel_remainder(self, order: LimitOrder, reason: str) -> None:
         """Cancela a sobra de `order` e conta o motivo ao jogador."""
         canceled = order.remaining
         self.broker.release_limit_order(order)
         order.status = OrderStatus.CANCELED
         order.remaining = Decimal(0)
 
-        self._notify_canceled(order, canceled, SAME_OWNER_CANCEL_REASON)
-        self._cancel_sister(order, SAME_OWNER_CANCEL_REASON)
+        self._notify_canceled(order, canceled, reason)
+        self._cancel_sister(order, reason)
 
     def _execute_trade(
         self, taker: Order, maker: LimitOrder, price: float, qty: Decimal

@@ -17,6 +17,7 @@ from backend.core.dto.fund import (
     FundAssemblyOptionDTO,
     FundAssemblyPanelDTO,
     FundAssemblyResultDTO,
+    FundAssemblyRiskTypeDTO,
     FundAssemblyStance,
     FundAssemblyStatusDTO,
     FundAssemblyTallyDTO,
@@ -25,7 +26,12 @@ from backend.core.dto.fund import (
     FundMergeSideDTO,
 )
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import FundAssemblyAgenda, FundAssemblyStatus, PlayerKind
+from backend.core.enum import (
+    FundAssemblyAgenda,
+    FundAssemblyStatus,
+    FundRiskType,
+    PlayerKind,
+)
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     ForbiddenError,
@@ -55,12 +61,17 @@ FOUNDING_BAN_MONTHS = 6
 SWAP = FundAssemblyAgenda.REPLACE_MANAGER
 FEE = FundAssemblyAgenda.FEE_INCREASE
 MERGE = FundAssemblyAgenda.MERGE
+RISK = FundAssemblyAgenda.RISK_TYPE_CHANGE
+
+# As pautas da proposta do gestor: quem opera não vota e os votos que ninguém dá seguem o CDI
+MANAGER_PROPOSALS = (FEE, RISK)
 
 # O desfecho de cada pauta quando a votação fecha: (vence, não vence)
 OUTCOMES: dict[FundAssemblyAgenda, tuple[FundAssemblyStatus, FundAssemblyStatus]] = {
     SWAP: (FundAssemblyStatus.REPLACED, FundAssemblyStatus.KEPT),
     FEE: (FundAssemblyStatus.APPROVED, FundAssemblyStatus.REJECTED),
     MERGE: (FundAssemblyStatus.APPROVED, FundAssemblyStatus.REJECTED),
+    RISK: (FundAssemblyStatus.APPROVED, FundAssemblyStatus.REJECTED),
 }
 
 # Os estados das votações concluídas pelo voto: o convite recusado, vencido ou cancelado não conta
@@ -70,7 +81,7 @@ ACTIVE = (FundAssemblyStatus.INVITED, FundAssemblyStatus.VOTING)
 
 @dataclass(frozen=True)
 class AutoVote:
-    """Os votos que ninguém dá: bots cotistas e formador de mercado no aumento de taxa.
+    """Os votos que ninguém dá: bots cotistas e formador de mercado na proposta do gestor (taxa ou tipo de risco).
 
     `in_favor` é o voto dos dois: a favor quando a gestora bateu o CDI na janela de desempenho.
     """
@@ -385,10 +396,10 @@ class FundAssemblies:
         agenda: FundAssemblyAgenda,
         holdings: Mapping[int, Decimal] | None = None,
     ) -> Tally:
-        """O placar de agora da votação da pauta; as cotas e, no aumento de taxa, o desempenho são os de agora."""
+        """O placar de agora da votação da pauta; as cotas e, na proposta do gestor, o desempenho são os de agora."""
         held = self.holdings(fund) if holdings is None else holdings
         votes = fund.assembly_votes.get(agenda, {})
-        if agenda is FEE:
+        if agenda in MANAGER_PROPOSALS:
             auto = self.auto_vote(fund)
             return fee_tally(
                 total=fund.account.quotas,
@@ -417,12 +428,12 @@ class FundAssemblies:
         player: PlayerDTO,
         holdings: Mapping[int, Decimal],
     ) -> bool:
-        """Se `player` tem voto na pauta: cotista jogador; na troca de gestor e no aumento de taxa, quem opera a gestora não vota."""
+        """Se `player` tem voto na pauta: cotista jogador; na troca de gestor e na proposta do gestor, quem opera a gestora não vota."""
         if player.kind == PlayerKind.BOT or holdings.get(player.id, Decimal(0)) <= 0:
             return False
         if agenda is MERGE:
             return True
-        if agenda is FEE:
+        if agenda in MANAGER_PROPOSALS:
             return player.id not in operators_of(fund)
         return player.id != fund.terms.manager_player_id
 
@@ -452,7 +463,7 @@ class FundAssemblies:
         """Por que `player` não põe a pauta em votação agora; o intervalo entre convocações é só da troca de gestor."""
         is_manager = player.id == fund.terms.manager_player_id
         active = agenda in fund.assemblies
-        if agenda is FEE:
+        if agenda in MANAGER_PROPOSALS:
             return fee_block(
                 is_manager=is_manager, listed=fund.listed, active=active
             ), None
@@ -579,6 +590,44 @@ class FundAssemblies:
         assembly = repository.fund.create_assembly(terms.id, assembly)
         fund.assemblies[FEE] = assembly
         fund.assembly_votes[FEE] = {}
+        return assembly
+
+    def propose_risk_type(
+        self,
+        fund: Fund,
+        proposer: PlayerDTO,
+        risk_type: FundRiskType,
+        today: date,
+    ) -> FundAssemblyDTO:
+        """O gestor principal leva a troca do tipo de risco à votação, que abre hoje sem voto algum."""
+        block, _ = self.block_for(fund, proposer, today, RISK)
+        if block == "manager_only":
+            raise ForbiddenError("Só o gestor propõe a troca do tipo de risco.")
+        if block is not None:
+            raise ConflictError(block_message(block, None))
+        terms = fund.terms
+        if risk_type is terms.risk_type:
+            raise UnprocessableEntityError("A gestora já é desse tipo")
+        assembly = FundAssemblyDTO(
+            id=0,
+            agenda=RISK,
+            convener_player_id=proposer.id,
+            candidate_player_id=None,
+            previous_manager_player_id=terms.manager_player_id,
+            status=FundAssemblyStatus.VOTING,
+            called_on=today,
+            started_on=today,
+            ends_on=window_end(today, ASSEMBLY_SESSIONS),
+            closed_on=None,
+            in_favor_quotas=None,
+            against_quotas=None,
+            abstention_quotas=None,
+            previous_risk_type=terms.risk_type,
+            proposed_risk_type=risk_type,
+        )
+        assembly = repository.fund.create_assembly(terms.id, assembly)
+        fund.assemblies[RISK] = assembly
+        fund.assembly_votes[RISK] = {}
         return assembly
 
     def propose_merge(
@@ -746,11 +795,10 @@ class FundAssemblies:
         if assembly is None or assembly.status is not FundAssemblyStatus.VOTING:
             raise ConflictError("Não há votação aberta desta pauta nesta gestora")
         if agenda is not MERGE and player.id in operators_of(fund):
-            raise ForbiddenError(
-                "O gestor não vota: as cotas dele contam contra"
-                if agenda is SWAP
-                else "O gestor e os co-gestores não votam o aumento de taxa"
-            )
+            if agenda is SWAP:
+                raise ForbiddenError("O gestor não vota: as cotas dele contam contra")
+            pauta = "o aumento de taxa" if agenda is FEE else "a troca de tipo"
+            raise ForbiddenError(f"O gestor e os co-gestores não votam {pauta}")
         if not self.can_vote(fund, agenda, player, self.holdings(fund)):
             raise ForbiddenError("Só vota quem tem cotas da gestora")
         self._record_vote(fund, assembly, player.id, in_favor, today)
@@ -876,7 +924,7 @@ class FundAssemblies:
         votes = fund.assembly_votes.get(agenda, {})
         total = fund.account.quotas
         current = self.score(fund, agenda, holdings) if voting else None
-        auto = self.auto_vote(fund) if voting and agenda is FEE else None
+        auto = self.auto_vote(fund) if voting and agenda in MANAGER_PROPOSALS else None
         voters = (
             sorted(
                 (
@@ -914,6 +962,7 @@ class FundAssemblies:
             candidate_player_id=assembly.candidate_player_id,
             candidate_nickname=_nickname(assembly.candidate_player_id, nicknames),
             fee=_fee_dto(assembly),
+            risk_type_change=_risk_type_dto(assembly),
             merge=merge,
             called_on=assembly.called_on,
             started_on=assembly.started_on,
@@ -950,6 +999,16 @@ def _fee_dto(assembly: FundAssemblyDTO) -> FundAssemblyFeeDTO | None:
         management_to=assembly.proposed_management_fee,
         performance_from=assembly.previous_performance_fee,
         performance_to=assembly.proposed_performance_fee,
+    )
+
+
+def _risk_type_dto(assembly: FundAssemblyDTO) -> FundAssemblyRiskTypeDTO | None:
+    """Os tipos da pauta de troca de tipo de risco; nulo nas outras pautas."""
+    if assembly.previous_risk_type is None or assembly.proposed_risk_type is None:
+        return None
+    return FundAssemblyRiskTypeDTO(
+        risk_type_from=assembly.previous_risk_type,
+        risk_type_to=assembly.proposed_risk_type,
     )
 
 
@@ -991,6 +1050,11 @@ def _result(
         if assembly.partner_fund_id is not None
         else None
     )
+    effective_on = None
+    if approved and assembly.agenda is FEE:
+        effective_on = next_month_turn(assembly.closed_on)
+    elif approved and assembly.agenda is RISK:
+        effective_on = assembly.closed_on
     return FundAssemblyResultDTO(
         id=assembly.id,
         agenda=assembly.agenda,
@@ -1011,9 +1075,8 @@ def _result(
             )
         ),
         fee=_fee_dto(assembly),
-        effective_on=next_month_turn(assembly.closed_on)
-        if approved and assembly.agenda is FEE
-        else None,
+        risk_type_change=_risk_type_dto(assembly),
+        effective_on=effective_on,
         partner_ticker=partner[0] if partner else None,
         partner_name=partner[1] if partner else None,
         absorbed=assembly.absorbed,
@@ -1046,7 +1109,7 @@ def block_message(block: FundAssemblyBlock, next_allowed: date | None) -> str:
         case "no_partner":
             return "A fusão exige outra gestora que o mesmo gestor gere."
         case "busy":
-            return "A gestora tem emissão, recompra ou oferta em aberto."
+            return "A gestora tem emissão, recompra, oferta ou operação alavancada em aberto."
         case "share":
             return f"Convocar exige {CONVENE_SHARE:.0%} das cotas da gestora."
         case "grace" if next_allowed is not None:

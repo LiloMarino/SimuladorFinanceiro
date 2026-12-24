@@ -65,6 +65,14 @@ describe("proventos da venda a descoberto na confirmação", () => {
     );
   });
 
+  it("na conta da gestora, a garantia e o provento saem do caixa dela", () => {
+    const guarantee = shortGuaranteeRow({ value: "3812", own_cash: "1906", own_fi: "0" }, true);
+    const dividends = trailingDividendRow({ quantity: "100", trailing_per_share: "3.2" }, true);
+
+    expect(plain(guarantee.note)).toBe("R$ 3.812,00 da venda e R$ 1.906,00 do caixa da gestora.");
+    expect(plain(dividends!.note)).toContain("sai do caixa da gestora.");
+  });
+
   it("sem provento nos últimos 12 meses, a linha não aparece", () => {
     expect(trailingDividendRow({ quantity: "100", trailing_per_share: "0" })).toBeNull();
   });

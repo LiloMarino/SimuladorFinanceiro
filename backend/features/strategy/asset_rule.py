@@ -22,7 +22,7 @@ from backend.features.strategy.base_strategy import (
     param_tickers,
 )
 from backend.features.strategy.context import QuotaLiquidity, StrategyContext
-from backend.features.variable_income.dividends import month_start
+from backend.features.variable_income.dividends import TRAILING_MONTHS, month_start
 
 RULE_KEY = "asset_rule"
 COUNT_KEY = "asset_count"
@@ -51,9 +51,10 @@ _QUOTAS_ENTRY = (
     "lista enquanto estiver entre as escolhidas da regra."
 )
 _QUOTAS_BY_RULE = (
-    " Em Mais proventos, vale o rendimento que a cota pagou em 12 meses, e a listada "
-    "há menos tempo fica de fora dessa regra; em Uma por setor, as cotas formam um "
-    f"setor só, {QUOTA_SECTOR}, e entra a mais negociada dele."
+    f" Em Mais proventos, vale o rendimento que a cota pagou em {TRAILING_MONTHS} "
+    f"meses, e cota listada há menos de {TRAILING_MONTHS} meses fica de fora só dessa "
+    "regra. Em Uma por setor, as cotas formam um setor só, "
+    f"{QUOTA_SECTOR}, e entra a mais negociada dele."
 )
 
 # O texto de cada regra: o nome, a frase ao lado dela e o critério com um exemplo

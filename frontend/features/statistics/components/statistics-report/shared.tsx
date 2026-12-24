@@ -151,7 +151,7 @@ export function PlayerCell({
   teamName?: string | null;
   /** Parcela de crédito em atraso: o selo "Negativado" aparece ao lado do nome */
   delinquent?: boolean;
-  /** Perdeu a assembleia da própria gestora no modo aquisição hostil: o selo "Eliminado" aparece ao lado do nome */
+  /** Perdeu a própria gestora no modo aquisição hostil: o selo "Eliminado" aparece ao lado do nome */
   eliminated?: boolean;
   /** Abre o log das ordens do bot; sem ele, o cartão do bot só informa */
   onOpenBotLog?: ((bot: PlayerRef) => void) | undefined;

@@ -65,7 +65,7 @@ Regras do par:
 
 ## Venda a descoberto e compra com margem
 
-Na boleta de **ações, FIIs, ETFs e BDRs**, a conta pessoal pode operar com dinheiro ou ações emprestados. Cripto, estratégias, bots e fundos não usam essa opção.
+Na boleta de **ações, FIIs, ETFs e BDRs**, a conta pessoal e a da [gestora](../como-usar/gestoras.md#alavancar-pela-gestora) podem operar com dinheiro ou ações emprestados. Cripto, estratégias, bots e o Fundo Soberano não usam essa opção. Na gestora, o [tipo de risco](../como-funciona/gestoras.md#operações-alavancadas) limita quanto dinheiro dela fica preso nessas operações.
 
 A **venda a descoberto** é vender ações que você não tem, esperando recomprá-las mais baratas. Com **Vender** e quantidade acima do que você possui, a boleta troca o botão para **Vender a descoberto**. A posição passa a ser **negativa** (ex.: -100 PETR4), e o ganho é a diferença entre o preço da venda e o da recompra.
 

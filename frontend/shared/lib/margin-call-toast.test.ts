@@ -39,6 +39,13 @@ describe("callToast", () => {
     );
   });
 
+  it("na conta da gestora diz de qual gestora é a operação", () => {
+    expect(plain(callToast(call(), "Aurora Gestão").description)).toContain(
+      "Na Aurora Gestão, a parte da gestora na venda a descoberto fechou em 28%.",
+    );
+    expect(plain(cutToast(cut(), "Aurora Gestão").description)).toContain("Na Aurora Gestão, o sistema recomprou");
+  });
+
   it("diz que a operação fecha inteira na abertura se a parte não voltar acima de 30%", () => {
     const text = plain(callToast(call({ call_price: null })).description);
     expect(text).not.toContain("dispara");

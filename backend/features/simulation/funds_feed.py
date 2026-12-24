@@ -71,8 +71,10 @@ class FundsFeed:
             ),
             "as ofertas das gestoras",
         )
-        for fund in funds.funds():
-            fund_id = fund.terms.id
+        # A encerrada também avisa: quem está com a página aberta vê a troca
+        ids = [fund.terms.id for fund in funds.funds()]
+        ids += [terms.id for terms in funds.closed_funds()]
+        for fund_id in ids:
             event = f"{FUND_DETAIL_EVENT}:{fund_id}"
             if subscribed_clients(event):
                 guarded(

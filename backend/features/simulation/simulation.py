@@ -54,6 +54,8 @@ from backend.core.dto.fixed_income_projection import (
 )
 from backend.core.dto.fund import (
     FUND_TICKER_PATTERN,
+    ClosedFundDTO,
+    ClosedFundSummaryDTO,
     FundAccountDTO,
     FundAssemblyConveneRequest,
     FundAssemblyDTO,
@@ -82,6 +84,7 @@ from backend.core.dto.fund import (
     FundMergeProposalRequest,
     FundMonthlyReportDTO,
     FundOffersDTO,
+    FundRiskTypeRequest,
     FundRoomItemDTO,
     FundSummaryDTO,
     FundTickerCheckDTO,
@@ -247,7 +250,7 @@ from backend.core.enum import (
     StateLever,
     VoterValue,
 )
-from backend.core.exceptions import InsufficentCashError
+from backend.core.exceptions import InsufficentCashError, LeverageLimitError
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     ForbiddenError,
@@ -380,7 +383,7 @@ from backend.features.fixed_income.entities.fixed_income_position import (
 from backend.features.fixed_income.liquidity import total_redeemable
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds.fund_book import Fund, FundBook
-from backend.features.funds.fund_details import FundDetailsBuilder
+from backend.features.funds.fund_details import FundDetailsBuilder, closed_summary
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.funds.fund_preview import FundPreviewBuilder
 from backend.features.funds.investor_pool import InvestorPool
@@ -637,6 +640,7 @@ _AGENDA_TITLES = {
     FundAssemblyAgenda.REPLACE_MANAGER: "Troca de gestor",
     FundAssemblyAgenda.FEE_INCREASE: "Aumento de taxa",
     FundAssemblyAgenda.MERGE: "Fusão",
+    FundAssemblyAgenda.RISK_TYPE_CHANGE: "Troca de tipo de risco",
 }
 
 
@@ -845,6 +849,9 @@ class Simulation:
                 random_seed,
                 max_management_fee=settings.fund_max_management_fee,
                 max_performance_fee=settings.fund_max_performance_fee,
+                sovereign_client=self._government.sovereign_fund().client_id
+                if self._government is not None
+                else None,
                 investor_pool=InvestorPool(
                     settings.id,
                     self._invested_by_player,
@@ -984,6 +991,9 @@ class Simulation:
             self._engine.size_budget_order(order)
         self._ensure_sovereign_order(order)
         self._engine.check_quantity(order.ticker, order.size)
+        # O tipo de risco se confere com a quantidade já definida
+        if order.leveraged and (refusal := self._engine.fund_opening_refusal(order)):
+            raise LeverageLimitError(refusal)
         try:
             self._engine.matching_engine.submit(order)
         finally:
@@ -1006,8 +1016,9 @@ class Simulation:
             self._ensure_can_trade(order.client_id)
         else:
             self._ensure_can_operate(order.client_id)
-        if self._funds is not None and self._funds.is_merged(order.ticker):
-            raise ConflictError("A gestora foi incorporada e a cota deixou o mercado.")
+        if self._funds is not None and (closed := self._funds.closed(order.ticker)):
+            what = "quebrou" if closed.broken_on else "foi incorporada"
+            raise ConflictError(f"A gestora {what} e a cota deixou o mercado.")
         if (
             order.action is OrderAction.BUY
             and self._funds is not None
@@ -1031,17 +1042,26 @@ class Simulation:
             self._flush_after_submit(target)
 
     def _ensure_can_attach_exit(self, order: Order, by_policy: bool) -> None:
-        """O alvo e a proteção na ordem de entrada são da boleta do jogador, na conta pessoal."""
-        if by_policy or self._engine.audience(order.client_id)[1] is not None:
+        """O alvo e a proteção na ordem de entrada são da boleta do jogador, na conta pessoal ou na da gestora."""
+        if by_policy:
             raise ConflictError(
-                "Alvo e proteção na ordem de entrada só valem na conta pessoal."
+                "A estratégia automática não põe alvo nem proteção na ordem de entrada."
+            )
+        if self._is_sovereign_account(order.client_id):
+            raise ConflictError(
+                "O Fundo Soberano não põe alvo nem proteção na ordem de entrada."
             )
 
     def _ensure_can_leverage(self, order: Order, by_policy: bool) -> None:
-        """A venda a descoberto e a margem são da boleta da conta pessoal, sobre ação, FII, ETF e BDR."""
-        if by_policy or self._engine.audience(order.client_id)[1] is not None:
+        """A venda a descoberto e a margem são da boleta do jogador, na conta pessoal ou na da gestora, sobre ação, FII, ETF e BDR."""
+        if by_policy:
             raise ConflictError(
-                "Venda a descoberto e compra com margem só valem na conta pessoal."
+                "A estratégia automática não vende a descoberto nem compra com margem."
+            )
+        if self._is_sovereign_account(order.client_id):
+            raise ConflictError(
+                "O Fundo Soberano é dinheiro público e não vende a descoberto "
+                "nem compra com margem."
             )
         asset_class = self._engine.asset_class(order.ticker)
         if asset_class is None or not asset_class.leasable:
@@ -1902,6 +1922,8 @@ class Simulation:
                 cash=self._engine.get_cash(player.client_id),
                 frozen_until=self._manager_frozen_until(player.id),
                 eliminated_on=book.eliminated.get(player.id) if book else None,
+                eliminated_by_break=book is not None
+                and book.eliminated_by_break(player.id),
                 role=None,
             )
         ]
@@ -1993,8 +2015,18 @@ class Simulation:
         return FundOffersBuilder(book, self._engine.current_date).build(player)
 
     @synchronized
-    def get_fund(self, player: PlayerDTO, fund_id: int) -> FundDetailsDTO:
-        """A página da gestora como `player` a vê: a carteira viva é só do gestor."""
+    def get_closed_funds(self) -> list[ClosedFundSummaryDTO]:
+        """As gestoras que quebraram ou foram incorporadas, da saída mais recente à mais antiga."""
+        book = self._ensure_funds()
+        closed = [closed_summary(book, terms) for terms in book.closed_funds()]
+        return sorted(closed, key=lambda fund: (fund.closed_on, fund.id), reverse=True)
+
+    @synchronized
+    def get_fund(
+        self, player: PlayerDTO, fund_id: int
+    ) -> FundDetailsDTO | ClosedFundDTO:
+        """A página da gestora como `player` a vê: a carteira viva é só do gestor, e a encerrada
+        é só consulta."""
         book = self._ensure_funds()
         builder = FundDetailsBuilder(
             book,
@@ -2003,6 +2035,8 @@ class Simulation:
             lambda: repository.player.player_colors(self.settings.id),
             self._issuance_estimator(book),
         )
+        if (closed := book.closed_by_id(fund_id)) is not None:
+            return builder.build_closed(closed, player)
         return builder.build(book.by_id(fund_id), player)
 
     @synchronized
@@ -2032,12 +2066,12 @@ class Simulation:
         if book.held_by(player.id):
             raise ConflictError(
                 "Fundar exige não ter gestora: você já tem uma. Quem perde a gestora "
-                "(assembleia ou compra do controle) pode fundar outra."
+                "(quebra, assembleia ou compra do controle) pode fundar outra."
             )
         blocked_until = book.founding_blocked_until(player.id)
         if blocked_until is not None:
             raise ConflictError(
-                "Quem foi afastado da gestão por assembleia só funda outra gestora "
+                "Quem perdeu a gestora por assembleia ou quebra só funda outra "
                 f"em {short_date(blocked_until)}."
             )
         self._ensure_fees_within_ceiling(
@@ -2050,6 +2084,7 @@ class Simulation:
             manager_player_id=player.id,
             management_fee=request.management_fee,
             performance_fee=request.performance_fee,
+            risk_type=request.risk_type,
         )
         self._notify_funds_update()
         return book.summary(fund)
@@ -2168,6 +2203,16 @@ class Simulation:
         book.propose_fee_increase(
             fund.ticker, player, request.management_fee, request.performance_fee
         )
+        EventManager.flush()
+        self._notify_funds_update()
+
+    @synchronized
+    def propose_fund_risk_type(
+        self, player: PlayerDTO, fund_id: int, request: FundRiskTypeRequest
+    ) -> None:
+        book = self._ensure_funds()
+        fund = self._managed_fund(player, fund_id)
+        book.propose_risk_type(fund.ticker, player, request.risk_type)
         EventManager.flush()
         self._notify_funds_update()
 
@@ -2445,6 +2490,16 @@ class Simulation:
             request.management_fee, request.performance_fee
         )
         book.set_fees(fund.ticker, request.management_fee, request.performance_fee)
+        self._notify_funds_update()
+        return book.summary(fund)
+
+    @synchronized
+    def set_fund_risk_type(
+        self, player: PlayerDTO, fund_id: int, request: FundRiskTypeRequest
+    ) -> FundSummaryDTO:
+        book = self._ensure_funds()
+        fund = self._managed_fund(player, fund_id)
+        book.set_risk_type(fund.ticker, request.risk_type)
         self._notify_funds_update()
         return book.summary(fund)
 
@@ -2857,7 +2912,7 @@ class Simulation:
 
     @synchronized
     def debug_unban_fund(self, player: PlayerDTO) -> None:
-        """Encerra a quarentena de 6 meses de quem foi afastado da gestão de uma gestora."""
+        """Encerra a quarentena de 6 meses de quem perdeu a gestora."""
         if self._funds is None:
             raise ConflictError("Esta partida não usa gestoras.")
         if self._funds.founding_blocked_until(player.id) is None:
@@ -2901,6 +2956,33 @@ class Simulation:
             raise ConflictError("Esta partida não usa a expansão Governo & Política.")
         return self._government
 
+    def _margin_call_pending(
+        self, client_id: UUID, fund: tuple[int, str] | None = None
+    ) -> list[PendingDTO]:
+        """As operações chamadas de uma conta; `fund` é o id e o ticker da gestora dona dela."""
+        deadline = next_business_day(self._current_date)
+        items: list[PendingDTO] = []
+        for call in self._engine.leverage.calls(client_id):
+            lado = (
+                "vendida a descoberto"
+                if call.side is LeveragedSide.SHORT
+                else "comprada com margem"
+            )
+            quem = "a sua parte" if fund is None else "a parte da gestora"
+            onde = "" if fund is None else f" da {fund[1]}"
+            items.append(
+                registry.pending(
+                    PendingType.MARGIN_CALL,
+                    f"{call.ticker} {lado}{onde}: {quem} caiu a {format_quantity(call.share * 100)}% · "
+                    f"a operação fecha inteira na abertura do pregão de {deadline:%d/%m} se o preço não voltar",
+                    # O ticker vem primeiro na referência: é por ele que a tela abre o ativo
+                    ref=call.ticker if fund is None else f"{call.ticker}:{fund[0]}",
+                    title=f"Chamada de margem na {call.ticker}{onde}",
+                    fund_id=None if fund is None else fund[0],
+                )
+            )
+        return items
+
     @synchronized
     def get_pending(self, player: PlayerDTO) -> list[PendingDTO]:
         """O que pede ação do jogador agora: as graves primeiro, cada uma some quando a condição acaba."""
@@ -2922,22 +3004,14 @@ class Simulation:
                     f" · cheque especial a {_overdraft_rate(today) * 100:.1f}% ao mês"
                 )
             items.append(registry.pending(PendingType.NEGATIVE_CASH, detail))
-        deadline = next_business_day(today)
-        for call in self._engine.leverage.calls(client_id):
-            lado = (
-                "vendida a descoberto"
-                if call.side is LeveragedSide.SHORT
-                else "comprada com margem"
-            )
-            items.append(
-                registry.pending(
-                    PendingType.MARGIN_CALL,
-                    f"{call.ticker} {lado}: a sua parte caiu a {format_quantity(call.share * 100)}% · "
-                    f"a operação fecha inteira na abertura do pregão de {deadline:%d/%m} se o preço não voltar",
-                    ref=call.ticker,
-                    title=f"Chamada de margem na {call.ticker}",
-                )
-            )
+        items += self._margin_call_pending(client_id)
+        if self._funds is not None:
+            # A chamada da carteira de uma gestora vai a cada um que a opera
+            for fund in self._funds.funds():
+                if client_id in self._engine.audience(fund.account.client_id)[0]:
+                    items += self._margin_call_pending(
+                        fund.account.client_id, fund=(fund.terms.id, fund.ticker)
+                    )
         items += self._strategies.pending(player)
         if self._funds is not None:
             items += [
@@ -3438,7 +3512,7 @@ class Simulation:
             players = self._participants()
 
             # As operações chamadas ao fechamento de ontem, na unidade em que ele as mediu
-            called = self._called_operations(players)
+            called = self._called_operations(self._leverage_accounts(players))
 
             # Desdobramentos e dividendos entram na abertura, antes de o book executar
             # qualquer ordem do dia: a posição e as ordens já valem na unidade nova
@@ -3470,7 +3544,7 @@ class Simulation:
             self._engine.broker.return_due_shares(
                 player.client_id for player in players
             )
-            self._engine.leverage.charge_day(player.client_id for player in players)
+            self._engine.leverage.charge_day(self._leverage_accounts(players))
         # O PL e as ordens do formador e da oferta valem antes de qualquer jogador ou bot operar
         if self._funds is not None:
             with metrics.measure("engine", ENGINE_FUNDS):
@@ -3627,6 +3701,22 @@ class Simulation:
                 players, lambda: self._achievements.on_tick(humans, month_changed)
             )
 
+    def _elimination_reason(self, book: FundBook, player_id: int) -> str:
+        broke = book.eliminated_by_break(player_id)
+        if self.settings.is_takeover_teams:
+            what = (
+                "A gestora da sua equipe quebrou"
+                if broke
+                else "Sua equipe perdeu a assembleia da gestora"
+            )
+        else:
+            what = (
+                "Sua gestora quebrou"
+                if broke
+                else "Você perdeu a assembleia da sua gestora"
+            )
+        return f"{what}: agora só assiste"
+
     def _advance_eliminations(self, players: list[PlayerDTO]) -> None:
         """Quem acabou de ser eliminado perde o automático; com um humano ativo só (em equipes, uma equipe só), a partida acaba."""
         funds = self._funds
@@ -3641,11 +3731,7 @@ class Simulation:
                     None,
                     {},
                     self._current_date,
-                    reason=(
-                        "Sua equipe perdeu a assembleia da gestora: agora só assiste"
-                        if self.settings.is_takeover_teams
-                        else "Você perdeu a assembleia da sua gestora: agora só assiste"
-                    ),
+                    reason=self._elimination_reason(funds, player.id),
                 )
         active = [
             u for u in players if u.kind != PlayerKind.BOT and u.id not in eliminated
@@ -5874,11 +5960,12 @@ class Simulation:
     @synchronized
     def get_stock_details(self, ticker: str) -> StockDetailsDTO | None:
         fund = self._funds.find(ticker) if self._funds is not None else None
-        # A cota só existe para a partida depois que a gestora abre a oferta, e some com a fusão
+        # A cota só existe para a partida depois que a gestora abre a oferta
         if fund is not None and not fund.listed:
             return None
-        if self._funds is not None and self._funds.is_merged(ticker):
-            return None
+        # A cota da gestora encerrada leva à página de consulta dela
+        closed = self._funds.closed(ticker) if self._funds is not None else None
+        terms = fund.terms if fund is not None else closed
         details = repository.stock.get_stock_details(
             ticker, self._current_date, self.settings.id
         )
@@ -5894,7 +5981,7 @@ class Simulation:
         return self._price_impact.apply(details).model_copy(
             update={
                 "history": self._price_impact.apply_history(ticker, details.history),
-                "fund_id": fund.terms.id if fund is not None else None,
+                "fund_id": terms.id if terms is not None else None,
             }
         )
 
@@ -6128,21 +6215,26 @@ class Simulation:
         credit.process_due(client_ids, self._current_date, self._speed)
         credit.monthly_summary(client_ids, self._current_date, self._speed)
 
-    def _called_operations(self, players: list[PlayerDTO]) -> dict[UUID, list[str]]:
-        """Os ativos chamados ao fechamento anterior, por jogador."""
+    def _leverage_accounts(self, players: list[PlayerDTO]) -> list[UUID]:
+        """As contas que alavancam: a de cada participante e a de cada gestora, listada ou não."""
+        funds = self._funds.client_ids if self._funds is not None else []
+        return [player.client_id for player in players] + funds
+
+    def _called_operations(self, client_ids: list[UUID]) -> dict[UUID, list[str]]:
+        """Os ativos chamados ao fechamento anterior, por conta."""
         desk = self._engine.leverage
         called: dict[UUID, list[str]] = {}
-        for player in players:
-            tickers = [call.ticker for call in desk.calls(player.client_id)]
+        for client_id in client_ids:
+            tickers = [call.ticker for call in desk.calls(client_id)]
             if tickers:
-                called[player.client_id] = tickers
+                called[client_id] = tickers
         return called
 
     def _enforce_margin_calls(
         self, called: dict[UUID, list[str]], open_prices: dict[str, Decimal]
     ) -> dict[UUID, list[MarginCutLineDTO]]:
         """
-        A chamada do fechamento anterior roda na abertura: a operação cuja parte do jogador
+        A chamada do fechamento anterior roda na abertura: a operação cuja parte da conta
         continua abaixo de 30% ao preço de abertura fecha inteira a esse preço, sem travar
         caixa nem renda fixa. O ativo sem candle de abertura hoje segue medido pelo último preço.
         """
@@ -6176,10 +6268,10 @@ class Simulation:
     def _announce_margin_calls(
         self, players: list[PlayerDTO], cuts: dict[UUID, list[MarginCutLineDTO]]
     ) -> None:
-        """Manda ao jogador as operações chamadas ao fechamento de hoje e o que a chamada de ontem fez."""
+        """Manda a quem opera a conta as operações chamadas ao fechamento de hoje e o que a chamada de ontem fez."""
         desk = self._engine.leverage
         deadline = next_business_day(self._current_date)
-        for player in players:
+        for client_id in self._leverage_accounts(players):
             calls = [
                 MarginCallLineDTO(
                     ticker=status.ticker,
@@ -6188,15 +6280,14 @@ class Simulation:
                     deadline=deadline,
                     call_price=status.call_price,
                 )
-                for status in desk.calls(player.client_id)
+                for status in desk.calls(client_id)
             ]
-            done = cuts.get(player.client_id, [])
+            done = cuts.get(client_id, [])
             if calls or done:
-                notify(
-                    "margin_call",
-                    MarginCallEventDTO(calls=calls, cuts=done).to_json(),
-                    to=player.client_id,
-                )
+                recipients, account = self._engine.audience(client_id)
+                event = MarginCallEventDTO(calls=calls, cuts=done, account=account)
+                for recipient in recipients:
+                    notify("margin_call", event.to_json(), to=recipient)
 
     def _collect_income_tax(self, players: list[PlayerDTO]):
         """

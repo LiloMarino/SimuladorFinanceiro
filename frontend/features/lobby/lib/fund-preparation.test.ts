@@ -33,20 +33,22 @@ const bia = { nickname: "Bia", name: "Bia Investimentos", ticker: "BIAI11" };
 
 describe("formulário da gestora", () => {
   it("a sigla salva vira as quatro letras e volta com o 11", () => {
-    const form = fundToForm({ name: "Aurora Gestão", ticker: "AURO11" });
-    expect(form).toEqual({ name: "Aurora Gestão", letters: "AURO" });
-    expect(fundFromForm({ name: "  Aurora Gestão ", letters: "AURO" })).toEqual({
+    const form = fundToForm({ name: "Aurora Gestão", ticker: "AURO11", risk_type: "STOCK" });
+    expect(form).toEqual({ name: "Aurora Gestão", letters: "AURO", risk_type: "STOCK" });
+    expect(fundFromForm({ name: "  Aurora Gestão ", letters: "AURO", risk_type: "STOCK" })).toEqual({
       name: "Aurora Gestão",
       ticker: "AURO11",
+      risk_type: "STOCK",
     });
   });
 
-  it("sem gestora salva o formulário nasce em branco", () => {
-    expect(fundToForm(null)).toEqual({ name: "", letters: "" });
+  it("sem gestora salva o formulário nasce em branco e conservador", () => {
+    expect(fundToForm(null)).toEqual({ name: "", letters: "", risk_type: "CONSERVATIVE" });
   });
 
   it("o nome tem de 3 a 40 letras, sem contar as bordas", () => {
-    const parse = (name: string) => fundFormSchema.safeParse({ name, letters: "AURO" }).success;
+    const parse = (name: string) =>
+      fundFormSchema.safeParse({ name, letters: "AURO", risk_type: "CONSERVATIVE" }).success;
     expect(parse("ab")).toBe(false);
     expect(parse("  ab  ")).toBe(false);
     expect(parse("abc")).toBe(true);
@@ -55,7 +57,8 @@ describe("formulário da gestora", () => {
   });
 
   it("a sigla são exatamente quatro letras maiúsculas", () => {
-    const parse = (letters: string) => fundFormSchema.safeParse({ name: "Aurora", letters }).success;
+    const parse = (letters: string) =>
+      fundFormSchema.safeParse({ name: "Aurora", letters, risk_type: "CONSERVATIVE" }).success;
     expect(parse("AURO")).toBe(true);
     expect(parse("AUR")).toBe(false);
     expect(parse("AURO1")).toBe(false);

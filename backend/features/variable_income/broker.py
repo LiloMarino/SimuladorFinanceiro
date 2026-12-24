@@ -19,7 +19,11 @@ from backend.core.enum import (
     OrderAction,
     OrderType,
 )
-from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
+from backend.core.exceptions import (
+    InsufficentCashError,
+    InsufficentPositionError,
+    LeverageLimitError,
+)
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.fund_account import FundAccount
 from backend.core.maker_account import MakerAccount
@@ -27,7 +31,7 @@ from backend.core.money import CENT, cents, to_decimal
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
-from backend.core.utils import format_money, next_business_day
+from backend.core.utils import format_money, next_business_day, required
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.realtime.schemas import PositionUpdateEventDTO
 from backend.features.variable_income.corporate_actions import (
@@ -45,7 +49,10 @@ from backend.features.variable_income.entities.order import (
     StopOrder,
 )
 from backend.features.variable_income.entities.position import Position
-from backend.features.variable_income.leverage import OPENING_SHARE
+from backend.features.variable_income.leverage import (
+    OPENING_SHARE,
+    opening_own_money,
+)
 from backend.features.variable_income.quantity import QUANTITY_STEP
 
 if TYPE_CHECKING:
@@ -586,6 +593,63 @@ class Broker:
                 quantity=order.size,
             )
 
+    @staticmethod
+    def _leveraged_hold(order: LimitOrder | StopOrder) -> Decimal:
+        """O caixa que a ordem alavancada segura: 50% do preço reservado sobre o que ela ainda compra, ou sobre o que ainda toma emprestado na venda."""
+        shares = order.remaining
+        if order.action == OrderAction.SELL:
+            shares = max(Decimal(0), shares - order.held_shares)
+        return OPENING_SHARE * to_decimal(order.reserved_price) * shares
+
+    def _pending_reserving(self, client_id: UUID) -> list[LimitOrder | StopOrder]:
+        """As ordens pendentes da conta que seguram caixa ou ações."""
+        if self.pending_orders_of is None:
+            return []
+        return [
+            order
+            for order in self.pending_orders_of(client_id)
+            if isinstance(order, LimitOrder | StopOrder) and not holds_nothing(order)
+        ]
+
+    def reserved_cash_of(self, client_id: UUID) -> Decimal:
+        """O caixa que as ordens pendentes da conta seguram: ele ainda é patrimônio dela."""
+        with self._lock:
+            return sum(
+                (
+                    self._leveraged_hold(order)
+                    if order.leveraged
+                    else order.reserved_cash
+                    for order in self._pending_reserving(client_id)
+                ),
+                Decimal(0),
+            )
+
+    def pending_opening_money(self, order: LimitOrder | StopOrder) -> Decimal:
+        """O dinheiro próprio que a ordem pendente ainda vai prender ao abrir operação alavancada."""
+        if not order.leveraged or holds_nothing(order):
+            return Decimal(0)
+        if order.action == OrderAction.SELL:
+            already = order.held_shares
+        else:
+            with self._lock:
+                already = self._short_size(order.client_id, order.ticker)
+        opened = max(Decimal(0), order.remaining - already)
+        return opening_own_money(to_decimal(order.reserved_price) * opened)
+
+    def pending_own_money(
+        self, client_id: UUID, skip_order_id: str | None = None
+    ) -> Decimal:
+        """A soma do que as ordens alavancadas pendentes ainda vão prender, fora a `skip_order_id`."""
+        with self._lock:
+            return sum(
+                (
+                    self.pending_opening_money(order)
+                    for order in self._pending_reserving(client_id)
+                    if order.id != skip_order_id
+                ),
+                Decimal(0),
+            )
+
     def release_limit_order(self, order: LimitOrder | StopOrder) -> None:
         if order.client_id in UNRESERVED_CLIENT_IDS or holds_nothing(order):
             return
@@ -618,15 +682,8 @@ class Broker:
     def _release_leveraged(self, order: LimitOrder | StopOrder) -> None:
         """Devolve o que a ordem alavancada segurava: as ações próprias e o caixa do complemento."""
         engine = self._simulation_engine
-        reserved_price = to_decimal(order.reserved_price)
-        if order.action == OrderAction.BUY:
-            held_cash = OPENING_SHARE * reserved_price * order.remaining
-        else:
-            held_cash = (
-                OPENING_SHARE
-                * reserved_price
-                * max(Decimal(0), order.remaining - order.held_shares)
-            )
+        held_cash = self._leveraged_hold(order)
+        if order.action == OrderAction.SELL:
             if (
                 order.held_shares > 0
                 and order.ticker in self._positions[order.client_id]
@@ -716,6 +773,37 @@ class Broker:
                     quantity, engine.affordable(order.ticker, order.budget, money_price)
                 )
             return min(order.remaining, quantity)
+
+    def fund_room(self, order: MarketOrder, price: float) -> Decimal:
+        """Quanto a ordem alavancada a mercado ainda executa a este preço sem passar do limite da gestora; a conta pessoal leva o que falta.
+
+        Sem nada executado e sem espaço para uma unidade, a ordem é recusada com o motivo.
+        """
+        engine = self._simulation_engine
+        money_price = to_decimal(price)
+        with self._lock:
+            cap = engine.fund_opening_cap(
+                order.client_id,
+                order.ticker,
+                order.action == OrderAction.SELL,
+                money_price,
+            )
+            if cap is None:
+                return order.remaining
+            if cap <= 0 and order.remaining == order.size:
+                exposure = required(engine.fund_exposure(order.client_id))
+                raise LeverageLimitError(
+                    required(exposure.refusal(opening_own_money(money_price)))
+                )
+            return min(order.remaining, cap)
+
+    def fund_refusal(self, order: LimitOrder) -> str | None:
+        """Por que a gestora não executa agora a ordem alavancada pendente; nulo quando executa."""
+        with self._lock:
+            exposure = self._simulation_engine.fund_exposure(order.client_id, order.id)
+            if exposure is None:
+                return None
+            return exposure.refusal(self.pending_opening_money(order))
 
     def _short_size(self, client_id: UUID, ticker: str) -> Decimal:
         position = self._positions[client_id].get(ticker)
@@ -1141,6 +1229,28 @@ class Broker:
         with self._lock:
             self._settle_sale(
                 client_id, ticker, size, price, released=Decimal(0), leveraged=False
+            )
+
+    def write_off(self, client_id: UUID, ticker: str) -> None:
+        """A posição no papel que deixou de valer sai como uma venda a zero: o custo inteiro
+        vira prejuízo realizado, que a apuração do IR compensa, e o caixa não se mexe."""
+        with self._lock:
+            position = self._positions[client_id].get(ticker)
+            if position is None or position.size <= 0:
+                return
+            size = position.size
+            gain = Decimal(0)
+
+            def _write_off_mutation(p: Position) -> None:
+                nonlocal gain
+                gain = p.apply_sell(Decimal(0), size)
+
+            self._mutate_position(
+                client_id=client_id, ticker=ticker, mutation=_write_off_mutation
+            )
+            self._simulation_engine.record_realized(client_id, "sales_gain", gain)
+            self._push_equity_event(
+                client_id, EquityEventType.SELL, ticker, size, Decimal(0)
             )
 
     def _settle_sale(

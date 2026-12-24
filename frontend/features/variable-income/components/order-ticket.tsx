@@ -33,6 +33,7 @@ import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-tic
 import { FundQuotaBlock } from "./fund-quota-block";
 import { LeverageConfirmDialog } from "./leverage-confirm-dialog";
 import {
+  FundLeverageNote,
   OrderActionToggle,
   OrderExecutionToggle,
   OrderExitSwitch,
@@ -79,13 +80,13 @@ export function OrderTicket({
   fund: quotaFund,
   compact = false,
 }: OrderTicketProps) {
-  // Só a conta pessoal vende a descoberto e compra com margem
+  // A carteira pessoal e a gestora vendem a descoberto e compram com margem; o Fundo Soberano opera só à vista
   const { fund } = useActiveAccount();
-  const canLeverage = fund === null && isLeverageable(assetClass);
+  const canLeverage = !isSovereignAccount(fund) && isLeverageable(assetClass);
   // A posição (já em cache na tela do ativo) dá o preço médio, base do alvo e da proteção em %
   const { data: position } = usePortfolioPosition(ticker);
-  // A saída anexada é da carteira pessoal, de ativo que não é cota de gestora
-  const canAttachExit = fund === null && quotaFund === undefined;
+  // A saída anexada é da carteira pessoal e da gestora, em ativo que não é cota de gestora
+  const canAttachExit = !isSovereignAccount(fund) && quotaFund === undefined;
   const { ticket, request, dispatch } = useOrderTicketState(
     assetClass,
     prefill,
@@ -172,6 +173,7 @@ export function OrderTicket({
   const ocoAvailable =
     fund === null && quotaFund === undefined && (oco || (selling ? freeShares > 0 : uncoveredShort > 0));
   const ocoQuantityText = quantityToInput(selling ? freeShares : uncoveredShort, fractional);
+  const fundLeverage = canLeverage ? (preview?.fund_leverage ?? null) : null;
   // A compra e a venda a descoberto que vão ao livro na hora levam o alvo e a proteção
   const exitAttachable = canAttachExit && !oco && !triggered && (!selling || canLeverage);
 
@@ -299,7 +301,15 @@ export function OrderTicket({
             )}
           </div>
         )}
-        {canLeverage && !selling && !oco && <OrderMarginField margin={margin} compact={compact} dispatch={dispatch} />}
+        {canLeverage && !selling && !oco && (
+          <OrderMarginField
+            margin={margin}
+            blocked={fundLeverage !== null && fundLeverage.blocked !== null}
+            compact={compact}
+            dispatch={dispatch}
+          />
+        )}
+        {fundLeverage && !oco && <FundLeverageNote leverage={fundLeverage} selling={selling} />}
         {exitAttachable && (
           <OrderExitSwitch withExit={withExit} action={action} compact={compact} dispatch={dispatch} />
         )}
@@ -502,6 +512,7 @@ export function OrderTicket({
         pending={submit.isPending}
         onCancel={() => setConfirming(false)}
         onConfirm={() => sendOrder(undefined, true)}
+        byFund={fund !== null}
       />
     </Card>
   );

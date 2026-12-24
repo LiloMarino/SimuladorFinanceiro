@@ -19,6 +19,7 @@ def _settle(
     dividends: str = "0",
     interest: str = "0",
     sales_gain: str = "0",
+    leverage_costs: str = "0",
     fees: str = "0",
     rate: str = "0.95",
     quotas: str = "1000",
@@ -27,6 +28,7 @@ def _settle(
         dividends=Decimal(dividends),
         interest=Decimal(interest),
         sales_gain=Decimal(sales_gain),
+        leverage_costs=Decimal(leverage_costs),
         fees=Decimal(fees),
         rate=Decimal(rate),
         quotas=Decimal(quotas),
@@ -49,9 +51,20 @@ def _row(paid_per_quota: str | None, paid_on: date | None) -> FundDistributionDT
 def test_realized_profit_sums_the_gains_and_subtracts_the_fees():
     """R$ 600 de dividendos + R$ 300 de juros + R$ 200 de ganho nas vendas - R$ 100 de
     taxas dão R$ 1.000 realizados."""
-    profit = realized_profit(Decimal(600), Decimal(300), Decimal(200), Decimal(100))
+    profit = realized_profit(
+        Decimal(600), Decimal(300), Decimal(200), Decimal(0), Decimal(100)
+    )
 
     assert profit == Decimal(1000)
+
+
+def test_realized_profit_subtracts_what_the_leveraged_operations_cost():
+    """R$ 900 de dividendos com R$ 250 de juros, aluguel e provento do vendido dão R$ 650, e é
+    sobre eles que o rendimento sai."""
+    result = _settle(dividends="900", leverage_costs="-250", rate="1", quotas="100")
+
+    assert result.realized_profit == Decimal(650)
+    assert result.per_quota == Decimal("6.5")
 
 
 def test_month_distributes_the_rate_over_all_the_quotas():

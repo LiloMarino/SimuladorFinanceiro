@@ -51,8 +51,7 @@ class MarketMaker:
         Com `bid_ceiling`, só entram as compras abaixo dele: o formador nunca compra da
         oferta do emissor, que vende a esse preço.
         """
-        for order in self._orders.pop(ticker, []):
-            self._engine.cancel(order_id=order.id, client_id=order.client_id)
+        self.withdraw(ticker)
         if fair_value <= 0:
             return
         account = self._accounts[ticker]
@@ -67,6 +66,11 @@ class MarketMaker:
             ticker, fair_value, side_quantity, OrderAction.SELL, today, stock
         )
         self._submit(ticker, asks)
+
+    def withdraw(self, ticker: str) -> None:
+        """Tira do livro as ordens do formador no ativo."""
+        for order in self._orders.pop(ticker, []):
+            self._engine.cancel(order_id=order.id, client_id=order.client_id)
 
     def _ladder(
         self,

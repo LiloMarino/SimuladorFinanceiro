@@ -13,11 +13,14 @@ from backend.core.dates import next_month_start
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fund import (
+    ClosedFundDTO,
+    ClosedFundSummaryDTO,
     FundComanagerViewDTO,
     FundCompositionDTO,
     FundDetailsDTO,
     FundDirectedIssuanceViewDTO,
     FundDistributionDTO,
+    FundDTO,
     FundFeesDTO,
     FundHolderDTO,
     FundHolderKind,
@@ -33,10 +36,16 @@ from backend.core.dto.fund import (
     FundSeriesPointDTO,
 )
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import FixedIncomeType, FundComanagerStatus, PlayerKind
+from backend.core.enum import (
+    EquityEventType,
+    FixedIncomeType,
+    FundComanagerStatus,
+    PlayerKind,
+)
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.fund_reference import PREMIUM_LIMIT
-from backend.core.utils import last_month_turn, next_month_turn, ratio
+from backend.core.money import cents
+from backend.core.utils import last_month_turn, next_month_turn, ratio, required
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
 )
@@ -55,8 +64,10 @@ from backend.features.funds.fund_book import (
 from backend.features.funds.fund_comanagers import expires_on, manager_share
 from backend.features.funds.fund_directed import expires_on as directed_expires_on
 from backend.features.funds.fund_estimate import IssuanceEstimator
+from backend.features.funds.leverage_limit import fund_leverage_dto
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
 from backend.features.variable_income.broker import replay_positions
+from backend.features.variable_income.leverage import replay_leverage
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine
@@ -102,7 +113,8 @@ def positions_of(lines: Iterable[Line]) -> list[FundPositionDTO]:
 
 
 def composition_of(lines: Iterable[Line]) -> list[FundCompositionDTO]:
-    """O patrimônio somado por classe; as quatro classes saem sempre, na mesma ordem."""
+    """O patrimônio somado por classe, na mesma ordem. As quatro classes da carteira saem
+    sempre; a garantia, quando a gestora tem alguma."""
     lines = list(lines)
     total = sum((line[4] for line in lines), Decimal(0))
     by_class: dict[FundHoldingClass, Decimal] = defaultdict(Decimal)
@@ -114,8 +126,34 @@ def composition_of(lines: Iterable[Line]) -> list[FundCompositionDTO]:
             value=by_class[asset_class],
             fraction=ratio(by_class[asset_class], total),
         )
-        for asset_class in _CLASSES
+        for asset_class in (*_CLASSES, "collateral")
+        if asset_class in _CLASSES or asset_class in by_class
     ]
+
+
+def collateral_lines(value: Decimal) -> list[Line]:
+    """A linha do caixa separado em garantia; sem garantia, nenhuma."""
+    if value <= 0:
+        return []
+    name = "Garantia das vendas a descoberto"
+    return [(None, name, "collateral", None, value)]
+
+
+def closed_summary(book: FundBook, terms: FundDTO) -> ClosedFundSummaryDTO:
+    """A situação da gestora encerrada: quando saiu do mercado e, na fusão, quem a incorporou."""
+    mother_id = terms.merged_into_fund_id
+    mother = None
+    if mother_id is not None:
+        # A incorporadora também pode ter encerrado depois
+        mother = book.closed_by_id(mother_id) or book.by_id(mother_id).terms
+    return ClosedFundSummaryDTO(
+        status="merged" if mother else "broken",
+        id=terms.id,
+        name=terms.name,
+        ticker=terms.ticker,
+        closed_on=required(terms.broken_on or terms.merged_on),
+        merged_into_name=mother.name if mother else None,
+    )
 
 
 class FundDetailsBuilder:
@@ -171,7 +209,7 @@ class FundDetailsBuilder:
             self._simulation_id, terms.player_id
         )
 
-        series = self._series(fund, today)
+        series = self._series(fund.terms, today)
         return_12m, return_since, cdi_12m = self._returns(
             series, summary.nav, terms.listed_on, today
         )
@@ -206,6 +244,9 @@ class FundDetailsBuilder:
             series=series,
             last_report=self._report(fund, today, cash_events, fund_equity),
             fees=self._fees(fund, summary.nav, today, cash_events),
+            leverage=fund_leverage_dto(
+                required(book.leverage_exposure(account.client_id))
+            ),
             distribution=book.distribution_plan(fund),
             distributions=list(reversed(fund.distributions)),
             total_return_12m=self._total_return(
@@ -368,7 +409,8 @@ class FundDetailsBuilder:
     # =========================
 
     def _live_lines(self, fund: Fund) -> list[Line]:
-        """O caixa e cada posição da gestora, pelo valor de hoje."""
+        """O caixa, a garantia e cada posição que a gestora tem, pelo valor de hoje. A venda a
+        descoberto é dívida e fica com as outras."""
         engine = self._engine
         client = fund.account.client_id
         lines: list[Line] = [(None, "Caixa", "cash", None, engine.get_cash(client))]
@@ -388,6 +430,7 @@ class FundDetailsBuilder:
             self._fixed_line(held, engine.current_date, quotes)
             for held in engine.fixed_broker.get_fixed_positions(client).values()
         )
+        lines.extend(collateral_lines(engine.leverage.collateral_cash(client)))
         return lines
 
     @staticmethod
@@ -449,9 +492,13 @@ class FundDetailsBuilder:
         lines: list[Line] = [(None, "Caixa", "cash", None, cash)]
         closes = repository.stock.get_closes_on(close, self._simulation_id)
         held = replay_positions(e for e in equity_events if e.event_date < turn)
+        short_obligation = Decimal(0)
         for ticker, position in held.items():
             last = closes.get(ticker)
             price = Decimal(str(last)) if last is not None else position.avg_price
+            if position.size < 0:
+                short_obligation -= price * position.size
+                continue
             lines.append(
                 (
                     ticker,
@@ -470,6 +517,15 @@ class FundDetailsBuilder:
                 self._simulation_id, client, close
             ).values()
         )
+        # A garantia e o empréstimo daquele dia saem dos lançamentos anteriores à virada
+        levered = replay_leverage(
+            event
+            for event in repository.portfolio.get_leverage_events(
+                self._simulation_id, fund.terms.player_id
+            )
+            if event.event_date < turn
+        )
+        lines.extend(collateral_lines(levered.collateral))
 
         # A taxa a pagar do fechamento daquele pregão, gravada junto do PL do dia
         closed = repository.fund.days(fund.terms.id, turn, 1)
@@ -479,6 +535,8 @@ class FundDetailsBuilder:
             fee_payable=closed[-1].fee_payable
             if closed and closed[-1].day == close
             else Decimal(0),
+            margin_loan=levered.loan,
+            short_obligation=short_obligation,
         )
         return report
 
@@ -570,12 +628,64 @@ class FundDetailsBuilder:
         )
 
     # =========================
+    # Gestora encerrada
+    # =========================
+
+    def build_closed(self, terms: FundDTO, viewer: PlayerDTO) -> ClosedFundDTO:
+        """A gestora que quebrou ou foi incorporada, com o que aconteceu com as cotas de `viewer`."""
+        summary = closed_summary(self._book, terms)
+        closed_on = summary.closed_on
+        lost_quotas, lost, received = self._closing_result(terms, viewer)
+        series = self._series(terms, closed_on)
+        if terms.broken_on is not None and series:
+            # A cota da quebrada termina em zero
+            series.append(
+                FundSeriesPointDTO(day=closed_on, close=Decimal(0), nav=Decimal(0))
+            )
+        nicknames = {player.id: player.nickname for player in self._book.participants()}
+        return ClosedFundDTO(
+            **summary.model_dump(),
+            manager_nickname=nicknames[terms.manager_player_id],
+            merged_into_id=terms.merged_into_fund_id,
+            lost_quotas=lost_quotas,
+            lost=lost,
+            received_quotas=received,
+            series=series,
+        )
+
+    def _closing_result(
+        self, terms: FundDTO, viewer: PlayerDTO
+    ) -> tuple[Decimal, Decimal, Decimal]:
+        """Pelos eventos da carteira de quem consulta: as cotas perdidas e o custo delas, na
+        quebra, e as cotas recebidas, na incorporação."""
+        events = repository.portfolio.get_equity_events(self._simulation_id, viewer.id)
+        for index, event in enumerate(events):
+            if event.ticker != terms.ticker:
+                continue
+            # A baixa da quebra é a venda a zero
+            if (
+                event.event_date == terms.broken_on
+                and event.event_type is EquityEventType.SELL
+                and event.price == 0
+            ):
+                cost = replay_positions(events[:index])[terms.ticker].total_cost
+                return event.quantity, cents(cost), Decimal(0)
+            # A troca da fusão grava a saída da cota e, em seguida, a entrada da outra
+            if (
+                event.event_date == terms.merged_on
+                and event.event_type is EquityEventType.MERGE_OUT
+            ):
+                entry = events[index + 1] if index + 1 < len(events) else None
+                if entry is not None and entry.event_type is EquityEventType.MERGE_IN:
+                    return Decimal(0), Decimal(0), entry.quantity
+        return Decimal(0), Decimal(0), Decimal(0)
+
+    # =========================
     # Desempenho
     # =========================
 
-    def _series(self, fund: Fund, today: date) -> list[FundSeriesPointDTO]:
-        """O fechamento, o PL por cota e o preço de ranking de cada pregão dos últimos 12 meses."""
-        terms = fund.terms
+    def _series(self, terms: FundDTO, today: date) -> list[FundSeriesPointDTO]:
+        """O fechamento, o PL por cota e o preço de ranking de cada pregão dos 12 meses até `today`."""
         start = fund_ledger.one_year_before(today)
         days = [
             day
@@ -595,8 +705,8 @@ class FundDetailsBuilder:
         if not days:
             return opening
         closes = repository.stock.get_closes_between(
-            [fund.ticker], start, today, self._simulation_id
-        )[fund.ticker]
+            [terms.ticker], start, today, self._simulation_id
+        )[terms.ticker]
         return [
             *opening,
             *(
@@ -694,6 +804,8 @@ class FundDetailsBuilder:
             ),
             payable=terms.fee_payable,
             loan_debt=self._engine.credit_book.loan_debt(account.client_id, today),
+            margin_loan=self._engine.leverage.loans(account.client_id),
+            short_obligation=self._engine.short_obligation(account.client_id),
         )
 
     # =========================

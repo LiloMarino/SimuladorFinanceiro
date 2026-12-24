@@ -484,6 +484,24 @@ def test_the_daughter_leaves_the_market_and_the_row_keeps_the_record(
     assert daughter.account.quotas == 0
 
 
+def test_the_open_fee_vote_of_the_incorporated_ends_with_the_merge(
+    memory: MemoryFunds,
+):
+    setup = _two_funds(memory)
+    _, daughter = _propose(setup)
+    # Convocada um dia depois, a votação da taxa segue aberta quando a fusão conclui
+    setup.tick(date.fromordinal(TODAY.toordinal() + 1))
+    fee = FundAssemblyAgenda.FEE_INCREASE
+    setup.book.propose_fee_increase(DAUGHTER, GESTOR, Decimal("0.03"), Decimal("0.25"))
+
+    _close_all_sessions(setup)
+
+    assert setup.book.is_merged(DAUGHTER)
+    assert fee not in daughter.assemblies
+    [closed] = [a for a in memory.assemblies(daughter.terms.id) if a.agenda is fee]
+    assert closed.status is FundAssemblyStatus.CANCELLED
+
+
 def test_the_cost_of_the_quotas_goes_with_the_conversion(memory: MemoryFunds):
     """Ana pagou R$ 50 por cota da Boreal: as 150 cotas novas da Aura levam o custo total das 300 que entregou."""
     setup = _two_funds(memory)

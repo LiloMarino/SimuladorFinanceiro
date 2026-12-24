@@ -34,9 +34,9 @@ export function FundRoomList({ funds, playerId }: FundRoomListProps) {
             <EmptyMedia>
               <Landmark />
             </EmptyMedia>
-            <EmptyTitle>Ninguém fundou uma gestora ainda</EmptyTitle>
+            <EmptyTitle>Nenhuma gestora na sala agora</EmptyTitle>
             <EmptyDescription>
-              A primeira a nascer aparece aqui e sai no jornal quando abrir a oferta pública.
+              A que nascer aparece aqui e sai no jornal quando abrir a oferta pública.
             </EmptyDescription>
           </EmptyHeader>
           {found}

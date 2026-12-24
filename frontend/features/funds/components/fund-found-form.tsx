@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 import { FundMark } from "@/shared/components/fund-mark";
 import { KeyValueRow } from "@/shared/components/key-value-row";
+import { RiskTypeControls } from "@/shared/components/risk-type-controls";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
@@ -11,6 +12,7 @@ import { Input } from "@/shared/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/components/ui/input-group";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { displayRatePercent } from "@/shared/lib/financial-independence";
+import { RISK_TYPE_LABEL } from "@/shared/lib/fund-risk";
 import {
   cleanTickerLetters,
   FUND_NAME_MAX_LENGTH,
@@ -19,7 +21,7 @@ import {
   tickerOf,
 } from "@/shared/lib/fund-ticker";
 import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
-import type { PortfolioState } from "@/types";
+import type { FundRiskType, PortfolioState } from "@/types";
 import { useContributeToFund } from "../hooks/mutations/useContributeToFund";
 import { useFoundFund } from "../hooks/mutations/useFoundFund";
 import { useTickerCheck } from "../hooks/queries/useTickerCheck";
@@ -74,13 +76,14 @@ function TickerStatus({ feedback }: { feedback: TickerFeedback }) {
   );
 }
 
-/** Fundar a gestora em três passos numa página: nome e sigla, o que sai da carteira e as taxas, com a conta das cotas ao lado. */
+/** Fundar a gestora em quatro passos numa página: nome e sigla, o que sai da carteira, as taxas e o tipo de risco, com a conta das cotas ao lado. */
 export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: FundFoundFormProps) {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [letters, setLetters] = useState("");
   const [cashText, setCashText] = useState("");
   const [picks, setPicks] = useState<StockPicks>({});
+  const [riskType, setRiskType] = useState<FundRiskType>("CONSERVATIVE");
   const capManagement = feeToPoints(maxManagement);
   const capPerformance = feeToPoints(maxPerformance);
   const [management, setManagement] = useState(() => snapFee(capManagement / 2, capManagement));
@@ -112,6 +115,7 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
       ticker: tickerOf(letters),
       management_fee: feeToBody(management),
       performance_fee: feeToBody(performance),
+      risk_type: riskType,
     });
     if (brings) {
       await contribute
@@ -191,6 +195,10 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
             netWorth={EXAMPLE_NET_WORTH}
           />
         </Step>
+
+        <Step number={4} title="Tipo de risco">
+          <RiskTypeControls value={riskType} onChange={setRiskType} idPrefix="found" />
+        </Step>
       </div>
 
       {/* Como a gestora nasce */}
@@ -215,6 +223,7 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
                 label="Taxas"
                 value={`${displayRatePercent(management / 100)} · ${displayRatePercent(performance / 100)}`}
               />
+              <KeyValueRow label="Tipo de risco" value={RISK_TYPE_LABEL[riskType]} />
             </div>
             <p className="rounded-lg bg-subtle px-3 py-2.5 text-xs text-muted-foreground">
               A gestora nasce fechada: só você é cotista, com 100% das cotas. Quando quiser que a sala compre, abra uma

@@ -24,6 +24,12 @@ function choicesOf(assembly: AssemblyCurrent): ChoiceText {
       against: { title: "Contra", hint: "A taxa fica como está" },
     };
   }
+  if (assembly.agenda === "RISK_TYPE_CHANGE") {
+    return {
+      favor: { title: "A favor", hint: "O tipo muda" },
+      against: { title: "Contra", hint: "O tipo fica como está" },
+    };
+  }
   return {
     favor: { title: "A favor", hint: "A gestão passa ao candidato" },
     against: { title: "Contra", hint: "O gestor atual fica" },

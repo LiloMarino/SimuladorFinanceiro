@@ -369,8 +369,8 @@ def test_resting_stop_short_reserves_the_complement():
     assert engine.cash[PLAYER] == Decimal("8100")
 
 
-def test_leverage_only_in_the_personal_account_and_never_by_policy():
-    """A conta de gestora e a política de bot não abrem operação alavancada."""
+def test_the_fund_account_opens_leveraged_operations_and_a_policy_never_does():
+    """A conta de gestora passa pela boleta; a política de bot é recusada."""
     engine = LeverageEngine("10000")
     simulation = bare_simulation()
     simulation._engine = engine
@@ -380,12 +380,11 @@ def test_leverage_only_in_the_personal_account_and_never_by_policy():
         simulation._ensure_can_leverage(order, by_policy=True)
 
     engine._account_route = lambda _client: ((PLAYER,), 7)
-    with pytest.raises(ConflictError):
-        simulation._ensure_can_leverage(order, by_policy=False)
+    simulation._ensure_can_leverage(order, by_policy=False)
 
 
 def test_orders_from_strategies_and_bots_never_carry_the_leveraged_flag():
-    """Toda ordem nasce sem a confirmação: só a boleta pessoal a liga."""
+    """Toda ordem nasce sem a confirmação: só a boleta do jogador a liga."""
     assert _market(SELL, 1, False).leveraged is False
     assert _limit(BUY, 10, 1).leveraged is False
 
@@ -1644,6 +1643,8 @@ def _simulation_of(engine: LeverageEngine):
     simulation = bare_simulation()
     simulation._engine = engine
     simulation._current_date = engine.current_date
+    # Sem gestoras: só a conta pessoal opera
+    simulation._funds = None
     return simulation
 
 
@@ -1668,7 +1669,7 @@ def _cut_at_open(
 ):
     """A abertura do pregão seguinte: o fechamento que o teste pôs chamou a operação e o preço de abertura decide o corte."""
     simulation = simulation or _simulation_of(engine)
-    called = simulation._called_operations(_users())
+    called = simulation._called_operations([PLAYER])
     opens = {} if open_price is None else {TICKER: Decimal(open_price)}
     return simulation._enforce_margin_calls(called, opens)
 
@@ -1906,3 +1907,58 @@ def test_short_obligation_is_the_market_value_of_the_shares_sold_short():
     _open_positions(other)
     open_margin(other, 100, 40)
     assert other.short_obligation(PLAYER) == 0
+
+
+# =========================
+# O dinheiro próprio preso nas operações
+# =========================
+
+
+@pytest.mark.parametrize(
+    ("cash", "fixed_income"), [("10000", "0"), ("0", "5000"), ("500", "5000")]
+)
+def test_the_margin_buy_locks_half_of_the_cost_from_cash_and_fixed_income(
+    cash: str, fixed_income: str
+):
+    """100 ações a R$ 40 custam R$ 4.000: R$ 2.000 são próprios, saiam do caixa, da renda fixa ou dos dois."""
+    engine = LeverageEngine(cash)
+    engine.fixed_broker.daily = Decimal(fixed_income)
+
+    open_margin(engine, 100, 40)
+    assert engine.leverage.own_money(PLAYER) == Decimal("2000")
+
+    # A venda parcial abate o empréstimo, e o dinheiro próprio preso cai com ele
+    _trade(engine, _market(SELL, 25, True), 40)
+    assert engine.leverage.own_money(PLAYER) < Decimal("2000")
+
+
+def test_the_short_locks_half_of_the_sale_whatever_the_price_does_next():
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+
+    engine.prices[TICKER] = Decimal(55)
+
+    assert engine.leverage.own_money(PLAYER) == Decimal("2000")
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [Kind.SHORT_RENTAL_PAID, Kind.SHORT_DIVIDEND_PAID, Kind.MARGIN_INTEREST],
+)
+def test_every_cost_of_the_operation_leaves_the_realized_profit(kind: Kind):
+    """O aluguel, o provento devido e o juro, o que entra no empréstimo também, abatem o lucro realizado."""
+    engine = LeverageEngine("10000")
+    open_margin(engine, 100, 40)
+    realized: list[tuple[str, Decimal]] = []
+    engine.on_realized = lambda _client, field, amount: realized.append((field, amount))
+    engine.cash[PLAYER] = Decimal(0)
+
+    engine.leverage.charge(
+        PLAYER,
+        TICKER,
+        Decimal("7.50"),
+        kind,
+        capitalize=kind is Kind.MARGIN_INTEREST,
+    )
+
+    assert realized == [("leverage_costs", Decimal("-7.50"))]

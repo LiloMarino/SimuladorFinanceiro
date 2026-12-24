@@ -300,7 +300,9 @@ class ClientCredit:
                 contract.state = contract.state.prepay(
                     event.amount, event.event_date, required(event.prepayment_mode)
                 )
-            case CreditEventType.PAYOFF if contract := loan or payroll:
+            case CreditEventType.PAYOFF | CreditEventType.WRITE_OFF if (
+                contract := loan or payroll
+            ):
                 contract.state = contract.state.close()
                 if loan:
                     loan.overdue = []
@@ -1040,6 +1042,23 @@ class CreditBook:
             if loan.is_settled:
                 del client.loans[loan.loan_id]
             return total
+
+    def write_off(self, client_id: UUID) -> None:
+        """A corretora absorve os contratos em aberto da conta: eles saem sem pagamento, sem
+        atraso e sem mexer na nota de crédito de ninguém."""
+        with self._lock:
+            client = self.client(client_id)
+            day = self._engine.current_date
+            for contract in client.open_contracts():
+                self._record(
+                    client,
+                    client_id,
+                    contract,
+                    CreditEventType.WRITE_OFF,
+                    contract.debt_on(day),
+                )
+            client.loans.clear()
+            client.payroll.clear()
 
     def _require_cash(self, client_id: UUID, amount: Decimal) -> None:
         if self._engine.get_cash(client_id) < amount:

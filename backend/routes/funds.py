@@ -6,6 +6,7 @@ from fastapi import APIRouter, Path, Query, Response, status
 
 from backend.core import repository
 from backend.core.dto.fund import (
+    ClosedFundSummaryDTO,
     FundAccountDTO,
     FundAssemblyConveneRequest,
     FundAssemblyFeeProposalRequest,
@@ -17,7 +18,6 @@ from backend.core.dto.fund import (
     FundComanagerShareRequest,
     FundContributionRequest,
     FundContributionResponse,
-    FundDetailsDTO,
     FundDirectedIssuanceDTO,
     FundDirectedIssuancePreviewDTO,
     FundDirectedIssuanceRequest,
@@ -29,11 +29,14 @@ from backend.core.dto.fund import (
     FundIssuanceRequest,
     FundIssuanceSubscriptionPreviewDTO,
     FundIssuanceSubscriptionRequest,
+    FundLeverageRulesDTO,
     FundMergePreviewDTO,
     FundMergeProposalRequest,
     FundMonthlyReportDTO,
     FundOfferRequest,
     FundOffersDTO,
+    FundPageDTO,
+    FundRiskTypeRequest,
     FundRoomItemDTO,
     FundSummaryDTO,
     FundTickerCheckDTO,
@@ -46,6 +49,7 @@ from backend.core.dto.strategy import (
     StrategyViewRequestDTO,
 )
 from backend.core.repository.strategy import LogFilter
+from backend.features.funds.leverage_limit import leverage_rules
 from backend.features.simulation.fund_preview_feed import (
     BUYBACK,
     DIRECTED,
@@ -113,10 +117,30 @@ def check_fund_ticker(simulation: ActiveSimulation, player: CurrentPlayer, ticke
 
 
 @funds_router.get(
+    "/leverage-rules",
+    response_model=FundLeverageRulesDTO,
+    summary="Ler os tipos de gestora e o limite de cada um",
+    description="A fração do patrimônio que cada tipo deixa prender em venda a descoberto e compra com margem, e a fração das cotas que o gestor e os co-gestores precisam ter juntos para alavancar. Vale em toda partida, inclusive antes de ela começar.",
+)
+def get_fund_leverage_rules():
+    return leverage_rules()
+
+
+@funds_router.get(
+    "/closed",
+    response_model=list[ClosedFundSummaryDTO],
+    summary="Listar as gestoras encerradas",
+    description="As gestoras da partida que quebraram ou foram incorporadas, da saída mais recente à mais antiga, para abrir a página de consulta de cada uma.",
+)
+def get_closed_funds(simulation: ActiveSimulation):
+    return simulation.get_closed_funds()
+
+
+@funds_router.get(
     "/{fund_id}",
-    response_model=FundDetailsDTO,
+    response_model=FundPageDTO,
     summary="Detalhar uma gestora",
-    description="Quem tem as cotas, a composição, o desempenho de 12 meses contra o CDI, a série de preço e PL, o último relatório mensal, as taxas, os movimentos, a oferta em andamento e as cotas de quem consulta. A carteira posição a posição e o quanto o gestor vende sem perder o controle só vêm para o gestor.",
+    description="Quem tem as cotas, a composição, o desempenho de 12 meses contra o CDI, a série de preço e PL, o último relatório mensal, as taxas, os movimentos, a oferta em andamento e as cotas de quem consulta. A carteira posição a posição e o quanto o gestor vende sem perder o controle só vêm para o gestor. A gestora que quebrou ou foi incorporada responde só para consulta, com a situação em `status`: o dia, quem geria, o que aconteceu com as cotas de quem consulta e a série da cota.",
 )
 def get_fund(simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int):
     return simulation.get_fund(player, fund_id)
@@ -372,6 +396,21 @@ def propose_fund_fee_increase(
 
 
 @funds_router.post(
+    "/{fund_id}/assembly/risk-type",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Levar a troca de tipo à assembleia",
+    description="Só o gestor principal propõe, sem exigir cotas, para mais ou para menos risco. A votação segue a do aumento de taxa: abre já por 5 pregões entre os cotistas que não operam a gestora, com os bots cotistas e o formador de mercado a favor quando a gestora bateu o CDI nos últimos 126 pregões. Aprovada, a troca vale no próprio fechamento; a operação já aberta acima do limite novo continua aberta.",
+)
+def propose_fund_risk_type(
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    fund_id: int,
+    payload: FundRiskTypeRequest,
+):
+    simulation.propose_fund_risk_type(player, fund_id, payload)
+
+
+@funds_router.post(
     "/{fund_id}/assembly/merge",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Levar a fusão de duas gestoras às assembleias",
@@ -567,6 +606,21 @@ def set_fund_distribution(
     payload: FundDistributionRequest,
 ):
     return simulation.set_fund_distribution(player, fund_id, payload)
+
+
+@funds_router.put(
+    "/{fund_id}/risk-type",
+    response_model=FundSummaryDTO,
+    summary="Mudar o tipo da gestora antes de listar",
+    description="O tipo limita o dinheiro da gestora preso em operações alavancadas e vale na hora. Só o gestor principal muda, e só antes da listagem: com cotistas a troca vai à assembleia.",
+)
+def set_fund_risk_type(
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    fund_id: int,
+    payload: FundRiskTypeRequest,
+):
+    return simulation.set_fund_risk_type(player, fund_id, payload)
 
 
 @funds_router.put(

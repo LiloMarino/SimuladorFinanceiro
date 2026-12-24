@@ -23,6 +23,7 @@ const assembly: AssemblyCurrent = {
     performance_from: "0.200000",
     performance_to: "0.200000",
   },
+  risk_type_change: null,
   merge: null,
   called_on: "2026-11-18",
   started_on: "2026-11-18",

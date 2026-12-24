@@ -210,7 +210,9 @@ export function readOrderTicket({
       : "Máx: tudo o que o caixa paga";
   const maxHint = `${selling ? "Máx: tudo o que está livre" : buyMaxLabel}. A quantidade final é contada no envio.`;
   // A venda a descoberto que a boleta oferece: até onde a garantia de hoje alcança
-  const shortCapacity = leveraged ? shortCapacityNote(ordered?.max_short_quantity ?? null) : "";
+  // Na gestora travada o aviso do limite diz o motivo, e a dica fica sem a capacidade
+  const shortBlocked = (ordered?.fund_leverage?.blocked ?? null) !== null;
+  const shortCapacity = leveraged && !shortBlocked ? shortCapacityNote(ordered?.max_short_quantity ?? null) : "";
   // Quem está vendido recompra ao comprar; comprar mais que a vendida recompra tudo e abre comprada com o resto
   const shortSize = ordered && Number(ordered.held) < 0 ? -Number(ordered.held) : 0;
   // Sem a prévia desta ordem o campo fica sem dica
@@ -226,7 +228,7 @@ export function readOrderTicket({
             : `Você está vendido em ${displayQuantity(String(shortSize))}. A saída recompra todas, ou digite menos.`
         : selling
           ? leveraged && shortSize > 0
-            ? `Você está vendido em ${displayQuantity(String(shortSize))} ${ticker}: vender aumenta a venda a descoberto.${extraShortCapacityNote(ordered.max_short_quantity ?? null)}`
+            ? `Você está vendido em ${displayQuantity(String(shortSize))} ${ticker}: vender aumenta a venda a descoberto.${shortBlocked ? "" : extraShortCapacityNote(ordered.max_short_quantity ?? null)}`
             : lockedNote !== null
               ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " Acima disso, vende a descoberto." : ""}${shortCapacity}`
               : leveraged

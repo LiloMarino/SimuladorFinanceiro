@@ -1,8 +1,9 @@
 from datetime import date
 from decimal import Decimal
 
-from backend.core.enum import NewsType
+from backend.core.enum import FundRiskType, NewsType
 from backend.core.utils import format_money, format_percent_compact, format_quantity
+from backend.features.funds.leverage_limit import RISK_LIMITS, RISK_TYPE_LABELS
 from backend.features.notifications.news import Headline
 
 FEE_DEK = "A taxa nova vale a partir do primeiro dia útil do mês seguinte."
@@ -109,6 +110,24 @@ def funds_merged(
         f"{mother} incorpora a {daughter}: a {daughter} deixa a bolsa",
         f"Cada cota da {daughter} virou {format_quantity(ratio)} da {mother}.{leaving}",
         (mother, daughter),
+    )
+
+
+def fund_broke(name: str, ticker: str) -> Headline:
+    return Headline(
+        NewsType.FUND_BROKE,
+        f"{name} ({ticker}) quebrou: a cota passa a valer zero",
+        "O patrimônio da gestora acabou. O cotista perde o que pôs na cota e nada além disso, e a corretora assume o que a gestora devia.",
+        (ticker,),
+    )
+
+
+def risk_type_changed(ticker: str, risk_type: FundRiskType) -> Headline:
+    return Headline(
+        NewsType.FUND_RISK_TYPE_CHANGED,
+        f"{ticker} passa a ser {RISK_TYPE_LABELS[risk_type]}",
+        f"Até {RISK_LIMITS[risk_type]:.0%} do patrimônio pode ficar preso em operações alavancadas.",
+        (ticker,),
     )
 
 

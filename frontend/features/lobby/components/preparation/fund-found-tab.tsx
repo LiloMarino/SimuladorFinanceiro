@@ -2,6 +2,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, CircleAlert, CircleDashed } from "lucide-react";
 import { InfoHint } from "@/shared/components/info-hint";
+import { RiskTypeControls } from "@/shared/components/risk-type-controls";
 import { Badge } from "@/shared/components/ui/badge";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
@@ -59,7 +60,10 @@ export function FundFoundTab({
   // Grava nome e sigla no perfil e só depois a escolha da sala, que parte do perfil
   const identity = fundFormSchema.safeParse(draft);
   const identityChanged =
-    !identity.success || identity.data.name !== savedForm.name || identity.data.letters !== savedForm.letters;
+    !identity.success ||
+    identity.data.name !== savedForm.name ||
+    identity.data.letters !== savedForm.letters ||
+    identity.data.risk_type !== savedForm.risk_type;
   const blank = name.trim() === "" && letters === "";
   const autosave = useAutosave({
     dirty: !locked && (!mine || identityChanged),
@@ -165,8 +169,18 @@ export function FundFoundTab({
             )}
           </div>
 
-          {/* Taxas e gestoras da sala */}
+          {/* Tipo de risco, taxas e gestoras da sala */}
           <div className="grid min-w-0 gap-4.5">
+            <PreparationSection title="Tipo de risco" hint="salva no perfil">
+              <Controller
+                control={form.control}
+                name="risk_type"
+                render={({ field }) => (
+                  <RiskTypeControls value={field.value} onChange={field.onChange} idPrefix="prep" disabled={locked} />
+                )}
+              />
+            </PreparationSection>
+
             <PreparationSection title="Taxas" hint="na partida">
               <div className="grid gap-2 rounded-[10px] p-3 ring-1 ring-border ring-inset">
                 <span className="text-[13px]">Você escolhe na página da gestora, até o teto desta sala:</span>
@@ -213,7 +227,7 @@ export function FundFoundTab({
         note={
           savedSimulation
             ? "Travado com partida salva selecionada."
-            : "Fica no seu perfil: nome e sigla. Só nesta sala: fundar no 1º dia."
+            : "Fica no seu perfil: nome, sigla e tipo. Só nesta sala: fundar no 1º dia."
         }
         saving={autosave.saving}
         error={autosave.error}

@@ -247,6 +247,7 @@ class SimulationLoader:
                         ticker=identity.ticker,
                         management_fee=Decimal(0),
                         performance_fee=Decimal(0),
+                        risk_type=identity.risk_type,
                     ),
                 )
                 # Os co-gestores combinados no lobby entram ativos, com a parte valendo desde o 1º mês

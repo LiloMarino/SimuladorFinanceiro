@@ -20,7 +20,9 @@ import type { FundDetails, FundMonthlyReport } from "@/types";
 import { useFundReport } from "../../hooks/queries/useFundReport";
 import { HOLDING_CLASSES } from "../../lib/fund-classes";
 import { movementText } from "../../lib/fund-movements";
+import { FundMarginLoan } from "../fund-margin-loan";
 import { FundPayableFee } from "../fund-payable-fee";
+import { FundShortObligation } from "../fund-short-obligation";
 import { FundPositionsTable } from "../fund-positions-table";
 
 type AssetClass = FundDetails["composition"][number]["asset_class"];
@@ -72,6 +74,8 @@ function AllocationCard({ report }: { report: FundMonthlyReport }) {
         </div>
         <FundPositionsTable positions={report.report.positions} />
         <FundPayableFee payable={report.report.fee_payable} />
+        <FundShortObligation obligation={report.report.short_obligation} />
+        <FundMarginLoan loan={report.report.margin_loan} />
       </div>
     </FundSection>
   );

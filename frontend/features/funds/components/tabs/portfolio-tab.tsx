@@ -20,7 +20,9 @@ import { MAX_COMANAGERS } from "@/shared/lib/fund-comanager-shares";
 import { HOLDING_CLASSES } from "../../lib/fund-classes";
 import type { FundTabActions } from "../../lib/fund-tabs";
 import { FundLoanDebt } from "../fund-loan-debt";
+import { FundMarginLoan } from "../fund-margin-loan";
 import { FundPayableFee } from "../fund-payable-fee";
+import { FundShortObligation } from "../fund-short-obligation";
 
 const cashOf = (fund: FundDetails) => Number(fund.composition.find((item) => item.asset_class === "cash")?.value ?? 0);
 
@@ -81,6 +83,8 @@ function NetWorthCard({ fund }: { fund: FundDetails }) {
         ))}
         <FundLoanDebt debt={fund.fees.loan_debt} />
         <FundPayableFee payable={fund.fees.payable} />
+        <FundShortObligation obligation={fund.fees.short_obligation} />
+        <FundMarginLoan loan={fund.fees.margin_loan} />
         <KeyValueRow
           label="Patrimônio total"
           value={displayMoney(netWorth)}
@@ -159,7 +163,7 @@ function LoanCard({ fund }: { fund: FundDetails }) {
   );
 }
 
-/** O card "Posições": cada ativo da carteira com quantidade, preço, valor e fatia do patrimônio. */
+/** O card "Posições": cada ativo da carteira com quantidade, preço, valor e fatia da carteira. */
 function PositionsCard({ positions }: { positions: NonNullable<FundDetails["positions"]> }) {
   return (
     <FundSection title="Posições">
@@ -171,7 +175,7 @@ function PositionsCard({ positions }: { positions: NonNullable<FundDetails["posi
             <TableHead numeric>Quantidade</TableHead>
             <TableHead numeric>Preço</TableHead>
             <TableHead numeric>Valor</TableHead>
-            <TableHead numeric>Fatia do patrimônio</TableHead>
+            <TableHead numeric>Fatia da carteira</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

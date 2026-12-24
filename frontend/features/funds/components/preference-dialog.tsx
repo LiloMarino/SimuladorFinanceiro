@@ -154,8 +154,8 @@ function PreferenceResolver({ fundId, onClose }: PreferenceResolverProps) {
     );
   }
 
-  const rightsLeft = preferenceLeftOf(fund.issuance);
-  if (fund.issuance === null || rightsLeft === 0) {
+  const rightsLeft = fund.status === "open" ? preferenceLeftOf(fund.issuance) : 0;
+  if (fund.status !== "open" || fund.issuance === null || rightsLeft === 0) {
     return (
       <>
         <DialogBody>

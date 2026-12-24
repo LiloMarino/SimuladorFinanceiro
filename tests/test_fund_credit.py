@@ -10,10 +10,11 @@ import pytest
 
 from backend.core import repository
 from backend.core.dto.fund import FundContributionRequest, FundMergeProposalRequest
-from backend.core.enum import PendingType
+from backend.core.enum import OrderAction, PendingType
 from backend.core.exceptions.http_exceptions import ConflictError, ForbiddenError
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.user_manager import UserManager
+from backend.core.utils import required
 from backend.features.credit.credit_book import replay
 from tests.fakes import move_cash
 from tests.test_fund_comanagers import active_comanager
@@ -116,7 +117,10 @@ def test_an_unlisted_fund_does_not_borrow(started):  # noqa: F811
 def test_the_overdue_installment_is_a_pending_that_names_the_fund(match):
     sim, ana, _bruno, fund_client = match
     sim.contract_loan(ana, fund_client, Decimal(2000), 12)
-    # Sem caixa na gestora a parcela não é paga e vira atraso
+    # Sem caixa na gestora, com o dinheiro em ações, a parcela não é paga e vira atraso
+    price = required(sim._engine.estimated_price("BANK_A", OrderAction.SELL, None))
+    shares = sim._engine.get_cash(fund_client) // price
+    sim._engine.broker.buy_from_fund(fund_client, "BANK_A", shares, price)
     move_cash(sim._engine, fund_client, -sim._engine.get_cash(fund_client))
     due = sim._engine.credit_book.loans(fund_client)[0].state.next_due
 

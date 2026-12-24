@@ -16,12 +16,15 @@ export type StockDetails = Omit<components["schemas"]["StockDetailsDTO"], "id">;
 
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];
-export type FundIdentity = components["schemas"]["FundIdentityDTO"];
+export type FundIdentity = components["schemas"]["FundIdentityDTO-Output"];
 export type FundPreparationKind = components["schemas"]["FundPreparationKind"];
 export type FundPreparationRequest = components["schemas"]["FundPreparationRequest"];
 export type FundSummary = components["schemas"]["FundSummaryDTO"];
 export type FundRoomItem = components["schemas"]["FundRoomItemDTO"];
 export type FundDetails = components["schemas"]["FundDetailsDTO"];
+export type ClosedFund = components["schemas"]["ClosedFundDTO"];
+export type ClosedFundSummary = components["schemas"]["ClosedFundSummaryDTO"];
+export type FundPage = FundDetails | ClosedFund;
 export type FundOffers = components["schemas"]["FundOffersDTO"];
 export type FundTickerCheck = components["schemas"]["FundTickerCheckDTO"];
 export type FundFoundRequest = components["schemas"]["FundFoundRequest"];
@@ -48,6 +51,10 @@ export type FundDirectedIssuanceRequest = components["schemas"]["FundDirectedIss
 export type FundDirectedIssuancePreview = components["schemas"]["FundDirectedIssuancePreviewDTO"];
 export type FundMergeProposalRequest = components["schemas"]["FundMergeProposalRequest"];
 export type FundMergePreview = components["schemas"]["FundMergePreviewDTO"];
+export type FundRiskType = components["schemas"]["FundRiskType"];
+export type FundRiskTypeRequest = components["schemas"]["FundRiskTypeRequest"];
+export type FundLeverage = components["schemas"]["FundLeverageDTO"];
+export type FundLeverageRules = components["schemas"]["FundLeverageRulesDTO"];
 
 // Portfolio
 export type Position = components["schemas"]["PositionDTO"];

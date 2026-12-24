@@ -3176,6 +3176,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/funds/leverage-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler os tipos de gestora e o limite de cada um
+         * @description A fração do patrimônio que cada tipo deixa prender em venda a descoberto e compra com margem, e a fração das cotas que o gestor e os co-gestores precisam ter juntos para alavancar. Vale em toda partida, inclusive antes de ela começar.
+         */
+        get: operations["get_fund_leverage_rules_api_funds_leverage_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/funds/closed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar as gestoras encerradas
+         * @description As gestoras da partida que quebraram ou foram incorporadas, da saída mais recente à mais antiga, para abrir a página de consulta de cada uma.
+         */
+        get: operations["get_closed_funds_api_funds_closed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/funds/{fund_id}": {
         parameters: {
             query?: never;
@@ -3185,7 +3225,7 @@ export interface paths {
         };
         /**
          * Detalhar uma gestora
-         * @description Quem tem as cotas, a composição, o desempenho de 12 meses contra o CDI, a série de preço e PL, o último relatório mensal, as taxas, os movimentos, a oferta em andamento e as cotas de quem consulta. A carteira posição a posição e o quanto o gestor vende sem perder o controle só vêm para o gestor.
+         * @description Quem tem as cotas, a composição, o desempenho de 12 meses contra o CDI, a série de preço e PL, o último relatório mensal, as taxas, os movimentos, a oferta em andamento e as cotas de quem consulta. A carteira posição a posição e o quanto o gestor vende sem perder o controle só vêm para o gestor. A gestora que quebrou ou foi incorporada responde só para consulta, com a situação em `status`: o dia, quem geria, o que aconteceu com as cotas de quem consulta e a série da cota.
          */
         get: operations["get_fund_api_funds__fund_id__get"];
         put?: never;
@@ -3492,6 +3532,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/funds/{fund_id}/assembly/risk-type": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Levar a troca de tipo à assembleia
+         * @description Só o gestor principal propõe, sem exigir cotas, para mais ou para menos risco. A votação segue a do aumento de taxa: abre já por 5 pregões entre os cotistas que não operam a gestora, com os bots cotistas e o formador de mercado a favor quando a gestora bateu o CDI nos últimos 126 pregões. Aprovada, a troca vale no próprio fechamento; a operação já aberta acima do limite novo continua aberta.
+         */
+        post: operations["propose_fund_risk_type_api_funds__fund_id__assembly_risk_type_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/funds/{fund_id}/assembly/merge": {
         parameters: {
             query?: never;
@@ -3745,6 +3805,26 @@ export interface paths {
          * @description A parte do lucro realizado do mês que vira rendimento aos cotistas, de 0% a 100%. A nova parte fica pendente e vale a partir do primeiro dia útil do mês seguinte, junto das taxas.
          */
         put: operations["set_fund_distribution_api_funds__fund_id__distribution_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/funds/{fund_id}/risk-type": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mudar o tipo da gestora antes de listar
+         * @description O tipo limita o dinheiro da gestora preso em operações alavancadas e vale na hora. Só o gestor principal muda, e só antes da listagem: com cotistas a troca vai à assembleia.
+         */
+        put: operations["set_fund_risk_type_api_funds__fund_id__risk_type_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -7295,7 +7375,7 @@ export interface components {
          * CashflowEventType
          * @enum {string}
          */
-        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN";
+        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -7444,6 +7524,66 @@ export interface components {
             asset_class: components["schemas"]["AssetClass"];
             /** Amount */
             amount: string;
+        };
+        /**
+         * ClosedFundDTO
+         * @description A página da gestora que quebrou ou foi incorporada: só consulta.
+         */
+        ClosedFundDTO: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "broken" | "merged";
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /**
+             * Closed On
+             * Format: date
+             */
+            closed_on: string;
+            /** Merged Into Name */
+            merged_into_name: string | null;
+            /** Manager Nickname */
+            manager_nickname: string;
+            /** Merged Into Id */
+            merged_into_id: number | null;
+            /** Lost Quotas */
+            lost_quotas: string;
+            /** Lost */
+            lost: string;
+            /** Received Quotas */
+            received_quotas: string;
+            /** Series */
+            series: components["schemas"]["FundSeriesPointDTO"][];
+        };
+        /**
+         * ClosedFundSummaryDTO
+         * @description Uma gestora que quebrou ou foi incorporada, na lista das encerradas.
+         */
+        ClosedFundSummaryDTO: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "broken" | "merged";
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /**
+             * Closed On
+             * Format: date
+             */
+            closed_on: string;
+            /** Merged Into Name */
+            merged_into_name: string | null;
         };
         /**
          * ClosingDTO
@@ -9368,6 +9508,11 @@ export interface components {
             automatic: boolean;
             /** Eliminated On */
             eliminated_on: string | null;
+            /**
+             * Eliminated By Break
+             * @default false
+             */
+            eliminated_by_break: boolean;
             /** Role */
             role: ("manager" | "comanager" | "president") | null;
         };
@@ -9384,7 +9529,7 @@ export interface components {
          * @description A pauta de uma assembleia de cotistas; cada pauta tem a sua votação.
          * @enum {string}
          */
-        FundAssemblyAgenda: "REPLACE_MANAGER" | "FEE_INCREASE" | "MERGE";
+        FundAssemblyAgenda: "REPLACE_MANAGER" | "FEE_INCREASE" | "MERGE" | "RISK_TYPE_CHANGE";
         /**
          * FundAssemblyAutoVoteDTO
          * @description O grupo que vota pelo desempenho no aumento de taxa (bots cotistas ou formador de mercado): as cotas e o lado.
@@ -9511,6 +9656,7 @@ export interface components {
             fee: components["schemas"]["FundAssemblyFeeDTO"] | null;
             /** Effective On */
             effective_on: string | null;
+            risk_type_change: components["schemas"]["FundAssemblyRiskTypeDTO"] | null;
             /** Partner Ticker */
             partner_ticker: string | null;
             /** Partner Name */
@@ -9522,6 +9668,14 @@ export interface components {
             absorbed: boolean;
             /** Merge Shortfall */
             merge_shortfall: string | null;
+        };
+        /**
+         * FundAssemblyRiskTypeDTO
+         * @description O tipo da gestora de quando a troca foi proposta e o tipo proposto.
+         */
+        FundAssemblyRiskTypeDTO: {
+            risk_type_from: components["schemas"]["FundRiskType"];
+            risk_type_to: components["schemas"]["FundRiskType"];
         };
         /** @enum {string} */
         FundAssemblyStance: "favor" | "against" | "abstain";
@@ -9549,6 +9703,7 @@ export interface components {
             /** Candidate Nickname */
             candidate_nickname: string | null;
             fee: components["schemas"]["FundAssemblyFeeDTO"] | null;
+            risk_type_change: components["schemas"]["FundAssemblyRiskTypeDTO"] | null;
             merge: components["schemas"]["FundAssemblyMergeDTO"] | null;
             /**
              * Called On
@@ -9936,6 +10091,8 @@ export interface components {
             distribution_rate: string;
             /** Pending Distribution Rate */
             pending_distribution_rate: string | null;
+            /** @default CONSERVATIVE */
+            risk_type: components["schemas"]["FundRiskType"];
             /** Manager Since */
             manager_since: string | null;
             /** Leave Manager Player Id */
@@ -9961,6 +10118,11 @@ export interface components {
             automatic: boolean;
             /** Leave Until */
             leave_until: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "open";
             /** Holders */
             holders: components["schemas"]["FundHolderDTO"][];
             /** Control Quotas */
@@ -9979,6 +10141,7 @@ export interface components {
             series: components["schemas"]["FundSeriesPointDTO"][];
             last_report: components["schemas"]["FundReportDTO"] | null;
             fees: components["schemas"]["FundFeesDTO"];
+            leverage: components["schemas"]["FundLeverageDTO"];
             distribution: components["schemas"]["FundDistributionPlanDTO"];
             /** Distributions */
             distributions: components["schemas"]["FundDistributionDTO"][];
@@ -10178,6 +10341,8 @@ export interface components {
             interest: string;
             /** Sales Gain */
             sales_gain: string;
+            /** Leverage Costs */
+            leverage_costs: string;
             /** Fees */
             fees: string;
             /** Realized Profit */
@@ -10228,6 +10393,10 @@ export interface components {
             payable: string;
             /** Loan Debt */
             loan_debt: string;
+            /** Margin Loan */
+            margin_loan: string;
+            /** Short Obligation */
+            short_obligation: string;
         };
         /** FundFeesRequest */
         FundFeesRequest: {
@@ -10246,6 +10415,8 @@ export interface components {
             management_fee: number | string;
             /** Performance Fee */
             performance_fee: number | string;
+            /** @default CONSERVATIVE */
+            risk_type: components["schemas"]["FundRiskType"];
         };
         /** FundHolderDTO */
         FundHolderDTO: {
@@ -10264,16 +10435,30 @@ export interface components {
         /** @enum {string} */
         FundHolderKind: "player" | "bot" | "maker";
         /** @enum {string} */
-        FundHoldingClass: "cash" | "stocks" | "fixed_income" | "treasury";
+        FundHoldingClass: "cash" | "stocks" | "fixed_income" | "treasury" | "collateral";
         /**
          * FundIdentityDTO
          * @description A identidade da gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida.
          */
-        FundIdentityDTO: {
+        "FundIdentityDTO-Input": {
             /** Name */
             name: string;
             /** Ticker */
             ticker: string;
+            /** @default CONSERVATIVE */
+            risk_type: components["schemas"]["FundRiskType"];
+        };
+        /**
+         * FundIdentityDTO
+         * @description A identidade da gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida.
+         */
+        "FundIdentityDTO-Output": {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** @default CONSERVATIVE */
+            risk_type: components["schemas"]["FundRiskType"];
         };
         /**
          * FundInvestorMoneyDTO
@@ -10474,6 +10659,41 @@ export interface components {
         FundIssuanceSubscriptionRequest: {
             /** Quotas */
             quotas: number;
+        };
+        /**
+         * FundLeverageDTO
+         * @description O tipo da gestora e quanto do limite de operações alavancadas está em uso agora.
+         */
+        FundLeverageDTO: {
+            risk_type: components["schemas"]["FundRiskType"];
+            /** Limit */
+            limit: string;
+            /** Net Worth */
+            net_worth: string;
+            /** Limit Amount */
+            limit_amount: string;
+            /** Used */
+            used: string;
+            /** Pending */
+            pending: string;
+            /** Opening Share */
+            opening_share: string;
+            /** Operators Share */
+            operators_share: string;
+            /** Operators Min Share */
+            operators_min_share: string;
+            /** Blocked */
+            blocked: string | null;
+        };
+        /**
+         * FundLeverageRulesDTO
+         * @description As regras de alavancagem das gestoras, iguais em toda partida.
+         */
+        FundLeverageRulesDTO: {
+            /** Types */
+            types: components["schemas"]["FundRiskLimitDTO"][];
+            /** Operators Min Share */
+            operators_min_share: string;
         };
         /**
          * FundMergePreviewDTO
@@ -10742,6 +10962,32 @@ export interface components {
             positions: components["schemas"]["FundPositionDTO"][];
             /** Fee Payable */
             fee_payable: string;
+            /** Margin Loan */
+            margin_loan: string;
+            /** Short Obligation */
+            short_obligation: string;
+        };
+        /**
+         * FundRiskLimitDTO
+         * @description Um tipo de gestora e a fração do patrimônio que ele deixa prender em operações alavancadas.
+         */
+        FundRiskLimitDTO: {
+            risk_type: components["schemas"]["FundRiskType"];
+            /** Limit */
+            limit: string;
+        };
+        /**
+         * FundRiskType
+         * @description O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas.
+         * @enum {string}
+         */
+        FundRiskType: "CONSERVATIVE" | "STOCK" | "MULTIMARKET";
+        /**
+         * FundRiskTypeRequest
+         * @description O tipo que o gestor escolhe antes de listar ou leva à votação dos cotistas.
+         */
+        FundRiskTypeRequest: {
+            risk_type: components["schemas"]["FundRiskType"];
         };
         /** @enum {string} */
         FundRole: "manager" | "comanager" | "viewer";
@@ -10797,6 +11043,8 @@ export interface components {
             distribution_rate: string;
             /** Pending Distribution Rate */
             pending_distribution_rate: string | null;
+            /** @default CONSERVATIVE */
+            risk_type: components["schemas"]["FundRiskType"];
             /** Manager Since */
             manager_since: string | null;
             /** Leave Manager Player Id */
@@ -10914,6 +11162,8 @@ export interface components {
             distribution_rate: string;
             /** Pending Distribution Rate */
             pending_distribution_rate: string | null;
+            /** @default CONSERVATIVE */
+            risk_type: components["schemas"]["FundRiskType"];
             /** Manager Since */
             manager_since: string | null;
             /** Leave Manager Player Id */
@@ -13123,6 +13373,8 @@ export interface components {
             calls: components["schemas"]["MarginCallLineDTO"][];
             /** Cuts */
             cuts: components["schemas"]["MarginCutLineDTO"][];
+            /** Account */
+            account: number | null;
         };
         /**
          * MarginCallLineDTO
@@ -13751,7 +14003,7 @@ export interface components {
          * @description Um tipo de manchete do jornal; cada um tem seção, texto e nível padrão no registro.
          * @enum {string}
          */
-        NewsType: "ELECTION_CALENDAR" | "CAMPAIGN_OPENED" | "ELECTION_RESULT" | "CAMPAIGN_ACTION" | "NAMED_PROGRAM" | "PARTY_RUPTURE" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_VOTED" | "PARTY_LIFE" | "CAMPAIGN" | "COPOM_DECISION" | "MONTHLY_INFLATION" | "IBOVESPA_EXTREME" | "STRONG_MOVE" | "WEEK_HIGH" | "HISTORICAL_MILESTONE" | "FUND_FEE_CHANGED" | "FUND_OFFER_OPENED" | "FUND_ISSUANCE_OPENED" | "FUND_ISSUANCE_CLOSED" | "FUND_BUYBACK_OPENED" | "FUND_ASSEMBLY_CALLED" | "FUND_ASSEMBLY_REPLACED" | "FUND_ASSEMBLY_KEPT" | "FUND_MERGED" | "STATE_COMPANY_FOUNDED" | "STATE_PRIVATIZATION_OPENED" | "STATE_PRIVATIZATION_CLOSED" | "STATE_CONTROL_IN_FORCE" | "STATE_CONTROL_RELEASED" | "STATE_DIVIDEND_POLICY_CHANGED" | "SOVEREIGN_FUND_FUNDED" | "SOVEREIGN_FUND_BOUGHT" | "SOVEREIGN_FUND_SOLD" | "SOVEREIGN_FUND_FAVORITISM" | "RUMOR";
+        NewsType: "ELECTION_CALENDAR" | "CAMPAIGN_OPENED" | "ELECTION_RESULT" | "CAMPAIGN_ACTION" | "NAMED_PROGRAM" | "PARTY_RUPTURE" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_VOTED" | "PARTY_LIFE" | "CAMPAIGN" | "COPOM_DECISION" | "MONTHLY_INFLATION" | "IBOVESPA_EXTREME" | "STRONG_MOVE" | "WEEK_HIGH" | "HISTORICAL_MILESTONE" | "FUND_FEE_CHANGED" | "FUND_RISK_TYPE_CHANGED" | "FUND_OFFER_OPENED" | "FUND_ISSUANCE_OPENED" | "FUND_ISSUANCE_CLOSED" | "FUND_BUYBACK_OPENED" | "FUND_ASSEMBLY_CALLED" | "FUND_ASSEMBLY_REPLACED" | "FUND_ASSEMBLY_KEPT" | "FUND_MERGED" | "FUND_BROKE" | "STATE_COMPANY_FOUNDED" | "STATE_PRIVATIZATION_OPENED" | "STATE_PRIVATIZATION_CLOSED" | "STATE_CONTROL_IN_FORCE" | "STATE_CONTROL_RELEASED" | "STATE_DIVIDEND_POLICY_CHANGED" | "SOVEREIGN_FUND_FUNDED" | "SOVEREIGN_FUND_BOUGHT" | "SOVEREIGN_FUND_SOLD" | "SOVEREIGN_FUND_FAVORITISM" | "RUMOR";
         /** NewsTypeInfo */
         NewsTypeInfo: {
             type: components["schemas"]["NewsType"];
@@ -13989,6 +14241,7 @@ export interface components {
             tax_due_date: string | null;
             sovereign: components["schemas"]["SovereignOrderPreviewDTO"] | null;
             leverage: components["schemas"]["LeveragePreviewDTO"] | null;
+            fund_leverage: components["schemas"]["FundLeverageDTO"] | null;
         };
         /**
          * OrderPreviewEventDTO
@@ -15824,7 +16077,8 @@ export interface components {
             fund_accounts_update: components["schemas"]["FundAccountsUpdateEventDTO"];
             funds_list_update: components["schemas"]["FundRoomUpdateEventDTO"];
             fund_offers_update: components["schemas"]["FundOffersDTO"];
-            fund_update: components["schemas"]["FundDetailsDTO"];
+            /** Fund Update */
+            fund_update: components["schemas"]["FundDetailsDTO"] | components["schemas"]["ClosedFundDTO"];
             fund_issuance_preview: components["schemas"]["FundIssuancePreviewEventDTO"];
             fund_subscription_preview: components["schemas"]["FundSubscriptionPreviewEventDTO"];
             fund_directed_preview: components["schemas"]["FundDirectedPreviewEventDTO"];
@@ -21300,7 +21554,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FundIdentityDTO"] | null;
+                    "application/json": components["schemas"]["FundIdentityDTO-Output"] | null;
                 };
             };
             /** @description Unprocessable Content */
@@ -21332,7 +21586,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["FundIdentityDTO"];
+                "application/json": components["schemas"]["FundIdentityDTO-Input"];
             };
         };
         responses: {
@@ -21342,7 +21596,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FundIdentityDTO"];
+                    "application/json": components["schemas"]["FundIdentityDTO-Output"];
                 };
             };
             /** @description Unprocessable Content */
@@ -26709,6 +26963,82 @@ export interface operations {
             };
         };
     };
+    get_fund_leverage_rules_api_funds_leverage_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundLeverageRulesDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_closed_funds_api_funds_closed_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosedFundSummaryDTO"][];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_fund_api_funds__fund_id__get: {
         parameters: {
             query?: never;
@@ -26726,7 +27056,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FundDetailsDTO"];
+                    "application/json": components["schemas"]["FundDetailsDTO"] | components["schemas"]["ClosedFundDTO"];
                 };
             };
             /** @description Unprocessable Content */
@@ -27497,6 +27827,48 @@ export interface operations {
             };
         };
     };
+    propose_fund_risk_type_api_funds__fund_id__assembly_risk_type_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fund_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundRiskTypeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     propose_fund_merge_api_funds__fund_id__assembly_merge_post: {
         parameters: {
             query?: never;
@@ -27992,6 +28364,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["FundDistributionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundSummaryDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_fund_risk_type_api_funds__fund_id__risk_type_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fund_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundRiskTypeRequest"];
             };
         };
         responses: {

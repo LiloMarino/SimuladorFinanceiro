@@ -36,12 +36,12 @@ from backend.core.dto.fixed_income_projection import FixedIncomeQuoteDTO
 from backend.core.dto.fund import (
     FundAccountDTO,
     FundBuybackPreviewDTO,
-    FundDetailsDTO,
     FundDirectedIssuancePreviewDTO,
     FundIssuancePreviewDTO,
     FundIssuanceSubscriptionPreviewDTO,
     FundMergePreviewDTO,
     FundOffersDTO,
+    FundPageDTO,
     FundRoomItemDTO,
 )
 from backend.core.dto.goal import GoalProgressDTO
@@ -447,6 +447,8 @@ class MarginCallEventDTO(BaseDTO):
 
     calls: list[MarginCallLineDTO]
     cuts: list[MarginCutLineDTO]
+    # A gestora dona da conta; nula na conta pessoal
+    account: int | None
 
 
 class DividendLineDTO(BaseDTO):
@@ -682,7 +684,7 @@ class RealtimeEventCatalog(BaseDTO):
     fund_accounts_update: FundAccountsUpdateEventDTO
     funds_list_update: FundRoomUpdateEventDTO
     fund_offers_update: FundOffersDTO
-    fund_update: FundDetailsDTO
+    fund_update: FundPageDTO
     fund_issuance_preview: FundIssuancePreviewEventDTO
     fund_subscription_preview: FundSubscriptionPreviewEventDTO
     fund_directed_preview: FundDirectedPreviewEventDTO

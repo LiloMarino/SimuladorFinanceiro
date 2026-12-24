@@ -109,6 +109,8 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   DEBUG_WITHDRAW: { label: "Ajuste do modo debug", group: "OTHER" },
   SOVEREIGN_FUND_CONTRIBUTION: { label: "Aporte do Tesouro ao fundo soberano", group: "OTHER" },
   SOVEREIGN_FUND_RETURN: { label: "Retorno do fundo soberano ao Tesouro", group: "OTHER" },
+  FUND_DEBT_ABSORBED: { label: "Dívida assumida pela corretora na quebra", group: "MANAGER" },
+  FUND_CASH_SEIZED: { label: "Caixa recolhido pela corretora na quebra", group: "MANAGER" },
 };
 
 /** Compra e venda que o corte forçado fez: levam o selo "corte forçado". */

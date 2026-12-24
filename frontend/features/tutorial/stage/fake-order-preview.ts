@@ -62,5 +62,6 @@ export function fakeOrderPreview(request: OrderPreviewRequest): OrderPreview {
     tax_due_date: null,
     sovereign: null,
     leverage: plan?.preview ?? null,
+    fund_leverage: null,
   };
 }

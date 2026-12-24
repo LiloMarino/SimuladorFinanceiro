@@ -394,7 +394,7 @@ def test_days_of_portfolio_follow_the_fund_that_owns_the_portfolio(match: Match)
     assert repository.fund.days_of_portfolio(player_id + 1000) == []
 
 
-def test_replaced_founders_come_with_the_first_removal_day(match: Match):
+def test_lost_founders_come_with_the_first_removal_day(match: Match):
     for closed_on in (date(2020, 2, 3), date(2020, 1, 20)):
         assembly = repository.fund.create_assembly(
             match.fund.id, _assembly(match, FundAssemblyStatus.VOTING)
@@ -409,7 +409,7 @@ def test_replaced_founders_come_with_the_first_removal_day(match: Match):
         match.fund.id, _assembly(match, FundAssemblyStatus.VOTING)
     )
 
-    founders = repository.fund.replaced_founders([match.simulation_id])
+    founders = repository.fund.lost_founders([match.simulation_id])
 
     assert founders == [
         (match.simulation_id, match.player_id, "Ana", date(2020, 1, 20))

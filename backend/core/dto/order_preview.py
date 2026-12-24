@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from backend.core.dto.base import BaseDTO
+from backend.core.dto.fund import FundLeverageDTO
 from backend.core.enum import LeveragedSide, OrderAction
 
 
@@ -118,6 +119,8 @@ class OrderPreviewDTO(BaseDTO):
     sovereign: SovereignOrderPreviewDTO | None = None
     # Só quando a ordem abre venda a descoberto ou compra com margem
     leverage: LeveragePreviewDTO | None = None
+    # Nas contas de gestora, o limite de alavancagem dela e o quanto já está em uso
+    fund_leverage: FundLeverageDTO | None = None
 
 
 class TradeDTO(BaseDTO):

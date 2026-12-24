@@ -158,6 +158,13 @@ NEWS: tuple[NewsSpec, ...] = (
         NewsLevel.JOURNAL,
     ),
     NewsSpec(
+        NewsType.FUND_BROKE,
+        NewsSection.COMPANIES,
+        "Quebra de uma gestora",
+        "“Caio Capital (MEUS11) quebrou: a cota passa a valer zero”",
+        NewsLevel.JOURNAL,
+    ),
+    NewsSpec(
         NewsType.FUND_BUYBACK_OPENED,
         NewsSection.COMPANIES,
         "Recompra de cotas de uma gestora",
@@ -169,6 +176,13 @@ NEWS: tuple[NewsSpec, ...] = (
         NewsSection.COMPANIES,
         "Troca de taxa de uma gestora",
         "“MEUS11 muda a taxa de administração para 1,5% ao ano”",
+        NewsLevel.JOURNAL,
+    ),
+    NewsSpec(
+        NewsType.FUND_RISK_TYPE_CHANGED,
+        NewsSection.COMPANIES,
+        "Troca do tipo de risco de uma gestora",
+        "“MEUS11 passa a ser Multimercado”",
         NewsLevel.JOURNAL,
     ),
     NewsSpec(

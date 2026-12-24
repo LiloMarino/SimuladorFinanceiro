@@ -1,5 +1,5 @@
 ---
-description: Como a gestora calcula o valor da cota, emite e recompra cotas, paga rendimento, cobra taxas e decide em assembleia.
+description: Como a gestora calcula o valor da cota, emite e recompra cotas, paga rendimento, cobra taxas, alavanca e decide em assembleia.
 ---
 
 # Gestoras
@@ -113,7 +113,7 @@ A gestora não compra cotas do próprio gestor, porque negócio entre contas do 
 
 ## Rendimento mensal
 
-No último pregão do mês, a gestora apura o **lucro realizado**: dividendos recebidos, mais juros da renda fixa resgatada, mais o ganho nas vendas de ações, menos as taxas pagas ao gestor. A valorização do que segue na carteira fica na cota e não entra na conta. O gestor escolhe a **parte distribuída** desse lucro, e o rendimento é pago no primeiro pregão do mês seguinte, saindo do caixa da gestora.
+No último pregão do mês, a gestora apura o **lucro realizado**: dividendos recebidos, mais juros da renda fixa resgatada, mais o ganho nas vendas e recompras de ações, menos o custo das [operações alavancadas](#operações-alavancadas) (aluguel, juro de margem e dividendo pago por quem está vendido), menos as taxas pagas ao gestor. A valorização do que segue na carteira fica na cota e não entra na conta. O gestor escolhe a **parte distribuída** desse lucro, e o rendimento é pago no primeiro pregão do mês seguinte, saindo do caixa da gestora.
 
 O valor por cota é a parte distribuída do lucro dividida por **todas** as cotas em circulação, e é o mesmo para todos os cotistas. O formador de mercado é um cotista como os outros: recebe pelas cotas que tem, e esse dinheiro fica no caixa dele. A parte que não se distribui fica no patrimônio da gestora.
 
@@ -144,15 +144,60 @@ A **taxa de performance** é cobrada a cada semestre, e só sobre o que a gestor
 
 Ex.: a marca d'água é R$ 100,00 e o CDI acumulou 6% no semestre, então a linha d'água é R$ 106,00. O retorno total por cota chegou a R$ 112,00: passou R$ 6,00. Com 20% de alíquota e 10.000 cotas, a taxa é 0,20 x 6 x 10.000 = R$ 12.000,00. Depois da cobrança, a marca d'água passa a ser o retorno por cota já descontada a taxa (R$ 110,80). Quem rendeu menos que o CDI não paga performance, e a marca d'água só muda quando há cobrança.
 
+## Operações alavancadas
+
+O gestor principal e os co-gestores podem [vender a descoberto e comprar com margem](../referencia/tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem) pela boleta, com o dinheiro da gestora. A garantia, os custos, a chamada de margem e o corte são os da conta pessoal, e o alvo com proteção na ordem de entrada também vale. A estratégia automática e o Fundo Soberano não abrem essas operações.
+
+### Tipo de risco
+
+Cada gestora tem um **tipo**, que limita quanto do dinheiro dela pode ficar preso em operações alavancadas. O tipo é escolhido na fundação, durante a partida ou na preparação do lobby, e o padrão é Conservadora.
+
+| Tipo | Dinheiro da gestora preso em operações | Classe na regra dos fundos |
+| --- | --- | --- |
+| Conservadora | até 20% do patrimônio | Renda Fixa |
+| Ações | até 40% do patrimônio | Cambial e Ações |
+| Multimercado | até 70% do patrimônio | Multimercado |
+
+O jogo mede o **dinheiro da gestora preso em operações** pela parte própria posta em cada operação aberta, que é 50% do valor alavancado na abertura: o complemento na venda a descoberto e a metade paga pela gestora na compra com margem. A conta é sobre o patrimônio líquido de agora. A oscilação do preço não muda o valor preso, mas muda o patrimônio, e com ele o limite em reais. Na compra com margem, o que uma venda parcial abate do empréstimo sai do valor preso, e o juro que se soma ao empréstimo entra nele. As ordens alavancadas pendentes já contam.
+
+Ex.: uma gestora do tipo Ações com R$ 1.000.000 de patrimônio prende até R$ 400.000, o que sustenta operações de até R$ 800.000, ou 0,8 vez o patrimônio. No Multimercado, com 70%, são até 1,4 vez. Se o patrimônio cai para R$ 700.000, o limite do tipo Ações passa a R$ 280.000: o que está aberto continua aberto, e nada novo abre enquanto o valor preso não couber no limite.
+
+A regra real limita a **margem bruta**, que é a soma das coberturas e das garantias que o fundo entrega, requeridas e potenciais: o art. 73 fala da garantia. Na venda a descoberto, o jogo conta só o complemento pago pela gestora, e o valor da venda, que também fica na garantia, fica fora do limite.
+
+### Quem abre e quando
+
+- Para abrir uma operação alavancada, o gestor principal e os co-gestores precisam ter juntos pelo menos **10% das cotas**. Ex.: numa gestora com 10.000 cotas, 1.000.
+- Reduzir, recomprar e encerrar são sempre livres, inclusive abaixo dos 10% ou acima do limite.
+- A ordem que passa do limite é recusada com a conta na mensagem. A ordem a mercado que encontra um preço pior no caminho executa até onde o limite alcança, e a sobra é cancelada.
+- A ordem pendente é conferida de novo na hora de executar. Se deixou de caber, ela sai do livro com o motivo.
+
+### Custo, chamada e corte
+
+O aluguel, o juro de margem e o dividendo pago por quem está vendido correm por pregão também nas contas de gestora, inclusive na que ainda não abriu a oferta. Eles saem do patrimônio e diminuem o [lucro realizado](#rendimento-mensal) do mês. Quando a parte própria numa operação fecha o pregão abaixo de 30% do valor dela, o aviso e a pendência chegam a todos que operam a carteira. Na abertura seguinte, o simulador encerra a operação que continuar abaixo.
+
+### Mudar o tipo
+
+Antes de a cota ser negociada no mercado, o gestor principal muda o tipo na hora. Depois, toda mudança vai à [assembleia](#assembleias), também a que diminui o limite. Uma operação aberta acima do limite novo continua aberta.
+
+## Quebra
+
+A conta é o patrimônio líquido: o caixa (inclusive o reservado em ordens), as ações, as cotas e a renda fixa, menos o que a gestora deve. Com ele abaixo de zero, ou zerado com cotas em circulação, a gestora quebra no fechamento do pregão ou na virada do mês, antes da taxa, do rendimento e das votações do dia. Qualquer dívida maior que os ativos conta, com ou sem alavancagem: uma taxa a pagar que a carteira não cobre, por exemplo.
+
+A cota da quebrada passa a valer zero na carteira de quem a tinha, outras gestoras inclusive. A que fica sem patrimônio por isso quebra junto, no mesmo fechamento.
+
+A baixa da dívida fica na conta da gestora: ela não vira inadimplência nem mexe na nota de crédito de quem a geria. A sigla continua ocupada até o fim da partida.
+
 ## Assembleias
 
-Há três pautas que vão a voto. Em todas, o peso do voto é o número de cotas, a votação dura 5 pregões e vence quem tem **mais cotas a favor que contra**: empate mantém tudo como está.
+Há quatro pautas que vão a voto. Em todas, o peso do voto é o número de cotas, a votação dura 5 pregões e vence quem tem **mais cotas a favor que contra**: empate mantém tudo como está.
 
 **Troca de gestor.** Convoca quem tem 10% das cotas ou mais, indicando quem assume (ele mesmo ou um aliado jogador). Se o indicado é um aliado, ele tem 5 pregões para aceitar; recusa, silêncio ou cancelamento encerram o convite, sem contar no intervalo entre assembleias. O convocador começa a favor; o gestor não vota e as cotas dele contam contra; quem não votou, os bots e o formador de mercado abstêm. Cada gestora tem no máximo uma assembleia de troca a cada 3 meses. O gestor afastado vira cotista comum, perde a operação e as taxas futuras, e só funda outra gestora depois de 6 meses.
 
 **Aumento de taxa.** Só o gestor principal propõe, e só quando alguma taxa sobe: baixar vale sem votação. O gestor e os co-gestores não votam. Os bots cotistas e o formador de mercado votam todos juntos, com todas as suas cotas: a favor se a gestora rendeu mais que o CDI nos últimos 126 pregões (cerca de 6 meses), contra se rendeu igual ou menos. Esse voto acompanha o desempenho até o fechamento. A taxa nova vale a partir do mês seguinte.
 
-**Fusão.** Só o gestor principal das duas gestoras propõe. Uma delas **incorpora** a outra (a incorporada deixa o mercado, e tudo o que ela tem passa à incorporadora). A proposta abre nas duas assembleias no mesmo dia, o proponente já vota a favor nas duas, e as duas fecham no mesmo pregão. O gestor e os co-gestores votam como qualquer cotista; bots e formador de mercado abstêm. A fusão só passa se **as duas aprovam**.
+**Troca de tipo de risco.** Só o gestor principal propõe, depois que a cota vai ao mercado. A votação segue a do aumento de taxa: o gestor e os co-gestores não votam, e os bots cotistas e o formador de mercado votam juntos pelo desempenho contra o CDI. Aprovado, o [tipo novo](#tipo-de-risco) vale no fechamento do resultado.
+
+**Fusão.** Só o gestor principal das duas gestoras propõe. Uma delas **incorpora** a outra (a incorporada deixa o mercado, e tudo o que ela tem passa à incorporadora). A proposta abre nas duas assembleias no mesmo dia, o proponente já vota a favor nas duas, e as duas fecham no mesmo pregão. O gestor e os co-gestores votam como qualquer cotista; bots e formador de mercado abstêm. A fusão só passa se **as duas aprovam**. Uma operação alavancada aberta, ou uma ordem alavancada pendente, em qualquer das duas impede a proposta: encerre antes, para a dívida de uma não se misturar com a carteira da outra. Enquanto a fusão está em votação, nenhuma das duas abre operação alavancada.
 
 A troca de cotas segue o patrimônio por cota de cada lado: a razão de troca é o patrimônio por cota da incorporada dividido pelo da incorporadora, calculado no dia da aprovação. Ex.: incorporada a R$ 50,00 e incorporadora a R$ 100,00 dão razão 0,5, e 2 cotas da primeira viram 1 da segunda. Só entram cotas inteiras: o que não fecha uma cota vem em dinheiro. Ex.: 5 cotas a R$ 50,00 valem R$ 250,00 e rendem 2 cotas a R$ 100,00 (R$ 200,00), com R$ 50,00 pagos em dinheiro.
 
@@ -167,12 +212,14 @@ Quem votou contra na incorporada pode sair, vendendo as cotas ao patrimônio por
 | Convite a um aliado para a troca de gestor | 5 pregões |
 | Intervalo entre assembleias de troca de gestor | 3 meses |
 | Espera para fundar de novo depois de afastado | 6 meses |
-| Desempenho que decide o voto automático do aumento de taxa | 126 pregões |
+| Desempenho que decide o voto automático do aumento de taxa e da troca de tipo | 126 pregões |
 | Convite de co-gestor e oferta da emissão dirigida | 7 dias |
 | Co-gestores por gestora | até 3 |
 | Preferência da emissão, e depois a sobra | 10 e 5 pregões |
 | Janela e faixa do preço de ranking | 20 pregões, 30% do patrimônio por cota |
 | Comissão do Banqueiro de ofertas | 1% do captado |
+| Dinheiro da gestora preso em operações | 20%, 40% ou 70% do patrimônio, conforme o tipo |
+| Cotas dos gestores para abrir operação alavancada | 10% do total |
 
 ## Referências
 
@@ -180,5 +227,6 @@ Conferidas em 23/12/2026. As gestoras do jogo juntam ideias de fundos e de compa
 
 - Comissão de Valores Mobiliários. *Resolução CVM 175*, Anexo Normativo I, art. 28. [Texto](https://www.legisweb.com.br/legislacao/?id=440511), na reprodução do portal LegisWeb. A taxa de performance dos fundos e a "cota base", que o mercado chama de linha d'água. No jogo, a linha d'água é corrigida pelo CDI.
 - Comissão de Valores Mobiliários. *Resolução CVM 175*, arts. 50 e 70. [Texto](https://www.legisweb.com.br/legislacao/?id=440511). A assembleia de cotistas decide as mudanças no regulamento, a troca de quem administra ou gere o fundo e a fusão.
+- Comissão de Valores Mobiliários. *Resolução CVM 175*, Anexo Normativo I, art. 73. [Texto](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/100/resol175consolid_Anexo01.pdf), conferido em 24/12/2026. A margem bruta da classe de Renda Fixa vai até 20% do patrimônio líquido, a Cambial e a de Ações até 40% e a Multimercado até 70%, e o regulamento pode fixar menos. No jogo, os três limites valem para o dinheiro da gestora preso em operações.
 - Brasil. *Lei 8.668/1993*, art. 10. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l8668.htm). O fundo imobiliário distribui no mínimo 95% do lucro, apurado a cada semestre. No jogo, o gestor escolhe a parte distribuída e o pagamento é mensal.
 - Brasil. *Lei 6.404/1976* (Lei das S.A.), art. 171. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l6404consol.htm). O acionista tem preferência para comprar as ações novas, com prazo de pelo menos 30 dias. No jogo, a preferência da cota dura 10 pregões.
