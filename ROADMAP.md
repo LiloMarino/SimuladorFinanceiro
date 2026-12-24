@@ -475,6 +475,11 @@ As contas partem de metade própria e metade emprestada na margem, e da garantia
 
 Conclusão: a multiplicação é a mesma nos três; o que muda é quem decide a hora de sair.
 
+**Decidido em 24/12/2026, a partir dos desenhos:**
+- **Alavancagem:** o bloco e o gráfico. Um bloco com o seu dinheiro em cima do emprestado, ao lado do gráfico da ação; a conta da alavancagem se forma junto dele, e o fecho mostra a queda que zera em cada tamanho de dívida.
+- **Corte de perdas forçado:** o espaço que encolhe. A distância entre o preço e a dívida é a sua parte, e ela diminui até a venda forçada; a venda a descoberto é a mesma figura de cabeça para baixo, com a recompra na alta.
+- **Empréstimo, margem ou descoberto:** três pistas, uma para cada forma, com o mesmo preço andando contra você e o que sobra do seu dinheiro em cada uma. Juro, aluguel e parcela ficam fora do que sobra, e a cena diz isso.
+
 **Custo:** as cenas 1, 4 e 5 são desenhadas pela impeccable, com duas variantes. Os passos e textos de 2 e 3 vão para o Sonnet.
 
 **Aceite:** todo número das cenas sai de `concept-examples.ts`, coberto por teste, e a chamada de margem bate com `leverage.py`; nenhum passo mostra mais de uma fala nova por vez; nenhum texto diz que o provento vai para quem emprestou as ações.
