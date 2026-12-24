@@ -768,18 +768,22 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **O nome** passa a ser "A carreira do Recém-formado", com o Recém-formado também no resumo do tópico.
 
 **O roteiro,** com a mesma sala do exemplo de hoje (salário de referência de R$ 4.000, valores de hoje), uma fase de cada vez:
-1. **Formatura:** R$ 0 no caixa e salário de **R$ 3.400**, que sobe sozinho até R$ 5.200 em 10 anos. Essa linha segue pontilhada até o fim, como o caminho de quem não estuda mais.
+1. **Formatura:** R$ 0 no caixa e salário de **R$ 3.400**, que sobe sozinho até R$ 5.200 em 10 anos. Quem não estuda mais para neste degrau.
 2. **Casa dos pais:** a despesa de R$ 2.400 sai por **R$ 1.440** nos 3 primeiros anos.
 3. **Especialização (1 ano):** trabalha junto e paga R$ 400 por mês. O salário passa a caminhar até **R$ 6.400**.
 4. **Mestrado (2 anos):** a bolsa de **R$ 1.400** entra no lugar do salário, e faltam R$ 1.000 por mês: **R$ 24.000** da reserva. Depois, o salário caminha até **R$ 8.800**.
 5. **Doutorado (4 anos):** a bolsa sobe para **R$ 2.000**, e faltam R$ 400 por mês: mais **R$ 19.200**. Depois, o salário caminha até **R$ 12.000**, o máximo da profissão.
 6. **O fecho, com a troca:** até onde vale subir depende do tempo de partida. Somando tudo o que entrou, o mestrado passa a especialização no 13º ano, e o doutorado só passa o mestrado perto do **19º ano**. Em 15 anos, quem parou no mestrado recebeu cerca de R$ 1,01 milhão, contra R$ 879 mil de quem fez o doutorado; em 25 anos, R$ 2,07 milhões contra R$ 2,30 milhões.
 
-**O desenho** mostra as fases como fases: cada degrau tem a sua figura e o seu trecho na linha do salário, e a escada de quatro salários finais (R$ 5.200, R$ 6.400, R$ 8.800 e R$ 12.000) fica à vista no fim. "Conta" vira "despesa do mês" no texto e nos números. A referência de clareza é a cena do regime CLT, da mesma trilha.
+**Decidido em 24/12/2026: a escada e a reserva.** Escolhida entre duas variantes desenhadas com a impeccable (a outra seguia a linha do salário num gráfico, com a câmera em cada fase). A cena tem 84 s, com os passos em 0, 9,6, 18,4, 30, 43,4 e 56,8 s:
+- **Em cima, quatro degraus** (Formatura, Especialização, Mestrado e Doutorado), cada um com a sua figura e a duração. A altura do degrau é o salário, e um boneco de capelo sobe a escada. Os degraus que ainda não vieram ficam no contorno tracejado. Durante o mestrado e o doutorado, o degrau tem a altura da entrada e mostra a bolsa, em roxo; depois, ele cresce até o salário a que leva, escrito como "até R$ 8.800".
+- **Embaixo, o mês:** a empresa ou a bolsa de um lado, a reserva num tanque no meio e a despesa do outro, com a casa dos pais nos 3 primeiros anos e os R$ 400 da especialização. O tanque enche em verde quando sobra e esvazia em vermelho com a bolsa, com a conta ao lado: R$ 1.000 × 24 meses = R$ 24.000 e R$ 400 × 48 meses = R$ 19.200. A reserva chega a R$ 75.210 no 3º ano, R$ 51.210 no 5º e R$ 32.010 no 9º.
+- **O fecho:** a escada encolhe e quatro tanques, um por carreira, enchem juntos com tudo o que entrou. Eles param no 13º ano (o mestrado passa a especialização), nos 15 anos, no 19º ano (o doutorado passa o mestrado) e nos 25 anos, com "na frente" em cima do maior.
+- **Embaixo da figura do fecho:** "Em valores de hoje, já sem a mensalidade e sem contar rendimento".
+
+"Conta" vira "despesa do mês" no texto e nos números. Uma fala por vez, em cima da figura, sem cartões embaixo; com movimento reduzido, cada passo abre no quadro final.
 
 **Dados:** `FIRST_JOB` e `firstJobPay` (`frontend/features/tutorial/lib/concept-examples.ts`) ganham o doutorado, pela regra de `backend/core/graduate.py`: 48 meses, bolsa de 50% e múltiplo final de 3,0.
-
-**Custo:** desenhada pela impeccable, com duas variantes.
 
 **Aceite:** com o texto lateral coberto, dá para dizer quais são as fases, quanto dura e quanto custa cada uma, a que salário cada uma leva e quando o doutorado não compensa; todo número está coberto por teste.
 
