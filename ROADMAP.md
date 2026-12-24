@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-23):** Entraram na versão 5.2, em primeiro, as correções da data da próxima reunião do Copom e das parcelas do IPCA.
+> **Última mudança (2026-12-24):** A triagem do playtest de 23/12 entrou na versão 5.2: o lote de correções da 5.1.0 cresceu, e entraram as cenas do Como jogar, as partidas guiadas, os padrões de vela e as telas do governo e das gestoras.
 
 ## Glossário
 
@@ -23,14 +23,14 @@
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397), [F449](#f449) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F451](#f451) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F446](#f446), [F447](#f447), [F448](#f448), [F449](#f449), [F452](#f452), [F453](#f453), [F454](#f454) | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F451](#f451), [F462](#f462), [F466](#f466), [F467](#f467), [F468](#f468) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F446](#f446), [F447](#f447), [F448](#f448), [F449](#f449), [F452](#f452), [F453](#f453), [F454](#f454), [F468](#f468), [F470](#f470) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F451](#f451) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F445](#f445) | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284) | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F466](#f466), [F467](#f467), [F469](#f469) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F452](#f452), [F453](#f453), [F454](#f454), [F455](#f455), [F456](#f456) | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F445](#f445), [F456](#f456) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F445](#f445), [F456](#f456), [F459](#f459), [F465](#f465) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.3 | — | Médio | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 | — | Baixo | Bom | ⏳ |
@@ -54,7 +54,20 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
-| [**F457**](#f457) | Correção | Data do Copom no passado e parcelas do IPCA que não fecham | M30 · 5.2 | — | Baixo | Bom | ⏳ |
+| [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | Médio | Excelente | ⏳ |
+| [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | Médio | Excelente | ⏳ |
+| [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | Médio | Excelente | ⏳ |
+| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | Baixo | Excelente | ⏳ |
+| [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | 🔍 |
+| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | 🔍 |
+| [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
+| [**F469**](#f469) | Feature | Partida guiada do presidente | M30 · 5.2 | — | — | — | 🔍 |
+| [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | — | — | 🔍 |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
@@ -76,19 +89,19 @@
 | **D14** | — | Como o futuro é gerado: bootstrap em blocos conjunto, com biomas e encaixe de nível | — | — | — | — | ✅ |
 | **D15** | — | Lint com oxlint, formatação com oxfmt e o TypeScript 7 com a API do 6 ao lado | — | — | — | — | ✅ |
 | **D16** | — | Estratégias do app no host, personalização pela API | — | [F347](#f347) | — | — | ✅ |
-| **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | — | — | — | ✅ |
+| **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | [F458](#f458), [F459](#f459) | — | — | ✅ |
 | **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | — | — | — | ✅ |
 | **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176) | — | — | ✅ |
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | — | — | — | ✅ |
-| **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | — | — | — | ✅ |
+| **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F463](#f463) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | [F452](#f452) | — | — | ✅ |
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
-| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | — | — | — | ✅ |
-| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | — | — | — | ✅ |
-| **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455) | — | — | ✅ |
+| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459) | — | — | ✅ |
+| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470) | — | — | ✅ |
+| **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 
 </details>
 
@@ -98,24 +111,37 @@
 
 > O que entra em cada versão, na ordem de trabalho. Item arquivado conta como concluído.
 
-### 5.2 — Gestora e mercado balanceados (M30)
+### 5.2 — Gestora e mercado balanceados, telas e tutoriais (M30)
 
-> **Objetivo:** A cota oscila, a emissão tem um dinheiro finito para disputar, a taxa e a distribuição pesam na escolha do cotista, e a gestora ganha margem e venda a descoberto dentro de um limite.
+> **Objetivo:** A cota oscila, a emissão tem um dinheiro finito para disputar, a taxa e a distribuição pesam na escolha do cotista, e a gestora ganha margem e venda a descoberto dentro de um limite. As telas do governo, da estatal e da gestora mostram o que decide a compra e o voto, e os tutoriais ensinam as ordens, a presidência e a gestora.
 >
-> **Serve:** N23, N8, N4, N15
+> **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 0/8 concluídos
+> **Progresso:** 0/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F457**](#f457) | Correção | Data do Copom no passado e parcelas do IPCA que não fecham | — | ⏳ Pendente |
-| 2 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ⏳ Pendente |
-| 3 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
-| 4 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
-| 5 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
-| 6 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ⏳ Pendente |
-| 7 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
-| 8 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
+| 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ⏳ Pendente |
+| 2 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | — | ⏳ Pendente |
+| 3 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | — | ⏳ Pendente |
+| 4 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ⏳ Pendente |
+| 5 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ⏳ Pendente |
+| 6 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ⏳ Pendente |
+| 7 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ⏳ Pendente |
+| 8 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ⏳ Pendente |
+| 9 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ⏳ Pendente |
+| 10 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ⏳ Pendente |
+| 11 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
+| 12 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
+| 13 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
+| 14 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
+| 15 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
+| 16 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
+| 17 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
+| 18 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
+| 19 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
+| 20 | [**F469**](#f469) | Feature | Partida guiada do presidente | [F461](#f461), [F466](#f466) | 🔍 Em avaliação |
+| 21 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | 🔍 Em avaliação |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -158,10 +184,19 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F457**](#f457) | Correção | Data do Copom no passado e parcelas do IPCA que não fecham | M30 · 5.2 · 1º | 0 | Baixo | Bom | ⏳ |
-| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 · 2º | 5 | Médio | Bom | ⏳ |
-| [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 · 6º | 0 | Baixo | Excelente | ⏳ |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 7º | 0 | — | — | 🔍 |
+| [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 · 1º | 0 | Médio | Excelente | ⏳ |
+| [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 · 2º | 0 | Médio | Excelente | ⏳ |
+| [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 · 3º | 0 | Alto | Bom | ⏳ |
+| [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 · 4º | 3 | Médio | Excelente | ⏳ |
+| [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 · 5º | 0 | Médio | Bom | ⏳ |
+| [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 · 6º | 0 | Baixo | Excelente | ⏳ |
+| [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 · 7º | 0 | Médio | Bom | ⏳ |
+| [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 · 8º | 0 | Médio | Bom | ⏳ |
+| [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 · 9º | 0 | Baixo | Excelente | ⏳ |
+| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 · 10º | 6 | Médio | Bom | ⏳ |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 14º | 0 | — | — | 🔍 |
+| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 15º | 1 | — | — | 🔍 |
+| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 16º | 2 | — | — | 🔍 |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -188,7 +223,15 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
-| **F457** | Correção | Data do Copom no passado e parcelas do IPCA que não fecham | — | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
+| **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
+| **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
+| **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | — | Alto | Médio | Alto | Bom |
+| **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
+| **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 | [F460](#f460) | Médio | Médio | Médio | Bom |
+| **F462** | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | N15, N25 | — | M30 · 5.2 | — | Médio | Baixo | Médio | Bom |
+| **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 | — | Médio | Baixo | Médio | Bom |
+| **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
+| **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 | — | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -272,12 +315,168 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Aceite:** um teste em que a estratégia, com o indexador na SELIC, aplica o caixa de cada pregão no Tesouro Selic, e outro em que o rebalanceamento mantém o alvo dele.
 
 <a id="f457"></a>
-**F457 — Correções da 5.1.0: data do Copom no passado e parcelas do IPCA que não fecham.** Dois defeitos de tela vistos em 23/12/2026, numa partida com a expansão Governo. Os dois se resolvem só no front.
+**F457 — Correções da 5.1.0.** O lote de consertos da versão: dois defeitos vistos numa partida com a expansão Governo e os achados do playtest de 23/12/2026.
+
+**Governo e Economia**
 
 1. **Próxima reunião do Copom no passado.** Sintoma: com a Selic nas mãos do governo e presidente do computador, o cartão "Selic no Copom" mostra "Próxima reunião 14 fev · Hoje" em 01/07/2013. Causa: até o primeiro presidente de jogador tomar posse, `selic_by_government()` é falso e nenhuma reunião acontece, então `next_selic_meeting` devolve a primeira do mandato, já passada. Conserto: em `selic-card.tsx`, o indicador "Próxima reunião" aparece só com `by_government`; o texto do cartão já diz que quem decide até lá é o Banco Central.
 2. **Parcelas do IPCA que não somam o total.** Sintoma: em "De onde vem o IPCA" as parcelas somam 6,31% e o total mostra 6,19%. Causa, pela leitura do código: `IpcaBreakdown` (`effects-card.tsx`) soma ao IPCA da história os pontos em vigor hoje, e o IPCA da partida é o acumulado de 12 meses, em que cada mês leva só a sua fração dos pontos que havia nele. Decidido em 23/12/2026: separar as duas leituras. As parcelas seguem sendo a pressão de hoje, iguais às da tabela acima; a tela mostra o IPCA atual e, à parte, quanto ele seria com essa pressão valendo o ano inteiro, com título e legenda dizendo isso.
+3. **Dois ⓘ no "Placar previsto"** do cartão Medidas a caminho. Causa: o `MetricLabel` já desenha um, e `queue-card.tsx` acrescenta outro ao lado. Fica um só, com os dois textos juntos.
+4. **Pontilhado e ⓘ explicando a mesma coisa.** Nas telas Economia, Tesouro e Governo, termos como "juro real" têm o sublinhado pontilhado (com o cartão que traz "Na partida agora", "Como jogar" e "Saiba mais") e, ao lado, um ⓘ com quase o mesmo texto. Regra: o termo que tem `ConceptTerm` perde o ⓘ, e o que só o ⓘ dizia (o exemplo de como ler) passa para o cartão, em `concepts.ts`. O ⓘ continua onde não há conceito. Conferir `economy-chart.tsx`, `risk-thermometer.tsx`, `debt-card.tsx`, `dollar-card.tsx`, `growth-card.tsx`, `unemployment-card.tsx` e `effects-card.tsx`.
 
-**Aceite:** a data da próxima reunião nunca é anterior à data do jogo, e todo total apresentado como soma das parcelas é igual à soma delas.
+**Lobby**
+
+5. **Iniciar travado sem dizer por quê.** Sintoma: em equipes com Aquisição hostil, o botão fica apagado e nada explica. Causa: `canStart` (`lobby-match/index.tsx`) junta sete condições, e três não têm aviso: gestoras preparadas em conflito com a expansão Governo desligada (o `RoomPreparationSummary` só aparece com ela ligada), backtest rodando e formulário inválido. Qual delas travou o caso visto não foi provado. Conserto: uma função devolve a lista de motivos, o botão trava quando a lista tem algo, e os motivos aparecem escritos embaixo dele. Condição nova sem motivo deixa de ser possível. Vale também para "Continuar" uma partida salva. Texto na tela, e não só dica no mouse: botão desligado não recebe foco, e quem está travado precisa ver sem procurar.
+6. **"Não há preço real: a partida repete o último valor" com futuro gerado.** Causa: `checkCoverage` (`features/lobby/lib/coverage.ts`) compara só o `real_end` com a data final e ignora o `generated_end`, que já vem no mesmo DTO. Conserto: avisar só quando nem o dado real nem o gerado chegam à data final, e citar a data em que o último deles acaba. A mesma afirmação está em `docs/docs/referencia/regras-da-partida.md` e `docs/docs/como-usar/central-de-dados.md`.
+7. **Tipo de jogo das expansões fora do padrão.** Política e Aquisição hostil mostram avisos diferentes no mesmo lugar ("Quem vence já está definido" e "Como se vence"): os dois passam a usar o mesmo aviso, com o mesmo título, "Como se vence", e a cor e o ícone da expansão (`rules-sheet/index.tsx`, `goal-fields.tsx`, `takeover-fields.tsx`). A bolinha marcada é verde só na Aquisição hostil: `RadioGroupItem` ganha a variante `government`, na cor da expansão. A frase "Em equipes o time já está definido…" sai, porque repete o selo "Só em Todos contra todos" do próprio cartão (`game-type-fields.tsx`).
+8. **Ordem dos cartões do lobby** (`offline-tools.tsx`), do que mais se usa para começar ao que é manutenção: Simulações salvas, Tutoriais, Testar estratégias, Comparar simulações, Correlação entre ativos, Central de dados.
+
+**Conquistas, boleta e ajuda**
+
+9. **"No lobby" numa conquista de partida** (visto em "Bola de neve"). Causa: a tela lê "sem nome de partida" como "no lobby", mas a conquista antiga cuja partida foi excluída antes da 5.1 também ficou sem nome, porque a migração não tinha de onde tirá-lo. Conserto: o backend diz se a conquista é do desafio da vela. Ela mostra "no desafio da vela", e as outras sem nome, "partida excluída".
+10. **Recusas da boleta que começam em minúscula e mostram o nome do campo** ("limit_price é obrigatório para ordem limitada"), em `backend/routes/operation.py`: viram frases com maiúscula e o nome que a tela usa ("Informe o preço limite").
+11. **"Saiba mais" de "Onde pôr o dinheiro" dá 404.** O tópico aponta para `intro`, e a introdução da docs mora na raiz. Conserto no `topics.ts`, com um teste que confere cada endereço de docs dos tópicos e dos conceitos contra as páginas que existem, lendo o `slug`.
+
+**Aceite:** a data da próxima reunião nunca é anterior à data do jogo; todo total apresentado como soma das parcelas é igual à soma delas; não existe estado do lobby com o Iniciar travado e nenhum motivo na tela; com futuro gerado até a data final, o aviso de cobertura não aparece; o teste dos endereços da docs passa.
+
+<a id="f458"></a>
+**F458 — Cenas dos Fundamentos mais claras.** Serve N25; condicionado por D17 e D28. Do playtest de 23/12/2026, com os tópicos vistos um a um. O texto dos tópicos está bom; o que falha é a cena.
+
+**Custo:** os itens 1 a 4 são ajuste de cena pronta e vão para o Sonnet. O item 5 muda a cena inteira, e o 6 muda metade dela: também começam no Sonnet, com o roteiro abaixo, e sobem para o Opus só se a primeira versão não ensinar.
+
+1. **Risco e retorno** (`topics/risk-return.tsx`): em "Quanto cada um rendeu no ano", as barras do A aparecem sem número e as do B depois, e parecem um gráfico só. A e B passam a crescer juntos, ano a ano, lado a lado, cada um com a sua cor da primeira cena e o rendimento escrito em cima da barra.
+2. **Previsão da meta** (`topics/goal-forecast.tsx`): os 12 aportes de R$ 10.000 são blocos soltos na diagonal e parecem um quadriculado. Viram colunas que crescem do chão, cada mês com o que já havia embaixo e o aporte novo em cima. A explicação não muda.
+3. **Link entre tópicos.** "O tópico Correlação mostra quais andam juntas" cita um tópico do próprio Como jogar sem levar até ele. O texto de passo e o do "Bom e ruim" (`step-list.tsx`, `topic-verdict.tsx`) aceitam a marca de um tópico pelo id, desenhada com o sublinhado pontilhado que a tela já usa em conceito, e o clique abre o tópico. O id é tipado, então link quebrado não compila.
+4. **Inflação, rótulos:** "Seu saldo" vira "Investido a 5% ao ano", e sai "eixo a partir de R$ 9.800".
+5. **Inflação e poder de compra** (novo nome de "Inflação e retorno real", `topics/real-return.tsx`). A cena fica mais longa e responde o que acontece com R$ 10.000 em três lugares: parado, a 5% e a 8% ao ano, com inflação de 6%. O prazo passa de 1 para 10 anos: em um ano a diferença é de poucos quadradinhos (94, 99 e 102 de 100) e quase não se vê; em dez, a mesma compra de 100 vira 56 com o dinheiro parado, 91 a 5% e 121 a 8%. Conclusão: parado perde muito, abaixo da inflação perde devagar, e só acima dela se compra mais. "Retorno real" continua no texto, como o nome dessa conta.
+6. **Liquidez e prazo** (`topics/liquidity.tsx`). O 4º passo, do cheque especial, não se entende. Novo roteiro:
+   - os dois CDBs andam lado a lado, e o de 2 anos rende mais, com a diferença em reais;
+   - o caixa aparece desde o começo, em R$ 0, com a frase "Todo o dinheiro está aplicado";
+   - chega a conta de R$ 3.000. Primeiro só o de liquidez diária: ele resgata e paga;
+   - depois só o de 2 anos: o resgate está trancado, o caixa vai a −R$ 3.000 e entra o cheque especial;
+   - resultado: o juro da dívida ao lado do que o prazo rendeu a mais, e a dívida come o ganho. Conclusão: "dever para não mexer na aplicação custa mais do que ela rende a mais".
+   
+   O empréstimo entra como uma segunda barra no resultado, e não como uma segunda história: contar as duas dobraria a cena para chegar à mesma lição. Os números saem de `concept-examples.ts`, com as taxas do jogo, e o texto diz por quanto tempo a dívida dura.
+
+**Aceite:** cada número da cena e do texto vem de `concept-examples.ts` e está coberto pelo teste; nenhum passo depende de um valor que a cena não mostra.
+
+<a id="f459"></a>
+**F459 — Tutoriais de ordens num grupo só, com stop, alvo e proteção.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026.
+
+**O grupo.** "Comprar e vender" e "Sair da operação" viram um grupo só, **Operações**, porque mercado, limitada, stop e alvo são a mesma família. Ordem de leitura:
+1. Ordem a mercado e limitada (a diferença)
+2. Comprar a mercado (novo nome de "Comprar uma ação", que já mostra a ordem a mercado)
+3. Comprar com ordem limitada
+4. Preço médio
+5. IR na venda
+6. Stop loss (hoje "Ordem com gatilho")
+7. Stop a mercado ou limitada (novo)
+8. Alvo e proteção
+
+Preço médio e IR vêm antes do stop porque o alvo e a proteção em % são contados sobre o preço médio, e o ganho do alvo paga IR. "Operar alavancado" segue como o grupo seguinte.
+
+**1. "Ordem a mercado e limitada" refeita** (`topics/order-types.tsx`). A cena de hoje não mostra por que a compra levou 200 ações da oferta seguinte, e os cartões de baixo passam batidos: o foco apaga o resto e segura o olho nas barras. Tudo passa a acontecer em cima do livro, com as falas curtas que surgem na cena (o `Figure.Reveal enter="pop"` do "Risco e retorno"), sem cartões embaixo. Roteiro:
+- **A mercado:** pedido de 400. "200 a R$ 12,35: acabou esta oferta." "Faltam 200: vem da próxima, a R$ 12,37." O preço médio, R$ 12,36, se forma na frente do jogador.
+- **Limitada a R$ 12,30:** entra na fila das compras. Quem oferece mais que R$ 12,30 é atendido antes; no mesmo preço, quem chegou antes.
+- **Pode nunca executar:** os pregões passam, os preços mudam, entram compras melhores na frente e a ordem continua esperando.
+- **Quando executa:** as compras da frente são atendidas, a do jogador vira a melhor, chega uma venda que aceita R$ 12,30 e a ordem executa a R$ 12,30.
+- **Conclusão, com as duas lado a lado:** a mercado executa na hora, mas pode pagar mais; a limitada garante o preço, mas pode nunca executar.
+
+**2. "De onde vêm as ofertas": comparar antes de fundir.** O tópico repete o livro e os números da cena 1, e a parte própria dele é pequena: o Mercado põe ofertas dos dois lados, e a diferença entre compra e venda é um custo. O risco de fundir é a cena 1 ficar comprida e perder o foco. A sessão do desenho monta a cena 1 com e sem uma abertura curta (o livro e a diferença) e compara as duas. A fusão só vale se a abertura couber em um passo e a explicação de mercado e limitada continuar igual. Se não couber, o tópico fica, no fim do grupo. Nos dois casos os dois ⓘ do livro de ofertas (`order-book-card.tsx`, `order-book-spread.tsx`) abrem um tópico que existe.
+
+**3. "Stop loss"** (`topics/stop-order.tsx`). A cena está boa; falta responder "por que não uma venda limitada a R$ 18,00?". Passo novo, com a ação a R$ 20,00: a **limitada** a R$ 18,00 quer dizer "R$ 18,00 ou mais", encontra comprador a R$ 20,00 e **vende na hora**; o **stop** a R$ 18,00 fica guardado e só vende se o preço cair até lá. O texto dá os nomes: stop loss é a saída que limita a perda; stop gain é a saída que realiza o ganho, e no jogo ela se chama **alvo**.
+
+**4. "Stop a mercado ou limitada"** (tópico novo). O gatilho é o mesmo; muda a ordem que nasce dele. Cena com a ação abrindo em queda, já abaixo do gatilho: a stop a mercado vende na hora, por menos que o gatilho; a stop limitada só aceita o preço escolhido e pode ficar sem vender enquanto a ação cai. Conclusão: uma garante a saída, a outra garante o preço.
+
+**5. "Alvo e proteção"** (`topics/target-and-stop.tsx`). A cena mostra como o par funciona, mas não o que se ganha e o que se perde com ele, e em nenhum lugar diz que é a **OCO** ("uma cancela a outra"), o nome que aparece em Suas ordens. O começo continua: os dois preços sobre o preço médio e o par armado, agora com o resultado combinado antes de executar, **+R$ 200 no alvo ou perto de −R$ 100 na proteção**. Depois vem "E se?", quatro finais num quadro de dois por dois, um de cada vez, cada um com o preço que continua andando depois da venda e a comparação com quem não tinha a ordem:
+
+| | Ajudou | Atrapalhou |
+| --- | --- | --- |
+| **Proteção a R$ 19,00** | A ação segue até R$ 17,00: perdeu R$ 100 em vez de R$ 300 | A ação toca R$ 19,00 e volta a R$ 21,00: vendeu à toa, com a proteção perto demais |
+| **Alvo a R$ 22,00** | A ação bate R$ 22,00 e volta a R$ 20,50: guardou R$ 200 em vez de R$ 50 | A ação segue até R$ 25,00: ganhou R$ 200 e deixou R$ 300 na mesa |
+
+O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção perto demais, e o alvo perto demais também custa. No fim, os quatro finais ficam juntos na tela, porque a comparação é a lição. O tópico passa a durar cerca do dobro de hoje (22 s).
+
+**Custo:** o desenho da cena 1, o do tópico novo e o dos quatro finais pela impeccable, com duas variantes; a implementação, a lista, os textos e os passos novos vão para o Sonnet.
+
+**Aceite:** o grupo Operações aparece na ordem acima; a fila, a prioridade e o preço de execução de cada cena batem com `order_book.py` e `matching_engine.py`; nenhum ⓘ abre um tópico que não existe.
+
+<a id="f460"></a>
+**F460 — Partida guiada que aponta sempre o próximo passo.** Serve N25; condicionado por D28. Do playtest de 23/12/2026, na partida guiada "Primeira partida".
+
+**Decidido em 23/12/2026:** a partida guiada continua gravada. Ela toca os quadros de uma partida real no navegador de cada um, então qualquer jogador da sala abre a sua sem ser host, e o servidor não participa. O motor de verdade comporta uma partida por servidor, e o custo de mudar isso não se paga num tutorial de roteiro fixo.
+
+1. **O destaque nunca some no meio do caminho.** Hoje o cartão verde de objetivo cumprido apaga o destaque, e o painel continua dizendo "Ocultar o destaque" (`guided-highlight-layer.tsx`). Enquanto o cartão verde está aberto, o destaque aponta para o play, com "Aperte o play para seguir".
+2. **O destaque fica ligado até o jogador desligar.** Hoje ele é guardado por objetivo (`guided-highlight.ts`) e desliga a cada etapa. Vira uma escolha só, ligada desde o começo.
+3. **Um alvo por ação.** Com a quantidade vazia, o destaque pede "Confirme a compra" num botão desligado. O campo Quantidade (`order-ticket-fields.tsx`) ganha um alvo: primeiro "Digite 10 na quantidade" e, com o 10 lá, "Confirme a compra". O mesmo vale para o valor do CDB.
+4. **Contraste.** O balão é escuro em cima da barra lateral escura, e o contorno tem quase a cor dela. O `Highlight` do design system ganha a variante para fundo escuro (balão claro, contorno claro), e a dica "Fora deste tutorial" usa o mesmo balão. Conferir nos dois temas.
+5. **Sugerir a velocidade.** No objetivo de virar o mês, depois do primeiro play, o destaque aponta para a velocidade (`speed-pips.tsx`): "Quer ir mais rápido? Aumente aqui". É sugestão: o objetivo se cumpre sem isso.
+6. **Recusas com maiúscula.** "este tutorial pede 10 PETR4" e as irmãs em `first-match.ts` viram frases completas.
+7. **Barra de rolagem no meio da tela.** É a do conteúdo, que termina onde começa o painel dos objetivos (`main-layout.tsx`). Ela fica fina e encostada numa borda do painel, para se ler como o fim do conteúdo.
+
+**Aceite:** do início ao fim da partida guiada, com o destaque ligado, há sempre um alvo aceso, e ele é um controle que o jogador pode usar naquele momento.
+
+<a id="f461"></a>
+**F461 — Gravador da partida guiada para qualquer roteiro.** Serve N25; condicionado por D28. O roteiro já mora em dados, mas criar outro exige mexer em código: o gravador (`scripts/guided/__main__.py`) tem as ações, as regras da partida e as rotas da "Primeira partida" escritas dentro dele, e os tipos de tela e de gesto (`script-types.ts`, `guided-engine.ts`) só conhecem ordem, CDB, virar o mês e abrir uma tela.
+
+**O que muda.**
+- Cada roteiro ganha a sua receita de gravação: a partida de onde partir, as ações por pregão e as rotas que as telas leem. O gravador recebe o nome do roteiro.
+- O gesto do objetivo vira dado: a rota chamada, o corpo esperado e a recusa. Gesto novo não pede caso novo no motor.
+- **Saltos no tempo:** a gravação guarda só os trechos que o jogador vive, e o roteiro emenda um no outro com uma tela de passagem ("seis meses depois"). A primeira partida ocupa 1,4 MB para um mês; sem saltos, um mandato inteiro não caberia.
+- Os quadros carregam sob demanda, um arquivo por roteiro.
+
+**Aceite:** a "Primeira partida" regravada pelo gravador novo joga igual à de hoje; um roteiro de teste com outra rota e outro gesto grava e joga sem mudança no motor.
+
+<a id="f462"></a>
+**F462 — Conquistas: topo da tela, termos explicados e comando de teste.** Serve N15 e N25. Do playtest de 23/12/2026.
+
+1. **Topo da tela** (`achievements-list.tsx`). A busca é transparente, e ela, "Esconder desbloqueadas" e "84 de 84" parecem soltos.
+   - O fundo se resolve no design system: o `InputGroup` (`ui/input-group.tsx`) passa a ter o fundo do `Input`. Isso acerta junto as buscas do jornal, da Central de dados e da lista de ações.
+   - Os três itens viram uma barra só, alinhada à largura das seções: a busca à esquerda, a chave e a contagem à direita. Se ainda parecer solto na tela, vai para a impeccable.
+2. **Termo do jogo explicado na descrição.** "Vença uma partida jogando de Auxílio do começo ao fim" não diz o que é Auxílio. O termo ganha o sublinhado pontilhado e, ao passar o mouse, um cartão curto com o que é e "Como jogar". Só entram os termos que o jogo inventou ou usa de um jeito próprio: as profissões (Auxílio, CLT, Aposentado, Locador, Empreendedor, Exportador, Bancário), a aquisição hostil, a taxa de performance, a isenção de IR e a operação com margem. Pontilhado em toda palavra vira ruído. O catálogo marca o termo na descrição, e o cartão reaproveita o `hover-card.tsx`. O `ConceptTerm` de hoje exige os números da partida, que o lobby não tem, então "Na partida agora" passa a ser opcional.
+3. **Comando `reset_achievements`** no console do modo debug (`debug_console/commands.py`): apaga as conquistas e o progresso do próprio jogador, com confirmação, e limpa o que o avaliador guarda em memória. Aceita o código de uma conquista só, para testar o aviso dela de novo.
+
+**Aceite:** depois do comando, a mesma conquista sai de novo na mesma partida; as buscas têm o mesmo fundo nos dois temas.
+
+<a id="f463"></a>
+**F463 — Busca da docs numa janela centralizada.** Serve N25; condicionado por D21. Do playtest de 23/12/2026: a busca abre uma lista pequena presa no canto direito. O desenho aprovado do visual novo da docs já tinha a janela no centro, e ela não chegou à implementação.
+
+**O que muda.** O campo da barra de cima e o Ctrl+K abrem uma janela no centro, como a paleta de comandos do VS Code: véu atrás, campo no alto, resultados agrupados por página com o trecho encontrado, setas e Enter para navegar, Esc para fechar, e "Ver todos os resultados" no fim.
+
+**Mecanismo.** O índice continua o do `@easyops-cn/docusaurus-search-local`, por versão da docs. Troca-se só a apresentação: um componente do tema (`swizzle` da `SearchBar`) consulta o mesmo índice e desenha a janela. Primeiro passo: confirmar que o plugin deixa consultar o índice de fora do componente dele. Se não deixar, a saída é centralizar a lista por CSS, com o véu.
+
+**Aceite:** a janela abre no centro em 1920 e em 1366, funciona só pelo teclado, nos dois temas, e busca na versão da docs que está aberta.
+
+<a id="f464"></a>
+**F464 — Contribuição começa por Issue ou Discussion.** Do playtest de 23/12/2026: a docs convida a mandar código ("contribuições são bem-vindas") e só sugere abrir uma Issue "se for algo maior". Não é assim que o projeto funciona: quem decide o que entra é o roadmap.
+
+**O que muda.**
+- `docs/docs/desenvolvimento/contribuindo.md` abre com a regra: defeito vai em Issue, ideia vai em Discussion, e o código vem depois do combinado. Pull request sem Issue aceita pode ser fechado sem revisão. Ideia nova entra só se combinar com o roadmap; correção de defeito é bem-vinda. O passo a passo técnico continua, depois disso, para quem já combinou.
+- `README.md` e a página de introdução ao desenvolvimento dizem o mesmo em uma frase.
+- `.github/`: modelo de Issue de defeito (versão, o que fez, o que viu, o log), a tela de escolha apontando ideias para as Discussions e um modelo de pull request que pede o número da Issue.
+
+O tom é direto e cordial: explica que é um projeto de uma pessoa só, com um plano definido.
+
+**Aceite:** quem lê o README, a página de contribuição ou abre um pull request encontra a mesma regra.
+
+<a id="f465"></a>
+**F465 — Catálogo de padrões de vela maior e à mão.** Serve N25 e N43. Do playtest de 23/12/2026.
+
+**Acesso.** O catálogo está a dois cliques, dentro da lista de padrões. Ele ganha um botão próprio no painel da camada Padrões de vela, na tela da ação, e um item fixo no grupo "Padrões de vela" do Como jogar.
+
+**Mais padrões: de 11 para cerca de 32.**
+- *Uma vela:* doji libélula, doji lápide, marubozu de alta e de baixa, pião.
+- *Duas velas:* harami de alta e de baixa, linha de perfuração, nuvem negra, pinça de fundo e de topo, chute de alta e de baixa.
+- *Três velas:* três por dentro de alta e de baixa, três por fora de alta e de baixa, bebê abandonado de alta e de baixa.
+- *Cinco velas:* três métodos de alta e de baixa.
+
+Antes de escrever os textos, a detecção roda na base inteira de ações: o padrão que quase não aparece sai da lista, e o que aparece o tempo todo (pião e marubozu são os candidatos) fica no catálogo, mas fora da camada do gráfico por padrão, para não cobrir as velas. Cada pregão continua com um padrão só, e o mais específico ganha: cinco velas, depois três, duas e uma.
+
+**Um lugar por informação.** Um padrão novo passa a pedir só o código em `candle_patterns.py`, a regra em `patterns.py` e a ficha (nome, texto e desenho) em `PATTERN_INFO`. A ordem do catálogo, hoje uma lista à mão, sai da ficha. O `tsc` acusa a ficha que faltar, um teste acusa o código sem regra, e a lista da docs é conferida por teste. Desafio da vela, catálogo e gráfico já leem dessas fontes.
+
+**Desempenho.** A detecção é vetorizada e, durante a partida, só relê os últimos pregões de quem está com a camada aberta. O alcance da releitura cresce com os padrões de cinco velas. Medir antes e depois: a carga do histórico inteiro de uma ação e a atualização por pregão.
+
+**Aceite:** a atualização por pregão com os padrões novos fica no mesmo patamar de hoje, medida; o teste confere que a atualização incremental dá o mesmo resultado da leitura inteira; nenhum padrão existe em um lugar e falta em outro.
 
 ---
 
@@ -299,6 +498,11 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | — | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
 | **F456** | Feature | Opções e futuros | N43, N41 | — | — | — | Escolher o formato (opção da sala ou expansão), como se forma o preço e o que entra primeiro |
+| **F466** | Melhoria | Medidas a caminho redesenhado, com voto mais curto | N34, N15 | D29 | M30 · 5.2 | — | Rodar a crítica e as duas variantes pela impeccable, e escolher, inclusive se o Sim e o Não ficam na linha |
+| **F467** | Melhoria | Tela da estatal revista, com o resultado por ano | N34, N15 | — | M30 · 5.2 | — | Rodar a crítica e as duas variantes pela impeccable, e escolher o que sai por repetição |
+| **F468** | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | N23, N15 | — | M30 · 5.2 | [F467](#f467) | Fechar a análise de fluxo, rodar as duas variantes pela impeccable e escolher quais abas se juntam |
+| **F469** | Feature | Partida guiada do presidente | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | O roteiro fechado (objetivos, medida proposta, saltos no tempo) e se cabe em um tutorial de até 10 minutos ou vira dois: a eleição e o mandato |
+| **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | O roteiro fechado e o fim da história: uma assembleia ganha, uma emissão bem-sucedida ou o primeiro ano acima do CDI |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -508,6 +712,58 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - **Quem está do outro lado:** o formador de mercado, sempre.
 - **O que entra primeiro:** a compra de call e put tem perda limitada ao que se pagou; vender opção e operar futuro exigem garantia e chamada de margem.
 - **Como ensinar** a um leigo, com um tópico próprio no Como jogar.
+
+<a id="f466"></a>
+**F466 — Medidas a caminho redesenhado, com voto mais curto.** Serve N34 e N15; condicionado por D29. Do playtest de 23/12/2026: o cartão (`queue-card.tsx`) incomoda sem que dê para apontar um motivo único, e votar exige abrir "Ver a votação" e decidir lá dentro.
+
+**O que o desenho responde.** Crítica da tela de hoje pela impeccable e duas variantes, com a atual ao lado:
+- o que o jogador precisa saber em cada linha: o que é a medida, quando vota, se deve passar, qual é a posição dele e o que falta fazer;
+- **Sim e Não direto na linha.** A favor: são dois cliques a menos na ação mais comum. Contra: vota-se sem ler o efeito. Ponto de partida: os botões ficam na linha, com o efeito principal da medida escrito ao lado, a escolha aparece marcada e pode ser trocada até o dia da votação, e o diálogo continua para quem quer ler tudo;
+- a diferença entre presidente, líder de partido e quem não vota: cada um vê só a ação que tem.
+
+<a id="f467"></a>
+**F467 — Tela da estatal revista, com o resultado por ano.** Serve N34 e N15. Do playtest de 23/12/2026.
+
+**O que está ruim.**
+- O gráfico "Preço, lucro e dividendo por mês" (`state-company-chart-card.tsx`) mostra todos os meses desde a fundação, e a rota devolve todos: depois de anos, fica ilegível e cada vez mais pesado.
+- Preço, valor justo, dividendos e política aparecem repetidos entre os indicadores, o gráfico e a tabela dos meses.
+- "Política de dividendos" (`state-company-policy-card.tsx`) parece um conjunto de botões, mas é só leitura; quem muda é o presidente, em outro diálogo.
+
+**O que já dá para afirmar.** As barras de lucro e dividendo passam a ser de um ano, mês a mês, com seletor que abre no ano atual: doze barras cabem bem, então não é preciso agrupar por trimestre. A rota recebe o ano e devolve só ele; cada ano visto fica no cache. Isso resolve o peso sem a rolagem infinita do `useInfiniteQuery`, que serve para lista contínua, e aqui o jogador pula para um ano. A história desde a fundação fica numa linha só, a do preço contra o valor justo. O gráfico de barras nasce como componente comum, para a gestora usar igual.
+
+**O que o desenho responde,** pela impeccable, com duas variantes: a hierarquia da tela sem repetição; e a política de dividendos com cara de leitura para quem só olha e com um botão "Mudar" para o presidente.
+
+<a id="f468"></a>
+**F468 — Telas da gestora pelo caminho de quem compra e de quem administra.** Serve N23 e N15. Do playtest de 23/12/2026: para saber se uma gestora dá lucro é preciso cruzar várias telas, e quem está na tela de compra não vê o que decide a compra.
+
+**O que está ruim.**
+- O gráfico em destaque é o da cota e do patrimônio, e patrimônio cresce também quando entra dinheiro novo: não responde se ela lucra. O lucro mensal já vem do backend (`FundDetailsDTO.distributions`), mas aparece só em tabela.
+- O desempenho ao longo do tempo está no Relatório, longe de onde se compra a cota.
+- Visão geral, Relatório e Rendimentos repetem composição e proventos, e o Relatório é uma foto de um mês.
+
+**Análise de fluxo antes do desenho,** aba por aba (Suas ações, Visão geral, Carteira, Cotas, Rendimentos, Assembleia, Relatório, Configurações), com duas perguntas: quem usa isto, o cotista ou quem administra? Que decisão esta aba ajuda a tomar? Aba sem resposta própria se junta a outra.
+
+**Ponto de partida para as duas variantes:**
+- **Na compra da cota:** o lucro por mês em barras, o retorno contra o CDI e a composição em rosca (o gráfico de anel), com as taxas. É o que responde "vale a pena?".
+- **Visão geral absorve o Relatório:** o mês escolhido vira um seletor dentro dela, em vez de uma aba.
+- **Lucro em barras por ano,** no mesmo componente da estatal.
+- **Uma rosca só, no design system:** hoje ela está escrita dentro de `report-tab.tsx`.
+
+**Depois da estatal,** de onde vem o gráfico de barras por ano.
+
+<a id="f469"></a>
+**F469 — Partida guiada do presidente.** Serve N25 e N34; condicionado por D28. O jogador ganha uma eleição e governa, do começo ao fim, com o formato e a tela da "Primeira partida", que agradaram no playtest de 23/12/2026. É o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição.
+
+**Rascunho do roteiro:** entrar ou fundar um partido e escolher as promessas; fazer uma ação de campanha e ler a pesquisa; vencer; propor uma medida; contar os votos e negociar apoio; ver a votação; ler o efeito na Economia e na aprovação; chegar ao fim do mandato e ver o que as promessas cumpridas valeram.
+
+**Vem depois** do redesenho de "Medidas a caminho": a gravação guarda o que as telas leem, e mudar a tela depois obriga a regravar e a refazer o passo.
+
+<a id="f470"></a>
+**F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz, do começo ao fim, no formato da "Primeira partida".
+
+**Rascunho do roteiro:** fundar com capital próprio; escolher as taxas; montar a carteira da gestora; emitir cotas e ver os investidores entrarem; pagar rendimentos; ler o desempenho contra o CDI; enfrentar uma assembleia.
+
+**Vem depois** do balanceamento da gestora e do redesenho das telas dela: a gravação guarda os preços e o que as telas leem, e as duas coisas mudam nesta versão.
 
 ---
 
