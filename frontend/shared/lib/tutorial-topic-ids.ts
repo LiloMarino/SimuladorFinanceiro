@@ -60,7 +60,6 @@ export const TOPIC_IDS = [
   "portfolio-turnover",
   "turnover-impact",
   "score",
-  "sector-spread",
   "correlation",
   "backtest-futures",
   "selic-copom",

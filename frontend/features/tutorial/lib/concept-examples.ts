@@ -4152,43 +4152,6 @@ export function backtestFuturesExample() {
   };
 }
 
-/** Giro da carteira: o negociado, o patrimônio médio e as três voltas com uma venda com lucro. */
-export const PORTFOLIO_TURNOVER = {
-  equity: 100_000,
-  traded: 300_000,
-  rise: 0.1,
-  taxRate: 0.15,
-  exemption: 20_000,
-  /** Onde cada estilo começa; o último vai até o fim da régua. */
-  styles: [
-    { name: "Segura", from: 0 },
-    { name: "Moderado", from: 0.5 },
-    { name: "Ativo", from: 2 },
-    { name: "Muito ativo", from: 4 },
-  ],
-  scaleEnd: 6,
-} as const;
-
-/** O mesmo investimento parado e girado (vendido com lucro e recomprado), antes e depois de vender tudo no fim. */
-export function portfolioTurnoverExample() {
-  const { equity, traded, rise, taxRate } = PORTFOLIO_TURNOVER;
-  const sale = equity * (1 + rise);
-  const tax = (sale - equity) * taxRate;
-  const idle = [equity, sale, sale * (1 + rise)] as const;
-  const churned = [equity, sale - tax, (sale - tax) * (1 + rise)] as const;
-  return {
-    turnover: traded / equity,
-    sale,
-    profit: sale - equity,
-    tax,
-    idle,
-    churned,
-    gap: idle[2] - churned[2],
-    idleSold: idle[2] - (idle[2] - equity) * taxRate,
-    churnedSold: churned[2] - (churned[2] - churned[1]) * taxRate,
-  };
-}
-
 /**
  * Custo de impacto: o livro de quem vende uma ação pouco negociada, com o impacto da sala realista
  * (k·√(quantidade ÷ volume médio), que some pela curva (1 − idade/pregões)²).
@@ -4273,12 +4236,53 @@ export const BACKTEST_FUTURES_TIMELINE = storyline(
   [21, 3, { until: 42 }],
 );
 
+// Análise da carteira: retornos, Sharpe e Sortino, giro, nota e origem do resultado
+
+export const PORTFOLIO_RETURNS_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 22.35 }],
+  [22.4, 1, { until: 26.55 }],
+  [26.6, 2, { until: 34.55 }],
+  [34.6, 3, { until: 47.35 }],
+  [47.4, 4, { until: 64 }],
+);
+
+export const SHARPE_SORTINO_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 10.95 }],
+  [11, 1, { until: 21.35 }],
+  [21.4, 2, { until: 31.55 }],
+  [31.6, 3, { until: 40.55 }],
+  [40.6, 4, { until: 53 }],
+);
+
 export const PORTFOLIO_TURNOVER_TIMELINE = storyline(
   { until: 0 },
-  [0, 0, { until: 5 }],
-  [5, 1, { until: 11 }],
-  [11, 2, { until: 17 }],
-  [17, 3, { until: 22 }],
+  [0, 0, { until: 18.75 }],
+  [18.8, 1, { until: 29.35 }],
+  [29.4, 2, { until: 40.35 }],
+  [40.4, 3, { until: 51.15 }],
+  [51.2, 4, { until: 64.95 }],
+  [65, 5, { until: 73 }],
+);
+
+export const MATCH_SCORE_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 12.95 }],
+  [13, 1, { until: 22.15 }],
+  [22.2, 2, { until: 30.95 }],
+  [31, 3, { until: 37.95 }],
+  [38, 4, { until: 42.95 }],
+  [43, 5, { until: 58 }],
+);
+
+export const RETURN_SOURCES_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 3.95 }],
+  [4, 1, { until: 12.35 }],
+  [12.4, 2, { until: 16.55 }],
+  [16.6, 3, { until: 25.95 }],
+  [26, 4, { until: 36 }],
 );
 
 export const TURNOVER_IMPACT_TIMELINE = storyline(

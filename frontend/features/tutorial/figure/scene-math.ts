@@ -89,3 +89,9 @@ export function priceScale({
 }
 
 export type PriceScale = ReturnType<typeof priceScale>;
+
+/** A caixa de um gráfico de linha: a posição 0 fica na borda esquerda dela e a `n`, na direita. */
+export function lineScale(frame: Parameters<typeof priceScale>[0]): PriceScale {
+  const scale = priceScale(frame);
+  return { ...scale, x: (at) => frame.x + (at / frame.n) * frame.w };
+}

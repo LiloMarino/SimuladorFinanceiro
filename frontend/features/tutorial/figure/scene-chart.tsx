@@ -94,6 +94,7 @@ export function ScenePath({
   progress,
   className = "stroke-foreground",
   dash,
+  width = 2.5,
 }: {
   scale: PriceScale;
   values: readonly number[];
@@ -101,6 +102,7 @@ export function ScenePath({
   progress: number;
   className?: string;
   dash?: string;
+  width?: number;
 }) {
   const drawn = clamp(progress, 0, values.length - 1);
   if (drawn <= 0) return null;
@@ -115,7 +117,7 @@ export function ScenePath({
     <polyline
       points={points.map(([x, y]) => `${x},${y}`).join(" ")}
       fill="none"
-      strokeWidth={2.5}
+      strokeWidth={width}
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeDasharray={dash}

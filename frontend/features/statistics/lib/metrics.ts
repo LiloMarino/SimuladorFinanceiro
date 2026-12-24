@@ -168,7 +168,7 @@ export const EFFECTIVE_SECTORS: MetricInfo = {
   reading:
     "Quanto maior, mais diversificado. Abaixo de 2 é concentrado num setor só. Ações sem setor contam como um setor.",
   format: ratio,
-  topic: "sector-spread",
+  topic: "diversification",
 };
 
 export const SECTOR_PROFIT: MetricInfo = {
@@ -179,7 +179,7 @@ export const SECTOR_PROFIT: MetricInfo = {
   example: "Ex.: comprou R$ 3.000 de bancos, vendeu R$ 1.280 e ainda tem R$ 2.100 → +R$ 380.",
   reading: "Verde é setor que deu lucro; vermelho, prejuízo.",
   format: (value) => displayMoney(value),
-  topic: "sector-spread",
+  topic: "diversification",
 };
 
 export const MONTHLY_VOLUME: MetricInfo = {
