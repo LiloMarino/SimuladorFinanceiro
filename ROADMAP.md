@@ -43,7 +43,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 | — | Alto | Médio | ⏳ |
-| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | — | — | — | 🔍 |
@@ -98,6 +97,7 @@
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478), [F479](#f479) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
+| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
@@ -148,7 +148,7 @@
 | 16 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ✅ Concluído |
 | 17 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
 | 18 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
-| 19 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | ⏳ Pendente |
+| 19 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | — | ✅ Concluído |
 | 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | ⏳ Pendente |
 | 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | ⏳ Pendente |
 | 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | ✅ Concluído |
@@ -209,9 +209,10 @@
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 · 8º | 0 | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 · 9º | 0 | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 · 10º | 0 | Alto | Bom | ⏳ |
-| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | Alto | Bom | ⏳ |
+| [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 · 20º | 1 | Médio | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | Médio | Bom | ⏳ |
+| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 · 26º | 0 | Alto | Médio | ⏳ |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 · 28º | 0 | Médio | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
@@ -224,6 +225,7 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | 0 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | 0 | — | — | 🔍 |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | 0 | — | — | 🔍 |
+| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | 0 | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | 0 | — | — | 🔍 |
 
 ---
@@ -239,7 +241,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | D29 | M30 · 5.2 | [F447](#f447) | Alto | Alto | Médio | Médio |
-| **F447** | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | N23 | — | M30 · 5.2 | [F446](#f446) | Alto | Alto | Alto | Bom |
 | **F448** | Melhoria | Taxa e distribuição que pesam na escolha do cotista | N23 | — | M30 · 5.2 | [F447](#f447) | Médio | Médio | Alto | Bom |
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
@@ -333,32 +334,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Fora do card:** o Fundo Soberano, que é dinheiro público, e a estratégia automática da gestora.
 
 **Aceite:** a operação da gestora paga aluguel e juro, recebe a chamada e é cortada como a pessoal; a que passa do limite do tipo ou tem menos de 10% com quem administra é recusada com o motivo; uma alta que zera o patrimônio fecha a gestora sem deixar dívida para cotista nem gestor.
-
-<a id="f447"></a>
-**F447 — Dinheiro dos investidores com limite na emissão de cotas.** Serve N23. Depende da cota que oscila todo dia (F446), porque a média dos fechamentos só dilui uma compra manipulada quando o preço volta à referência. Do playtest de 23/12: dá para ganhar a partida em poucos anos repetindo a emissão de cotas.
-
-**Como o ciclo funciona.** Quem administra funda a gestora, aplica em renda fixa, compra as cotas que sobraram para criar ágio, emite de novo e repete. Cada regra funciona como foi escrita; juntas, elas criam dinheiro:
-- O formador compra a sobra da emissão com caixa sintético, sem limite (`_maker_buys_leftover` em `backend/features/funds/fund_book.py`, `subscribe_maker` em `backend/core/maker_account.py`).
-- O quanto ele compra vem do maior entre o desempenho e o ágio (`maker_attractiveness`), e o ágio vem do último negócio, de qualquer tamanho e idade.
-- Cada emissão pode dobrar as cotas (`ISSUANCE_LIMIT`), sem intervalo entre elas, e as taxas incidem sobre todas as cotas.
-
-**Medido em duas partidas:** uma gestora foi de R$ 40 mil a R$ 1,7 bilhão em seis anos, com 20 emissões, R$ 1,485 bilhão vindo do formador e 99,9% das cotas nas mãos dele. Na outra, cerca de R$ 22 mil em cotas compradas pelo fundador seguraram um ágio de 19,5% por quatro meses, e a emissão seguinte vendeu R$ 999 mil ao formador.
-
-**Decidido.**
-- **Um bolso finito, comum a todas as gestoras.** É o dinheiro dos investidores de fora da sala, e ele paga o dinheiro novo que entra numa gestora: a sobra da emissão e a parte do formador na oferta de abertura (`_open_offer`), porque sem ela fundar gestoras em série repetiria o ciclo. Bolso vazio é emissão que não vende. O modelo é o [Realistic Money Supply](https://www.capitalismlab.com/banking-dlc/realistic-money-supply/) do Capitalism Lab.
-- **O tamanho acompanha o que a sala aportou:** R$ 2 para cada R$ 1 de caixa inicial e de aporte mensal, de pessoas e bots. Quatro jogadores com R$ 10 mil e R$ 500 por mês dão R$ 80 mil no começo e cerca de R$ 320 mil em 5 anos. Contar só o caixa inicial deixaria o bolso parado enquanto a sala cresce. O aportado é a mesma conta do "Retorno sobre o aportado".
-- **Cresce com o PIB nominal:** a cada mês, o que já entrou no bolso cresce 1/12 da soma do PIB em 4 trimestres com o IPCA em 12 meses, entre 0% e 15% ao ano. Com PIB de 2% e IPCA de 5%, são 7% ao ano. O máximo impede uma disparada da economia de encher o bolso.
-- **O livro diário fica fora do bolso.** O formador continua comprando e vendendo cota no livro como hoje, sem limite, para nenhum cotista ficar preso. A venda dele no livro também não devolve dinheiro ao bolso: se devolvesse, comprar e vender em círculo o encheria de graça. O que volta ao bolso é o rendimento que as gestoras pagam ao formador.
-- **Duas emissões que fecham no mesmo dia** dividem o bolso na proporção do que cada uma venderia sem o limite.
-- **Aparece na tela:** quanto há no bolso e quanto está livre, antes de emitir.
-- **Regra do lobby, ligada por padrão.** Desligada, o formador compra sem limite, como hoje. A partida salva antes da regra continua com ela desligada: as regras moram num JSON, e o campo ausente assume o padrão do DTO, então a migration grava "desligada" nas partidas que já existem.
-- **O ágio que conta na emissão é a média simples dos fechamentos dos últimos 20 pregões**, com o bolso ligado ou desligado: um dia manipulado pesa 1/20. A média ponderada por quantidade (`ranking_price`) não serve aqui, porque numa cota quase sem negócio a compra do fundador é a janela inteira.
-
-**O que isso revê:** o ágio da emissão pelo fechamento anterior ao anúncio e a compra da sobra sem limite, escolhidos quando a emissão ganhou compradores automáticos.
-
-**A medir na implementação.** O 2 é ponto de partida, e o risco é travar a gestora honesta: a medição compara 2 e 3 e fica com o menor que passa no aceite. A venda aos poucos no livro continua sem limite; a medição diz quanto dinheiro o fundador tira por ali.
-
-**Aceite:** a receita repetida na partida de teste, com o antes e o depois de duas medidas: a parte do patrimônio da gestora que veio do formador e o que o fundador recebeu em taxas. Uma gestora que só investe bem, sem o ciclo, ainda vende as primeiras emissões.
 
 <a id="f448"></a>
 **F448 — Taxa e distribuição que pesam na escolha do cotista.** Serve N23. Depende do dinheiro dos investidores com limite (F447): com dinheiro infinito, ninguém precisa escolher entre duas gestoras. Do playtest de 23/12: cobrar menos ou distribuir mais não dá vantagem nenhuma sobre a gestora concorrente.
@@ -903,6 +878,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 |
+| **F447** | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | N23 | — | M30 · 5.2 |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
@@ -932,6 +908,32 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - **Estatal:** a queixa de que ela também varia pouco é medida antes, na mesma partida de teste. O card só mexe nela se a medida confirmar.
 
 **Aceite:** numa partida de teste de dois anos, a cota fecha diferente do dia anterior em pelo menos 95% dos pregões, e o ágio de uma compra forte isolada some no pregão seguinte sem negócio.
+
+<a id="f447"></a>
+**F447 — Dinheiro dos investidores com limite na emissão de cotas.** Serve N23. Depende da cota que oscila todo dia (F446), porque a média dos fechamentos só dilui uma compra manipulada quando o preço volta à referência. Do playtest de 23/12: dá para ganhar a partida em poucos anos repetindo a emissão de cotas.
+
+**Como o ciclo funciona.** Quem administra funda a gestora, aplica em renda fixa, compra as cotas que sobraram para criar ágio, emite de novo e repete. Cada regra funciona como foi escrita; juntas, elas criam dinheiro:
+- O formador compra a sobra da emissão com caixa sintético, sem limite (`_maker_buys_leftover` em `backend/features/funds/fund_book.py`, `subscribe_maker` em `backend/core/maker_account.py`).
+- O quanto ele compra vem do maior entre o desempenho e o ágio (`maker_attractiveness`), e o ágio vem do último negócio, de qualquer tamanho e idade.
+- Cada emissão pode dobrar as cotas (`ISSUANCE_LIMIT`), sem intervalo entre elas, e as taxas incidem sobre todas as cotas.
+
+**Medido em duas partidas:** uma gestora foi de R$ 40 mil a R$ 1,7 bilhão em seis anos, com 20 emissões, R$ 1,485 bilhão vindo do formador e 99,9% das cotas nas mãos dele. Na outra, cerca de R$ 22 mil em cotas compradas pelo fundador seguraram um ágio de 19,5% por quatro meses, e a emissão seguinte vendeu R$ 999 mil ao formador.
+
+**Decidido.**
+- **Um bolso finito, comum a todas as gestoras.** É o dinheiro dos investidores de fora da sala, e ele paga o dinheiro novo que entra numa gestora: a sobra da emissão e a parte do formador na oferta de abertura (`_open_offer`), porque sem ela fundar gestoras em série repetiria o ciclo. Bolso vazio é emissão que não vende. O modelo é o [Realistic Money Supply](https://www.capitalismlab.com/banking-dlc/realistic-money-supply/) do Capitalism Lab.
+- **O tamanho acompanha o que a sala aportou:** R$ 2 para cada R$ 1 de caixa inicial e de aporte mensal, de pessoas e bots. Quatro jogadores com R$ 10 mil e R$ 500 por mês dão R$ 80 mil no começo e cerca de R$ 320 mil em 5 anos. Contar só o caixa inicial deixaria o bolso parado enquanto a sala cresce. O aportado é a mesma conta do "Retorno sobre o aportado".
+- **Cresce com o PIB nominal:** a cada mês, o que já entrou no bolso cresce 1/12 da soma do PIB em 4 trimestres com o IPCA em 12 meses, entre 0% e 15% ao ano. Com PIB de 2% e IPCA de 5%, são 7% ao ano. O máximo impede uma disparada da economia de encher o bolso.
+- **O livro diário fica fora do bolso.** O formador continua comprando e vendendo cota no livro como hoje, sem limite, para nenhum cotista ficar preso. A venda dele no livro também não devolve dinheiro ao bolso: se devolvesse, comprar e vender em círculo o encheria de graça. O que volta ao bolso é o rendimento que as gestoras pagam ao formador.
+- **Duas emissões que fecham no mesmo dia** dividem o bolso na proporção do que cada uma venderia sem o limite.
+- **Aparece na tela:** quanto há no bolso e quanto está livre, antes de emitir.
+- **Regra do lobby, ligada por padrão.** Desligada, o formador compra sem limite, como hoje. A partida salva antes da regra continua com ela desligada: as regras moram num JSON, e o campo ausente assume o padrão do DTO, então a migration grava "desligada" nas partidas que já existem.
+- **O ágio que conta na emissão é a média simples dos fechamentos dos últimos 20 pregões**, com o bolso ligado ou desligado: um dia manipulado pesa 1/20. A média ponderada por quantidade (`ranking_price`) não serve aqui, porque numa cota quase sem negócio a compra do fundador é a janela inteira.
+
+**O que isso revê:** o ágio da emissão pelo fechamento anterior ao anúncio e a compra da sobra sem limite, escolhidos quando a emissão ganhou compradores automáticos.
+
+**A medir na implementação.** O 2 é ponto de partida, e o risco é travar a gestora honesta: a medição compara 2 e 3 e fica com o menor que passa no aceite. A venda aos poucos no livro continua sem limite; a medição diz quanto dinheiro o fundador tira por ali.
+
+**Aceite:** a receita repetida na partida de teste, com o antes e o depois de duas medidas: a parte do patrimônio da gestora que veio do formador e o que o fundador recebeu em taxas. Uma gestora que só investe bem, sem o ciclo, ainda vende as primeiras emissões.
 
 <a id="f450"></a>
 **F450 — Tesouro Selic na renda fixa automática e no rebalanceamento.** Serve N4. Do playtest de 23/12: não dá para mandar a estratégia aplicar todo o caixa no Tesouro Selic. O título já existe no jogo (`backend/features/fixed_income/treasury.py`, três anos, SELIC + 0,10 ponto), e nenhuma regra justifica a ausência dele.
