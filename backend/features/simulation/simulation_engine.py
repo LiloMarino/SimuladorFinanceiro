@@ -1211,13 +1211,10 @@ class SimulationEngine:
                 held_after = held + quantity if buying else held - quantity
         # Sem posição, o preço estimado é a melhor marcação do que a ordem compra
         mark = self.get_current_price(position) if position else (price or Decimal(0))
-        # Só a posição no ativo e o caixa mudam: o patrimônio depois troca uma pela outra
-        assets_after = (
-            self.assets_value(client_id)
-            - cash
-            + cash_after
-            + (held_after - held) * mark
-        )
+        # A ordem troca dinheiro por ativo ao preço dela, venha o dinheiro do caixa, da garantia ou do
+        # empréstimo: o patrimônio muda só pela distância entre esse preço e a marcação
+        gain = quantity * mark - total
+        assets_after = self.assets_value(client_id) + (gain if buying else -gain)
         refusal = MARGIN_BUY_WHILE_SHORT_REFUSAL if margin_refused else None
         if exposure is not None and plan is not None and refusal is None:
             refusal = exposure.refusal(plan.own_cash + plan.own_fi)

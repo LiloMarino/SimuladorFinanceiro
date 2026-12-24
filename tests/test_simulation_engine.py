@@ -35,6 +35,7 @@ from backend.core.runtime.event_manager import EventManager
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.statistics.cache import ReportCache
+from backend.features.variable_income import leverage as leverage_module
 from backend.features.variable_income.entities.candle import Candle
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import LeveredState
@@ -505,6 +506,54 @@ def test_preview_limit_buy_above_the_guarantee_reserves_only_what_it_does_not_pa
     preview = engine.preview_order(PLAYER, "ABCD", OrderAction.BUY, Decimal(10), 20.0)
 
     assert preview.cash_after == Decimal("830")
+
+
+def test_preview_short_sale_keeps_the_networth_as_the_base_of_the_share(player_book):
+    """Vender 20 a R$ 12 tendo 10: 10 saem da carteira e 10 abrem vendidas (R$ 120). A garantia presa segue no patrimônio."""
+    engine = _next_day_engine()
+    engine.matching_engine.market_data.add_candle(
+        Candle("ABCD", TODAY, open=11, high=12.5, low=10.5, close=12, volume=100)
+    )
+    assets_before = engine.assets_value(PLAYER)
+
+    preview = engine.preview_order(
+        PLAYER, "ABCD", OrderAction.SELL, Decimal(20), 12.0, leveraged=True
+    )
+
+    assert preview.held_after == -10
+    assert preview.networth_share_after == Decimal(-120) / assets_before
+
+
+def test_preview_margin_buy_keeps_the_networth_as_the_base_of_the_share(
+    player_book, monkeypatch: pytest.MonkeyPatch
+):
+    """Comprar 100 a R$ 12 com margem: 110 ações (R$ 1.320) sobre o patrimônio de antes, sem contar o empréstimo como riqueza."""
+    monkeypatch.setattr(
+        leverage_module, "annual_index_rate", lambda *_args: Decimal("0.12")
+    )
+    engine = _next_day_engine()
+    engine.matching_engine.market_data.add_candle(
+        Candle("ABCD", TODAY, open=11, high=12.5, low=10.5, close=12, volume=100)
+    )
+    assets_before = engine.assets_value(PLAYER)
+
+    preview = engine.preview_order(
+        PLAYER, "ABCD", OrderAction.BUY, Decimal(100), 12.0, leveraged=True
+    )
+
+    assert preview.held_after == 110
+    assert preview.networth_share_after == Decimal(1320) / assets_before
+
+
+def test_preview_partial_buyback_counts_the_released_guarantee_once(player_book):
+    """Recomprar 4 das 10 vendidas a R$ 12: ficam 6 vendidas (R$ 72), e a garantia que volta ao caixa já era do patrimônio."""
+    engine = _engine_with_short()
+    assets_before = engine.assets_value(PLAYER)
+
+    preview = engine.preview_order(PLAYER, "ABCD", OrderAction.BUY, Decimal(4), 12.0)
+
+    assert preview.held_after == -6
+    assert preview.networth_share_after == Decimal(-72) / assets_before
 
 
 def test_preview_margin_limit_buy_with_a_short_is_refused(player_book):
