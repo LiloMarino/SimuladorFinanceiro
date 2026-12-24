@@ -1748,14 +1748,7 @@ class FundBook:
     def _assets_without(self, fund: Fund, other: Fund) -> Decimal:
         """O patrimônio líquido da carteira de `fund` sem as cotas de `other` que ela tenha."""
         engine = self._engine
-        balance = engine.balance_sheet(fund.account.client_id)
-        net = (
-            balance.total_cash
-            + self._reserved_for_buyback(fund)
-            + balance.total_equity
-            + balance.total_fixed
-            - balance.total_debt
-        )
+        net = self._net_worth(fund.account.client_id)
         position = engine.broker.get_positions(fund.account.client_id).get(other.ticker)
         if position is not None and position.size > 0:
             net -= engine.get_current_price(position) * position.size
@@ -3173,26 +3166,17 @@ class FundBook:
         return position.size if position else Decimal(0)
 
     def _nav(self, fund: Fund) -> Decimal | None:
-        """O PL por cota pelo balanço da carteira da gestora."""
-        balance = self._engine.balance_sheet(fund.account.client_id)
+        """O PL por cota pelo balanço da carteira da gestora, com o caixa que as ordens
+        pendentes seguram: ele ainda é patrimônio dela."""
+        client_id = fund.account.client_id
+        balance = self._engine.balance_sheet(client_id)
         return nav_per_quota(
-            balance.total_cash + self._reserved_for_buyback(fund),
+            balance.total_cash + self._engine.broker.reserved_cash_of(client_id),
             balance.total_equity,
             balance.total_fixed,
             balance.total_debt,
             fund.account.quotas,
         )
-
-    def _reserved_for_buyback(self, fund: Fund) -> Decimal:
-        """O caixa que a ordem de recompra aberta guarda: ele ainda é patrimônio da gestora."""
-        order = fund.buyback_order
-        if (
-            fund.buyback is None
-            or order is None
-            or order.status not in (OrderStatus.PENDING, OrderStatus.PARTIAL)
-        ):
-            return Decimal(0)
-        return to_decimal(order.price) * order.remaining
 
     def listed_candles(self, today: date) -> list[CandleDTO]:
         """A última vela de cada cota listada, da memória do motor.

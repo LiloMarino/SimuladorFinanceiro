@@ -511,6 +511,39 @@ def test_the_holdings_less_the_four_debts_are_the_net_worth(started):  # noqa: F
     ] == [OTHER_STOCK]
 
 
+def test_a_pending_order_moves_the_cash_without_moving_the_net_worth(
+    started,  # noqa: F811
+):
+    """A ordem limitada separa o dinheiro da compra: a carteira mostra a reserva numa linha
+    própria, e o valor da cota é o mesmo antes, durante e depois da espera."""
+    match = _match()
+    match.give(match.ana, match.tenth())
+    account, fund_id = match.account(), match.fund().terms.id
+    before = open_page(match.sim, match.ana, fund_id)
+    order = LimitOrder(
+        client_id=account,
+        ticker=STOCK,
+        price=float(match.price(STOCK) / 2),
+        size=Decimal(10),
+        action=BUY,
+        placed_on=match.sim._current_date,
+    )
+    match.sim.create_order(order)
+
+    waiting = open_page(match.sim, match.ana, fund_id)
+    held = {c.asset_class: c.value for c in waiting.composition}
+    assert held["reserved"] == order.reserved_cash > 0
+    assert held["cash"] == match.sim._engine.get_cash(account)
+    assert sum(held.values()) - _debts(waiting.fees) == waiting.leverage.net_worth
+    assert waiting.leverage.net_worth == before.leverage.net_worth
+    assert waiting.nav == before.nav
+
+    match.sim.cancel_order(order_id=order.id, client_id=account)
+    after = open_page(match.sim, match.ana, fund_id)
+    assert "reserved" not in {c.asset_class for c in after.composition}
+    assert after.nav == before.nav
+
+
 def test_the_report_keeps_the_collateral_and_the_debts_of_its_last_session(
     started,  # noqa: F811
 ):

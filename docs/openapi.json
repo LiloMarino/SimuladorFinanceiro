@@ -31535,6 +31535,7 @@
           "stocks",
           "fixed_income",
           "treasury",
+          "reserved",
           "collateral"
         ]
       },

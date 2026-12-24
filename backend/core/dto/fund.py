@@ -287,9 +287,9 @@ class FundRoomItemDTO(FundSummaryDTO):
 # Quem tem cotas: jogador, bot ou o formador de mercado
 type FundHolderKind = Literal["player", "bot", "maker"]
 # As classes em que a gestora mantém patrimônio: o Tesouro à parte da renda fixa de crédito,
-# e o caixa separado em garantia das vendas a descoberto
+# e o caixa separado pelas ordens pendentes e pela garantia das vendas a descoberto
 type FundHoldingClass = Literal[
-    "cash", "stocks", "fixed_income", "treasury", "collateral"
+    "cash", "stocks", "fixed_income", "treasury", "reserved", "collateral"
 ]
 type FundMovementType = Literal[
     "contribution",

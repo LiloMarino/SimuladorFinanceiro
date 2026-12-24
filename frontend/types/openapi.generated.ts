@@ -10435,7 +10435,7 @@ export interface components {
         /** @enum {string} */
         FundHolderKind: "player" | "bot" | "maker";
         /** @enum {string} */
-        FundHoldingClass: "cash" | "stocks" | "fixed_income" | "treasury" | "collateral";
+        FundHoldingClass: "cash" | "stocks" | "fixed_income" | "treasury" | "reserved" | "collateral";
         /**
          * FundIdentityDTO
          * @description A identidade da gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida.

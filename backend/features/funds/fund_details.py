@@ -114,7 +114,7 @@ def positions_of(lines: Iterable[Line]) -> list[FundPositionDTO]:
 
 def composition_of(lines: Iterable[Line]) -> list[FundCompositionDTO]:
     """O patrimônio somado por classe, na mesma ordem. As quatro classes da carteira saem
-    sempre; a garantia, quando a gestora tem alguma."""
+    sempre; o caixa reservado e a garantia, quando a gestora tem algum."""
     lines = list(lines)
     total = sum((line[4] for line in lines), Decimal(0))
     by_class: dict[FundHoldingClass, Decimal] = defaultdict(Decimal)
@@ -126,9 +126,16 @@ def composition_of(lines: Iterable[Line]) -> list[FundCompositionDTO]:
             value=by_class[asset_class],
             fraction=ratio(by_class[asset_class], total),
         )
-        for asset_class in (*_CLASSES, "collateral")
+        for asset_class in (*_CLASSES, "reserved", "collateral")
         if asset_class in _CLASSES or asset_class in by_class
     ]
+
+
+def reserved_lines(value: Decimal) -> list[Line]:
+    """A linha do caixa que as ordens pendentes seguram; sem reserva, nenhuma."""
+    if value <= 0:
+        return []
+    return [(None, "Caixa reservado em ordens", "reserved", None, value)]
 
 
 def collateral_lines(value: Decimal) -> list[Line]:
@@ -409,7 +416,7 @@ class FundDetailsBuilder:
     # =========================
 
     def _live_lines(self, fund: Fund) -> list[Line]:
-        """O caixa, a garantia e cada posição que a gestora tem, pelo valor de hoje. A venda a
+        """O caixa livre e o separado e cada posição que a gestora tem, pelo valor de hoje. A venda a
         descoberto é dívida e fica com as outras."""
         engine = self._engine
         client = fund.account.client_id
@@ -430,6 +437,7 @@ class FundDetailsBuilder:
             self._fixed_line(held, engine.current_date, quotes)
             for held in engine.fixed_broker.get_fixed_positions(client).values()
         )
+        lines.extend(reserved_lines(engine.broker.reserved_cash_of(client)))
         lines.extend(collateral_lines(engine.leverage.collateral_cash(client)))
         return lines
 
