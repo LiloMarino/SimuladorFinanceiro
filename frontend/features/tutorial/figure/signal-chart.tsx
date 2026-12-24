@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { clamp, lerp } from "../figure/scene-math";
-import { Bounce } from "../figure/shapes";
-import { SvgText } from "../figure/svg-text";
+import { clamp, lerp } from "./scene-math";
+import { Bounce } from "./shapes";
+import { SvgText } from "./svg-text";
 import { inView, signedChange, type ChartScale, type Series, valueAt } from "./signal-scale";
 
 /** A grade dos preços e os dias do eixo. Os dias de `pills` têm placa própria e cedem o lugar do número. */

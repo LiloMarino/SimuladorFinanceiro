@@ -1,5 +1,5 @@
 import { displaySignedPercent } from "@/shared/lib/utils/display";
-import { lerp } from "../figure/scene-math";
+import { lerp } from "./scene-math";
 
 /** Um valor por dia, a partir do dia 1; nulo onde a série ainda não existe. */
 export type Series = readonly (number | null)[];

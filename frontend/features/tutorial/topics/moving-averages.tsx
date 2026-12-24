@@ -10,8 +10,8 @@ import { useElementSize } from "../figure/use-element-size";
 import { LONG_PERIOD, MOVING_AVERAGES_TIMELINE, SHORT_PERIOD } from "../lib/concept-examples";
 import { averagesReading, READING_STAKE } from "../lib/indicator-examples";
 import type { IllustrationProps } from "../lib/topics";
-import { ChartGrid, DayDrop, PlotClip, SeriesLine, SignalMark, StretchResult } from "./signal-chart";
-import { chartScale, inView, signedChange, valueAt, type Camera, type ChartScale } from "./signal-scale";
+import { ChartGrid, DayDrop, PlotClip, SeriesLine, SignalMark, StretchResult } from "../figure/signal-chart";
+import { chartScale, inView, signedChange, valueAt, type Camera, type ChartScale } from "../figure/signal-scale";
 
 const { closes, short, long, trend, side } = averagesReading();
 const TREND = trend.trades[0]!;
