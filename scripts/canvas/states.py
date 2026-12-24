@@ -5062,49 +5062,66 @@ def how_to_play_topic(page: Page, title: str) -> None:
     dismiss_topic(page)
     page.get_by_role("button", name=re.compile("Como jogar")).first.click()
     dialog = page.get_by_role("dialog")
-    dialog.get_by_role("button", name=re.compile(f"^{title}")).click()
+    dialog.get_by_role("button", name=re.compile(f"^{re.escape(title)}")).click()
     expect(dialog.get_by_role("heading", name=title).first).to_be_visible()
     # A figura é carregada sob demanda: o esqueleto sai quando ela chega
     dialog.locator("[aria-busy=true]").wait_for(state="hidden")
 
 
-def how_to_play_risk_rating(page: Page) -> None:
-    how_to_play_topic(page, "Nota de risco")
+# Os tópicos com cena animada: o nome do estado e o título que abre cada um
+HOW_TO_PLAY_TOPICS = {
+    "risco-e-retorno": "Risco e retorno",
+    "inflacao": "Inflação e poder de compra",
+    "juros-compostos": "Juros compostos",
+    "liquidez-e-prazo": "Liquidez e prazo",
+    "ordem-a-mercado-e-limitada": "Ordem a mercado e limitada",
+    "preco-medio": "Preço médio",
+    "ir-na-venda": "IR na venda e isenção",
+    "stop-loss": "Stop loss",
+    "stop-a-mercado-ou-limitada": "Stop a mercado ou limitada",
+    "alvo-e-protecao": "Alvo e proteção",
+    "medias-moveis": "Médias móveis",
+    "bollinger": "Bandas de Bollinger",
+    "ifr": "IFR · Índice de Força Relativa",
+    "estocastico": "Estocástico",
+    "ifr-ou-estocastico": "IFR ou estocástico?",
+    "macd": "MACD",
+    "atr": "ATR · amplitude média",
+    "obv": "OBV · saldo de volume",
+    "resumo-tecnico": "Resumo técnico",
+    "padrao-de-vela": "Como ler um padrão de vela",
+    "alavancagem": "Alavancagem",
+    "comprar-com-margem": "Comprar com margem",
+    "vender-a-descoberto": "Vender a descoberto",
+    "corte-de-perdas": "Corte de perdas forçado",
+    "quitar-antes": "Quitar antes e custo da dívida",
+    "nota-de-risco": "Nota de risco",
+    "ir-e-iof": "IR e IOF da renda fixa",
+    "marcacao-a-mercado": "Marcação a mercado",
+    "juro-real": "Juro real e inflação",
+    "agio-e-pvp": "Ágio e P/VP",
+    "taxa-de-administracao": "Taxa de administração",
+    "taxa-de-performance": "Taxa de performance e marca d'água",
+    "rendimento-da-gestora": "Rendimento da gestora",
+    "controle-da-gestora": "Controle da gestora",
+    "fusao-de-gestoras": "Fusão de gestoras",
+    "previsao-da-meta": "A previsão da meta",
+    "retorno-anual-e-acumulado": "Retorno anual e acumulado",
+    "sharpe-e-sortino": "Índices de Sharpe e Sortino",
+    "giro": "Giro da carteira",
+    "nota-da-partida": "A nota da partida",
+    "origem-do-retorno": "De onde veio o retorno",
+    "correlacao": "Correlação",
+    "carreira-do-recem-formado": "A carreira do Recém-formado",
+}
 
 
-def how_to_play_leverage(page: Page) -> None:
-    how_to_play_topic(page, "Alavancagem")
+def how_to_play(title: str) -> Callable[[Page], None]:
+    def recipe(page: Page) -> None:
+        how_to_play_topic(page, title)
 
-
-def how_to_play_moving_averages(page: Page) -> None:
-    """Médias móveis no fecho: a mesma regra em dois quadros, com tendência e de lado."""
-    how_to_play_topic(page, "Médias móveis")
-
-
-def how_to_play_forced_loss_cut(page: Page) -> None:
-    how_to_play_topic(page, "Corte de perdas forçado")
-
-
-def how_to_play_correlation(page: Page) -> None:
-    how_to_play_topic(page, "Correlação")
-
-
-def how_to_play_compound_interest(page: Page) -> None:
-    how_to_play_topic(page, "Juros compostos")
-
-
-def how_to_play_margin_buy(page: Page) -> None:
-    how_to_play_topic(page, "Comprar com margem")
-
-
-def how_to_play_risk_return(page: Page) -> None:
-    """Risco e retorno no último passo: o gráfico de linhas desenhado e o cartão do passo atual com o anel inteiro."""
-    how_to_play_topic(page, "Risco e retorno")
-
-
-def how_to_play_graduate_career(page: Page) -> None:
-    """A carreira do Recém-formado no fecho: a escada completa e os quatro tanques com tudo o que entrou."""
-    how_to_play_topic(page, "A carreira do Recém-formado")
+    recipe.__doc__ = f"{title} no fecho da cena."
+    return recipe
 
 
 def achievement_toast(page: Page) -> None:
@@ -6116,15 +6133,10 @@ STATES: dict[str, Callable[[Page], None]] = {
     "bots/configuracao-aberta": bot_preset_picker,
     "bots/lote-pela-nota": bot_batch_score_draw,
     "bots/sala-com-bots": lobby_with_bots,
-    "como-jogar/nota-de-risco": how_to_play_risk_rating,
-    "como-jogar/alavancagem": how_to_play_leverage,
-    "como-jogar/medias-moveis": how_to_play_moving_averages,
-    "como-jogar/corte-de-perdas": how_to_play_forced_loss_cut,
-    "como-jogar/correlacao": how_to_play_correlation,
-    "como-jogar/juros-compostos": how_to_play_compound_interest,
-    "como-jogar/comprar-com-margem": how_to_play_margin_buy,
-    "como-jogar/risco-e-retorno": how_to_play_risk_return,
-    "como-jogar/carreira-do-recem-formado": how_to_play_graduate_career,
+    **{
+        f"como-jogar/{slug}": how_to_play(title)
+        for slug, title in HOW_TO_PLAY_TOPICS.items()
+    },
     "conquista/aviso": achievement_toast,
     "conquista/destaque": achievement_highlight,
     "conquistas/padrao": achievements_default,
