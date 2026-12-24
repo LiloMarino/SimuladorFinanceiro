@@ -22,6 +22,7 @@ INDEXER_KEY = "indexer"
 TERM_KEY = "term"
 
 CDI = "cdi"
+SELIC = "selic"
 IPCA = "ipca"
 PREFIXED = "prefixed"
 DEFAULT_INDEXER = CDI
@@ -34,12 +35,17 @@ TERM_YEARS = (1, 2, 3, 5, 10, 20)
 
 INDEXERS = {
     CDI: RateIndexType.CDI,
+    SELIC: RateIndexType.SELIC,
     IPCA: RateIndexType.IPCA,
     PREFIXED: RateIndexType.PREFIXADO,
 }
 
 # Os indexadores sem oferta de liquidez diária, com o nome que o erro usa
-NO_DAILY_LIQUIDITY = {IPCA: "O IPCA+", PREFIXED: "O prefixado"}
+NO_DAILY_LIQUIDITY = {
+    SELIC: "A SELIC",
+    IPCA: "O IPCA+",
+    PREFIXED: "O prefixado",
+}
 
 
 def _term_options() -> tuple[StrategyParamOptionDTO, ...]:
@@ -97,15 +103,16 @@ class FixedIncome(BaseStrategy):
     summary = "Todo o dinheiro na renda fixa que você escolher."
     description = (
         "Aplica o caixa parado, a cada dia, numa oferta de renda fixa do indexador "
-        "e do prazo que você escolher: CDI, IPCA+ ou prefixado, com a melhor taxa "
-        "depois do imposto, só liquidez diária ou o vencimento mais perto de 1 a 20 "
-        "anos. Com o CDI e qualquer vencimento, é a régua para comparar as outras "
+        "e do prazo que você escolher: CDI, SELIC, IPCA+ ou prefixado, com a melhor "
+        "taxa depois do imposto, só liquidez diária ou o vencimento mais perto de 1 a "
+        "20 anos. Com o CDI e qualquer vencimento, é a régua para comparar as outras "
         "estratégias."
     )
     group = StrategyGroup.REFERENCE
     term_hint = (
         "CDI é a taxa de juros que os bancos cobram entre si, a régua da renda fixa. "
         "Um título que paga 100% do CDI rende o mesmo que ela; 110% rende 10% a mais. "
+        "SELIC é a taxa básica do país, e o Tesouro Selic paga ela mais uma taxa pequena. "
         "IPCA+ paga a inflação mais uma taxa fixa; prefixado trava a taxa na compra."
     )
     params = (
@@ -123,6 +130,17 @@ class FixedIncome(BaseStrategy):
                         "O título rende uma porcentagem do CDI, a taxa básica do dia. "
                         "Ex.: com o CDI a 10% ao ano, um título de 100% do CDI rende "
                         "10% ao ano e um de 110% rende 11%."
+                    ),
+                ),
+                StrategyParamOptionDTO(
+                    value=SELIC,
+                    label="SELIC",
+                    summary="O Tesouro Selic: a taxa básica mais uma taxa pequena.",
+                    hint=(
+                        "Aplica no Tesouro Selic, o título do governo que rende a SELIC "
+                        "mais uma taxa pequena. Ex.: com a SELIC a 10% ao ano e taxa de "
+                        "0,10%, rende cerca de 10,1% ao ano. O título vence em cerca de "
+                        "3 anos."
                     ),
                 ),
                 StrategyParamOptionDTO(
@@ -148,6 +166,7 @@ class FixedIncome(BaseStrategy):
             ),
             hint=(
                 "Com o que o título é corrigido. CDI: rende a taxa básica do dia. "
+                "SELIC: o Tesouro Selic, a taxa básica mais uma taxa pequena. "
                 "IPCA+: a inflação mais uma taxa fixa (IPCA de 4% + 6% rende cerca de "
                 "10%). Prefixado: a taxa fica travada na compra (12% ao ano do "
                 "primeiro ao último dia). Sem oferta do indexador no dia, o caixa "
@@ -174,7 +193,7 @@ class FixedIncome(BaseStrategy):
         cls, params: dict[str, StrategyParamValue], known_tickers: set[str]
     ) -> dict[str, str]:
         errors = super().validate(params, known_tickers)
-        # Liquidez diária só existe no CDI: IPCA+ e prefixado ficam sem oferta todo dia
+        # Liquidez diária só existe no CDI: os outros indexadores ficam sem oferta todo dia
         indexer = params.get(INDEXER_KEY)
         if (
             TERM_KEY not in errors
@@ -247,7 +266,11 @@ def _net_rate(offer: FixedIncomeOfferDTO) -> Decimal:
 
 
 def _rate_text(offer: FixedIncomeOfferDTO) -> str:
-    """A taxa como o jogador lê: 105% do CDI, IPCA + 6% ao ano ou 12% ao ano."""
+    """A taxa como o jogador lê: 105% do CDI, SELIC + 0,10% ao ano, IPCA + 6% ao ano ou 12% ao ano."""
+    if offer.rate_index is RateIndexType.SELIC:
+        # A taxa sobre a SELIC é de centésimos de ponto: sem as casas ela viraria 0%
+        spread = f"{offer.interest_rate * 100:.2f}".replace(".", ",")
+        return f"SELIC + {spread}% ao ano"
     rate = f"{offer.interest_rate * 100:.0f}".replace(".", ",")
     if offer.rate_index is RateIndexType.CDI:
         return f"{rate}% do CDI"

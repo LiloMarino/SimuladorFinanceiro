@@ -18315,7 +18315,7 @@ export interface components {
          * @description O instrumento de um alvo do rebalanceamento por meta; o alvo gravado sem tipo é uma ação. O alvo viaja como JSON puro, então o tipo é texto.
          * @enum {string}
          */
-        TargetKind: "stock" | "daily_cdi" | "treasury_prefixed" | "treasury_ipca" | "dollar_account" | "rule_stocks";
+        TargetKind: "stock" | "daily_cdi" | "treasury_selic" | "treasury_prefixed" | "treasury_ipca" | "dollar_account" | "rule_stocks";
         /**
          * TaxBase
          * @description O imposto cujo desvio contra a lei aumenta ou corta a renda líquida.

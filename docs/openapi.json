@@ -54350,6 +54350,7 @@
         "enum": [
           "stock",
           "daily_cdi",
+          "treasury_selic",
           "treasury_prefixed",
           "treasury_ipca",
           "dollar_account",

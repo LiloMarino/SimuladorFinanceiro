@@ -174,6 +174,21 @@ def test_the_ipca_treasury_buys_only_ipca_bonds():
     assert rest.asset_uuid == LIQUID.asset_uuid
 
 
+def test_the_selic_treasury_buys_up_to_its_goal_and_sells_what_passes_it():
+    selic = treasury(RateIndexType.SELIC, LONG)
+    offers = [LIQUID, treasury(RateIndexType.PREFIXADO, FAR), selic]
+    goal = params({"kind": "treasury_selic", "target_pct": 40})
+
+    bought, rest = run("10000", goal, offers=offers).intents
+    assert (bought.asset_uuid, bought.value) == (selic.asset_uuid, Decimal("4000.00"))
+    assert (rest.asset_uuid, rest.value) == (LIQUID.asset_uuid, Decimal("6000.00"))
+
+    held = treasury_holding(RateIndexType.SELIC, LONG, "6000")
+    ctx = run("4000", goal, offers=offers, fixed_holdings=[held])
+    sold = next(i for i in ctx.intents if i.action is StrategyAction.REDEEM)
+    assert (sold.asset_uuid, sold.value) == (held.asset_uuid, Decimal("2000.00"))
+
+
 def test_the_dollar_account_pays_the_exchange_tax_out_of_what_it_invests():
     account = dollar_account()
     ctx = run(
@@ -207,7 +222,9 @@ def test_the_daily_cdi_target_adds_its_goal_to_what_is_left():
     assert invest.value == Decimal("4000.00")
 
 
-@pytest.mark.parametrize("kind", ["treasury_prefixed", "dollar_account"])
+@pytest.mark.parametrize(
+    "kind", ["treasury_selic", "treasury_prefixed", "dollar_account"]
+)
 def test_a_missing_instrument_sends_its_goal_to_daily_liquidity(kind: str):
     ctx = run(
         "10000",
@@ -554,6 +571,7 @@ def test_validate_accepts_every_kind_of_target():
     full = params(
         {"ticker": "AAA", "target_pct": 20},
         rule_target(20),
+        {"kind": "treasury_selic", "target_pct": 10},
         {"kind": "treasury_prefixed", "target_pct": 10},
         {"kind": "treasury_ipca", "target_pct": 10},
         {"kind": "dollar_account", "target_pct": 10},

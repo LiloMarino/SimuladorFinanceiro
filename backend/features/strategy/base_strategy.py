@@ -353,6 +353,7 @@ def _targets_error(
 KIND_NAMES = {
     TargetKind.STOCK: "Ação",
     TargetKind.DAILY_CDI: "CDI de liquidez diária",
+    TargetKind.TREASURY_SELIC: "Tesouro Selic",
     TargetKind.TREASURY_PREFIXED: "Tesouro prefixado",
     TargetKind.TREASURY_IPCA: "Tesouro IPCA+",
     TargetKind.DOLLAR_ACCOUNT: "Conta em dólar",

@@ -103,11 +103,33 @@ def test_each_indexer_picks_only_its_own_offers():
     cdi = offer(rate_index=RateIndexType.CDI, name="CDI")
     ipca = offer(rate_index=RateIndexType.IPCA, name="IPCA")
     prefixed = offer(rate_index=RateIndexType.PREFIXADO, name="Pré")
-    for indexer, expected in (("cdi", cdi), ("ipca", ipca), ("prefixed", prefixed)):
-        ctx = context(offers=[cdi, ipca, prefixed])
+    selic = offer(rate_index=RateIndexType.SELIC, name="Tesouro Selic")
+    for indexer, expected in (
+        ("cdi", cdi),
+        ("selic", selic),
+        ("ipca", ipca),
+        ("prefixed", prefixed),
+    ):
+        ctx = context(offers=[cdi, selic, ipca, prefixed])
         FixedIncome().next(ctx, {"indexer": indexer})
         [intent] = ctx.intents
         assert intent.asset_uuid == expected.asset_uuid
+
+
+def test_the_selic_indexer_applies_the_cash_of_every_session_in_the_treasury():
+    treasury = offer(
+        rate_index=RateIndexType.SELIC, interest_rate="0.001", name="Tesouro Selic 2008"
+    )
+    for cash in ("5000.80", "312.45"):
+        ctx = context(cash=cash, offers=[offer(interest_rate="1.10"), treasury])
+        FixedIncome().next(ctx, {"indexer": "selic", "term": "any"})
+        [intent] = ctx.intents
+        assert intent.asset_uuid == treasury.asset_uuid
+        assert intent.value == Decimal(cash)
+        assert intent.reason == (
+            "Aplicou o caixa parado em Tesouro Selic 2008, "
+            "que paga SELIC + 0,10% ao ano"
+        )
 
 
 def test_ipca_and_prefixed_compare_the_effective_rate_after_tax():
@@ -193,6 +215,10 @@ def test_ignores_offers_with_a_per_player_cap():
     ("indexer", "message"),
     [
         (
+            "selic",
+            "A SELIC não tem título de liquidez diária: escolha um vencimento ou o CDI.",
+        ),
+        (
             "ipca",
             "O IPCA+ não tem título de liquidez diária: escolha um vencimento ou o CDI.",
         ),
@@ -212,6 +238,7 @@ def test_daily_liquidity_is_refused_where_no_offer_has_it(indexer, message):
     "params",
     [
         {"indexer": "cdi", "term": "daily"},
+        {"indexer": "selic", "term": "any"},
         {"indexer": "ipca", "term": "20"},
         {"indexer": "prefixed", "term": "any"},
         {},

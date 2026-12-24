@@ -43,7 +43,7 @@ A escolha é feita uma vez, no primeiro dia de negociação. BOVA11 é um ETF, u
 
 | Parâmetro | Padrão | Opções |
 | --- | --- | --- |
-| Indexador | CDI | CDI, IPCA+, Prefixado |
+| Indexador | CDI | CDI, SELIC (o Tesouro Selic), IPCA+, Prefixado |
 | Vencimento | Qualquer (a melhor taxa líquida de imposto) | Liquidez diária, 1, 2, 3, 5, 10 ou 20 anos |
 
 Sem oferta no dia, o caixa fica parado. Um título que vence devolve o dinheiro, que é reaplicado no dia seguinte. Com CDI e qualquer vencimento, é a régua de comparação das outras. Não aceita alavancagem.
@@ -57,7 +57,7 @@ Sem oferta no dia, o caixa fica parado. Um título que vence devolve o dinheiro,
 | Desbalanceamento máximo | 8 pontos percentuais | 1 a 30 |
 | Aplicar o caixa quando passar de | R$ 1.000 | R$ 1 a R$ 1.000.000 |
 
-Os tipos de alvo são ações (uma, ou uma lista pela regra), CDI de liquidez diária, Tesouro prefixado, Tesouro IPCA+ e conta em dólar. A renda fixa de liquidez diária recebe o que falta para 100%: com BOVA11 a 40%, um FII a 20% e uma ação a 10%, ficam 30% em renda fixa.
+Os tipos de alvo são ações (uma, ou uma lista pela regra), CDI de liquidez diária, Tesouro Selic, Tesouro prefixado, Tesouro IPCA+ e conta em dólar. A renda fixa de liquidez diária recebe o que falta para 100%: com BOVA11 a 40%, um FII a 20% e uma ação a 10%, ficam 30% em renda fixa.
 
 O **desvio máximo** olha um item por vez: com meta de 60% e limite de 5 pontos, a estratégia age acima de 65% ou abaixo de 55%. O **desbalanceamento máximo** olha a carteira inteira, pela raiz da soma dos quadrados dos desvios: com desvios de +4, +3 e -5, a conta dá raiz de 50, cerca de 7,1. Com limite de 8, a estratégia fica quieta; com limite de 7, age. O **caixa** só é aplicado acima do valor definido: R$ 400 esperam, R$ 1.230 são aplicados.
 

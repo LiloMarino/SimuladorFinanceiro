@@ -318,10 +318,10 @@ A Renda fixa ([fixed_income.py](https://github.com/LiloMarino/SimuladorFinanceir
 
 | Parâmetro | Valores | Escolhe |
 | --- | --- | --- |
-| `indexer` | `cdi` (padrão), `ipca`, `prefixed` | O indexador da oferta |
+| `indexer` | `cdi` (padrão), `selic` (o Tesouro Selic), `ipca`, `prefixed` | O indexador da oferta |
 | `term` | `any` (padrão), `daily`, `1`, `2`, `3`, `5`, `10`, `20` | `any`: a maior taxa depois do IR (empate: uuid); `daily`: só `daily_liquidity`, a maior taxa; N anos: o vencimento mais perto de hoje mais N anos (empate: vencimento, depois a maior taxa depois do IR, depois uuid) |
 
-Só o CDI tem título de liquidez diária; `ipca` e `prefixed` com `daily` não têm oferta nenhuma, e a validação recusa a combinação no campo `term`. Qualquer vencimento em anos tem sempre oferta do mesmo indexador (a de vencimento mais perto).
+Só o CDI tem título de liquidez diária; `selic`, `ipca` e `prefixed` com `daily` não têm oferta nenhuma, e a validação recusa a combinação no campo `term`. Qualquer vencimento em anos tem sempre oferta do mesmo indexador (a de vencimento mais perto).
 
 Com os padrões o resultado é o de aplicar 100% do CDI, e parâmetros `{}` abrem nos padrões. Sem oferta que sirva, o caixa fica parado; título que vence devolve o dinheiro ao caixa e o bot reaplica no pregão seguinte. `chosen_offer` é a função que a escolhe.
 
@@ -336,7 +336,7 @@ O rebalanceamento por meta ([rebalance.py](https://github.com/LiloMarino/Simulad
 | `stock` (ou ausente) | `ticker` | A ação |
 | `rule_stocks` | `rule`, `count` (3 a 15; a Lista própria fica de fora) | Em partes iguais, as ações da lista do mês da regra (`ctx.ranking`); a que sai da lista é vendida na reavaliação. No máximo um alvo desse tipo |
 | `daily_cdi` | só a meta | O CDB de liquidez diária; soma a meta à renda fixa que sobra |
-| `treasury_prefixed`, `treasury_ipca` | só a meta | Compra o título do indexador de vencimento mais longo do dia; a posição soma todos os títulos do indexador e a venda sai dos de vencimento mais curto primeiro |
+| `treasury_selic`, `treasury_prefixed`, `treasury_ipca` | só a meta | Compra o título do indexador de vencimento mais longo do dia; a posição soma todos os títulos do indexador e a venda sai dos de vencimento mais curto primeiro |
 | `dollar_account` | só a meta | A oferta `FED_FUNDS`; a compra aplica `meta / (1 - fx_iof_rate)` para o IOF do câmbio não tirar a posição da meta |
 
 Regras que valem para todos os tipos:

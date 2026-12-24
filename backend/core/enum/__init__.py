@@ -964,6 +964,7 @@ class TargetKind(StrEnum):
 
     STOCK = "stock"
     DAILY_CDI = "daily_cdi"
+    TREASURY_SELIC = "treasury_selic"
     TREASURY_PREFIXED = "treasury_prefixed"
     TREASURY_IPCA = "treasury_ipca"
     DOLLAR_ACCOUNT = "dollar_account"

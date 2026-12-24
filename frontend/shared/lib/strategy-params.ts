@@ -30,6 +30,7 @@ export type TargetKind = NonNullable<AssetTarget["kind"]>;
 const TARGET_KIND_LABELS: Record<TargetKind, string> = {
   stock: "Ação",
   daily_cdi: "CDI de liquidez diária",
+  treasury_selic: "Tesouro Selic",
   treasury_prefixed: "Tesouro prefixado",
   treasury_ipca: "Tesouro IPCA+",
   dollar_account: "Conta em dólar",

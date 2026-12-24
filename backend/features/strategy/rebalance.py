@@ -67,6 +67,7 @@ FIXED_INCOME_LABEL = "Renda fixa"
 _RISK_KINDS = (TargetKind.STOCK, TargetKind.RULE_STOCKS)
 # O indexador do título de cada alvo do Tesouro
 _TREASURY_INDEX = {
+    TargetKind.TREASURY_SELIC: RateIndexType.SELIC,
     TargetKind.TREASURY_PREFIXED: RateIndexType.PREFIXADO,
     TargetKind.TREASURY_IPCA: RateIndexType.IPCA,
 }
@@ -100,6 +101,17 @@ _KIND_OPTIONS = (
             "É onde fica o que sobra até 100%, e este alvo soma a meta dele à dessa "
             "sobra. Ex.: com 60% em ações e 10% neste alvo, a renda fixa de liquidez "
             "diária fica com 40%."
+        ),
+    ),
+    StrategyParamOptionDTO(
+        value=TargetKind.TREASURY_SELIC.value,
+        label=KIND_NAMES[TargetKind.TREASURY_SELIC],
+        summary="Título do governo que rende a taxa básica mais uma taxa pequena.",
+        hint=(
+            "Rende a SELIC mais uma taxa pequena, e o preço quase não oscila antes do "
+            "vencimento. Ex.: com a SELIC a 10% ao ano e taxa de 0,10%, rende cerca de "
+            "10,1% ao ano. Para reduzir a posição, vende primeiro o que vence antes. "
+            "Sem Tesouro à venda, a meta fica na renda fixa de liquidez diária."
         ),
     ),
     StrategyParamOptionDTO(
@@ -228,8 +240,8 @@ class TargetRebalance(BaseStrategy):
     summary = "Volta às metas escolhidas quando a carteira sai delas."
     description = (
         "Mantém uma meta para cada alvo da lista: uma ação ou ETF, as ações que uma "
-        "regra escolhe, o Tesouro prefixado ou IPCA+, a conta em dólar ou o CDI de "
-        "liquidez diária. A renda fixa de liquidez diária fica com o que sobra até "
+        "regra escolhe, o Tesouro Selic, prefixado ou IPCA+, a conta em dólar ou o CDI "
+        "de liquidez diária. A renda fixa de liquidez diária fica com o que sobra até "
         "100%. Quando um item passa do desvio máximo, ou a carteira toda passa do "
         "desbalanceamento máximo, vende o que está acima e compra o que está abaixo "
         "para voltar às metas; dentro dos limites, o caixa parado é aplicado quando "
@@ -262,7 +274,7 @@ class TargetRebalance(BaseStrategy):
             hint=(
                 "O que a estratégia compra e vende, cada alvo com a sua meta em % da "
                 "carteira: ações ou ETFs, as ações que uma regra escolhe, Tesouro "
-                "prefixado ou IPCA+, conta em dólar e CDI de liquidez diária. A renda "
+                "Selic, prefixado ou IPCA+, conta em dólar e CDI de liquidez diária. A renda "
                 "fixa de liquidez diária fica com o que sobra até 100%. Para uma "
                 "classe inteira (FII, por exemplo), escolha um FII ou um ETF dela. "
                 "Com BOVA11 em 40%, um FII em 20% e outra ação em 10%, a renda fixa "

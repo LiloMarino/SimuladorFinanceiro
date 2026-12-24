@@ -1097,6 +1097,7 @@ def test_the_catalog_exposes_the_target_kinds_and_the_rule_choices(room):
         "stock",
         "rule_stocks",
         "daily_cdi",
+        "treasury_selic",
         "treasury_prefixed",
         "treasury_ipca",
         "dollar_account",
