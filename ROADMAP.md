@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-24):** Fim da triagem do Como jogar: a carreira do Recém-formado ganha tutorial novo na 5.2, CLT e Auxílio entram nos ajustes, e o 13º salário entra na expansão Vida e profissão.
+> **Última mudança (2026-12-24):** Decididas as regras em aberto da 5.2: o dinheiro dos investidores, os dois públicos da cota, a gestora alavancada e os roteiros das partidas guiadas, com a do presidente em duas. Faltam só as escolhas de desenho de quatro telas.
 
 ## Glossário
 
@@ -25,10 +25,10 @@
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F451](#f451), [F462](#f462), [F466](#f466), [F467](#f467), [F468](#f468) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F446](#f446), [F447](#f447), [F448](#f448), [F449](#f449), [F452](#f452), [F453](#f453), [F454](#f454), [F468](#f468), [F470](#f470) | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478), [F479](#f479) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F451](#f451) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F445](#f445) | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F466](#f466), [F467](#f467), [F469](#f469) | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F466](#f466), [F467](#f467), [F469](#f469), [F479](#f479) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F452](#f452), [F453](#f453), [F454](#f454), [F455](#f455), [F456](#f456) | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F445](#f445), [F456](#f456), [F459](#f459), [F465](#f465), [F471](#f471) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 | — | — | — | 🔍 |
@@ -42,10 +42,10 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
-| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 | — | — | — | 🔍 |
-| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | — | — | 🔍 |
-| [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | — | — | 🔍 |
-| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | — | — | 🔍 |
+| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 | — | Alto | Médio | ⏳ |
+| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | 🔍 |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | — | — | — | 🔍 |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
@@ -58,8 +58,8 @@
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | 🔍 |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
-| [**F469**](#f469) | Feature | Partida guiada do presidente | M30 · 5.2 | — | — | — | 🔍 |
-| [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | — | — | 🔍 |
+| [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
@@ -68,6 +68,7 @@
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
@@ -100,7 +101,7 @@
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
 | **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | ✅ |
-| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | ✅ |
+| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478), [F479](#f479) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
@@ -125,7 +126,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 8/29 concluídos
+> **Progresso:** 8/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -147,17 +148,18 @@
 | 16 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ✅ Concluído |
 | 17 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
 | 18 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
-| 19 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
-| 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
-| 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
+| 19 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | ⏳ Pendente |
+| 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | ⏳ Pendente |
+| 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | ⏳ Pendente |
 | 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
 | 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
 | 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
 | 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
-| 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
+| 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | ⏳ Pendente |
 | 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
-| 28 | [**F469**](#f469) | Feature | Partida guiada do presidente | [F461](#f461), [F466](#f466) | 🔍 Em avaliação |
-| 29 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | 🔍 Em avaliação |
+| 28 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | [F461](#f461), [F451](#f451) | ⏳ Pendente |
+| 29 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | [F461](#f461), [F466](#f466) | ⏳ Pendente |
+| 30 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | ⏳ Pendente |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -203,12 +205,12 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 7 | Médio | Excelente | ⏳ |
 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 · 3º | 0 | Baixo | Excelente | ⏳ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 · 11º | 0 | Médio | Bom | ⏳ |
-| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | — | — | 🔍 |
-| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | — | — | 🔍 |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 0 | — | — | 🔍 |
+| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | Alto | Bom | ⏳ |
+| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 1 | — | — | 🔍 |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 23º | 1 | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | — | — | 🔍 |
-| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 27º | 2 | Médio | Bom | ⏳ |
+| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 27º | 3 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -233,9 +235,15 @@
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
+| **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | D29 | M30 · 5.2 | [F447](#f447) | Alto | Alto | Médio | Médio |
+| **F447** | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | N23 | — | M30 · 5.2 | [F446](#f446) | Alto | Alto | Alto | Bom |
+| **F448** | Melhoria | Taxa e distribuição que pesam na escolha do cotista | N23 | — | M30 · 5.2 | [F447](#f447) | Médio | Médio | Alto | Bom |
+| **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 | [F460](#f460) | Médio | Médio | Médio | Bom |
+| **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
+| **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
@@ -244,6 +252,7 @@
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Bom |
+| **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -296,6 +305,101 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
+
+<a id="f445"></a>
+**F445 — Gestora que compra com margem e vende a descoberto.** Serve N43 e N33; condicionado por D29. Depende do dinheiro dos investidores com limite (F447), porque alavancar sobre um caixa que cresce sem limite só amplia o ciclo das emissões. Pedido do uso: operando a gestora, fez falta apostar na queda e comprar com dinheiro da corretora. Hoje as duas operações são só da conta pessoal, e na boleta da gestora o campo some sem explicação; a gestora só se endivida pelo empréstimo comum, em nome dela.
+
+**O que já existe.** O livro das operações alavancadas (`LeverageDesk`, `backend/features/variable_income/leverage.py`) é por conta, e o patrimônio da gestora já soma posição vendida, garantia e empréstimo da margem (`_equity_term`, `simulation_engine.py`): a cota refletiria a operação sem conta nova.
+
+**O que muda.**
+- **Tipo da gestora:** escolhido na fundação, ele limita quanto do patrimônio pode ficar preso em garantia: conservadora até 20%, ações até 40% e multimercado até 70%. A operação abre com 50% de garantia, então 70% sustentam uma posição de até 1,4 vez o patrimônio. Trocar o tipo depois passa pela assembleia.
+- **Dinheiro próprio em jogo:** para alavancar, o gestor e os co-gestores precisam ter juntos **10% das cotas**, em qualquer tipo, porque a taxa de performance premia a alta e a perda é dividida com os cotistas. Cada emissão dilui o fundador, então crescer e alavancar pede comprar cotas junto. Abaixo dos 10%, a operação aberta continua e nenhuma nova abre.
+- **Quem opera:** o gestor principal e o co-gestor.
+- **Recusas:** `_ensure_can_leverage` (`simulation.py`) deixa passar a gestora dentro do limite, e a boleta (`canLeverage`, `order-ticket.tsx`) mostra o campo e o quanto do limite está em uso.
+- **Custo, chamada de margem e corte:** o custo diário e a chamada percorrem `_participants()`, que tem só pessoas e bots. Sem incluir as gestoras, a operação delas não pagaria aluguel nem juro e nunca seria cortada. É a parte obrigatória do card.
+- **Quem recebe o aviso:** a chamada de margem da gestora vai para quem a administra.
+- **Documentação:** as páginas de estratégias, da carteira e do catálogo de estratégias dizem que a gestora não alavanca. A página da gestora ganha os limites com a fonte e a data-base: o art. 73 do [Anexo Normativo I da Resolução CVM 175](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/100/resol175consolid_Anexo01.pdf), que limita a garantia do fundo a 20%, 40% ou 70% do patrimônio conforme o tipo.
+
+- **Alvo e proteção na ordem de entrada** entram junto: `_ensure_can_attach_exit` (`simulation.py`) passa a aceitar a conta da gestora.
+- **O que o cotista vê** antes de comprar a cota: o tipo, o limite e quanto dele está em uso.
+- **As gestoras de uma partida salva** ficam conservadoras.
+
+**Quebra da gestora.** Uma alta forte contra a venda a descoberto pode custar mais do que a gestora tem, e hoje o jogo não tem fechamento de gestora. Com o patrimônio em zero ou menos depois do corte forçado:
+- as ordens são canceladas, as posições encerradas, e a cota sai do mercado a zero;
+- o cotista perde o que pôs e nada além, como no fundo de responsabilidade limitada, e a perda entra na apuração de IR dele como uma venda a zero;
+- a corretora absorve o que a gestora ainda devia (empréstimo, margem e taxa a pagar);
+- o jornal noticia, e a página da gestora fica só para consulta, como a da incorporada.
+
+**Fora do card:** o Fundo Soberano, que é dinheiro público, e a estratégia automática da gestora.
+
+**Aceite:** a operação da gestora paga aluguel e juro, recebe a chamada e é cortada como a pessoal; a que passa do limite do tipo ou tem menos de 10% com quem administra é recusada com o motivo; uma alta que zera o patrimônio fecha a gestora sem deixar dívida para cotista nem gestor.
+
+<a id="f447"></a>
+**F447 — Dinheiro dos investidores com limite na emissão de cotas.** Serve N23. Depende da cota que oscila todo dia (F446), porque a média dos fechamentos só dilui uma compra manipulada quando o preço volta à referência. Do playtest de 23/12: dá para ganhar a partida em poucos anos repetindo a emissão de cotas.
+
+**Como o ciclo funciona.** Quem administra funda a gestora, aplica em renda fixa, compra as cotas que sobraram para criar ágio, emite de novo e repete. Cada regra funciona como foi escrita; juntas, elas criam dinheiro:
+- O formador compra a sobra da emissão com caixa sintético, sem limite (`_maker_buys_leftover` em `backend/features/funds/fund_book.py`, `subscribe_maker` em `backend/core/maker_account.py`).
+- O quanto ele compra vem do maior entre o desempenho e o ágio (`maker_attractiveness`), e o ágio vem do último negócio, de qualquer tamanho e idade.
+- Cada emissão pode dobrar as cotas (`ISSUANCE_LIMIT`), sem intervalo entre elas, e as taxas incidem sobre todas as cotas.
+
+**Medido em duas partidas:** uma gestora foi de R$ 40 mil a R$ 1,7 bilhão em seis anos, com 20 emissões, R$ 1,485 bilhão vindo do formador e 99,9% das cotas nas mãos dele. Na outra, cerca de R$ 22 mil em cotas compradas pelo fundador seguraram um ágio de 19,5% por quatro meses, e a emissão seguinte vendeu R$ 999 mil ao formador.
+
+**Decidido.**
+- **Um bolso finito, comum a todas as gestoras.** É o dinheiro dos investidores de fora da sala, e ele paga o dinheiro novo que entra numa gestora: a sobra da emissão e a parte do formador na oferta de abertura (`_open_offer`), porque sem ela fundar gestoras em série repetiria o ciclo. Bolso vazio é emissão que não vende. O modelo é o [Realistic Money Supply](https://www.capitalismlab.com/banking-dlc/realistic-money-supply/) do Capitalism Lab.
+- **O tamanho acompanha o que a sala aportou:** R$ 2 para cada R$ 1 de caixa inicial e de aporte mensal, de pessoas e bots. Quatro jogadores com R$ 10 mil e R$ 500 por mês dão R$ 80 mil no começo e cerca de R$ 320 mil em 5 anos. Contar só o caixa inicial deixaria o bolso parado enquanto a sala cresce. O aportado é a mesma conta do "Retorno sobre o aportado".
+- **Cresce com o PIB nominal:** a cada mês, o que já entrou no bolso cresce 1/12 da soma do PIB em 4 trimestres com o IPCA em 12 meses, entre 0% e 15% ao ano. Com PIB de 2% e IPCA de 5%, são 7% ao ano. O máximo impede uma disparada da economia de encher o bolso.
+- **O livro diário fica fora do bolso.** O formador continua comprando e vendendo cota no livro como hoje, sem limite, para nenhum cotista ficar preso. A venda dele no livro também não devolve dinheiro ao bolso: se devolvesse, comprar e vender em círculo o encheria de graça. O que volta ao bolso é o rendimento que as gestoras pagam ao formador.
+- **Duas emissões que fecham no mesmo dia** dividem o bolso na proporção do que cada uma venderia sem o limite.
+- **Aparece na tela:** quanto há no bolso e quanto está livre, antes de emitir.
+- **Regra do lobby, ligada por padrão.** Desligada, o formador compra sem limite, como hoje. A partida salva antes da regra continua com ela desligada: as regras moram num JSON, e o campo ausente assume o padrão do DTO, então a migration grava "desligada" nas partidas que já existem.
+- **O ágio que conta na emissão é a média simples dos fechamentos dos últimos 20 pregões**, com o bolso ligado ou desligado: um dia manipulado pesa 1/20. A média ponderada por quantidade (`ranking_price`) não serve aqui, porque numa cota quase sem negócio a compra do fundador é a janela inteira.
+
+**O que isso revê:** o ágio da emissão pelo fechamento anterior ao anúncio e a compra da sobra sem limite, escolhidos quando a emissão ganhou compradores automáticos.
+
+**A medir na implementação.** O 2 é ponto de partida, e o risco é travar a gestora honesta: a medição compara 2 e 3 e fica com o menor que passa no aceite. A venda aos poucos no livro continua sem limite; a medição diz quanto dinheiro o fundador tira por ali.
+
+**Aceite:** a receita repetida na partida de teste, com o antes e o depois de duas medidas: a parte do patrimônio da gestora que veio do formador e o que o fundador recebeu em taxas. Uma gestora que só investe bem, sem o ciclo, ainda vende as primeiras emissões.
+
+<a id="f448"></a>
+**F448 — Taxa e distribuição que pesam na escolha do cotista.** Serve N23. Depende do dinheiro dos investidores com limite (F447): com dinheiro infinito, ninguém precisa escolher entre duas gestoras. Do playtest de 23/12: cobrar menos ou distribuir mais não dá vantagem nenhuma sobre a gestora concorrente.
+
+**Hoje.** Quem compra cota sozinho (o formador na sobra da emissão e os bots da estratégia "Cotas de gestoras", `backend/features/strategy/fund_quotas.py`) olha só o desempenho contra o CDI e o ágio. A taxa entra de lado, porque reduz o rendimento: 1 ponto a mais por ano tira cerca de meio ponto na janela de 126 pregões. A distribuição é neutra, porque o desempenho soma o que foi distribuído.
+
+**A ideia: dois públicos, cada um com a sua parte do dinheiro dos investidores.**
+- **Renda:** prefere a gestora que distribui bem e com regularidade, como quem compra fundo imobiliário.
+- **Crescimento:** prefere taxa baixa e lucro reinvestido, como quem compra um ETF.
+
+Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a distribuição viram escolha de estratégia. A tela da gestora diz qual público ela atrai e o que a afasta do outro.
+
+**Decidido.**
+- **O desempenho abre a porta.** Gestora que perde do CDI na janela de 126 pregões não recebe nada, por mais barata que seja e mesmo com ágio. A que ganha tem a atratividade de hoje (`maker_attractiveness`) multiplicada por um fator de 0,5 a 1,5, um por público:
+  - **Crescimento:** 1,5 menos a média de três frações: a taxa de administração sobre o teto da sala, a de performance sobre o teto e a parte do lucro distribuída. Tudo em zero dá 1,5; tudo no máximo dá 0,5.
+  - **Renda:** 0,5 mais o rendimento dos últimos 12 meses dividido pelo CDI do período, até o máximo de 1,5, vezes a fração dos meses que pagaram. Um mês de venda grande não passa por distribuição regular. Com menos de 12 meses, valem os que existem, a partir do 3º; antes disso o fator é 1.
+- **Quanto cada público compra:** a parte dele no dinheiro × a sobra × a atratividade já multiplicada, sobre o prêmio máximo de 20%. Os dois satisfeitos compram a sobra inteira.
+- **A divisão entre os públicos muda com a SELIC,** em linha reta: 65% de renda com a SELIC a 2% ou menos, 35% a 14% ou mais. Com juro baixo, quem vivia da renda fixa procura cota que distribui; foi o que aconteceu com os fundos imobiliários quando a SELIC caiu a 2%. A página da docs traz a fonte e a data-base.
+- **Os bots da estratégia "Cotas de gestoras"** ganham o parâmetro "Público": Dona Cota segue a renda, Cotista segue o crescimento, e Caçador de Ágio continua olhando só desempenho e ágio, que é também o padrão de quem já usa a estratégia.
+- **Distribuição sustentável já está garantida:** o rendimento sai só do lucro realizado do mês (`settle_month`, `backend/features/funds/distribution.py`), então a gestora não consegue distribuir o próprio caixa.
+
+**Na tela da gestora:** qual público ela atrai mais, a frase do que afasta o outro ("a taxa de 2% ao ano, no teto da sala, afasta quem busca crescimento") e a divisão de hoje entre os dois. As fórmulas ficam na docs.
+
+**Aceite:** na partida de teste, duas gestoras com o mesmo desempenho e taxas diferentes captam valores claramente diferentes do público de crescimento, e o mesmo vale para a distribuição no público de renda.
+
+<a id="f449"></a>
+**F449 — Bots compram cota de gestora pelas regras de escolha de ações.** Serve N8 e N23. Depende da cota que oscila todo dia (F446): com o preço parado, a cota ganharia sempre a regra da menor oscilação. Do playtest de 23/12: uma gestora que paga bons dividendos deveria atrair quem segue a regra do maior dividendo.
+
+**Hoje.** As regras que escolhem ativos sozinhas (maior dividendo, maior alta, menor oscilação, mais negociadas e uma por setor) olham só ações: `_measure`, em `backend/features/strategy/asset_ranking.py`, pula o que não é `AssetClass.STOCK`. A cota é `AssetClass.FUND`, então só os bots da estratégia "Cotas de gestoras" a compram. A estatal fundada na partida já entra, porque nasce como ação.
+
+**O que muda.**
+- As regras passam a medir também a cota listada, e a distribuição da gestora conta como provento no `trailing_per_share` (`backend/features/variable_income/dividends.py`), que hoje não a enxerga.
+- A estratégia automática de uma gestora continua sem comprar cota de outra gestora.
+
+**Decidido.**
+- **Opção na regra, já ligada:** "incluir cotas de gestoras", para bots e jogadores. Sem a expansão das gestoras, a opção não aparece.
+- **Liquidez mínima:** a cota entra na lista depois de 60 pregões negociada e só se a posição que a regra quer comprar couber em 5 pregões do volume médio dela. O corte vale para a cota; a escolha entre ações não muda.
+- **Dividendo:** contam os rendimentos dos últimos 12 meses, e a cota com menos de 12 meses fica fora só da regra do maior dividendo. Distribuição inflada pelo próprio caixa não existe no jogo: o rendimento sai do lucro realizado do mês (`settle_month`). O que resta é o ano com uma venda grande, igual ao dividendo extraordinário de uma ação.
+- **O backtest,** que roda sem gestoras, dá o mesmo resultado de hoje.
+
+**Aceite:** numa partida de teste, a gestora que paga mais do que as ações da lista é comprada por um bot da regra do maior dividendo, e a que quase não negocia não é; a opção desligada e o backtest dão a mesma lista de hoje.
 
 <a id="f458"></a>
 **F458 — Cenas dos Fundamentos mais claras.** Serve N25; condicionado por D17 e D28. Do playtest de 23/12/2026, com os tópicos vistos um a um. O texto dos tópicos está bom; o que falha é a cena.
@@ -369,6 +473,39 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 - Os quadros carregam sob demanda, um arquivo por roteiro.
 
 **Aceite:** a "Primeira partida" regravada pelo gravador novo joga igual à de hoje; um roteiro de teste com outra rota e outro gesto grava e joga sem mudança no motor.
+
+<a id="f469"></a>
+**F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
+
+**De onde parte:** poucos meses antes da eleição, com caixa para a campanha.
+
+**O roteiro:**
+1. **Entrar na disputa:** fundar o partido e escolher a promessa de **aumentar o auxílio**. A dica diz quem ela agrada e que ela será cobrada.
+2. **Fazer campanha:** um evento no grupo que mais ganha com o auxílio, e ler na pesquisa o que mudou nele.
+3. **1º turno:** o tempo salta até a votação; ler no resultado quem passou e o que falta para a maioria.
+4. **2º turno:** gastar o que resta no grupo mais dividido, e vencer.
+5. **O fecho, na posse:** quanto a campanha custou, com quantos votos venceu e a promessa que agora é cobrada, com o convite para "Governe o país".
+
+**Vem depois** do gravador para qualquer roteiro e do novo resultado da eleição: a gravação guarda o que as telas leem, e mudar a tela depois obriga a regravar.
+
+**Aceite:** quem nunca abriu a tela de eleição termina seguindo só o destaque, em até 8 minutos.
+
+<a id="f470"></a>
+**F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz até uma emissão que vende, no formato da "Primeira partida".
+
+**O roteiro:**
+1. **Fundar** com capital próprio.
+2. **Escolher as taxas** e a parte distribuída, lendo qual público a escolha atrai.
+3. **Montar a carteira** da gestora: uma ação e uma aplicação de renda fixa.
+4. **O primeiro ano,** com um salto no tempo: ler o desempenho contra o CDI e o rendimento pago.
+5. **Emitir cotas:** ver quanto dinheiro os investidores têm livre, escolher o tamanho e acompanhar a venda.
+6. **O fecho, com os dois lados:** mais dinheiro na gestora rendendo taxa, e uma parte menor dela na mão do fundador.
+
+A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
+
+**Vem depois** do balanceamento da gestora e do redesenho das telas dela: a gravação guarda os preços e o que as telas leem, e as duas coisas mudam nesta versão.
+
+**Aceite:** quem nunca fundou uma gestora termina seguindo só o destaque, em até 8 minutos, e o fecho mostra a taxa ganha e a diluição com os números da própria partida.
 
 <a id="f471"></a>
 **F471 — Tutoriais de operar alavancado refeitos.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026: quem assiste ao grupo inteiro sai sem saber quanto perde quando o preço anda, nem por que a margem e a venda a descoberto são mais perigosas que um empréstimo.
@@ -656,6 +793,21 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 
 **Aceite:** com o texto lateral coberto, dá para dizer quais são as fases, quanto dura e quanto custa cada uma, a que salário cada uma leva e quando o doutorado não compensa; todo número está coberto por teste.
 
+<a id="f479"></a>
+**F479 — Partida guiada "Governe o país".** Serve N25 e N34; condicionado por D28. A segunda metade do tutorial do presidente: o jogador já começa eleito, com a promessa de aumentar o auxílio, e governa até o fim do mandato.
+
+**O roteiro:**
+1. **Propor a medida:** aumentar o auxílio, lendo antes o efeito no orçamento e na inflação.
+2. **Contar os votos** em Medidas a caminho: faltam votos para passar.
+3. **Negociar:** oferecer uma emenda a uma bancada e ver a previsão virar.
+4. **Ver a votação** e o prazo até a medida valer.
+5. **Ler o efeito,** com um salto de alguns meses: a aprovação sobe em quem recebe, e o gasto aparece no orçamento e na inflação.
+6. **O fecho, no fim do mandato:** a promessa cumprida, o que ela valeu na aprovação e o que custou à economia. A troca é a lição.
+
+**Vem depois** do gravador para qualquer roteiro e do redesenho de "Medidas a caminho", pelo mesmo motivo da partida da eleição.
+
+**Aceite:** quem nunca foi presidente termina seguindo só o destaque, em até 8 minutos, e o fecho mostra o ganho e o custo da medida com os números da própria partida.
+
 ---
 
 ## 🔍 Em avaliação
@@ -666,11 +818,7 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | D29 | M30 · 5.2 | [F447](#f447) | Escolher a parte mínima das cotas de quem administra, o que o cotista vê do risco, o que acontece com patrimônio negativo e se alvo e proteção entram |
-| **F447** | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | N23 | — | M30 · 5.2 | [F446](#f446) | Calibrar o tamanho inicial do bolso, e escolher a medida do PIB que ele segue, a divisão entre gestoras e a regra da partida salva |
-| **F448** | Melhoria | Taxa e distribuição que pesam na escolha do cotista | N23 | — | M30 · 5.2 | [F447](#f447) | Escolher o peso da taxa e da distribuição contra o desempenho e como o dinheiro se divide entre os públicos de renda e de crescimento |
-| **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Escolher a liquidez mínima, como tratar a distribuição que sai do próprio caixa e se a cota entra por padrão |
-| **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 | — | Desenhar as duas variantes pela impeccable e escolher entre o resultado como edição extra e o jornal depois do diálogo |
+| **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 | — | Desenhar as duas variantes pela impeccable, com 1º turno, 2º turno e impeachment, e escolher vendo |
 | **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | — | — | Escolher o que acontece com quem fica sem dinheiro sem meta, como a nota e o ranking tratam salários diferentes e os valores padrão |
 | **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | D29 | — | [F447](#f447) | Escolher as decisões do mês, quem pega emprestado, como o banco começa e como os bancões do jogo entram no ranking |
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
@@ -679,8 +827,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 | **F466** | Melhoria | Medidas a caminho redesenhado, com voto mais curto | N34, N15 | D29 | M30 · 5.2 | — | Rodar a crítica e as duas variantes pela impeccable, e escolher, inclusive se o Sim e o Não ficam na linha |
 | **F467** | Melhoria | Tela da estatal revista, com o resultado por ano | N34, N15 | — | M30 · 5.2 | — | Rodar a crítica e as duas variantes pela impeccable, e escolher o que sai por repetição |
 | **F468** | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | N23, N15 | — | M30 · 5.2 | [F467](#f467) | Fechar a análise de fluxo, rodar as duas variantes pela impeccable e escolher quais abas se juntam |
-| **F469** | Feature | Partida guiada do presidente | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | O roteiro fechado (objetivos, medida proposta, saltos no tempo) e se cabe em um tutorial de até 10 minutos ou vira dois: a eleição e o mandato |
-| **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | O roteiro fechado e o fim da história: uma assembleia ganha, uma emissão bem-sucedida ou o primeiro ano acima do CDI |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -706,89 +852,6 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
 
-<a id="f445"></a>
-**F445 — Gestora que compra com margem e vende a descoberto.** Serve N43 e N33; condicionado por D29. Depende do dinheiro dos investidores com limite (F447), porque alavancar sobre um caixa que cresce sem limite só amplia o ciclo das emissões. Pedido do uso: operando a gestora, fez falta apostar na queda e comprar com dinheiro da corretora. Hoje as duas operações são só da conta pessoal, e na boleta da gestora o campo some sem explicação; a gestora só se endivida pelo empréstimo comum, em nome dela.
-
-**O que já existe.** O livro das operações alavancadas (`LeverageDesk`, `backend/features/variable_income/leverage.py`) é por conta, e o patrimônio da gestora já soma posição vendida, garantia e empréstimo da margem (`_equity_term`, `simulation_engine.py`): a cota refletiria a operação sem conta nova.
-
-**O que muda.**
-- **Tipo da gestora:** escolhido na fundação, ele limita quanto do patrimônio pode ficar preso em garantia: conservadora até 20%, ações até 40% e multimercado até 70%. A operação abre com 50% de garantia, então 70% sustentam uma posição de até 1,4 vez o patrimônio. Trocar o tipo depois passa pela assembleia.
-- **Dinheiro próprio em jogo:** para alavancar, quem administra precisa ter uma parte mínima das cotas, porque a taxa de performance premia a alta e a perda é dividida com os cotistas.
-- **Quem opera:** o gestor principal e o co-gestor.
-- **Recusas:** `_ensure_can_leverage` (`simulation.py`) deixa passar a gestora dentro do limite, e a boleta (`canLeverage`, `order-ticket.tsx`) mostra o campo e o quanto do limite está em uso.
-- **Custo, chamada de margem e corte:** o custo diário e a chamada percorrem `_participants()`, que tem só pessoas e bots. Sem incluir as gestoras, a operação delas não pagaria aluguel nem juro e nunca seria cortada. É a parte obrigatória do card.
-- **Quem recebe o aviso:** a chamada de margem da gestora vai para quem a administra.
-- **Documentação:** as páginas de estratégias, da carteira e do catálogo de estratégias dizem que a gestora não alavanca. A página da gestora ganha os limites com a fonte e a data-base: o art. 73 do [Anexo Normativo I da Resolução CVM 175](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/100/resol175consolid_Anexo01.pdf), que limita a garantia do fundo a 20%, 40% ou 70% do patrimônio conforme o tipo.
-
-**Em aberto.**
-- **A parte mínima das cotas** de quem administra. Sai da calibragem.
-- **O que o cotista vê.** Proposta: na página da gestora, o tipo, o limite e quanto dele está em uso, antes de comprar a cota.
-- **Patrimônio negativo.** Uma alta forte contra a venda a descoberto pode custar mais do que a gestora tem. Falta decidir se a gestora fecha com a cota a zero e quem absorve o resto.
-- **Alvo e proteção na ordem de entrada:** hoje também só da conta pessoal; entra junto ou fica de fora.
-- **As gestoras já fundadas** numa partida salva. Proposta: nascem conservadoras.
-- **Fora da proposta:** o Fundo Soberano, que é dinheiro público, e a estratégia automática da gestora.
-
-<a id="f447"></a>
-**F447 — Dinheiro dos investidores com limite na emissão de cotas.** Serve N23. Depende da cota que oscila todo dia (F446), porque a média dos fechamentos só dilui uma compra manipulada quando o preço volta à referência. Do playtest de 23/12: dá para ganhar a partida em poucos anos repetindo a emissão de cotas.
-
-**Como o ciclo funciona.** Quem administra funda a gestora, aplica em renda fixa, compra as cotas que sobraram para criar ágio, emite de novo e repete. Cada regra funciona como foi escrita; juntas, elas criam dinheiro:
-- O formador compra a sobra da emissão com caixa sintético, sem limite (`_maker_buys_leftover` em `backend/features/funds/fund_book.py`, `subscribe_maker` em `backend/core/maker_account.py`).
-- O quanto ele compra vem do maior entre o desempenho e o ágio (`maker_attractiveness`), e o ágio vem do último negócio, de qualquer tamanho e idade.
-- Cada emissão pode dobrar as cotas (`ISSUANCE_LIMIT`), sem intervalo entre elas, e as taxas incidem sobre todas as cotas.
-
-**Medido em duas partidas:** uma gestora foi de R$ 40 mil a R$ 1,7 bilhão em seis anos, com 20 emissões, R$ 1,485 bilhão vindo do formador e 99,9% das cotas nas mãos dele. Na outra, cerca de R$ 22 mil em cotas compradas pelo fundador seguraram um ágio de 19,5% por quatro meses, e a emissão seguinte vendeu R$ 999 mil ao formador.
-
-**Decidido.**
-- **Um bolso finito, comum a todas as gestoras.** É o dinheiro dos investidores de fora da sala. Cada compra do formador tira do bolso, cada venda devolve, e bolso vazio é emissão que não vende. O modelo é o [Realistic Money Supply](https://www.capitalismlab.com/banking-dlc/realistic-money-supply/) do Capitalism Lab.
-- **O tamanho acompanha a sala:** começa proporcional ao dinheiro dos participantes e cresce com o PIB.
-- **Aparece na tela:** quanto há no bolso e quanto está livre, antes de emitir.
-- **Regra do lobby, ligada por padrão.** Desligada, o formador compra sem limite, como hoje.
-- **O ágio que conta na emissão é a média simples dos fechamentos dos últimos 20 pregões**, com o bolso ligado ou desligado: um dia manipulado pesa 1/20. A média ponderada por quantidade (`ranking_price`) não serve aqui, porque numa cota quase sem negócio a compra do fundador é a janela inteira.
-
-**O que isso revê:** o ágio da emissão pelo fechamento anterior ao anúncio e a compra da sobra sem limite, escolhidos quando a emissão ganhou compradores automáticos.
-
-**Em aberto.**
-- **O múltiplo inicial.** Proposta: R$ 2 no bolso para cada R$ 1 de caixa inicial da sala. Quatro jogadores com R$ 10 mil dariam R$ 80 mil. O risco a medir é travar a gestora honesta.
-- **A medida do PIB.** Proposta: o crescimento nominal do mês, com um máximo por ano, para uma disparada da economia não encher o bolso.
-- **Como as gestoras disputam o bolso** quando duas emissões fecham no mesmo dia. Proposta: dividir pela atratividade de cada uma.
-- **Partida salva antes da regra.** Proposta: continua com ela desligada.
-
-**Aceite:** a receita repetida na partida de teste, com o antes e o depois de duas medidas: a parte do patrimônio da gestora que veio do formador e o que o fundador recebeu em taxas. Uma gestora que só investe bem, sem o ciclo, ainda vende as primeiras emissões.
-
-<a id="f448"></a>
-**F448 — Taxa e distribuição que pesam na escolha do cotista.** Serve N23. Depende do dinheiro dos investidores com limite (F447): com dinheiro infinito, ninguém precisa escolher entre duas gestoras. Do playtest de 23/12: cobrar menos ou distribuir mais não dá vantagem nenhuma sobre a gestora concorrente.
-
-**Hoje.** Quem compra cota sozinho (o formador na sobra da emissão e os bots da estratégia "Cotas de gestoras", `backend/features/strategy/fund_quotas.py`) olha só o desempenho contra o CDI e o ágio. A taxa entra de lado, porque reduz o rendimento: 1 ponto a mais por ano tira cerca de meio ponto na janela de 126 pregões. A distribuição é neutra, porque o desempenho soma o que foi distribuído.
-
-**A ideia: dois públicos, cada um com a sua parte do dinheiro dos investidores.**
-- **Renda:** prefere a gestora que distribui bem e com regularidade, como quem compra fundo imobiliário.
-- **Crescimento:** prefere taxa baixa e lucro reinvestido, como quem compra um ETF.
-
-Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a distribuição viram escolha de estratégia. A tela da gestora diz qual público ela atrai e o que a afasta do outro.
-
-**Em aberto.**
-- **O peso da taxa e da distribuição contra o desempenho.** Uma gestora barata que perde do CDI não deveria ganhar de uma cara que rende bem.
-- **A divisão do dinheiro entre os dois públicos**, fixa ou mudando com a SELIC.
-- **Os bots cotistas:** cada um segue um dos públicos, ou todos pesam os dois critérios.
-- **A distribuição sustentável:** distribuir o próprio caixa esvazia a gestora e não deveria atrair o público de renda por muito tempo.
-
-**Aceite:** na partida de teste, duas gestoras com o mesmo desempenho e taxas diferentes captam valores claramente diferentes do público de crescimento, e o mesmo vale para a distribuição no público de renda.
-
-<a id="f449"></a>
-**F449 — Bots compram cota de gestora pelas regras de escolha de ações.** Serve N8 e N23. Depende da cota que oscila todo dia (F446): com o preço parado, a cota ganharia sempre a regra da menor oscilação. Do playtest de 23/12: uma gestora que paga bons dividendos deveria atrair quem segue a regra do maior dividendo.
-
-**Hoje.** As regras que escolhem ativos sozinhas (maior dividendo, maior alta, menor oscilação, mais negociadas e uma por setor) olham só ações: `_measure`, em `backend/features/strategy/asset_ranking.py`, pula o que não é `AssetClass.STOCK`. A cota é `AssetClass.FUND`, então só os bots da estratégia "Cotas de gestoras" a compram. A estatal fundada na partida já entra, porque nasce como ação.
-
-**O que muda.**
-- As regras passam a medir também a cota listada, e a distribuição da gestora conta como provento no `trailing_per_share` (`backend/features/variable_income/dividends.py`), que hoje não a enxerga.
-- A estratégia automática de uma gestora continua sem comprar cota de outra gestora.
-
-**Em aberto.**
-- **Liquidez mínima** para entrar na lista, para o bot não ficar preso numa cota que ninguém negocia.
-- **Distribuição inflada:** distribuir o próprio caixa sobe o dividendo dos últimos 12 meses e atrai compradores. Falta escolher entre contar só o que saiu do lucro e deixar o mercado aprender com a queda da cota.
-- **Entrada por padrão ou por escolha:** a cota entra em toda regra, ou a regra ganha a opção "incluir cotas de gestoras".
-- **O backtest**, que roda sem gestoras, dá o mesmo resultado de hoje.
-
 <a id="f451"></a>
 **F451 — Resultado da eleição e jornal sem disputar a tela.** Serve N15 e N31. Do playtest de 23/12: o diálogo do resultado é pequeno e centralizado, e o jornal da eleição sai por baixo dele, então ninguém lê.
 
@@ -800,7 +863,9 @@ Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a dist
 
 A tela só muda depois da escolha entre as duas. Em qualquer uma, a manchete fica no histórico do jornal, e o toast deixa de repetir o que o diálogo já mostra.
 
-**Em aberto.** A variante, o que o 1º turno mostra de diferente do 2º, e se o impeachment segue a mesma forma.
+**Decidido.** O impeachment segue a mesma forma: é uma peça só para notícia grande com a partida pausada, e o desenho mostra os três estados, 1º turno, 2º turno e impeachment. O 1º turno diz se já elegeu ou quem vai ao 2º e quando; o 2º, quem venceu e por quanto.
+
+**Falta** só a escolha entre as duas variantes, feita vendo.
 
 <a id="f452"></a>
 **F452 — Expansão Vida e profissão, em qualquer tipo de partida.** Serve N23 e N41; condicionado por D23. Do playtest de 23/12: jogar com profissão exige a meta de viver de renda, e a meta acaba a partida cedo demais.
@@ -929,20 +994,6 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - **Uma rosca só, no design system:** hoje ela está escrita dentro de `report-tab.tsx`.
 
 **Depois da estatal,** de onde vem o gráfico de barras por ano.
-
-<a id="f469"></a>
-**F469 — Partida guiada do presidente.** Serve N25 e N34; condicionado por D28. O jogador ganha uma eleição e governa, do começo ao fim, com o formato e a tela da "Primeira partida", que agradaram no playtest de 23/12/2026. É o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição.
-
-**Rascunho do roteiro:** entrar ou fundar um partido e escolher as promessas; fazer uma ação de campanha e ler a pesquisa; vencer; propor uma medida; contar os votos e negociar apoio; ver a votação; ler o efeito na Economia e na aprovação; chegar ao fim do mandato e ver o que as promessas cumpridas valeram.
-
-**Vem depois** do redesenho de "Medidas a caminho": a gravação guarda o que as telas leem, e mudar a tela depois obriga a regravar e a refazer o passo.
-
-<a id="f470"></a>
-**F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz, do começo ao fim, no formato da "Primeira partida".
-
-**Rascunho do roteiro:** fundar com capital próprio; escolher as taxas; montar a carteira da gestora; emitir cotas e ver os investidores entrarem; pagar rendimentos; ler o desempenho contra o CDI; enfrentar uma assembleia.
-
-**Vem depois** do balanceamento da gestora e do redesenho das telas dela: a gravação guarda os preços e o que as telas leem, e as duas coisas mudam nesta versão.
 
 ---
 
