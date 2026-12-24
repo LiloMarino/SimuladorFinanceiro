@@ -49,7 +49,6 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
-| [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
@@ -62,7 +61,7 @@
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (46 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (47 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -101,6 +100,7 @@
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | — | — | ✅ |
+| [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | — | — | ✅ |
 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | — | — | ✅ |
 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 | — | — | — | ✅ |
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 | — | — | — | ✅ |
@@ -127,7 +127,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 18/31 concluídos
+> **Progresso:** 19/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -135,7 +135,7 @@
 | 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | — | ✅ Concluído |
 | 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | — | ✅ Concluído |
 | 4 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | — | ✅ Concluído |
-| 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
+| 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | — | ✅ Concluído |
 | 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
 | 7 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | [F473](#f473) | ⏳ Pendente |
 | 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | [F473](#f473) | ⏳ Pendente |
@@ -204,7 +204,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 · 5º | 0 | Alto | Bom | ⏳ |
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 · 6º | 0 | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 · 7º | 0 | Alto | Bom | ⏳ |
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 · 8º | 0 | Alto | Bom | ⏳ |
@@ -243,7 +242,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | D29 | M30 · 5.2 | [F447](#f447) | Alto | Alto | Médio | Médio |
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
-| **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
@@ -350,53 +348,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **O backtest,** que roda sem gestoras, dá o mesmo resultado de hoje.
 
 **Aceite:** numa partida de teste, a gestora que paga mais do que as ações da lista é comprada por um bot da regra do maior dividendo, e a que quase não negocia não é; a opção desligada e o backtest dão a mesma lista de hoje.
-
-<a id="f459"></a>
-**F459 — Tutoriais de ordens num grupo só, com stop, alvo e proteção.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026.
-
-**O grupo.** "Comprar e vender" e "Sair da operação" viram um grupo só, **Operações**, porque mercado, limitada, stop e alvo são a mesma família. Ordem de leitura:
-1. Ordem a mercado e limitada (a diferença)
-2. Comprar a mercado (novo nome de "Comprar uma ação", que já mostra a ordem a mercado)
-3. Comprar com ordem limitada
-4. Preço médio
-5. IR na venda
-6. Stop loss (hoje "Ordem com gatilho")
-7. Stop a mercado ou limitada (novo)
-8. Alvo e proteção
-
-Preço médio e IR vêm antes do stop porque o alvo e a proteção em % são contados sobre o preço médio, e o ganho do alvo paga IR. "Operar alavancado" segue como o grupo seguinte.
-
-**1. "Ordem a mercado e limitada" refeita** (`topics/order-types.tsx`). A cena de hoje não mostra por que a compra levou 200 ações da oferta seguinte, e os cartões de baixo passam batidos: o foco apaga o resto e segura o olho nas barras. Tudo passa a acontecer em cima do livro, com as falas curtas que surgem na cena (o `Figure.Reveal enter="pop"` do "Risco e retorno"), sem cartões embaixo. Roteiro:
-- **A mercado:** pedido de 400. "200 a R$ 12,35: acabou esta oferta." "Faltam 200: vem da próxima, a R$ 12,37." O preço médio, R$ 12,36, se forma na frente do jogador.
-- **Limitada a R$ 12,30:** entra na fila das compras. Quem oferece mais que R$ 12,30 é atendido antes; no mesmo preço, quem chegou antes.
-- **Pode nunca executar:** os pregões passam, os preços mudam, entram compras melhores na frente e a ordem continua esperando.
-- **Quando executa:** as compras da frente são atendidas, a do jogador vira a melhor, chega uma venda que aceita R$ 12,30 e a ordem executa a R$ 12,30.
-- **Conclusão, com as duas lado a lado:** a mercado executa na hora, mas pode pagar mais; a limitada garante o preço, mas pode nunca executar.
-
-**2. "De onde vêm as ofertas" deixa de ser um tópico** (decidido em 24/12/2026, com a cena montada das duas formas). A abertura coube num passo só: o livro, a diferença de R$ 0,02 entre a melhor venda e a melhor compra, e o custo de comprar e vender na hora. Ela abre "Ordem a mercado e limitada", e os dois ⓘ do livro de ofertas (`order-book-card.tsx`, `order-book-spread.tsx`) passam a abrir esse tópico.
-
-**3. "Stop loss"** (`topics/stop-order.tsx`). A cena está boa; falta responder "por que não uma venda limitada a R$ 18,00?". Passo novo, com a ação a R$ 20,00: a **limitada** a R$ 18,00 quer dizer "R$ 18,00 ou mais", encontra comprador a R$ 20,00 e **vende na hora**; o **stop** a R$ 18,00 fica guardado e só vende se o preço cair até lá. O texto dá os nomes: stop loss é a saída que limita a perda; stop gain é a saída que realiza o ganho, e no jogo ela se chama **alvo**.
-
-**4. "Stop a mercado ou limitada"** (tópico novo). O gatilho é o mesmo; muda a ordem que nasce dele. Cena com a ação abrindo em queda, já abaixo do gatilho: a stop a mercado vende na hora, por menos que o gatilho; a stop limitada só aceita o preço escolhido e pode ficar sem vender enquanto a ação cai. Conclusão: uma garante a saída, a outra garante o preço.
-
-**5. "Alvo e proteção"** (`topics/target-and-stop.tsx`). A cena mostra como o par funciona, mas não o que se ganha e o que se perde com ele, e em nenhum lugar diz que é a **OCO** ("uma cancela a outra"), o nome que aparece em Suas ordens. O começo continua: os dois preços sobre o preço médio e o par armado, agora com o resultado combinado antes de executar, **+R$ 200 no alvo ou perto de −R$ 100 na proteção**. Depois vem "E se?", quatro finais num quadro de dois por dois, um de cada vez, cada um com o preço que continua andando depois da venda e a comparação com quem não tinha a ordem:
-
-| | Ajudou | Atrapalhou |
-| --- | --- | --- |
-| **Proteção a R$ 19,00** | A ação segue até R$ 17,00: perdeu R$ 100 em vez de R$ 300 | A ação toca R$ 19,00 e volta a R$ 21,00: vendeu à toa, com a proteção perto demais |
-| **Alvo a R$ 22,00** | A ação bate R$ 22,00 e volta a R$ 20,50: guardou R$ 200 em vez de R$ 50 | A ação segue até R$ 25,00: ganhou R$ 200 e deixou R$ 300 na mesa |
-
-O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção perto demais, e o alvo perto demais também custa. No fim, os quatro finais ficam juntos na tela, porque a comparação é a lição. O tópico passa a durar cerca do dobro de hoje (22 s).
-
-**Decidido em 24/12/2026, a partir dos desenhos:**
-- **Ordem a mercado e limitada:** o livro em linhas, como o da tela do ativo, com um quadradinho para cada 100 ações e o bilhete da ordem ao lado, com quatro lugares para encher. O fecho compara as duas ordens com o preço subindo e com o preço caindo.
-- **Stop a mercado ou limitada:** um gráfico só e dois bilhetes, com o ponto da venda ligado ao bilhete que vendeu. Três dias: calmo (as duas vendem perto do gatilho), abre em queda e segue caindo, abre em queda e volta. A tabela no fim junta as perdas.
-- **Alvo e proteção:** um gráfico só com os quatro caminhos e um placar embaixo, no lugar dos quatro quadros. O placar diz em palavras o que a ação fez, o que você ganhou ou perdeu com o par, e o que aconteceu por causa dele: "evitou perder mais R$ 200", "deixou de ganhar R$ 100", "garantiu R$ 150 a mais", "deixou de ganhar mais R$ 300".
-- **Preço da venda do stop:** a stop a mercado vende na melhor compra do pregão, perto do preço típico, e não no gatilho. A vela do disparo em "Stop loss" muda para que a venda perto de R$ 18,00 seja a que o motor faria.
-
-**Custo:** o desenho da cena 1, o do tópico novo e o dos quatro finais pela impeccable, com duas variantes; a implementação, a lista, os textos e os passos novos vão para o Sonnet.
-
-**Aceite:** o grupo Operações aparece na ordem acima; a fila, a prioridade e o preço de execução de cada cena batem com `order_book.py` e `matching_engine.py`; nenhum ⓘ abre um tópico que não existe.
 
 <a id="f469"></a>
 **F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
@@ -843,6 +794,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 |
+| **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 |
 | **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 |
 | **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 |
 | **F462** | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | N15, N25 | — | M30 · 5.2 |
@@ -1000,6 +952,53 @@ Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a dist
    O empréstimo entra como uma segunda barra no resultado, e não como uma segunda história: contar as duas dobraria a cena para chegar à mesma lição. Os números saem de `concept-examples.ts`, com as taxas do jogo, e o texto diz por quanto tempo a dívida dura.
 
 **Aceite:** cada número da cena e do texto vem de `concept-examples.ts` e está coberto pelo teste; nenhum passo depende de um valor que a cena não mostra.
+
+<a id="f459"></a>
+**F459 — Tutoriais de ordens num grupo só, com stop, alvo e proteção.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026.
+
+**O grupo.** "Comprar e vender" e "Sair da operação" viram um grupo só, **Operações**, porque mercado, limitada, stop e alvo são a mesma família. Ordem de leitura:
+1. Ordem a mercado e limitada (a diferença)
+2. Comprar a mercado (novo nome de "Comprar uma ação", que já mostra a ordem a mercado)
+3. Comprar com ordem limitada
+4. Preço médio
+5. IR na venda
+6. Stop loss (hoje "Ordem com gatilho")
+7. Stop a mercado ou limitada (novo)
+8. Alvo e proteção
+
+Preço médio e IR vêm antes do stop porque o alvo e a proteção em % são contados sobre o preço médio, e o ganho do alvo paga IR. "Operar alavancado" segue como o grupo seguinte.
+
+**1. "Ordem a mercado e limitada" refeita** (`topics/order-types.tsx`). A cena de hoje não mostra por que a compra levou 200 ações da oferta seguinte, e os cartões de baixo passam batidos: o foco apaga o resto e segura o olho nas barras. Tudo passa a acontecer em cima do livro, com as falas curtas que surgem na cena (o `Figure.Reveal enter="pop"` do "Risco e retorno"), sem cartões embaixo. Roteiro:
+- **A mercado:** pedido de 400. "200 a R$ 12,35: acabou esta oferta." "Faltam 200: vem da próxima, a R$ 12,37." O preço médio, R$ 12,36, se forma na frente do jogador.
+- **Limitada a R$ 12,30:** entra na fila das compras. Quem oferece mais que R$ 12,30 é atendido antes; no mesmo preço, quem chegou antes.
+- **Pode nunca executar:** os pregões passam, os preços mudam, entram compras melhores na frente e a ordem continua esperando.
+- **Quando executa:** as compras da frente são atendidas, a do jogador vira a melhor, chega uma venda que aceita R$ 12,30 e a ordem executa a R$ 12,30.
+- **Conclusão, com as duas lado a lado:** a mercado executa na hora, mas pode pagar mais; a limitada garante o preço, mas pode nunca executar.
+
+**2. "De onde vêm as ofertas" deixa de ser um tópico** (decidido em 24/12/2026, com a cena montada das duas formas). A abertura coube num passo só: o livro, a diferença de R$ 0,02 entre a melhor venda e a melhor compra, e o custo de comprar e vender na hora. Ela abre "Ordem a mercado e limitada", e os dois ⓘ do livro de ofertas (`order-book-card.tsx`, `order-book-spread.tsx`) passam a abrir esse tópico.
+
+**3. "Stop loss"** (`topics/stop-order.tsx`). A cena está boa; falta responder "por que não uma venda limitada a R$ 18,00?". Passo novo, com a ação a R$ 20,00: a **limitada** a R$ 18,00 quer dizer "R$ 18,00 ou mais", encontra comprador a R$ 20,00 e **vende na hora**; o **stop** a R$ 18,00 fica guardado e só vende se o preço cair até lá. O texto dá os nomes: stop loss é a saída que limita a perda; stop gain é a saída que realiza o ganho, e no jogo ela se chama **alvo**.
+
+**4. "Stop a mercado ou limitada"** (tópico novo). O gatilho é o mesmo; muda a ordem que nasce dele. Cena com a ação abrindo em queda, já abaixo do gatilho: a stop a mercado vende na hora, por menos que o gatilho; a stop limitada só aceita o preço escolhido e pode ficar sem vender enquanto a ação cai. Conclusão: uma garante a saída, a outra garante o preço.
+
+**5. "Alvo e proteção"** (`topics/target-and-stop.tsx`). A cena mostra como o par funciona, mas não o que se ganha e o que se perde com ele, e em nenhum lugar diz que é a **OCO** ("uma cancela a outra"), o nome que aparece em Suas ordens. O começo continua: os dois preços sobre o preço médio e o par armado, agora com o resultado combinado antes de executar, **+R$ 200 no alvo ou perto de −R$ 100 na proteção**. Depois vem "E se?", quatro finais num quadro de dois por dois, um de cada vez, cada um com o preço que continua andando depois da venda e a comparação com quem não tinha a ordem:
+
+| | Ajudou | Atrapalhou |
+| --- | --- | --- |
+| **Proteção a R$ 19,00** | A ação segue até R$ 17,00: perdeu R$ 100 em vez de R$ 300 | A ação toca R$ 19,00 e volta a R$ 21,00: vendeu à toa, com a proteção perto demais |
+| **Alvo a R$ 22,00** | A ação bate R$ 22,00 e volta a R$ 20,50: guardou R$ 200 em vez de R$ 50 | A ação segue até R$ 25,00: ganhou R$ 200 e deixou R$ 300 na mesa |
+
+O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção perto demais, e o alvo perto demais também custa. No fim, os quatro finais ficam juntos na tela, porque a comparação é a lição. O tópico passa a durar cerca do dobro de hoje (22 s).
+
+**Decidido em 24/12/2026, a partir dos desenhos:**
+- **Ordem a mercado e limitada:** o livro em linhas, como o da tela do ativo, com um quadradinho para cada 100 ações e o bilhete da ordem ao lado, com quatro lugares para encher. O fecho compara as duas ordens com o preço subindo e com o preço caindo.
+- **Stop a mercado ou limitada:** um gráfico só e dois bilhetes, com o ponto da venda ligado ao bilhete que vendeu. Três dias: calmo (as duas vendem perto do gatilho), abre em queda e segue caindo, abre em queda e volta. A tabela no fim junta as perdas.
+- **Alvo e proteção:** um gráfico só com os quatro caminhos e um placar embaixo, no lugar dos quatro quadros. O placar diz em palavras o que a ação fez, o que você ganhou ou perdeu com o par, e o que aconteceu por causa dele: "evitou perder mais R$ 200", "deixou de ganhar R$ 100", "garantiu R$ 150 a mais", "deixou de ganhar mais R$ 300".
+- **Preço da venda do stop:** a stop a mercado vende na melhor compra do pregão, perto do preço típico, e não no gatilho. A vela do disparo em "Stop loss" muda para que a venda perto de R$ 18,00 seja a que o motor faria.
+
+**Custo:** o desenho da cena 1, o do tópico novo e o dos quatro finais pela impeccable, com duas variantes; a implementação, a lista, os textos e os passos novos vão para o Sonnet.
+
+**Aceite:** o grupo Operações aparece na ordem acima; a fila, a prioridade e o preço de execução de cada cena batem com `order_book.py` e `matching_engine.py`; nenhum ⓘ abre um tópico que não existe.
 
 <a id="f460"></a>
 **F460 — Partida guiada que aponta sempre o próximo passo.** Serve N25; condicionado por D28. Do playtest de 23/12/2026, na partida guiada "Primeira partida".
