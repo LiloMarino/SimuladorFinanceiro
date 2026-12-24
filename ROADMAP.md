@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-24):** Triagem do playtest de 24/12: quatro cards de tutoriais de renda fixa, crédito, gestora e análise na 5.2, e o estilo de barras com cartões banido no roteiro das cenas.
+> **Última mudança (2026-12-24):** Fim da triagem do Como jogar: a carreira do Recém-formado ganha tutorial novo na 5.2, CLT e Auxílio entram nos ajustes, e o 13º salário entra na expansão Vida e profissão.
 
 ## Glossário
 
@@ -25,7 +25,7 @@
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F451](#f451), [F462](#f462), [F466](#f466), [F467](#f467), [F468](#f468) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F446](#f446), [F447](#f447), [F448](#f448), [F449](#f449), [F452](#f452), [F453](#f453), [F454](#f454), [F468](#f468), [F470](#f470) | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F451](#f451) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F445](#f445) | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F466](#f466), [F467](#f467), [F469](#f469) | — | — | — |
@@ -63,10 +63,11 @@
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
-| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem | M30 · 5.2 | — | Baixo | Excelente | ⏳ |
+| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | Baixo | Excelente | ⏳ |
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
@@ -88,7 +89,7 @@
 | **D14** | — | Como o futuro é gerado: bootstrap em blocos conjunto, com biomas e encaixe de nível | — | — | — | — | ✅ |
 | **D15** | — | Lint com oxlint, formatação com oxfmt e o TypeScript 7 com a API do 6 ao lado | — | — | — | — | ✅ |
 | **D16** | — | Estratégias do app no host, personalização pela API | — | [F347](#f347) | — | — | ✅ |
-| **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | [F458](#f458), [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477) | — | — | ✅ |
+| **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | [F458](#f458), [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | ✅ |
 | **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | — | — | — | ✅ |
 | **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176) | — | — | ✅ |
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | — | — | — | ✅ |
@@ -98,8 +99,8 @@
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
-| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477) | — | — | ✅ |
-| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477) | — | — | ✅ |
+| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | ✅ |
+| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
@@ -124,13 +125,13 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 8/28 concluídos
+> **Progresso:** 8/29 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ✅ Concluído |
 | 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | — | ⏳ Pendente |
-| 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem | — | ⏳ Pendente |
+| 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | — | ⏳ Pendente |
 | 4 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | [F473](#f473) | ⏳ Pendente |
 | 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
 | 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
@@ -138,24 +139,25 @@
 | 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | [F473](#f473) | ⏳ Pendente |
 | 9 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | [F473](#f473) | ⏳ Pendente |
 | 10 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | [F473](#f473) | ⏳ Pendente |
-| 11 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ✅ Concluído |
-| 12 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ✅ Concluído |
-| 13 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ✅ Concluído |
-| 14 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ✅ Concluído |
-| 15 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ✅ Concluído |
-| 16 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
-| 17 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
-| 18 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
-| 19 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
-| 20 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
-| 21 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
-| 22 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
-| 23 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
-| 24 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
-| 25 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
-| 26 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
-| 27 | [**F469**](#f469) | Feature | Partida guiada do presidente | [F461](#f461), [F466](#f466) | 🔍 Em avaliação |
-| 28 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | 🔍 Em avaliação |
+| 11 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | — | ⏳ Pendente |
+| 12 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ✅ Concluído |
+| 13 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ✅ Concluído |
+| 14 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ✅ Concluído |
+| 15 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ✅ Concluído |
+| 16 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ✅ Concluído |
+| 17 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
+| 18 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
+| 19 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
+| 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
+| 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
+| 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
+| 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
+| 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
+| 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
+| 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
+| 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
+| 28 | [**F469**](#f469) | Feature | Partida guiada do presidente | [F461](#f461), [F466](#f466) | 🔍 Em avaliação |
+| 29 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | 🔍 Em avaliação |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -199,13 +201,14 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 7 | Médio | Excelente | ⏳ |
-| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem | M30 · 5.2 · 3º | 0 | Baixo | Excelente | ⏳ |
-| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 18º | 4 | — | — | 🔍 |
-| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 20º | 0 | — | — | 🔍 |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 21º | 0 | — | — | 🔍 |
-| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 22º | 1 | — | — | 🔍 |
-| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 23º | 2 | — | — | 🔍 |
-| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 26º | 2 | Médio | Bom | ⏳ |
+| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 · 3º | 0 | Baixo | Excelente | ⏳ |
+| [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 · 11º | 0 | Médio | Bom | ⏳ |
+| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | — | — | 🔍 |
+| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | — | — | 🔍 |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 0 | — | — | 🔍 |
+| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 23º | 1 | — | — | 🔍 |
+| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | — | — | 🔍 |
+| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 27º | 2 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -236,10 +239,11 @@
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
-| **F474** | Melhoria | Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem | N25 | D17, D27, D28 | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
+| **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
 | **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
+| **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -511,7 +515,7 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **Aceite:** o estilo foi aprovado num playtest da cena no app; com o texto ao lado coberto, dá para dizer quando comprar, quando vender e quando não confiar; os resultados estão cobertos por teste.
 
 <a id="f474"></a>
-**F474 — Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. A animação destes tópicos foi aprovada: o card conserta o pedaço apontado e mantém o resto da cena como está. Não espera a cena piloto.
+**F474 — Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. A animação destes tópicos foi aprovada: o card conserta o pedaço apontado e mantém o resto da cena como está. Não espera a cena piloto.
 
 1. **"Aplicar em renda fixa", o título do exemplo** (`topics/apply-fixed-income.tsx`). A cena aplica na oferta rara do mês (`STAGE_FI_RARE_OFFER`, 110% do CDI com teto de R$ 20.000 por jogador), que é exceção. Passa a usar um CDB comum, das ofertas sempre disponíveis, e a frase do teto sai do passo 1.
 2. **O mesmo tópico, voltar do passo 5 ao 4.** O passo 4 reaparece já resgatado. A cena clica em "Resgatar tudo" na boleta de verdade, e a boleta guarda esse estado quando se volta. Cada resgate remonta a sua boleta ao entrar no passo, para a cena ser sempre a mesma, venha o jogador de onde vier.
@@ -520,6 +524,11 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 5. **"Pegar crédito"** (`topics/take-loan.tsx`). O diálogo "Revisar e assinar" passa da área da animação. Ele cabe inteiro no palco, com os botões à vista, em 1920 e em 1366×768.
 6. **"Juro do empréstimo e Tabela Price"** (`topics/loan-rate.tsx`). O passo 2, do piso "renda fixa mais cara do dia mais 0,5 ponto", sai: é regra de equilíbrio do jogo e mora na docs. Do passo 1 a cena vai direto à Tabela Price, que passa a dizer **amortização** com todas as letras: a parte da parcela que abate a dívida. Na 1ª parcela de R$ 2.402, R$ 586 são juro e R$ 1.816 amortizam; na última, R$ 28 são juro e o resto amortiza.
 7. **"Retorno sobre o aportado"**: só o texto do "Ruim"; a cena não muda. "Comparar com o retorno anual" não é um mau resultado. Entra o erro de leitura que custa caro: olhar a porcentagem sem o tempo. +10% em um ano é bom; os mesmos +10% em dez anos perdem para o CDI.
+8. **"O regime CLT"** (`topics/clt-regime.tsx`): a cena é uma das melhores do Como jogar e não muda. O passo 4 fala em "40% de multa a seu favor" e não diz quem paga a quem. Passa a dizer: a multa é da **empresa**, que demitiu sem justa causa, e vai para **você**; aqui, 40% de R$ 42.548 = **R$ 17.019**. Quem sai do emprego por conta própria não a recebe: trocar de profissão no jogo devolve o FGTS sem ela.
+9. **"O Auxílio e o Pé-de-Meia"** (`topics/welfare.tsx`): o visual fica, e os passos 1 e 2 mostram a conta.
+   - **"Conta" vira "despesa do mês"**, no texto e no rótulo da coluna, que hoje se lê como uma conta de luz. A coluna começa em R$ 2.400, e a tarifa social tira 15% à vista: R$ 2.040. A dica diz que, na vida real, a tarifa social é o desconto na conta de luz.
+   - **A sobra aparece antes do depósito:** entram R$ 3.800, saem R$ 2.040, sobram **R$ 1.760**; o governo põe 20% disso no cofre, **R$ 352**.
+   - **O rendimento da renda fixa conta na sobra, até o teto.** Com mais R$ 300 de rendimento, a sobra vai a R$ 2.060, e 20% dariam R$ 412: o depósito para em **R$ 380**, 10% da renda. O teto entra na cena como a linha que o depósito não passa.
 
 **Custo:** ajuste de cena pronta, para o Sonnet. O item 3 pede conferir a cena rodando, passo a passo, para a frente e para trás.
 
@@ -625,6 +634,27 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **Custo:** 1 a 5 são desenhadas pela impeccable, com duas variantes. O item 6 vai para o Sonnet.
 
 **Aceite:** com o texto lateral coberto, dá para dizer por que os dois retornos diferem, qual das duas carteiras correu menos risco, quanto deu o giro e quando a troca compensa, e o que derrubou a nota; o giro e as métricas batem com as fórmulas do relatório; todo número está coberto por teste.
+
+<a id="f478"></a>
+**F478 — A carreira do Recém-formado, da formatura ao doutorado.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. O tópico "O primeiro emprego" (`topics/first-job.tsx`) tem um nome que não diz do que trata e para no mestrado, sem o doutorado, que é o degrau mais alto. O jogador vê o começo da carreira e não vê aonde ela chega.
+
+**O nome** passa a ser "A carreira do Recém-formado", com o Recém-formado também no resumo do tópico.
+
+**O roteiro,** com a mesma sala do exemplo de hoje (salário de referência de R$ 4.000, valores de hoje), uma fase de cada vez:
+1. **Formatura:** R$ 0 no caixa e salário de **R$ 3.400**, que sobe sozinho até R$ 5.200 em 10 anos. Essa linha segue pontilhada até o fim, como o caminho de quem não estuda mais.
+2. **Casa dos pais:** a despesa de R$ 2.400 sai por **R$ 1.440** nos 3 primeiros anos.
+3. **Especialização (1 ano):** trabalha junto e paga R$ 400 por mês. O salário passa a caminhar até **R$ 6.400**.
+4. **Mestrado (2 anos):** a bolsa de **R$ 1.400** entra no lugar do salário, e faltam R$ 1.000 por mês: **R$ 24.000** da reserva. Depois, o salário caminha até **R$ 8.800**.
+5. **Doutorado (4 anos):** a bolsa sobe para **R$ 2.000**, e faltam R$ 400 por mês: mais **R$ 19.200**. Depois, o salário caminha até **R$ 12.000**, o máximo da profissão.
+6. **O fecho, com a troca:** até onde vale subir depende do tempo de partida. Somando tudo o que entrou, o mestrado passa a especialização no 13º ano, e o doutorado só passa o mestrado perto do **19º ano**. Em 15 anos, quem parou no mestrado recebeu cerca de R$ 1,01 milhão, contra R$ 879 mil de quem fez o doutorado; em 25 anos, R$ 2,07 milhões contra R$ 2,30 milhões.
+
+**O desenho** mostra as fases como fases: cada degrau tem a sua figura e o seu trecho na linha do salário, e a escada de quatro salários finais (R$ 5.200, R$ 6.400, R$ 8.800 e R$ 12.000) fica à vista no fim. "Conta" vira "despesa do mês" no texto e nos números. A referência de clareza é a cena do regime CLT, da mesma trilha.
+
+**Dados:** `FIRST_JOB` e `firstJobPay` (`frontend/features/tutorial/lib/concept-examples.ts`) ganham o doutorado, pela regra de `backend/core/graduate.py`: 48 meses, bolsa de 50% e múltiplo final de 3,0.
+
+**Custo:** desenhada pela impeccable, com duas variantes.
+
+**Aceite:** com o texto lateral coberto, dá para dizer quais são as fases, quanto dura e quanto custa cada uma, a que salário cada uma leva e quando o doutorado não compensa; todo número está coberto por teste.
 
 ---
 
@@ -781,6 +811,7 @@ A tela só muda depois da escolha entre as duas. Em qualquer uma, a manchete fic
 - **Tudo da vida mora na expansão:** salário, despesas, imprevistos, profissões e a vitória "Viver de renda", que passa a exigi-la, como a vitória política exige Governo & Política.
 - **Liga em qualquer tipo de partida**, inclusive sem meta. Ligada, o salário menos a despesa toma o lugar do aporte mensal; desligada, fica o aporte fixo.
 - **Mesmo salário para todos** continua como opção, dentro da expansão.
+- **13º salário:** quem o recebe na vida real (CLT, Servidor e Aposentado, e as profissões que seguem a regra do CLT) ganha um salário a mais em dezembro, proporcional aos meses do ano na profissão. Hoje o jogo paga 12 salários a todos. São 8,3% a mais por ano, e por isso ele entra junto com a medição do equilíbrio entre as profissões (D23).
 
 **Onde mexe.** Campo no DTO e no banco, com as partidas "Viver de renda" salvas convertidas para a expansão ligada; validação no molde de `validate_government`; `Expansion` (`backend/core/professions.py`); `EXPANSION_NAMES` (`backend/features/strategy/registry.py`); `frontend/shared/lib/expansions.ts`; o cartão das regras no lobby; e a barra lateral. O orçamento de vida deixa de pressupor uma meta, e as cerca de 40 leituras de `uses_professions` passam a olhar a expansão.
 
