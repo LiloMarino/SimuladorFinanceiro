@@ -31,11 +31,11 @@ def resolve_bot(
     ):
         raise UnprocessableEntityError("Essa profissão não existe nas regras da sala.")
     strategy = get_strategy(strategy_key)
+    if funds_enabled is None:
+        funds_enabled = SettingsManager.effective_funds_enabled()
     ensure_available(
         strategy,
-        funds_enabled=SettingsManager.effective_funds_enabled()
-        if funds_enabled is None
-        else funds_enabled,
+        funds_enabled=funds_enabled,
         government_enabled=SettingsManager.effective_government_enabled()
         if government_enabled is None
         else government_enabled,
@@ -47,6 +47,7 @@ def resolve_bot(
     errors = strategy.validate(resolved, known)
     if errors:
         raise UnprocessableEntityError(" ".join(errors.values()))
+    resolved = catalog.for_account(resolved, fund=False, funds_enabled=funds_enabled)
     return BotConfig(strategy.key.value, strategy.name, resolved, profession=profession)
 
 

@@ -13,11 +13,13 @@ from backend.core.dto.candle import CandleDTO
 from backend.core.enum import AssetClass, CorporateEventKind
 from backend.core.models.models import StockPriceHistory
 from backend.features.simulation.simulation_engine import SimulationEngine
+from backend.features.strategy.runner import StrategyRunner
 from backend.features.variable_income.corporate_event_log import CorporateEventLog
 from backend.features.variable_income.price_catalog import (
     AVERAGE_VOLUME_WINDOW,
     PriceCatalog,
 )
+from backend.features.variable_income.price_impact import PriceImpact
 from tests.fakes import simulation_settings
 
 TODAY = date(2020, 1, 8)
@@ -72,6 +74,37 @@ def test_the_candle_saved_today_is_the_price_of_the_next_day_without_reading_the
     assert (after.price_date, after.close, after.volume) == (TODAY, 12, 50)
     # O que o banco guarda é o que a memória mostra
     assert PriceCatalog(match).candles_on(TOMORROW) == [after]
+
+
+def test_the_strategy_history_gains_the_candle_the_match_saves(
+    database: Engine,
+) -> None:
+    """A estatal fundada grava uma vela por pregão depois de a série já ter sido lida."""
+    stock = repository.stock.add_stock("STAT3", "Estatal", AssetClass.STOCK)
+    match = _match()
+    with Session(database) as session, session.begin():
+        session.add(_price(stock.id, date(2020, 1, 6), 10))
+    engine = SimulationEngine(TODAY, match, date(2030, 1, 1), random_seed=1)
+    end = date(2030, 1, 1)
+    impact = PriceImpact(match, False, 0.0, 1, prices=engine.prices)
+    history = StrategyRunner(engine, impact, end, False, True)._history
+    assert history.window("STAT3", TODAY, 5)["close"].tolist() == [10]
+    [before] = engine.prices.candles_on(TODAY)
+
+    for day, close in ((TODAY, 12), (TOMORROW, 13)):
+        engine.save_candle(
+            before.model_copy(
+                update={"price_date": day, "open": 10, "close": close, "volume": 50}
+            )
+        )
+    # A vela regravada no mesmo dia substitui a anterior
+    engine.save_candle(
+        before.model_copy(update={"price_date": TOMORROW, "close": 14, "volume": 60})
+    )
+
+    window = history.window("STAT3", TOMORROW, 5)
+    assert window["close"].tolist() == [10, 12, 14]
+    assert window["volume"].tolist() == [1000, 50, 60]
 
 
 def test_a_candle_of_a_stock_created_mid_match_enters_the_catalog(

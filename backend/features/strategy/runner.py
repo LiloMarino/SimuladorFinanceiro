@@ -207,6 +207,7 @@ class StrategyRunner:
         self._funds_enabled = funds_enabled
         self._government_enabled = government_enabled
         self._history = PriceHistory(engine.simulation_id, end_date, price_impact)
+        engine.on_candle_saved = self._history.add
         # As listas das regras de escolha de ações, calculadas uma vez por mês para todos os automáticos da partida
         self._ranking = AssetRanking(engine, self._history)
         self._active: dict[UUID, ActiveStrategy] = {}
@@ -1154,12 +1155,15 @@ class StrategyRunner:
             cls, params, today, self._engine.simulation_id, self._engine.stocks
         )
 
-    @staticmethod
     def _account_params(
-        account: StrategyAccount, params: dict[str, StrategyParamValue]
+        self, account: StrategyAccount, params: dict[str, StrategyParamValue]
     ) -> dict[str, StrategyParamValue]:
         """Os parâmetros que a conta guarda e devolve: os do catálogo dela."""
-        return catalog.for_account(params, fund=account.fund_id is not None)
+        return catalog.for_account(
+            params,
+            fund=account.fund_id is not None,
+            funds_enabled=self._funds_enabled,
+        )
 
     def _push_mode(
         self,

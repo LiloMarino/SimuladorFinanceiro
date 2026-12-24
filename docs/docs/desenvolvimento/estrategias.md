@@ -54,7 +54,7 @@ Cada parâmetro é um `ParamSpec` com `key`, `label`, `kind`, `hint` (a dica da 
 
 #### Regra que escolhe as ações
 
-Média móvel, IFR, Bandas de Bollinger, Termômetro do mercado, rompimento por volume e momentum não guardam uma lista fixa: a chave `asset_rule` (um `CHOICE`) diz como a lista nasce e `asset_count` (3 a 15 ações, padrão 10) diz o tamanho. As regras olham só ações; fundos imobiliários, ETFs, BDRs, cripto e cotas de gestora entram apenas pela Lista própria:
+Média móvel, IFR, Bandas de Bollinger, Termômetro do mercado, rompimento por volume e momentum não guardam uma lista fixa: a chave `asset_rule` (um `CHOICE`) diz como a lista nasce e `asset_count` (3 a 15 ações, padrão 10) diz o tamanho. As regras olham ações e cotas de gestoras; fundos imobiliários, ETFs, BDRs e cripto entram apenas pela Lista própria:
 
 | `asset_rule` | O que escolhe |
 | --- | --- |
@@ -64,6 +64,10 @@ Média móvel, IFR, Bandas de Bollinger, Termômetro do mercado, rompimento por 
 | `top_dividends` | Maior provento dos últimos 12 meses sobre o preço de hoje; quem não pagou fica fora, e a lista pode ter menos ações que o tamanho |
 | `one_per_sector` | A mais negociada de cada setor |
 | `custom` | A lista do parâmetro `tickers`, sem reavaliação, aceitando qualquer ativo |
+
+As cotas entram pela chave `include_fund_quotas` (`BOOLEAN`, ligada por padrão), que a Dividendos e o Rebalanceamento por meta também declaram. O `AssetRanking` é o mesmo para todos e mede ações e cotas; o que depende da conta (a opção, a liquidez contra a posição que a estratégia abriria e a cota que a conta já tem) é filtrado por `account_list` ([asset_rule.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/asset_rule.py)). Por isso cada estratégia passa a `asset_list` a posição que abriria num ativo novo. O parâmetro é marcado com `funds_only`: a falta dele vale o padrão, o catálogo o omite em sala sem as Gestoras, no backtest e na conta de gestora, e a busca de configurações prontas não o sorteia.
+
+A série de preço da cota e da estatal fundada ganha uma vela a cada pregão (`PriceHistory.add`), e o calendário das estratégias é lido por um ativo que não é cota (`StrategyContext.previous_session`), porque a vela da cota do dia só existe no fechamento.
 
 Empates saem pelo código da ação. A lista é refeita no primeiro pregão de cada mês só com dados até o pregão anterior, e a ação que sai da lista é vendida pela via normal das ordens do bot (com taxas e imposto). O ranking de cada regra é calculado uma vez por mês por partida (`AssetRanking`) e compartilhado por todos os automáticos. Comprar e segurar usa as mesmas regras com `asset_count` de 1 a 15 ações (padrão 1, que é a escolhida uma vez no primeiro pregão): as N primeiras da lista do primeiro mês comprando em partes iguais, a cada pregão pondo o caixa na que está abaixo da parte, até o fim; nele a opção `custom` é o parâmetro `asset`. Parâmetros gravados sem `asset_count` abrem com 1 ação. Parâmetros gravados sem `asset_rule` mas com `tickers` (ou `asset`) abrem como `custom`, com as mesmas ações.
 

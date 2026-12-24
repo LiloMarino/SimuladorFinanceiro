@@ -19,7 +19,7 @@ from backend.core.dto.strategy import (
     StrategyPresetDTO,
 )
 from backend.core.enum import AssetRule, StrategyParamKind
-from backend.features.strategy.asset_rule import target_params
+from backend.features.strategy.asset_rule import FUND_QUOTAS_KEY, target_params
 from backend.features.strategy.base_strategy import (
     LEVERAGE_KEY,
     MAX_TICKERS,
@@ -61,10 +61,11 @@ def infos(
             funds_enabled=funds_enabled, government_enabled=government_enabled
         ) or (for_fund and not cls.fund_account):
             continue
+        withheld = _withheld_keys(fund=for_fund, funds_enabled=funds_enabled)
         params = [
             param_dto(spec, tickers, today, simulation_id, known)
             for spec in cls.params
-            if not for_fund or spec.key not in LEVERAGE_KEYS
+            if spec.key not in withheld
         ]
         defaults = {param.key: param.default for param in params}
         presets = sorted(
@@ -169,12 +170,19 @@ def _choice_default(
 
 
 def for_account(
-    params: dict[str, StrategyParamValue], *, fund: bool
+    params: dict[str, StrategyParamValue], *, fund: bool, funds_enabled: bool = True
 ) -> dict[str, StrategyParamValue]:
-    """Os parâmetros que a conta guarda: a da gestora não alavanca, e fica só com os do catálogo dela."""
-    if not fund:
-        return params
-    return {key: value for key, value in params.items() if key not in LEVERAGE_KEYS}
+    """Os parâmetros que a conta guarda: só os do catálogo dela."""
+    withheld = _withheld_keys(fund=fund, funds_enabled=funds_enabled)
+    return {key: value for key, value in params.items() if key not in withheld}
+
+
+def _withheld_keys(*, fund: bool, funds_enabled: bool) -> set[str]:
+    """Os parâmetros fora do catálogo da conta: a gestora não alavanca, e cota de gestora é da conta pessoal numa partida com a expansão."""
+    withheld = set(LEVERAGE_KEYS) if fund else set()
+    if fund or not funds_enabled:
+        withheld.add(FUND_QUOTAS_KEY)
+    return withheld
 
 
 def default_tickers(today: date, simulation_id: int | None) -> list[str]:

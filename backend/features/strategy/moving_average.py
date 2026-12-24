@@ -129,7 +129,7 @@ class MovingAverageCross(BaseStrategy):
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
         short, long_ = _windows(params)
         percent = Decimal(param_int(params, "cash_pct"))
-        assets = asset_list(ctx, params)
+        assets = asset_list(ctx, params, ctx.investable * percent / 100)
         sell_leaving(ctx, assets.leaving)
 
         # Cada compra parte do caixa que sobrou das anteriores do dia

@@ -469,6 +469,7 @@ class FundBook:
         engine.broker.on_fund_offer_sale = self._record_offer_sale
         engine.broker.on_fund_buyback = self._record_buyback
         engine.on_realized = self._record_realized
+        engine.quota_records = self
         for terms in repository.fund.of_simulation(simulation_id):
             if terms.merged_into_fund_id is not None:
                 self._merged[terms.id] = terms
@@ -493,6 +494,27 @@ class FundBook:
 
     def funds(self) -> list[Fund]:
         return list(self._funds.values())
+
+    def paid_per_quota(self, after: date, until: date) -> dict[int, Decimal]:
+        paid: dict[int, Decimal] = {}
+        for fund in self._funds.values():
+            total = sum(
+                (
+                    d.paid_per_quota
+                    for d in fund.distributions
+                    if d.paid_on is not None
+                    and d.paid_per_quota is not None
+                    and after < d.paid_on <= until
+                ),
+                Decimal(0),
+            )
+            if total > 0:
+                paid[fund.terms.stock_id] = total
+        return paid
+
+    def listed_on(self, ticker: str) -> date | None:
+        fund = self._funds.get(ticker)
+        return None if fund is None else fund.terms.listed_on
 
     def get(self, ticker: str) -> Fund:
         return self._funds[ticker]
@@ -2488,7 +2510,7 @@ class FundBook:
             ranking = ranking_price(fund.days, fund.nav)
             self._engine.ranking_prices[fund.ticker] = ranking
 
-            repository.fund.save_candle(self._simulation_id, candle)
+            self._engine.save_candle(candle)
             repository.fund.save_day(
                 fund.terms.id,
                 FundDayDTO(

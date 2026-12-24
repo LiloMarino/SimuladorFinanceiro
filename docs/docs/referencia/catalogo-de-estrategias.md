@@ -35,6 +35,7 @@ Os limites abaixo são os aceitos pelo formulário. Os parâmetros de escolha de
 | --- | --- | --- |
 | Como escolher o ativo | Lista própria | ver [regras de escolha](#regras-de-escolha-de-ações) |
 | Quantidade de ações | 1 | 1 a 15, em partes iguais |
+| Incluir cotas de gestoras | Ligado | liga e desliga; ver [cotas nas regras](#cotas-de-gestoras-nas-regras) |
 | Ativo | BOVA11 | qualquer ativo da partida |
 
 A escolha é feita uma vez, no primeiro dia de negociação. BOVA11 é um ETF, um fundo que reproduz um índice (aqui, o Ibovespa). Se a partida não tem BOVA11, o padrão vira a ação mais negociada.
@@ -56,6 +57,7 @@ Sem oferta no dia, o caixa fica parado. Um título que vence devolve o dinheiro,
 | Desvio máximo de um item | 5 pontos percentuais | 1 a 20 |
 | Desbalanceamento máximo | 8 pontos percentuais | 1 a 30 |
 | Aplicar o caixa quando passar de | R$ 1.000 | R$ 1 a R$ 1.000.000 |
+| Incluir cotas de gestoras | Ligado | liga e desliga; vale para os alvos de ações pela regra |
 
 Os tipos de alvo são ações (uma, ou uma lista pela regra), CDI de liquidez diária, Tesouro Selic, Tesouro prefixado, Tesouro IPCA+ e conta em dólar. A renda fixa de liquidez diária recebe o que falta para 100%: com BOVA11 a 40%, um FII a 20% e uma ação a 10%, ficam 30% em renda fixa.
 
@@ -126,6 +128,7 @@ Todo mês, no primeiro dia de negociação, fica com as ações de maior retorno
 | Parâmetro | Padrão | Opções |
 | --- | --- | --- |
 | Quantidade de ações | 5 | 3 a 10 |
+| Incluir cotas de gestoras | Ligado | liga e desliga; ver [cotas nas regras](#cotas-de-gestoras-nas-regras) |
 | Revisão da lista | Anual, contada do dia em que ligou | Semestral ou anual |
 
 Fica, em partes iguais, com as ações de maior rendimento de proventos em 12 meses (dividend yield: R$ 1 de dividendo numa ação de R$ 10 é 10%; numa de R$ 50 é 2%). Reaplica os proventos na menor posição. Se nenhuma pagou, tenta de novo no mês seguinte. O rendimento olha o passado e não garante o futuro.
@@ -161,6 +164,7 @@ Cruzamento de médias, IFR, Bollinger, Termômetro do mercado, Rompimento com vo
 | --- | --- | --- |
 | Como escolher as ações | Mais negociadas | uma das regras da tabela seguinte |
 | Tamanho da lista | 10 | 3 a 15 |
+| Incluir cotas de gestoras | Ligado | liga e desliga |
 | Ações da lista própria | as 10 mais negociadas da partida | até 30 tickers |
 
 | Regra | Escolhe |
@@ -172,7 +176,27 @@ Cruzamento de médias, IFR, Bollinger, Termômetro do mercado, Rompimento com vo
 | Uma por setor | A ação mais negociada de cada setor |
 | Lista própria | Os tickers que você escolher |
 
-As regras só escolhem ações: FIIs, ETFs, BDRs e cripto ficam de fora. A lista própria aceita qualquer ativo. A lista é refeita todo mês, no primeiro dia de negociação, com os dados até o dia anterior, e uma ação que sai da lista é vendida (o registro diz **Saiu da lista de ações da regra**).
+As regras escolhem ações e, com **Incluir cotas de gestoras** ligado, cotas de gestoras: FIIs, ETFs, BDRs e cripto ficam de fora. A lista própria aceita qualquer ativo. A lista é refeita todo mês, no primeiro dia de negociação, com os dados até o dia anterior, e o que sai da lista é vendido (o registro diz **Saiu da lista da regra**).
+
+### Cotas de gestoras nas regras
+
+A opção **Incluir cotas de gestoras** vem ligada e aparece nas sete estratégias acima, na Dividendos e no Rebalanceamento por meta (nos alvos de ações pela regra). Ela só existe em sala com as Gestoras ligadas, e fica fora do [backtest](../como-usar/backtest.md) e das contas de gestora. Com a lista própria, quem decide o que entra é a lista.
+
+Cada regra mede a cota como mede uma ação, com estas particularidades:
+
+- **Mais proventos** conta o rendimento pago por cota em 12 meses, e a cota listada há menos de 12 meses fica de fora dessa regra.
+- **Uma por setor** trata as cotas como um setor só, Gestoras, e entra a mais negociada dele.
+- **Liquidez:** a cota nova entra depois de 60 pregões negociada e só se a posição que a estratégia abriria cabe em 5 pregões do volume médio dela (a média dos últimos 60). Ex.: numa cota que negocia R$ 10.000 por dia cabe uma posição de até R$ 50.000; uma de R$ 80.000 fica de fora. A cota barrada não ocupa vaga: entra o próximo da lista. A que a conta já tem continua enquanto estiver entre as escolhidas da regra, mesmo que o volume caia.
+
+A posição que a estratégia abriria é:
+
+| Estratégia | Posição de um ativo novo |
+| --- | --- |
+| Cruzamento de médias, IFR, Bollinger, Termômetro e Rompimento | o percentual do caixa por compra sobre o caixa mais a renda variável da conta |
+| Momentum de 12 meses, Comprar e segurar e Dividendos | a parte igual: caixa e investimentos divididos pela quantidade |
+| Rebalanceamento por meta | a meta do alvo em reais dividida pela quantidade da lista |
+
+A cota que entra no meio do mês e tira uma ação da lista faz essa ação ser vendida como qualquer outra que sai. No **Comprar e segurar**, cota nova só entra no momento da escolha, no começo; na **Dividendos**, só na revisão da lista.
 
 ## Alavancagem
 

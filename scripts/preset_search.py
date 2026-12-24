@@ -167,6 +167,8 @@ def sample_params(
     ceilings = ceilings or {}
     params: dict[str, StrategyParamValue] = {}
     for spec in strategy.params:
+        if spec.funds_only:
+            continue
         if _enabled(spec, params):
             value = _sample(spec, trial, ceilings.get(spec.key), excluded)
             if value is not None:

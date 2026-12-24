@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -114,15 +114,25 @@ class StreamSource(Protocol):
     ) -> tuple[S, Bar] | None: ...
 
 
+@dataclass(frozen=True)
+class QuotaLiquidity:
+    """O quanto uma cota de gestora negocia, com os dados até o pregão anterior ao mês."""
+
+    # Os pregões negociados
+    sessions: int
+    # O volume financeiro médio por pregão
+    traded: float
+
+
 class RankingSource(Protocol):
-    """Entrega as ações que cada regra de escolha lista no mês."""
+    """Entrega as ações e cotas que cada regra de escolha lista no mês."""
 
     def ranked(self, rule: AssetRule, day: date) -> list[str]:
         """A lista inteira da regra no mês de `day`, da primeira escolha à última."""
         ...
 
-    def first_ranked(self, rule: AssetRule, since: date, day: date) -> list[str]:
-        """A lista inteira da regra no primeiro mês, de `since` a `day`, em que ela tem lista; vazia sem nenhum."""
+    def quotas(self, day: date) -> Mapping[str, QuotaLiquidity]:
+        """As cotas de gestora que as listas do mês de `day` trazem, com a liquidez de cada uma."""
         ...
 
 
@@ -179,9 +189,37 @@ class StrategyContext:
         """O patrimônio líquido: o que o jogador tem menos o que deve."""
         return Decimal(0) if self.networth_source is None else self.networth_source()
 
+    @cached_property
+    def investable(self) -> Decimal:
+        """O caixa mais o que a conta tem em renda variável, a preço de hoje."""
+        total = self.cash
+        for ticker, holding in self.holdings.items():
+            quote = self.quotes.get(ticker)
+            price = holding.avg_price if quote is None else Decimal(str(quote.close))
+            total += price * holding.size
+        return total
+
     def history(self, ticker: str, days: int) -> pd.DataFrame:
         """Os últimos `days` pregões do ativo até hoje (OHLCV), do mais antigo ao mais novo."""
         return self.history_source(ticker, days)
+
+    def previous_session(self, tickers: list[str]) -> date | None:
+        """
+        O pregão anterior ao de hoje, lido do primeiro ativo da lista com histórico; nulo sem
+        nenhum. A cota e a estatal fundada ganham a vela do dia no fechamento: até lá, a
+        última delas já é a do pregão anterior.
+        """
+        for ticker in tickers:
+            quote = self.quotes.get(ticker)
+            closes_later = quote is not None and (
+                quote.fund is not None or quote.state_fair_value is not None
+            )
+            frame = self.history(ticker, 2)
+            if closes_later and len(frame) > 0 and frame.index[-1].date() < self.date:
+                return frame.index[-1].date()
+            if len(frame) == 2:
+                return frame.index[-2].date()
+        return None
 
     def track[S: Streaming](
         self, ticker: str, kind: Callable[..., S], *params: Any

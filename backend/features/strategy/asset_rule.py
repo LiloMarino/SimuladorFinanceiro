@@ -1,15 +1,18 @@
 """
-A regra com que o automático escolhe as ações que opera: os parâmetros que a tela
-mostra (regra, quantidade e lista própria) e a lista de cada dia.
+A regra com que o automático escolhe as ações e cotas que opera: os parâmetros que a
+tela mostra (regra, quantidade, cotas de gestoras e lista própria) e a lista de cada dia.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import date, timedelta
+from decimal import Decimal
 
+from backend.core.dates import next_month_start
 from backend.core.dto.strategy import StrategyParamOptionDTO, StrategyParamValue
 from backend.core.enum import AssetRule, StrategyParamKind
+from backend.features.strategy.asset_ranking import TRADED_SESSIONS
 from backend.features.strategy.base_strategy import (
     MAX_COUNT,
     MIN_COUNT,
@@ -18,7 +21,7 @@ from backend.features.strategy.base_strategy import (
     param_ticker,
     param_tickers,
 )
-from backend.features.strategy.context import StrategyContext
+from backend.features.strategy.context import QuotaLiquidity, StrategyContext
 from backend.features.variable_income.dividends import month_start
 
 RULE_KEY = "asset_rule"
@@ -29,6 +32,29 @@ DEFAULT_COUNT = 10
 # O comprar e segurar abre com uma ação só; a lista dos automáticos mensais vai de MIN_COUNT a MAX_COUNT
 MIN_SINGLE_COUNT = 1
 DEFAULT_SINGLE_COUNT = 1
+
+FUND_QUOTAS_KEY = "include_fund_quotas"
+# A cota entra na lista depois destes pregões negociada, e só quando a posição que o
+# automático abriria cabe nestes pregões do volume médio dela
+MIN_QUOTA_SESSIONS = TRADED_SESSIONS
+MAX_POSITION_SESSIONS = 5
+# As cotas de gestoras formam um setor só
+QUOTA_SECTOR = "Gestoras"
+
+_QUOTAS_ENTRY = (
+    "A regra passa a escolher também cotas de gestoras, que ocupam vagas como as "
+    f"ações. Uma cota entra depois de {MIN_QUOTA_SESSIONS} pregões negociada e quando "
+    "a posição que o automático abriria nela cabe em "
+    f"{MAX_POSITION_SESSIONS} pregões do volume médio dela. Ex.: numa cota que negocia "
+    "R$ 10.000 por dia cabe uma posição de até R$ 50.000; uma posição de R$ 80.000 "
+    "fica de fora, e entra a próxima da lista. A cota que você já tem continua na "
+    "lista enquanto estiver entre as escolhidas da regra."
+)
+_QUOTAS_BY_RULE = (
+    " Em Mais proventos, vale o rendimento que a cota pagou em 12 meses, e a listada "
+    "há menos tempo fica de fora dessa regra; em Uma por setor, as cotas formam um "
+    f"setor só, {QUOTA_SECTOR}, e entra a mais negociada dele."
+)
 
 # O texto de cada regra: o nome, a frase ao lado dela e o critério com um exemplo
 _OPTIONS: dict[AssetRule, tuple[str, str, str]] = {
@@ -124,8 +150,27 @@ def _count_spec(*, label: str, minimum: int, default: int, hint: str) -> ParamSp
     )
 
 
+def quotas_param(hint: str, *, by_rule: bool = False) -> ParamSpec:
+    """A opção de a regra escolher também cotas de gestoras; com `by_rule`, só aparece com uma regra escolhida."""
+    return ParamSpec(
+        key=FUND_QUOTAS_KEY,
+        label="Incluir cotas de gestoras",
+        kind=StrategyParamKind.BOOLEAN,
+        default=True,
+        enabled_by=RULE_KEY if by_rule else None,
+        enabled_when=_RULES_WITH_COUNT if by_rule else None,
+        hint=hint,
+        funds_only=True,
+    )
+
+
+def quotas_hint(tail: str = _QUOTAS_BY_RULE) -> str:
+    """A dica da opção: a regra de entrada de uma cota, com o que muda na estratégia em `tail`."""
+    return _QUOTAS_ENTRY + tail
+
+
 def list_params(tickers_label: str, tickers_hint: str) -> tuple[ParamSpec, ...]:
-    """Os parâmetros da estratégia que opera uma lista de ações: a regra, a quantidade e a lista própria."""
+    """Os parâmetros da estratégia que opera uma lista de ações: a regra, a quantidade, as cotas e a lista própria."""
     return (
         ParamSpec(
             key=RULE_KEY,
@@ -134,9 +179,9 @@ def list_params(tickers_label: str, tickers_hint: str) -> tuple[ParamSpec, ...]:
             default=DEFAULT_RULE.value,
             options=_options(monthly=True),
             hint=(
-                "A regra que monta a lista de ações do automático. Só as ações entram "
-                "nas regras (fundos imobiliários, ETFs, BDRs e cripto ficam de fora); a Lista "
-                "própria aceita qualquer ativo."
+                "A regra que monta a lista de ações do automático. Fundos imobiliários, "
+                "ETFs, BDRs e cripto ficam de fora das regras; a Lista própria aceita "
+                "qualquer ativo."
             ),
         ),
         _count_spec(
@@ -149,6 +194,7 @@ def list_params(tickers_label: str, tickers_hint: str) -> tuple[ParamSpec, ...]:
                 "fica com as que achou."
             ),
         ),
+        quotas_param(quotas_hint(), by_rule=True),
         ParamSpec(
             key="tickers",
             label=tickers_label,
@@ -161,7 +207,7 @@ def list_params(tickers_label: str, tickers_hint: str) -> tuple[ParamSpec, ...]:
 
 
 def single_params(asset: ParamSpec) -> tuple[ParamSpec, ...]:
-    """Os parâmetros do comprar e segurar: a regra, a quantidade de ações e o ativo da Lista própria."""
+    """Os parâmetros do comprar e segurar: a regra, a quantidade, as cotas e o ativo da Lista própria."""
     return (
         ParamSpec(
             key=RULE_KEY,
@@ -187,6 +233,12 @@ def single_params(asset: ParamSpec) -> tuple[ParamSpec, ...]:
                 "proventos) fica com as que achou."
             ),
         ),
+        quotas_param(
+            quotas_hint(
+                _QUOTAS_BY_RULE + " A cota só entra no momento da escolha, no começo."
+            ),
+            by_rule=True,
+        ),
         ParamSpec(
             key=asset.key,
             label=asset.label,
@@ -206,7 +258,7 @@ def rule_label(rule: str) -> str:
 
 def target_params() -> tuple[ParamSpec, ParamSpec]:
     """A regra e o tamanho da lista que um alvo de "ações pela regra" escolhe; a Lista própria fica de fora."""
-    rule, count, _ = list_params("", "")
+    rule, count, *_ = list_params("", "")
     ranked = tuple(
         o for o in _options(monthly=True) if o.value != AssetRule.CUSTOM.value
     )
@@ -240,39 +292,133 @@ def rule_of(params: dict[str, StrategyParamValue]) -> AssetRule:
 
 @dataclass(frozen=True)
 class AssetList:
-    """As ações do dia: as que o automático opera e as que saíram da lista neste mês."""
+    """Os ativos do dia: os que o automático opera e os que saíram da lista."""
 
     tickers: list[str]
     leaving: list[str] = field(default_factory=list)
 
 
+def includes_quotas(params: dict[str, StrategyParamValue]) -> bool:
+    """A opção das cotas vem ligada, também nos parâmetros gravados sem ela."""
+    return params.get(FUND_QUOTAS_KEY) is not False
+
+
+def _held(ctx: StrategyContext, ticker: str) -> bool:
+    holding = ctx.holdings.get(ticker)
+    return holding is not None and holding.size > 0
+
+
+def _enters(
+    ctx: StrategyContext,
+    ticker: str,
+    liquidity: QuotaLiquidity,
+    position: Decimal | None,
+) -> bool:
+    """
+    Se a cota entra na lista da conta: a que ela já tem, sempre; a nova, com pregões e
+    volume para a `position` que o automático abriria (nula, nenhuma nova entra).
+    """
+    quote = ctx.quotes.get(ticker)
+    # Só a cota viva no mercado da conta: a da gestora incorporada e a conta de gestora não têm
+    if quote is None or quote.fund is None:
+        return False
+    if _held(ctx, ticker):
+        return True
+    return (
+        position is not None
+        and liquidity.sessions >= MIN_QUOTA_SESSIONS
+        and float(position) <= MAX_POSITION_SESSIONS * liquidity.traded
+    )
+
+
+def account_list(
+    ctx: StrategyContext,
+    rule: AssetRule,
+    day: date,
+    count: int,
+    *,
+    position: Decimal | None,
+    quotas: bool,
+) -> list[str]:
+    """
+    As `count` primeiras escolhas da regra no mês de `day` para a conta. A cota barrada
+    não ocupa vaga: entra o próximo da lista.
+    """
+    if ctx.ranking is None:
+        return []
+    funds = ctx.ranking.quotas(day)
+    picks: list[str] = []
+    one_quota = rule is AssetRule.ONE_PER_SECTOR
+    for ticker in ctx.ranking.ranked(rule, day):
+        if len(picks) == count:
+            break
+        liquidity = funds.get(ticker)
+        if liquidity is not None:
+            sector_taken = one_quota and any(t in funds for t in picks)
+            if (
+                not quotas
+                or sector_taken
+                or not _enters(ctx, ticker, liquidity, position)
+            ):
+                continue
+        picks.append(ticker)
+    return picks
+
+
 def asset_list(
-    ctx: StrategyContext, params: dict[str, StrategyParamValue]
+    ctx: StrategyContext,
+    params: dict[str, StrategyParamValue],
+    position: Decimal,
 ) -> AssetList:
-    """A lista de ações de hoje: a do jogador na Lista própria, ou a do mês da regra com as que saíram dela."""
+    """
+    A lista de hoje: a do jogador na Lista própria, ou a do mês da regra com os ativos que
+    saíram dela. `position` é o dinheiro que o automático poria num ativo novo.
+    """
     rule = rule_of(params)
     if rule is AssetRule.CUSTOM:
         return AssetList(param_tickers(params, "tickers"))
-    if ctx.ranking is None:
-        return AssetList([])
     count = param_int(params, COUNT_KEY)
-    current = ctx.ranking.ranked(rule, ctx.date)[:count]
+    quotas = includes_quotas(params)
+    current = account_list(ctx, rule, ctx.date, count, position=position, quotas=quotas)
     previous_day = month_start(ctx.date) - timedelta(days=1)
-    previous = ctx.ranking.ranked(rule, previous_day)[:count]
-    return AssetList(current, [t for t in previous if t not in current])
+    # Passou pela lista o que está nas escolhas deste mês ou do anterior, com as cotas novas,
+    # só com as que a conta tem ou sem cota nenhuma: a ação que uma cota tira da lista sai dela
+    listed = [
+        ticker
+        for day in (previous_day, ctx.date)
+        for money, included in ((position, quotas), (None, quotas), (None, False))
+        for ticker in account_list(
+            ctx, rule, day, count, position=money, quotas=included
+        )
+    ]
+    return AssetList(current, [t for t in dict.fromkeys(listed) if t not in current])
 
 
 def chosen_assets(
     ctx: StrategyContext, params: dict[str, StrategyParamValue]
 ) -> list[str]:
-    """Os ativos do comprar e segurar: o do jogador, ou as primeiras escolhas da regra no primeiro mês da estratégia."""
+    """
+    Os ativos do comprar e segurar: o do jogador, ou as primeiras escolhas da regra no
+    primeiro mês da estratégia em que há o que escolher. A cota nova entra só enquanto a
+    conta não tem nenhum dos escolhidos.
+    """
     rule = rule_of(params)
     if rule is AssetRule.CUSTOM:
         return [param_ticker(params, "asset")]
-    if ctx.ranking is None:
-        return []
-    first = ctx.ranking.first_ranked(rule, ctx.started_on or ctx.date, ctx.date)
-    return first[: param_int(params, COUNT_KEY)]
+    count = param_int(params, COUNT_KEY)
+    quotas = includes_quotas(params)
+    month = month_start(ctx.started_on or ctx.date)
+    while month <= ctx.date:
+        kept = account_list(ctx, rule, month, count, position=None, quotas=quotas)
+        if any(_held(ctx, t) for t in kept):
+            return kept
+        picks = account_list(
+            ctx, rule, month, count, position=ctx.investable / count, quotas=quotas
+        )
+        if picks:
+            return picks
+        month = next_month_start(month)
+    return []
 
 
 def sell_leaving(ctx: StrategyContext, leaving: list[str]) -> None:
@@ -281,4 +427,4 @@ def sell_leaving(ctx: StrategyContext, leaving: list[str]) -> None:
         holding = ctx.holdings.get(ticker)
         if holding is None or ctx.quotes.get(ticker) is None or holding.free <= 0:
             continue
-        ctx.sell(ticker, holding.free, "Saiu da lista de ações da regra")
+        ctx.sell(ticker, holding.free, "Saiu da lista da regra")

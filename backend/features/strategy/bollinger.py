@@ -123,7 +123,7 @@ class Bollinger(BaseStrategy):
         window = param_int(params, "window")
         deviations = _deviations(params)
         percent = Decimal(param_int(params, "cash_pct"))
-        assets = asset_list(ctx, params)
+        assets = asset_list(ctx, params, ctx.investable * percent / 100)
         sell_leaving(ctx, assets.leaving)
 
         # Cada compra parte do caixa que sobrou das anteriores do dia

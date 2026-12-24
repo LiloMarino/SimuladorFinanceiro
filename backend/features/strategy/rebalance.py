@@ -35,6 +35,8 @@ from backend.features.strategy.asset_rule import (
     COUNT_KEY,
     RULE_KEY,
     asset_list,
+    quotas_hint,
+    quotas_param,
     rule_label,
     sell_leaving,
 )
@@ -283,6 +285,7 @@ class TargetRebalance(BaseStrategy):
                 "negociada dela."
             ),
         ),
+        quotas_param("Vale para os alvos de ações pela regra. " + quotas_hint()),
         ParamSpec(
             key=MAX_DEVIATION_KEY,
             label="Desvio máximo de um item",
@@ -504,13 +507,40 @@ def _fixed_position(ctx: StrategyContext, kind: TargetKind) -> _Position | None:
     )
 
 
+def _member_budget(
+    ctx: StrategyContext,
+    params: dict[str, StrategyParamValue],
+    target: AssetTargetDTO,
+) -> Decimal:
+    """
+    A meta em reais de cada ativo do alvo de ações pela regra, sobre o caixa, a renda
+    variável e a renda fixa da conta: a posição que um ativo novo abriria.
+    """
+    total = ctx.investable + sum((h.current_value for h in ctx.fixed_holdings), ZERO)
+    percent = target["target_pct"]
+    risk_percent = sum(
+        t["target_pct"]
+        for t in param_targets(params, TARGETS_KEY)
+        if _kind_of(t) in _RISK_KINDS
+    )
+    budget = risk_budget(Decimal(risk_percent) / 100, total, financed_debt(ctx, params))
+    return budget * percent / risk_percent / required(target.get("count"))
+
+
 def _rule_position(
-    ctx: StrategyContext, target: AssetTargetDTO, explicit: set[str]
+    ctx: StrategyContext,
+    params: dict[str, StrategyParamValue],
+    target: AssetTargetDTO,
+    explicit: set[str],
 ) -> tuple[_Position | None, list[str]]:
     """O alvo das ações da regra: as da lista do mês que têm cotação e não são alvo próprio, e as que saíram da lista."""
     rule = required(target.get("rule"))
     count = required(target.get("count"))
-    listing = asset_list(ctx, {RULE_KEY: rule, COUNT_KEY: count})
+    listing = asset_list(
+        ctx,
+        {**params, RULE_KEY: rule, COUNT_KEY: count},
+        _member_budget(ctx, params, target),
+    )
     leaving = [t for t in listing.leaving if t not in explicit]
     tickers = [t for t in listing.tickers if t in ctx.quotes and t not in explicit]
     if not tickers:
@@ -556,7 +586,7 @@ def _portfolio(
                 kind, member.ticker, member.value, member.floor, ZERO, members=(member,)
             )
         elif kind is TargetKind.RULE_STOCKS:
-            position, left = _rule_position(ctx, target, explicit)
+            position, left = _rule_position(ctx, params, target, explicit)
             leaving.extend(left)
         elif kind is TargetKind.DAILY_CDI:
             cdi_target = True

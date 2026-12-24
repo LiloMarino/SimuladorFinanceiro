@@ -6,7 +6,11 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core.enum import AssetRule, StrategyAction
-from backend.features.strategy.context import Holding, StrategyContext
+from backend.features.strategy.context import (
+    Holding,
+    QuotaLiquidity,
+    StrategyContext,
+)
 from backend.features.strategy.dividends import Dividends
 from tests.strategy_helpers import closes, context
 
@@ -25,8 +29,8 @@ class FakeRanking:
         assert rule is AssetRule.TOP_DIVIDENDS
         return self.lists.get((day.year, day.month), [])
 
-    def first_ranked(self, rule: AssetRule, since: date, day: date) -> list[str]:
-        return []
+    def quotas(self, day: date) -> dict[str, QuotaLiquidity]:
+        return {}
 
 
 def run(

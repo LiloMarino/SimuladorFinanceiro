@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
@@ -9,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from backend.core import repository
+from backend.core.dto.candle import CandleDTO
 from backend.features.technical_analysis.streaming import Bar, Streaming
 from backend.features.variable_income.price_impact import PriceImpact
 
@@ -34,6 +36,25 @@ class _Series:
             volume=frame["volume"].to_numpy(),
         )
 
+    def with_candle(self, candle: CandleDTO) -> _Series:
+        """A série com a vela no dia dela, no lugar da que houver."""
+        start = bisect_left(self.days, candle.price_date)
+        end = bisect_right(self.days, candle.price_date)
+        added = pd.DatetimeIndex([candle.price_date])
+        index = pd.DatetimeIndex(
+            self.index[:start].append(added).append(self.index[end:])
+        )
+        row = [[candle.open, candle.high, candle.low, candle.close]]
+        # A série que nasceu sem pregão vem sem tipo do banco
+        prices = self.prices.astype(float)
+        volume = self.volume.astype(np.int64)
+        return _Series(
+            index=index,
+            days=index.date,
+            prices=np.concatenate([prices[:start], row, prices[end:]]),
+            volume=np.concatenate([volume[:start], [candle.volume], volume[end:]]),
+        )
+
 
 @dataclass
 class _Tracked:
@@ -48,7 +69,8 @@ class PriceHistory:
     """
     Histórico de preços que a estratégia lê, igual ao que o jogador vê nos gráficos.
 
-    Cada ativo é carregado do banco uma vez por partida; a janela devolvida termina
+    Cada ativo é carregado do banco uma vez por partida, e a vela que a partida grava
+    depois (estatal fundada, cota de gestora) entra por `add`; a janela devolvida termina
     no dia pedido (o banco guarda o futuro gerado) e leva o impacto das ordens dos
     jogadores nos preços, como as cotações do dia.
 
@@ -68,6 +90,14 @@ class PriceHistory:
         self._series: dict[str, _Series] = {}
         self._ends: dict[str, tuple[date, int]] = {}
         self._tracked: dict[tuple[str, Callable[..., Streaming], tuple], _Tracked] = {}
+
+    def add(self, candle: CandleDTO) -> None:
+        """A vela gravada na partida entra na série já carregada; a série por carregar a lê do banco."""
+        series = self._series.get(candle.ticker)
+        if series is None:
+            return
+        self._series[candle.ticker] = series.with_candle(candle)
+        self._ends.pop(candle.ticker, None)
 
     def window(self, ticker: str, today: date, days: int) -> pd.DataFrame:
         """Os últimos `days` pregões do ativo até `today`, do mais antigo ao mais novo."""

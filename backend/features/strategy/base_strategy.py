@@ -63,6 +63,9 @@ class ParamSpec:
     enabled_when: tuple[str, ...] | None = None
     # Em `choice`, as opções que o jogador escolhe; `default` é o valor de uma delas
     options: tuple[StrategyParamOptionDTO, ...] | None = None
+    # Só faz efeito onde há cota de gestora; ausente, vale o padrão, e a busca de
+    # presets, que joga sem as expansões, fica sem ele
+    funds_only: bool = False
 
 
 # Os dois parâmetros que toda estratégia com `supports_leverage` recebe da base
@@ -174,6 +177,8 @@ class BaseStrategy:
             if not released(spec, params):
                 continue
             value = params.get(spec.key)
+            if spec.funds_only and value is None:
+                continue
             if spec.kind is StrategyParamKind.CHOICE:
                 message = _choice_error(spec, value)
             elif spec.kind is StrategyParamKind.TICKERS:

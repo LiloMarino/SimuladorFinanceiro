@@ -1,9 +1,6 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import cast
-
-import pandas as pd
 
 from backend.core.dates import next_month_start
 from backend.core.dto.strategy import (
@@ -85,10 +82,10 @@ class TwelveMonthMomentum(BaseStrategy):
         return LOOKBACK_DAYS + 1
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
-        assets = asset_list(ctx, params)
+        top = param_int(params, "top")
+        assets = asset_list(ctx, params, ctx.investable / top)
         # As que saíram da lista do mês são vendidas junto com as que saem do ranking
         universe = [*assets.tickers, *assets.leaving]
-        top = param_int(params, "top")
         if not _first_session_of_month(ctx, universe):
             return
 
@@ -133,8 +130,9 @@ class TwelveMonthMomentum(BaseStrategy):
     def view(
         self, ctx: StrategyContext, params: dict[str, StrategyParamValue]
     ) -> RankingViewDTO | AllocationViewDTO | None:
-        returns = _returns(ctx, asset_list(ctx, params).tickers)
-        chosen = set(_chosen(returns, param_int(params, "top")))
+        top = param_int(params, "top")
+        returns = _returns(ctx, asset_list(ctx, params, ctx.investable / top).tickers)
+        chosen = set(_chosen(returns, top))
         # Quem tem retorno vem na frente, do maior ao menor
         ranked = sorted(
             returns, key=lambda t: (returns[t] is None, -(returns[t] or 0), t)
@@ -157,12 +155,9 @@ class TwelveMonthMomentum(BaseStrategy):
 
 
 def _first_session_of_month(ctx: StrategyContext, tickers: list[str]) -> bool:
-    """O pregão anterior do histórico é de outro mês."""
-    for ticker in tickers:
-        frame = ctx.history(ticker, 2)
-        if len(frame) == 2:
-            return cast(pd.Timestamp, frame.index[-2]).month != ctx.date.month
-    return False
+    """O pregão anterior é de outro mês."""
+    previous = ctx.previous_session(tickers)
+    return previous is not None and previous.month != ctx.date.month
 
 
 def _returns(ctx: StrategyContext, tickers: list[str]) -> dict[str, float | None]:

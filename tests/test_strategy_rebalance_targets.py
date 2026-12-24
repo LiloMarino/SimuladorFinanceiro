@@ -15,7 +15,7 @@ from backend.core.enum import (
     RateIndexType,
     StrategyAction,
 )
-from backend.features.strategy.context import FixedHolding, Holding
+from backend.features.strategy.context import FixedHolding, Holding, QuotaLiquidity
 from backend.features.strategy.rebalance import TargetRebalance
 from tests.strategy_helpers import closes, context, offer
 
@@ -102,8 +102,8 @@ class FakeRanking:
     def ranked(self, rule: AssetRule, day: date) -> list[str]:
         return self.lists.get((day.year, day.month), [])
 
-    def first_ranked(self, rule: AssetRule, since: date, day: date) -> list[str]:
-        return []
+    def quotas(self, day: date) -> dict[str, QuotaLiquidity]:
+        return {}
 
 
 def run(

@@ -130,8 +130,10 @@ class SettingsRepository:
     def set_strategy_params(
         self, user_id: int, key: str, params: dict[str, StrategyParamValue]
     ) -> None:
+        """Os parâmetros enviados entram sobre os salvos: o que o formulário daquela conta ou partida não mostra continua como o jogador deixou."""
         saved = self.get_strategy_params(user_id)
-        self._set_key(user_id, STRATEGY_PARAMS_KEY, {**saved, key: params})
+        merged = {**saved.get(key, {}), **params}
+        self._set_key(user_id, STRATEGY_PARAMS_KEY, {**saved, key: merged})
 
     def get_preparation_choice(self, user_id: int) -> PreparationKind:
         """A última escolha da preparação; quem entrou no partido de outro volta sem partido."""

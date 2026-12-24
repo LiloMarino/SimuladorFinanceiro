@@ -104,6 +104,10 @@ O menu **Ofertas públicas**, logo depois de **Gestoras**, reúne as vendas de c
 
 A compra sai pelo detalhe da cota, na renda variável: os botões **Comprar na oferta** e **Ver cota** levam até lá. Quando uma gestora abre oferta pública, o [Jornal](./jornal.md) mostra a manchete numa janela central, com o botão **Comprar cotas**.
 
+## Os bots que compram a sua cota
+
+Os bots que escolhem ações por uma regra também compram cotas. A gestora atrai esses bots pelo que faz: **distribuir rendimento** a leva para a lista de Mais proventos (depois de 12 meses de cota no mercado), e **ter a cota negociada** a leva para as listas e permite posições maiores. Ex.: com R$ 2.000 negociados por dia, um bot abre nela até R$ 10.000. Os critérios estão em [Gestoras, por dentro](../como-funciona/gestoras.md#as-cotas-nas-regras-dos-bots).
+
 ## A lista da sala
 
 O menu **Gestoras** abre a lista da sala em três blocos: **Você gere** (as que você gere, as em licença e as de que você é co-gestor ativo), **Você tem cotas** e **Outras da sala**. Na linha da gestora que você opera aparecem os co-gestores e o selo "N para decidir", quando há convite, votação ou oferta esperando você, e o aviso de quando a gestora foi ganha em assembleia. A gestora em licença aparece em **Você gere** com o aviso de que volta no fim do mandato.

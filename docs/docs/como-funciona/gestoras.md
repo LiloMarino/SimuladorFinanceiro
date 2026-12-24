@@ -121,6 +121,15 @@ Ex.: lucro realizado de R$ 100.000, 50% distribuído e 10.000 cotas: R$ 50.000 v
 
 Quando o caixa não cobre o rendimento, a gestora vende renda fixa de liquidez diária para cobrir. Se ainda faltar, o valor por cota é o caixa dividido por todas as cotas, e o que faltou não é devido nos meses seguintes.
 
+## As cotas nas regras dos bots
+
+Quem usa uma [regra de escolha de ações](../referencia/catalogo-de-estrategias.md#cotas-de-gestoras-nas-regras), seja bot ou jogador no automático, também escolhe cotas. Duas coisas que o gestor controla pesam:
+
+- **Distribuir:** a regra Mais proventos compara o rendimento pago por cota em 12 meses, sobre o preço, com os dividendos das ações. Ex.: R$ 12 pagos numa cota de R$ 100 são 12%, acima de uma ação que pagou 4%. A cota precisa de 12 meses de mercado.
+- **Negociar:** a cota nova entra depois de 60 pregões e só se a posição couber em 5 pregões do volume médio dela. Cota que quase não troca de mãos fica de fora, qualquer que seja o rendimento.
+
+O rendimento conta uma vez no caixa de quem tem a cota e aparece como provento de 12 meses na Carteira e na página do ativo.
+
 ## Taxas
 
 As duas taxas incidem sobre o patrimônio inteiro, as cotas do formador de mercado inclusive. O limite que o anfitrião da sala permite é, por padrão, 2% ao ano para a administração e 20% para a performance.

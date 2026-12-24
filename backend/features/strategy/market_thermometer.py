@@ -245,7 +245,7 @@ class MarketThermometer(BaseStrategy):
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
         buy_limit, sell_limit = _limits(params)
         percent = Decimal(param_int(params, "cash_pct"))
-        assets = asset_list(ctx, params)
+        assets = asset_list(ctx, params, ctx.investable * percent / 100)
         sell_leaving(ctx, assets.leaving)
 
         # Cada compra parte do caixa que sobrou das anteriores do dia
@@ -294,7 +294,8 @@ class MarketThermometer(BaseStrategy):
     ) -> RankingViewDTO | AllocationViewDTO | ThermometerViewDTO | None:
         buy_limit, sell_limit = _limits(params)
         rows: list[ThermometerRowDTO] = []
-        for ticker in asset_list(ctx, params).tickers:
+        position = ctx.investable * Decimal(param_int(params, "cash_pct")) / 100
+        for ticker in asset_list(ctx, params, position).tickers:
             quote = ctx.quotes.get(ticker)
             tracked = ctx.track(ticker, ThermometerState)
             reading = tracked[0].reading_with(tracked[1].close) if tracked else None

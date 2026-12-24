@@ -220,6 +220,24 @@ def test_strategy_params_keep_the_last_saved_of_each_strategy(
     }
 
 
+def test_a_param_the_form_did_not_show_stays_as_the_player_left_it(
+    client: TestClient, market: None
+) -> None:
+    """A sala sem gestoras não mostra a opção das cotas, e a gestora não mostra a alavancagem."""
+    route = "/api/settings/strategy-params/moving_average_cross"
+    client.put(route, json={**CROSS, "include_fund_quotas": False})
+
+    client.put(route, json={**CROSS, "cash_pct": 10})
+
+    assert client.get("/api/settings/strategy-params").json() == {
+        "moving_average_cross": {
+            **CROSS,
+            "cash_pct": 10,
+            "include_fund_quotas": False,
+        }
+    }
+
+
 @pytest.mark.parametrize(
     "params",
     [{**CROSS, "short_window": 1}, {**CROSS, "tickers": ["XPTO3"]}],

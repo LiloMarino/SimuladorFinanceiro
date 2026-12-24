@@ -10,11 +10,14 @@ from decimal import Decimal
 import pytest
 
 from backend.core import repository
+from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.events.strategy import StrategyEventDTO
-from backend.core.dto.fund import FundIssuanceRequest
+from backend.core.dto.fund import FundDistributionDTO, FundIssuanceRequest
 from backend.core.dto.player import BotSeatDTO, PlayerDTO
 from backend.core.enum import (
     AssetClass,
+    CashflowEventType,
+    CorporateEventKind,
     OrderAction,
     PlayerKind,
     Profession,
@@ -28,7 +31,7 @@ from backend.core.player_colors import PLAYER_COLORS
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
-from backend.core.utils import next_business_day
+from backend.core.utils import next_business_day, required
 from backend.features.funds.fund_book import FundBook
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
@@ -40,6 +43,7 @@ from backend.features.variable_income.entities.order import LimitOrder, MarketOr
 from backend.features.variable_income.entities.position import Position
 from tests.fakes import move_cash, simulation_settings
 from tests.test_simulation_loader import in_match, new_user, started  # noqa: F401
+from tests.test_synthetic_series import build_history
 
 START = date(2004, 3, 1)
 CASH = Decimal(10000)
@@ -47,7 +51,7 @@ TICKER = "AURA11"
 
 
 def empty_match(
-    *others: str, bots: tuple[str, ...] = ()
+    *others: str, bots: tuple[str, ...] = (), start: date = START
 ) -> tuple[Simulation, PlayerDTO]:
     """Partida com a expansão das gestoras e a jogadora Ana, mais os jogadores de `others` e os bots de `bots`, ainda sem gestora."""
     ana = new_user("Ana")
@@ -57,7 +61,7 @@ def empty_match(
     simulation_id = repository.simulation.create_simulation(
         simulation_settings().model_copy(
             update={
-                "start_date": START,
+                "start_date": start,
                 "end_date": date(2004, 12, 31),
                 "starting_cash": CASH,
                 "funds_enabled": True,
@@ -76,7 +80,7 @@ def empty_match(
     opened = repository.player.open(
         simulation_id,
         {p.id: PLAYER_COLORS[i] for i, p in enumerate(humans)},
-        START,
+        start,
         CASH,
         bots=seats,
     )
@@ -89,7 +93,7 @@ def empty_match(
                 *repository.player.bot_player_ids(simulation_id).values(),
             ]
         },
-        START,
+        start,
     )
     summary = repository.simulation.get_simulation(simulation_id)
     assert summary is not None
@@ -140,6 +144,47 @@ def test_tick_closes_the_quota_candle_and_the_fund_day(match):
         repository.fund.last_close(simulation_id, fund.terms.stock_id, stored.day)
         == candle.close
     )
+
+
+def test_the_strategy_history_of_the_quota_gains_one_candle_each_session(match):
+    """A série da cota que os automáticos leem anda junto com a partida."""
+    sim, _ = match
+    sim.next_tick()
+    history = sim._strategies._history
+    sessions = len(history.window(TICKER, sim._current_date, 100))
+
+    sim.next_tick()
+    sim.next_tick()
+
+    window = history.window(TICKER, sim._current_date, 100)
+    assert len(window) == sessions + 2
+    assert window.index[-1].date() == sim._current_date
+
+
+def test_the_quota_income_of_the_day_enters_the_dividends_already_read(match):
+    """O rendimento cai no meio do pregão: a leitura seguinte ao pagamento o inclui."""
+    sim, _ = match
+    assert sim._funds is not None
+    fund = sim._funds.get(TICKER)
+    sim.next_tick()
+    today = sim._current_date
+    stock_id = fund.terms.stock_id
+    assert stock_id not in sim._engine.dividends_per_share(today)
+
+    fund.distributions = [
+        FundDistributionDTO(
+            cum_date=today,
+            realized_profit=Decimal(1000),
+            rate=Decimal("0.95"),
+            quotas=Decimal(1000),
+            per_quota=Decimal("0.95"),
+            paid_per_quota=Decimal("0.95"),
+            paid=Decimal(950),
+            paid_on=today,
+        )
+    ]
+
+    assert sim._engine.dividends_per_share(today)[stock_id] == Decimal("0.95")
 
 
 def test_quota_is_in_the_engine_catalog_but_not_in_the_imported_prices(match):
@@ -709,3 +754,114 @@ def test_with_the_rule_off_the_match_has_no_pool(started):  # noqa: F811
 
     assert resumed._funds is not None
     assert resumed._funds._investor_pool is None
+
+
+def _stock_dividends(day: date, yield_: float) -> None:
+    """Um provento real em `day` para cada ação do histórico, de `yield_` do preço."""
+    history = build_history()
+    for stock in repository.stock.get_stocks():
+        bars = history.assets[stock.ticker].bars
+        repository.corporate_event.replace_real(
+            stock.id,
+            [
+                CorporateEventDTO(
+                    stock_id=stock.id,
+                    ex_date=day,
+                    kind=CorporateEventKind.DIVIDEND,
+                    value=float(bars.loc[day, "close"]) * yield_,
+                )
+            ],
+            day,
+        )
+
+
+@pytest.mark.slow
+def test_the_dividend_bot_buys_the_quota_that_pays_more_than_the_stocks(
+    started,  # noqa: F811
+):
+    """Duas gestoras pagam mais do que as ações: o bot compra a que negocia, e a que quase não negocia fica de fora."""
+    _stock_dividends(date(2003, 6, 16), 0.02)
+    sim, ana = empty_match(bots=("Bia",), start=date(2003, 1, 2))
+    book = sim._funds
+    assert book is not None
+    for ticker, name in ((TICKER, "Aura"), ("BORE11", "Boreal")):
+        fund = book.found(
+            ticker=ticker,
+            name=name,
+            founder_player_id=ana.id,
+            manager_player_id=ana.id,
+            management_fee=Decimal("0.02"),
+            performance_fee=Decimal("0.20"),
+        )
+        fund.account.quotas = Decimal(1000)
+        move_cash(sim._engine, fund.account.client_id, Decimal(100000))
+        book.open_offer(ticker, Decimal(200))
+    owner = next(
+        u for u in repository.player.participants(sim.settings.id) if u.id == ana.id
+    )
+    [bot] = [
+        u for u in repository.player.participants(sim.settings.id) if u.id != ana.id
+    ]
+
+    def tick() -> None:
+        # O lucro que a gestora distribui no fim do mês: acima do CDI, sem o ágio que passaria do teto de compra
+        for fund in book.funds():
+            fund.terms = fund.terms.model_copy(update={"month_interest": Decimal(1000)})
+        sim.next_tick()
+
+    def trade(ticker: str, action: OrderAction, size: int) -> None:
+        sim._engine.matching_engine.submit(
+            MarketOrder(
+                client_id=owner.client_id,
+                ticker=ticker,
+                size=Decimal(size),
+                action=action,
+                placed_on=sim._current_date,
+            )
+        )
+
+    # A Aura negocia todo pregão; a Boreal, uma cota por mês
+    action, month = OrderAction.BUY, 0
+    while sim._current_date < date(2004, 2, 16):
+        trade(TICKER, action, 10)
+        action = OrderAction.SELL if action is OrderAction.BUY else OrderAction.BUY
+        if sim._current_date.month != month:
+            month = sim._current_date.month
+            trade("BORE11", OrderAction.BUY, 1)
+        tick()
+
+    sim._strategies.set_mode(
+        StrategyAccount.of_player(bot),
+        StrategyKey.DIVIDENDS.value,
+        {"count": 3, "review": "annual"},
+        sim._current_date,
+    )
+    tick()
+    tick()
+
+    positions = sim._engine.broker.get_positions(bot.client_id)
+    assert positions[TICKER].size > 0
+    assert "BORE11" not in positions
+    per_share = sim._engine.dividends_per_share(sim._current_date)
+    stock_ids = {t: s.id for t, s in sim._engine.stocks.items()}
+    yields = {
+        ticker: float(per_share[stock_id])
+        / required(sim._engine.matching_engine.market_data.get_last(ticker)).close
+        for ticker, stock_id in stock_ids.items()
+        if stock_id in per_share
+    }
+    assert min(yields[TICKER], yields["BORE11"]) > max(
+        value for ticker, value in yields.items() if ticker.startswith("BANK")
+    )
+
+    # O rendimento seguinte entra no caixa do bot uma vez só
+    _months(sim, 1)
+    EventManager.flush()
+    paid = [
+        event
+        for event in repository.event.get_cashflow_events(sim.settings.id, bot.id)
+        if event.event_type is CashflowEventType.DIVIDEND and event.ticker == TICKER
+    ]
+    [payment] = paid
+    assert payment.event_date in {d.paid_on for d in book.get(TICKER).distributions}
+    assert payment.amount > 0

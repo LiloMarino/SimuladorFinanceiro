@@ -76,7 +76,7 @@ O formulário traz os parâmetros da estratégia com o padrão de cada um, e aju
 
 Com a estratégia ligada, o aviso **Vale a partir do próximo dia da partida** lembra que o ajuste salvo só vale daqui para a frente: o que ela já fez não muda. Se um ticker salvo nos parâmetros não existe na partida, a tela avisa qual é.
 
-Toda estratégia de ações escolhe os ativos por uma regra (as mais negociadas, a maior alta em 12 meses e outras) ou por uma lista sua, e pode **Alavancar**, tomando crédito para investir mais do que o patrimônio. Essas opções estão descritas no [catálogo](../referencia/catalogo-de-estrategias.md).
+Toda estratégia de ações escolhe os ativos por uma regra (as mais negociadas, a maior alta em 12 meses e outras) ou por uma lista sua. Em sala com as Gestoras, a regra escolhe também [cotas de gestoras](../referencia/catalogo-de-estrategias.md#cotas-de-gestoras-nas-regras), com a opção **Incluir cotas de gestoras** ligada. A estratégia ainda pode **Alavancar**, tomando crédito para investir mais do que o patrimônio. Essas opções estão descritas no [catálogo](../referencia/catalogo-de-estrategias.md).
 
 ## O que a estratégia fez
 

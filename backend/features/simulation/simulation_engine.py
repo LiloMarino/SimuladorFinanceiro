@@ -38,7 +38,7 @@ from backend.core.enum import (
 )
 from backend.core.exceptions import InsufficentCashError
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
-from backend.core.fund_reference import FundReference
+from backend.core.fund_reference import FundReference, QuotaRecords
 from backend.core.money import RealizedKind, cents, to_decimal
 from backend.core.networth import assets_value as assets_of
 from backend.core.networth import networth as networth_of
@@ -221,6 +221,10 @@ class SimulationEngine:
             Callable[[UUID, EquityEventType, str, Decimal, Decimal], None] | None
         ) = None
         self.on_dividend: Callable[[UUID, str, Decimal], None] | None = None
+        # Quem guarda em memória a série de preço recebe cada vela que a partida grava
+        self.on_candle_saved: Callable[[CandleDTO], None] | None = None
+        # As gestoras da partida, de onde saem o rendimento pago e a listagem de cada cota
+        self.quota_records: QuotaRecords | None = None
         # Os lançamentos que cada jogador ganhou no extrato pessoal desde que o viu ou foi avisado
         self._statement_news: dict[UUID, int] = {}
         # Quem acompanha o caixa de cada conta: recebe quem a opera e a gestora dona (nula na pessoal)
@@ -1220,9 +1224,11 @@ class SimulationEngine:
         return {**imported, **self.created_stocks}
 
     def save_candle(self, candle: CandleDTO) -> None:
-        """A vela do ativo da partida, gravada na série dela e no catálogo de preços em memória."""
+        """A vela do ativo da partida, gravada na série dela e nas séries de preço em memória."""
         repository.fund.save_candle(self.simulation_id, candle)
         self.prices.add(candle)
+        if self.on_candle_saved is not None:
+            self.on_candle_saved(candle)
 
     def add_created_stock(self, stock: StockDTO) -> None:
         """O ativo criado na partida, cota de gestora ou ação de estatal fundada, entra no catálogo dela."""
@@ -1536,18 +1542,22 @@ class SimulationEngine:
 
     def dividends_per_share(self, today: date) -> dict[int, Decimal]:
         """
-        O provento por ação dos últimos 12 meses de cada ativo, lido uma vez por
-        pregão: os eventos até hoje não mudam durante o dia e valem para todos os jogadores.
+        O provento por ação dos últimos 12 meses de cada ativo, e o rendimento pago por
+        cota no mesmo período.
         """
+        since = add_months(today, -TRAILING_MONTHS)
         cached = self._per_share_cache
         if cached is not None and cached[0] == today:
-            return cached[1]
-        events = self.corporate_events(
-            self.event_log.between(add_months(today, -TRAILING_MONTHS), today)
-        )
-        per_share = trailing_per_share(events, today)
-        self._per_share_cache = (today, per_share)
-        return per_share
+            per_share = cached[1]
+        else:
+            # Os eventos até hoje não mudam durante o dia e valem para todos os jogadores
+            events = self.corporate_events(self.event_log.between(since, today))
+            per_share = trailing_per_share(events, today)
+            self._per_share_cache = (today, per_share)
+        if self.quota_records is None:
+            return per_share
+        # O rendimento da cota cai no meio do pregão, por isso é somado a cada leitura
+        return per_share | self.quota_records.paid_per_quota(since, today)
 
     def _fixed_position_dto(
         self,

@@ -1,5 +1,7 @@
 from dataclasses import dataclass
+from datetime import date
 from decimal import ROUND_FLOOR, Decimal
+from typing import Protocol
 
 from backend.core.enum import FundAudience, FundAudienceDrag
 
@@ -120,6 +122,18 @@ class FundAudiences:
 
 # O dinheiro meio a meio e os dois fatores em 1: cada público compra pela atratividade pura
 NEUTRAL_AUDIENCES = FundAudiences(0.5, IncomeRecord(), GrowthCosts(0.5, 0.5, 0.5))
+
+
+class QuotaRecords(Protocol):
+    """O que o motor lê das gestoras para tratar a cota como um ativo que paga provento."""
+
+    def paid_per_quota(self, after: date, until: date) -> dict[int, Decimal]:
+        """O rendimento pago por cota, em reais da partida, de cada cota (por id do ativo) depois de `after` até `until`."""
+        ...
+
+    def listed_on(self, ticker: str) -> date | None:
+        """O dia em que a cota foi listada; nulo sem listagem."""
+        ...
 
 
 @dataclass(frozen=True)

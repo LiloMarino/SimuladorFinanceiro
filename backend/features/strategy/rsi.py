@@ -144,7 +144,7 @@ class RelativeStrength(BaseStrategy):
         period = param_int(params, "period")
         buy_below, sell_above = _levels(params)
         percent = Decimal(param_int(params, "cash_pct"))
-        assets = asset_list(ctx, params)
+        assets = asset_list(ctx, params, ctx.investable * percent / 100)
         sell_leaving(ctx, assets.leaving)
 
         # Cada compra parte do caixa que sobrou das anteriores do dia

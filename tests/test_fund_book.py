@@ -116,6 +116,9 @@ class FundEngine(FakeSimulationEngine):
     def add_created_stock(self, stock: StockDTO) -> None:
         self.stocks[stock.ticker] = stock
 
+    def save_candle(self, candle: CandleDTO) -> None:
+        repository.fund.save_candle(1, candle)
+
     update_market_data = SimulationEngine.update_market_data
 
 

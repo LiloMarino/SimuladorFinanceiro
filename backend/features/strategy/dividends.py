@@ -12,12 +12,18 @@ from backend.core.enum import (
     StrategyParamKind,
     StrategyView,
 )
+from backend.features.strategy.asset_rule import (
+    account_list,
+    includes_quotas,
+    quotas_hint,
+    quotas_param,
+)
 from backend.features.strategy.base_strategy import (
     BaseStrategy,
     ParamSpec,
     param_int,
 )
-from backend.features.strategy.context import RankingSource, StrategyContext
+from backend.features.strategy.context import StrategyContext
 
 COUNT_KEY = "count"
 REVIEW_KEY = "review"
@@ -36,7 +42,7 @@ class Dividends(BaseStrategy):
     (semestral ou anual, contada do dia em que foi ligada): saem as que deixaram a lista e
     entram as novas. Quando nenhuma ação pagou dividendos, a estratégia olha de novo no
     primeiro pregão de cada mês, e a lista que achar vale até a revisão seguinte. Entre as revisões, o dinheiro que cai no caixa (os proventos) compra
-    a ação de menor peso da carteira.
+    o ativo de menor peso da carteira.
     """
 
     key = StrategyKey.DIVIDENDS
@@ -47,7 +53,7 @@ class Dividends(BaseStrategy):
         "Compra, em partes iguais, as ações que mais pagaram proventos nos últimos 12 "
         "meses em relação ao preço. Refaz a lista a cada semestre ou ano, vendendo as que "
         "saíram e comprando as que entraram. Entre uma revisão e outra, reinveste os "
-        "proventos que caem no caixa na ação de menor peso da carteira."
+        "proventos que caem no caixa no ativo de menor peso da carteira."
     )
     group = StrategyGroup.TACTIC
     supports_leverage = True
@@ -73,6 +79,12 @@ class Dividends(BaseStrategy):
                 "proventos no período, ela fica com as que achou; se nenhuma pagou, tenta de novo "
                 "no mês seguinte."
             ),
+        ),
+        quotas_param(
+            quotas_hint(
+                " Vale o rendimento que a cota pagou em 12 meses: a listada há menos "
+                "tempo fica de fora. Cota nova entra só na revisão da lista."
+            )
         ),
         ParamSpec(
             key=REVIEW_KEY,
@@ -111,22 +123,32 @@ class Dividends(BaseStrategy):
     )
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
-        if ctx.ranking is None or ctx.started_on is None:
+        if ctx.started_on is None:
             return
         count = param_int(params, COUNT_KEY)
+        quotas = includes_quotas(params)
         step = REVIEW_MONTHS[_review(params)]
         number = _review_number(ctx.started_on, step, ctx.date)
         chosen = _chosen(
-            ctx.ranking, _anchor(ctx.started_on, step, number), ctx.date, count
+            ctx, _anchor(ctx.started_on, step, number), ctx.date, count, quotas
         )
         if chosen is None:
             return
         day, current = chosen
 
         if _is_review_day(ctx, day, current):
-            previous = _previous(ctx.ranking, ctx.started_on, step, number, count)
+            previous = _previous(ctx, ctx.started_on, step, number, count, quotas)
             _review_list(ctx, previous, current)
         else:
+            # Fora da revisão nenhuma cota nova entra: seguem as que a conta tem
+            current = account_list(
+                ctx,
+                AssetRule.TOP_DIVIDENDS,
+                day,
+                count,
+                position=None,
+                quotas=quotas,
+            )
             _reinvest(ctx, current)
 
 
@@ -153,15 +175,22 @@ def _review_number(started_on: date, step: int, today: date) -> int:
 
 
 def _chosen(
-    ranking: RankingSource, anchor: date, until: date, count: int
+    ctx: StrategyContext, anchor: date, until: date, count: int, quotas: bool
 ) -> tuple[date, list[str]] | None:
     """
     A lista da revisão e o dia em que ela vale: o da data da revisão, ou o do primeiro mês
-    seguinte, até `until`, em que alguma ação tem dividendo. Sem nenhuma, não há lista.
+    seguinte, até `until`, em que algum ativo tem provento. Sem nenhum, não há lista.
     """
     day = anchor
     while day <= until:
-        tickers = ranking.ranked(AssetRule.TOP_DIVIDENDS, day)[:count]
+        tickers = account_list(
+            ctx,
+            AssetRule.TOP_DIVIDENDS,
+            day,
+            count,
+            position=ctx.investable / count,
+            quotas=quotas,
+        )
         if tickers:
             return day, tickers
         day = next_month_start(day)
@@ -169,26 +198,47 @@ def _chosen(
 
 
 def _previous(
-    ranking: RankingSource, started_on: date, step: int, number: int, count: int
+    ctx: StrategyContext,
+    started_on: date,
+    step: int,
+    number: int,
+    count: int,
+    quotas: bool,
 ) -> list[str]:
-    """A lista que valeu na revisão anterior, até o mês em que a revisão `number` começa."""
+    """
+    O que passou pela lista da revisão anterior, até o mês em que a revisão `number` começa:
+    as ações dela e as cotas que a conta tem.
+    """
     if number == 0:
         return []
     anchor = _anchor(started_on, step, number)
     before = anchor.replace(day=1) - timedelta(days=1)
-    chosen = _chosen(ranking, _anchor(started_on, step, number - 1), before, count)
-    return [] if chosen is None else chosen[1]
+    chosen = _chosen(ctx, _anchor(started_on, step, number - 1), before, count, quotas)
+    if chosen is None:
+        return []
+    listed = [
+        ticker
+        for included in (quotas, False)
+        for ticker in account_list(
+            ctx,
+            AssetRule.TOP_DIVIDENDS,
+            chosen[0],
+            count,
+            position=None,
+            quotas=included,
+        )
+    ]
+    return list(dict.fromkeys(listed))
 
 
 def _is_review_day(ctx: StrategyContext, anchor: date, tickers: list[str]) -> bool:
     """Hoje é o primeiro pregão a partir da data da revisão: o pregão anterior é de antes dela."""
     if ctx.date - anchor > timedelta(days=REVIEW_WINDOW_DAYS):
         return False
-    for ticker in tickers:
-        frame = ctx.history(ticker, 2)
-        if len(frame) == 2:
-            return frame.index[-2].date() < anchor
-    return ctx.date - timedelta(days=1) < anchor
+    previous = ctx.previous_session(tickers)
+    if previous is None:
+        previous = ctx.date - timedelta(days=1)
+    return previous < anchor
 
 
 def _value(ctx: StrategyContext, ticker: str) -> Decimal:
@@ -231,17 +281,17 @@ def _review_list(ctx: StrategyContext, previous: list[str], current: list[str]) 
 
 
 def _reinvest(ctx: StrategyContext, current: list[str]) -> None:
-    """O caixa compra a ação de menor peso da lista, até a parte igual dela (ou uma ação inteira)."""
+    """O caixa compra o ativo de menor peso da lista, até a parte igual dele (ou uma unidade inteira)."""
     chosen = [t for t in current if t in ctx.quotes]
     if not chosen or ctx.cash <= 0:
         return
     values = {t: _value(ctx, t) for t in chosen}
     share = (ctx.cash + sum(values.values(), Decimal(0))) / len(chosen)
-    # A de menor peso; no empate, a que vem antes na lista
+    # O de menor peso; no empate, o que vem antes na lista
     ticker = min(chosen, key=lambda t: values[t])
     price = Decimal(str(ctx.quotes[ticker].buy_price))
     quantity = ctx.affordable(ticker, min(ctx.cash, max(share - values[ticker], price)))
     if quantity > 0:
         ctx.buy(
-            ticker, quantity, "Reinvestiu o dinheiro na ação de menor peso da carteira"
+            ticker, quantity, "Reinvestiu o dinheiro no ativo de menor peso da carteira"
         )

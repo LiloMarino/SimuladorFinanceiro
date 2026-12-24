@@ -101,11 +101,12 @@ class StrategyPreset:
 def default_params(strategy: type[BaseStrategy]) -> dict[str, StrategyParamValue]:
     """
     Os padrões declarados nos `ParamSpec` da estratégia, a alavancagem inclusa. A lista
-    própria de ações, que a partida calcula ao ligar, não faz parte.
+    própria de ações, que a partida calcula ao ligar, não faz parte, nem o que só vale com
+    cota de gestora.
     """
     params: dict[str, StrategyParamValue] = {}
     for spec in strategy.params:
-        if spec.default is not None:
+        if spec.default is not None and not spec.funds_only:
             params[spec.key] = deepcopy(spec.default)
     return params
 
