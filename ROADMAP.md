@@ -46,7 +46,6 @@
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | — | — | — | 🔍 |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
@@ -68,7 +67,7 @@
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -102,6 +101,7 @@
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | — | — | ✅ |
 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 | — | — | — | ✅ |
@@ -126,7 +126,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 11/30 concluídos
+> **Progresso:** 12/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -151,7 +151,7 @@
 | 19 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | ⏳ Pendente |
 | 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | ⏳ Pendente |
 | 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | ⏳ Pendente |
-| 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | ⏳ Pendente |
+| 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | ✅ Concluído |
 | 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | ⏳ Pendente |
 | 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | ⏳ Pendente |
 | 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
@@ -205,9 +205,9 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 7 | Médio | Excelente | ⏳ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 19º | 4 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 1 | Médio | Bom | ⏳ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 23º | 1 | Médio | Bom | ⏳ |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | Médio | Bom | ⏳ |
+| [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 · 28º | 0 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -236,7 +236,6 @@
 | **F447** | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | N23 | — | M30 · 5.2 | [F446](#f446) | Alto | Alto | Alto | Bom |
 | **F448** | Melhoria | Taxa e distribuição que pesam na escolha do cotista | N23 | — | M30 · 5.2 | [F447](#f447) | Médio | Médio | Alto | Bom |
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
-| **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F466** | Melhoria | Medidas a caminho redesenhado, com voto mais curto | N34, N15 | D29 | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
@@ -397,26 +396,6 @@ Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a dist
 - **O backtest,** que roda sem gestoras, dá o mesmo resultado de hoje.
 
 **Aceite:** numa partida de teste, a gestora que paga mais do que as ações da lista é comprada por um bot da regra do maior dividendo, e a que quase não negocia não é; a opção desligada e o backtest dão a mesma lista de hoje.
-
-<a id="f451"></a>
-**F451 — Resultado da eleição e jornal sem disputar a tela.** Serve N15 e N31. Do playtest de 23/12/2026: o diálogo do resultado é pequeno e centralizado, e o jornal da eleição sai por baixo dele, então ninguém lê.
-
-**Hoje.** No mesmo instante aparecem três avisos da mesma notícia: o toast (`government-notifications.tsx`), a janela "Edição extra" do jornal (`frontend/features/news/components/news-window.tsx`, que some em 8 segundos) e o diálogo com a partida pausada (`round-result-dialog.tsx`). No 1º turno, o diálogo tem cerca de 1.400 px de conteúdo para 575 px visíveis em 1366×768. O impeachment tem o mesmo conflito, com o `ImpeachmentDialog`, que ainda some quando a página recarrega.
-
-**Decidido em 24/12/2026: o resultado é a edição extra.** Escolhida entre duas variantes desenhadas com a impeccable (a outra mostrava o resultado e abria o jornal ao fechar). É uma peça só para notícia grande com a partida pausada, em três estados: 1º turno, 2º turno e impeachment aprovado.
-
-- **Forma:** diálogo de 1.040 px em papel de jornal, com o cabeçalho "Diário do Pregão", o selo "Edição extra" e a data; abaixo, a manchete do dia e uma frase de apoio. O 1º turno diz se já elegeu ou quem vai ao 2º e quando; o 2º, quem venceu e por quanto.
-- **Coluna da esquerda, votos válidos no país:** uma linha por partido, com candidato, selo "2º turno" ou "Eleito", barra e percentual, e uma marca contínua em "50% dos votos válidos elege". No 2º turno entram também a fatia do eleitorado todo e as doações entre os turnos. Uma frase conta como foi o partido do jogador: percentual, votos, se ficou fora do 2º turno, melhor e pior estado.
-- **Coluna da direita, quem venceu em cada estado:** o mapa, a contagem de estados e "Vence quem tem mais votos no país, e não em mais estados."
-- **Faixa de baixo:** à esquerda, a agenda. Até o 2º turno: a data, o apoio (com "Escolher" para quem pode, e quais eliminados ainda podem declarar) e o prazo da doação. Com vencedor: a posse, o vice e as promessas. À direita, o Congresso eleito resumido, com o plenário, as cadeiras e a mudança de cada partido e quem ficou abaixo de 5%; "Votos e cadeiras" abre a tabela completa.
-- **Impeachment na mesma peça:** como a casa votou, com a marca dos votos que derrubam; a causa; o plenário; e quem governa agora: o vice, o partido do computador com mais cadeiras ou o governo neutro. Quem deixa ou assume o governo lê o texto na segunda pessoa. Abre pela pausa da partida, como os turnos, e sobrevive ao recarregar. Pedido e rejeição de impeachment e a abertura da campanha ficam como estão.
-- **Rodapé:** "Continuar a partida" fecha e volta a correr na última velocidade; "Fechar" só fecha, e a partida segue pausada. Numa sala, o play de um jogador não fecha o diálogo dos outros: cada um fecha o seu, e uma linha avisa que a partida voltou a correr.
-- **Sem repetição:** o toast do turno sai, e nenhuma janela do jornal abre por cima do diálogo. As outras manchetes do dia vão para o cartão do canto, e a do resultado fica no histórico do jornal.
-- **Detalhes:** o foco começa no diálogo, então Enter não aciona nada; carregando, o mapa é uma silhueta; se o mapa falhar, o placar continua e há "Tentar de novo". Em 1366×768 nada rola com até sete partidos.
-
-**No design system** nascem o tamanho largo e a aparência de papel do `DialogContent`, como variantes do componente.
-
-**No servidor,** o painel do governo passa a dizer, no último impeachment, qual partido assume sem vice e quando acaba o mandato, e a frase de apoio do 1º turno sem vencedor passa a trazer a data do 2º.
 
 <a id="f458"></a>
 **F458 — Cenas dos Fundamentos mais claras.** Serve N25; condicionado por D17 e D28. Do playtest de 23/12/2026, com os tópicos vistos um a um. O texto dos tópicos está bom; o que falha é a cena.
@@ -981,6 +960,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | --- | --- | --- | --- | --- | --- |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
+| **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
 | **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 |
 | **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 |
@@ -1019,6 +999,26 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - **Documentação:** o catálogo de estratégias cita a opção nova.
 
 **Aceite:** um teste em que a estratégia, com o indexador na SELIC, aplica o caixa de cada pregão no Tesouro Selic, e outro em que o rebalanceamento mantém o alvo dele.
+
+<a id="f451"></a>
+**F451 — Resultado da eleição e jornal sem disputar a tela.** Serve N15 e N31. Do playtest de 23/12/2026: o diálogo do resultado é pequeno e centralizado, e o jornal da eleição sai por baixo dele, então ninguém lê.
+
+**Hoje.** No mesmo instante aparecem três avisos da mesma notícia: o toast (`government-notifications.tsx`), a janela "Edição extra" do jornal (`frontend/features/news/components/news-window.tsx`, que some em 8 segundos) e o diálogo com a partida pausada (`round-result-dialog.tsx`). No 1º turno, o diálogo tem cerca de 1.400 px de conteúdo para 575 px visíveis em 1366×768. O impeachment tem o mesmo conflito, com o `ImpeachmentDialog`, que ainda some quando a página recarrega.
+
+**Decidido em 24/12/2026: o resultado é a edição extra.** Escolhida entre duas variantes desenhadas com a impeccable (a outra mostrava o resultado e abria o jornal ao fechar). É uma peça só para notícia grande com a partida pausada, em três estados: 1º turno, 2º turno e impeachment aprovado.
+
+- **Forma:** diálogo de 1.040 px em papel de jornal, com o cabeçalho "Diário do Pregão", o selo "Edição extra" e a data; abaixo, a manchete do dia e uma frase de apoio. O 1º turno diz se já elegeu ou quem vai ao 2º e quando; o 2º, quem venceu e por quanto.
+- **Coluna da esquerda, votos válidos no país:** uma linha por partido, com candidato, selo "2º turno" ou "Eleito", barra e percentual, e uma marca contínua em "50% dos votos válidos elege". No 2º turno entram também a fatia do eleitorado todo e as doações entre os turnos. Uma frase conta como foi o partido do jogador: percentual, votos, se ficou fora do 2º turno, melhor e pior estado.
+- **Coluna da direita, quem venceu em cada estado:** o mapa, a contagem de estados e "Vence quem tem mais votos no país, e não em mais estados."
+- **Faixa de baixo:** à esquerda, a agenda. Até o 2º turno: a data, o apoio (com "Escolher" para quem pode, e quais eliminados ainda podem declarar) e o prazo da doação. Com vencedor: a posse, o vice e as promessas. À direita, o Congresso eleito resumido, com o plenário, as cadeiras e a mudança de cada partido e quem ficou abaixo de 5%; "Votos e cadeiras" abre a tabela completa.
+- **Impeachment na mesma peça:** como a casa votou, com a marca dos votos que derrubam; a causa; o plenário; e quem governa agora: o vice, o partido do computador com mais cadeiras ou o governo neutro. Quem deixa ou assume o governo lê o texto na segunda pessoa. Abre pela pausa da partida, como os turnos, e sobrevive ao recarregar. Pedido e rejeição de impeachment e a abertura da campanha ficam como estão.
+- **Rodapé:** "Continuar a partida" fecha e volta a correr na última velocidade; "Fechar" só fecha, e a partida segue pausada. Numa sala, o play de um jogador não fecha o diálogo dos outros: cada um fecha o seu, e uma linha avisa que a partida voltou a correr.
+- **Sem repetição:** o toast do turno sai, e nenhuma janela do jornal abre por cima do diálogo. As outras manchetes do dia vão para o cartão do canto, e a do resultado fica no histórico do jornal.
+- **Detalhes:** o foco começa no diálogo, então Enter não aciona nada; carregando, o mapa é uma silhueta; se o mapa falhar, o placar continua e há "Tentar de novo". Em 1366×768 nada rola com até sete partidos.
+
+**No design system** nascem o tamanho largo e a aparência de papel do `DialogContent`, como variantes do componente.
+
+**No servidor,** o painel do governo passa a dizer, no último impeachment, qual partido assume sem vice e quando acaba o mandato, e a frase de apoio do 1º turno sem vencedor passa a trazer a data do 2º.
 
 <a id="f457"></a>
 **F457 — Correções da 5.1.0.** O lote de consertos da versão: dois defeitos vistos numa partida com a expansão Governo e os achados do playtest de 23/12/2026.
