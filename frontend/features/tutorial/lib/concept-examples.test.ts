@@ -36,15 +36,34 @@ import {
   lifeRisksExample,
   professionIncomeExample,
   sectorCareerExample,
-  callPrice,
+  CALL_MOVE,
+  CUT_CLOSES,
+  CUT_EXAMPLE,
+  CUT_LOCKED,
+  CUT_SHORT_CLOSES,
+  CUT_TIMELINE,
+  LEVERAGE_EXAMPLE,
+  LEVERAGE_MARKS,
+  LEVERAGE_PATH,
+  LEVERAGE_TIMELINE,
+  TRIO_AGAINST,
+  TRIO_EXITS,
+  TRIO_TIMELINE,
+  leverageLadder,
+  leverageState,
+  leveragedMove,
+  marginCallPrice,
+  marginPosition,
+  shortCallPrice,
+  shortPosition,
+  trioCosts,
+  trioMoney,
+  zeroDrop,
   gradeFor,
-  leftAfterSale,
-  leverageExample,
   LONG_PERIOD,
   ORDER_BOOK_EXAMPLE,
   ORDER_TIMELINE,
   orderTypesExample,
-  ownShare,
   pearson,
   ratingExample,
   RETURNS,
@@ -126,9 +145,6 @@ import {
   FIB_PULLBACK,
   FIB_RISE,
   FIB_TIMELINE,
-  MARGIN_CLOSES,
-  MARGIN_SALE,
-  MARGIN_TIMELINE,
   PATTERN_FALL,
   PATTERN_NEXT,
   PATTERN_RISE,
@@ -190,28 +206,123 @@ import { BACKTEST_RUN } from "./backtest-futures-runs";
 import { findTopic } from "./topics";
 
 describe("alavancagem", () => {
-  it("vai de 100% a 125% quando a ação cai 10%", () => {
-    const { before, after, loss, lossOfOwn } = leverageExample();
+  it("é a dívida sobre o dinheiro do jogador: 50%, 100% e, depois da queda, 125%", () => {
+    expect(leverageState(15_000, 5_000)).toMatchObject({ own: 10_000, ratio: 0.5 });
+    expect(leverageState(20_000, 10_000).ratio).toBe(1);
+    expect(leverageState(18_000, 10_000)).toMatchObject({ own: 8_000, ratio: 1.25 });
+  });
 
-    expect(before.leverage).toBe(1);
-    expect(after.leverage).toBeCloseTo(1.25);
-    expect(after.equity).toBe(8_000);
-    expect(loss).toBe(2_000);
-    expect(lossOfOwn).toBeCloseTo(0.2);
+  it("com 100% de dívida, 10% na ação são 20% do jogador", () => {
+    const { up, back, down } = LEVERAGE_MARKS;
+    const { price } = LEVERAGE_EXAMPLE;
+
+    expect(LEVERAGE_PATH[up] / price - 1).toBeCloseTo(0.1);
+    expect(LEVERAGE_PATH[back]).toBe(price);
+    expect(LEVERAGE_PATH[down] / price - 1).toBeCloseTo(-0.1);
+    expect(leveragedMove(-0.1, 10_000)).toBeCloseTo(-0.2);
+  });
+
+  it("a queda que leva tudo é de 67%, 50% ou 33%", () => {
+    expect(zeroDrop(5_000)).toBeCloseTo(0.667, 3);
+    expect(zeroDrop(10_000)).toBe(0.5);
+    expect(zeroDrop(20_000)).toBeCloseTo(0.333, 3);
   });
 });
 
 describe("corte de perdas forçado", () => {
-  it("a parte do jogador cai de 50% a 28,6% e a chamada vem em R$ 28,57", () => {
-    expect(ownShare(40)).toBeCloseTo(0.5);
-    expect(ownShare(31)).toBeCloseTo(0.355, 3);
-    expect(ownShare(28)).toBeCloseTo(0.286, 3);
-    expect(callPrice()).toBeCloseTo(28.57, 2);
-    expect(ownShare(callPrice())).toBeCloseTo(0.3);
+  it("na margem, a parte cai de 50% a 28,6% e a chamada vem em R$ 28,57", () => {
+    expect(marginPosition(40).share).toBeCloseTo(0.5);
+    expect(marginPosition(31).share).toBeCloseTo(0.355, 3);
+    expect(marginPosition(28).share).toBeCloseTo(0.286, 3);
+    expect(marginCallPrice()).toBeCloseTo(28.57, 2);
+    expect(marginPosition(marginCallPrice()).share).toBeCloseTo(0.3);
   });
 
-  it("vendida na abertura a R$ 27, sobram R$ 700 dos R$ 2.000", () => {
-    expect(leftAfterSale(27)).toBe(700);
+  it("no descoberto, ficam R$ 6.000 presos e a chamada vem em R$ 46,15", () => {
+    expect(CUT_LOCKED).toBe(6_000);
+    expect(shortCallPrice()).toBeCloseTo(46.15, 2);
+    expect(shortPosition(shortCallPrice()).share).toBeCloseTo(0.3);
+  });
+
+  it("a chamada vem com 28,6% de queda na margem e 15,4% de alta no descoberto", () => {
+    expect(CALL_MOVE.margin).toBeCloseTo(0.286, 3);
+    expect(CALL_MOVE.short).toBeCloseTo(0.154, 3);
+  });
+
+  it("sem agir, sobram R$ 700 na margem e R$ 1.280 no descoberto", () => {
+    expect(marginPosition(CUT_EXAMPLE.sale).own).toBe(700);
+    expect(shortPosition(CUT_EXAMPLE.rebuy).own).toBe(1_280);
+  });
+
+  it("só o último fechamento de cada lado cruza a chamada", () => {
+    expect(CUT_CLOSES.findIndex((price) => price < marginCallPrice())).toBe(CUT_CLOSES.length - 1);
+    expect(CUT_SHORT_CLOSES.findIndex((price) => price > shortCallPrice())).toBe(CUT_SHORT_CLOSES.length - 1);
+  });
+});
+
+describe("empréstimo, margem ou descoberto", () => {
+  it("sem agir, sobram R$ 6.400 no descoberto e R$ 3.800 na margem", () => {
+    expect(trioMoney(TRIO_EXITS.short.against)).toBe(6_400);
+    expect(trioMoney(TRIO_EXITS.margin.against)).toBe(3_800);
+    expect(Math.min(...TRIO_AGAINST.map(trioMoney))).toBe(2_800);
+    expect(trioMoney(TRIO_AGAINST.at(-1)!)).toBe(11_000);
+  });
+
+  it("cada chamada acontece no primeiro ponto que passa do limite dela", () => {
+    expect(TRIO_AGAINST.findIndex((against) => against > CALL_MOVE.short * 100)).toBe(TRIO_EXITS.short.at);
+    expect(TRIO_AGAINST.findIndex((against) => against > CALL_MOVE.margin * 100)).toBe(TRIO_EXITS.margin.at);
+  });
+
+  it("cobra R$ 898 de parcela, ou R$ 4,17 de juro, ou R$ 2,38 de aluguel por pregão", () => {
+    const costs = trioCosts({ marginRate: 0.105, rentalRate: 0.03 });
+
+    expect(Math.round(costs.installment)).toBe(898);
+    expect(costs.interest).toBeCloseTo(4.17, 2);
+    expect(costs.rent).toBeCloseTo(2.38, 2);
+  });
+});
+
+describe("ganho e perda na operação alavancada", () => {
+  const operation = { price: 38.12, size: 100 };
+
+  it("na margem, a chamada vem a R$ 27,23 com −57%, e a queda de 50% leva tudo", () => {
+    const { own, stops } = leverageLadder({ side: "margin", ...operation });
+    const [favor, against, call, half, whole] = stops;
+
+    expect(own).toBeCloseTo(1_906);
+    expect([favor.result, favor.ofOwn]).toEqual([expect.closeTo(381.2), expect.closeTo(0.2)]);
+    expect([against.result, against.ofOwn]).toEqual([expect.closeTo(-381.2), expect.closeTo(-0.2)]);
+    expect(call.price).toBeCloseTo(27.23, 2);
+    expect(call.ofOwn).toBeCloseTo(-0.571, 3);
+    expect(half.ofOwn).toBeCloseTo(-1);
+    expect(whole.price).toBeCloseTo(0);
+    expect(whole.ofOwn).toBeCloseTo(-2);
+  });
+
+  it("no descoberto, a chamada vem a R$ 43,98 com −31%, e a ação em dobro leva o dobro", () => {
+    const { stops } = leverageLadder({ side: "short", ...operation });
+    const [favor, , call, , whole] = stops;
+
+    expect(favor.price).toBeLessThan(operation.price);
+    expect(favor.ofOwn).toBeCloseTo(0.2);
+    expect(call.price).toBeCloseTo(43.98, 2);
+    expect(call.ofOwn).toBeCloseTo(-0.308, 3);
+    expect(whole.price).toBeCloseTo(76.24);
+    expect(whole.ofOwn).toBeCloseTo(-2);
+  });
+});
+
+describe("linhas do tempo das cenas alavancadas", () => {
+  it.each([
+    ["alavancagem", LEVERAGE_TIMELINE],
+    ["corte de perdas", CUT_TIMELINE],
+    ["três jeitos", TRIO_TIMELINE],
+  ])("%s: um trecho por passo, em ordem e sem se sobrepor", (_, timeline) => {
+    expect(timeline.map((beat) => beat.step)).toEqual([0, 1, 2, 3, 4, 5]);
+    timeline.forEach((beat, index) => {
+      expect(beat.until).toBeGreaterThan(beat.start);
+      expect(beat.until).toBeLessThanOrEqual(timeline[index + 1]?.start ?? beat.until);
+    });
   });
 });
 
@@ -301,7 +412,9 @@ describe("ordem a mercado e limitada", () => {
 
 describe("texto dos passos", () => {
   it("cita os números calculados do exemplo", () => {
-    expect(findTopic("forced-loss-cut").steps.join(" ")).toContain("R$ 28,57");
+    for (const number of ["R$ 31,00", "35,5%", "R$ 700", "28,6%", "15,4%"]) {
+      expect(findTopic("forced-loss-cut").steps.join(" ")).toContain(number);
+    }
     expect(findTopic("risk-rating").steps.join(" ")).toContain("78 pontos");
     expect(findTopic("correlation").steps.join(" ")).toContain("+0,97");
     expect(findTopic("correlation").steps.join(" ")).toContain("−0,95");
@@ -693,12 +806,6 @@ describe("cenas da renda variável", () => {
     expect(FIB_RISE[0]).toBe(10);
     expect(FIB_RISE.at(-1)).toBe(20);
     expect(FIB_TIMELINE.at(-1)).toMatchObject({ step: 3, lines: 5, warned: true });
-  });
-
-  it("só o último fechamento cai abaixo da chamada de margem", () => {
-    expect(MARGIN_CLOSES.findIndex((price) => price < callPrice())).toBe(MARGIN_CLOSES.length - 1);
-    expect(leftAfterSale(MARGIN_SALE)).toBe(700);
-    expect(MARGIN_TIMELINE.at(-1)).toMatchObject({ step: 3, sold: true, left: true });
   });
 
   it("as velas do padrão têm máxima e mínima em volta da abertura e do fechamento", () => {

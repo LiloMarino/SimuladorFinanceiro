@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { displayMoney as formatMoney } from "@/shared/lib/utils/display";
 import { topicList } from "../lib/topics";
 import { fakeOrderPreview } from "../stage/fake-order-preview";
-import { CHART, CONFIRM, DIALOG, GUARANTEE, SELL, SIZE, SIZE_TEXT, TARGETS } from "./short-sell-script";
+import { CHART, CONFIRM, DIALOG, GUARANTEE, LADDER, SELL, SIZE, SIZE_TEXT, TARGETS } from "./short-sell-script";
 
 const topic = topicList.find((item) => item.id === "short-sell");
 const stepOf = (beat: number) => topic?.beats[beat]?.step;
@@ -21,6 +21,7 @@ describe("passo a passo de vender a descoberto", () => {
     expect(stepOf(GUARANTEE)).toBe(2);
     expect([CONFIRM, DIALOG].map(stepOf)).toEqual([3, 3]);
     expect(stepOf(CHART)).toBe(4);
+    expect(stepOf(LADDER)).toBe(5);
   });
 
   it("os números do texto são os que o motor calcula para 100 ações", () => {
@@ -46,8 +47,8 @@ describe("passo a passo de vender a descoberto", () => {
     expect(TARGETS[GUARANTEE]?.spotlight).not.toBe(false);
   });
 
-  it("o diálogo e o gráfico se explicam sozinhos, sem cursor nem holofote", () => {
-    for (const beat of [DIALOG, CHART]) {
+  it("o diálogo, o gráfico e a escada se explicam sozinhos, sem cursor nem holofote", () => {
+    for (const beat of [DIALOG, CHART, LADDER]) {
       expect(TARGETS[beat]?.cursor).toBe(false);
       expect(TARGETS[beat]?.spotlight).toBe(false);
     }

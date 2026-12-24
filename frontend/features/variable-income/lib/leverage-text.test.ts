@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closeNowText, trailingDividendRow } from "./leverage-text";
+import { closeNowText, shortGuaranteeRow, trailingDividendRow } from "./leverage-text";
 
 // O formatador de reais usa espaço sem quebra; o teste compara com espaço comum
 const plain = (text: string) => text.replaceAll(String.fromCharCode(160), " ");
@@ -30,16 +30,42 @@ describe("se encerrar agora", () => {
   });
 });
 
-describe("proventos da venda a descoberto na confirmação", () => {
-  it("multiplica o provento por ação dos últimos 12 meses pela quantidade da ordem", () => {
-    const row = trailingDividendRow({ quantity: "100", trailing_per_share: "1.5" });
-    expect(plain(row.value)).toBe("R$ 150,00");
-    expect(plain(row.note)).toContain("R$ 1,50 por ação nos últimos 12 meses");
+describe("garantia da venda a descoberto na confirmação", () => {
+  const row = (own_cash: string, own_fi: string) => {
+    const { value, note } = shortGuaranteeRow({ value: "3812", own_cash, own_fi });
+    return [plain(value), plain(note)];
+  };
+
+  it("soma o dinheiro da venda e o do caixa numa linha só", () => {
+    expect(row("1906", "0")).toEqual(["R$ 5.718,00", "R$ 3.812,00 da venda e R$ 1.906,00 do seu caixa."]);
   });
 
-  it("sem provento nos últimos 12 meses, diz que o ativo não pagou", () => {
-    const row = trailingDividendRow({ quantity: "100", trailing_per_share: "0" });
-    expect(plain(row.value)).toBe("R$ 0,00");
-    expect(row.note).toBe("O ativo não pagou provento nos últimos 12 meses.");
+  it("com renda fixa bloqueada, ela entra na soma e a nota diz que continua rendendo", () => {
+    expect(row("1000", "906")).toEqual([
+      "R$ 5.718,00",
+      "R$ 3.812,00 da venda, R$ 1.000,00 do seu caixa e R$ 906,00 de renda fixa bloqueada, que continua rendendo, mas não dá para resgatar enquanto durar a operação.",
+    ]);
+  });
+
+  it("sem parte em caixa, a nota só cita o que existe", () => {
+    expect(row("0", "1906")).toEqual([
+      "R$ 5.718,00",
+      "R$ 3.812,00 da venda e R$ 1.906,00 de renda fixa bloqueada, que continua rendendo, mas não dá para resgatar enquanto durar a operação.",
+    ]);
+  });
+});
+
+describe("proventos da venda a descoberto na confirmação", () => {
+  it("multiplica o provento por ação dos últimos 12 meses pela quantidade da ordem", () => {
+    const row = trailingDividendRow({ quantity: "100", trailing_per_share: "3.2" });
+
+    expect(plain(row!.value)).toBe("R$ 320,00");
+    expect(plain(row!.note)).toBe(
+      "R$ 3,20 por ação nos últimos 12 meses. As ações são de outra pessoa, e o que a empresa pagar enquanto a venda estiver aberta sai do seu caixa.",
+    );
+  });
+
+  it("sem provento nos últimos 12 meses, a linha não aparece", () => {
+    expect(trailingDividendRow({ quantity: "100", trailing_per_share: "0" })).toBeNull();
   });
 });

@@ -13,6 +13,8 @@ export const CONFIRM = 3;
 export const DIALOG = 4;
 /** O gráfico da ação, com a linha da chamada e a zona hachurada abaixo dela. */
 export const CHART = 5;
+/** A escada de preços, com o ganho ou a perda em cada parada. */
+export const LADDER = 6;
 
 export const MARGIN_FINDER = byId("order-margin");
 export const SIZE_FINDER = byId("order-size");
@@ -20,7 +22,7 @@ export const SIZE_TEXT = "100";
 
 const SUBMIT_FINDER = lastButtonStartingWith("Comprar com margem");
 
-/** O que o cursor e o holofote apontam em cada trecho; o diálogo e o gráfico se explicam sozinhos, sem cursor. */
+/** O que o cursor e o holofote apontam em cada trecho; o diálogo, o gráfico e a escada se explicam sozinhos, sem cursor. */
 export const TARGETS: Record<number, Target> = {
   [MARGIN_ON]: { id: "margin", finder: MARGIN_FINDER, click: true },
   [SIZE]: { id: "size", finder: SIZE_FINDER, at: [0.3, 0.5], click: true },
@@ -28,4 +30,10 @@ export const TARGETS: Record<number, Target> = {
   [CONFIRM]: { id: "submit", finder: SUBMIT_FINDER, click: true },
   [DIALOG]: { id: "dialog", finder: bySelector('[data-slot="alert-dialog-content"]'), cursor: false, spotlight: false },
   [CHART]: { id: "chart", finder: bySelector("canvas"), cursor: false, spotlight: false },
+  [LADDER]: {
+    id: "ladder",
+    finder: bySelector('[aria-label^="Quanto você ganha"]'),
+    cursor: false,
+    spotlight: false,
+  },
 };

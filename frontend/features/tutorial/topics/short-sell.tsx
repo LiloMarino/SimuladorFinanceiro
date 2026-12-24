@@ -7,7 +7,8 @@ import { StageConfirmDialog } from "../stage/stage-confirm-dialog";
 import { CURSOR_ARRIVAL_MS, Guide, PressWhen, TypeInto } from "../stage/stage-kit";
 import { StagePiece } from "../stage/stage-piece";
 import { TutorialStage } from "../stage/tutorial-stage";
-import { CHART, DIALOG, SELL, SELL_FINDER, SIZE, SIZE_FINDER, SIZE_TEXT, TARGETS } from "./short-sell-script";
+import { CHART, DIALOG, LADDER, SELL, SELL_FINDER, SIZE, SIZE_FINDER, SIZE_TEXT, TARGETS } from "./short-sell-script";
+import { LeverageLadder } from "./leverage-ladder";
 
 const TICKET_PATH = ["Renda variável", "PETR4"];
 const CHART_PATH = ["Renda variável", "PETR4", "Gráfico"];
@@ -19,10 +20,11 @@ const confirmation = fakeOrderPreview({ action: "sell", quantity: SIZE_TEXT, lev
 
 const noop = () => undefined;
 
-/** A boleta em Vender, o diálogo de confirmação e o gráfico com a linha da chamada de margem. */
+/** A boleta em Vender, o diálogo de confirmação, o gráfico com a linha da chamada e o ganho ou a perda. */
 export default function ShortSellIllustration({ beat, still = false }: IllustrationProps) {
-  const onChart = beat >= CHART;
-  const onTicket = !onChart;
+  const onTicket = beat < CHART;
+  const onChart = beat === CHART;
+  const onLadder = beat === LADDER;
   const target = still ? undefined : TARGETS[beat];
 
   return (
@@ -55,6 +57,16 @@ export default function ShortSellIllustration({ beat, still = false }: Illustrat
           hints={null}
           holdings={holdings}
         />
+      </StagePiece>
+
+      {/* Ganho e perda */}
+      <StagePiece
+        active={onLadder}
+        path={["Quanto você ganha ou perde"]}
+        focus={null}
+        className="w-160 max-w-[calc(100%-2rem)]"
+      >
+        {onLadder && <LeverageLadder side="short" price={TODAY_PRICE} size={Number(SIZE_TEXT)} still={still} />}
       </StagePiece>
 
       {/* Confirmação */}

@@ -15,7 +15,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { CALL_PRICE_METRIC } from "@/shared/lib/leverage-metrics";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { LeveragePreview } from "@/types";
-import { trailingDividendRow } from "../lib/leverage-text";
+import { shortGuaranteeRow, trailingDividendRow } from "../lib/leverage-text";
 
 /** O quanto o preço anda no exemplo de risco que a confirmação mostra. */
 const RISK_MOVE = 0.2;
@@ -61,7 +61,8 @@ function Body({
   const price = value / Number(leverage.quantity);
   const own = Number(leverage.own_cash) + Number(leverage.own_fi);
   const loss = value * RISK_MOVE;
-  const dividends = trailingDividendRow(leverage);
+  const guarantee = short ? shortGuaranteeRow(leverage) : null;
+  const dividends = short ? trailingDividendRow(leverage) : null;
 
   // O exemplo de risco: a alta que machuca quem vendeu, a queda que machuca quem comprou
   const risk = short
@@ -89,19 +90,16 @@ function Body({
           value={displayMoney(leverage.monthly_cost)}
           note={short ? "Cobrado a cada pregão, sobre o valor vendido." : "Cobrado a cada pregão, sobre o empréstimo."}
         />
-        {short && <KeyValueRow label="Garantia: o dinheiro da venda" value={displayMoney(leverage.value)} />}
-        <KeyValueRow
-          label={short ? "Garantia: do seu caixa" : "Sua parte: do seu caixa"}
-          value={displayMoney(leverage.own_cash)}
-        />
-        {Number(leverage.own_fi) > 0 && (
+        {guarantee && <KeyValueRow label="Garantia" value={guarantee.value} note={guarantee.note} />}
+        {!short && <KeyValueRow label="Sua parte: do seu caixa" value={displayMoney(leverage.own_cash)} />}
+        {!short && Number(leverage.own_fi) > 0 && (
           <KeyValueRow
-            label={short ? "Garantia: renda fixa bloqueada" : "Sua parte: renda fixa bloqueada"}
+            label="Sua parte: renda fixa bloqueada"
             value={displayMoney(leverage.own_fi)}
             note="Continua rendendo, mas não dá para resgatar enquanto durar a operação."
           />
         )}
-        {short && <KeyValueRow label="Proventos que você repassa" value={dividends.value} note={dividends.note} />}
+        {dividends && <KeyValueRow label="Você paga os proventos" value={dividends.value} note={dividends.note} />}
         {leverage.call_price !== null && (
           <KeyValueRow
             label={

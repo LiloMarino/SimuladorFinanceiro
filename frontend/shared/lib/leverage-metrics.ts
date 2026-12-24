@@ -39,12 +39,12 @@ export const PRICE_RESULT_METRIC: MetricInfo = {
   format: (value) => displayMoney(value),
 };
 
-/** O que quem vendeu a descoberto repassa aos donos das ações quando elas pagam provento. */
+/** O que a venda a descoberto tira do caixa quando a ação paga provento. */
 export const DIVIDENDS_PAID_METRIC: MetricInfo = {
   label: "Proventos pagos",
-  description: "o provento que você repassou aos donos das ações",
+  description: "o provento que saiu do seu caixa pela venda a descoberto",
   definition:
-    "Quem vende a descoberto deve ao dono das ações emprestadas os proventos que elas pagarem enquanto a posição estiver aberta. Esse valor sai do seu caixa a cada pagamento.",
+    "As ações vendidas a descoberto são de outra pessoa: o que a empresa pagar enquanto a posição estiver aberta sai do seu caixa, a cada pagamento.",
   example: "Você está vendido em 100 ações e a empresa paga R$ 0,50 por ação: saem R$ 50 do seu caixa.",
   reading:
     "Quanto mais proventos a ação paga, mais caro fica manter a venda a descoberto. Ação que não paga provento não gera esse custo.",

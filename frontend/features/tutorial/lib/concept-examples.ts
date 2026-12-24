@@ -5,56 +5,123 @@ import { BACKTEST_ALL, BACKTEST_REPEATS, BACKTEST_RUN } from "./backtest-futures
 
 // Alavancagem
 
-const LEVERAGE_OWN = 10_000;
-const LEVERAGE_BORROWED = 10_000;
-const LEVERAGE_DROP = 0.1;
-
-interface LeverageState {
-  /** O que está investido. */
-  assets: number;
-  debt: number;
-  /** Patrimônio líquido: o que o jogador tem menos o que deve. */
-  equity: number;
-  /** Dívida ÷ patrimônio líquido. */
-  leverage: number;
-}
-
-const leverageState = (assets: number, debt: number): LeverageState => ({
-  assets,
-  debt,
-  equity: assets - debt,
-  leverage: debt / (assets - debt),
-});
-
-/** Antes e depois de a ação cair: a dívida fica, e a perda sai inteira do dinheiro do jogador. */
-export function leverageExample() {
-  const before = leverageState(LEVERAGE_OWN + LEVERAGE_BORROWED, LEVERAGE_BORROWED);
-  const after = leverageState(before.assets * (1 - LEVERAGE_DROP), LEVERAGE_BORROWED);
-  const loss = before.assets - after.assets;
-  return { drop: LEVERAGE_DROP, before, after, loss, lossOfOwn: loss / before.equity };
-}
-
-// Corte de perdas forçado
+/** Parte do valor da ordem que o jogador entrega de seu ao comprar com margem ou vender a descoberto (backend: OPENING_SHARE). */
+export const OPENING_SHARE = 0.5;
 
 /** Fração mínima da operação que precisa ser do jogador (backend: CALL_FLOOR). */
 export const CALL_FLOOR = 0.3;
 
-export const MARGIN_EXAMPLE = {
-  size: 100,
-  debt: 2_000,
+/** Quanto o preço anda contra, desde a abertura, até a chamada: a queda na margem e a alta no descoberto. */
+export const CALL_MOVE = {
+  margin: 1 - (1 - OPENING_SHARE) / (1 - CALL_FLOOR),
+  short: (1 + OPENING_SHARE) / (1 + CALL_FLOOR) - 1,
 } as const;
 
-/** Parte do jogador na operação a esse preço: (valor − dívida) ÷ valor. */
-export function ownShare(price: number) {
-  const value = price * MARGIN_EXAMPLE.size;
-  return (value - MARGIN_EXAMPLE.debt) / value;
+/** Pregões de um ano, como o motor divide o juro e o aluguel. */
+export const BUSINESS_DAYS = 252;
+
+/** R$ 10.000 do jogador em ações de R$ 20, com três tamanhos de dívida; a cena segue a do meio. */
+export const LEVERAGE_EXAMPLE = { own: 10_000, size: 1_000, price: 20, debts: [5_000, 10_000, 20_000] } as const;
+
+/** Os preços da cena: a ação sobe 10%, volta ao preço da compra e cai 10%. */
+export const LEVERAGE_PATH = [
+  20, 20.3, 20.1, 20.7, 21.2, 21, 21.6, 22, 21.5, 21.1, 20.6, 20.2, 20, 19.7, 19.9, 19.2, 18.6, 18.8, 18.3, 18,
+] as const;
+
+/** Os índices de `LEVERAGE_PATH` em que a alta, a volta e a queda chegam. */
+export const LEVERAGE_MARKS = { up: 7, back: 12, down: 19 } as const;
+
+/** A posição quando os ativos valem `value`: o que é do jogador desconta a dívida, e a alavancagem é uma sobre o outro. */
+export function leverageState(value: number, debt: number) {
+  const own = value - debt;
+  return { value, debt, own, ratio: debt / own };
 }
 
-/** O fechamento em que a parte do jogador cai a 30%: dívida ÷ 0,7 ÷ quantidade. */
-export const callPrice = () => MARGIN_EXAMPLE.debt / (1 - CALL_FLOOR) / MARGIN_EXAMPLE.size;
+/** A queda do ativo que leva todo o dinheiro de quem pegou `debt` emprestado. */
+export const zeroDrop = (debt: number) => LEVERAGE_EXAMPLE.own / (LEVERAGE_EXAMPLE.own + debt);
 
-/** O que sobra dos R$ 2.000 do jogador quando a operação é vendida a esse preço. */
-export const leftAfterSale = (price: number) => price * MARGIN_EXAMPLE.size - MARGIN_EXAMPLE.debt;
+/** Quanto o dinheiro do jogador anda quando o ativo anda `move`. */
+export const leveragedMove = (move: number, debt: number) => move * (1 + debt / LEVERAGE_EXAMPLE.own);
+
+// Corte de perdas forçado
+
+/** 100 ações a R$ 40, metade do jogador: a margem é vendida a `sale` e o descoberto recomprado a `rebuy`. */
+export const CUT_EXAMPLE = { size: 100, price: 40, own: 2_000, debt: 2_000, sale: 27, rebuy: 47.2 } as const;
+
+/** Os fechamentos até a chamada: caindo na margem, subindo no descoberto. */
+export const CUT_CLOSES = [40, 39.2, 37.5, 36.1, 34, 32.4, 31, 29.6, 28] as const;
+export const CUT_SHORT_CLOSES = [40, 41, 40.6, 42.5, 43.9, 45.1, 46.8] as const;
+
+/** O dinheiro da venda a descoberto mais a garantia do jogador, presos enquanto a venda está aberta. */
+export const CUT_LOCKED = CUT_EXAMPLE.price * CUT_EXAMPLE.size + CUT_EXAMPLE.own;
+
+/** A compra com margem a um preço: do jogador é o valor menos a dívida. */
+export function marginPosition(price: number) {
+  const value = price * CUT_EXAMPLE.size;
+  const own = value - CUT_EXAMPLE.debt;
+  return { value, own, share: own / value };
+}
+
+/** A venda a descoberto a um preço: do jogador é o que sobra do preso depois de pagar a recompra. */
+export function shortPosition(price: number) {
+  const cost = price * CUT_EXAMPLE.size;
+  const own = CUT_LOCKED - cost;
+  return { cost, own, share: own / cost };
+}
+
+/** O preço em que a parte do jogador cai a 30%, na margem e no descoberto. */
+export const marginCallPrice = () => CUT_EXAMPLE.debt / (1 - CALL_FLOOR) / CUT_EXAMPLE.size;
+export const shortCallPrice = () => CUT_LOCKED / (1 + CALL_FLOOR) / CUT_EXAMPLE.size;
+
+// Empréstimo, margem ou descoberto
+
+/** R$ 10.000 do jogador movendo R$ 20.000 em ações; o empréstimo é pago em 12 parcelas. */
+export const TRIO_EXAMPLE = { own: 10_000, moved: 20_000, months: 12 } as const;
+
+/** Quanto o preço andou contra, em %, ponto a ponto da cena; negativo é a favor. */
+export const TRIO_AGAINST = [0, 4, 8, 12, 17, 22, 26, 30, 34, 36, 30, 20, 10, 2, -5] as const;
+
+/** O ponto de `TRIO_AGAINST` em que cada um recebe a chamada e o quanto contra está a abertura seguinte, que fecha. */
+export const TRIO_EXITS = { short: { at: 4, against: 18 }, margin: { at: 7, against: 31 } } as const;
+
+/** O que resta do dinheiro do jogador com o preço `against` % contra. */
+export const trioMoney = (against: number) => TRIO_EXAMPLE.own - (TRIO_EXAMPLE.moved * against) / 100;
+
+/** O que cada um cobra: a parcela por mês, e o juro sobre o emprestado e o aluguel sobre o vendido por pregão. */
+export function trioCosts({ marginRate, rentalRate }: { marginRate: number; rentalRate: number }) {
+  const { own, moved, months } = TRIO_EXAMPLE;
+  return {
+    installment: priceSchedule(own, LOAN_ANNUAL_RATE, months).installment,
+    interest: ((moved - own) * marginRate) / BUSINESS_DAYS,
+    rent: (moved * rentalRate) / BUSINESS_DAYS,
+  };
+}
+
+// Ganho e perda na operação alavancada
+
+/**
+ * Os degraus de preço da compra com margem e da venda a descoberto: 10% a favor, 10% contra, a chamada, 50% e 100%
+ * contra. `result` é o ganho em reais e `ofOwn` a fração do dinheiro do jogador que ele representa.
+ */
+export function leverageLadder({ side, price, size }: { side: "margin" | "short"; price: number; size: number }) {
+  const against = side === "margin" ? -1 : 1;
+  const stop = (move: number) => ({
+    move,
+    price: price * (1 + move),
+    result: -against * move * price * size,
+    ofOwn: (-against * move) / OPENING_SHARE,
+  });
+  return {
+    own: price * size * OPENING_SHARE,
+    stops: [
+      stop(-against * 0.1),
+      stop(against * 0.1),
+      stop(against * CALL_MOVE[side]),
+      stop(against * 0.5),
+      stop(against),
+    ] as const,
+  };
+}
 
 // Médias móveis
 
@@ -1240,39 +1307,34 @@ export const FIB_TIMELINE = storyline(
   [14.8, 3, { warned: true }],
 );
 
-/** Pregões do exemplo da chamada de margem, do dia da compra ao fechamento que dispara; `MARGIN_SALE` é a abertura seguinte. */
-export const MARGIN_CLOSES = [40, 39.2, 37.5, 36.1, 34, 32.4, 31, 29.6, 28] as const;
-export const MARGIN_SALE = 27;
+export const LEVERAGE_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 10.45 }],
+  [10.5, 1, { until: 21.45 }],
+  [21.5, 2, { until: 32.45 }],
+  [32.5, 3, { until: 37.95 }],
+  [38, 4, { until: 58.55 }],
+  [58.6, 5, { until: 66 }],
+);
 
-/** `day`: índice de `MARGIN_CLOSES`; `open`: quanto da abertura seguinte já passou. */
-export const MARGIN_TIMELINE = storyline(
-  {
-    bar: 0,
-    day: 0,
-    open: 0,
-    shrunk: false,
-    call: false,
-    zone: false,
-    closed: false,
-    sold: false,
-    split: false,
-    left: false,
-  },
-  [0, 0],
-  [1, 0, { bar: 1, move: 1 }],
-  [4.5, 1],
-  [4.9, 1, { day: 6, move: 3.2 }],
-  [8.3, 1, { shrunk: true }],
-  [10, 2, { shrunk: false }],
-  [10.3, 2, { call: true }],
-  [11.2, 2, { zone: true }],
-  [11.8, 2, { day: 8, move: 1.8 }],
-  [13.8, 2, { closed: true }],
-  [16.5, 3, { closed: false }],
-  [16.9, 3, { open: 1, move: 0.8 }],
-  [17.7, 3, { sold: true }],
-  [18.5, 3, { split: true }],
-  [20, 3, { left: true }],
+export const CUT_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 5.95 }],
+  [6, 1, { until: 15.95 }],
+  [16, 2, { until: 28.75 }],
+  [28.8, 3, { until: 40.95 }],
+  [41, 4, { until: 62.35 }],
+  [62.4, 5, { until: 69 }],
+);
+
+export const TRIO_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 8.55 }],
+  [8.6, 1, { until: 21.55 }],
+  [21.6, 2, { until: 32.95 }],
+  [33, 3, { until: 43.95 }],
+  [44, 4, { until: 61.55 }],
+  [61.6, 5, { until: 69 }],
 );
 
 /** Velas do tópico de padrão: [abertura, máxima, mínima, fechamento]. */

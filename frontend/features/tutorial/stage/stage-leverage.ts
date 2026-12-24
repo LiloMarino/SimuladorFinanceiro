@@ -1,10 +1,7 @@
 import type { LeveragePreview } from "@/types";
-import { CALL_FLOOR } from "../lib/concept-examples";
+import { BUSINESS_DAYS, CALL_FLOOR, OPENING_SHARE } from "../lib/concept-examples";
 
-/** Parte do valor da ordem que o jogador entrega de seu: a metade, na compra com margem e na venda a descoberto. */
-const OPENING_SHARE = 0.5;
-/** Pregões de um ano e de um mês, como o motor conta o juro e o aluguel de um mês. */
-const BUSINESS_DAYS = 252;
+/** Pregões de um mês, como o motor conta o juro e o aluguel de um mês. */
 const MONTH_SESSIONS = 21;
 
 /** A Selic de 2019, o ano da partida do exemplo, e o adicional da sala sobre ela: o juro anual da compra com margem. */
@@ -12,8 +9,8 @@ const STAGE_SELIC = 0.065;
 const MARGIN_SPREAD = 0.04;
 export const STAGE_MARGIN_RATE = STAGE_SELIC + MARGIN_SPREAD;
 /** O aluguel anual cobrado sobre o valor vendido a descoberto. */
-const STAGE_SHORT_RENTAL_RATE = 0.03;
-/** Provento por ação nos últimos 12 meses, que a venda a descoberto repassa ao dono das ações. */
+export const STAGE_SHORT_RENTAL_RATE = 0.03;
+/** Provento por ação nos últimos 12 meses, que quem vende a descoberto paga. */
 const STAGE_TRAILING_PER_SHARE = 3.2;
 
 /** Centavos para o texto de dinheiro da API. */

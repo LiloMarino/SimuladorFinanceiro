@@ -9,16 +9,18 @@ export const SIZE = 1;
 /** O resumo: garantia em caixa, aluguel de um mês e chamada de margem. */
 export const GUARANTEE = 2;
 export const CONFIRM = 3;
-/** O diálogo de confirmação, com os proventos que o jogador repassa e o exemplo de risco. */
+/** O diálogo de confirmação, com os proventos que o jogador paga e o exemplo de risco. */
 export const DIALOG = 4;
 /** O gráfico da ação, com a linha da chamada e a zona hachurada acima dela. */
 export const CHART = 5;
+/** A escada de preços, com o ganho ou a perda em cada parada. */
+export const LADDER = 6;
 
 export const SELL_FINDER = buttonNamed("Vender");
 export const SIZE_FINDER = byId("order-size");
 export const SIZE_TEXT = "100";
 
-/** O que o cursor e o holofote apontam em cada trecho; o diálogo e o gráfico se explicam sozinhos, sem cursor. */
+/** O que o cursor e o holofote apontam em cada trecho; o diálogo, o gráfico e a escada se explicam sozinhos, sem cursor. */
 export const TARGETS: Record<number, Target> = {
   [SELL]: { id: "sell", finder: SELL_FINDER, click: true, spotlight: false },
   [SIZE]: { id: "size", finder: SIZE_FINDER, at: [0.3, 0.5], click: true },
@@ -26,4 +28,10 @@ export const TARGETS: Record<number, Target> = {
   [CONFIRM]: { id: "submit", finder: lastButtonStartingWith("Vender a descoberto"), click: true },
   [DIALOG]: { id: "dialog", finder: bySelector('[data-slot="alert-dialog-content"]'), cursor: false, spotlight: false },
   [CHART]: { id: "chart", finder: bySelector("canvas"), cursor: false, spotlight: false },
+  [LADDER]: {
+    id: "ladder",
+    finder: bySelector('[aria-label^="Quanto você ganha"]'),
+    cursor: false,
+    spotlight: false,
+  },
 };

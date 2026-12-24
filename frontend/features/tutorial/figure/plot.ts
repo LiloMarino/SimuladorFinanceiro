@@ -43,3 +43,11 @@ export function valueAtIndex(values: readonly number[], at: number) {
   const points = values.map((value, index) => [index, value] as const);
   return indexAt(points, at).head[1];
 }
+
+/** Os pontos `[índice, valor]` da série até o índice fracionário `at`, com a ponta interpolada. */
+export function pointsTo(values: readonly number[], at: number): Point[] {
+  const end = Math.min(values.length - 1, Math.max(0, at));
+  const points: Point[] = values.slice(0, Math.floor(end) + 1).map((value, index) => [index, value] as const);
+  if (end > Math.floor(end)) points.push([end, valueAtIndex(values, end)]);
+  return points;
+}

@@ -10,14 +10,32 @@ export function closeNowText(leverage: Pick<NonNullable<Position["leverage"]>, "
   return `Se encerrar agora, ${cashPart}${fixedIncomePart}.`;
 }
 
-/** Os proventos que a venda a descoberto repassa ao dono das ações: o total na quantidade da ordem e a nota sobre a base. */
+const guaranteeParts = new Intl.ListFormat("pt-BR");
+
+/** A garantia da venda a descoberto: a soma do que fica preso e, na nota, de onde vem cada parte. */
+export function shortGuaranteeRow(leverage: Pick<LeveragePreview, "value" | "own_cash" | "own_fi">) {
+  const sale = Number(leverage.value);
+  const cash = Number(leverage.own_cash);
+  const fixedIncome = Number(leverage.own_fi);
+  const parts = [`${displayMoney(sale)} da venda`];
+  if (cash > 0) parts.push(`${displayMoney(cash)} do seu caixa`);
+  if (fixedIncome > 0) {
+    parts.push(
+      `${displayMoney(fixedIncome)} de renda fixa bloqueada, que continua rendendo, mas não dá para resgatar enquanto durar a operação`,
+    );
+  }
+  return { value: displayMoney(sale + cash + fixedIncome), note: `${guaranteeParts.format(parts)}.` };
+}
+
+/**
+ * Os proventos que quem vende a descoberto paga: o total na quantidade da ordem e a nota sobre a base. Nulo quando o
+ * ativo não pagou provento nos últimos 12 meses.
+ */
 export function trailingDividendRow(leverage: Pick<LeveragePreview, "quantity" | "trailing_per_share">) {
   const perShare = Number(leverage.trailing_per_share);
-  if (perShare <= 0) {
-    return { value: displayMoney(0), note: "O ativo não pagou provento nos últimos 12 meses." };
-  }
+  if (perShare <= 0) return null;
   return {
     value: displayMoney(perShare * Number(leverage.quantity)),
-    note: `${displayMoney(perShare)} por ação nos últimos 12 meses. Se pagar igual, esse valor sai do seu caixa e vai para o dono das ações.`,
+    note: `${displayMoney(perShare)} por ação nos últimos 12 meses. As ações são de outra pessoa, e o que a empresa pagar enquanto a venda estiver aberta sai do seu caixa.`,
   };
 }
