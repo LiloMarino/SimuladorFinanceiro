@@ -641,18 +641,22 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 - O número de passos segue a explicação. Uma cena mais longa e clara vale mais do que uma curta que junta duas ideias.
 - A cena ensina o conceito da vida real. Regra que existe só para equilibrar o jogo fica na docs.
 
-**"Como ler as médias móveis"** (`reading-averages.tsx`), com a série de 70 pregões:
+**"Como ler as médias móveis"** (`reading-averages.tsx`), com a série de 70 pregões a partir do 20º, renumerada de 1 a 51:
 - A de 3 é a curta e a de 5 é a longa: o que decide é o número de dias.
 - A curta passa para cima da longa: compra. Passa para baixo: venda.
-- **Certo:** compra a R$ 25,60 (dia 32), vende a R$ 37,40 (dia 58): **+46%**.
-- **Errado:** de lado, do dia 61 ao 70, são 5 compras e 5 vendas: **−11%** somadas. A cena de hoje chama de sinal que funciona uma compra a R$ 31,00 com venda a R$ 28,00, que perde 9,7%.
-- Uma frase sobre a terceira média: é opcional, costuma ser bem longa e serve de filtro (só comprar no cruzamento com o preço acima dela).
+- **Certo:** compra a R$ 25,60 (dia 13), vende a R$ 37,40 (dia 39): **+46,1%**, e R$ 1.000 viram R$ 1.461.
+- **Errado:** de lado, do dia 42 ao 51, são 5 compras e 5 vendas: **−10,8%** somadas, e R$ 1.000 viram R$ 892. A cena de hoje chama de sinal que funciona uma compra a R$ 31,00 com venda a R$ 28,00, que perde 9,7%.
+- Uma frase sobre a terceira média: é opcional, costuma ser bem longa e serve de filtro (só comprar com o preço acima dela). Evita comprar no meio de uma queda, mas não resolve o preço de lado: nesta série, não barra nenhuma das 5 compras ruins.
 
-**O fecho em duas variantes,** que é o ponto em aberto do roteiro:
-- **A, no mesmo gráfico:** a alta e o trecho de lado já estão nele. No fim os dois trechos ficam acesos, cada um com o seu resultado em cima.
-- **B, dois quadros:** a mesma regra em dois mercados, um ao lado do outro, tocando ao mesmo tempo.
+**Decidido em 24/12/2026, com o desenho da cena:**
+- **O fecho é o de dois quadros:** a mesma regra em dois mercados, um ao lado do outro, tocando ao mesmo tempo, com R$ 1.000 em cada um. Cada quadro mostra o dinheiro correndo, o número de compras e, no fim, o resultado: R$ 1.461 (+46,1%) contra R$ 892 (−10,8%).
+- **A conta:** os fechamentos descem do gráfico para a coluna do próprio dia e viram soma ÷ 3 e soma ÷ 5; o resultado sobe e vira o ponto da média. No dia seguinte a janela da soma anda uma coluna.
+- **O gráfico aproxima e abre:** de perto na conta, no cruzamento da venda e no trecho de lado; inteiro para mostrar o resultado.
+- **Verde e vermelho são só do resultado.** Compra é a seta para cima num círculo cheio, venda é a seta para baixo num círculo vazado.
+- **Quando não confiar:** as médias se cruzando todo dia, por centavos, são o sinal de preço de lado.
+- São 5 passos, em 68 segundos.
 
-**Custo:** desenho pela impeccable, com as duas variantes; a escolhida vira cena no app. Aprovada, a parte comum (marca de compra e venda, resultado, dia no eixo) vira peça de `figure/`, e as outras cenas a reaproveitam. Se for reprovada, o roteiro é corrigido aqui, e os cards das outras cenas mudam junto.
+**Custo:** o desenho está pronto e vira cena no app. Aprovada, a parte comum (marca de compra e venda, resultado, dia no eixo) vira peça de `figure/`, e as outras cenas a reaproveitam. Se for reprovada, o roteiro é corrigido aqui, e os cards das outras cenas mudam junto.
 
 **Aceite:** o estilo foi aprovado num playtest da cena no app; com o texto ao lado coberto, dá para dizer quando comprar, quando vender e quando não confiar; os resultados estão cobertos por teste.
 
