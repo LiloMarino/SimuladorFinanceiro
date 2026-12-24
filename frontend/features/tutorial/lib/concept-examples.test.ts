@@ -964,18 +964,28 @@ describe("trilha Profissão", () => {
     expect(example.badVacancy).toBeCloseTo(0.07);
   });
 
-  it("compara o salário do Recém-formado com a conta, com os degraus e só com a graduação", () => {
+  it("sobe a carreira do Recém-formado até o doutorado, com a falta de cada bolsa", () => {
     const example = firstJobExample();
-    expect(rounded([example.first, example.homeBill, example.fullBill, example.firstLeft])).toEqual([
-      3400, 1440, 2400, 1960,
+    expect(rounded(example.ladder.map((rung) => rung.final))).toEqual([5200, 6400, 8800, 12_000]);
+    expect(example.ladder.map((rung) => rung.entry)).toEqual([3400, 3940, 4555, expect.closeTo(6677.5)]);
+    expect(example.ladder.map((rung) => [rung.enrolled, rung.done])).toEqual([
+      [0, 0],
+      [2, 3],
+      [3, 5],
+      [5, 9],
     ]);
-    expect(rounded([example.studyBill, example.atHomeEnd, example.leftBefore, example.leftAfter])).toEqual([
-      1840, 3940, 2100, 1540,
-    ]);
-    expect(rounded([example.stipend, example.shortfall, example.totalShortfall])).toEqual([1400, 1000, 24_000]);
-    expect(rounded([example.afterMasters, example.plainEnd, example.mastersEnd, example.ahead])).toEqual([
-      4555, 5200, 8800, 3600,
-    ]);
+    expect(rounded([example.homeBill, example.fullBill, example.tuition])).toEqual([1440, 2400, 400]);
+    const [, , masters, doctorate] = example.ladder;
+    expect(rounded([masters.stipend, masters.shortfall, masters.totalShortfall])).toEqual([1400, 1000, 24_000]);
+    expect(rounded([doctorate.stipend, doctorate.shortfall, doctorate.totalShortfall])).toEqual([2000, 400, 19_200]);
+  });
+
+  it("enche a reserva e soma tudo o que entrou em cada carreira do Recém-formado", () => {
+    const example = firstJobExample();
+    expect(rounded([example.saved[36]!, example.saved[60]!, example.saved[108]!])).toEqual([75_210, 51_210, 32_010]);
+    expect(rounded(example.totals.map((total) => total[180]!))).toEqual([827_100, 929_340, 1_010_768, 879_142]);
+    expect(rounded(example.totals.map((total) => total[300]!))).toEqual([1_451_100, 1_697_340, 2_066_768, 2_302_509]);
+    expect([example.mastersOvertakes, example.doctorateOvertakes]).toEqual([145, 227]);
   });
 
   it("monta o mês do Auxílio e o que o Pé-de-Meia guarda até abrir", () => {
@@ -1010,7 +1020,7 @@ describe("trilha Profissão", () => {
     ["preço do Autônomo", SERVICE_PRICE_TIMELINE, 24, [0, 6, 12, 18]],
     ["dólar travado", LOCKED_DOLLAR_TIMELINE, 24, [0, 6, 12, 18]],
     ["aluguel do Locador", RENTAL_TIMELINE, 17.5, [0, 4.5, 8.5, 12.5]],
-    ["primeiro emprego", FIRST_JOB_TIMELINE, 18.5, [0, 4, 8, 12]],
+    ["carreira do Recém-formado", FIRST_JOB_TIMELINE, 84, [0, 9.6, 18.4, 30, 43.4, 56.8]],
     ["Auxílio", WELFARE_TIMELINE, 26, [0, 5, 14, 19.5]],
     ["previdência", PENSION_TIMELINE, 18, [0, 4, 8.5, 13]],
     ["retorno sobre o aportado", RETURN_ON_CONTRIBUTIONS_TIMELINE, 20.5, [0, 6, 10.5, 15.5]],

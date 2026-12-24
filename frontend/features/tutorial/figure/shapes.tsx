@@ -124,12 +124,15 @@ export function SvgColumn({
   from,
   to,
   className,
+  fill,
 }: {
   x: number;
   width: number;
   from: number;
   to: number;
-  className: string;
+  className?: string;
+  /** Preenchimento por referência, como as listras de `Hatch`. */
+  fill?: string | undefined;
 }) {
   const height = Math.abs(from - to);
   if (height < 0.3) return null;
@@ -138,6 +141,7 @@ export function SvgColumn({
   return (
     <path
       className={className}
+      fill={fill}
       d={`M${x},${from} V${to + sign * radius} Q${x},${to} ${x + radius},${to} H${x + width - radius} Q${x + width},${to} ${x + width},${to + sign * radius} V${from} Z`}
     />
   );
@@ -182,13 +186,19 @@ export function Rule({
   return <line x1={from} x2={to} y1={y} y2={y} className={className} opacity={opacity} />;
 }
 
-/** Listras de uma área em falta ou em sobra; o `id` vai em `url(#id)`. */
-export function Hatch({ id, tone }: { id: string; tone: "danger" | "success" }) {
+const HATCH_TONES = {
+  danger: { ground: "fill-destructive-soft", stripe: "fill-destructive/75" },
+  success: { ground: "fill-success-soft", stripe: "fill-success/75" },
+  study: { ground: "fill-chart-4/10", stripe: "fill-chart-4/45" },
+} as const;
+
+/** Listras de uma área em falta, em sobra ou em estudo; o `id` vai em `url(#id)`. */
+export function Hatch({ id, tone }: { id: string; tone: keyof typeof HATCH_TONES }) {
   return (
     <defs>
       <pattern id={id} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width={6} height={6} className={tone === "danger" ? "fill-destructive-soft" : "fill-success-soft"} />
-        <rect width={2.5} height={6} className={tone === "danger" ? "fill-destructive/75" : "fill-success/75"} />
+        <rect width={6} height={6} className={HATCH_TONES[tone].ground} />
+        <rect width={2.5} height={6} className={HATCH_TONES[tone].stripe} />
       </pattern>
     </defs>
   );

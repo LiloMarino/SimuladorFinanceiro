@@ -3517,7 +3517,7 @@ export const RENTAL_TIMELINE = storyline(
   [12.5, 3, { until: 17.5 }],
 );
 
-export const FIRST_JOB = {
+const FIRST_JOB = {
   roomSalary: 4_000,
   startFactor: 0.85,
   finalFactor: 1.3,
@@ -3529,9 +3529,14 @@ export const FIRST_JOB = {
   specializationYears: 1,
   specializationFactor: 1.6,
   mastersYears: 2,
-  stipendShare: 0.35,
+  mastersStipendShare: 0.35,
   mastersFactor: 2.2,
-  years: 13,
+  doctorateYears: 4,
+  doctorateStipendShare: 0.5,
+  doctorateFactor: 3,
+  // Os dois prazos em que as carreiras são comparadas
+  shortHorizon: 15,
+  years: 25,
 } as const;
 
 /** Um trecho da curva: o salário sobe em linha reta de `start`, no ano `from`, até `end`, no ano `to`. */
@@ -3556,61 +3561,126 @@ function stepStretch(previous: SalaryStretch, at: number, years: number, factor:
   };
 }
 
+/** Os degraus depois da graduação, na ordem em que se sobe: o ano em que cada um conclui e a bolsa de quem a recebe. */
+const FIRST_JOB_STEPS = (() => {
+  const { homeYears, specializationYears, specializationFactor } = FIRST_JOB;
+  const { mastersYears, mastersStipendShare, mastersFactor } = FIRST_JOB;
+  const { doctorateYears, doctorateStipendShare, doctorateFactor } = FIRST_JOB;
+  const masters = homeYears + mastersYears;
+  return [
+    { done: homeYears, years: specializationYears, factor: specializationFactor, stipendShare: 0 },
+    { done: masters, years: mastersYears, factor: mastersFactor, stipendShare: mastersStipendShare },
+    {
+      done: masters + doctorateYears,
+      years: doctorateYears,
+      factor: doctorateFactor,
+      stipendShare: doctorateStipendShare,
+    },
+  ];
+})();
+
+/** A curva de salário de cada carreira: a da graduação e a que cada degrau concluído abre. */
+const FIRST_JOB_STRETCHES = FIRST_JOB_STEPS.reduce<SalaryStretch[]>(
+  (stretches, step) => [...stretches, stepStretch(stretches.at(-1)!, step.done, step.years, step.factor)],
+  [
+    {
+      from: 0,
+      start: FIRST_JOB.roomSalary * FIRST_JOB.startFactor,
+      to: FIRST_JOB.careerYears,
+      end: FIRST_JOB.roomSalary * FIRST_JOB.finalFactor,
+    },
+  ],
+);
+
+/** O que entra no ano `year` de quem sobe os `path` primeiros degraus: o salário ou, no degrau com bolsa, a bolsa. */
+function firstJobPay(year: number, path: number) {
+  for (const [index, step] of FIRST_JOB_STEPS.slice(0, path).entries()) {
+    if (year < step.done) {
+      const onStipend = step.stipendShare > 0 && year >= step.done - step.years;
+      return onStipend ? FIRST_JOB.roomSalary * step.stipendShare : salaryOn(FIRST_JOB_STRETCHES[index]!, year);
+    }
+  }
+  return salaryOn(FIRST_JOB_STRETCHES[path]!, year);
+}
+
+/** A mensalidade do mês: a especialização é o degrau que se paga, feito trabalhando. */
+function firstJobTuition(year: number, path: number) {
+  const { roomSalary, homeYears, tuitionShare, specializationYears } = FIRST_JOB;
+  const enrolled = path > 0 && year >= homeYears - specializationYears && year < homeYears;
+  return enrolled ? roomSalary * tuitionShare : 0;
+}
+
+/** A despesa do mês, com o desconto da casa dos pais nos primeiros anos. */
+function firstJobBill(year: number) {
+  const { expenses, homeDiscount, homeYears } = FIRST_JOB;
+  return year < homeYears ? expenses * (1 - homeDiscount) : expenses;
+}
+
+/** O acumulado de um valor mensal: a posição `m` guarda a soma dos `m` primeiros meses. */
+function runningTotal(monthly: (year: number) => number) {
+  const totals = [0];
+  for (let month = 0; month < FIRST_JOB.years * 12; month++) totals.push(totals[month]! + monthly(month / 12));
+  return totals;
+}
+
 /**
- * O salário (ou a bolsa) no ano `year` da profissão: só com a graduação, ou com a especialização no último ano da casa
- * dos pais e o mestrado logo depois.
+ * A carreira do Recém-formado: os quatro degraus, a reserva de quem chega ao doutorado mês a mês, tudo o que entrou em
+ * cada uma das quatro carreiras mês a mês e o mês em que o degrau com bolsa passa o anterior nessa soma.
  */
-export function firstJobPay(year: number, studies: boolean) {
-  const { roomSalary, startFactor, finalFactor, careerYears, homeYears, stipendShare } = FIRST_JOB;
-  const { specializationYears, specializationFactor, mastersYears, mastersFactor } = FIRST_JOB;
-  const graduation = { from: 0, start: roomSalary * startFactor, to: careerYears, end: roomSalary * finalFactor };
-  if (!studies || year < homeYears) return salaryOn(graduation, year);
-  const done = homeYears + mastersYears;
-  if (year < done) return roomSalary * stipendShare;
-  const specialization = stepStretch(graduation, homeYears, specializationYears, specializationFactor);
-  return salaryOn(stepStretch(specialization, done, mastersYears, mastersFactor), year);
-}
-
-/** A conta do mês no ano `year`: com o desconto da casa dos pais, e a mensalidade durante a especialização. */
-export function firstJobBill(year: number) {
-  const { roomSalary, expenses, homeDiscount, homeYears, tuitionShare, specializationYears } = FIRST_JOB;
-  if (year >= homeYears) return expenses;
-  const tuition = year >= homeYears - specializationYears ? roomSalary * tuitionShare : 0;
-  return expenses * (1 - homeDiscount) + tuition;
-}
-
 export function firstJobExample() {
-  const { homeYears, specializationYears, mastersYears, years } = FIRST_JOB;
-  const first = firstJobPay(0, false);
-  const atHomeEnd = firstJobPay(homeYears, false);
-  const studyBill = firstJobBill(homeYears - specializationYears);
-  const stipend = firstJobPay(homeYears, true);
-  const shortfall = firstJobBill(homeYears) - stipend;
+  const { roomSalary, careerYears, homeYears, shortHorizon, years } = FIRST_JOB;
+  const fullBill = firstJobBill(homeYears);
+  const rung = (path: number) => {
+    const { start: entry, end: final } = FIRST_JOB_STRETCHES[path]!;
+    const step = FIRST_JOB_STEPS[path - 1];
+    const stipend = roomSalary * (step?.stipendShare ?? 0);
+    const shortfall = stipend ? fullBill - stipend : 0;
+    const duration = step?.years ?? 0;
+    const enrolled = step ? step.done - step.years : 0;
+    const done = step?.done ?? 0;
+    return {
+      entry,
+      final,
+      enrolled,
+      done,
+      years: duration,
+      stipend,
+      shortfall,
+      totalShortfall: shortfall * duration * 12,
+    };
+  };
+  const total = (path: number) => runningTotal((year) => firstJobPay(year, path) - firstJobTuition(year, path));
+  const ladder = [rung(0), rung(1), rung(2), rung(3)] as const;
+  const totals = [total(0), total(1), total(2), total(3)] as const;
+  const overtake = (path: 2 | 3) =>
+    totals[path].findIndex((sum, month) => month > ladder[path].done * 12 && sum >= totals[path - 1]![month]!);
+
   return {
-    first,
+    careerYears,
+    homeYears,
+    shortHorizon,
+    years,
     homeBill: firstJobBill(0),
-    studyBill,
-    fullBill: firstJobBill(homeYears),
-    firstLeft: first - firstJobBill(0),
-    atHomeEnd,
-    leftBefore: atHomeEnd - studyBill,
-    leftAfter: atHomeEnd - firstJobBill(homeYears),
-    stipend,
-    shortfall,
-    totalShortfall: shortfall * mastersYears * 12,
-    afterMasters: firstJobPay(homeYears + mastersYears, true),
-    plainEnd: firstJobPay(years, false),
-    mastersEnd: firstJobPay(years, true),
-    ahead: firstJobPay(years, true) - firstJobPay(years, false),
+    fullBill,
+    tuition: firstJobTuition(homeYears - 1, 1),
+    /** O salário de quem fica só com a graduação, no ano pedido. */
+    salaryAt: (year: number) => firstJobPay(year, 0),
+    ladder,
+    saved: runningTotal((year) => firstJobPay(year, 3) - firstJobBill(year) - firstJobTuition(year, 3)),
+    totals,
+    mastersOvertakes: overtake(2),
+    doctorateOvertakes: overtake(3),
   };
 }
 
 export const FIRST_JOB_TIMELINE = storyline(
   { until: 0 },
-  [0, 0, { until: 4 }],
-  [4, 1, { until: 8 }],
-  [8, 2, { until: 12 }],
-  [12, 3, { until: 18.5 }],
+  [0, 0, { until: 9.55 }],
+  [9.6, 1, { until: 18.35 }],
+  [18.4, 2, { until: 29.95 }],
+  [30, 3, { until: 43.35 }],
+  [43.4, 4, { until: 56.75 }],
+  [56.8, 5, { until: 84 }],
 );
 
 export const WELFARE = {
