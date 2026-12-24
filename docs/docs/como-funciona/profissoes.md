@@ -79,7 +79,7 @@ O patrimônio travado da profissão antiga vira caixa pela regra de saída dela:
 
 ### CLT e FGTS
 
-Todo mês com salário pago, o empregador deposita **8% do salário bruto** no FGTS. O saldo conta no patrimônio como patrimônio travado e rende 3% ao ano mais a TR do mês. Na demissão, o saldo mais a **multa de 40%** sobre ele caem no caixa.
+Todo mês com salário pago, o empregador deposita **8% do salário bruto** no FGTS. O saldo conta no patrimônio como patrimônio travado e rende 3% ao ano mais a TR do mês. Na demissão, o saldo mais a **multa de 40%** sobre ele, paga pela empresa, caem no caixa. O jogo paga 12 salários por ano a todas as profissões: o 13º salário, que na vida real o CLT, o servidor e o aposentado recebem, fica de fora.
 
 A **hora extra** soma 25% à renda bruta e dobra o custo do imprevisto de saúde. Ela só existe enquanto o PIB de 12 meses está em zero ou acima e se desliga sozinha na recessão; volta a poder ser ligada quando o PIB volta a zero.
 
