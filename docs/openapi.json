@@ -21800,13 +21800,34 @@
           "inverted_hammer",
           "hanging_man",
           "shooting_star",
+          "dragonfly_doji",
+          "gravestone_doji",
+          "bullish_marubozu",
+          "bearish_marubozu",
           "doji",
+          "spinning_top",
           "bullish_engulfing",
           "bearish_engulfing",
+          "bullish_harami",
+          "bearish_harami",
+          "piercing_line",
+          "dark_cloud_cover",
+          "tweezer_bottom",
+          "tweezer_top",
+          "bullish_kicker",
+          "bearish_kicker",
           "morning_star",
           "evening_star",
           "three_white_soldiers",
-          "three_black_crows"
+          "three_black_crows",
+          "three_inside_up",
+          "three_inside_down",
+          "three_outside_up",
+          "three_outside_down",
+          "bullish_abandoned_baby",
+          "bearish_abandoned_baby",
+          "rising_three_methods",
+          "falling_three_methods"
         ]
       },
       "CandlePatternDTO": {
@@ -36231,6 +36252,11 @@
             "title": "Patterns",
             "default": true
           },
+          "indecision_patterns": {
+            "type": "boolean",
+            "title": "Indecision Patterns",
+            "default": false
+          },
           "orders": {
             "type": "boolean",
             "title": "Orders",
@@ -36283,6 +36309,11 @@
             "title": "Patterns",
             "default": true
           },
+          "indecision_patterns": {
+            "type": "boolean",
+            "title": "Indecision Patterns",
+            "default": false
+          },
           "orders": {
             "type": "boolean",
             "title": "Orders",
@@ -36295,6 +36326,7 @@
           "visible",
           "params",
           "patterns",
+          "indecision_patterns",
           "orders"
         ],
         "title": "IndicatorSettingsDTO",
@@ -49207,6 +49239,7 @@
                 "stochastic_k": 14
               },
               "patterns": true,
+              "indecision_patterns": false,
               "orders": true
             }
           }

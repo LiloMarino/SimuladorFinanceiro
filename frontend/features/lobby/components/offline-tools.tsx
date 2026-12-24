@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import {
+  BookOpen,
   CalendarDays,
   FlaskConical,
   GitCompareArrows,
@@ -13,6 +14,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { isOutdatedStock } from "@/shared/lib/series-coverage";
 import { useSeriesCoverage } from "@/shared/hooks/queries/useSeriesCoverage";
 import { useBacktestStatus } from "@/shared/hooks/queries/useBacktestStatus";
+import { usePatternCatalog } from "@/shared/hooks/usePatternCatalog";
 import { useSimulation } from "@/shared/hooks/useSimulation";
 import { useSimulationList } from "@/shared/hooks/queries/useSimulationList";
 
@@ -29,6 +31,7 @@ type Tool = {
 /** Ferramentas de fora da partida, com contadores do que pede atenção. */
 export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void; isHost: boolean }) {
   const navigate = useNavigate();
+  const catalog = usePatternCatalog();
   const { simulation } = useSimulation();
   const { data: backtest } = useBacktestStatus();
   const { data: saved } = useSimulationList();
@@ -71,6 +74,12 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
       title: "Comparar simulações",
       description: "Ponha partidas lado a lado",
       onClick: () => void navigate("/compare-simulations"),
+    },
+    {
+      icon: BookOpen,
+      title: "Padrões de vela",
+      description: "Folheie o catálogo: o desenho de cada padrão e o que ele sugere",
+      onClick: () => catalog.open(),
     },
     {
       icon: Grid3x3,

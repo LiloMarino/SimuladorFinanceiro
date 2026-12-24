@@ -73,6 +73,7 @@ O cartão **Fora da partida** reúne os atalhos que não precisam de simulação
 - **Central de dados**, para importar ações e atualizar indicadores. A etiqueta mostra quantas estão desatualizadas.
 - **Testar estratégias**, o backtest, só para o host e bloqueado enquanto há uma partida em andamento. Ver [Backtest](./backtest.md).
 - **Tutoriais**, que jogam uma partida gravada, um objetivo de cada vez.
+- **Padrões de vela**, o catálogo com o desenho de cada padrão e o que ele sugere. Ver [Padrões de vela](../referencia/indicadores-tecnicos.md#padrões-de-vela).
 - **Correlação entre ativos**, para ver quais ações andam juntas.
 
 ![O lobby de um convidado, com Ver regras, o aviso de que espera o host iniciar e Testar estratégias bloqueado](/demo/screens/lobby-guest.png)
@@ -144,7 +145,7 @@ Um minijogo de "sobe ou desce?" para jogar com a sala enquanto a partida não co
 
 ### Como é uma rodada
 
-Cada pergunta mostra um recorte de 30 velas de um ativo e de uma época sorteados da base, terminando num padrão de vela com lado (o doji fica de fora). O ativo, a data e a escala de preço ficam escondidos: o eixo mostra só quanto o preço andou, em %, desde a primeira vela. Passar o mouse sobre o nome do padrão abre o desenho, o que ele significa e quantas vezes acertou na base. Os padrões estão em [Padrões de vela](../referencia/indicadores-tecnicos.md#padrões-de-vela).
+Cada pergunta mostra um recorte de 30 velas de um ativo e de uma época sorteados da base, terminando num padrão de vela com lado (o doji e o pião, que só mostram indecisão, ficam de fora). O ativo, a data e a escala de preço ficam escondidos: o eixo mostra só quanto o preço andou, em %, desde a primeira vela. Passar o mouse sobre o nome do padrão abre o desenho, o que ele significa e quantas vezes acertou na base. Os padrões estão em [Padrões de vela](../referencia/indicadores-tecnicos.md#padrões-de-vela).
 
 ![A primeira pergunta do Desafio da vela, com o gráfico de um Engolfo de baixa e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
 

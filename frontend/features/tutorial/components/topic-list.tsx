@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { BookOpen, Check } from "lucide-react";
+import { BookOpen, Check, Library } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { useTutorial } from "@/shared/hooks/useTutorial";
+import { useOpenPatternCatalog } from "../hooks/useOpenPatternCatalog";
 import { groups, groupTopics, topicList, type RegisteredTopic } from "../lib/topics";
 import { isSeen, unseenTopics } from "../lib/tutorial-progress";
 
 /** Lista de tópicos da janela, por área e trilha; o ponto azul marca o que ainda não foi aberto. */
 export function TopicList() {
   const { state, topicId, select } = useTutorial();
+  const openCatalog = useOpenPatternCatalog();
   const [collapsed, setCollapsed] = useState<string[]>([]);
 
   const toggle = (key: string) =>
@@ -83,6 +85,16 @@ export function TopicList() {
                       <h3 className="px-2.5 pt-2 pb-0.5 text-xs font-medium text-muted-foreground">{track.label}</h3>
                     )}
                     {track.topics.map(row)}
+                    {"patternCatalog" in track && (
+                      <button
+                        type="button"
+                        className="flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm hover:bg-muted"
+                        onClick={openCatalog}
+                      >
+                        <Library className="size-3.25 shrink-0 text-faint-foreground" />
+                        <span className="min-w-0 truncate">Catálogo de padrões</span>
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

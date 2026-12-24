@@ -25,6 +25,7 @@ import type {
 import { IndicatorSelector } from "../indicator-selector";
 import { PatternCard } from "../candle-patterns/pattern-card";
 import {
+  PatternCatalogIconButton,
   PatternChip,
   PatternError,
   PatternNotice,
@@ -54,7 +55,7 @@ import {
   patternShapes,
   rsiShapes,
 } from "../../lib/chart-annotations";
-import { nextScaleWithPatterns, patternOn, patternsSince, statsOf } from "@/shared/lib/pattern-view";
+import { nextScaleWithPatterns, patternOn, patternsSince, shownPatterns, statsOf } from "@/shared/lib/pattern-view";
 import {
   averageColor,
   INDICATOR_BY_KEY,
@@ -219,8 +220,12 @@ export function StockChart(props: StockChartProps) {
   const hoverHeadlines = hoverDay === null ? null : dayHeadlines(news, hoverDay);
   const lastDay = days[days.length - 1];
   const periodStart = fromDay(initialData, selectedScale);
-  const allPatterns = hints?.patterns?.patterns;
-  const periodPatterns = useMemo(() => patternsSince(allPatterns ?? [], periodStart), [allPatterns, periodStart]);
+  const knownPatterns = hints?.patterns?.patterns;
+  const allPatterns = useMemo(
+    () => shownPatterns(knownPatterns ?? [], settings.indecision_patterns),
+    [knownPatterns, settings.indecision_patterns],
+  );
+  const periodPatterns = useMemo(() => patternsSince(allPatterns, periodStart), [allPatterns, periodStart]);
   const activePattern =
     hoverDay !== null && candleMode && showPatterns ? patternOn(periodPatterns, hoverDay) : undefined;
   const chartKey = [chartType, selectedScale, ticker, hasHistory, comparing, layout].join("|");
@@ -372,11 +377,10 @@ export function StockChart(props: StockChartProps) {
       };
     }
     if (periodPatterns.length > 0 || !lastDay) return null;
-    const all = hints.patterns.patterns;
     const bigger = nextScaleWithPatterns(
       TIME_SCALES,
       selectedScale,
-      (scale) => patternsSince(all, fromDay(initialData, scale)).length,
+      (scale) => patternsSince(allPatterns, fromDay(initialData, scale)).length,
     );
     return {
       kind: "empty",
@@ -437,10 +441,15 @@ export function StockChart(props: StockChartProps) {
     </DisabledHint>
   );
   const patternSwitch = hintsOn && (
-    <PatternSwitch
-      checked={settings.patterns}
-      onCheckedChange={(patterns) => onSettingsChange({ ...settings, patterns })}
-    />
+    <div className="flex items-center gap-1">
+      <PatternSwitch
+        checked={settings.patterns}
+        onCheckedChange={(patterns) => onSettingsChange({ ...settings, patterns })}
+        indecision={settings.indecision_patterns}
+        onIndecisionChange={(indecision_patterns) => onSettingsChange({ ...settings, indecision_patterns })}
+      />
+      <PatternCatalogIconButton />
+    </div>
   );
   const ordersPanel = (
     <OrdersPanel
@@ -700,13 +709,18 @@ export function StockChart(props: StockChartProps) {
           </div>
           <div className="flex items-center gap-2">
             {hints && (
-              <PatternPanel
-                enabled={settings.patterns}
-                onEnabledChange={(patterns) => onSettingsChange({ ...settings, patterns })}
-                patterns={periodPatterns}
-                activeDay={activePattern?.end ?? null}
-                onSelect={focusPattern}
-              />
+              <div className="flex items-center gap-1">
+                <PatternCatalogIconButton />
+                <PatternPanel
+                  enabled={settings.patterns}
+                  onEnabledChange={(patterns) => onSettingsChange({ ...settings, patterns })}
+                  indecision={settings.indecision_patterns}
+                  onIndecisionChange={(indecision_patterns) => onSettingsChange({ ...settings, indecision_patterns })}
+                  patterns={periodPatterns}
+                  activeDay={activePattern?.end ?? null}
+                  onSelect={focusPattern}
+                />
+              </div>
             )}
             {ordersPanel}
             {indicatorSelector}
@@ -777,7 +791,7 @@ export function StockChart(props: StockChartProps) {
       {/* Legenda do que está sobre o preço e o seletor */}
       <div className="flex flex-wrap items-start justify-between gap-2.5">
         <div className="flex flex-wrap gap-1.5">{seriesLegend}</div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {patternSwitch}
           {ordersPanel}
           {indicatorSelector}

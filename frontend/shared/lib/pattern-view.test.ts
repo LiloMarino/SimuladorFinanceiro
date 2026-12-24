@@ -7,6 +7,7 @@ import {
   patternOn,
   patternsSince,
   periodScore,
+  shownPatterns,
 } from "./pattern-view";
 
 const pattern = (end: string, hit: boolean | null, start = end): CandlePattern => ({
@@ -23,6 +24,13 @@ describe("pattern view", () => {
     const all = [pattern("2024-01-02", true), pattern("2024-02-10", false), pattern("2024-03-01", null)];
     expect(patternsSince(all, "2024-02-01").map((p) => p.end)).toEqual(["2024-02-10", "2024-03-01"]);
     expect(patternsSince(all, null)).toHaveLength(3);
+  });
+
+  it("mostra as velas de indecisão só quando o jogador as liga", () => {
+    const hammer = pattern("2024-01-02", true);
+    const doji: CandlePattern = { ...pattern("2024-01-05", null), code: "doji", direction: "neutral" };
+    expect(shownPatterns([hammer, doji], false)).toEqual([hammer]);
+    expect(shownPatterns([hammer, doji], true)).toEqual([hammer, doji]);
   });
 
   it("conta só os padrões com desfecho no placar do período", () => {

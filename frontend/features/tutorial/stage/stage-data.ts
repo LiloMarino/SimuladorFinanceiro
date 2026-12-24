@@ -215,6 +215,7 @@ export const STAGE_CHART_SETTINGS: IndicatorSettings = {
     atr_period: 14,
   },
   patterns: false,
+  indecision_patterns: false,
   orders: true,
 };
 

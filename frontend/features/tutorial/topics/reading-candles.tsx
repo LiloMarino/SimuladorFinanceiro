@@ -253,7 +253,7 @@ function Scene({ beat }: { beat: number }) {
             </Badge>
           </Figure.Pin>
           <Figure.Pin show={now.card} left={100} top={riseY(24.4)} anchor="-translate-x-full -translate-y-1/2">
-            <span className="grid w-40 gap-1.5 rounded-lg border bg-card px-3 py-2 text-xs">
+            <span className="grid w-44 gap-1.5 rounded-lg border bg-card px-3 py-2 text-xs">
               <span className="flex items-center justify-between gap-2">
                 <b className="font-semibold">Enforcado</b>
                 <Badge variant="destructive" size="sm">
@@ -275,7 +275,7 @@ function Scene({ beat }: { beat: number }) {
                   />
                 ))}
               </span>
-              <span className="text-secondary-foreground">O catálogo mostra os 11 que o jogo reconhece.</span>
+              <span className="text-secondary-foreground">O catálogo mostra os 32 que o jogo reconhece.</span>
             </span>
           </Figure.Pin>
         </div>

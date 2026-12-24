@@ -75,6 +75,8 @@ class IndicatorSettingsDTO(BaseDTO):
     params: IndicatorParamsDTO = IndicatorParamsDTO()
     # Os marcadores de padrões de vela no gráfico de velas
     patterns: bool = True
+    # Com os padrões ligados, marca também os que não sugerem lado (o doji e o pião)
+    indecision_patterns: bool = False
     # As linhas das ordens pendentes e da posição no gráfico
     orders: bool = True
 

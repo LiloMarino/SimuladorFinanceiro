@@ -96,7 +96,7 @@ export function PatternList({ patterns, activeDay, onSelect, onCatalog, collapsi
           </ul>
           <span className="px-2.5 pt-1.5 text-xs text-muted-foreground">
             {scoreText}
-            {patterns.some((pattern) => pattern.direction === "neutral") && " · o doji não aposta em lado"}
+            {patterns.some((pattern) => pattern.direction === "neutral") && " · doji e pião não apostam em lado"}
           </span>
         </>
       )}

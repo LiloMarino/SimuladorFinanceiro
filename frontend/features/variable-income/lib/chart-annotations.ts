@@ -17,7 +17,7 @@ export interface AnnotationColors {
 /** Quantos pregões depois do padrão o desfecho é conferido. */
 const OUTCOME_SESSIONS = 5;
 
-/** Um rótulo por padrão sobre a vela em que ele termina: verde embaixo (alta), vermelho em cima (baixa), cinza no doji. */
+/** Um rótulo por padrão sobre a vela em que ele termina: verde embaixo (alta), vermelho em cima (baixa), cinza na indecisão. */
 export function patternMarkers(patterns: CandlePattern[], colors: AnnotationColors): SeriesMarker<Time>[] {
   return patterns.map((pattern) => ({
     time: pattern.end as Time,

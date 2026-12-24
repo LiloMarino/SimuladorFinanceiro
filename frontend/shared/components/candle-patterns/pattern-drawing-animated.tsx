@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { candleColor, CANDLE_WIDTH, type CandleBox } from "@/shared/lib/pattern-geometry";
+import { candleColor, type CandleBox } from "@/shared/lib/pattern-geometry";
 
 const GROW_SECONDS = 0.35;
 const STAGGER_SECONDS = 0.25;
@@ -17,7 +17,7 @@ export default function AnimatedCandles({ boxes }: { boxes: CandleBox[] }) {
       style={{ transformBox: "fill-box", transformOrigin: "center" }}
     >
       <line x1={box.x} x2={box.x} y1={box.wickTop} y2={box.wickBottom} strokeWidth={1.5} />
-      <rect x={box.x - CANDLE_WIDTH / 2} y={box.bodyTop} width={CANDLE_WIDTH} height={box.bodyHeight} rx={1} />
+      <rect x={box.x - box.width / 2} y={box.bodyTop} width={box.width} height={box.bodyHeight} rx={1} />
     </motion.g>
   ));
 }

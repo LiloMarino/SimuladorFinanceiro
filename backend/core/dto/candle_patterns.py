@@ -13,16 +13,37 @@ type CandlePatternCode = Literal[
     "inverted_hammer",
     "hanging_man",
     "shooting_star",
+    "dragonfly_doji",
+    "gravestone_doji",
+    "bullish_marubozu",
+    "bearish_marubozu",
     "doji",
+    "spinning_top",
     "bullish_engulfing",
     "bearish_engulfing",
+    "bullish_harami",
+    "bearish_harami",
+    "piercing_line",
+    "dark_cloud_cover",
+    "tweezer_bottom",
+    "tweezer_top",
+    "bullish_kicker",
+    "bearish_kicker",
     "morning_star",
     "evening_star",
     "three_white_soldiers",
     "three_black_crows",
+    "three_inside_up",
+    "three_inside_down",
+    "three_outside_up",
+    "three_outside_down",
+    "bullish_abandoned_baby",
+    "bearish_abandoned_baby",
+    "rising_three_methods",
+    "falling_three_methods",
 ]
 
-# O lado que o padrão sugere para o preço; o doji é indecisão e não sugere lado
+# O lado que o padrão sugere para o preço; o doji e o pião são indecisão e não sugerem lado
 type PatternDirection = Literal["up", "down", "neutral"]
 
 

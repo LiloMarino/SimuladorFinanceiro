@@ -129,21 +129,48 @@ O veredito só sai quando a maioria dos 7 indicadores (pelo menos 4) já tem val
 
 ## Padrões de vela
 
-No gráfico de **Velas**, o interruptor **Padrões de vela** (ligado por padrão) marca as formas de vela que costumam anteceder uma alta ou uma baixa. Cada marcação traz o nome curto sobre a vela, quando ele cabe sem esbarrar em outro nome (os que ficam de fora aparecem no quadro sob o cursor): seta verde embaixo quando o padrão sugere alta, vermelha em cima quando sugere baixa e um ponto cinza no doji, que só mostra indecisão. Padrão de várias velas ganha também uma faixa atrás dele. O interruptor lembra a sua escolha.
+No gráfico de **Velas**, o interruptor **Padrões de vela** (ligado por padrão) marca as formas de vela que costumam anteceder uma alta ou uma baixa. Cada marcação traz o nome curto sobre a vela, quando ele cabe sem esbarrar em outro nome (os que ficam de fora aparecem no quadro sob o cursor): seta verde embaixo quando o padrão sugere alta, vermelha em cima quando sugere baixa e um ponto cinza nas velas de indecisão. Padrão de várias velas ganha também uma faixa atrás dele. O interruptor lembra a sua escolha.
 
 | Padrão | Velas | Sugere |
 |---|---|---|
 | Martelo | 1, depois de uma queda | Alta |
 | Martelo invertido | 1, depois de uma queda | Alta |
+| Doji libélula | 1, depois de uma queda | Alta |
+| Marubozu de alta | 1 | Alta |
 | Engolfo de alta | 2 | Alta |
+| Harami de alta | 2 | Alta |
+| Linha de perfuração | 2 | Alta |
+| Pinça de fundo | 2, depois de uma queda | Alta |
+| Chute de alta | 2 | Alta |
 | Estrela da manhã | 3 | Alta |
 | Três soldados brancos | 3 | Alta |
+| Três por dentro de alta | 3 | Alta |
+| Três por fora de alta | 3 | Alta |
+| Bebê abandonado de alta | 3 | Alta |
+| Três métodos de alta | 5 | Alta |
 | Enforcado | 1, depois de uma alta | Baixa |
 | Estrela cadente | 1, depois de uma alta | Baixa |
+| Doji lápide | 1, depois de uma alta | Baixa |
+| Marubozu de baixa | 1 | Baixa |
 | Engolfo de baixa | 2 | Baixa |
+| Harami de baixa | 2 | Baixa |
+| Nuvem negra | 2 | Baixa |
+| Pinça de topo | 2, depois de uma alta | Baixa |
+| Chute de baixa | 2 | Baixa |
 | Estrela da tarde | 3 | Baixa |
 | Três corvos negros | 3 | Baixa |
+| Três por dentro de baixa | 3 | Baixa |
+| Três por fora de baixa | 3 | Baixa |
+| Bebê abandonado de baixa | 3 | Baixa |
+| Três métodos de baixa | 5 | Baixa |
 | Doji | 1 | Nenhum (indecisão) |
+| Pião | 1 | Nenhum (indecisão) |
+
+Quando dois padrões terminam no mesmo pregão, o gráfico mostra o de mais velas.
+
+O **doji** e o **pião** são **velas de indecisão**: o pregão terminou perto de onde abriu, sem sugerir alta nem baixa. Eles aparecem em cerca de 1 em cada 6 pregões, por isso nascem desligados. O interruptor **Velas de indecisão**, ao lado de **Padrões de vela** (na tela cheia, dentro do painel), liga os dois.
+
+O **catálogo** mostra o desenho, a regra e o que cada padrão costuma sugerir. Ele abre pelo livrinho ao lado de **Padrões de vela** no gráfico, pelo cartão **Padrões de vela** do [lobby](../como-usar/lobby.md#fora-da-partida) e pelo grupo **Padrões de vela** do Como jogar.
 
 Com o mouse sobre um padrão aparece o card **E se ele acertou?**, com o desenho animado da forma, o que ela conta sobre o pregão e o histórico do padrão naquela ação. Os 5 pregões seguintes ficam contornados no gráfico.
 
@@ -155,7 +182,7 @@ No gráfico de **Linha**, os marcadores não aparecem; um aviso conta quantos pa
 
 ### Lista dos padrões
 
-No card do gráfico, embaixo dele, a seção **Padrões neste período** lista cada padrão com a data, o lado, o nome, a variação do preço em 5 pregões e o resultado (acertou ou errou). Fechada, ela mostra só a contagem e quantos acertaram ("X de Y"); o doji não aposta em lado e fica fora dessa conta. Clicar numa linha leva o gráfico até o padrão e abre o card. A seção lembra se você a deixou aberta. Na tela cheia a lista mora no painel do botão **Padrões de vela**, junto do interruptor, e fica sempre aberta.
+No card do gráfico, embaixo dele, a seção **Padrões neste período** lista cada padrão com a data, o lado, o nome, a variação do preço em 5 pregões e o resultado (acertou ou errou). Fechada, ela mostra só a contagem e quantos acertaram ("X de Y"); as velas de indecisão não apostam em lado e ficam fora dessa conta. Clicar numa linha leva o gráfico até o padrão e abre o card. A seção lembra se você a deixou aberta. Na tela cheia a lista mora no painel do botão **Padrões de vela**, junto do interruptor, e fica sempre aberta.
 
 ### Desafio da vela
 

@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-from typing import cast
+from typing import cast, get_args
 
 import pandas as pd
 import pytest
 
+from backend.core.dto.candle_patterns import CandlePatternCode
 from backend.features.technical_analysis.patterns import (
     PATTERNS,
     Occurrence,
     build_candle_patterns,
     detect,
-    is_hit,
     outcome,
 )
 
@@ -27,12 +27,12 @@ def frame(rows: list[Row]) -> pd.DataFrame:
 
 
 def trend(direction: str) -> list[Row]:
-    """Seis pregões de queda ou de alta, para a regra de tendência anterior."""
+    """Seis pregões de queda ou de alta, de corpo pequeno para não formar par com a vela seguinte."""
     rows: list[Row] = []
     for step in range(6):
         close = 20 - step if direction == "down" else 10 + step
         open_ = close + 0.5 if direction == "down" else close - 0.5
-        rows.append((open_, max(open_, close) + 0.1, min(open_, close) - 0.1, close))
+        rows.append((open_, max(open_, close) + 0.6, min(open_, close) - 0.6, close))
     return rows
 
 
@@ -169,6 +169,114 @@ def test_no_three_black_crows_when_one_candle_is_bullish():
     assert "three_black_crows" not in codes_at_last(rows)
 
 
+# Padrões de alta sobre uma queda: velas (abertura, máxima, mínima, fechamento) do padrão. Os de
+# baixa são as mesmas velas de cabeça para baixo
+BULLISH_SHAPES: dict[str, list[Row]] = {
+    "dragonfly_doji": [(15.0, 15.02, 14.0, 15.01)],
+    "bullish_marubozu": [(15.1, 16.1, 15.1, 16.1)],
+    "bullish_harami": [(16.0, 16.1, 13.9, 14.0), (14.5, 15.4, 14.4, 15.3)],
+    "piercing_line": [(16.0, 16.1, 13.9, 14.0), (13.5, 15.6, 13.3, 15.4)],
+    "tweezer_bottom": [(15.0, 15.1, 13.5, 14.5), (14.4, 14.9, 13.5, 14.8)],
+    "bullish_kicker": [(15.0, 15.1, 13.9, 14.0), (15.2, 16.4, 15.1, 16.3)],
+    "three_inside_up": [
+        (16.0, 16.1, 13.9, 14.0),
+        (14.5, 15.4, 14.4, 15.3),
+        (15.2, 16.6, 14.9, 16.4),
+    ],
+    "three_outside_up": [
+        (15.0, 15.1, 14.4, 14.5),
+        (14.4, 15.6, 14.3, 15.4),
+        (15.3, 16.3, 15.0, 16.0),
+    ],
+    "bullish_abandoned_baby": [
+        (16.0, 16.1, 13.9, 14.0),
+        (13.5, 13.7, 13.3, 13.5),
+        (13.9, 15.9, 13.8, 15.7),
+    ],
+    "rising_three_methods": [
+        (14.0, 16.1, 13.9, 16.0),
+        (15.8, 15.9, 15.2, 15.3),
+        (15.3, 15.4, 14.8, 14.9),
+        (14.9, 15.0, 14.4, 14.5),
+        (14.6, 16.7, 14.5, 16.5),
+    ],
+}
+
+BEARISH_TWIN = {
+    "dragonfly_doji": "gravestone_doji",
+    "bullish_marubozu": "bearish_marubozu",
+    "bullish_harami": "bearish_harami",
+    "piercing_line": "dark_cloud_cover",
+    "tweezer_bottom": "tweezer_top",
+    "bullish_kicker": "bearish_kicker",
+    "three_inside_up": "three_inside_down",
+    "three_outside_up": "three_outside_down",
+    "bullish_abandoned_baby": "bearish_abandoned_baby",
+    "rising_three_methods": "falling_three_methods",
+}
+
+
+def upside_down(rows: list[Row]) -> list[Row]:
+    """As velas espelhadas em torno de R$ 15: a alta vira queda e a máxima vira mínima."""
+    return [(30 - o, 30 - low, 30 - high, 30 - c) for o, high, low, c in rows]
+
+
+@pytest.mark.parametrize("code", BULLISH_SHAPES)
+def test_bullish_shape_and_its_bearish_twin(code: str):
+    rows = [*trend("down"), *BULLISH_SHAPES[code]]
+
+    assert codes_at_last(rows) == [code]
+    assert codes_at_last(upside_down(rows)) == [BEARISH_TWIN[code]]
+
+
+@pytest.mark.parametrize(
+    ("code", "position", "candle"),
+    [
+        # Sombra de cima comprida
+        ("dragonfly_doji", 0, (15.0, 15.6, 14.0, 15.01)),
+        # Sombras que passam da folga
+        ("bullish_marubozu", 0, (15.1, 16.3, 15.0, 16.1)),
+        # Corpo maior que metade do da primeira
+        ("bullish_harami", 1, (14.2, 15.8, 14.1, 15.6)),
+        # Fecha abaixo do meio da primeira
+        ("piercing_line", 1, (13.5, 15.0, 13.3, 14.9)),
+        # Mínima dez centavos acima da primeira
+        ("tweezer_bottom", 1, (14.4, 14.9, 13.6, 14.8)),
+        # Abre abaixo da abertura da primeira
+        ("bullish_kicker", 1, (14.8, 16.4, 14.7, 16.3)),
+        # Fecha abaixo da abertura da primeira
+        ("three_inside_up", 2, (15.2, 16.1, 14.9, 15.9)),
+        # Fecha abaixo do fechamento do engolfo
+        ("three_outside_up", 2, (15.0, 15.5, 14.9, 15.3)),
+        # A sombra do doji encosta na da terceira vela
+        ("bullish_abandoned_baby", 1, (13.5, 13.85, 13.3, 13.5)),
+        # Fecha abaixo da primeira
+        ("rising_three_methods", 4, (14.6, 16.0, 14.5, 15.9)),
+    ],
+)
+def test_shape_that_misses_one_condition(code: str, position: int, candle: Row):
+    shape = list(BULLISH_SHAPES[code])
+    shape[position] = candle
+    rows = [*trend("down"), *shape]
+
+    assert code not in codes_at_last(rows)
+    assert BEARISH_TWIN[code] not in codes_at_last(upside_down(rows))
+
+
+def test_spinning_top_has_a_small_body_between_two_shadows():
+    assert codes_at_last([*trend("down"), (15.0, 15.6, 14.6, 15.2)]) == ["spinning_top"]
+    assert codes_at_last([*trend("down"), (15.0, 15.7, 14.6, 15.4)]) == []
+
+
+def test_flat_candle_without_range_is_not_a_marubozu():
+    # Fechamento fora da mínima e da máxima, como em alguns pregões da fonte
+    assert codes_at_last([*trend("down"), (15.0, 15.0, 15.0, 15.2)]) == []
+
+
+def test_every_code_has_one_rule():
+    assert sorted(PATTERNS) == sorted(get_args(CandlePatternCode.__value__))
+
+
 def test_each_pregao_ends_at_most_one_pattern():
     rows = [
         *trend("up"),
@@ -204,25 +312,29 @@ def test_outcome_waits_for_five_sessions():
     assert outcome(candles, occurrence(candles, 1)) is None
 
 
-@pytest.mark.parametrize(
-    ("direction", "change", "expected"),
-    [
-        ("up", 0.02, True),
-        ("up", -0.02, False),
-        ("down", -0.02, True),
-        ("down", 0.02, False),
-        ("up", 0.0, None),
-        ("down", 0.0, None),
-        ("up", None, None),
-        ("neutral", 0.05, None),
-    ],
-)
-def test_hit_follows_the_suggested_side(direction, change, expected):
-    assert is_hit(direction, change) is expected
-
-
 def flat(*closes: float) -> list[Row]:
     return [(c, c, c, c) for c in closes]
+
+
+@pytest.mark.parametrize(
+    ("before", "shape", "after", "expected"),
+    [
+        ("down", HAMMER_SHAPE, 15.5, True),
+        ("down", HAMMER_SHAPE, 14.9, False),
+        ("up", HAMMER_SHAPE, 14.9, True),
+        ("up", HAMMER_SHAPE, 15.5, False),
+        ("down", HAMMER_SHAPE, 15.2, None),
+        ("up", HAMMER_SHAPE, 15.2, None),
+        ("down", (15.0, 15.5, 14.5, 15.02), 15.5, None),
+    ],
+)
+def test_hit_follows_the_suggested_side(before, shape, after, expected):
+    candles = frame([*trend(before), shape, *flat(*[after] * 5)])
+    end = candles.index[6].date()
+
+    pattern = next(p for p in build_candle_patterns(candles).patterns if p.end == end)
+
+    assert pattern.hit is expected
 
 
 def test_stats_count_only_checked_occurrences():

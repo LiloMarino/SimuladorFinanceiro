@@ -24,8 +24,8 @@ describe("catálogo de padrões de vela", () => {
 
   it("numera as cartas e acha os vizinhos", () => {
     expect(cardNumber("hammer")).toBe("01");
-    expect(cardNumber("doji")).toBe("11");
+    expect(cardNumber("spinning_top")).toBe("32");
     expect(neighbors("hammer")).toEqual({ previous: null, next: "inverted_hammer" });
-    expect(neighbors("doji")).toEqual({ previous: "three_black_crows", next: null });
+    expect(neighbors("spinning_top")).toEqual({ previous: "doji", next: null });
   });
 });

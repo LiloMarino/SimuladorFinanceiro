@@ -8,6 +8,7 @@ import { Switch } from "@/shared/components/ui/switch";
 import type { CandlePattern } from "@/types";
 import { PATTERN_INFO } from "@/shared/lib/candle-patterns";
 import { LayerTrigger } from "../layer-trigger";
+import { IndecisionHint } from "./pattern-controls";
 import { PatternList } from "./pattern-list";
 
 const CATALOG_SIZE = Object.keys(PATTERN_INFO).length;
@@ -15,6 +16,8 @@ const CATALOG_SIZE = Object.keys(PATTERN_INFO).length;
 interface PatternPanelProps {
   enabled: boolean;
   onEnabledChange: (enabled: boolean) => void;
+  indecision: boolean;
+  onIndecisionChange: (indecision: boolean) => void;
   /** Os padrões do período; a lista só existe com a camada ligada */
   patterns: CandlePattern[];
   activeDay: string | null;
@@ -22,7 +25,15 @@ interface PatternPanelProps {
 }
 
 /** A camada "Padrões de vela" da faixa: o liga/desliga, a dica e a lista do período. */
-export function PatternPanel({ enabled, onEnabledChange, patterns, activeDay, onSelect }: PatternPanelProps) {
+export function PatternPanel({
+  enabled,
+  onEnabledChange,
+  indecision,
+  onIndecisionChange,
+  patterns,
+  activeDay,
+  onSelect,
+}: PatternPanelProps) {
   const catalog = usePatternCatalog();
   return (
     <Popover>
@@ -45,6 +56,20 @@ export function PatternPanel({ enabled, onEnabledChange, patterns, activeDay, on
             className="ml-auto"
             checked={enabled}
             onCheckedChange={onEnabledChange}
+          />
+        </div>
+
+        {/* Velas de indecisão */}
+        <div className="flex items-center gap-2 border-b px-3.5 py-3">
+          <Label htmlFor="indecision-patterns-layer">Velas de indecisão</Label>
+          <IndecisionHint />
+          <Switch
+            id="indecision-patterns-layer"
+            size="sm"
+            className="ml-auto"
+            disabled={!enabled}
+            checked={indecision}
+            onCheckedChange={onIndecisionChange}
           />
         </div>
 

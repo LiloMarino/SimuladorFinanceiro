@@ -7,6 +7,11 @@ export function patternsSince(patterns: CandlePattern[], from: string | null) {
   return from === null ? patterns : patterns.filter((pattern) => pattern.end >= from);
 }
 
+/** Os padrões que o gráfico mostra: os de indecisão (doji e pião) só entram quando o jogador os liga. */
+export function shownPatterns(patterns: CandlePattern[], showIndecision: boolean) {
+  return showIndecision ? patterns : patterns.filter((pattern) => pattern.direction !== "neutral");
+}
+
 /** Quantos padrões do período já tiveram o lado conferido e quantos acertaram. */
 export function periodScore(patterns: CandlePattern[]) {
   const checked = patterns.filter((pattern) => pattern.hit !== null);

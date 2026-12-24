@@ -1,24 +1,6 @@
 import type { CandlePatternCode } from "@/types";
 import { PATTERN_INFO, type PatternSide } from "@/shared/lib/candle-patterns";
 
-/**
- * A ordem do catálogo: os de alta e os de baixa em pares espelhados, cada um em cima do seu par na
- * grade (o martelo sobre o enforcado, o engolfo de alta sobre o de baixa), e o doji por último.
- */
-export const CATALOG_ORDER: readonly CandlePatternCode[] = [
-  "hammer",
-  "inverted_hammer",
-  "bullish_engulfing",
-  "morning_star",
-  "three_white_soldiers",
-  "hanging_man",
-  "shooting_star",
-  "bearish_engulfing",
-  "evening_star",
-  "three_black_crows",
-  "doji",
-];
-
 /** As seções da grade, na ordem em que aparecem. */
 export const CATALOG_SECTIONS: readonly { side: PatternSide; title: string }[] = [
   { side: "up", title: "Sugerem alta" },
@@ -26,7 +8,14 @@ export const CATALOG_SECTIONS: readonly { side: PatternSide; title: string }[] =
   { side: "neutral", title: "Indecisão" },
 ];
 
-export const sectionPatterns = (side: PatternSide) => CATALOG_ORDER.filter((code) => PATTERN_INFO[code].side === side);
+const CODES = Object.keys(PATTERN_INFO) as CandlePatternCode[];
+
+export const sectionPatterns = (side: PatternSide) => CODES.filter((code) => PATTERN_INFO[code].side === side);
+
+/** A ordem do catálogo: seção por seção, cada uma na ordem das fichas. */
+export const CATALOG_ORDER: readonly CandlePatternCode[] = CATALOG_SECTIONS.flatMap(({ side }) =>
+  sectionPatterns(side),
+);
 
 /** O número da carta no catálogo, com dois dígitos ("Nº 01"). */
 export const cardNumber = (code: CandlePatternCode) => String(CATALOG_ORDER.indexOf(code) + 1).padStart(2, "0");

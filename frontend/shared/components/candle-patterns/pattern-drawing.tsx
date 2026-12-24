@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import type { CandlePatternCode } from "@/types";
 import { PATTERN_INFO } from "@/shared/lib/candle-patterns";
-import { candleBoxes, candleColor, CANDLE_WIDTH, DRAWING_HEIGHT, DRAWING_WIDTH } from "@/shared/lib/pattern-geometry";
+import { candleBoxes, candleColor, DRAWING_HEIGHT, DRAWING_WIDTH } from "@/shared/lib/pattern-geometry";
 
 // A biblioteca de animação carrega só quando um card pede o desenho
 const AnimatedCandles = lazy(() => import("./pattern-drawing-animated"));
@@ -43,7 +43,7 @@ function StaticCandles({ boxes }: { boxes: ReturnType<typeof candleBoxes> }) {
   return boxes.map((box, index) => (
     <g key={index} stroke={candleColor(box.bullish)} fill={candleColor(box.bullish)}>
       <line x1={box.x} x2={box.x} y1={box.wickTop} y2={box.wickBottom} strokeWidth={1.5} />
-      <rect x={box.x - CANDLE_WIDTH / 2} y={box.bodyTop} width={CANDLE_WIDTH} height={box.bodyHeight} rx={1} />
+      <rect x={box.x - box.width / 2} y={box.bodyTop} width={box.width} height={box.bodyHeight} rx={1} />
     </g>
   ));
 }

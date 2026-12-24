@@ -1,20 +1,13 @@
 import { Library } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { usePatternCatalog } from "@/shared/hooks/usePatternCatalog";
-import { useTutorial } from "@/shared/hooks/useTutorial";
+import { useOpenPatternCatalog } from "../hooks/useOpenPatternCatalog";
 
-/** Fecha o Como jogar e abre o catálogo de padrões de vela no lugar dele. */
+/** O acesso ao catálogo de padrões de vela no fim do tópico. */
 export function PatternCatalogButton() {
-  const { close } = useTutorial();
-  const catalog = usePatternCatalog();
-
-  const open = () => {
-    close();
-    catalog.open();
-  };
+  const openCatalog = useOpenPatternCatalog();
 
   return (
-    <Button variant="outline" size="sm" className="self-start" onClick={open}>
+    <Button variant="outline" size="sm" className="self-start" onClick={openCatalog}>
       <Library />
       Abrir o catálogo de padrões
     </Button>

@@ -7161,7 +7161,7 @@ export interface components {
             change_pct: number;
         };
         /** @enum {string} */
-        CandlePatternCode: "hammer" | "inverted_hammer" | "hanging_man" | "shooting_star" | "doji" | "bullish_engulfing" | "bearish_engulfing" | "morning_star" | "evening_star" | "three_white_soldiers" | "three_black_crows";
+        CandlePatternCode: "hammer" | "inverted_hammer" | "hanging_man" | "shooting_star" | "dragonfly_doji" | "gravestone_doji" | "bullish_marubozu" | "bearish_marubozu" | "doji" | "spinning_top" | "bullish_engulfing" | "bearish_engulfing" | "bullish_harami" | "bearish_harami" | "piercing_line" | "dark_cloud_cover" | "tweezer_bottom" | "tweezer_top" | "bullish_kicker" | "bearish_kicker" | "morning_star" | "evening_star" | "three_white_soldiers" | "three_black_crows" | "three_inside_up" | "three_inside_down" | "three_outside_up" | "three_outside_down" | "bullish_abandoned_baby" | "bearish_abandoned_baby" | "rising_three_methods" | "falling_three_methods";
         /** CandlePatternDTO */
         CandlePatternDTO: {
             code: components["schemas"]["CandlePatternCode"];
@@ -11994,6 +11994,11 @@ export interface components {
              */
             patterns: boolean;
             /**
+             * Indecision Patterns
+             * @default false
+             */
+            indecision_patterns: boolean;
+            /**
              * Orders
              * @default true
              */
@@ -12040,6 +12045,11 @@ export interface components {
              * @default true
              */
             patterns: boolean;
+            /**
+             * Indecision Patterns
+             * @default false
+             */
+            indecision_patterns: boolean;
             /**
              * Orders
              * @default true
@@ -16484,6 +16494,7 @@ export interface components {
              *         "stochastic_k": 14
              *       },
              *       "patterns": true,
+             *       "indecision_patterns": false,
              *       "orders": true
              *     }
              */

@@ -66,7 +66,7 @@ export function PatternCatalogDialog({ open, code, onOpenChange, onSelect, onLea
   );
 }
 
-/** As cartas por seção: os de alta em cima dos de baixa, em pares espelhados, e o doji sozinho. */
+/** As cartas por seção: os de alta, os de baixa na mesma ordem dos seus pares e os de indecisão. */
 function CatalogGrid({ onSelect }: { onSelect: (code: CandlePatternCode) => void }) {
   return (
     <div className="grid min-h-0 gap-5 overflow-y-auto px-6 py-5">
@@ -92,7 +92,7 @@ function PatternCard({ code, onSelect }: { code: CandlePatternCode; onSelect: (c
     <button
       type="button"
       onClick={() => onSelect(code)}
-      className="group grid h-full w-full justify-items-center gap-2 rounded-xl border bg-card px-3 pt-2.5 pb-3 text-center transition-colors hover:border-primary hover:bg-subtle focus-visible:outline-2 focus-visible:outline-ring"
+      className="group grid h-full w-full content-start justify-items-center gap-2 rounded-xl border bg-card px-3 pt-2.5 pb-3 text-center transition-colors hover:border-primary hover:bg-subtle focus-visible:outline-2 focus-visible:outline-ring"
     >
       <span className="justify-self-start font-mono text-xs text-muted-foreground">Nº {cardNumber(code)}</span>
       <PatternDrawing code={code} />
@@ -153,7 +153,7 @@ function PatternPage({
             <AlertTitle>Padrão não é garantia</AlertTitle>
             <AlertDescription>
               {info.side === "neutral"
-                ? "O doji não aposta em lado: ele só mostra que o pregão terminou empatado."
+                ? "Este padrão não aposta em lado: ele só mostra que compradores e vendedores empataram no pregão."
                 : "O jogo confere o preço 5 pregões depois do padrão. No gráfico, o card de cada padrão mostra quantas vezes ele acertou no histórico da ação."}
             </AlertDescription>
           </Alert>
