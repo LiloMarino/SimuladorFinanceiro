@@ -478,11 +478,14 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 - O que ele orienta, dito com todas as letras: a **distância da proteção**. Apertada, a oscilação normal do dia vende à toa; a 2 ATR, aguenta o vai e vem. O ATR não diz compra nem venda.
 - O quarto passo hoje não acende nada. Ele passa a mostrar a falha: dias calmos, ATR baixo, uma notícia ruim, e a ação abre muito abaixo da proteção. A venda sai no preço da abertura, por menos que o preço escolhido.
 
-**7. "OBV"** (`obv.tsx`), refeito do zero: é a cena que não se entendeu. Ela fala de volume e não o desenha.
-- Três andares alinhados no mesmo dia: as velas, as barras de volume (as do tópico Volume) e o saldo.
-- A conta, dia a dia, em cinco pregões: subiu, a barra verde soma no saldo; caiu, a vermelha tira. A barra desce até a linha do saldo e a empurra.
+**7. "OBV"** (`obv.tsx`), refeito do zero: é a cena que não se entendeu. Ela fala de volume e não o desenha. **Decidido em 24/12/2026, a partir dos desenhos:** o saldo em degraus.
+- As velas em cima e, embaixo, alinhados no mesmo dia, os degraus: a barra de volume do dia **é** o degrau, verde para cima quando o preço subiu, vermelha para baixo quando caiu. Cada uma começa onde a anterior parou, e o topo da última é o saldo.
+- A conta, em cinco pregões: −9, +12, +12, −9 e +12 milhões dão **+18 milhões**.
 - O que ele conta: o preço diz para onde foi; o OBV, se teve gente comprando junto. O número em si não importa, só se o saldo sobe ou desce.
-- Compra com o saldo acima do de 5 pregões atrás, venda abaixo. O caso ruim é o trecho de lado, com o dia de volume fora do normal que faz o saldo votar compra sozinho.
+- Compra com o saldo acima do de 5 pregões atrás, venda abaixo. O gráfico começa no pregão 29 da série do exemplo, renumerado a partir de 1.
+- **O caso bom:** compra no dia 6 a R$ 26,20 e venda no dia 32 a R$ 37,30: **+42,4%**, e R$ 1.000 viram R$ 1.424.
+- **O caso ruim, de lado:** três compras e três vendas, −2,4%, −2,9% e −1,9%, que somadas dão **−6,9%**, e R$ 1.000 viram R$ 931. Um dia de 40 milhões, no dia 35, segura o saldo em cima por 5 pregões sozinho.
+- A câmera abre em 6 dias, afasta para os 42, aproxima do trecho de lado e volta ao gráfico inteiro no fecho, com os dois resultados.
 
 **8. "Resumo técnico"** (`technical-summary.tsx`). A votação e a régua da nota estão boas e continuam. Falta o caso em que ele erra, e o exemplo já o tem: no dia 27 dá Compra a R$ 25,50, e o preço ainda cai a R$ 24,30; no dia 32 dá **Venda** a R$ 25,60, no começo da alta que vai a R$ 38,50. O motivo cabe numa frase: a maioria dos votos vem de médias, que chegam atrasadas. O gráfico do preço, hoje espremido em cima, cresce para o espaço vazio de baixo, porque é nele que o erro se vê; nada de cartões ali.
 
@@ -491,7 +494,7 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 - **O que veio antes muda o nome:** dois gráficos lado a lado, com a mesma vela no fim. Depois da queda é o **martelo**, que sugere alta; depois da alta é o **enforcado**, que sugere baixa. A vela é a mesma, e o que muda é a tendência antes dela.
 - "Os 11 que o jogo reconhece" sai do texto e da cena: a contagem vem da lista do catálogo.
 
-**Custo:** com o molde aprovado, Bollinger, IFR, estocástico, MACD, ATR, Resumo técnico e padrão de vela vão para o Sonnet, com desenho próprio só na parte da conta. O OBV é desenhado do zero pela impeccable, com duas variantes. O tópico Volume entra aqui só se perder sentido ao lado do OBV novo.
+**Custo:** com o molde aprovado, Bollinger, IFR, estocástico, MACD, ATR, Resumo técnico e padrão de vela vão para o Sonnet, com desenho próprio só na parte da conta. O OBV já tem o desenho escolhido e é portado dele. O tópico Volume entra aqui só se perder sentido ao lado do OBV novo.
 
 **Aceite:** com o texto lateral coberto, dá para dizer de cada cena quando comprar, quando vender e quando não confiar; cada resultado em % sai do primeiro sinal e está coberto por teste; a leitura da cena bate com a do Resumo técnico; nenhum texto traz número medido numa base de ações, e toda cena que cita volume, máxima ou mínima os desenha.
 
