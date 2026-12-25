@@ -45,12 +45,11 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 | — | Alto | Médio | ⏳ |
-| [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F482**](#f482) | Feature | Opções e futuros no Como jogar | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (61 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -104,6 +103,7 @@
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | ✅ |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | ✅ |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | — | — | ✅ |
+| [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | — | — | ✅ |
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | — | — | ✅ |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | — | — | ✅ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | — | — | ✅ |
@@ -129,7 +129,7 @@
 >
 > **Serve:** N23, N8, N4, N14, N15, N25, N34, N41, N43
 >
-> **Progresso:** 32/36 concluídos
+> **Progresso:** 33/36 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -162,7 +162,7 @@
 | 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | — | ✅ Concluído |
 | 28 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | — | ✅ Concluído |
 | 29 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | — | ✅ Concluído |
-| 30 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | ⏳ Pendente |
+| 30 | [**F470**](#f470) | Feature | Partida guiada da gestora | — | ✅ Concluído |
 | 31 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | — | ✅ Concluído |
 | 32 | [**F56**](#f56) | Feature | Novidades no app | — | ✅ Concluído |
 | 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ✅ Concluído |
@@ -208,7 +208,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 · 30º | 0 | Médio | Bom | ⏳ |
 | [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 · 34º | 1 | Alto | Médio | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 36º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
@@ -233,7 +232,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F456** | Feature | Opções e futuros | N43, N41 | — | M30 · 5.2 | — | Alto | Alto | Alto | Médio |
-| **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F482** | Feature | Opções e futuros no Como jogar | N43, N41, N25 | D27 | M30 · 5.2 | [F456](#f456) | Médio | Baixo | Alto | Bom |
 
@@ -319,24 +317,6 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - As telas só aparecem com a regra ligada na sala.
 
 **Ensino.** O tutorial do Como jogar é a F482. Aqui entram as telas, as dicas e a docs.
-
-<a id="f470"></a>
-**F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz até uma emissão que vende, no formato da "Primeira partida".
-
-**O roteiro:**
-1. **Fundar** com capital próprio.
-2. **Escolher as taxas** e a parte distribuída, lendo qual público a escolha atrai.
-3. **Montar a carteira** da gestora: uma ação e uma aplicação de renda fixa.
-4. **Abrir a oferta pública:** escolher quantas cotas vender, ao patrimônio por cota do dia, e ver a parte que os investidores compram e a gestora entrar na bolsa. É o que libera a emissão.
-5. **O primeiro ano,** com os meses correndo depois do play: ler o desempenho contra o CDI e o rendimento pago.
-6. **Emitir cotas:** ver quanto dinheiro os investidores têm livre, escolher o tamanho e acompanhar a venda.
-7. **O fecho, com os dois lados:** mais dinheiro na gestora rendendo taxa, e uma parte menor dela na mão do fundador.
-
-A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
-
-**Vem depois** do balanceamento da gestora e do redesenho das telas dela: a gravação guarda os preços e o que as telas leem, e as duas coisas mudam nesta versão.
-
-**Aceite:** quem nunca fundou uma gestora termina seguindo só o destaque, em até 8 minutos, e o fecho mostra a taxa ganha e a diluição com os números da própria partida.
 
 <a id="f480"></a>
 **F480 — Demonstração regravada para a 5.2.** Serve N25. As imagens da docs e do README saem da gravação da demonstração, e as telas que a 5.2 mudou ainda aparecem na forma antiga. O caso já visto é o da aba Congresso (`government-congress.png`, em Como usar o Governo e em Congresso e impeachment), que mostra o cartão Medidas a caminho de antes. Fica no fim da versão, depois de todos os outros itens e antes do release, para gravar uma vez só.
@@ -504,6 +484,7 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 | **F467** | Melhoria | Tela da estatal revista, com o resultado por ano | N34, N15 | — | M30 · 5.2 |
 | **F468** | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | N23, N15 | — | M30 · 5.2 |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 |
+| **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 |
 | **F472** | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 |
@@ -949,6 +930,24 @@ Antes de escrever os textos, a detecção roda na base inteira de ações: o pad
 **Vem depois** do gravador para qualquer roteiro e do novo resultado da eleição: a gravação guarda o que as telas leem, e mudar a tela depois obriga a regravar.
 
 **Aceite:** quem nunca abriu a tela de eleição termina seguindo só o destaque, em até 8 minutos.
+
+<a id="f470"></a>
+**F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz até uma emissão que vende, no formato da "Primeira partida".
+
+**O roteiro:**
+1. **Fundar** com capital próprio.
+2. **Escolher as taxas** e a parte distribuída, lendo qual público a escolha atrai.
+3. **Montar a carteira** da gestora: uma ação e uma aplicação de renda fixa.
+4. **Abrir a oferta pública:** escolher quantas cotas vender, ao patrimônio por cota do dia, e ver a parte que os investidores compram e a gestora entrar na bolsa. É o que libera a emissão.
+5. **O primeiro ano,** com os meses correndo depois do play: ler o desempenho contra o CDI e o rendimento pago.
+6. **Emitir cotas:** ver quanto dinheiro os investidores têm livre, escolher o tamanho e acompanhar a venda.
+7. **O fecho, com os dois lados:** mais dinheiro na gestora rendendo taxa, e uma parte menor dela na mão do fundador.
+
+A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
+
+**Vem depois** do balanceamento da gestora e do redesenho das telas dela: a gravação guarda os preços e o que as telas leem, e as duas coisas mudam nesta versão.
+
+**Aceite:** quem nunca fundou uma gestora termina seguindo só o destaque, em até 8 minutos, e o fecho mostra a taxa ganha e a diluição com os números da própria partida.
 
 <a id="f471"></a>
 **F471 — Tutoriais de operar alavancado refeitos.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026: quem assiste ao grupo inteiro sai sem saber quanto perde quando o preço anda, nem por que a margem e a venda a descoberto são mais perigosas que um empréstimo.
