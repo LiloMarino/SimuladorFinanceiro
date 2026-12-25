@@ -465,6 +465,39 @@ def stock_chart_fullscreen_patterns(page: Page) -> None:
     page.wait_for_timeout(300)
 
 
+def stock_chart_card_patterns(page: Page) -> None:
+    """
+    Gráfico da PETR4 no cartão, em velas, com o volume ligado e os padrões de vela marcados:
+    Padrões de vela e Indicadores com a contagem na barra.
+    """
+    stock_detail(page)
+    page.get_by_role("button", name=re.compile("Indicadores")).click()
+    switch_on(page.get_by_role("switch", name=re.compile("^Volume")))
+    page.keyboard.press("Escape")
+    page.get_by_text("Velas", exact=True).click()
+    page.get_by_role("button", name=re.compile("Padrões de vela")).click()
+    switch_on(page.get_by_role("switch", name="Mostrar no gráfico"))
+    page.keyboard.press("Escape")
+    page.locator(":focus").blur()
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(600)
+
+
+def stock_chart_card_patterns_open(page: Page) -> None:
+    """Como stock_chart_card_patterns, com o painel do botão Padrões de vela aberto."""
+    stock_chart_card_patterns(page)
+    page.get_by_role("button", name=re.compile("Padrões de vela")).click()
+    expect(page.get_by_text("Catálogo de padrões")).to_be_visible()
+    page.wait_for_timeout(300)
+
+
+def switch_on(switch: Locator) -> None:
+    """Liga a chave que estiver desligada."""
+    expect(switch).to_be_visible()
+    if switch.get_attribute("aria-checked") != "true":
+        switch.click()
+
+
 def stock_detail_with_order(page: Page) -> None:
     """
     Detalhe da PETR4 com uma compra limitada do jogador 5% abaixo do preço de hoje: a ordem
@@ -2672,7 +2705,7 @@ def strategies_target_form(page: Page) -> None:
     expect(page.get_by_label("Meta de VALE3")).to_have_value("20")
     expect(page.get_by_label("Meta de ITUB4")).to_have_value("10")
     expect(page.get_by_text("Metas somam")).to_be_visible()
-    expect(page.get_by_role("button", name="Adicionar ação")).to_be_visible()
+    expect(page.get_by_role("button", name="Adicionar alvo")).to_be_visible()
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
 
@@ -6101,7 +6134,11 @@ def open_congress(page: Page) -> None:
 
 def check_row_click(page: Page) -> None:
     """A linha inteira abre a votação: o clique fora do título cai no botão dele."""
-    row = page.get_by_role("listitem").filter(has_text="em 100").first
+    row = (
+        page.get_by_role("listitem")
+        .filter(has=page.get_by_role("button", name="Sim", exact=True))
+        .first
+    )
     box = row.bounding_box()
     assert box is not None
     page.mouse.click(box["x"] + box["width"] * 0.6, box["y"] + box["height"] / 2)
@@ -6158,6 +6195,45 @@ def congress_empty(page: Page) -> None:
     expect(page.get_by_text("Nenhuma medida a caminho")).to_be_visible()
 
 
+def congress_vote(page: Page) -> None:
+    """Dado forjado: o líder de bancada com a votação de uma medida da fila aberta."""
+    fund_match(page, funds=False, government=True)
+    patch_get(page, GOVERNMENT_GLOB, lambda body: forge_queue(body, president=False))
+    open_congress(page)
+    row = (
+        page.get_by_role("listitem")
+        .filter(has=page.get_by_role("button", name="Sim", exact=True))
+        .first
+    )
+    box = row.bounding_box()
+    assert box is not None
+    page.mouse.click(box["x"] + box["width"] * 0.6, box["y"] + box["height"] / 2)
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.mouse.move(0, 0)
+    page.wait_for_timeout(300)
+
+
+def lobby_outside_match(page: Page) -> None:
+    """Lobby do host sem partida ativa, com os cartões do que se usa fora da partida."""
+    lobby_with_professions(page)
+    page.get_by_text("Simulações salvas").wait_for()
+
+
+def lobby_outside_match_guest(page: Page) -> None:
+    """Dado forjado: o mesmo lobby para quem não é o host, com os cartões travados."""
+    lobby_with_professions(page)
+
+    def guest(body: dict | list) -> None:
+        assert isinstance(body, dict)
+        body["is_host"] = False
+
+    patch_get(page, "**/api/simulation/settings", guest)
+    page.reload()
+    page.get_by_text("Simulações salvas").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -6189,6 +6265,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "carteira/vazia": portfolio_empty,
     "carteira/locador": portfolio_landlord,
     "renda-variavel/detalhe": stock_detail,
+    "renda-variavel/grafico-cartao-padroes": stock_chart_card_patterns,
+    "renda-variavel/grafico-cartao-padroes-aberto": stock_chart_card_patterns_open,
     "renda-variavel/grafico-tela-cheia": stock_chart_fullscreen,
     "renda-variavel/grafico-tela-cheia-recolhido": stock_chart_fullscreen_collapsed,
     "renda-variavel/grafico-tela-cheia-padroes": stock_chart_fullscreen_patterns,
@@ -6320,6 +6398,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "lobby-gestora/expansao-desligada": lobby_fund_disabled,
     "lobby-gestora/carregando": lobby_fund_loading,
     "lobby-gestora/erro-ao-salvar": lobby_fund_save_failed,
+    "lobby/fora-da-partida": lobby_outside_match,
+    "lobby/fora-da-partida-convidado": lobby_outside_match_guest,
     "lobby/cogestao-quem-funda": lobby_comanagers_founder,
     "lobby/cogestao-convidado": lobby_comanagers_guest,
     "lobby/cogestao-vazio": lobby_comanagers_alone,
@@ -6367,5 +6447,6 @@ STATES: dict[str, Callable[[Page], None]] = {
     "government_impeachment": government_impeachment,
     "congresso/presidente": congress_president,
     "congresso/lider": congress_leader,
+    "congresso/votacao": congress_vote,
     "congresso/sem-fila": congress_empty,
 }
