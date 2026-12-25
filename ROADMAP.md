@@ -48,13 +48,12 @@
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (55 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -104,6 +103,7 @@
 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | M30 · 5.2 | — | — | — | ✅ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | ✅ |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | ✅ |
+| [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | — | — | ✅ |
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | — | — | ✅ |
 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | — | — | ✅ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | — | — | ✅ |
@@ -127,7 +127,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 26/31 concluídos
+> **Progresso:** 27/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -158,7 +158,7 @@
 | 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | ⏳ Pendente |
 | 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | — | ✅ Concluído |
 | 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | — | ✅ Concluído |
-| 28 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | [F461](#f461), [F451](#f451) | ⏳ Pendente |
+| 28 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | — | ✅ Concluído |
 | 29 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | [F461](#f461), [F466](#f466) | ⏳ Pendente |
 | 30 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | ⏳ Pendente |
 | 31 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
@@ -205,7 +205,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 · 25º | 1 | Médio | Bom | ⏳ |
-| [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 · 28º | 0 | Médio | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 31º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
@@ -234,7 +233,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F468** | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | N23, N15 | — | M30 · 5.2 | [F467](#f467) | Médio | Baixo | Alto | Bom |
-| **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
@@ -322,24 +320,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O servidor entrega de novo:** a série mensal do retorno e do CDI; os meses de um ano com lucro, pago e parte por cota, o total do ano anterior e a lista de anos; as taxas cobradas em 12 meses por cota.
 
 **Aceito:** na compra não se troca de ano, e o quadro não existe na tela da estatal.
-
-<a id="f469"></a>
-**F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
-
-**De onde parte:** poucos meses antes da eleição, com caixa para a campanha.
-
-**O roteiro:**
-1. **Entrar na disputa:** fundar o partido e escolher a promessa de **aumentar o auxílio**. A dica diz quem ela agrada e que ela será cobrada.
-2. **Fazer campanha:** um evento no grupo que mais ganha com o auxílio, e ler na pesquisa o que mudou nele.
-3. **1º turno:** o jogador aperta o play e as semanas correm até a votação; ler no resultado quem passou e o que falta para a maioria.
-4. **2º turno:** ler na pesquisa em que grupos há mais indecisos, contribuir com o que resta e vencer. A contribuição é uma só, vale para todos os grupos e ganha primeiro os indecisos.
-5. **O fecho, na posse:** quanto a campanha custou, com quantos votos venceu e a promessa que agora é cobrada, com o convite para "Governe o país".
-
-**A vitória é garantida pela gravação.** O resultado fica guardado com as respostas, então quem joga sempre vence. A receita confere que houve 2º turno e vitória, e recusa gravar a partida em que isso não aconteceu.
-
-**Vem depois** do gravador para qualquer roteiro e do novo resultado da eleição: a gravação guarda o que as telas leem, e mudar a tela depois obriga a regravar.
-
-**Aceite:** quem nunca abriu a tela de eleição termina seguindo só o destaque, em até 8 minutos.
 
 <a id="f470"></a>
 **F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz até uma emissão que vende, no formato da "Primeira partida".
@@ -550,6 +530,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F465** | Melhoria | Catálogo de padrões de vela maior e à mão | N25, N43 | — | M30 · 5.2 |
 | **F466** | Melhoria | Medidas a caminho redesenhado, com voto mais curto | N34, N15 | D29 | M30 · 5.2 |
 | **F467** | Melhoria | Tela da estatal revista, com o resultado por ano | N34, N15 | — | M30 · 5.2 |
+| **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 |
 | **F472** | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 |
@@ -916,6 +897,24 @@ Antes de escrever os textos, a detecção roda na base inteira de ações: o pad
 - **Sem mês fechado:** a tela diz quando sai o primeiro lucro. Trocar de ano mostra o esqueleto só no cartão, e o erro de um ano tem "Tentar de novo" sem derrubar o resto.
 
 **No servidor,** a rota dos meses recebe o ano e devolve só ele, com os totais do ano anterior e os anos que existem; cada ano visto fica no cache. A história de preço e valor justo tem busca própria. O aviso de cada pregão leva o que muda no dia, sem os meses, e o fechamento do mês pede a releitura. O detalhe passa a dizer se quem olha pode mandar na estatal e qual ordem vale no mês seguinte, e cada mês leva o controle de preço e a fração paga.
+
+<a id="f469"></a>
+**F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
+
+**De onde parte:** poucos meses antes da eleição, com caixa para a campanha.
+
+**O roteiro:**
+1. **Entrar na disputa:** fundar o partido e escolher a promessa de **aumentar o auxílio**. A dica diz quem ela agrada e que ela será cobrada.
+2. **Fazer campanha:** um evento no grupo que mais ganha com o auxílio, e ler na pesquisa o que mudou nele.
+3. **1º turno:** o jogador aperta o play e as semanas correm até a votação; ler no resultado quem passou e o que falta para a maioria.
+4. **2º turno:** ler na pesquisa em que grupos há mais indecisos, contribuir com o que resta e vencer. A contribuição é uma só, vale para todos os grupos e ganha primeiro os indecisos.
+5. **O fecho, na posse:** quanto a campanha custou, com quantos votos venceu e a promessa que agora é cobrada, com o convite para "Governe o país".
+
+**A vitória é garantida pela gravação.** O resultado fica guardado com as respostas, então quem joga sempre vence. A receita confere que houve 2º turno e vitória, e recusa gravar a partida em que isso não aconteceu.
+
+**Vem depois** do gravador para qualquer roteiro e do novo resultado da eleição: a gravação guarda o que as telas leem, e mudar a tela depois obriga a regravar.
+
+**Aceite:** quem nunca abriu a tela de eleição termina seguindo só o destaque, em até 8 minutos.
 
 <a id="f471"></a>
 **F471 — Tutoriais de operar alavancado refeitos.** Serve N25 e N43; condicionado por D17, D27 e D28. Do playtest de 23/12/2026: quem assiste ao grupo inteiro sai sem saber quanto perde quando o preço anda, nem por que a margem e a venda a descoberto são mais perigosas que um empréstimo.
