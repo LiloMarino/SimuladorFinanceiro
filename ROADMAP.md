@@ -299,10 +299,10 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 1. **Entrar na disputa:** fundar o partido e escolher a promessa de **aumentar o auxílio**. A dica diz quem ela agrada e que ela será cobrada.
 2. **Fazer campanha:** um evento no grupo que mais ganha com o auxílio, e ler na pesquisa o que mudou nele.
 3. **1º turno:** o jogador aperta o play e as semanas correm até a votação; ler no resultado quem passou e o que falta para a maioria.
-4. **2º turno:** gastar o que resta no grupo mais dividido, e vencer.
+4. **2º turno:** ler na pesquisa em que grupos há mais indecisos, contribuir com o que resta e vencer. A contribuição é uma só, vale para todos os grupos e ganha primeiro os indecisos.
 5. **O fecho, na posse:** quanto a campanha custou, com quantos votos venceu e a promessa que agora é cobrada, com o convite para "Governe o país".
 
-**A resolver na gravação: garantir a vitória.** A votação tem sorteio, e a API que cria a partida não deixa escolher a semente dele (o número que faz o sorteio sair sempre igual); ela fica gravada no banco. Quem implementa define primeiro como o jogador sempre vence: partir de um save em que a campanha do roteiro já vence, ou dar ao gravador um jeito de fixar a semente.
+**A vitória é garantida pela gravação.** O resultado fica guardado com as respostas, então quem joga sempre vence. A receita confere que houve 2º turno e vitória, e recusa gravar a partida em que isso não aconteceu.
 
 **Vem depois** do gravador para qualquer roteiro e do novo resultado da eleição: a gravação guarda o que as telas leem, e mudar a tela depois obriga a regravar.
 
