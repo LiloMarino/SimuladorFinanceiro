@@ -33,7 +33,7 @@
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F445](#f445), [F456](#f456), [F459](#f459), [F465](#f465), [F471](#f471) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.3 | — | Médio | Bom | ⏳ |
-| [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 | — | Baixo | Bom | ⏳ |
+| [**F56**](#f56) | Feature | Novidades no app | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 | — | Baixo | Bom | ⏳ |
 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.3 | — | Baixo | Médio | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | — | Médio | Médio | 💤 |
@@ -42,11 +42,11 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
-| [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | — | — | — | 🔍 |
+| [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
-| [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
+| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 | — | — | — | 🔍 |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
@@ -122,13 +122,13 @@
 
 > O que entra em cada versão, na ordem de trabalho. Item arquivado conta como concluído.
 
-### 5.2 — Gestora e mercado balanceados, telas e tutoriais (M30)
+### 5.2 — Vida e Carreira (M30)
 
-> **Objetivo:** A cota oscila, a emissão tem um dinheiro finito para disputar, a taxa e a distribuição pesam na escolha do cotista, e a gestora ganha margem e venda a descoberto dentro de um limite. As telas do governo, da estatal e da gestora mostram o que decide a compra e o voto, e os tutoriais ensinam as ordens, a presidência e a gestora.
+> **Objetivo:** A profissão, o salário e as contas do mês viram uma expansão que liga em qualquer tipo de partida, e a bolsa ganha opções e futuros. A cota da gestora oscila, a emissão disputa um dinheiro finito, e as telas do governo, da estatal e da gestora mostram o que decide a compra e o voto. Os tutoriais ensinam as ordens, a presidência e a gestora, e o lobby mostra as novidades da versão.
 >
-> **Serve:** N23, N8, N4, N15, N25, N34, N43
+> **Serve:** N23, N8, N4, N14, N15, N25, N34, N41, N43
 >
-> **Progresso:** 30/32 concluídos
+> **Progresso:** 30/35 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -163,7 +163,10 @@
 | 29 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | — | ✅ Concluído |
 | 30 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | ⏳ Pendente |
 | 31 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | — | ✅ Concluído |
-| 32 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
+| 32 | [**F56**](#f56) | Feature | Novidades no app | — | ⏳ Pendente |
+| 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ⏳ Pendente |
+| 34 | [**F456**](#f456) | Feature | Opções e futuros | — | 🔍 Em avaliação |
+| 35 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -171,7 +174,7 @@
 >
 > **Serve:** N2, N14
 >
-> **Progresso:** 0/6 concluídos
+> **Progresso:** 0/5 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -179,8 +182,7 @@
 | 2 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | [F5](#f5) | ⏳ Pendente |
 | 3 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | [F6](#f6) | ⏳ Pendente |
 | 4 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | — | ⏳ Pendente |
-| 5 | [**F56**](#f56) | Feature | Novidades no app | — | ⏳ Pendente |
-| 6 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ⏳ Pendente |
+| 5 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ⏳ Pendente |
 
 ### Sem versão
 
@@ -193,10 +195,8 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | — | 0 | 🔍 Em avaliação |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | 0 | 🔍 Em avaliação |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | 0 | 🔍 Em avaliação |
-| [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | — | 0 | 🔍 Em avaliação |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | [F447](#f447) | 0 | 🔍 Em avaliação |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | [F455](#f455) | 0 | 🔍 Em avaliação |
-| [**F456**](#f456) | Feature | Opções e futuros | N43, N41 | — | 0 | 🔍 Em avaliação |
 
 ---
 
@@ -207,19 +207,19 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 · 30º | 0 | Médio | Bom | ⏳ |
-| [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 32º | 0 | Baixo | Bom | ⏳ |
+| [**F56**](#f56) | Feature | Novidades no app | M30 · 5.2 · 32º | 0 | Baixo | Bom | ⏳ |
+| [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | M30 · 5.2 · 33º | 0 | Alto | Bom | ⏳ |
+| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 · 34º | 0 | — | — | 🔍 |
+| [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 35º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
-| [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
-| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 · 6º | 0 | Baixo | Bom | ⏳ |
+| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | 1 | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | 0 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | 0 | — | — | 🔍 |
-| [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | 0 | — | — | 🔍 |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | 0 | — | — | 🔍 |
-| [**F456**](#f456) | Feature | Opções e futuros | — | 0 | — | — | 🔍 |
 
 ---
 
@@ -228,11 +228,12 @@
 | ID | Tipo | Resumo | Serve | D# | Marco | Depende de | Esforço | Risco | Valor | Custo-benefício |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.3 | [F5](#f5) | Médio | Médio | Alto | Bom |
-| **F56** | Feature | Novidades no app | N14 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
+| **F56** | Feature | Novidades no app | N14 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.3 | — | Baixo | Baixo | Baixo | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
+| **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | M30 · 5.2 | — | Alto | Médio | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
@@ -288,6 +289,24 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
 
+<a id="f452"></a>
+**F452 — Expansão Vida e profissão, em qualquer tipo de partida.** Serve N23 e N41; condicionado por D23. Do playtest de 23/12: jogar com profissão exige a meta de viver de renda, e a meta acaba a partida cedo demais.
+
+**Hoje.** A profissão só existe no tipo "Viver de renda" (`uses_professions`, `backend/core/dto/simulation.py`), e o orçamento de vida só é montado nele (`LifeBudget`, em `backend/core/life_budget.py`, criado em `backend/features/simulation/simulation.py`). As outras partidas têm um aporte mensal fixo.
+
+**Decidido.**
+- **Tudo da vida mora na expansão:** salário, despesas, imprevistos, profissões e a vitória "Viver de renda", que passa a exigi-la, como a vitória política exige Governo & Política.
+- **Liga em qualquer tipo de partida**, inclusive sem meta. Ligada, o salário menos a despesa toma o lugar do aporte mensal; desligada, fica o aporte fixo.
+- **Mesmo salário para todos** continua como opção, dentro da expansão.
+- **Valores padrão iguais aos do "Viver de renda":** salário de R$ 8.000 e despesa de R$ 5.000 em todo tipo de partida.
+- **Quem fica sem dinheiro continua jogando**, como hoje: o jogo vende a renda fixa para pagar a conta, e o que falta vira saldo negativo no cheque especial. Vale igual nas partidas sem meta; ninguém é eliminado.
+- **O salário conta no patrimônio.** O critério Patrimônio, a corrida à meta, a vitória política e a aquisição hostil usam o patrimônio inteiro, e a equipe vale a média dos membros, como hoje. A profissão é uma classe já calibrada, e quem quer igualdade usa "mesmo salário para todos". A nota, o retorno e o Sharpe já descontam o salário e a despesa.
+- **A meta da corrida fica acima do capital de quem começa mais rico** (o Herdeiro), a mesma regra que já vale para o "Viver de renda".
+- **13º salário:** quem o recebe na vida real (CLT, Servidor e Aposentado, e as profissões que seguem a regra do CLT) ganha um salário a mais em dezembro, proporcional aos meses do ano na profissão, num lançamento próprio do extrato. São 8,3% a mais por ano, e por isso ele entra junto com a medição do equilíbrio entre as profissões (D23).
+- **A vida financeira** (o mês a mês, a reserva de emergência e o histórico) aparece em toda partida com a expansão: na Meta do "Viver de renda" e numa página própria nas demais.
+
+**Onde mexe.** A regra nova é uma chave do JSON das regras; as partidas, os presets e as últimas regras "Viver de renda" já gravados são convertidos para a expansão ligada. Validação no molde de `validate_government`; `Expansion` (`backend/core/professions.py`); `EXPANSION_NAMES` (`backend/features/strategy/registry.py`); `frontend/shared/lib/expansions.ts`; o cartão das regras no lobby; e a barra lateral. O orçamento de vida deixa de pressupor uma meta, e as cerca de 40 leituras de `uses_professions` passam a olhar a expansão.
+
 <a id="f470"></a>
 **F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz até uma emissão que vende, no formato da "Primeira partida".
 
@@ -326,11 +345,10 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | — | — | Escolher o que acontece com quem fica sem dinheiro sem meta, como a nota e o ranking tratam salários diferentes e os valores padrão |
 | **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | D29 | — | [F447](#f447) | Escolher as decisões do mês, quem pega emprestado, como o banco começa e como os bancões do jogo entram no ranking |
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | — | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
-| **F456** | Feature | Opções e futuros | N43, N41 | — | — | — | Escolher o formato (opção da sala ou expansão), como se forma o preço e o que entra primeiro |
+| **F456** | Feature | Opções e futuros | N43, N41 | — | M30 · 5.2 | — | Escolher o formato (opção da sala ou expansão), como se forma o preço e o que entra primeiro |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -355,25 +373,6 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
-
-<a id="f452"></a>
-**F452 — Expansão Vida e profissão, em qualquer tipo de partida.** Serve N23 e N41; condicionado por D23. Do playtest de 23/12: jogar com profissão exige a meta de viver de renda, e a meta acaba a partida cedo demais.
-
-**Hoje.** A profissão só existe no tipo "Viver de renda" (`uses_professions`, `backend/core/dto/simulation.py`), e o orçamento de vida só é montado nele (`LifeBudget`, em `backend/features/simulation/simulation.py`). As outras partidas têm um aporte mensal fixo.
-
-**Decidido.**
-- **Tudo da vida mora na expansão:** salário, despesas, imprevistos, profissões e a vitória "Viver de renda", que passa a exigi-la, como a vitória política exige Governo & Política.
-- **Liga em qualquer tipo de partida**, inclusive sem meta. Ligada, o salário menos a despesa toma o lugar do aporte mensal; desligada, fica o aporte fixo.
-- **Mesmo salário para todos** continua como opção, dentro da expansão.
-- **13º salário:** quem o recebe na vida real (CLT, Servidor e Aposentado, e as profissões que seguem a regra do CLT) ganha um salário a mais em dezembro, proporcional aos meses do ano na profissão. Hoje o jogo paga 12 salários a todos. São 8,3% a mais por ano, e por isso ele entra junto com a medição do equilíbrio entre as profissões (D23).
-
-**Onde mexe.** Campo no DTO e no banco, com as partidas "Viver de renda" salvas convertidas para a expansão ligada; validação no molde de `validate_government`; `Expansion` (`backend/core/professions.py`); `EXPANSION_NAMES` (`backend/features/strategy/registry.py`); `frontend/shared/lib/expansions.ts`; o cartão das regras no lobby; e a barra lateral. O orçamento de vida deixa de pressupor uma meta, e as cerca de 40 leituras de `uses_professions` passam a olhar a expansão.
-
-**Em aberto.**
-- **O que acontece com quem fica sem dinheiro** numa partida sem meta.
-- **A nota da partida e o ranking** com salários diferentes: o patrimônio puro premia a profissão que ganha mais no prazo da partida.
-- **Os valores padrão** de salário e despesa fora do "Viver de renda".
-- **A combinação com a corrida à meta e com equipes.**
 
 <a id="f453"></a>
 **F453 — Expansão Banco: fundar um banco, captar e emprestar.** Serve N23 e N41. Depende do dinheiro dos investidores com limite (F447), porque um banco que capta de um bolso infinito repete o ciclo da gestora. Ideia do playtest de 23/12, inspirada na expansão de bancos do Capitalism Lab.
