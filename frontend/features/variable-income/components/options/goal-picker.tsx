@@ -1,5 +1,6 @@
 import { HandCoins, TrendingDown, TrendingUp, Umbrella, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { InfoHint } from "@/shared/components/info-hint";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { displayDayMonth, displayMoneyWhole, displayNumber, displayQuantity } from "@/shared/lib/utils/display";
 import type { OptionKind } from "@/types";
@@ -27,7 +28,12 @@ export function GoalPicker({ ticker, choice, expiries, onChange }: GoalPickerPro
   return (
     <Card>
       <CardHeader>
-        <CardTitle>O que você quer com {ticker}?</CardTitle>
+        <div className="flex items-center gap-1.5">
+          <CardTitle>O que você quer com {ticker}?</CardTitle>
+          <InfoHint label="O que é uma opção" topic="call-put">
+            Uma opção é o direito de comprar (call) ou vender (put) a ação por um preço combinado até o vencimento.
+          </InfoHint>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="grid gap-4">

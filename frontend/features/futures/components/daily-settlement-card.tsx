@@ -34,7 +34,7 @@ export function DailySettlementCard({ positions }: { positions: Position[] }) {
       <CardHeader>
         <div className="flex items-center gap-1">
           <CardTitle>Acerto de cada dia</CardTitle>
-          <InfoHint label="O que é o acerto de cada dia">
+          <InfoHint label="O que é o acerto de cada dia" topic="futures-settlement">
             Todo fechamento, o ganho entra no caixa e a perda sai dele.
           </InfoHint>
         </div>

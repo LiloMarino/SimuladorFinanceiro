@@ -4154,3 +4154,42 @@ export const FUND_MERGER_TIMELINE = storyline(
   [35, 3, { until: 52.95 }],
   [53, 4, { until: 68 }],
 );
+
+// Opções e futuros
+
+export const CALL_PUT_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 17.45 }],
+  [17.5, 1, { until: 34.95 }],
+  [35, 2, { until: 51.95 }],
+  [52, 3, { until: 77.95 }],
+  [78, 4, { until: 97 }],
+);
+
+export const PROTECTIVE_PUT_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 16.95 }],
+  [17, 1, { until: 27.95 }],
+  [28, 2, { until: 41.95 }],
+  [42, 3, { until: 58.95 }],
+  [59, 4, { until: 77 }],
+);
+
+export const WRITE_OPTIONS_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 14.95 }],
+  [15, 1, { until: 33.95 }],
+  [34, 2, { until: 52.95 }],
+  [53, 3, { until: 73.95 }],
+  [74, 4, { until: 94.95 }],
+  [95, 5, { until: 114 }],
+);
+
+export const FUTURES_SETTLEMENT_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 20.45 }],
+  [20.5, 1, { until: 45.95 }],
+  [46, 2, { until: 70.95 }],
+  [71, 3, { until: 98.45 }],
+  [98.5, 4, { until: 117 }],
+);

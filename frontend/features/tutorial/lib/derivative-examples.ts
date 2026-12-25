@@ -1,0 +1,88 @@
+/** Contas dos exemplos de opções e futuros: a cena e os testes leem os mesmos números. */
+
+/** O que a opção paga por ação no vencimento: a call, o que passou do preço combinado; a put, o que faltou para ele. */
+export const callPays = (price: number, strike: number) => Math.max(0, price - strike);
+export const putPays = (price: number, strike: number) => Math.max(0, strike - price);
+
+// Opções: call e put
+
+export const OPTION_EXAMPLE = {
+  size: 100,
+  price: 25,
+  call: { strike: 27, premium: 0.8 },
+  put: { strike: 23, premium: 0.6 },
+} as const;
+
+/** O caminho da ação até o vencimento nos três finais: acima da call, entre os dois preços e abaixo da put. */
+export const OPTION_PATHS = {
+  above: [25, 25.6, 25.2, 26.1, 26.8, 26.4, 27.5, 28.4, 28, 29.1, 29.9, 30.3, 31],
+  between: [25, 24.4, 24.9, 25.7, 26.5, 27.4, 27.9, 27.2, 26.6, 25.8, 25.5, 26.3, 26],
+  below: [25, 24.7, 25.3, 24.6, 23.9, 24.2, 23, 21.8, 22.1, 20.7, 19.6, 19.1, 18],
+} as const;
+
+const { call: CALL, put: PUT, size: OPTION_SIZE } = OPTION_EXAMPLE;
+
+/** O resultado de quem comprou 100 opções, no vencimento, com a ação nesse preço. */
+export const callResult = (price: number) => (callPays(price, CALL.strike) - CALL.premium) * OPTION_SIZE;
+export const putResult = (price: number) => (putPays(price, PUT.strike) - PUT.premium) * OPTION_SIZE;
+
+// Proteger as ações com uma put
+
+export const HEDGE_EXAMPLE = { size: 100, price: 40, strike: 38, premium: 1 } as const;
+
+export const HEDGE_PATHS = {
+  fall: [40, 40.6, 39.7, 40.2, 39.1, 38.4, 38.9, 37.2, 35.6, 36.1, 34, 32.3, 31.2, 30],
+  rise: [40, 39.5, 40.3, 41.2, 40.7, 41.9, 42.8, 42.3, 43.6, 44.4, 43.9, 45.1, 45.6, 46],
+} as const;
+
+export const sharesResult = (price: number) => (price - HEDGE_EXAMPLE.price) * HEDGE_EXAMPLE.size;
+
+/** O resultado das ações com a put: a variação delas, mais o que a put paga, menos o prêmio. */
+export const hedgedResult = (price: number) =>
+  sharesResult(price) + (putPays(price, HEDGE_EXAMPLE.strike) - HEDGE_EXAMPLE.premium) * HEDGE_EXAMPLE.size;
+
+// Vender opções
+
+export const WRITE_EXAMPLE = { size: 100, price: 40, strike: 42, premium: 1 } as const;
+
+/** Os finais da venda da call: abaixo do preço combinado, acima dele e a continuação da alta. */
+export const WRITE_PATHS = {
+  calm: [40, 39.4, 39.9, 40.8, 40.3, 41.1, 41.7, 41.2, 40.7, 41.5],
+  rise: [40, 40.7, 40.2, 41.4, 42.6, 43.5, 43, 45.1, 46.7, 48],
+  surge: [40, 41.5, 43.8, 43, 46.9, 50.2, 49.1, 53.6, 57.4, 60],
+} as const;
+
+/** O resultado de quem vendeu a call sem ter as ações, e o de quem as tinha. */
+export const nakedResult = (price: number) =>
+  (WRITE_EXAMPLE.premium - callPays(price, WRITE_EXAMPLE.strike)) * WRITE_EXAMPLE.size;
+export const coveredResult = (price: number) => nakedResult(price) + (price - WRITE_EXAMPLE.price) * WRITE_EXAMPLE.size;
+
+// Futuro: o acerto de cada dia
+
+/** Um contrato do mini-índice, com 15% do valor em garantia, e o quanto o índice andou em cada dia. */
+export const FUTURE_EXAMPLE = {
+  points: 130_000,
+  pointValue: 0.2,
+  guaranteeRate: 0.15,
+  cash: 7_500,
+  moves: [1_000, -1_500, -800],
+  /** Quanto o índice anda no exemplo da aposta e no da proteção. */
+  bet: 0.06,
+  hedge: 0.09,
+} as const;
+
+export const FUTURE_VALUE = FUTURE_EXAMPLE.points * FUTURE_EXAMPLE.pointValue;
+export const FUTURE_GUARANTEE = FUTURE_VALUE * FUTURE_EXAMPLE.guaranteeRate;
+
+/** O acerto de cada dia, em reais: os pontos do dia vezes o valor do ponto. */
+export const FUTURE_DAILY = FUTURE_EXAMPLE.moves.map((move) => move * FUTURE_EXAMPLE.pointValue);
+
+/** O índice no fechamento de cada dia, a partir do preço da compra. */
+export const FUTURE_CLOSES = FUTURE_EXAMPLE.moves.reduce<number[]>(
+  (closes, move) => [...closes, closes.at(-1)! + move],
+  [FUTURE_EXAMPLE.points],
+);
+
+/** Os pontos e os reais que um movimento do índice (0,06 = 6%) vale em um contrato. */
+export const futurePoints = (move: number) => Math.round(FUTURE_EXAMPLE.points * move);
+export const futureResult = (move: number) => futurePoints(move) * FUTURE_EXAMPLE.pointValue;

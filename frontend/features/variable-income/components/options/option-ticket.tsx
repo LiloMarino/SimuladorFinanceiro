@@ -17,6 +17,7 @@ import { useSubmitOptionOrder } from "@/shared/hooks/mutations/useSubmitOptionOr
 import { useTradeLock } from "@/shared/hooks/useTradeLock";
 import { accountTone } from "@/shared/lib/active-account";
 import { optionName } from "@/shared/lib/derivative-text";
+import type { TopicId } from "@/shared/lib/tutorial-topic-ids";
 import { cn } from "@/shared/lib/utils";
 import {
   displayMoney,
@@ -31,6 +32,20 @@ import { isNakedCallSale, optionBadge, optionMeaning, shownPayoff } from "../../
 import { ticketAccountHeading } from "@/shared/lib/ticket-account-heading";
 import { TicketAccountBand } from "@/shared/components/ticket-account-band";
 import { NakedConfirmDialog } from "./naked-confirm-dialog";
+
+/** A dica do título da boleta e o tópico do Como jogar que explica cada objetivo */
+const OPTION_TOPICS: Record<OptionChoice["goal"], { topic: TopicId; text: string }> = {
+  protect: {
+    topic: "protective-put",
+    text: "A put funciona como um seguro: a perda das ações para no preço combinado.",
+  },
+  rise: { topic: "call-put", text: "A call paga o quanto a ação passar do preço combinado no vencimento." },
+  fall: { topic: "call-put", text: "A put paga o quanto a ação ficar abaixo do preço combinado no vencimento." },
+  earn: {
+    topic: "write-options",
+    text: "Quem vende recebe o prêmio agora e paga a diferença se o comprador usar a opção.",
+  },
+};
 
 type OptionTicketProps = {
   ticker: string;
@@ -91,6 +106,9 @@ export function OptionTicket({
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle>{optionName(kind, order.strike as string)}</CardTitle>
+          <InfoHint label="Como essa opção funciona" topic={OPTION_TOPICS[goal].topic}>
+            {OPTION_TOPICS[goal].text}
+          </InfoHint>
           {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
         </div>
         <p className="text-xs text-muted-foreground">
@@ -200,7 +218,7 @@ function Summary({ ticker, goal, preview }: { ticker: string; goal: OptionChoice
           label={
             <span className="inline-flex items-center gap-1">
               {guaranteeChange > 0 ? "Garantia presa" : "Garantia que volta"}
-              <InfoHint label="O que é a garantia">
+              <InfoHint label="O que é a garantia" topic="write-options">
                 Dinheiro que sai do caixa enquanto a posição está aberta e volta quando ela fecha. É refeita todo
                 pregão.
               </InfoHint>

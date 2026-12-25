@@ -79,6 +79,21 @@ describe("trilhas da lista", () => {
     ]);
   });
 
+  it("reúne as opções e os futuros depois da alavancagem, da compra ao acerto diário", () => {
+    const [group] = groupTopics(topicList).filter(({ key }) => key === "variable-income");
+    const tracks = group!.tracks.map((track) => track.id);
+    const derivatives = group!.tracks.find((track) => track.id === "derivatives");
+
+    expect(tracks.indexOf("derivatives")).toBe(tracks.indexOf("leveraged") + 1);
+    expect(derivatives?.label).toBe("Opções e futuros");
+    expect(derivatives?.topics.map((topic) => topic.id)).toEqual([
+      "call-put",
+      "protective-put",
+      "write-options",
+      "futures-settlement",
+    ]);
+  });
+
   it("não lista trilha sem tópico", () => {
     for (const { tracks } of groupTopics(topicList)) {
       for (const track of tracks) expect(track.topics.length).toBeGreaterThan(0);
@@ -95,8 +110,8 @@ describe("bom e ruim dos conceitos", () => {
     return topic.kind === "concept" && topic.verdict ? [[topic.id, topic.verdict] as const] : [];
   });
 
-  it("cobre os 85 tópicos de conceito que têm o aviso", () => {
-    expect(withVerdict).toHaveLength(85);
+  it("cobre os 89 tópicos de conceito que têm o aviso", () => {
+    expect(withVerdict).toHaveLength(89);
   });
 
   it.each(withVerdict)("%s traz bom e ruim em texto que segue o rótulo", (_, verdict) => {

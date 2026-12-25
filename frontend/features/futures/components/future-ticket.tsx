@@ -158,7 +158,7 @@ function Summary({ quote, preview }: { quote: Quote; preview: FutureContractPrev
             label={
               <span className="inline-flex items-center gap-1">
                 {guaranteeChange > 0 ? `Garantia presa (${displayPercent(share, 0)})` : "Garantia que volta"}
-                <InfoHint label="O que é a garantia">
+                <InfoHint label="O que é a garantia" topic="futures-settlement">
                   Uma parte do valor movimentado que sai do caixa enquanto o contrato está aberto e volta quando ele
                   fecha. É refeita todo pregão com o preço do dia.
                 </InfoHint>
