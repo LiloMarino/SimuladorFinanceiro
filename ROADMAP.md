@@ -45,10 +45,9 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
-| [**F482**](#f482) | Feature | Opções e futuros no Como jogar | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (62 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (63 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -114,6 +113,7 @@
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | — | — | ✅ |
 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | M30 · 5.2 | — | — | — | ✅ |
+| [**F482**](#f482) | Feature | Opções e futuros no Como jogar | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
 
@@ -129,7 +129,7 @@
 >
 > **Serve:** N23, N8, N4, N14, N15, N25, N34, N41, N43
 >
-> **Progresso:** 34/36 concluídos
+> **Progresso:** 35/36 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@
 | 32 | [**F56**](#f56) | Feature | Novidades no app | — | ✅ Concluído |
 | 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ✅ Concluído |
 | 34 | [**F456**](#f456) | Feature | Opções e futuros | — | ✅ Concluído |
-| 35 | [**F482**](#f482) | Feature | Opções e futuros no Como jogar | [F456](#f456) | ⏳ Pendente |
+| 35 | [**F482**](#f482) | Feature | Opções e futuros no Como jogar | — | ✅ Concluído |
 | 36 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
@@ -208,7 +208,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F482**](#f482) | Feature | Opções e futuros no Como jogar | M30 · 5.2 · 35º | 0 | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 36º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
@@ -232,7 +231,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
-| **F482** | Feature | Opções e futuros no Como jogar | N43, N41, N25 | D27 | M30 · 5.2 | [F456](#f456) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -292,30 +290,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 3. Publicar com `pnpm demo publish`.
 
 **Aceite:** nenhuma imagem da docs nem do README mostra uma tela que a 5.2 trocou.
-
-<a id="f482"></a>
-**F482 — Opções e futuros no Como jogar.** Serve N43, N41 e N25; condicionado por D27. Quem nunca operou esses instrumentos precisa ver a conta antes de abrir a boleta. São quatro cenas animadas, numa trilha nova da Renda variável, "Opções e futuros", logo depois de "Operar alavancado".
-
-**Vale para as quatro.** O roteiro é o da cena "Médias móveis": a conta montada na frente do jogador, o que fazer com ela, o caso que dá certo, o caso que dá errado e os dois lados juntos no fim. Todo termo é explicado antes de ser usado, com a palavra comum primeiro e o nome do mercado depois. A figura nasce do conceito, e os números são os mesmos no texto e na cena.
-
-**1. "Opções: call e put".** Paga-se um valor pequeno, o **prêmio**, pelo direito de comprar (**call**) ou de vender (**put**) uma ação a um preço combinado até uma data. A cena segue uma call até o vencimento em dois finais: a ação acima do preço combinado, e a opção paga a diferença; a ação abaixo, e ela vence valendo zero. A lição é que quem compra perde no máximo o prêmio.
-
-**2. "Proteger as ações com uma put".** 100 ações a R$ 40,00 e uma put de R$ 38,00 para daqui a dois meses, a R$ 1,00 por ação: o seguro custa R$ 100.
-- **A ação cai a R$ 30,00:** sem a put, perda de R$ 1.000. Com ela, R$ 200 da queda até R$ 38,00 mais os R$ 100 do seguro: perda de R$ 300.
-- **A ação sobe a R$ 46,00:** sem a put, ganho de R$ 600. Com ela, R$ 500.
-- **Fecho:** a queda para de doer a partir de R$ 38,00, a alta continua sua, e os R$ 100 do seguro saem do bolso mesmo quando nada acontece.
-
-**3. "Vender opções: coberta e descoberta".** Quem vende recebe o prêmio e assume a obrigação. Uma call de R$ 42,00 vendida por R$ 1,00, com a ação a R$ 40,00.
-- **Coberta (tem as 100 ações):** a R$ 41,00, a call vence sem valor e os R$ 100 ficam. A R$ 48,00, as ações ganham R$ 800, a call devolve R$ 600 e sobram R$ 300 contando o prêmio: o ganho para em R$ 42,00.
-- **Descoberta (não tem as ações):** a R$ 48,00, a perda é de R$ 500; a R$ 60,00, de R$ 1.700. A perda cresce junto com a ação, e por isso a corretora prende uma garantia.
-
-**4. "Futuro: o acerto de cada dia".** Um minicontrato da bolsa com o índice em 130.000 pontos vale R$ 26.000 e prende R$ 3.900 de garantia. Cada ponto vale R$ 0,20. Em três dias, +1.000, −1.500 e −800 pontos: entram R$ 200, saem R$ 300 e saem R$ 160. O caixa termina R$ 260 menor, sem nada ter sido vendido. O fecho mostra os dois usos: apostar com pouco dinheiro, e proteger a carteira vendendo o contrato.
-
-**Ordem.** A cena 2 sai primeiro, em duas versões para escolher. A escolhida vira o molde das outras três.
-
-**Ligações.** Os ⓘ da aba Opções, da página Futuros e da boleta abrem o tópico do conceito que explicam, e o "Saiba mais" leva à docs de opções e futuros.
-
-**Aceite:** os números de cada cena têm teste, e cada resultado em reais que o texto cita aparece na figura.
 
 ---
 
@@ -461,6 +435,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 |
 | **F481** | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | N15 | — | M30 · 5.2 |
+| **F482** | Feature | Opções e futuros no Como jogar | N43, N41, N25 | D27 | M30 · 5.2 |
 
 <a id="f56"></a>
 **F56 — Novidades no app.** Serve N14. Como as notas de patch de um jogo: o `CHANGELOG.md` da F51 vai junto no executável, o backend o serve com a versão, e o lobby mostra as novidades da versão atual.
@@ -1281,6 +1256,30 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 - **Alvos do Rebalanceamento:** o "i" ao lado do seletor do tipo de alvo fica atrás dele e sai da tela.
 - **Chance de passar no Congresso:** as duas barras com "97 em 100" se leem como o placar da votação. Fica um número só, em porcentagem, contando com o voto marcado agora ("62%", "mais de 99%"). A frase embaixo aparece quando trocar o voto muda a chance em 10 pontos ou mais ("Votando Não, cai para 18%"). O diálogo da votação e os outros lugares que dizem "em 100" falam em porcentagem também.
 - **Padrões de vela no gráfico:** as duas chaves e o livrinho quebram para a linha de baixo quando falta largura. Viram um botão "Padrões de vela" no estilo do Indicadores, que abre um painel com "Mostrar no gráfico", "Velas de indecisão" e "Catálogo de padrões", o mesmo que a tela cheia já usa. Os dois "i" saem, e a explicação de cada chave é a linha embaixo dela.
+
+<a id="f482"></a>
+**F482 — Opções e futuros no Como jogar.** Serve N43, N41 e N25; condicionado por D27. Quem nunca operou esses instrumentos precisa ver a conta antes de abrir a boleta. São quatro cenas animadas, numa trilha nova da Renda variável, "Opções e futuros", logo depois de "Operar alavancado".
+
+**Vale para as quatro.** O roteiro é o da cena "Médias móveis": a conta montada na frente do jogador, o que fazer com ela, o caso que dá certo, o caso que dá errado e os dois lados juntos no fim. Todo termo é explicado antes de ser usado, com a palavra comum primeiro e o nome do mercado depois. A figura nasce do conceito, e os números são os mesmos no texto e na cena.
+
+**1. "Opções: call e put".** Paga-se um valor pequeno, o **prêmio**, pelo direito de comprar (**call**) ou de vender (**put**) uma ação a um preço combinado até uma data. A cena segue uma call até o vencimento em dois finais: a ação acima do preço combinado, e a opção paga a diferença; a ação abaixo, e ela vence valendo zero. A lição é que quem compra perde no máximo o prêmio.
+
+**2. "Proteger as ações com uma put".** 100 ações a R$ 40,00 e uma put de R$ 38,00 para daqui a dois meses, a R$ 1,00 por ação: o seguro custa R$ 100.
+- **A ação cai a R$ 30,00:** sem a put, perda de R$ 1.000. Com ela, R$ 200 da queda até R$ 38,00 mais os R$ 100 do seguro: perda de R$ 300.
+- **A ação sobe a R$ 46,00:** sem a put, ganho de R$ 600. Com ela, R$ 500.
+- **Fecho:** a queda para de doer a partir de R$ 38,00, a alta continua sua, e os R$ 100 do seguro saem do bolso mesmo quando nada acontece.
+
+**3. "Vender opções: coberta e descoberta".** Quem vende recebe o prêmio e assume a obrigação. Uma call de R$ 42,00 vendida por R$ 1,00, com a ação a R$ 40,00.
+- **Coberta (tem as 100 ações):** a R$ 41,00, a call vence sem valor e os R$ 100 ficam. A R$ 48,00, as ações ganham R$ 800, a call devolve R$ 600 e sobram R$ 300 contando o prêmio: o ganho para em R$ 42,00.
+- **Descoberta (não tem as ações):** a R$ 48,00, a perda é de R$ 500; a R$ 60,00, de R$ 1.700. A perda cresce junto com a ação, e por isso a corretora prende uma garantia.
+
+**4. "Futuro: o acerto de cada dia".** Um minicontrato da bolsa com o índice em 130.000 pontos vale R$ 26.000 e prende R$ 3.900 de garantia. Cada ponto vale R$ 0,20. Em três dias, +1.000, −1.500 e −800 pontos: entram R$ 200, saem R$ 300 e saem R$ 160. O caixa termina R$ 260 menor, sem nada ter sido vendido. O fecho mostra os dois usos: apostar com pouco dinheiro, e proteger a carteira vendendo o contrato.
+
+**Ordem.** A cena 2 sai primeiro, em duas versões para escolher. A escolhida vira o molde das outras três.
+
+**Ligações.** Os ⓘ da aba Opções, da página Futuros e da boleta abrem o tópico do conceito que explicam, e o "Saiba mais" leva à docs de opções e futuros.
+
+**Aceite:** os números de cada cena têm teste, e cada resultado em reais que o texto cita aparece na figura.
 
 ---
 
