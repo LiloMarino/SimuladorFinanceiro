@@ -405,7 +405,7 @@ function CampaignActionRow({ open, opensOn, onAction, blockedReason }: CampaignA
     <ActionRow
       icon={Megaphone}
       title="Fazer uma ação de campanha"
-      description="TV, evento, comício ou ataque ao rival, pagos da sua carteira."
+      description="TV, evento, comício ou ataque ao rival, pagos com o caixa do partido."
       alsoIn="Eleição › Campanha"
       actionLabel="Escolher"
       blockedReason={reason}

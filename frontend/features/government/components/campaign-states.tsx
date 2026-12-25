@@ -21,8 +21,8 @@ export function CampaignNotMember({ canJoin, deadline, onJoin, onFound }: Campai
         </EmptyMedia>
         <EmptyTitle>Filie-se para fazer campanha</EmptyTitle>
         <EmptyDescription>
-          As ações são dos filiados, pagas da própria carteira. Sem partido, você acompanha pela pesquisa e pelo jornal.{" "}
-          {deadline}
+          As ações são dos filiados, pagas com o caixa do partido. Sem partido, você acompanha pela pesquisa e pelo
+          jornal. {deadline}
         </EmptyDescription>
       </EmptyHeader>
       <div className="flex gap-2">

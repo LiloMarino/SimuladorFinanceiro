@@ -169,7 +169,7 @@ export function CampaignRollDialog({
               <Alert variant="destructive">
                 <TriangleAlert />
                 <AlertTitle>A ação não foi feita</AlertTitle>
-                <AlertDescription>{failure} Nada foi cobrado da sua carteira.</AlertDescription>
+                <AlertDescription>{failure} Nada foi cobrado do caixa do partido.</AlertDescription>
               </Alert>
             </DialogBody>
             <DialogFooter variant="divided" className="sm:justify-end">
@@ -301,7 +301,7 @@ function RollResult({ roll, target, partyAbbr, rivalAbbr, onClose, onAnother }: 
                 </>
               )
             )}
-            <ResultRow label="Pago da sua carteira" value={displayMoney(entry.price ?? 0)} />
+            <ResultRow label="Pago pelo caixa do partido" value={displayMoney(entry.price ?? 0)} />
           </dl>
 
           {entry.newsworthy && (

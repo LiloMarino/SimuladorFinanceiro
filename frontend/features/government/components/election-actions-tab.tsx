@@ -84,11 +84,11 @@ export function ElectionActionsTab({ panel, party, mine, onDialog, onCampaign }:
       )}
 
       {/* Na campanha */}
-      <ActionGroup title="Na campanha" subtitle={`Qualquer filiado do ${abbr} faz e paga da própria carteira`}>
+      <ActionGroup title="Na campanha" subtitle={`Qualquer filiado do ${abbr} faz, e quem paga é o caixa do partido`}>
         <ActionRow
           icon={Megaphone}
           title="Fazer uma ação de campanha"
-          description="TV, evento com um grupo, comício ou ataque ao rival, pagos da sua carteira."
+          description="TV, evento com um grupo, comício ou ataque ao rival, pagos com o caixa do partido."
           alsoIn={`Campanha do ${abbr} › Ações de campanha`}
           actionLabel="Escolher ação"
           primary
