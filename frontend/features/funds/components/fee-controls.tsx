@@ -26,15 +26,17 @@ type FeeRulerProps = {
   points: number;
   onChange: (points: number) => void;
   cap: string;
+  /** Marca da régua para o destaque da partida guiada */
+  guidedTarget: string;
   children: ReactNode;
 };
 
 /** Uma taxa numa régua que vai de 0 ao teto da partida, com o exemplo embaixo. */
-function FeeRuler({ metric, suffix, points, onChange, cap, children }: FeeRulerProps) {
+function FeeRuler({ metric, suffix, points, onChange, cap, guidedTarget, children }: FeeRulerProps) {
   const capPoints = feeToPoints(cap);
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2" data-guided-target={guidedTarget} data-guided-value={points}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-medium">
           <MetricLabel metric={metric} />
@@ -81,6 +83,7 @@ export function FeeControls({
         points={managementPoints}
         onChange={onManagementChange}
         cap={maxManagement}
+        guidedTarget="fee-management"
       >
         Em {displayMoneyWhole(netWorth)} de patrimônio, são{" "}
         <b className="font-mono font-semibold text-foreground">
@@ -94,6 +97,7 @@ export function FeeControls({
         points={performancePoints}
         onChange={onPerformanceChange}
         cap={maxPerformance}
+        guidedTarget="fee-performance"
       >
         Se a cota rende 15% num CDI de 10%, os {displayDecimal(example.extraPoints)} pontos acima do CDI trazem{" "}
         <b className="font-mono font-semibold text-foreground">

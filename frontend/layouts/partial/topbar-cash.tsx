@@ -13,7 +13,7 @@ import { displayMoney, displaySignedMoney } from "@/shared/lib/utils/display";
 import { AccountMenu } from "./account-menu";
 import { FrozenLock } from "./frozen-lock";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
-import { hasAccountChoice } from "@/shared/lib/active-account";
+import { accountTone, hasAccountChoice } from "@/shared/lib/active-account";
 
 type TopbarCashProps = {
   /** Caixa pessoal de hoje; indefinido antes do primeiro dado */
@@ -87,14 +87,18 @@ export function TopbarCash({ cash, lifeEnabled }: TopbarCashProps) {
 
   if (!hasMenu || accounts === undefined) {
     return (
-      <div data-guided-target="cash" className={cn("grid border-l border-border pl-4", alignment)}>
+      <div
+        data-guided-target="cash"
+        data-guided-value={accountTone(active)}
+        className={cn("grid border-l border-border pl-4", alignment)}
+      >
         {content}
       </div>
     );
   }
 
   return (
-    <div data-guided-target="cash" className="border-l border-border pl-2">
+    <div data-guided-target="cash" data-guided-value={accountTone(active)} className="border-l border-border pl-2">
       <DropdownMenu>
         <DropdownMenuTrigger variant="block" className={alignment}>
           {content}

@@ -39,7 +39,7 @@ export function ContributionPicker({
 
   return (
     <div className="grid gap-4">
-      <Field data-invalid={cashTooHigh}>
+      <Field data-invalid={cashTooHigh} data-guided-target={`${idPrefix}-cash`}>
         <FieldLabel htmlFor={`${idPrefix}-cash`}>Caixa</FieldLabel>
         <div className="flex gap-2">
           <Input

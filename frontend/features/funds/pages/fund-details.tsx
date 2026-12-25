@@ -106,7 +106,7 @@ function FundDetailsContent({ fund, playerId }: DetailsContentProps) {
       <Tabs value={tab} onValueChange={(value: string) => goTo(tabFrom(value, tabs))}>
         <TabsList variant="line" accent="fund">
           {tabs.map((item) => (
-            <TabsTrigger key={item} value={item}>
+            <TabsTrigger key={item} value={item} data-guided-target={`fund-tab:${item}`}>
               {FUND_TAB_LABEL[item]}
               {item === "actions" && pendingCount > 0 && (
                 <Badge variant="warning" size="sm" aria-label={`${pendingCount} decisões com prazo`}>

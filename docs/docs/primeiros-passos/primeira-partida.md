@@ -53,6 +53,20 @@ A partida **Governe o país** (7 min) continua de onde a da eleição para, sem 
 
 O governo por inteiro está em [Governo](../como-usar/governo.md).
 
+## Abra a sua gestora
+
+A partida **Abra a sua gestora** (7 min) começa em dezembro de 2022, com R$ 200.000, e acompanha um ano de uma gestora sua até a primeira emissão:
+
+1. **Fundar a gestora**, escolhendo as taxas de administração e de performance.
+2. **Levar o seu capital**, em troca das primeiras cotas.
+3. **Escolher quanto do lucro distribuir** aos cotistas todo mês.
+4. **Montar a carteira** pela conta da gestora, com um fundo imobiliário e um CDB.
+5. **Abrir a oferta pública** e ver quanto os investidores compram.
+6. **Passar o primeiro ano** e comparar o resultado com o CDI.
+7. **Emitir cotas novas.** O painel fecha com os dois lados: a taxa que a gestora passa a render e a parte dela que continua sua.
+
+A gestora por inteiro está em [Gestoras](../como-usar/gestoras.md).
+
 ## Uma partida de verdade
 
 Com os gestos na mão, é hora de uma partida de verdade. As seis cenas abaixo mostram uma do começo ao fim, e cada uma aponta a página de **Como usar** que explica a tela por inteiro.

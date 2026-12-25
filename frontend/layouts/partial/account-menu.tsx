@@ -42,6 +42,7 @@ export function AccountMenu({ accounts, active, onSelect }: AccountMenuProps) {
             variant={selected ? (tone === "personal" ? "selected" : tone) : "default"}
             className="items-center"
             onClick={() => onSelect(account.fund_id)}
+            data-guided-target={`account:${tone}`}
           >
             {isFund ? (
               <FundMark name={account.name} palette={sovereign ? "government" : "fund"} />

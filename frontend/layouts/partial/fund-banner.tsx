@@ -35,6 +35,7 @@ export function FundBanner() {
         size="sm"
         className="ml-auto"
         onClick={() => switchAccount(null)}
+        data-guided-target="account-back"
       >
         {sovereign ? "Voltar para o seu caixa" : "Voltar para a carteira pessoal"}
       </Button>

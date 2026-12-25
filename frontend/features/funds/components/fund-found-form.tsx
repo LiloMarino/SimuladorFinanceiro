@@ -130,7 +130,7 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
       <div className="grid gap-5">
         <Step number={1} title="Nome e sigla">
           <div className="grid gap-4">
-            <Field>
+            <Field data-guided-target="found-name">
               <FieldLabel htmlFor="found-name" className="justify-between">
                 Nome da gestora
                 <span className="font-mono text-xs font-normal text-muted-foreground">
@@ -148,7 +148,7 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
                 De {FUND_NAME_MIN_LENGTH} a {FUND_NAME_MAX_LENGTH} letras. Nome e sigla não mudam depois.
               </FieldDescription>
             </Field>
-            <Field>
+            <Field data-guided-target="found-letters">
               <FieldLabel htmlFor="found-letters">Sigla da cota</FieldLabel>
               <InputGroup className="w-33">
                 <InputGroupInput
@@ -229,7 +229,13 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
               A gestora nasce fechada: só você é cotista, com 100% das cotas. Quando quiser que a sala compre, abra uma
               oferta pública. Sem levar nada agora, você leva depois, na página da gestora.
             </p>
-            <Button variant="fund" size="lg" disabled={!ready || pending} onClick={() => void found()}>
+            <Button
+              variant="fund"
+              size="lg"
+              disabled={!ready || pending}
+              onClick={() => void found()}
+              data-guided-target="found-submit"
+            >
               {pending && <Spinner />}
               Fundar a {label}
             </Button>

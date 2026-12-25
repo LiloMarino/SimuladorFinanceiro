@@ -67,7 +67,7 @@ export function OfferDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
-          <Field>
+          <Field data-guided-target="offer-quotas">
             <FieldLabel htmlFor="offer-quotas">Quantas cotas</FieldLabel>
             <Input
               id="offer-quotas"
@@ -111,7 +111,12 @@ export function OfferDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button variant="fund" disabled={!valid || openOffer.isPending} onClick={submit}>
+          <Button
+            variant="fund"
+            disabled={!valid || openOffer.isPending}
+            onClick={submit}
+            data-guided-target="offer-submit"
+          >
             {openOffer.isPending && <Spinner />}
             Abrir a oferta{valid ? ` de ${displayQuantity(String(quotas))} cotas` : ""}
           </Button>

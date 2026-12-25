@@ -78,7 +78,7 @@ export function IssuanceDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
-          <Field data-invalid={overLimit}>
+          <Field data-invalid={overLimit} data-guided-target="issuance-quotas">
             <FieldLabel htmlFor="issuance-quotas">Quantas cotas novas</FieldLabel>
             <Input
               id="issuance-quotas"
@@ -161,7 +161,12 @@ export function IssuanceDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button variant="fund" disabled={!ready || announce.isPending} onClick={submit}>
+          <Button
+            variant="fund"
+            disabled={!ready || announce.isPending}
+            onClick={submit}
+            data-guided-target="issuance-submit"
+          >
             {announce.isPending && <Spinner />}
             Anunciar emissão{valid ? ` de ${displayQuantity(String(quotas))} cotas` : ""}
           </Button>

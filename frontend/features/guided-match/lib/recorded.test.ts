@@ -22,6 +22,17 @@ describe("recordedResponse", () => {
     expect(recordedResponse(frames, 5, "/api/portfolio", "/api/portfolio")).toEqual({ cash: "9000" });
   });
 
+  it("cada conta lê a sua gravação da mesma rota", () => {
+    const owned = [
+      { date: "2019-01-02", routes: [route("/api/portfolio", { cash: "1" })] },
+      { date: "2019-01-03", routes: [{ ...route("/api/portfolio", { cash: "2" }), account: 7 }] },
+    ] as unknown as readonly GuidedFrame[];
+
+    expect(recordedResponse(owned, 1, "/api/portfolio", "/api/portfolio")).toEqual({ cash: "1" });
+    expect(recordedResponse(owned, 1, "/api/portfolio", "/api/portfolio", 7)).toEqual({ cash: "2" });
+    expect(recordedResponse(owned, 0, "/api/portfolio", "/api/portfolio", 7)).toBeUndefined();
+  });
+
   it("rota que nenhum quadro até o atual trouxe fica sem resposta", () => {
     expect(recordedResponse(frames, 5, "/api/portfolio", "/api/portfolio?b=2")).toBeUndefined();
   });

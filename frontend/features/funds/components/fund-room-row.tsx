@@ -154,6 +154,7 @@ export function FundRoomRow({ fund, playerId, pendingCount }: FundRoomRowProps) 
           variant={managed ? "fund" : "outline"}
           nativeButton={false}
           render={<Link to={`/funds/${fund.id}`} />}
+          data-guided-target={`row:${fund.ticker}`}
         >
           {offerToBuy ? "Ver a oferta" : "Abrir"}
         </Button>

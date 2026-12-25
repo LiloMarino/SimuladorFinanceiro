@@ -68,7 +68,12 @@ function ContributeForm({ onOpenChange, fundId, quotaPrice, portfolio }: Contrib
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           Cancelar
         </Button>
-        <Button variant="fund" disabled={!ready || contribute.isPending} onClick={submit}>
+        <Button
+          variant="fund"
+          disabled={!ready || contribute.isPending}
+          onClick={submit}
+          data-guided-target="contribute-submit"
+        >
           {contribute.isPending && <Spinner />}
           Levar e receber {displayQuantity(String(summary.quotas))} cotas
         </Button>

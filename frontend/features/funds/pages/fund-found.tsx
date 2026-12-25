@@ -41,7 +41,7 @@ export default function FundFoundPage() {
       <header className="grid gap-1">
         <h1 className="text-2xl font-bold">Fundar uma gestora</h1>
         <p className="text-[13px] text-muted-foreground">
-          Três passos: o nome, o que você leva da carteira e as taxas que vai cobrar.
+          Quatro passos: o nome, o que você leva da carteira, as taxas que vai cobrar e o tipo de risco.
         </p>
       </header>
       <FundFoundForm

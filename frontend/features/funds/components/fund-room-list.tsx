@@ -18,7 +18,7 @@ export function FundRoomList({ funds, playerId }: FundRoomListProps) {
   const holdsFund = funds.some((fund) => isHeldBy(fund, playerId));
   const lost = roomLostFund(funds, playerId);
   const found = (
-    <Button variant="fund" nativeButton={false} render={<Link to="/funds/new" />}>
+    <Button variant="fund" nativeButton={false} render={<Link to="/funds/new" />} data-guided-target="found-fund">
       <Plus />
       {lost ? "Fundar outra gestora" : "Fundar minha gestora"}
     </Button>

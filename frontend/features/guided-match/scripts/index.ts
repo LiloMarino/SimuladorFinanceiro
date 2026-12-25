@@ -34,4 +34,11 @@ export const guidedTutorials: readonly GuidedTutorialMeta[] = [
     duration: "7 min",
     load: () => import("./government").then((module) => module.script),
   },
+  {
+    id: "fund",
+    title: "Abra a sua gestora",
+    teaches: "Fundar uma gestora, abrir a oferta, render acima do CDI e emitir cotas, vendo a taxa e a diluição.",
+    duration: "7 min",
+    load: () => import("./fund").then((module) => module.script),
+  },
 ];

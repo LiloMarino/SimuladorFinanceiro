@@ -7,6 +7,7 @@ import pytest
 
 from scripts.guided import recorder as recorder_module
 from scripts.guided.recipes.election import Election
+from scripts.guided.recipes.fund import Fund
 from scripts.guided.recipes.government import Government
 from scripts.guided.recorder import (
     SCRIPT_TYPES,
@@ -375,3 +376,76 @@ def test_the_government_recording_keeps_the_charts_short() -> None:
 
     assert history == [1, 22, 43, 50]
     assert economy == {"points": points[-24:]}
+
+
+def fund_page(
+    quotas: int = 1120,
+    maker: int = 120,
+    monthly: str = "112.67",
+    attracts: tuple[str, ...] = ("growth",),
+) -> dict[str, Any]:
+    return {
+        "quotas": str(quotas),
+        "my_quotas": "1000",
+        "maker_quotas": str(maker),
+        "fees": {"management_monthly_estimate": monthly},
+        "audiences": {"attracts": list(attracts)},
+    }
+
+
+def first_year(
+    fund_return: str = "0.16", paid_months: int = 12, **page: Any
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """O retorno, os meses e a página da gestora no fim do primeiro ano."""
+    months = [{"paid": "100" if n < paid_months else "0"} for n in range(12)]
+    returns = {"since_listing": {"fund_return": fund_return, "cdi_return": "0.13"}}
+    return returns, {"months": months}, fund_page(**page)
+
+
+def test_the_fund_recording_accepts_the_match_the_text_tells() -> None:
+    Fund.check_offer(fund_page())
+    Fund.check_year(*first_year())
+    Fund.check_issuance(fund_page(), fund_page(quotas=1483, monthly="171.73"))
+
+
+def test_the_fund_recording_needs_investors_in_the_offer() -> None:
+    with pytest.raises(RuntimeError, match="Nada foi gravado"):
+        Fund.check_offer(fund_page(maker=0))
+
+
+@pytest.mark.parametrize(
+    "year",
+    [
+        first_year(fund_return="0.13"),
+        first_year(paid_months=5),
+        first_year(attracts=("income",)),
+    ],
+    ids=["abaixo do CDI", "poucos meses com rendimento", "outro público"],
+)
+def test_the_fund_recording_needs_the_first_year_the_text_reads(
+    year: tuple[dict[str, Any], dict[str, Any], dict[str, Any]],
+) -> None:
+    with pytest.raises(RuntimeError, match="Nada foi gravado"):
+        Fund.check_year(*year)
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        fund_page(quotas=1420, monthly="171.73"),
+        fund_page(quotas=1720, monthly="171.73"),
+        fund_page(quotas=1483, monthly="112.67"),
+    ],
+    ids=["metade ou menos", "sem sobra", "taxa parada"],
+)
+def test_the_fund_recording_needs_the_issuance_the_text_tells(
+    after: dict[str, Any],
+) -> None:
+    with pytest.raises(RuntimeError, match="Nada foi gravado"):
+        Fund.check_issuance(fund_page(), after)
+
+
+def test_the_fund_recording_needs_the_founder_to_be_diluted() -> None:
+    after = {**fund_page(quotas=1483, monthly="171.73"), "my_quotas": "1400"}
+    with pytest.raises(RuntimeError, match="parte do fundador"):
+        Fund.check_issuance(fund_page(), after)

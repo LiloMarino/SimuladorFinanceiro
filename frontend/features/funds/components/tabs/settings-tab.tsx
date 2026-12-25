@@ -50,6 +50,7 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
           variant="fund"
           disabled={points === start || setDistribution.isPending}
           onClick={() => setDistribution.mutate({ distribution_rate: rateToBody(points) })}
+          data-guided-target="fund-distribution-save"
         >
           {setDistribution.isPending && <Spinner />}
           Salvar {points}%
@@ -57,7 +58,7 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
       }
     >
       <div className="grid gap-4">
-        <div className="grid gap-2">
+        <div className="grid gap-2" data-guided-target="fund-distribution" data-guided-value={points}>
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-sm font-medium">Parte do lucro realizado que vira rendimento</span>
             <span className="font-mono text-[15px] font-semibold">{points}%</span>

@@ -1,4 +1,4 @@
-import type { GuidedAnswer, GuidedTransport } from "@/shared/lib/guided-transport";
+import type { GuidedAnswer, GuidedCall, GuidedTransport } from "@/shared/lib/guided-transport";
 import { ok, refusal } from "./answers";
 import { recordedResponse } from "./recorded";
 import type { GuidedObjective, GuidedScript, GuidedTrigger, RecordedRoute, SendMethod } from "./script-types";
@@ -162,32 +162,32 @@ export class GuidedEngine implements GuidedTransport {
     return true;
   }
 
-  request(path: string, init: { method: string; body: unknown }): GuidedAnswer {
+  request(path: string, call: GuidedCall): GuidedAnswer {
     const url = parse(path);
-    const method = init.method.toLowerCase() as Method;
-    const body = (init.body ?? {}) as Body;
-    return method === "get" ? this.get(url) : this.send(method, url, body);
+    const method = call.method.toLowerCase() as Method;
+    const body = (call.body ?? {}) as Body;
+    return method === "get" ? this.get(url, call.account) : this.send(method, url, body, call.account);
   }
 
-  check(path: string, init: { method: string; body: unknown }) {
-    const method = init.method.toLowerCase() as Method;
+  check(path: string, call: GuidedCall) {
+    const method = call.method.toLowerCase() as Method;
     if (method === "get") return null;
-    const verdict = this.judge(method, parse(path), (init.body ?? {}) as Body);
+    const verdict = this.judge(method, parse(path), (call.body ?? {}) as Body, call.account);
     return typeof verdict === "string" ? verdict : null;
   }
 
-  private get(url: URL): GuidedAnswer {
+  private get(url: URL, account: number | undefined): GuidedAnswer {
     this.visit(url.pathname);
     if (url.pathname === STATE_PATH) return this.simulationState();
-    return this.declared("get", url, {}) ?? this.recorded("get", url) ?? missing();
+    return this.declared("get", url, {}, account) ?? this.recorded("get", url, account) ?? missing();
   }
 
-  private send(method: SendMethod, url: URL, body: Body): GuidedAnswer {
+  private send(method: SendMethod, url: URL, body: Body, account: number | undefined): GuidedAnswer {
     if (url.pathname === "/api/set-speed") return this.setSpeed(Number(body.speed));
-    const verdict = this.judge(method, url, body);
+    const verdict = this.judge(method, url, body, account);
     if (typeof verdict === "string") return refusal(verdict);
     if (verdict) return this.perform(verdict.objective, verdict.trigger);
-    return this.declared(method, url, body) ?? this.recorded(method, url) ?? missing();
+    return this.declared(method, url, body, account) ?? this.recorded(method, url, account) ?? missing();
   }
 
   // ----- Leituras -----
@@ -202,23 +202,24 @@ export class GuidedEngine implements GuidedTransport {
   }
 
   /** A resposta que o roteiro calcula para esta rota. */
-  private declared(method: Method, url: URL, body: Body): GuidedAnswer | null {
+  private declared(method: Method, url: URL, body: Body, account: number | undefined): GuidedAnswer | null {
     for (const route of this.script.answers) {
       const params = route.method === method ? matchRoute(route.path, url.pathname) : null;
-      if (params) return route.answer({ url, params, body, cursor: this.snapshot.cursor });
+      if (params) return route.answer({ url, params, body, account, cursor: this.snapshot.cursor });
     }
     return null;
   }
 
   /**
-   * A última gravação da rota que o quadro em cena já enxerga; um pedido com parâmetros que a gravação
-   * não viu responde com a mesma rota, ignorando a query.
+   * A última gravação da rota que o quadro em cena já enxerga, na conta do pedido; um pedido com
+   * parâmetros que a gravação não viu responde com a mesma rota, ignorando a query.
    */
-  private recorded(method: Method, url: URL): GuidedAnswer | null {
+  private recorded(method: Method, url: URL, account: number | undefined): GuidedAnswer | null {
     const exact = url.pathname + url.search;
+    const sameCall = (route: RecordedRoute) => route.method === method && route.account === account;
     const found =
-      this.lookup((route) => route.method === method && route.url === exact) ??
-      this.lookup((route) => route.method === method && route.url.split("?")[0] === url.pathname);
+      this.lookup((route) => sameCall(route) && route.url === exact) ??
+      this.lookup((route) => sameCall(route) && route.url.split("?")[0] === url.pathname);
     return found ? ok(found.response) : null;
   }
 
@@ -235,7 +236,7 @@ export class GuidedEngine implements GuidedTransport {
   /** A resposta gravada do gesto, no quadro dele. */
   private gestureRecord(trigger: RequestTrigger) {
     return this.script.frames[trigger.frame]?.routes.find(
-      (route) => route.method === trigger.method && route.url === trigger.url,
+      (route) => route.method === trigger.method && route.url === trigger.url && route.account === trigger.account,
     );
   }
 
@@ -249,7 +250,7 @@ export class GuidedEngine implements GuidedTransport {
    * O que o envio é para o roteiro: o gesto do objetivo em curso, o motivo da recusa numa rota de gesto, ou
    * nulo numa rota sem gesto.
    */
-  private judge(method: SendMethod, url: URL, body: Body) {
+  private judge(method: SendMethod, url: URL, body: Body, account: number | undefined) {
     if (!this.script.objectives.some(({ trigger }) => this.sharesRoute(trigger, method, url))) return null;
     const objective = this.objective;
     if (!objective) return "Os objetivos acabaram.";
@@ -257,7 +258,7 @@ export class GuidedEngine implements GuidedTransport {
     if (trigger.kind !== "request" || !this.sharesRoute(trigger, method, url)) {
       return `Agora o tutorial pede: ${objective.title.toLowerCase()}.`;
     }
-    return url.pathname + url.search === trigger.url && fits(trigger.body, body)
+    return url.pathname + url.search === trigger.url && account === trigger.account && fits(trigger.body, body)
       ? { objective, trigger }
       : trigger.refusal;
   }

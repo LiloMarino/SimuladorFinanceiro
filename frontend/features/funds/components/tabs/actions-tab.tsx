@@ -182,6 +182,7 @@ export function ActionsTab({ fund, playerId, actions }: ActionsTabProps) {
                 : `Leve caixa e ações da sua carteira em troca de cotas a ${displayMoney(FIRST_QUOTA_PRICE)} cada. A gestora nasce sem caixa e sem cotas.`
             }
             actionLabel={total > 0 ? "Levar mais" : "Levar da carteira"}
+            guidedTarget="fund-contribute"
             onAction={() => actions.open("contribute")}
             primary={total === 0}
           />
@@ -200,6 +201,7 @@ export function ActionsTab({ fund, playerId, actions }: ActionsTabProps) {
             title="3. Abrir a oferta pública"
             description={`Qualquer investidor compra cotas a ${displayMoney(nav)} enquanto a oferta durar. Quando ela fecha, a cota passa a ser negociada no mercado.`}
             actionLabel="Abrir a oferta"
+            guidedTarget="fund-offer"
             onAction={() => actions.open("offer")}
             blockedReason={total === 0 ? "Leve cotas da sua carteira antes de abrir a oferta" : undefined}
             primary={total > 0}
@@ -230,6 +232,7 @@ export function ActionsTab({ fund, playerId, actions }: ActionsTabProps) {
                 title="Emissão pública"
                 description="Cotas novas ao patrimônio por cota do dia do anúncio: primeiro só os cotistas compram, na proporção do que têm, e a sobra abre a todos."
                 actionLabel="Abrir emissão"
+                guidedTarget="fund-issuance"
                 onAction={() => actions.open("issuance")}
                 blockedReason={
                   issuanceOpenNow

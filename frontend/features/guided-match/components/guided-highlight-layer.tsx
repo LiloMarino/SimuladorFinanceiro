@@ -9,7 +9,8 @@ import { CLOSE_DIALOG, nextStep, type ReadTarget } from "../lib/next-step";
 import type { GuidedHighlight, GuidedObjective } from "../lib/script-types";
 
 const TARGET_ATTRIBUTE = "data-guided-target";
-const DIALOGS = '[data-slot="dialog-content"], [data-slot="alert-dialog-content"]';
+// As janelas e os menus: abertos, o passo está dentro deles
+const DIALOGS = '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="dropdown-menu-content"]';
 const CLOSE_CONTROLS = '[data-slot="dialog-close"], [data-slot="alert-dialog-cancel"]';
 const CHECKED_ATTRIBUTES = ["aria-pressed", "aria-checked", "aria-selected"];
 const POLL_MS = 200;
@@ -18,7 +19,7 @@ const BALLOON_HEIGHT = 120;
 const GAP = 12;
 
 /**
- * O alvo ao alcance do jogador: com uma janela aberta, o que está dentro dela. A boleta repetida numa
+ * O alvo ao alcance do jogador: com uma janela ou um menu aberto, o que está dentro dele. A boleta repetida numa
  * ilustração (`inert`) ou escondida fica de fora.
  */
 function findTarget(target: string) {
@@ -122,8 +123,8 @@ function balloonPosition(rect: HighlightRect, beside: boolean): CSSProperties {
 }
 
 /**
- * O destaque do próximo passo e o do objetivo cumprido, desenhados sobre a tela inteira. Fora de um diálogo,
- * as dicas e os menus abrem por cima dele.
+ * O destaque do próximo passo e o do objetivo cumprido, desenhados sobre a tela inteira. Fora de um diálogo
+ * ou de um menu, as dicas abrem por cima dele.
  */
 export function GuidedHighlightLayer() {
   const guided = useGuidedSession();

@@ -42,7 +42,8 @@ export async function apiFetch<R = unknown>(path: string, init: ApiFetchInit<R> 
   let res: Response;
   try {
     if (guided) {
-      const answer = guided.request(path, { method, body });
+      const fundId = activeAccount ? currentAccountHeaders()["X-Account"] : undefined;
+      const answer = guided.request(path, { method, body, account: fundId === undefined ? undefined : Number(fundId) });
       return await handleApiResponse<R>(
         new Response(answer.body === undefined ? null : JSON.stringify(answer.body), { status: answer.status }),
         responseSchema,

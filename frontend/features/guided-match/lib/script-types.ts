@@ -23,13 +23,15 @@ type RecordedGet<Path extends keyof paths> = {
     /** Caminho como a API o declara; o `url` é o mesmo caminho com os valores e a query. */
     path: P;
     url: string;
+    /** A gestora por onde a chamada sai; ausente na carteira pessoal. */
+    account?: number;
     response: SuccessBody<paths[P]["get"]>;
   };
 }[Path];
 
 type RecordedSend<Path extends keyof paths> = {
   [P in Path]: {
-    [Method in SendMethod]: { method: Method; path: P; url: string } & SendAnswer<paths[P][Method]>;
+    [Method in SendMethod]: { method: Method; path: P; url: string; account?: number } & SendAnswer<paths[P][Method]>;
   }[SendMethod];
 }[Path];
 
@@ -52,14 +54,16 @@ export type GuidedFrame<GetPath extends keyof paths = keyof paths, SendPath exte
 /** O gesto do jogador que cumpre um objetivo. */
 export type GuidedTrigger =
   /**
-   * Um envio à API: cada campo de `body` bate e os demais campos do pedido vão vazios. A resposta é a
-   * gravada no quadro `frame`; `refusal` responde ao envio na mesma rota que pede outra coisa.
+   * Um envio à API: cada campo de `body` bate, os demais campos do pedido vão vazios e a conta é a de
+   * `account`. A resposta é a gravada no quadro `frame`; `refusal` responde ao envio na mesma rota que pede
+   * outra coisa.
    */
   | {
       kind: "request";
       method: SendMethod;
       url: string;
       body: Record<string, unknown>;
+      account?: number;
       frame: number;
       refusal: string;
     }
@@ -74,6 +78,8 @@ type GuidedRequest = {
   /** Os valores dos trechos `{...}` do caminho da rota. */
   params: Record<string, string>;
   body: Record<string, unknown>;
+  /** A gestora por onde a chamada sai; ausente na carteira pessoal. */
+  account: number | undefined;
   /** Quadro em cena. */
   cursor: number;
 };

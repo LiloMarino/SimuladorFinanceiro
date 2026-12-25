@@ -102,6 +102,7 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
     guidedTransport()?.check(`/api/fixed-income/${assetId}/buy`, {
       method: "POST",
       body: { quantity: normalizeNumberString(amountText) },
+      account: fund?.fund_id ?? undefined,
     }) ?? null;
 
   const canSubmit = !locked && !zero && !overCash && !overCap && !invest.isPending && guidedRefusal === null;
