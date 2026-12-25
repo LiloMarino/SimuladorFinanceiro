@@ -47,7 +47,7 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
-| [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
+| [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
@@ -155,7 +155,7 @@
 | 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | ✅ Concluído |
 | 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | ✅ Concluído |
 | 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | ✅ Concluído |
-| 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
+| 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | ⏳ Pendente |
 | 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | — | ✅ Concluído |
 | 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | — | ✅ Concluído |
 | 28 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | [F461](#f461), [F451](#f451) | ⏳ Pendente |
@@ -204,7 +204,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 · 25º | 1 | — | — | 🔍 |
+| [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 · 25º | 1 | Médio | Bom | ⏳ |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 · 28º | 0 | Médio | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 31º | 0 | Baixo | Bom | ⏳ |
@@ -233,6 +233,7 @@
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
+| **F468** | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | N23, N15 | — | M30 · 5.2 | [F467](#f467) | Médio | Baixo | Alto | Bom |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
@@ -289,6 +290,38 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
+
+<a id="f468"></a>
+**F468 — Telas da gestora pelo caminho de quem compra e de quem administra.** Serve N23 e N15. Do playtest de 23/12/2026: para saber se uma gestora dá lucro é preciso cruzar várias telas, e quem está na tela de compra não vê o que decide a compra.
+
+**O que está ruim.**
+- O gráfico em destaque é o da cota e do patrimônio, e patrimônio cresce também quando entra dinheiro novo: não responde se ela lucra. O lucro mensal só aparece em tabela.
+- O retorno contra o CDI é um número sem história, no Relatório, longe de onde se compra a cota.
+- Visão geral, Relatório e Rendimentos repetem composição e rendimentos, e o Relatório é uma foto de um mês.
+
+**Decidido em 24/12/2026,** entre duas variantes iteradas com a impeccable: cada bloco responde a uma pergunta, com a resposta curta na compra e o detalhe na gestora.
+
+**Na compra da cota,** um quadro antes do gráfico, com quatro perguntas:
+- **Dá lucro?** Em quantos dos 12 últimos meses houve lucro, quanto foi pago por cota e as barras do lucro por cota.
+- **Ganha do CDI?** Quanto rendeu em 12 meses, a diferença em pontos e a linha de R$ 100 na gestora contra R$ 100 no CDI.
+- **Onde o dinheiro está?** A rosca das classes, com o patrimônio e a data dele.
+- **Quanto custa?** As duas taxas, o que elas levaram por cota em 12 meses e o preço contra o patrimônio.
+- O link "Mês a mês na gestora" leva ao detalhe.
+
+**Na página da gestora,** o gestor passa de 8 abas para 6 e o cotista de 6 para 5:
+- **Resultado** junta Visão geral, Rendimentos e o desempenho do Relatório: lucro por cota mês a mês com troca de ano, retorno contra o CDI em 12 meses e desde a abertura, preço contra o patrimônio, próximo rendimento, taxas e públicos.
+- **Carteira** vale para todos, com a composição de cada mês fechado; quem administra ganha o "Hoje", com a operação.
+- Suas ações, Cotas, Assembleia e Configurações continuam, cada uma com o público que já tem.
+
+**Regras.**
+- O lucro aparece por cota, para a barra crescer quando a gestora ganha mais e não quando entra cotista; o total em reais fica na dica.
+- O retorno conta o patrimônio por cota mais os rendimentos pagos, partindo de R$ 100.
+- As barras são o componente da estatal, e a rosca é uma só, a mesma da carteira do jogador, inclusive com uma classe só (volta inteira).
+- O patrimônio total sai do topo e fica junto da rosca.
+
+**O servidor entrega de novo:** a série mensal do retorno e do CDI; os meses de um ano com lucro, pago e parte por cota, o total do ano anterior e a lista de anos; as taxas cobradas em 12 meses por cota.
+
+**Aceito:** na compra não se troca de ano, e o quadro não existe na tela da estatal.
 
 <a id="f469"></a>
 **F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
@@ -367,7 +400,6 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | — | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
 | **F456** | Feature | Opções e futuros | N43, N41 | — | — | — | Escolher o formato (opção da sala ou expansão), como se forma o preço e o que entra primeiro |
-| **F468** | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | N23, N15 | — | M30 · 5.2 | [F467](#f467) | Fechar a análise de fluxo, rodar as duas variantes pela impeccable e escolher quais abas se juntam |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -482,24 +514,6 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - **Quem está do outro lado:** o formador de mercado, sempre.
 - **O que entra primeiro:** a compra de call e put tem perda limitada ao que se pagou; vender opção e operar futuro exigem garantia e chamada de margem.
 - **Como ensinar** a um leigo, com um tópico próprio no Como jogar.
-
-<a id="f468"></a>
-**F468 — Telas da gestora pelo caminho de quem compra e de quem administra.** Serve N23 e N15. Do playtest de 23/12/2026: para saber se uma gestora dá lucro é preciso cruzar várias telas, e quem está na tela de compra não vê o que decide a compra.
-
-**O que está ruim.**
-- O gráfico em destaque é o da cota e do patrimônio, e patrimônio cresce também quando entra dinheiro novo: não responde se ela lucra. O lucro mensal já vem do backend (`FundDetailsDTO.distributions`), mas aparece só em tabela.
-- O desempenho ao longo do tempo está no Relatório, longe de onde se compra a cota.
-- Visão geral, Relatório e Rendimentos repetem composição e proventos, e o Relatório é uma foto de um mês.
-
-**Análise de fluxo antes do desenho,** aba por aba (Suas ações, Visão geral, Carteira, Cotas, Rendimentos, Assembleia, Relatório, Configurações), com duas perguntas: quem usa isto, o cotista ou quem administra? Que decisão esta aba ajuda a tomar? Aba sem resposta própria se junta a outra.
-
-**Ponto de partida para as duas variantes:**
-- **Na compra da cota:** o lucro por mês em barras, o retorno contra o CDI e a composição em rosca (o gráfico de anel), com as taxas. É o que responde "vale a pena?".
-- **Visão geral absorve o Relatório:** o mês escolhido vira um seletor dentro dela, em vez de uma aba.
-- **Lucro em barras por ano,** no mesmo componente da estatal.
-- **Uma rosca só, no design system:** hoje ela está escrita dentro de `report-tab.tsx`.
-
-**Depois da estatal,** de onde vem o gráfico de barras por ano.
 
 ---
 
