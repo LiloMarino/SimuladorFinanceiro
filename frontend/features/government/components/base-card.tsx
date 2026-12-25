@@ -97,7 +97,12 @@ function BaseContent({ base }: { base: CongressBase }) {
               </span>
             </div>
             {base.is_president && (
-              <Button size="sm" disabled={base.blocker !== null} onClick={() => negotiate(null)}>
+              <Button
+                size="sm"
+                data-guided-target="base-negotiate"
+                disabled={base.blocker !== null}
+                onClick={() => negotiate(null)}
+              >
                 <Handshake />
                 Negociar apoio
               </Button>

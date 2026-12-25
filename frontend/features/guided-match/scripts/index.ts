@@ -27,4 +27,11 @@ export const guidedTutorials: readonly GuidedTutorialMeta[] = [
     duration: "7 min",
     load: () => import("./election").then((module) => module.script),
   },
+  {
+    id: "government",
+    title: "Governe o país",
+    teaches: "Aprovar uma medida no Congresso, ler o efeito na aprovação e nas contas e disputar a reeleição.",
+    duration: "7 min",
+    load: () => import("./government").then((module) => module.script),
+  },
 ];

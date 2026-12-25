@@ -40,6 +40,19 @@ A mesma janela **Tutoriais** tem a partida **Ganhe a eleição** (7 min), com o 
 
 A eleição por inteiro está em [Eleição e Mapa](../como-usar/eleicao-e-mapa.md).
 
+## Governe o país
+
+A partida **Governe o país** (7 min) continua de onde a da eleição para, sem depender de você ter jogado a outra. Você começa na posse, em janeiro de 2023, com a promessa de levar o auxílio a 2,5% do PIB, e termina no fim do mandato:
+
+1. **Propor o aumento** do auxílio, lendo antes o que ele faz com o orçamento e a inflação.
+2. **Contar os votos** no Congresso: sozinho, o seu partido não aprova nada.
+3. **Negociar uma emenda** com uma bancada e ver a previsão virar.
+4. **Ver a medida valer.** Cada medida anda meio ponto do PIB, então a promessa pede duas, e o dinheiro chega 90 dias depois de cada voto.
+5. **Ler o efeito** na satisfação de quem recebe e na conta do país.
+6. **Disputar a reeleição** com uma promessa nova. O painel fecha com o que o aumento rendeu e o que ele custou.
+
+O governo por inteiro está em [Governo](../como-usar/governo.md).
+
 ## Uma partida de verdade
 
 Com os gestos na mão, é hora de uma partida de verdade. As seis cenas abaixo mostram uma do começo ao fim, e cada uma aponta a página de **Como usar** que explica a tela por inteiro.

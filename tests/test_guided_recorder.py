@@ -7,6 +7,7 @@ import pytest
 
 from scripts.guided import recorder as recorder_module
 from scripts.guided.recipes.election import Election
+from scripts.guided.recipes.government import Government
 from scripts.guided.recorder import (
     SCRIPT_TYPES,
     FrameStep,
@@ -141,6 +142,30 @@ def test_fast_forward_by_week_makes_one_frame_every_five_days() -> None:
     ]
 
 
+def test_fast_forward_without_monthly_screens_reads_them_only_at_the_end() -> None:
+    app = FakeApp()
+    app.fast_forward(date(2019, 2, 2), monthly_screens=False)
+
+    assert ["/api/credit" in paths(frame) for frame in app.frames] == [
+        False,
+        False,
+        False,
+        False,
+        True,
+    ]
+
+
+def test_discard_makes_the_recording_start_at_the_next_frame() -> None:
+    app = FakeApp()
+    app.snapshot("antes")
+    app.discard()
+    app.snapshot("inicio")
+
+    assert len(app.frames) == 1
+    # A 1ª leitura depois do descarte volta a trazer todas as telas
+    assert "/api/credit" in paths(app.frames[0])
+
+
 def test_the_match_pause_gets_its_own_frame_and_keeps_its_reason() -> None:
     app = FakeApp(pause_on=date(2019, 1, 30))
     app.fast_forward(date(2019, 2, 5), step=FrameStep.WEEK)
@@ -252,3 +277,90 @@ def test_the_election_recording_needs_a_poll_that_shows_the_event() -> None:
     for flat_group_or_falling_overall in (poll(31, 22), poll(36, 20)):
         with pytest.raises(RuntimeError, match="não mostra alta"):
             Election.check_poll(panel(flat_group_or_falling_overall))
+
+
+def government_panel(
+    *,
+    low: int = 53,
+    high: int = 53,
+    chance: float = 1,
+    state: str = "FULFILLED",
+    welfare: int = 60,
+) -> dict[str, Any]:
+    vote = {"low": low, "high": high, "needed": 51, "pass_chance": chance}
+    return {
+        "queue": [{"kind": "WELFARE_SPENDING", "status": "QUEUED", "vote": vote}],
+        "promises": {
+            "items": [{"promise": {"kind": "WELFARE_SPENDING"}, "state": state}]
+        },
+        "approval": {"groups": [{"group": "WELFARE", "satisfaction": welfare}]},
+    }
+
+
+def test_the_government_recording_needs_votes_missing_before_the_deal() -> None:
+    Government.check_short(government_panel(low=27, high=27, chance=0))
+
+    for panel in (government_panel(), government_panel(low=40, high=52, chance=0)):
+        with pytest.raises(RuntimeError, match="já passa sem acordo"):
+            Government.check_short(panel)
+
+
+def test_the_government_recording_needs_the_deal_to_be_accepted() -> None:
+    def base(status: str) -> dict[str, Any]:
+        return {"my_deal": None, "deals": [{"abbr": "ACI", "status": status}]}
+
+    Government.check_deal(base("ACTIVE"))
+
+    with pytest.raises(RuntimeError, match="não fechou o acordo"):
+        Government.check_deal(base("PENDING"))
+
+
+def test_the_government_recording_needs_a_majority_after_the_deal() -> None:
+    Government.check_majority(government_panel())
+
+    with pytest.raises(RuntimeError, match="segue reprovando"):
+        Government.check_majority(government_panel(low=27, high=27, chance=0))
+
+
+def test_the_government_recording_needs_the_measure_approved() -> None:
+    Government.check_approved({"status": "APPROVED"})
+
+    with pytest.raises(RuntimeError, match="não aprovou a medida"):
+        Government.check_approved({"status": "REJECTED"})
+
+
+def test_the_government_recording_needs_the_promise_fulfilled() -> None:
+    Government.check_fulfilled(government_panel())
+
+    with pytest.raises(RuntimeError, match="não consta como cumprida"):
+        Government.check_fulfilled(government_panel(state="PENDING"))
+
+
+@pytest.mark.parametrize(("before", "after"), [(60, 67), (52, 58), (62, 67)])
+def test_the_government_recording_needs_a_fall_and_then_a_rise_in_approval(
+    before: int, after: int
+) -> None:
+    Government.check_approval(
+        government_panel(welfare=60),
+        government_panel(welfare=52),
+        government_panel(welfare=67),
+    )
+
+    with pytest.raises(RuntimeError, match="queda e depois alta"):
+        Government.check_approval(
+            government_panel(welfare=60),
+            government_panel(welfare=before),
+            government_panel(welfare=after),
+        )
+
+
+def test_the_government_recording_keeps_the_charts_short() -> None:
+    recipe = Government()
+    days = list(range(1, 51))
+    points = list(range(30))
+
+    history = recipe.trim("/api/portfolio/history", days)
+    economy = recipe.trim("/api/economy", {"points": points})
+
+    assert history == [1, 22, 43, 50]
+    assert economy == {"points": points[-24:]}

@@ -35,7 +35,8 @@ const readTarget: ReadTarget = (target) => {
   // O alvo pode ser o campo ou o bloco dele com os atalhos
   const input = element instanceof HTMLInputElement ? element : element.querySelector("input");
   return {
-    value: input?.value ?? null,
+    // Controle sem campo de texto, como o seletor, declara o valor no próprio alvo
+    value: input?.value ?? element.getAttribute("data-guided-value"),
     checked: CHECKED_ATTRIBUTES.some((attribute) => element.getAttribute(attribute) === "true"),
   };
 };

@@ -34,7 +34,7 @@ export function TermPromisesCard({ promises, termEnd }: TermPromisesCardProps) {
   const hasBalance = (balances.data?.length ?? 0) > 0;
 
   return (
-    <Card>
+    <Card data-guided-target="term-promises">
       <CardContent>
         <div className="grid gap-4">
           {/* Cabeçalho */}

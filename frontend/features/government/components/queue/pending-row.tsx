@@ -37,6 +37,7 @@ export function PendingRow({ measure, vote, columns, onOpen }: PendingRowProps) 
 
   return (
     <li
+      data-guided-target={`queue:${measure.kind}`}
       className={cn(
         "relative -mx-(--card-spacing) grid items-center gap-x-7 gap-y-2.5 border-b px-(--card-spacing) py-3.5 hover:bg-subtle",
         columns,

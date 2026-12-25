@@ -255,6 +255,7 @@ function ValueField({ kind, row, label, valueText, onValueTextChange }: ValueFie
       <div className="flex flex-wrap items-center gap-3">
         <Input
           id="measure-spending-value"
+          data-guided-target="measure-value"
           numeric
           inputMode="decimal"
           placeholder={pointsOf(row.value)}

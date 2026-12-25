@@ -79,6 +79,7 @@ class FrameStep(IntEnum):
 
     DAY = 1
     WEEK = 5
+    MONTH = 21
 
 
 class Recipe(ABC):
@@ -242,6 +243,11 @@ class Recorder:
     def key(entry: Route) -> str:
         return f"{entry['method']} {entry['url']}"
 
+    def discard(self) -> None:
+        """Esquece os quadros lidos até aqui: a gravação começa no próximo."""
+        self.frames.clear()
+        self.last.clear()
+
     def index_of(self, label: str) -> int:
         return next(i for i, f in enumerate(self.frames) if f["label"] == label)
 
@@ -297,11 +303,13 @@ class Recorder:
         *,
         step: FrameStep = FrameStep.DAY,
         extra: Sequence[Read] = (),
+        monthly_screens: bool = True,
     ) -> int:
         """
         Passagem rápida até `until`: cada quadro traz o estado, a carteira e as rotas de
         `extra`; as telas inteiras são lidas ao virar o mês, quando a partida pausa sozinha
-        e no fim. Devolve o índice do último quadro.
+        e no fim. Sem `monthly_screens`, a virada do mês não lê as telas. Devolve o índice do
+        último quadro.
         """
         light = [read(STATE_PATH), read("/api/portfolio"), *extra]
         screens_month = self.today().replace(day=1)
@@ -315,7 +323,8 @@ class Recorder:
             if not (arrived or paused or days >= step):
                 continue
             days = 0
-            if arrived or paused or day.replace(day=1) != screens_month:
+            turned = monthly_screens and day.replace(day=1) != screens_month
+            if arrived or paused or turned:
                 screens_month = day.replace(day=1)
                 entries = self.screens(light)
             else:

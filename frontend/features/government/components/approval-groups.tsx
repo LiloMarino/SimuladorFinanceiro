@@ -56,6 +56,7 @@ type RowProps = {
   approval: GovernmentApproval;
   /** A coluna do fechamento: o veredito do mês, ou a data em que ele sai */
   closing: React.ReactNode;
+  guidedTarget?: string;
 };
 
 function GroupRow({
@@ -69,9 +70,10 @@ function GroupRow({
   verdict,
   approval,
   closing,
+  guidedTarget,
 }: RowProps) {
   return (
-    <li className="border-t first:border-t-0">
+    <li className="border-t first:border-t-0" data-guided-target={guidedTarget}>
       <button
         type="button"
         aria-pressed={selected}
@@ -175,6 +177,7 @@ export function ApprovalGroups({ approval, selection, onSelect, president }: App
       {approval.groups.map((group) => (
         <GroupRow
           key={group.group}
+          guidedTarget={`approval-group:${group.group}`}
           selected={selection === group.group}
           onSelect={() => onSelect(group.group)}
           icon={<GroupIcon group={group.group} className="size-7" />}

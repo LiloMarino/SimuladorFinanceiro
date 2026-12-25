@@ -19,7 +19,10 @@ export function VotedRow({ measure, today, vigenceDays, onOpen }: VotedRowProps)
   const repropose = useReproposeMeasure();
 
   return (
-    <li className="relative -mx-(--card-spacing) grid grid-cols-[minmax(0,1fr)_320px_190px] items-center gap-x-6 gap-y-1.5 border-t px-(--card-spacing) py-3 hover:bg-subtle">
+    <li
+      data-guided-target={`voted:${measure.kind}`}
+      className="relative -mx-(--card-spacing) grid grid-cols-[minmax(0,1fr)_320px_190px] items-center gap-x-6 gap-y-1.5 border-t px-(--card-spacing) py-3 hover:bg-subtle"
+    >
       <MeasureSummary measure={measure} onOpen={measure.vote ? onOpen : undefined} />
 
       {measure.status === "APPROVED" ? (

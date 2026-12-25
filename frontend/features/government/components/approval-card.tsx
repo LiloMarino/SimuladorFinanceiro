@@ -68,7 +68,7 @@ export function ApprovalCard({ panel }: ApprovalCardProps) {
   const subject = group ? selectionLabel(selection).toLowerCase() : "eleitores";
 
   return (
-    <Card id="approval">
+    <Card id="approval" data-guided-target="approval-card">
       <CardContent>
         <div className="grid min-w-0 content-start gap-3.5">
           <div className="flex items-center justify-between gap-3">

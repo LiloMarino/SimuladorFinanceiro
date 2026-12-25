@@ -92,6 +92,7 @@ export function NegotiateDialog({ open, onOpenChange, base, initialKey = null }:
                     key={bloc.key}
                     type="button"
                     aria-pressed={bloc.key === selectedKey}
+                    data-guided-target={`deal-bloc:${bloc.abbr}`}
                     onClick={() => setSelectedKey(bloc.key)}
                     className={cn(
                       "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium",
@@ -150,7 +151,11 @@ export function NegotiateDialog({ open, onOpenChange, base, initialKey = null }:
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button disabled={!chosen || chosen.blocker !== null || propose.isPending} onClick={send}>
+            <Button
+              data-guided-target="deal-send"
+              disabled={!chosen || chosen.blocker !== null || propose.isPending}
+              onClick={send}
+            >
               {chosen ? `Propor ao ${chosen.abbr} · ${monthlyLabel(chosen.monthly)} por mês` : "Propor"}
             </Button>
           </span>

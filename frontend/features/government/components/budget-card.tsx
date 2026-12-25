@@ -224,7 +224,7 @@ export function BudgetCard({ budget }: BudgetCardProps) {
   const monthName = capitalize(displayMonthName(month.closed ? month.month_end : closingDay(budget.today)));
 
   return (
-    <Card>
+    <Card data-guided-target="budget-card">
       <CardContent>
         <div className="grid min-w-0 gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">

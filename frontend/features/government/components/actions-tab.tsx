@@ -180,6 +180,7 @@ function ActionsContent({ panel, election, onPropose, onGo }: ActionsContentProp
           <ActionRow
             icon={Coins}
             title="Mudar um gasto"
+            guidedTarget="measure-spending"
             description="Auxílio, Obras, Custeio e Reajustes. Abre a Nova medida na aba de gastos."
             alsoIn="Contas › Gasto público"
             actionLabel="Escolher"

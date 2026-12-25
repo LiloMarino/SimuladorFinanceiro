@@ -450,6 +450,7 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
         </Button>
         <DisabledHint reason={blockedReason}>
           <Button
+            data-guided-target="measure-send"
             disabled={!request || !data || propose.isPending}
             onClick={() => request && propose.mutate(request, { onSuccess: onClose })}
           >

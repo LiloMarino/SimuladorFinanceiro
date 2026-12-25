@@ -79,7 +79,7 @@ function GovernmentContent({ panel }: { panel: GovernmentPanel }) {
 
       <Tabs value={tab} onValueChange={(value: string) => setParams({ tab: tabFrom(value) }, { replace: true })}>
         <TabsList variant="line">
-          <TabsTrigger value="actions">
+          <TabsTrigger value="actions" data-guided-target="government-tab:actions">
             Suas ações
             {pendingCount > 0 && (
               <Badge variant="warning" size="sm" aria-label={`${pendingCount} decisões com prazo`}>
@@ -87,10 +87,14 @@ function GovernmentContent({ panel }: { panel: GovernmentPanel }) {
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="mandate">Mandato</TabsTrigger>
-          <TabsTrigger value="accounts">Contas</TabsTrigger>
+          <TabsTrigger value="mandate" data-guided-target="government-tab:mandate">
+            Mandato
+          </TabsTrigger>
+          <TabsTrigger value="accounts" data-guided-target="government-tab:accounts">
+            Contas
+          </TabsTrigger>
           <TabsTrigger value="state-companies">Estatais</TabsTrigger>
-          <TabsTrigger value="congress">
+          <TabsTrigger value="congress" data-guided-target="government-tab:congress">
             Congresso
             {unguided > 0 && (
               <Badge variant="warning" size="sm" aria-label={`${unguided} votações sem orientação`}>

@@ -2,6 +2,7 @@
 
 from scripts.guided.recipes.election import Election
 from scripts.guided.recipes.first_match import FirstMatch
+from scripts.guided.recipes.government import Government
 from scripts.guided.recipes.loan import Loan
 from scripts.guided.recorder import Recipe
 
@@ -9,4 +10,5 @@ RECIPES: dict[str, type[Recipe]] = {
     "first-match": FirstMatch,
     "loan": Loan,
     "election": Election,
+    "government": Government,
 }

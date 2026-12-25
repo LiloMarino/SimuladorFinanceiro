@@ -101,7 +101,7 @@ function GeneralFields({ spending, draft, option, panel, taken, disabled, onChan
 
   return (
     <div className="grid gap-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-      <Field>
+      <Field data-guided-target="promise-kind" data-guided-value={draft.kind}>
         <FieldLabel>Medida</FieldLabel>
         <OptionSelect
           value={draft.kind}
