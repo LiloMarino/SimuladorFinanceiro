@@ -4168,11 +4168,10 @@ export const CALL_PUT_TIMELINE = storyline(
 
 export const PROTECTIVE_PUT_TIMELINE = storyline(
   { until: 0 },
-  [0, 0, { until: 16.95 }],
-  [17, 1, { until: 27.95 }],
-  [28, 2, { until: 41.95 }],
-  [42, 3, { until: 58.95 }],
-  [59, 4, { until: 77 }],
+  [0, 0, { until: 13.95 }],
+  [14, 1, { until: 23.95 }],
+  [24, 2, { until: 52.95 }],
+  [53, 3, { until: 78 }],
 );
 
 export const WRITE_OPTIONS_TIMELINE = storyline(

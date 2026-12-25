@@ -30,16 +30,29 @@ export const putResult = (price: number) => (putPays(price, PUT.strike) - PUT.pr
 
 export const HEDGE_EXAMPLE = { size: 100, price: 40, strike: 38, premium: 1 } as const;
 
+/** Os preços até hoje. */
+export const HEDGE_HISTORY = [38.9, 39.6, 39.1, 40.2, 39.7, 40.6, 40.1, 40.7, 40] as const;
+
+/** Os dois finais: os preços depois de hoje até o vencimento, com o mesmo número de pontos. */
 export const HEDGE_PATHS = {
-  fall: [40, 40.6, 39.7, 40.2, 39.1, 38.4, 38.9, 37.2, 35.6, 36.1, 34, 32.3, 31.2, 30],
-  rise: [40, 39.5, 40.3, 41.2, 40.7, 41.9, 42.8, 42.3, 43.6, 44.4, 43.9, 45.1, 45.6, 46],
+  fall: [40.5, 39.9, 40.2, 39.1, 38.6, 38.9, 37.6, 36.4, 36.9, 35.2, 34.1, 34.6, 32.9, 31.6, 31.9, 30],
+  rise: [39.6, 40.3, 40.1, 41, 41.7, 41.2, 42.1, 42.9, 42.5, 43.4, 43.1, 44, 44.8, 44.3, 45.3, 46],
 } as const;
 
-export const sharesResult = (price: number) => (price - HEDGE_EXAMPLE.price) * HEDGE_EXAMPLE.size;
+export type HedgeEnding = keyof typeof HEDGE_PATHS;
 
-/** O resultado das ações com a put: a variação delas, mais o que a put paga, menos o prêmio. */
-export const hedgedResult = (price: number) =>
-  sharesResult(price) + (putPays(price, HEDGE_EXAMPLE.strike) - HEDGE_EXAMPLE.premium) * HEDGE_EXAMPLE.size;
+/**
+ * O resultado no vencimento com a ação nesse preço. `without` é o das ações sozinhas; `kept`, a parte da variação que
+ * continua com o jogador depois do que a put paga; `withPut` desconta dela o prêmio (`cost`), que sai em qualquer final.
+ */
+export function hedgeOutcome(last: number) {
+  const { size, price, strike, premium } = HEDGE_EXAMPLE;
+  const cost = premium * size;
+  const without = (last - price) * size;
+  const paid = putPays(last, strike) * size;
+  const kept = without + paid;
+  return { cost, without, paid, kept, withPut: kept - cost };
+}
 
 // Vender opções
 

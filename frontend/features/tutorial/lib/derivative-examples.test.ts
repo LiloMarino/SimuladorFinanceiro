@@ -9,13 +9,14 @@ import {
   FUTURE_VALUE,
   futurePoints,
   futureResult,
+  HEDGE_EXAMPLE,
+  HEDGE_HISTORY,
   HEDGE_PATHS,
-  hedgedResult,
+  hedgeOutcome,
   nakedResult,
   OPTION_EXAMPLE,
   OPTION_PATHS,
   putResult,
-  sharesResult,
   WRITE_EXAMPLE,
   WRITE_PATHS,
 } from "./derivative-examples";
@@ -47,15 +48,30 @@ describe("opções: call e put", () => {
 });
 
 describe("proteger as ações com uma put", () => {
-  it("na queda a R$ 30, a perda de R$ 1.000 vira R$ 300; na alta a R$ 46, o ganho de R$ 600 vira R$ 500", () => {
-    expect(sharesResult(last(HEDGE_PATHS.fall))).toBe(-1_000);
-    expect(hedgedResult(last(HEDGE_PATHS.fall))).toBe(-300);
-    expect(sharesResult(last(HEDGE_PATHS.rise))).toBe(600);
-    expect(hedgedResult(last(HEDGE_PATHS.rise))).toBe(500);
+  const { price, strike } = HEDGE_EXAMPLE;
+
+  it.each([
+    ["cai a R$ 30", last(HEDGE_PATHS.fall), { without: -1_000, paid: 800, kept: -200, withPut: -300 }],
+    ["termina no preço combinado", strike, { without: -200, paid: 0, kept: -200, withPut: -300 }],
+    ["termina onde começou", price, { without: 0, paid: 0, kept: 0, withPut: -100 }],
+    ["sobe a R$ 46", last(HEDGE_PATHS.rise), { without: 600, paid: 0, kept: 600, withPut: 500 }],
+  ])("quando a ação %s", (_, end, expected) => {
+    expect(hedgeOutcome(end)).toEqual({ cost: 100, ...expected });
   });
 
-  it.each([38, 30, 10, 0])("com a ação a R$ %i, a perda com a put é sempre de R$ 300", (price) => {
-    expect(hedgedResult(price)).toBe(-300);
+  it.each([38, 30, 10, 0])("com a ação a R$ %i, a perda com a put é sempre de R$ 300", (end) => {
+    expect(hedgeOutcome(end).withPut).toBe(-300);
+  });
+
+  it("os dois finais saem de hoje e chegam juntos ao vencimento", () => {
+    expect(last(HEDGE_HISTORY)).toBe(price);
+    expect(HEDGE_PATHS.fall).toHaveLength(HEDGE_PATHS.rise.length);
+  });
+
+  it("o texto cita os mesmos resultados da cena", () => {
+    for (const cited of ["R$ 1.000", "R$ 200", "R$ 300", "R$ 600", "R$ 500", "R$ 100"]) {
+      expect(stepsOf("protective-put")).toContain(cited);
+    }
   });
 });
 
