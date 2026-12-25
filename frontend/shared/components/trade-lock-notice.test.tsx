@@ -1,14 +1,11 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { findElements } from "@/layouts/partial/element-tree";
 import { queryClient } from "@/shared/lib/queryClient";
 import { TradeLockNotice } from "./trade-lock-notice";
 import { TurnOffAutomaticButton } from "./turn-off-automatic-button";
-
-// O botão tem a conta e as leituras dele; o aviso só decide o que entrega a ele
-vi.mock("./turn-off-automatic-button", () => ({ TurnOffAutomaticButton: () => null }));
 
 function renderNotice(lock: Parameters<typeof TradeLockNotice>[0]["lock"]) {
   let tree: ReactElement | null = null;
