@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BookOpen, Lightbulb } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
+import { PlaybackContext } from "../figure/motion-core";
 import { usePlayer } from "../hooks/usePlayer";
 import { docsUrl } from "@/shared/lib/docs-url";
 import type { Topic } from "../lib/topics";
@@ -15,8 +16,10 @@ import { TopicVerdict } from "./topic-verdict";
 export function TopicView({ topic }: { topic: Topic }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  // Com o ponteiro ou o foco sobre o palco, a animação espera no trecho em que está
-  const player = usePlayer(topic, hovered || focused);
+  // A tela de verdade do passo a passo espera quem está com o ponteiro nela; a figura do conceito só se assiste
+  const player = usePlayer(topic, focused || (hovered && topic.kind === "howto"));
+  const { halted, seek } = player;
+  const playback = useMemo(() => ({ halted, seek }), [halted, seek]);
 
   return (
     <div className="grid h-full grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-7 px-7 py-6 short:py-4">
@@ -28,7 +31,9 @@ export function TopicView({ topic }: { topic: Topic }) {
         onFocus={() => setFocused(true)}
         onBlur={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
       >
-        <TopicIllustration topic={topic} beat={player.beat} run={player.run} />
+        <PlaybackContext value={playback}>
+          <TopicIllustration topic={topic} beat={player.beat} run={player.run} />
+        </PlaybackContext>
       </div>
 
       {/* Texto */}

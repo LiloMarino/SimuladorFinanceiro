@@ -10,7 +10,7 @@ const MAX_TICK_SECONDS = 0.5;
 
 /**
  * Reprodução da animação de um tópico: o trecho em cena é sempre um dos `beats` do tópico.
- * `held` segura o avanço (ponteiro ou foco sobre o palco) sem mudar o estado de tocando do botão.
+ * `held` segura o avanço (o jogador está com o palco nas mãos) sem mudar o estado de tocando do botão.
  */
 export function usePlayer(topic: Topic, held: boolean) {
   const reduced = usePrefersReducedMotion();
@@ -43,6 +43,10 @@ export function usePlayer(topic: Topic, held: boolean) {
     playing: state.playing,
     ended,
     run: state.run,
+    /** Pausado ou segurado no meio: a cena para junto. No fim, ela termina o próprio movimento. */
+    halted: !running && !ended,
+    /** Quantas vezes o relógio saltou para um passo. */
+    seek: state.seek,
     /** Pausa e retoma; ao fim da animação, recomeça. */
     toggle: () => dispatch({ type: "toggle" }),
     /** Quanto do passo já passou, de 0 a 1. */

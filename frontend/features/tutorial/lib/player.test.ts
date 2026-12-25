@@ -23,11 +23,11 @@ const timeline: Timeline = {
 };
 
 const reduce = playerReducer(timeline);
-const playing: PlayerState = { elapsed: 0, playing: true, run: 0 };
+const playing: PlayerState = { elapsed: 0, playing: true, run: 0, seek: 0 };
 
 describe("initialPlayerState", () => {
   it("começa do zero tocando", () => {
-    expect(initialPlayerState(timeline, false)).toEqual({ elapsed: 0, playing: true, run: 0 });
+    expect(initialPlayerState(timeline, false)).toEqual({ elapsed: 0, playing: true, run: 0, seek: 0 });
   });
 
   it("com movimento reduzido abre parado no último trecho", () => {
@@ -50,7 +50,7 @@ describe("tempo corrido", () => {
   it("para no último trecho sem voltar ao zero", () => {
     const state = reduce({ ...playing, elapsed: 9.8 }, { type: "tick", seconds: 0.5 });
 
-    expect(state).toEqual({ elapsed: 10, playing: false, run: 0 });
+    expect(state).toEqual({ elapsed: 10, playing: false, run: 0, seek: 0 });
     expect(beatAt(timeline, state.elapsed)).toBe(3);
     expect(isRunning(state, timeline, false)).toBe(false);
   });
@@ -73,10 +73,10 @@ describe("pausa", () => {
 
 describe("Rever", () => {
   it("recomeça do primeiro trecho e conta a nova volta", () => {
-    const ended: PlayerState = { elapsed: 10, playing: false, run: 2 };
+    const ended: PlayerState = { elapsed: 10, playing: false, run: 2, seek: 0 };
     const state = reduce(ended, { type: "toggle" });
 
-    expect(state).toEqual({ elapsed: 0, playing: true, run: 3 });
+    expect(state).toEqual({ elapsed: 0, playing: true, run: 3, seek: 0 });
   });
 });
 
@@ -86,8 +86,8 @@ describe("saltar para um passo", () => {
   });
 
   it("depois do fim volta a tocar; pausado continua pausado", () => {
-    const ended: PlayerState = { elapsed: 10, playing: false, run: 0 };
-    const paused: PlayerState = { elapsed: 3, playing: false, run: 0 };
+    const ended: PlayerState = { elapsed: 10, playing: false, run: 0, seek: 0 };
+    const paused: PlayerState = { elapsed: 3, playing: false, run: 0, seek: 0 };
 
     expect(reduce(ended, { type: "jump", start: 4 }).playing).toBe(true);
     expect(reduce(paused, { type: "jump", start: 4 }).playing).toBe(false);

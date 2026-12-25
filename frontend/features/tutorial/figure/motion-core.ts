@@ -1,5 +1,11 @@
-import { animate, useMotionValue, useMotionValueEvent, type MotionValue } from "motion/react";
-import { createContext, useContext, useEffect, useEffectEvent, useState } from "react";
+import {
+  animate,
+  useMotionValue,
+  useMotionValueEvent,
+  type AnimationPlaybackControls,
+  type MotionValue,
+} from "motion/react";
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 
 /** Molas das peças que entram: a viva para chips, selos e nós, a suave para barras e cartões grandes. */
@@ -12,6 +18,9 @@ export type TweenEase = "easeOut" | "easeInOut" | "linear";
 
 /** A figura parada (imagem de reserva) mostra o valor final de cada trecho, sem animação. */
 export const StillContext = createContext(false);
+
+/** O reprodutor visto pela cena: ela anda junto com o relógio dele e volta ao começo do trecho a cada salto. */
+export const PlaybackContext = createContext({ halted: false, seek: 0 });
 
 /** Com a imagem parada ou com o sistema pedindo menos movimento, tudo chega direto ao valor final. */
 export function useInstantMotion() {
@@ -64,24 +73,35 @@ export function useTweenNumber(target: number, seconds: number, ease: TweenEase 
 
 /**
  * Relógio de uma cena desenhada quadro a quadro: a cada trecho salta para `from` e corre até `to`, um segundo por
- * segundo. A figura parada ou com menos movimento fica no fim do trecho.
+ * segundo, enquanto o reprodutor anda. A figura parada ou com menos movimento fica no fim do trecho.
  */
 export function useSceneClock(from: number, to: number) {
   const instant = useInstantMotion();
+  const { halted, seek } = useContext(PlaybackContext);
   const value = useMotionValue(instant ? to : from);
+  const controls = useRef<AnimationPlaybackControls>(null);
   const run = useEffectEvent(() => {
     if (instant) {
       value.jump(to);
       return undefined;
     }
     value.jump(from);
-    return animate(value, to, { duration: to - from, ease: "linear" });
+    const clock = animate(value, to, { duration: to - from, ease: "linear" });
+    if (halted) clock.pause();
+    return clock;
   });
 
   useEffect(() => {
-    const controls = run();
-    return () => controls?.stop();
-  }, [from]);
+    const clock = run();
+    controls.current = clock ?? null;
+    return () => clock?.stop();
+  }, [from, seek]);
+
+  useEffect(() => {
+    const clock = controls.current;
+    if (halted) clock?.pause();
+    else if (clock?.state === "paused") clock.play();
+  }, [halted]);
 
   return useMotionNumber(value);
 }
