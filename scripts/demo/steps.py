@@ -160,6 +160,17 @@ def reload_quietly(director: Director, page: Page) -> None:
     page.reload()
 
 
+def close_edition(page: Page) -> None:
+    """
+    A edição extra do resultado abre sozinha enquanto a partida está pausada por ele,
+    inclusive depois de recarregar a página.
+    """
+    dialog = page.get_by_role("dialog").filter(has_text="EDIÇÃO EXTRA")
+    dialog.wait_for()
+    page.keyboard.press("Escape")
+    dialog.wait_for(state="hidden")
+
+
 def unlock(page: Page, *codes: str) -> None:
     """As conquistas desbloqueadas fora de cena deixam o vídeo sem o aviso delas."""
     nickname = demo_settings()["host"]["nickname"]

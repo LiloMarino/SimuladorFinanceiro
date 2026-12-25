@@ -32,7 +32,7 @@ A tela **Eleição** (a página "Eleição de `<mês/ano>`") tem três abas para
 - **Corrida**: a pesquisa, o ranking e, entre os turnos, o resultado do 1º turno e a pesquisa do 2º.
 - **Campanha do `<sigla>`**: a contribuição do partido, as ações de campanha e o histórico.
 
-![Fundando um partido, fazendo uma ação de campanha e acompanhando a corrida até o resultado do 1º turno](/demo/gifs/government.gif)
+![Fundando um partido, fazendo uma ação de campanha e acompanhando a corrida até a edição extra do jornal com o resultado do 1º turno](/demo/gifs/government.gif)
 
 ## Partidos
 
@@ -86,7 +86,7 @@ A tela **Mapa** divide o Brasil em 27 estados e 5 regiões e pinta cada lugar co
 | Aprovação | 5 | A aprovação do governo em cada lugar |
 | Onde vive cada grupo | 6 | Onde cada grupo de eleitores pesa mais |
 
-![O Mapa trocando de lente: quem lidera, desempenho, variação e onde vive cada grupo](/demo/gifs/map.gif)
+![O Mapa trocando de lente: quem venceu, desempenho, variação e onde vive cada grupo](/demo/gifs/map.gif)
 
 Desempenho, Variação e Rejeição usam um partido em foco, que você escolhe no próprio cartão. A lente que ainda não tem dados aparece com um cadeado, com o motivo escrito ("abre em 7 out", "precisa de 2 pesquisas"), e o cartão **Indisponíveis agora** lista todas. As teclas 1 a 6 trocam de lente e as setas esquerda e direita percorrem a linha do tempo das pesquisas.
 

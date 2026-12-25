@@ -34,6 +34,7 @@ from scripts.demo.steps import (
     back_to_lobby,
     card,
     change_rules,
+    close_edition,
     debug,
     government_entry,
     guided_order,
@@ -342,9 +343,9 @@ def government(director: Director, page: Page) -> None:
         director.click(page.get_by_role("tab", name=re.compile("Corrida")))
         director.wait(1.0)
         director.click(speed(page, 100))
-        page.get_by_role("heading", name="Resultado do 1º turno").wait_for(
-            timeout=60_000
-        )
+        # O 1º turno pausa a partida e abre a edição extra do jornal
+        page.get_by_role("dialog").get_by_text("EDIÇÃO EXTRA").wait_for(timeout=60_000)
+        director.wait(3.5)
 
 
 def backtest(director: Director, page: Page) -> None:
@@ -377,7 +378,7 @@ def backtest(director: Director, page: Page) -> None:
 
 def election_map(director: Director, page: Page) -> None:
     """Na campanha que o governo deixou, três lentes do mapa."""
-    page.keyboard.press("Escape")
+    close_edition(page)
     election = sidebar(page, re.compile("^Eleição")).first
     preload(director, sidebar(page, "Mapa"), election)
     with director.scene("map"):
@@ -393,6 +394,7 @@ def president(director: Director, page: Page) -> None:
     """O presidente propõe uma medida, lê a prévia e acompanha o voto no Congresso."""
     debug(page, f"give_presidency {demo_settings()['host']['nickname']}")
     reload_quietly(director, page)
+    close_edition(page)
     preload(director, government_entry(page), sidebar(page, "Carteira"))
     with director.scene("president"):
         director.click(government_entry(page))

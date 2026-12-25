@@ -16,7 +16,7 @@ Só funda quem não tem gestora: quem já gere uma não funda outra, e a gestora
 
 A página **Fundar uma gestora** pede quatro coisas: o **nome e a sigla** da cota, que não mudam depois; **o que sai da carteira**, em caixa e ações, que você também pode levar mais tarde; as **taxas**, até o teto da partida; e o [**tipo de risco**](#alavancar-pela-gestora). O cartão **Como a gestora nasce** mostra quantas cotas você recebe.
 
-![Fundando a Aurora Gestão em três passos e vendo a gestora na lista da sala](/demo/gifs/fund.gif)
+![Fundando a Aurora Gestão, do nome e do caixa às taxas, e vendo a gestora na lista da sala](/demo/gifs/fund.gif)
 
 A gestora nasce fechada: só você é cotista. Para a sala poder comprar, a aba **Suas ações** mostra três passos, nesta ordem:
 

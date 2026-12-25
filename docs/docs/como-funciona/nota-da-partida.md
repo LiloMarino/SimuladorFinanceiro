@@ -51,7 +51,7 @@ As faixas são fixas, iguais em toda partida, então a nota de partidas diferent
 
 Cerca de 100 pontos num eixo é um desempenho bom, então perto de 400 é ir bem em tudo. Na tela, cada eixo aparece numa barra, e o 100 marca o "bom".
 
-![A nota de 292 pontos, com Retorno 87, Risco 83, Consistência 62 e Eficiência 59](/demo/screens/match-score.png)
+![A nota de 293 pontos, com Retorno 88, Risco 83, Consistência 62 e Eficiência 61](/demo/screens/match-score.png)
 
 Exemplo com os números de um jogador:
 

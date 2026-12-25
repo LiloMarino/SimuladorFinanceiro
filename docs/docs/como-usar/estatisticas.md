@@ -43,7 +43,7 @@ O conteúdo do fechamento depende do tipo de partida:
 - Aquisição hostil: vence quem sobrou depois das assembleias. Se a data final chegar com mais de um de pé, vence o maior patrimônio.
 - Viver de renda: mostra quem alcançou a meta de independência financeira.
 
-![A nota de 292 pontos, com as partes de retorno, risco, consistência e eficiência](/demo/screens/match-score.png)
+![A nota de 293 pontos, com as partes de retorno, risco, consistência e eficiência](/demo/screens/match-score.png)
 
 A mesma tela abre depois, para qualquer partida salva, pelo botão **Resultado** na lista de simulações salvas do lobby. O backtest de estratégias tem um resultado próprio, descrito em [Backtest](./backtest.md).
 

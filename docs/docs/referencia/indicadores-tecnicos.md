@@ -99,7 +99,7 @@ Um saldo de volume que soma o volume dos dias de alta e subtrai o dos dias de qu
 
 O card embaixo do gráfico lê, no fechamento do dia, os **7 indicadores que apontam um lado**: MMS, MME, Bollinger, IFR, MACD, estocástico e OBV. Ele lê todos, ligados no gráfico ou não, com os parâmetros do seletor, inclusive os editados. Se houver mais de uma média do mesmo tipo, o resumo lê a primeira da lista.
 
-![O Resumo técnico marcando Compra, com 4 de 7 indicadores](/demo/screens/technical-summary.png)
+![O Resumo técnico marcando Neutro, com 3 dos 7 indicadores em compra e 3 em venda](/demo/screens/technical-summary.png)
 
 As leituras ficam em duas colunas: **Médias e faixa** e **Osciladores**. Cada linha traz o valor do dia, a leitura (**Compra**, **Neutro**, **Venda** ou **Sem lado**) e o porquê. Com o mouse sobre a linha aparece a regra completa.
 
@@ -188,7 +188,7 @@ No card do gráfico, embaixo dele, a seção **Padrões neste período** lista c
 
 O desafio da vela é um minijogo do [lobby](../como-usar/lobby.md), para jogar enquanto a partida não começa. Dentro da partida ficam os marcadores de padrão, o card **E se ele acertou?** e a lista de padrões.
 
-![Uma pergunta do Desafio da vela, com o gráfico de um Engolfo de baixa e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
+![Uma pergunta do Desafio da vela, com o gráfico de uma Estrela da tarde e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
 
 ## Legendas nos indicadores
 

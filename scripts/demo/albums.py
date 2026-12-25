@@ -7,9 +7,11 @@ pelo Playwright e o tempo corre na velocidade máxima até a tela mostrar o que 
 
 import re
 import time
+from contextlib import suppress
 from urllib.parse import urljoin
 
 from playwright.sync_api import Locator, Page
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from scripts.demo.director import Director
 from scripts.demo.server import demo_settings
@@ -108,7 +110,8 @@ def play_until(director: Director, page: Page, date: str) -> None:
     """
     Corre a partida na velocidade máxima até o relógio do topo mostrar `date`. A 100x um
     mês passa num piscar, e a expressão aceita uma faixa deles. Os diálogos da eleição
-    pausam a partida: fechados, ela segue.
+    pausam a partida: fechados, ela segue. Eles abrem um instante depois da pausa, e o
+    clique que os encontra na frente é tentado de novo na volta seguinte.
     """
     clock = page.get_by_text(re.compile(rf"^(Pausado · )?\d{{2}} {date}"))
     pause_button = page.get_by_role("button", name="Pausar simulação")
@@ -119,7 +122,8 @@ def play_until(director: Director, page: Page, date: str) -> None:
         if dialog.count():
             page.keyboard.press("Escape")
         elif not pause_button.count():
-            speed(page, 100).click()
+            with suppress(PlaywrightTimeoutError):
+                speed(page, 100).click(timeout=2_000)
         director.wait(0.3)
     if pause_button.count():
         pause_button.click()

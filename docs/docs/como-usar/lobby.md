@@ -37,7 +37,7 @@ O cartão **Jogadores** lista quem está na sala, até 12 pessoas. Ao lado de ca
 
 Em partida nova, o host tem o botão **Adicionar bot**. No menu **⋯** de cada jogador humano, o host escolhe **Remover da sala**, e o jogo pede confirmação antes. Cada bot tem os botões **Configurar** e **Remover da sala**.
 
-![Adicionando um bot e depois um lote de quatro, que aparecem no cartão Jogadores](/demo/gifs/bots.gif)
+![Adicionando quatro bots de uma vez, que aparecem no cartão Jogadores](/demo/gifs/bots.gif)
 
 #### Adicionar bots
 
@@ -150,7 +150,7 @@ Um minijogo de "sobe ou desce?" para jogar com a sala enquanto a partida não co
 
 Cada pergunta mostra um recorte de 30 velas de um ativo e de uma época sorteados da base, terminando num padrão de vela com lado (o doji e o pião, que só mostram indecisão, ficam de fora). O ativo, a data e a escala de preço ficam escondidos: o eixo mostra só quanto o preço andou, em %, desde a primeira vela. Passar o mouse sobre o nome do padrão abre o desenho, o que ele significa e quantas vezes acertou na base. Os padrões estão em [Padrões de vela](../referencia/indicadores-tecnicos.md#padrões-de-vela).
 
-![A primeira pergunta do Desafio da vela, com o gráfico de um Engolfo de baixa e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
+![A primeira pergunta do Desafio da vela, com o gráfico de uma Estrela da tarde e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
 
 Uma rodada tem 10 perguntas, cada uma aberta por uns 8 segundos. Você responde com **▲ Sobe** ou **▼ Desce**, ou com as teclas ↑ e ↓, e pode trocar de resposta até a pergunta fechar. Enquanto está aberta, o placar mostra só quem já respondeu. Ao fechar, as 5 velas seguintes entram no gráfico, o resultado aparece em palavras, o ativo e a data são revelados e o voto de cada um surge no placar.
 
