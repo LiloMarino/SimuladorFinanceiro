@@ -13,11 +13,14 @@ export const OPTION_EXAMPLE = {
   put: { strike: 23, premium: 0.6 },
 } as const;
 
-/** O caminho da ação até o vencimento nos três finais: acima da call, entre os dois preços e abaixo da put. */
+/** Os preços até hoje. */
+export const OPTION_HISTORY = [24.3, 24.8, 24.5, 25.2, 24.9, 25.5, 25.3, 25.6, 25] as const;
+
+/** Os três finais, de hoje ao vencimento: acima da call, entre os dois preços e abaixo da put. */
 export const OPTION_PATHS = {
-  above: [25, 25.6, 25.2, 26.1, 26.8, 26.4, 27.5, 28.4, 28, 29.1, 29.9, 30.3, 31],
-  between: [25, 24.4, 24.9, 25.7, 26.5, 27.4, 27.9, 27.2, 26.6, 25.8, 25.5, 26.3, 26],
-  below: [25, 24.7, 25.3, 24.6, 23.9, 24.2, 23, 21.8, 22.1, 20.7, 19.6, 19.1, 18],
+  above: [25.6, 25.2, 26.1, 26.8, 26.4, 27.5, 28.4, 28, 29.1, 29.9, 30.3, 31],
+  between: [24.6, 25.1, 25.9, 26.5, 26.2, 26.7, 26.3, 25.6, 25.2, 25.8, 25.5, 26],
+  below: [24.7, 25.3, 24.6, 23.9, 24.2, 23, 21.8, 22.1, 20.7, 19.6, 19.1, 18],
 } as const;
 
 const { call: CALL, put: PUT, size: OPTION_SIZE } = OPTION_EXAMPLE;
@@ -39,8 +42,6 @@ export const HEDGE_PATHS = {
   rise: [39.6, 40.3, 40.1, 41, 41.7, 41.2, 42.1, 42.9, 42.5, 43.4, 43.1, 44, 44.8, 44.3, 45.3, 46],
 } as const;
 
-export type HedgeEnding = keyof typeof HEDGE_PATHS;
-
 /**
  * O resultado no vencimento com a ação nesse preço. `without` é o das ações sozinhas; `kept`, a parte da variação que
  * continua com o jogador depois do que a put paga; `withPut` desconta dela o prêmio (`cost`), que sai em qualquer final.
@@ -58,11 +59,13 @@ export function hedgeOutcome(last: number) {
 
 export const WRITE_EXAMPLE = { size: 100, price: 40, strike: 42, premium: 1 } as const;
 
-/** Os finais da venda da call: abaixo do preço combinado, acima dele e a continuação da alta. */
+export const WRITE_HISTORY = [39.2, 39.7, 39.4, 40.1, 39.8, 40.5, 40.3, 40.6, 40] as const;
+
+/** Os finais da venda da call, de hoje ao vencimento: abaixo do preço combinado, acima dele e a continuação da alta. */
 export const WRITE_PATHS = {
-  calm: [40, 39.4, 39.9, 40.8, 40.3, 41.1, 41.7, 41.2, 40.7, 41.5],
-  rise: [40, 40.7, 40.2, 41.4, 42.6, 43.5, 43, 45.1, 46.7, 48],
-  surge: [40, 41.5, 43.8, 43, 46.9, 50.2, 49.1, 53.6, 57.4, 60],
+  calm: [39.6, 40.2, 39.8, 40.7, 40.3, 41.1, 41.6, 41, 40.6, 41.2, 40.8, 41.5],
+  rise: [40.6, 40.2, 41.1, 41.8, 41.4, 42.6, 43.5, 43, 44.4, 45.9, 46.7, 48],
+  surge: [41, 42.6, 42.1, 44.3, 46.9, 46.2, 49.4, 51.8, 51, 54.7, 57.4, 60],
 } as const;
 
 /** O resultado de quem vendeu a call sem ter as ações, e o de quem as tinha. */

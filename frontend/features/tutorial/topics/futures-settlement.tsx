@@ -4,7 +4,6 @@ import { Figure } from "../figure/figure";
 import { signedMoney, signedNumber } from "../figure/format";
 import { useSceneClock } from "../figure/motion-core";
 import { Narrated, type NarrationLines } from "../figure/narrated";
-import { OutcomePanels, type Outcome } from "../figure/option-story";
 import { SceneDot, ScenePath, ScenePill } from "../figure/scene-chart";
 import { glide, kick, lerp, lineScale, linear, settle, track } from "../figure/scene-math";
 import { Block, Bounce, Coin, Hatch, Rule } from "../figure/shapes";
@@ -25,7 +24,6 @@ const { points: POINTS, pointValue: POINT_VALUE, cash: CASH, moves: MOVES, bet: 
 const FREE = CASH - FUTURE_GUARANTEE;
 const BET_RESULT = futureResult(BET);
 const HEDGE_RESULT = futureResult(HEDGE);
-const EDGE = 0.1;
 const TOTAL = FUTURE_DAILY.reduce((sum, daily) => sum + daily, 0);
 const UNPAID_ID = "futures-unpaid";
 const LOST_ID = "futures-lost";
@@ -34,7 +32,8 @@ const money = displayMoneyWhole;
 const whole = (value: number) => displayNumber(value, 0);
 const percent = (value: number) => displayPercent(value, 0);
 
-const [, DAILY, WAGER, SEESAW, CLOSING] = FUTURES_SETTLEMENT_TIMELINE.map((cue) => cue.start) as [
+const [, DAILY, WAGER, TURN, SEESAW, REVERSE] = FUTURES_SETTLEMENT_TIMELINE.map((cue) => cue.start) as [
+  number,
   number,
   number,
   number,
@@ -44,21 +43,19 @@ const [, DAILY, WAGER, SEESAW, CLOSING] = FUTURES_SETTLEMENT_TIMELINE.map((cue) 
 
 /** Os instantes da cena, em segundos. */
 const AT = {
-  value: 5.4,
-  guarantee: 10.4,
-  free: 16.2,
-  days: [DAILY + 5.4, DAILY + 10.4, DAILY + 15],
-  total: DAILY + 19.6,
-  up: WAGER + 4.6,
-  share: WAGER + 9.8,
-  down: WAGER + 13.6,
-  sell: WAGER + 19,
-  sold: SEESAW + 6,
-  fall: SEESAW + 10.8,
-  rise: SEESAW + 16.6,
-  still: SEESAW + 22,
-  wager: CLOSING + 8.6,
-  shield: CLOSING + 13,
+  value: 4.6,
+  guarantee: 8.8,
+  free: 14.4,
+  days: [DAILY + 5, DAILY + 9, DAILY + 12.8],
+  total: DAILY + 16.6,
+  up: WAGER + 3.2,
+  share: WAGER + 7,
+  down: TURN + 0.6,
+  sell: TURN + 5.4,
+  sold: SEESAW + 4.8,
+  fall: SEESAW + 9,
+  rise: REVERSE + 0.6,
+  still: REVERSE + 4.4,
 } as const;
 
 const LINES: NarrationLines = [
@@ -77,7 +74,7 @@ const LINES: NarrationLines = [
   [WAGER, "O contrato serve para **apostar** com pouco dinheiro."],
   [AT.up - 0.4, `O índice sobe ${percent(BET)}: ${whole(futurePoints(BET))} pontos, **${signedMoney(BET_RESULT)}**.`],
   [AT.share, `São **${percent(BET_RESULT / FUTURE_GUARANTEE)}** da garantia, com o índice andando só ${percent(BET)}.`],
-  [AT.down - 0.4, `Se ele cai ${percent(BET)}, a conta é a mesma, contra você: **${signedMoney(-BET_RESULT)}**.`],
+  [TURN, `Se ele cai ${percent(BET)}, a conta é a mesma, contra você: **${signedMoney(-BET_RESULT)}**.`],
   [AT.sell, "Quem espera a queda **vende** o contrato: ganha quando o índice cai e perde quando sobe."],
   [SEESAW, `Também serve para **proteger**. Você tem ${money(FUTURE_VALUE)} em ações que andam com o índice.`],
   [AT.sold - 0.4, "Você vende 1 contrato, do mesmo tamanho. Ele puxa para o lado contrário."],
@@ -85,20 +82,9 @@ const LINES: NarrationLines = [
     AT.fall - 0.4,
     `O índice cai ${percent(HEDGE)}: as ações perdem ${money(HEDGE_RESULT)}, e o contrato ganha o mesmo.`,
   ],
-  [AT.rise - 0.4, `Se ele sobe ${percent(HEDGE)}, as ações ganham, e o contrato perde.`],
+  [REVERSE, `Se ele sobe ${percent(HEDGE)}, as ações ganham, e o contrato perde.`],
   [AT.still, "O total não sai do lugar: a proteção segura a perda **e também o ganho**."],
-  [CLOSING, `Os dois usos, com o índice indo de ${signedNumber(-EDGE * 100, 0)}% a ${signedNumber(EDGE * 100, 0)}%.`],
-  [AT.wager, `Na aposta, ${percent(EDGE)} do índice viram ${money(futureResult(EDGE))}: dois terços da garantia.`],
-  [AT.shield, "Na proteção, o resultado fica em R$ 0 para qualquer lado."],
-];
-
-const OUTCOMES: readonly Outcome[] = [
-  { title: "Apostar na alta", result: (move) => futureResult(move / 100) },
-  {
-    title: "Proteger as ações",
-    result: () => 0,
-    limit: { value: 0, label: "ações + contrato", tone: "good", anchor: "start", from: -8 },
-  },
+  [REVERSE + 7.6, "A aposta multiplica o movimento do índice. A proteção o anula."],
 ];
 
 /** O futuro do índice: a garantia, o acerto de cada dia no caixa e os dois usos dele, apostar e proteger. */
@@ -127,17 +113,6 @@ function Scene({ beat }: { beat: number }) {
           <Days t={t} {...size} />
           <Wager t={t} {...size} />
           <Seesaw t={t} {...size} />
-          <OutcomePanels
-            t={t}
-            at={CLOSING}
-            outcomes={OUTCOMES}
-            prices={[-EDGE * 100, EDGE * 100]}
-            results={[-2_900, 2_900]}
-            ticks={[-10, -5, 0, 5, 10]}
-            tickLabel={(tick) => `${signedNumber(tick, 0)}%`}
-            caption="quanto o índice andou"
-            {...size}
-          />
         </>
       )}
     </Narrated>
@@ -538,7 +513,7 @@ function Wager({ t, width, height }: PartProps) {
 
 /** A proteção: as ações de um lado, o contrato vendido do outro, e o total parado no meio. */
 function Seesaw({ t, width, height }: PartProps) {
-  const opacity = present(t, SEESAW, CLOSING);
+  const opacity = present(t, SEESAW, Infinity);
   if (opacity <= 0) return null;
 
   const move = track(t, [
@@ -553,6 +528,7 @@ function Seesaw({ t, width, height }: PartProps) {
   const arm = width * 0.31;
   const pivot = height * 0.68;
   const angle = (move / HEDGE) * 13;
+  // Na alta o ângulo é positivo: a barra gira no sentido horário, o lado das ações sobe e o do contrato desce
   const lift = Math.sin((angle * Math.PI) / 180) * arm;
   const moving = settle(t, AT.fall + 0.3);
   const box = { width: 142, height: Math.min(76, height * 0.17) };
@@ -598,7 +574,7 @@ function Seesaw({ t, width, height }: PartProps) {
         x2={center + arm + 40}
         y1={pivot}
         y2={pivot}
-        transform={`rotate(${-angle} ${center} ${pivot})`}
+        transform={`rotate(${angle} ${center} ${pivot})`}
         strokeLinecap="round"
         className="stroke-foreground stroke-[7]"
       />
@@ -608,7 +584,7 @@ function Seesaw({ t, width, height }: PartProps) {
         const bottom = y - 5 - (1 - shown) * 40;
         const top = bottom - box.height;
         return (
-          <g key={name} opacity={shown} transform={`rotate(${-angle} ${x} ${bottom})`}>
+          <g key={name} opacity={shown} transform={`rotate(${angle} ${x} ${bottom})`}>
             <Block x={x - box.width / 2} y={top} width={box.width} height={box.height} radius={8} className={fill} />
             <SvgText
               kind="strong"

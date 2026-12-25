@@ -31,9 +31,9 @@ describe("opções: call e put", () => {
     expect(callResult(last(OPTION_PATHS.between))).toBeCloseTo(-80);
   });
 
-  it("a ação passa do preço da call no caminho e termina abaixo dele", () => {
-    expect(Math.max(...OPTION_PATHS.between)).toBeGreaterThan(OPTION_EXAMPLE.call.strike);
-    expect(last(OPTION_PATHS.between)).toBeLessThan(OPTION_EXAMPLE.call.strike);
+  it("no final do meio, a ação fica entre os dois preços combinados do começo ao fim", () => {
+    expect(Math.max(...OPTION_PATHS.between)).toBeLessThan(OPTION_EXAMPLE.call.strike);
+    expect(Math.min(...OPTION_PATHS.between)).toBeGreaterThan(OPTION_EXAMPLE.put.strike);
   });
 
   it("a put ganha R$ 440 a R$ 18, e no meio as duas perdem só o prêmio", () => {

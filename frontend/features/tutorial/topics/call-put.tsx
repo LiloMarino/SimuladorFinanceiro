@@ -1,10 +1,19 @@
 import { displayMoney, displayMoneyWhole } from "@/shared/lib/utils/display";
 import { Figure } from "../figure/figure";
+import { signedMoney } from "../figure/format";
 import { useSceneClock } from "../figure/motion-core";
 import { Narrated, type NarrationLines } from "../figure/narrated";
-import { OptionStory, OutcomePanels, type OptionChapter, type Outcome } from "../figure/option-story";
+import { OptionScene, type OptionScript } from "../figure/option-scene";
 import { CALL_PUT_TIMELINE } from "../lib/concept-examples";
-import { callPays, callResult, OPTION_EXAMPLE, OPTION_PATHS, putPays, putResult } from "../lib/derivative-examples";
+import {
+  callPays,
+  callResult,
+  OPTION_EXAMPLE,
+  OPTION_HISTORY,
+  OPTION_PATHS,
+  putPays,
+  putResult,
+} from "../lib/derivative-examples";
 import type { IllustrationProps } from "../lib/topics";
 
 const { size: SIZE, call: CALL, put: PUT } = OPTION_EXAMPLE;
@@ -17,154 +26,173 @@ const CALL_COST = CALL.premium * SIZE;
 const PUT_COST = PUT.premium * SIZE;
 
 const money = displayMoneyWhole;
-const [, , SHORT_OF, MIRROR, CLOSING] = CALL_PUT_TIMELINE.map((cue) => cue.start) as [
+const [, RISE, MISS, MIRROR, FALL, MIDDLE] = CALL_PUT_TIMELINE.map((cue) => cue.start) as [
+  number,
   number,
   number,
   number,
   number,
   number,
 ];
-
-/** Os instantes da cena, em segundos. */
-const AT = {
-  call: 4.6,
-  expiry: 8.8,
-  premium: 12.4,
-  rise: 18,
-  paid: 24,
-  won: 30.2,
-  miss: SHORT_OF + 1,
-  worthless: SHORT_OF + 7.2,
-  lost: SHORT_OF + 11.4,
-  putPremium: MIRROR + 4.2,
-  fall: MIRROR + 8.6,
-  putPaid: MIRROR + 14.2,
-  putWon: MIRROR + 20.4,
-  middle: CLOSING + 8.4,
-  most: CLOSING + 13.4,
-} as const;
 
 const LINES: NarrationLines = [
   [0, "Uma **opção** é um contrato sobre uma ação, com preço e data combinados."],
-  [AT.call - 0.2, `A **call** é o direito de **comprar**: aqui, a ${money(CALL.strike)}.`],
-  [AT.expiry - 0.2, "Ela vale para uma data, o **vencimento**: daqui a 1 mês."],
   [
-    AT.premium,
-    `Custa ${displayMoney(CALL.premium)} por ação. Para ${SIZE} ações, ${money(CALL_COST)}: é o **prêmio**.`,
+    3.8,
+    `A **call** é o direito de **comprar**: aqui, a ${money(CALL.strike)} daqui a um mês, o dia do **vencimento**.`,
   ],
-  [AT.rise - 0.5, `A ação sobe e termina a ${money(ABOVE)}.`],
+  [8.8, `Custa ${displayMoney(CALL.premium)} por ação. Para ${SIZE} ações, ${money(CALL_COST)}: é o **prêmio**.`],
+  [RISE, `A ação sobe e termina a ${money(ABOVE)}.`],
   [
-    AT.paid,
+    RISE + 4.2,
     `A call paga o que passou dos ${money(CALL.strike)}: ${money(CALL_PAID)} por ação, **${money(CALL_PAID * SIZE)}**.`,
   ],
-  [AT.won, `Com o prêmio na conta, você ganhou **${money(callResult(ABOVE))}**.`],
-  [SHORT_OF, `Outro final: a ação termina a ${money(BETWEEN)}.`],
-  [AT.worthless, `Subiu, mas não passou dos ${money(CALL.strike)}: a call vence **sem valor**.`],
-  [AT.lost, `Você perde o prêmio inteiro, **${money(CALL_COST)}**, e nada além dele.`],
-  [MIRROR, `A **put** é o espelho: o direito de **vender**. Aqui, a ${money(PUT.strike)}.`],
-  [AT.putPremium, `O prêmio dela é de ${displayMoney(PUT.premium)} por ação: ${money(PUT_COST)}.`],
-  [AT.fall - 0.4, `A ação cai e termina a ${money(BELOW)}.`],
+  [RISE + 8, `Tirando o prêmio, você ganhou **${money(callResult(ABOVE))}**.`],
+  [MISS, `Outro final: a ação termina a ${money(BETWEEN)}.`],
+  [MISS + 4, `Subiu, mas não passou dos ${money(CALL.strike)}: a call vence **sem valor**.`],
+  [MISS + 7.8, `Você perde o prêmio inteiro, **${money(CALL_COST)}**, e nada além dele.`],
+  [MIRROR, `A **put** é o contrário: o direito de **vender**. Aqui, a ${money(PUT.strike)}.`],
+  [MIRROR + 4.6, `O prêmio dela é de ${displayMoney(PUT.premium)} por ação: ${money(PUT_COST)}.`],
+  [FALL, `A ação cai e termina a ${money(BELOW)}.`],
   [
-    AT.putPaid,
+    FALL + 4.2,
     `A put paga o que faltou para os ${money(PUT.strike)}: ${money(PUT_PAID)} por ação, **${money(PUT_PAID * SIZE)}**.`,
   ],
-  [AT.putWon, `Com o prêmio na conta, você ganhou **${money(putResult(BELOW))}**.`],
-  [CLOSING, "As duas lado a lado, com a ação terminando em cada preço."],
-  [AT.middle, "A call ganha na alta; a put, na queda. No meio, as duas perdem o prêmio."],
-  [AT.most, "Quem compra uma opção perde, no máximo, o que pagou por ela."],
+  [FALL + 8, `Tirando o prêmio, você ganhou **${money(putResult(BELOW))}**.`],
+  [MIDDLE, `E se a ação ficar no meio, a ${money(BETWEEN)}?`],
+  [
+    MIDDLE + 4,
+    `Ela não caiu até os ${money(PUT.strike)}: a put vence **sem valor**, e você perde os ${money(PUT_COST)}.`,
+  ],
+  [MIDDLE + 8.6, "A call ganha na alta; a put, na queda. No meio, cada uma perde só o prêmio."],
 ];
 
-const BAND = { top: 33, bottom: 16, ticks: [20, 25, 30] };
+const CALL_RANGE = [22.6, 31.6] as const;
+const PUT_RANGE = [17.2, 28.4] as const;
 
-const BUY_CALL = {
-  band: BAND,
-  strike: CALL.strike,
-  strikeLabel: `call: comprar a ${money(CALL.strike)}`,
-  side: "above",
-  areaTone: "good",
-} as const;
+/** A conta de quem comprou a opção: o que ela paga menos o prêmio. */
+const bought = (slot: 0 | 1, at: number, price: number, name: string, paid: number, cost: number, until?: number) => ({
+  slot,
+  at,
+  ...(until === undefined ? {} : { until }),
+  label: `a ${displayMoney(price)}`,
+  mark: "dot" as const,
+  terms: [
+    { at: at + 0.4, text: signedMoney(paid), note: `a ${name} paga`, source: "measure" as const },
+    { at: at + 3.2, text: signedMoney(-cost), note: "prêmio", source: "premium" as const },
+  ],
+  resultAt: at + 4.4,
+  result: paid - cost,
+});
 
-const CHAPTERS: readonly OptionChapter[] = [
-  {
-    ...BUY_CALL,
-    at: 0,
-    run: AT.rise,
-    runFor: 4.8,
-    path: OPTION_PATHS.above,
-    strikeAt: AT.call + 0.4,
-    brackets: [
-      {
-        from: CALL.strike,
-        to: ABOVE,
-        at: AT.paid + 0.4,
-        tone: "good",
-        label: [`${money(CALL_PAID)} por ação`, "a call paga"],
+const SCRIPT: OptionScript = {
+  history: OPTION_HISTORY,
+  horizon: "um mês",
+  opening: [22.6, 27.6],
+  contracts: [
+    {
+      from: 3.4,
+      at: 4.2,
+      fold: RISE,
+      range: [20.2, 29.2],
+      strike: CALL.strike,
+      side: "above",
+      label: `call de ${displayMoney(CALL.strike)}`,
+      title: "Direito de comprar",
+      name: "Call: o direito de comprar",
+      namedAt: 5.4,
+      terms: [
+        { label: "ações", value: String(SIZE) },
+        { label: "preço combinado", value: displayMoney(CALL.strike) },
+        { label: "vencimento", value: "em um mês" },
+      ],
+      premium: { at: 9, sum: `${displayMoney(CALL.premium)} × ${SIZE} =`, total: money(CALL_COST), flow: "pays" },
+    },
+    {
+      from: MIRROR,
+      at: MIRROR + 0.8,
+      fold: FALL,
+      range: [15.8, 26.2],
+      strike: PUT.strike,
+      side: "below",
+      label: `put de ${displayMoney(PUT.strike)}`,
+      title: "Direito de vender",
+      name: "Put: o direito de vender",
+      namedAt: MIRROR + 2,
+      terms: [
+        { label: "ações", value: String(SIZE) },
+        { label: "preço combinado", value: displayMoney(PUT.strike) },
+        { label: "vencimento", value: "em um mês" },
+      ],
+      premium: {
+        at: MIRROR + 4.8,
+        sum: `${displayMoney(PUT.premium)} × ${SIZE} =`,
+        total: money(PUT_COST),
+        flow: "pays",
       },
-    ],
-    terms: [
-      { label: "prêmio", value: -CALL_COST, at: AT.premium + 1.8 },
-      { label: "a call paga", value: CALL_PAID * SIZE, at: AT.paid + 3.6, paid: true },
-    ],
-    result: { label: "resultado", at: AT.won + 0.4 },
-  },
-  {
-    ...BUY_CALL,
-    at: SHORT_OF,
-    run: AT.miss,
-    runFor: 4.8,
-    path: OPTION_PATHS.between,
-    strikeAt: SHORT_OF,
-    ending: { text: "sem valor", tone: "bad", at: AT.worthless + 0.4 },
-    terms: [
-      { label: "prêmio", value: -CALL_COST, at: SHORT_OF + 0.4 },
-      { label: "a call paga", value: 0, at: AT.worthless + 1 },
-    ],
-    result: { label: "resultado", at: AT.lost + 0.4 },
-  },
-  {
-    band: BAND,
-    strike: PUT.strike,
-    strikeLabel: `put: vender a ${money(PUT.strike)}`,
-    side: "below",
-    areaTone: "good",
-    at: MIRROR,
-    run: AT.fall,
-    runFor: 4.8,
-    path: OPTION_PATHS.below,
-    strikeAt: MIRROR + 0.6,
-    brackets: [
-      {
-        from: PUT.strike,
-        to: BELOW,
-        at: AT.putPaid + 0.4,
-        tone: "good",
-        label: [`${money(PUT_PAID)} por ação`, "a put paga"],
-      },
-    ],
-    terms: [
-      { label: "prêmio", value: -PUT_COST, at: AT.putPremium + 0.8 },
-      { label: "a put paga", value: PUT_PAID * SIZE, at: AT.putPaid + 3.6, paid: true },
-    ],
-    result: { label: "resultado", at: AT.putWon + 0.4 },
-  },
-];
+    },
+  ],
+  endings: [
+    {
+      at: RISE,
+      run: RISE + 1,
+      runFor: 3,
+      path: OPTION_PATHS.above,
+      range: CALL_RANGE,
+      areas: [{ from: CALL.strike, to: ABOVE, tone: "success", hatched: true }],
+      measures: [
+        {
+          from: CALL.strike,
+          to: ABOVE,
+          tone: "good",
+          at: RISE + 4.4,
+          lines: ["a call paga", `${displayMoney(CALL_PAID)} × ${SIZE}`, `= ${money(CALL_PAID * SIZE)}`],
+        },
+      ],
+    },
+    {
+      at: MISS,
+      run: MISS + 0.9,
+      runFor: 3,
+      path: OPTION_PATHS.between,
+      range: CALL_RANGE,
+      expires: { at: MISS + 4.4, text: "a call vence sem valor" },
+    },
+    {
+      at: FALL,
+      run: FALL + 1,
+      runFor: 3,
+      path: OPTION_PATHS.below,
+      range: PUT_RANGE,
+      areas: [{ from: PUT.strike, to: BELOW, tone: "success", hatched: true }],
+      measures: [
+        {
+          from: PUT.strike,
+          to: BELOW,
+          tone: "good",
+          at: FALL + 4.4,
+          lines: ["a put paga", `${displayMoney(PUT_PAID)} × ${SIZE}`, `= ${money(PUT_PAID * SIZE)}`],
+        },
+      ],
+    },
+    {
+      at: MIDDLE,
+      run: MIDDLE + 0.9,
+      runFor: 3,
+      path: OPTION_PATHS.between,
+      range: PUT_RANGE,
+      expires: { at: MIDDLE + 4.4, text: "a put vence sem valor" },
+    },
+  ],
+  sums: [
+    bought(0, RISE + 5.4, ABOVE, "call", CALL_PAID * SIZE, CALL_COST, MIRROR),
+    bought(1, MISS + 5, BETWEEN, "call", 0, CALL_COST, MIRROR),
+    bought(0, FALL + 5.4, BELOW, "put", PUT_PAID * SIZE, PUT_COST),
+    bought(1, MIDDLE + 4.8, BETWEEN, "put", 0, PUT_COST),
+  ],
+};
 
-const OUTCOMES: readonly Outcome[] = [
-  {
-    title: "Comprou a call",
-    result: callResult,
-    bend: CALL.strike,
-    limit: { value: -CALL_COST, label: `perde no máximo ${money(CALL_COST)}`, tone: "bad", anchor: "start", from: 19 },
-  },
-  {
-    title: "Comprou a put",
-    result: putResult,
-    bend: PUT.strike,
-    limit: { value: -PUT_COST, label: `perde no máximo ${money(PUT_COST)}`, tone: "bad", anchor: "end", from: 25 },
-  },
-];
-
-/** A call e a put até o vencimento: quando pagam, quando vencem sem valor e o limite da perda de quem compra. */
+/** A call e a put, do contrato ao vencimento: quando pagam, quando vencem sem valor e a conta de cada final. */
 export default function CallPutIllustration({ beat, still = false }: IllustrationProps) {
   return (
     <Figure.Frame still={still}>
@@ -180,28 +208,9 @@ function Scene({ beat }: { beat: number }) {
     <Narrated
       t={t}
       lines={LINES}
-      label="Preço da ação até o vencimento, com a call e a put, e o resultado de quem comprou cada uma"
+      label="Preço da ação até o vencimento, com a call e depois a put, e a conta de quem comprou em cada final"
     >
-      {(size) => (
-        <>
-          <OptionStory
-            t={t}
-            chapters={CHAPTERS}
-            expiry={{ label: "em 1 mês", at: AT.expiry }}
-            leaves={CLOSING}
-            {...size}
-          />
-          <OutcomePanels
-            t={t}
-            at={CLOSING}
-            outcomes={OUTCOMES}
-            prices={[17, 33]}
-            results={[-140, 560]}
-            ticks={[18, 21, 24, 27, 30]}
-            {...size}
-          />
-        </>
-      )}
+      {(size) => <OptionScene t={t} script={SCRIPT} {...size} />}
     </Narrated>
   );
 }

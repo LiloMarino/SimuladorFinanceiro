@@ -4159,36 +4159,38 @@ export const FUND_MERGER_TIMELINE = storyline(
 
 export const CALL_PUT_TIMELINE = storyline(
   { until: 0 },
-  [0, 0, { until: 17.45 }],
-  [17.5, 1, { until: 34.95 }],
-  [35, 2, { until: 51.95 }],
-  [52, 3, { until: 77.95 }],
-  [78, 4, { until: 97 }],
+  [0, 0, { until: 13.95 }],
+  [14, 1, { until: 25.95 }],
+  [26, 2, { until: 37.95 }],
+  [38, 3, { until: 47.95 }],
+  [48, 4, { until: 59.95 }],
+  [60, 5, { until: 73 }],
 );
 
 export const PROTECTIVE_PUT_TIMELINE = storyline(
   { until: 0 },
   [0, 0, { until: 13.95 }],
-  [14, 1, { until: 23.95 }],
-  [24, 2, { until: 52.95 }],
-  [53, 3, { until: 78 }],
+  [14, 1, { until: 22.95 }],
+  [23, 2, { until: 33.45 }],
+  [33.5, 3, { until: 48.45 }],
+  [48.5, 4, { until: 67 }],
 );
 
 export const WRITE_OPTIONS_TIMELINE = storyline(
   { until: 0 },
-  [0, 0, { until: 14.95 }],
-  [15, 1, { until: 33.95 }],
-  [34, 2, { until: 52.95 }],
-  [53, 3, { until: 73.95 }],
-  [74, 4, { until: 94.95 }],
-  [95, 5, { until: 114 }],
+  [0, 0, { until: 13.95 }],
+  [14, 1, { until: 27.95 }],
+  [28, 2, { until: 41.95 }],
+  [42, 3, { until: 55.95 }],
+  [56, 4, { until: 72 }],
 );
 
 export const FUTURES_SETTLEMENT_TIMELINE = storyline(
   { until: 0 },
-  [0, 0, { until: 20.45 }],
-  [20.5, 1, { until: 45.95 }],
-  [46, 2, { until: 70.95 }],
-  [71, 3, { until: 98.45 }],
-  [98.5, 4, { until: 117 }],
+  [0, 0, { until: 18.45 }],
+  [18.5, 1, { until: 38.95 }],
+  [39, 2, { until: 50.45 }],
+  [50.5, 3, { until: 62.45 }],
+  [62.5, 4, { until: 76.95 }],
+  [77, 5, { until: 88 }],
 );
