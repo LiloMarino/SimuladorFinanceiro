@@ -248,6 +248,7 @@ def _life_request(**changes: object) -> CreateSimulationRequest:
         "price_impact_k": 0.02,
         "price_impact_decay_days": 20,
         "game_type": GameType.FINANCIAL_INDEPENDENCE,
+        "life_enabled": True,
         "goal_net_worth": Decimal(100000),
         "monthly_salary": Decimal(8000),
         "monthly_expense": Decimal(5000),
@@ -301,7 +302,11 @@ def _living(
     president: PlayerDTO | None = None,
 ):
     settings = simulation_settings().model_copy(
-        update={"game_type": GameType.FINANCIAL_INDEPENDENCE, "unexpected_per_year": 6}
+        update={
+            "game_type": GameType.FINANCIAL_INDEPENDENCE,
+            "life_enabled": True,
+            "unexpected_per_year": 6,
+        }
     )
     fake = SimpleNamespace(
         _current_date=day,
@@ -488,6 +493,7 @@ def test_budget_changes_carry_the_origin_of_each_change(indicators: SetIndicator
     settings = simulation_settings().model_copy(
         update={
             "game_type": GameType.FINANCIAL_INDEPENDENCE,
+            "life_enabled": True,
             "inflation_adjusted": True,
         }
     )

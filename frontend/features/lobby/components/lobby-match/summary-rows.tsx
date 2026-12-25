@@ -3,9 +3,9 @@ import { ExpansionEmblem } from "@/shared/components/expansion-emblem";
 import { GroupingBadge } from "@/shared/components/grouping-badge";
 import { Badge } from "@/shared/components/ui/badge";
 import { summarizeAssistances } from "@/shared/lib/assistance";
-import { EXPANSIONS } from "@/shared/lib/expansions";
+import { EXPANSIONS, type ExpansionKey } from "@/shared/lib/expansions";
 import { displayRatePercent, unexpectedLabel } from "@/shared/lib/financial-independence";
-import { GAME_TYPES } from "@/shared/lib/game-types";
+import { GAME_TYPES, hasIndependenceGoal } from "@/shared/lib/game-types";
 import { PRICE_IMPACT_MODE_LABELS, priceImpactModeOf } from "@/shared/lib/price-impact";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { isIsoDate } from "@/shared/lib/utils/date-field";
@@ -18,21 +18,11 @@ import type { SimulationFormValues } from "../../lib/simulation-form";
 
 export type SummaryRow = { label: string; value: ReactNode };
 
-/** As linhas do que só existe no tipo escolhido: o critério, a meta fixa ou a vida real. */
+/** As linhas do que só existe no tipo escolhido: o critério ou a meta. */
 function typeRows(rules: SimulationFormValues): SummaryRow[] {
-  if (rules.gameType === "FINANCIAL_INDEPENDENCE") {
+  if (hasIndependenceGoal(rules.gameType)) {
     const goal = calculatedGoal(rules.monthlyExpense, rules.withdrawalRate);
-    const activeLifeEvents = rules.lifeEvents.filter((event) => event.enabled).length;
     return [
-      {
-        label: "Salário · despesa",
-        value: (
-          <span className="font-mono">
-            {displayMoneyWhole(Number(normalizeNumberString(rules.monthlySalary)))} ·{" "}
-            {displayMoneyWhole(Number(normalizeNumberString(rules.monthlyExpense)))}
-          </span>
-        ),
-      },
       {
         label: "Meta",
         value: (
@@ -41,14 +31,6 @@ function typeRows(rules: SimulationFormValues): SummaryRow[] {
             {displayRatePercent(withdrawalRateFraction(rules.withdrawalRate))} ao ano
           </span>
         ),
-      },
-      {
-        label: "Imprevistos",
-        value: `${unexpectedLabel(rules.unexpectedPerYear)} · ${rules.unexpectedPerYear} por ano · ${activeLifeEvents} de ${rules.lifeEvents.length} tipos`,
-      },
-      {
-        label: "Inflação",
-        value: rules.inflationAdjusted ? "Corrigido pelo IPCA" : "Reais fixos",
       },
     ];
   }
@@ -75,6 +57,31 @@ function typeRows(rules: SimulationFormValues): SummaryRow[] {
   return [{ label: "Meta", value: <span className="font-mono">{goalSummary}</span> }];
 }
 
+/** As linhas da expansão Vida e profissão; vazio com ela desligada. */
+function lifeRows(rules: SimulationFormValues): SummaryRow[] {
+  if (!rules.lifeEnabled) return [];
+  const activeLifeEvents = rules.lifeEvents.filter((event) => event.enabled).length;
+  return [
+    {
+      label: "Salário · despesa",
+      value: (
+        <span className="font-mono">
+          {displayMoneyWhole(Number(normalizeNumberString(rules.monthlySalary)))} ·{" "}
+          {displayMoneyWhole(Number(normalizeNumberString(rules.monthlyExpense)))}
+        </span>
+      ),
+    },
+    {
+      label: "Imprevistos",
+      value: `${unexpectedLabel(rules.unexpectedPerYear)} · ${rules.unexpectedPerYear} por ano · ${activeLifeEvents} de ${rules.lifeEvents.length} tipos`,
+    },
+    {
+      label: "Inflação",
+      value: rules.inflationAdjusted ? "Corrigido pelo IPCA" : "Reais fixos",
+    },
+  ];
+}
+
 /** As regras da partida em linhas de rótulo e valor; o preset entra quando as regras são as da nova partida. */
 export function summaryRows(rules: SimulationFormValues, preset: SimulationSettings["applied_preset"]): SummaryRow[] {
   const impactMode = priceImpactModeOf(rules.priceImpactEnabled, rules.priceImpactK, rules.priceImpactDecayDays);
@@ -83,6 +90,12 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
     rules.showMaturityProjection,
     rules.showChartHints,
   ]);
+  const enabled: Record<ExpansionKey, boolean> = {
+    government: rules.governmentEnabled,
+    funds: rules.fundsEnabled,
+    life: rules.lifeEnabled,
+  };
+  const expansionsOn = (Object.keys(EXPANSIONS) as ExpansionKey[]).filter((key) => enabled[key]);
 
   return [
     ...(preset
@@ -111,29 +124,24 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
       ),
     },
     { label: "Saldo inicial", value: <span className="font-mono">{rules.startingCash}</span> },
-    ...(rules.gameType === "FINANCIAL_INDEPENDENCE"
+    ...(rules.lifeEnabled
       ? []
       : [{ label: "Aporte mensal", value: <span className="font-mono">{rules.monthlyContribution}</span> }]),
     { label: "Modo", value: <GroupingBadge grouping={rules.playerGrouping} /> },
     { label: "Tipo de partida", value: <Badge variant="info">{GAME_TYPES[rules.gameType]?.label}</Badge> },
     ...typeRows(rules),
+    ...lifeRows(rules),
     {
       label: "Expansões",
       value:
-        rules.governmentEnabled || rules.fundsEnabled ? (
+        expansionsOn.length > 0 ? (
           <span className="flex flex-wrap gap-1.5">
-            {rules.governmentEnabled && (
-              <Badge variant="outline">
-                <ExpansionEmblem expansion="government" size="xs" />
-                {EXPANSIONS.government.label}
+            {expansionsOn.map((key) => (
+              <Badge key={key} variant="outline">
+                <ExpansionEmblem expansion={key} size="xs" />
+                {EXPANSIONS[key].label}
               </Badge>
-            )}
-            {rules.fundsEnabled && (
-              <Badge variant="outline">
-                <ExpansionEmblem expansion="funds" size="xs" />
-                {EXPANSIONS.funds.label}
-              </Badge>
-            )}
+            ))}
           </span>
         ) : (
           <span className="text-muted-foreground">—</span>

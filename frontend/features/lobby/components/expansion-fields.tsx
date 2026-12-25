@@ -32,6 +32,7 @@ import { useInitialAccount } from "../hooks/queries/useInitialAccount";
 import type { SimulationFormValues } from "../lib/simulation-form";
 import { ExpansionIntro } from "./expansion-intro";
 import { FundsCard } from "./funds-card";
+import { LifeExpansionCard } from "./life-expansion-card";
 
 const GOVERNMENT = EXPANSIONS.government;
 
@@ -49,10 +50,20 @@ type ExpansionFieldsProps = {
 
 /** A aba "Expansões" das regras: um cartão por expansão, com as chaves e as regras de cada uma. */
 export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpansionOff }: ExpansionFieldsProps) {
-  const [enabled, startDate, endDate, firstElection, difficulty, fundsEnabled] = useWatch({
+  const [enabled, startDate, endDate, firstElection, difficulty, fundsEnabled, lifeEnabled] = useWatch({
     control: form.control,
-    name: ["governmentEnabled", "startDate", "endDate", "firstElection", "computerDifficulty", "fundsEnabled"],
+    name: [
+      "governmentEnabled",
+      "startDate",
+      "endDate",
+      "firstElection",
+      "computerDifficulty",
+      "fundsEnabled",
+      "lifeEnabled",
+    ],
   });
+  const expansionsOn: Record<ExpansionKey, boolean> = { government: enabled, funds: fundsEnabled, life: lifeEnabled };
+  const lockedExpansions = (Object.keys(EXPANSIONS) as ExpansionKey[]).filter((key) => expansionsOn[key]);
   const longEnough = spansYears(startDate, endDate, GOVERNMENT_MIN_YEARS);
   const initialAccount = useInitialAccount(startDate, { enabled: enabled && isIsoDate(startDate) });
   const opening = campaignOpening(startDate, firstElection);
@@ -77,25 +88,19 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
             Expansões
           </span>
           <span className="flex flex-wrap gap-1.5">
-            {enabled && (
-              <Badge variant="outline">
-                <ExpansionEmblem expansion="government" size="xs" />
-                {GOVERNMENT.label}
+            {lockedExpansions.map((key) => (
+              <Badge key={key} variant="outline">
+                <ExpansionEmblem expansion={key} size="xs" />
+                {EXPANSIONS[key].label}
               </Badge>
-            )}
-            {fundsEnabled && (
-              <Badge variant="outline">
-                <ExpansionEmblem expansion="funds" size="xs" />
-                {EXPANSIONS.funds.label}
-              </Badge>
-            )}
-            {!enabled && !fundsEnabled && (
+            ))}
+            {lockedExpansions.length === 0 && (
               <span className="text-sm text-muted-foreground">Nenhuma expansão ligada</span>
             )}
           </span>
           <span className="text-xs text-muted-foreground">
-            A partida já começou: as expansões ficam como estão até o fim, porque a gestora e o governo guardam
-            histórico desde o primeiro dia.
+            A partida já começou: as expansões ficam como estão até o fim, porque a gestora, o governo e o salário
+            guardam histórico desde o primeiro dia.
           </span>
         </div>
       )}
@@ -425,6 +430,7 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
       </div>
 
       <FundsCard form={form} readOnly={readOnly} onTurnOff={() => onExpansionOff("funds")} />
+      <LifeExpansionCard form={form} readOnly={readOnly} onTurnOff={() => onExpansionOff("life")} />
     </div>
   );
 }

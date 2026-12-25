@@ -37,6 +37,7 @@ def professions_settings() -> SimulationSettingsDTO:
     return simulation_settings().model_copy(
         update={
             "game_type": GameType.FINANCIAL_INDEPENDENCE,
+            "life_enabled": True,
             "salary_mode": SalaryMode.PROFESSIONS,
         }
     )
@@ -150,6 +151,7 @@ def test_player_picks_a_profession_in_the_professions_room(
     settings = simulation_settings().model_copy(
         update={
             "game_type": GameType.FINANCIAL_INDEPENDENCE,
+            "life_enabled": True,
             "salary_mode": SalaryMode.PROFESSIONS,
         }
     )

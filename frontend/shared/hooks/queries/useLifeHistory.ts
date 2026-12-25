@@ -41,7 +41,7 @@ export function useLifeHistory(category: LifeHistoryCategory | null, sort: Table
       return loaded < last.total ? loaded : undefined;
     },
     select: (data) => data.pages,
-    enabled: current?.game_type === "FINANCIAL_INDEPENDENCE",
+    enabled: !!current?.life_enabled,
     placeholderData: keepPreviousData,
   });
 }

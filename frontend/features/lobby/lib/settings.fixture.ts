@@ -14,6 +14,7 @@ export const settings: SimulationSettingsData = {
   victory_criterion: "SHARPE",
   game_type: "FINANCIAL_INDEPENDENCE",
   goal_net_worth: "100000.00",
+  life_enabled: true,
   monthly_salary: "8000.00",
   monthly_expense: "5000.00",
   unexpected_per_year: 3,

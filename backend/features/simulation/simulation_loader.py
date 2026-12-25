@@ -32,6 +32,7 @@ from backend.features.simulation.room_fund_preparation import RoomFundPreparatio
 from backend.features.simulation.saved_simulation import is_finished, resume_point
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loop import simulation_controller
+from backend.features.statistics.goal import goal_on
 from backend.features.statistics.report import build_overview_report
 from backend.features.statistics.standing import leader_reached_goal
 from backend.features.strategy.bots import validate_room_bots
@@ -85,7 +86,7 @@ class SimulationLoader:
     @classmethod
     def _ensure_goal_above_room_capital(cls, settings: SimulationSettingsDTO) -> None:
         """A meta passa do maior capital inicial da sala, humanos e bots; abaixo disso alguém vence no primeiro dia."""
-        if not settings.uses_professions:
+        if not (settings.uses_professions and settings.game_type.has_goal):
             return
         players = UserManager.list_active_players()
         capitals = cls._starting_cash(
@@ -98,7 +99,7 @@ class SimulationLoader:
         if richest is None:
             return
         capital = capitals[richest.client_id]
-        if LifeBudget.of(settings).goal_on(settings.start_date) <= capital:
+        if goal_on(settings, settings.start_date) <= capital:
             minimum = format_money(capital.to_integral_value(rounding=ROUND_CEILING))
             raise UnprocessableEntityError(
                 f"Meta mínima de {minimum.removesuffix(',00')} por causa de {richest.nickname}."

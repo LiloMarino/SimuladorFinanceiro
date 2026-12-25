@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { UNEXPECTED_OPTIONS, withdrawalRateToField } from "@/shared/lib/financial-independence";
-import { GAME_TYPES } from "@/shared/lib/game-types";
+import { GAME_TYPES, hasIndependenceGoal } from "@/shared/lib/game-types";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG } from "@/shared/lib/name-limit";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { dateFieldError, isIsoDate } from "@/shared/lib/utils/date-field";
@@ -169,6 +169,7 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
       marginSpread: z.string().refine(isMarginSpread, MARGIN_SPREAD_MESSAGE),
       governmentEnabled: z.boolean(),
       fundsEnabled: z.boolean(),
+      lifeEnabled: z.boolean(),
       // Tetos de taxa das gestoras: o formulário só os carrega, o back valida
       // Teto de cada taxa em percentual, como o host digita ("2" é 2% ao ano)
       fundMaxManagementFee: z.string().refine(isFeeCap, FUND_FEE_CAP_MESSAGE),
@@ -231,6 +232,15 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
           path: ["fundsEnabled"],
         });
       }
+    })
+    // O viver de renda exige a expansão Vida e profissão
+    .superRefine((data, ctx) => {
+      if (!hasIndependenceGoal(data.gameType) || data.lifeEnabled) return;
+      ctx.addIssue({
+        code: "custom",
+        message: "A vitória por viver de renda exige a expansão Vida e profissão.",
+        path: ["lifeEnabled"],
+      });
     })
     // A meta fica acima do que o jogador mais rico da sala já tem no primeiro dia
     .superRefine((data, ctx) => {
@@ -300,6 +310,7 @@ export function toFormValues(settings: SimulationSettingsData): SimulationFormVa
     marginSpread: marginSpreadToField(settings.margin_spread),
     governmentEnabled: settings.government_enabled,
     fundsEnabled: settings.funds_enabled,
+    lifeEnabled: settings.life_enabled,
     fundMaxManagementFee: feeCapToField(settings.fund_max_management_fee),
     fundMaxPerformanceFee: feeCapToField(settings.fund_max_performance_fee),
     fundGraceMonths: String(settings.fund_grace_months),
@@ -332,6 +343,7 @@ export function toSettingsBody(values: SimulationFormValues): CreateSimulationRe
     victory_criterion: values.victoryCriterion,
     game_type: values.gameType,
     goal_net_worth: moneyToBody(values.goalNetWorth),
+    life_enabled: values.lifeEnabled,
     monthly_salary: moneyToBody(values.monthlySalary),
     monthly_expense: moneyToBody(values.monthlyExpense),
     unexpected_per_year: values.unexpectedPerYear,

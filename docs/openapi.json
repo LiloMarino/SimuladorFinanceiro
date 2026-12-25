@@ -13894,7 +13894,7 @@
           "Partida"
         ],
         "summary": "Escolher a profissão do jogador",
-        "description": "Escolhe a profissão do jogador na sala, quando o viver de renda joga com profissões. Profissão não tem dono nem limite de jogadores; responde 409 fora desse modo, com a partida em andamento e para quem já jogou a partida salva selecionada.",
+        "description": "Escolhe a profissão do jogador na sala, quando a partida joga com profissões. Profissão não tem dono nem limite de jogadores; responde 409 fora desse modo, com a partida em andamento e para quem já jogou a partida salva selecionada.",
         "operationId": "set_player_profession_api_simulation_players_me_profession_put",
         "requestBody": {
           "content": {
@@ -15017,7 +15017,7 @@
           "Partida"
         ],
         "summary": "Vida financeira do jogador",
-        "description": "No viver de renda: o salário e a despesa do mês, as demissões que tiram salário, a meta do dia, o juro que o caixa negativo paga por pregão e quantos meses de despesa o caixa cobre.",
+        "description": "Com a expansão Vida e profissão: o salário e a despesa do mês, as demissões que tiram salário, a meta do dia no viver de renda, o juro que o caixa negativo paga por pregão e quantos meses de despesa o caixa cobre.",
         "operationId": "get_life_status_api_simulation_life_get",
         "responses": {
           "200": {
@@ -16033,7 +16033,7 @@
         "tags": [
           "Partida"
         ],
-        "summary": "Histórico do viver de renda",
+        "summary": "Histórico da vida financeira",
         "description": "Imprevistos, demissões, entrada e saída do cheque especial, o juro de cada mês e as mudanças de salário, despesa e juro com a origem na economia da partida, com o caixa do jogador depois de cada um. Paginado: `offset` e `limit` (6 por padrão), filtrável por categoria e ordenável por `sort_by` e `sort_direction`. O padrão é data decrescente; a ordenação considera todo o histórico antes da paginação.",
         "operationId": "get_life_history_api_simulation_life_history_get",
         "security": [
@@ -22633,6 +22633,7 @@
           "CONTRIBUTION",
           "TAX",
           "SALARY",
+          "THIRTEENTH_SALARY",
           "EXPENSE",
           "UNEXPECTED_EXPENSE",
           "UNEXPECTED_INCOME",
@@ -24395,6 +24396,11 @@
           "funds_enabled": {
             "type": "boolean",
             "title": "Funds Enabled",
+            "default": false
+          },
+          "life_enabled": {
+            "type": "boolean",
+            "title": "Life Enabled",
             "default": false
           },
           "fund_max_management_fee": {
@@ -38755,7 +38761,7 @@
           "PROFESSION"
         ],
         "title": "LifeHistoryCategory",
-        "description": "Os filtros do histórico do viver de renda."
+        "description": "Os filtros do histórico da vida financeira."
       },
       "LifeHistoryCountsDTO": {
         "properties": {
@@ -38956,7 +38962,14 @@
             "title": "Next Salary Skipped By"
           },
           "goal": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Goal"
           },
           "inflation_adjusted": {
@@ -39125,7 +39138,7 @@
           "driver_value"
         ],
         "title": "LifeStatusDTO",
-        "description": "A vida financeira de quem pede, no pregão corrente do viver de renda."
+        "description": "A vida financeira de quem pede, no pregão corrente."
       },
       "LifeStatusUpdateEventDTO": {
         "properties": {
@@ -39139,7 +39152,7 @@
           "status"
         ],
         "title": "LifeStatusUpdateEventDTO",
-        "description": "A vida financeira do jogador no viver de renda, entregue a quem a tem aberta."
+        "description": "A vida financeira do jogador, entregue a quem a tem aberta."
       },
       "LinkEffectDTO": {
         "properties": {
@@ -47014,7 +47027,7 @@
           "OFFERS_BANKER"
         ],
         "title": "Profession",
-        "description": "A profissão do jogador no viver de renda; cada uma pertence a um grupo do eleitorado."
+        "description": "A profissão do jogador; cada uma pertence a um grupo do eleitorado."
       },
       "ProfessionPageDTO": {
         "properties": {
@@ -48439,6 +48452,9 @@
           "exam_result": {
             "$ref": "#/components/schemas/ExamResultEventDTO"
           },
+          "thirteenth_salary": {
+            "$ref": "#/components/schemas/ThirteenthSalaryEventDTO"
+          },
           "house_report_issued": {
             "$ref": "#/components/schemas/HouseReportIssuedEventDTO"
           },
@@ -48639,6 +48655,7 @@
           "life_event",
           "overtime_available",
           "exam_result",
+          "thirteenth_salary",
           "house_report_issued",
           "auto_redeem",
           "margin_call",
@@ -49719,7 +49736,7 @@
           "PROFESSIONS"
         ],
         "title": "SalaryMode",
-        "description": "Como a renda do viver de renda se divide: o mesmo salário para todos ou uma profissão para cada jogador."
+        "description": "Como a renda da vida financeira se divide: o mesmo salário para todos ou uma profissão para cada jogador."
       },
       "SavePresetRequest": {
         "properties": {
@@ -49792,6 +49809,11 @@
           "goal_net_worth": {
             "type": "string",
             "title": "Goal Net Worth"
+          },
+          "life_enabled": {
+            "type": "boolean",
+            "title": "Life Enabled",
+            "default": false
           },
           "monthly_salary": {
             "type": "string",
@@ -50030,6 +50052,7 @@
           "victory_criterion",
           "game_type",
           "goal_net_worth",
+          "life_enabled",
           "monthly_salary",
           "monthly_expense",
           "unexpected_per_year",
@@ -51103,6 +51126,11 @@
             "type": "string",
             "title": "Goal Net Worth"
           },
+          "life_enabled": {
+            "type": "boolean",
+            "title": "Life Enabled",
+            "default": false
+          },
           "monthly_salary": {
             "type": "string",
             "title": "Monthly Salary"
@@ -51267,6 +51295,7 @@
           "victory_criterion",
           "game_type",
           "goal_net_worth",
+          "life_enabled",
           "monthly_salary",
           "monthly_expense",
           "unexpected_per_year",
@@ -51562,6 +51591,11 @@
             "title": "Funds Enabled",
             "default": false
           },
+          "life_enabled": {
+            "type": "boolean",
+            "title": "Life Enabled",
+            "default": false
+          },
           "fund_max_management_fee": {
             "anyOf": [
               {
@@ -51736,6 +51770,11 @@
             "type": "string",
             "title": "Goal Net Worth"
           },
+          "life_enabled": {
+            "type": "boolean",
+            "title": "Life Enabled",
+            "default": false
+          },
           "monthly_salary": {
             "type": "string",
             "title": "Monthly Salary"
@@ -51896,6 +51935,7 @@
           "victory_criterion",
           "game_type",
           "goal_net_worth",
+          "life_enabled",
           "monthly_salary",
           "monthly_expense",
           "unexpected_per_year",
@@ -57344,6 +57384,32 @@
         "title": "ThermometerVotesDTO",
         "description": "O voto de cada indicador, de -1 (vender) a +1 (comprar)."
       },
+      "ThirteenthSalaryEventDTO": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "event_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Event Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "months",
+          "event_date"
+        ],
+        "title": "ThirteenthSalaryEventDTO",
+        "description": "O 13º de dezembro que entrou no caixa do jogador e os meses do ano que ele conta."
+      },
       "TickerSuggestionDTO": {
         "properties": {
           "ticker": {
@@ -58728,6 +58794,11 @@
           "funds_enabled": {
             "type": "boolean",
             "title": "Funds Enabled",
+            "default": false
+          },
+          "life_enabled": {
+            "type": "boolean",
+            "title": "Life Enabled",
             "default": false
           },
           "fund_max_management_fee": {

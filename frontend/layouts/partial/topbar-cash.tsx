@@ -18,17 +18,17 @@ import { hasAccountChoice } from "@/shared/lib/active-account";
 type TopbarCashProps = {
   /** Caixa pessoal de hoje; indefinido antes do primeiro dado */
   cash: string | undefined;
-  /** Só o viver de renda tem caixa negativo (cheque especial) */
-  independence: boolean;
+  /** Só a partida com vida financeira tem caixa negativo (cheque especial) */
+  lifeEnabled: boolean;
 };
 
 const LABEL = "flex items-center gap-1 text-xs font-semibold tracking-[.06em] uppercase";
 
 /**
  * Caixa da conta em uso: a pessoal, ou a gestora escolhida no menu "Operar com".
- * No viver de renda, caixa pessoal negativo vira "Cheque especial" com o juro.
+ * Com a vida financeira, caixa pessoal negativo vira "Cheque especial" com o juro.
  */
-export function TopbarCash({ cash, independence }: TopbarCashProps) {
+export function TopbarCash({ cash, lifeEnabled }: TopbarCashProps) {
   const { simulation } = useSimulation();
   const match = simulation?.simulation;
   const fundsEnabled = match?.funds_enabled === true;
@@ -40,7 +40,7 @@ export function TopbarCash({ cash, independence }: TopbarCashProps) {
 
   const fund = active !== undefined && active.fund_id !== null;
   const shownCash = fund ? active.cash : cash;
-  const overdraft = independence && !fund && cash !== undefined && Number(cash) < 0;
+  const overdraft = lifeEnabled && !fund && cash !== undefined && Number(cash) < 0;
   // O congelamento é da carteira pessoal e das gestoras; o Fundo Soberano opera mesmo no mandato
   const frozenUntil = fundsEnabled
     ? active?.frozen_until

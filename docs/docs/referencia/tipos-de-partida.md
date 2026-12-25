@@ -14,7 +14,7 @@ O tipo de partida define como a partida se decide: na data final, pelo critério
 | Política | Na data final | O partido com mais capital político | Não |
 | Aquisição hostil | Quando resta um jogador, ou na data final | O último de pé, ou o maior patrimônio | Sim, a equipe é a gestora |
 
-A Política e a Aquisição hostil vêm das expansões e só se escolhem com a expansão correspondente ligada.
+Viver de renda, Política e Aquisição hostil só se escolhem com a expansão correspondente ligada: Vida e profissão, Governo & Política e Gestoras.
 
 ## Clássica
 
@@ -26,7 +26,7 @@ Vence quem chega primeiro a um patrimônio-alvo, a meta. O host escolhe a meta c
 
 A partida termina sozinha no dia em que alguém chega à meta, e esse dia é processado inteiro antes de a partida acabar. Se dois jogadores chegam no mesmo dia, vence o maior patrimônio. Se ninguém chega até a data final, vence quem ficou mais perto, ou seja, quem tem o maior percentual da meta (patrimônio ÷ meta). Com meta de R$ 100.000 e patrimônio de R$ 62.000, o jogador está em 62% e faltam R$ 38.000.
 
-Em equipes, conta a média do patrimônio dos membros: a equipe chega à meta quando a média chega. O aporte mensal continua valendo.
+Em equipes, conta a média do patrimônio dos membros: a equipe chega à meta quando a média chega. O aporte mensal continua valendo; com a expansão [Vida e profissão](./regras-da-partida.md#vida-e-profissão), o salário menos a despesa toma o lugar dele.
 
 Na barra do topo aparece a trilha da corrida, com um marcador por jogador (ou um escudo por equipe) e o seu percentual. Clicar nela abre a lista. A página [Meta](../como-usar/meta.md) mostra o seu progresso e a corrida de todos.
 
@@ -34,7 +34,7 @@ A meta não acompanha a inflação: ela é um valor em reais do dia em que a par
 
 ## Viver de renda
 
-É uma corrida à meta em que a meta é a independência financeira: ter um patrimônio que paga a despesa do ano retirando só uma fração dele por ano. Nesse tipo o host define o salário e a despesa mensais, e o campo de aporte some.
+É uma corrida à meta em que a meta é a independência financeira: ter um patrimônio que paga a despesa do ano retirando só uma fração dele por ano. O tipo exige a expansão [Vida e profissão](./regras-da-partida.md#vida-e-profissão), em que o host define o salário e a despesa mensais, e o campo de aporte some.
 
 A meta é
 
@@ -46,9 +46,9 @@ A taxa de retirada é a porcentagem do patrimônio que se tira por ano. O padrã
 Ela vem do estudo Trinity, feito com dados dos Estados Unidos. O estudo viu que retirar 4% do patrimônio no primeiro ano, e corrigir essa retirada pela inflação nos anos seguintes, durou 30 anos na maior parte dos períodos analisados. É uma referência histórica, não uma garantia.
 :::
 
-No primeiro pregão de cada mês o salário entra e a despesa sai, e a sobra é o que dá para investir. O padrão é salário de R$ 8.000 e despesa de R$ 5.000, e a despesa maior que o salário é permitida, só com um aviso na janela de regras.
+A taxa de retirada fica na aba Regras, junto do tipo; o salário e a despesa, na aba Expansões. No primeiro pregão de cada mês o salário entra e a despesa sai, e a sobra é o que dá para investir. O padrão é salário de R$ 8.000 e despesa de R$ 5.000, e a despesa maior que o salário é permitida, só com um aviso na janela de regras.
 
-O modo de salário da sala decide se todos ganham o mesmo salário ou se cada um tem uma profissão. A mecânica das profissões está em [Profissões](../como-funciona/profissoes.md), e as regras de imprevistos e correção pelo IPCA estão em [Regras da partida](./regras-da-partida.md#vida-real).
+O modo de salário da sala decide se todos ganham o mesmo salário ou se cada um tem uma profissão. A mecânica das profissões está em [Profissões](../como-funciona/profissoes.md), e as regras de imprevistos e correção pelo IPCA estão em [Regras da partida](./regras-da-partida.md#vida-e-profissão).
 
 ## Política
 

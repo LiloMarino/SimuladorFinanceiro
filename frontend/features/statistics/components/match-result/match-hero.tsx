@@ -12,6 +12,7 @@ import {
 } from "@/shared/lib/utils/display";
 import { displayAnnualMultiple, displayRatePercent, unexpectedLabel } from "@/shared/lib/financial-independence";
 import { displayGoalPercent } from "@/shared/lib/goal";
+import { hasIndependenceGoal } from "@/shared/lib/game-types";
 import { displayPoints, POLITICAL_CAPITAL } from "@/shared/lib/political-capital";
 import { VICTORY_CRITERIA } from "@/shared/lib/victory-criteria";
 import type { OverviewReport, Player, SimulationListItem } from "@/types";
@@ -40,7 +41,7 @@ function headline(report: OverviewReport, winner: Player) {
   if (value === null) return `${name} ficou em 1º`;
   switch (rankingMeasure(report)) {
     case "GOAL":
-      if (report.game_type === "FINANCIAL_INDEPENDENCE") {
+      if (hasIndependenceGoal(report.game_type)) {
         return reachedGoal(value)
           ? `${name} conquistou a independência financeira`
           : `Ninguém chegou à independência financeira; ${name} ficou mais perto`;
@@ -63,7 +64,7 @@ function soloHeadline(report: OverviewReport, player: Player) {
   if (value === null) return "Você terminou a partida";
   switch (rankingMeasure(report)) {
     case "GOAL":
-      if (report.game_type === "FINANCIAL_INDEPENDENCE") {
+      if (hasIndependenceGoal(report.game_type)) {
         return reachedGoal(value)
           ? "Você conquistou a independência financeira"
           : `Você chegou a ${displayGoalPercentOf(value)} da independência financeira`;
@@ -90,7 +91,7 @@ function teamHeadline(report: OverviewReport, first: TeamRanking, second: TeamRa
   }
   switch (rankingMeasure(report)) {
     case "GOAL":
-      if (report.game_type === "FINANCIAL_INDEPENDENCE") {
+      if (hasIndependenceGoal(report.game_type)) {
         return reachedGoal(value)
           ? `${name} conquistou a independência financeira`
           : `Nenhuma equipe chegou à independência financeira; ${name} ficou mais perto`;
@@ -275,7 +276,7 @@ function displayLeadTime(days: number) {
   return `${days} ${days === 1 ? "dia" : "dias"}`;
 }
 
-/** As regras da vida real da partida em uma linha: "Imprevistos normais · IPCA ligado". */
+/** As regras da vida financeira da partida em uma linha: "Imprevistos normais · IPCA ligado". */
 function displayLifeRules(simulation: SimulationListItem) {
   const unexpected =
     simulation.unexpected_per_year === 0
@@ -311,7 +312,7 @@ function GoalSummary({
     (parseLocalDate(simulation.end_date).getTime() - parseLocalDate(lastDay).getTime()) / 86_400_000,
   );
   const goalText = goal ? ` (meta ${displayMoneyCompact(goal)})` : "";
-  const independence = report.game_type === "FINANCIAL_INDEPENDENCE";
+  const independence = hasIndependenceGoal(report.game_type);
   // A frase dos imprevistos fala de você; quem só assiste vê a do líder
   const unexpectedSubject = you ?? report.players[0];
   const leaderName =
@@ -466,9 +467,7 @@ export function MatchHero({ report, simulation, currentPlayerName }: MatchHeroPr
             {report.players.length} {report.players.length === 1 ? "jogador" : "jogadores"}
             {inTeams && ` · ${report.teams.length} equipes`}
           </span>
-          <span>
-            {report.game_type === "FINANCIAL_INDEPENDENCE" ? displayLifeRules(simulation) : `${tradingDays} pregões`}
-          </span>
+          <span>{hasIndependenceGoal(report.game_type) ? displayLifeRules(simulation) : `${tradingDays} pregões`}</span>
         </div>
         <div className="mt-1.5 flex flex-wrap gap-2">
           <Button nativeButton={false} render={<Link to="/lobby" />}>

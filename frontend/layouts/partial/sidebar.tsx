@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { Calculator } from "lucide-react";
 import type { NavItem } from "@/types";
+import { isNavItemVisible } from "./nav-visibility";
 import { Badge } from "@/shared/components/ui/badge";
 import { summarizeAssistances } from "@/shared/lib/assistance";
 import {
@@ -28,7 +29,6 @@ import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useGoalProgress } from "@/shared/hooks/queries/useGoalProgress";
 import { displayGoalPercent, ownStanding } from "@/shared/lib/goal";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
-import { hasGoal, hasProfessions } from "@/shared/lib/game-types";
 import { TutorialMenuItem } from "@/features/tutorial/components/menu-item";
 import { PendingMenuItem } from "@/features/pending/components/pending-menu-item";
 import { PendingDot } from "@/features/pending/components/pending-dot";
@@ -65,13 +65,7 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
   const role = settings?.is_host ? "Host" : "Jogador";
   const playerCount = players?.length ?? 0;
   const match = simulation?.simulation;
-  const racing = !!match && hasGoal(match.game_type);
-  const expansionOn = { government: !!match?.government_enabled, funds: !!match?.funds_enabled };
-  const isVisible = (item: NavItem) =>
-    (!item.debugOnly || showDebugTools) &&
-    (!item.goalOnly || racing) &&
-    (!item.professionsOnly || (!!match && hasProfessions(match))) &&
-    (!item.expansion || expansionOn[item.expansion]);
+  const isVisible = (item: NavItem) => isNavItemVisible(item, match, showDebugTools);
   const isExpert =
     !!match &&
     summarizeAssistances([match.show_equivalent_rate, match.show_maturity_projection, match.show_chart_hints]).mode ===

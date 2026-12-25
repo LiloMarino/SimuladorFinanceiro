@@ -315,7 +315,7 @@ class TreasuryHistoryUpdateEventDTO(BaseDTO):
 
 
 class LifeStatusUpdateEventDTO(BaseDTO):
-    """A vida financeira do jogador no viver de renda, entregue a quem a tem aberta."""
+    """A vida financeira do jogador, entregue a quem a tem aberta."""
 
     status: LifeStatusDTO
 
@@ -503,6 +503,14 @@ class CorporateActionsEventDTO(BaseDTO):
 class OvertimeAvailableEventDTO(BaseDTO):
     """O PIB de 12 meses voltou a zero: a hora extra que a recessão desligou pode ser ligada de novo."""
 
+    event_date: date
+
+
+class ThirteenthSalaryEventDTO(BaseDTO):
+    """O 13º de dezembro que entrou no caixa do jogador e os meses do ano que ele conta."""
+
+    amount: Decimal
+    months: int
     event_date: date
 
 
@@ -711,6 +719,7 @@ class RealtimeEventCatalog(BaseDTO):
     life_event: LifeEventDTO
     overtime_available: OvertimeAvailableEventDTO
     exam_result: ExamResultEventDTO
+    thirteenth_salary: ThirteenthSalaryEventDTO
     house_report_issued: HouseReportIssuedEventDTO
     auto_redeem: AutoRedeemEventDTO
     margin_call: MarginCallEventDTO

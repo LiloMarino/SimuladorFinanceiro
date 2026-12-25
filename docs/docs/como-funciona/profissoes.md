@@ -1,10 +1,10 @@
 ---
-description: Como cada profissão do Viver de renda calcula a renda, o risco e as regras próprias, com as fórmulas e os exemplos.
+description: Como cada profissão calcula a renda, o risco, o 13º salário e as regras próprias, com as fórmulas e os exemplos.
 ---
 
 # Profissões
 
-No [Viver de renda](../referencia/tipos-de-partida.md#viver-de-renda), com o modo de salário **Uma profissão por jogador**, cada pessoa escolhe uma profissão. Ela muda três coisas: quanto entra por mês, o que pode tirar essa renda (demissão, mês sem cliente, queda do PIB) e um conjunto de regras próprias. A meta e a despesa continuam as do host.
+Com a expansão [Vida e profissão](../referencia/regras-da-partida.md#vida-e-profissão) ligada e o modo de salário **Uma profissão por jogador**, cada pessoa escolhe uma profissão, em qualquer tipo de partida. Ela muda três coisas: quanto entra por mês, o que pode tirar essa renda (demissão, mês sem cliente, queda do PIB) e um conjunto de regras próprias. A despesa continua a do host, e a meta, quando o tipo de partida tem uma, é a mesma para todos.
 
 Esta página explica a mecânica de cada profissão. Para escolher a sua, veja a tela [Profissão](../como-usar/profissao.md); para o passo a passo da escolha no lobby, veja [Minha preparação](../como-usar/lobby.md#minha-preparação). A calibragem dos números fica em [Calibrando profissões](../desenvolvimento/notas-internas/calibrando-profissoes.md).
 
@@ -64,7 +64,7 @@ Exemplo do CLT: inflação de 5% e PIB de 3% levam um salário de R$ 8.000 a R$ 
 
 As profissões com demissão pelo desemprego entram no sorteio de imprevistos da partida, que é um só para todos: o mesmo dia que demite o CLT tira o bico do Auxílio e deixa um mês sem cliente para o Autônomo. A chance segue o desemprego do dia, com neutro em 9%: com 5,5% a chance cai a 60% do normal, e com 18% ela dobra. O Servidor, o Empreendedor, o Aposentado, o Locador, o Exportador, o Corretor, o Herdeiro e o Comissionado ignoram essa perda.
 
-Cada imprevisto também ganha texto e valor próprios por profissão: o revés (máquina quebrada para o Empreendedor, reforma entre inquilinos para o Locador, curso pago do bolso para o CLT), o bônus do trabalho (PLR para o CLT, gratificação para o Servidor, 13º adiantado para o Aposentado) e a boa fase da profissão. A lista completa e os valores estão em [Imprevistos](../referencia/regras-da-partida.md#imprevistos).
+Cada imprevisto também ganha texto e valor próprios por profissão: o revés (máquina quebrada para o Empreendedor, reforma entre inquilinos para o Locador, curso pago do bolso para o CLT), o bônus do trabalho (PLR para o CLT, gratificação para o Servidor, cota antiga do PIS/Pasep para o Aposentado) e a boa fase da profissão. A lista completa e os valores estão em [Imprevistos](../referencia/regras-da-partida.md#imprevistos).
 
 ### Troca de profissão no meio da partida
 
@@ -75,11 +75,17 @@ O patrimônio travado da profissão antiga vira caixa pela regra de saída dela:
 - a previdência do Aposentado é resgatada inteira, com o imposto de renda regressivo do dia;
 - a renda que o Aposentado já converteu acaba.
 
+## 13º salário
+
+Em dezembro, no primeiro pregão do mês, quem tem vínculo com 13º recebe um salário líquido a mais, num lançamento próprio do extrato: CLT, Servidor, Aposentado, Bancário, Banqueiro de ofertas e o Administrador enquanto o setor dele é CLT ou Bancário. As outras profissões recebem 12 salários por ano, e no modo **Salário igual** não há 13º.
+
+O valor é proporcional aos meses do ano na profissão atual, e o mês de entrada conta quando tem 15 dias ou mais. Com salário líquido de R$ 6.000 e a profissão desde 1º de abril (9 meses), o 13º é de R$ 4.500. Quem troca de profissão no meio do ano leva só os meses da profissão nova. A renda vitalícia da previdência fica fora do cálculo, e o FGTS é depositado só sobre os salários do mês.
+
 ## Regras por profissão
 
 ### CLT e FGTS
 
-Todo mês com salário pago, o empregador deposita **8% do salário bruto** no FGTS. O saldo conta no patrimônio como patrimônio travado e rende 3% ao ano mais a TR do mês. Na demissão, o saldo mais a **multa de 40%** sobre ele, paga pela empresa, caem no caixa. O jogo paga 12 salários por ano a todas as profissões: o 13º salário, que na vida real o CLT, o servidor e o aposentado recebem, fica de fora.
+Todo mês com salário pago, o empregador deposita **8% do salário bruto** no FGTS. O saldo conta no patrimônio como patrimônio travado e rende 3% ao ano mais a TR do mês. Na demissão, o saldo mais a **multa de 40%** sobre ele, paga pela empresa, caem no caixa.
 
 A **hora extra** soma 25% à renda bruta e dobra o custo do imprevisto de saúde. Ela só existe enquanto o PIB de 12 meses está em zero ou acima e se desliga sozinha na recessão; volta a poder ser ligada quando o PIB volta a zero.
 

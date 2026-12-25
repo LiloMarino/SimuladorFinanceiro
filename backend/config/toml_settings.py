@@ -24,7 +24,7 @@ class SimulationConfig(BaseModel):
     victory_criterion: str = "SCORE"
     # Meta padrão da corrida à meta, em múltiplos do saldo inicial
     goal_multiple: int = 10
-    # Viver de renda
+    # Vida e profissão
     monthly_salary: float = 8000.0
     monthly_expense: float = 5000.0
     unexpected_per_year: int = 3

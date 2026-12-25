@@ -14,18 +14,20 @@ import { projectGoalDate } from "@/shared/lib/goal";
 import { GoalHero } from "../components/goal-hero";
 import { LifeCard } from "../components/life-card";
 import { LifeHistory } from "../components/life-history";
-import { hasGoal } from "@/shared/lib/game-types";
+import { hasGoal, hasIndependenceGoal } from "@/shared/lib/game-types";
 
 export default function GoalPage() {
   usePageLabel("Meta");
   const { user } = useAuth();
   const { simulation } = useSimulation();
   const { data: progress, error, refetch } = useGoalProgress();
-  const { data: life } = useLifeStatus();
+  const { data: status } = useLifeStatus();
   const { data: state } = useSimulationState();
   const { data: history } = usePatrimonialHistory();
   const match = simulation?.simulation;
-  const independence = match?.game_type === "FINANCIAL_INDEPENDENCE";
+  const independence = !!match && hasIndependenceGoal(match.game_type);
+  // A vida financeira entra na Meta só no viver de renda; nas demais tem página própria
+  const life = independence ? status : undefined;
 
   // Sem meta não há corrida: a Clássica volta para a carteira
   if (!match || !hasGoal(match.game_type)) return <Navigate to="/portfolio" replace />;

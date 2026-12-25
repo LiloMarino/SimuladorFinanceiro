@@ -647,7 +647,9 @@ def test_the_profession_is_saved_in_the_match_and_returns_to_the_room_afterwards
     room, remembered_professions, monkeypatch: pytest.MonkeyPatch
 ):
     professions_rules = rules(
-        game_type=GameType.FINANCIAL_INDEPENDENCE, salary_mode=SalaryMode.PROFESSIONS
+        game_type=GameType.FINANCIAL_INDEPENDENCE,
+        life_enabled=True,
+        salary_mode=SalaryMode.PROFESSIONS,
     )
     monkeypatch.setattr(SettingsManager, "_settings", professions_rules)
     ana = person("Ana")
@@ -952,6 +954,7 @@ def test_a_saved_bot_returns_to_the_room_without_a_user_and_keeps_its_player(roo
 def professions_rules(**changes: object):
     return rules(
         game_type=GameType.FINANCIAL_INDEPENDENCE,
+        life_enabled=True,
         salary_mode=SalaryMode.PROFESSIONS,
         **changes,
     )

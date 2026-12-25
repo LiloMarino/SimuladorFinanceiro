@@ -73,6 +73,7 @@ export type SimulationEvents = {
   preset_applied_update: RealtimeEventCatalog["preset_applied_update"];
   goal_progress_update: RealtimeEventCatalog["goal_progress_update"];
   life_event: LifeEvent;
+  thirteenth_salary: RealtimeEventCatalog["thirteenth_salary"];
   overtime_available: RealtimeEventCatalog["overtime_available"];
   house_report_issued: RealtimeEventCatalog["house_report_issued"];
   exam_result: RealtimeEventCatalog["exam_result"];

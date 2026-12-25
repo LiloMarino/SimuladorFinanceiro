@@ -764,6 +764,10 @@ class SimulationEngine:
             client_id, amount, CashflowEventType.SALARY, profession_detail=detail
         )
 
+    def pay_thirteenth_salary(self, client_id: UUID, amount: Decimal) -> None:
+        """Credita o 13º de dezembro."""
+        self._move_cash(client_id, amount, CashflowEventType.THIRTEENTH_SALARY)
+
     def pay_legacy(self, client_id: UUID, amount: Decimal) -> None:
         """Credita o legado do presidente que deixou o cargo ao fim do mandato."""
         self._move_cash(client_id, amount, CashflowEventType.PRESIDENT_LEGACY)

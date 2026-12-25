@@ -44,7 +44,7 @@ type LobbyPlayersListProps = {
   /** Cada jogador escolhe a própria equipe no cartão */
   teamPicker: boolean;
   naming: TeamNaming;
-  /** Viver de renda com profissões: cada cartão mostra a profissão; a escolha fica na Minha preparação */
+  /** Com profissões, cada cartão mostra a profissão; a escolha fica na Minha preparação */
   professions: boolean;
   /** As regras que decidem quais profissões a sala oferece aos bots */
   professionRules: Parameters<typeof availableBotProfessions>[0];

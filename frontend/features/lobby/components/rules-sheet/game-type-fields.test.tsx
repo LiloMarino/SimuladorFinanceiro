@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 import type { SimulationFormValues } from "../../lib/simulation-form";
 import { GameTypeFields } from "./game-type-fields";
 
-function Harness({ grouping }: { grouping: SimulationFormValues["playerGrouping"] }) {
+function Harness({ grouping, life = true }: { grouping: SimulationFormValues["playerGrouping"]; life?: boolean }) {
   const form = useForm<SimulationFormValues>({ defaultValues: { gameType: "CLASSIC", playerGrouping: grouping } });
   return (
     <GameTypeFields
       form={form}
       readOnly={false}
-      expansions={{ government: true, funds: true }}
+      expansions={{ government: true, funds: true, life }}
       grouping={grouping}
       onSelect={() => {}}
     />
@@ -39,5 +39,16 @@ describe("GameTypeFields em equipes", () => {
     expect(radio(individual, "POLITICAL")).not.toContain("disabled");
     expect(radio(individual, "FUND_TAKEOVER")).not.toContain("disabled");
     expect(individual).not.toContain("Só em Todos contra todos");
+  });
+});
+
+describe("GameTypeFields e a expansão Vida e profissão", () => {
+  it("o viver de renda só se escolhe com a expansão ligada", () => {
+    const off = renderToStaticMarkup(<Harness grouping="INDIVIDUAL" life={false} />);
+    expect(radio(off, "FINANCIAL_INDEPENDENCE")).toContain("disabled");
+    expect(off).toContain("Ligue a expansão Vida e profissão");
+
+    const on = renderToStaticMarkup(<Harness grouping="INDIVIDUAL" />);
+    expect(radio(on, "FINANCIAL_INDEPENDENCE")).not.toContain("disabled");
   });
 });

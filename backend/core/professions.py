@@ -1,5 +1,5 @@
 """
-As profissões do viver de renda: quanto cada uma rende por mês (em múltiplos do salário
+As profissões da vida financeira: quanto cada uma rende por mês (em múltiplos do salário
 do host), o que a sorteia na demissão e qual medida do governo chega até ela. A tabela é
 dado puro: quem calcula é o `LifeBudget`.
 """
@@ -206,6 +206,8 @@ class ProfessionRule:
     rent_share: Decimal = Decimal(0)
     # O reajuste real ao ano que a profissão ganha de base, somado ao da fonte `real_raise`
     base_real_raise: Decimal = Decimal(0)
+    # O vínculo de empregado ou de aposentado paga um salário a mais em dezembro
+    thirteenth_salary: bool = False
 
 
 _CLT_RULE = ProfessionRule(
@@ -213,6 +215,7 @@ _CLT_RULE = ProfessionRule(
     tax=TaxBase.PERSONAL,
     loss=IncomeLoss.LAYOFF,
     real_raise=RealRaise.GDP_SHARE,
+    thirteenth_salary=True,
 )
 
 PROFESSIONS: dict[Profession, ProfessionRule] = {
@@ -222,6 +225,7 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
         tax=TaxBase.PERSONAL,
         real_raise=RealRaise.SERVANTS,
         base_real_raise=Decimal("0.01"),
+        thirteenth_salary=True,
     ),
     Profession.ENTREPRENEUR: ProfessionRule(
         income_multiple=Decimal("1.1"),
@@ -233,6 +237,7 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
         tax=TaxBase.PERSONAL,
         real_raise=RealRaise.RETIREES,
         health_multiple=Decimal(2),
+        thirteenth_salary=True,
     ),
     Profession.WELFARE: ProfessionRule(
         income_multiple=Decimal("0.5"),
@@ -257,6 +262,7 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
         tax=TaxBase.PERSONAL,
         loss=IncomeLoss.LAYOFF,
         driver=IncomeDriver.SELIC,
+        thirteenth_salary=True,
     ),
     Profession.FREELANCER: ProfessionRule(
         income_multiple=Decimal("1.4"),
@@ -299,6 +305,7 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
         tax=TaxBase.PERSONAL,
         loss=IncomeLoss.LAYOFF,
         requires_expansion=Expansion.FUNDS,
+        thirteenth_salary=True,
     ),
 }
 

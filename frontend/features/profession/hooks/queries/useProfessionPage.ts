@@ -7,7 +7,7 @@ import type { ProfessionPage } from "@/types";
 
 /**
  * A página da profissão: o cabeçalho de renda, as séries que mexem nela e o bloco da
- * mecânica. Só existe no viver de renda com uma profissão por jogador. Busca ao abrir a
+ * mecânica. Só existe com uma profissão por jogador. Busca ao abrir a
  * tela; o aviso de que a hora extra pode voltar e o botão da hora extra pedem a releitura.
  */
 export function useProfessionPage() {

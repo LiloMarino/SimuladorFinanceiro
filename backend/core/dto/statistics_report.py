@@ -106,7 +106,7 @@ class PlayerRankingDTO(PlayerRefDTO):
     delinquent: bool
     # Perdeu a assembleia da própria gestora no modo aquisição hostil: a linha congela no dia
     eliminated: bool = False
-    # Imprevistos de vida sorteados na partida (a demissão não entra); 0 fora do viver de renda
+    # Imprevistos de vida sorteados na partida (a demissão não entra); 0 sem a vida financeira
     unexpected_count: int
 
 

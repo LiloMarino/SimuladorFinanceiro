@@ -10,7 +10,7 @@ class PlayerPresenceEventDTO(BaseDTO):
     color: str
     # Índice da equipe (1 a 10); nulo fora do modo em equipes ou enquanto não escolheu
     team: int | None = None
-    # Profissão no viver de renda com profissões; nula nos outros modos
+    # Profissão na partida com profissões; nula nas demais
     profession: Profession | None = None
     # Sigla do partido do Comissionado; nula nas outras profissões
     party: str | None = None

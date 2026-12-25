@@ -19,6 +19,7 @@ import { displayDecimal, toCentsString } from "@/shared/lib/utils/display";
 import type { ExpansionKey } from "@/shared/lib/expansions";
 import { LIFE_DEFAULTS, withdrawalRateToField } from "@/shared/lib/financial-independence";
 import { DEFAULT_GOAL_MULTIPLE } from "@/shared/lib/goal";
+import { hasIndependenceGoal } from "@/shared/lib/game-types";
 import { PRICE_IMPACT_PRESETS, priceImpactModeOf, type PriceImpactMode } from "@/shared/lib/price-impact";
 import type { AppliedPreset, GameType, SimulationSettingsData } from "@/types";
 import type { CoverageCheck } from "../../lib/coverage";
@@ -28,20 +29,21 @@ import { moveFirstElection, type ElectionMove } from "../../lib/government-rules
 import type { SimulationFormValues } from "../../lib/simulation-form";
 import { AssistanceFields } from "../assistance-fields";
 import { ExpansionFields } from "../expansion-fields";
-import { LifeFields } from "../life-fields";
 import { PresetBar } from "../preset-bar";
 import { BasicsFields } from "./basics-fields";
 import { GameTypeFields } from "./game-type-fields";
 import { GoalFields } from "./goal-fields";
 import { GroupingFields } from "./grouping-fields";
 import { HowToWinAlert } from "./how-to-win-alert";
+import { IndependenceFields } from "./independence-fields";
 import { LeverageFields } from "./leverage-fields";
 import { MarketFields } from "./market-fields";
 import { SaveStatus, type RulesSaveStatus } from "./save-status";
 import { TakeoverFields } from "./takeover-fields";
 import { VictoryFields } from "./victory-fields";
 
-// Os campos da vida real somem fora do viver de renda; um valor inutilizável neles volta ao padrão do servidor
+// Salário e despesa só aparecem com a expansão Vida e profissão, e a taxa de retirada só no viver de renda;
+// um valor inutilizável num campo escondido volta ao padrão do servidor
 const LIFE_FIELD_FALLBACKS = {
   monthlySalary: {
     usable: isPositiveMoney,
@@ -56,6 +58,8 @@ const LIFE_FIELD_FALLBACKS = {
     fallback: withdrawalRateToField(LIFE_DEFAULTS.withdrawalRate),
   },
 } as const;
+
+type LifeField = keyof typeof LIFE_FIELD_FALLBACKS;
 
 type RulesTab = "rules" | "expansions";
 
@@ -104,6 +108,7 @@ export function RulesSheet({
     goalNetWorth,
     governmentEnabled,
     fundsEnabled,
+    lifeEnabled,
     firstElection,
   ] = useWatch({
     control: form.control,
@@ -118,6 +123,7 @@ export function RulesSheet({
       "goalNetWorth",
       "governmentEnabled",
       "fundsEnabled",
+      "lifeEnabled",
       "firstElection",
     ],
   });
@@ -131,9 +137,21 @@ export function RulesSheet({
   const [electionMove, setElectionMove] = useState<ElectionMove | null>(null);
   const electionNotice =
     governmentEnabled && electionMove?.firstElection === firstElection ? electionMove.notice : null;
-  const enabledExpansions = Number(governmentEnabled) + Number(fundsEnabled);
+  const expansions: Record<ExpansionKey, boolean> = {
+    government: governmentEnabled,
+    funds: fundsEnabled,
+    life: lifeEnabled,
+  };
+  const enabledExpansions = Object.values(expansions).filter(Boolean).length;
   const startingCashAmount = Number(normalizeNumberString(startingCash));
   const goalAmount = Number(normalizeNumberString(goalNetWorth));
+
+  const restoreUnusable = (fields: LifeField[]) => {
+    for (const field of fields) {
+      const { usable, fallback } = LIFE_FIELD_FALLBACKS[field];
+      if (!usable(form.getValues(field))) form.setValue(field, fallback);
+    }
+  };
 
   // A meta segue no formulário em todos os tipos e o servidor a exige positiva:
   // sair da corrida com a meta vazia devolve o valor padrão, já que o campo some da tela.
@@ -146,17 +164,13 @@ export function RulesSheet({
         shouldValidate: true,
       });
     }
-    if (value !== "FINANCIAL_INDEPENDENCE") {
-      for (const [name, { usable, fallback }] of Object.entries(LIFE_FIELD_FALLBACKS)) {
-        const field = name as keyof typeof LIFE_FIELD_FALLBACKS;
-        if (!usable(form.getValues(field))) form.setValue(field, fallback);
-      }
-    }
+    if (!hasIndependenceGoal(value)) restoreUnusable(["withdrawalRate"]);
     void form.trigger();
   };
 
   // Desligar a expansão devolve a Clássica ao tipo que depende dela, pelo mesmo caminho de uma escolha de tipo
   const selectGameTypeWithoutExpansion = (expansion: ExpansionKey) => {
+    if (expansion === "life") restoreUnusable(["monthlySalary", "monthlyExpense"]);
     const next = gameTypeWithoutExpansion(gameType, expansion);
     if (next !== gameType) selectGameType(next, (value) => form.setValue("gameType", value));
   };
@@ -227,7 +241,7 @@ export function RulesSheet({
               readOnly={readOnly}
               coverageCheck={coverageCheck}
               startDate={startDate}
-              gameType={gameType}
+              lifeEnabled={lifeEnabled}
               electionNotice={electionNotice}
               onPeriodChange={changePeriod}
             />
@@ -239,7 +253,7 @@ export function RulesSheet({
             <GameTypeFields
               form={form}
               readOnly={readOnly}
-              expansions={{ government: governmentEnabled, funds: fundsEnabled }}
+              expansions={expansions}
               grouping={grouping}
               onSelect={selectGameType}
             />
@@ -257,8 +271,8 @@ export function RulesSheet({
             {/* Aquisição hostil */}
             {gameType === "FUND_TAKEOVER" && <TakeoverFields form={form} readOnly={readOnly} />}
 
-            {/* Vida real */}
-            {gameType === "FINANCIAL_INDEPENDENCE" && <LifeFields form={form} readOnly={readOnly} />}
+            {/* Viver de renda */}
+            {hasIndependenceGoal(gameType) && <IndependenceFields form={form} readOnly={readOnly} />}
 
             {/* Vitória política */}
             {gameType === "POLITICAL" && (

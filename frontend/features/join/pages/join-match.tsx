@@ -24,6 +24,7 @@ import { PLAYER_COLORS, PLAYER_SWATCHES, playerOwners } from "@/shared/lib/playe
 import { loadColorPreference } from "@/shared/lib/player-color-preference";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { formatMoney } from "@/shared/lib/utils/format";
+import { hasProfessions } from "@/shared/lib/game-types";
 import { toCentsString } from "@/shared/lib/utils/display";
 import { LoadingPage } from "@/pages/loading";
 import type { Profession, RoomPlayer, SimulationData } from "@/types";
@@ -81,7 +82,7 @@ function JoinMatchContent({ match, players }: JoinMatchContentProps) {
   const inTeams = match.player_grouping === "TEAMS" && match.game_type !== "FUND_TAKEOVER";
   const [team, setTeam] = useState<number | null>(null);
   // Com profissões a escolha também é obrigatória: quem entra decide o que faz da vida
-  const withProfessions = match.game_type === "FINANCIAL_INDEPENDENCE" && match.salary_mode === "PROFESSIONS";
+  const withProfessions = hasProfessions(match);
   const [profession, setProfession] = useState<Profession | null>(null);
   // O Comissionado escolhe também o partido, entre os da partida
   const commissioned = profession === "COMMISSIONED";

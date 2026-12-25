@@ -4,14 +4,14 @@ import { displayRatePercent } from "@/shared/lib/financial-independence";
 import { MINIMUM_GOAL } from "@/shared/lib/life-metrics";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { displayMoneyWhole } from "@/shared/lib/utils/display";
-import { withdrawalRateFraction } from "../lib/life-rules";
+import { withdrawalRateFraction } from "../../lib/life-rules";
 import {
   heirFloorMessage,
   maximumWithdrawalPercent,
   minimumExpense,
   minimumGoal,
   type RoomHeir,
-} from "../lib/minimum-goal";
+} from "../../lib/minimum-goal";
 
 type GoalFloorNoticeProps = {
   heir: RoomHeir;

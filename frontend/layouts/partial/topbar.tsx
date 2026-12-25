@@ -62,7 +62,7 @@ export default function Topbar({ pageLabel }: TopbarProps) {
           <TopbarTime />
 
           {/* Caixa */}
-          <TopbarCash cash={simData?.cash} independence={match?.game_type === "FINANCIAL_INDEPENDENCE"} />
+          <TopbarCash cash={simData?.cash} lifeEnabled={!!match?.life_enabled} />
         </div>
       </div>
 

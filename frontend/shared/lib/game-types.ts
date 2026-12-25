@@ -46,6 +46,7 @@ export const GAME_TYPES: Partial<Record<GameType, GameTypeInfo>> = {
     label: "Viver de renda",
     description: "Salário, despesa e imprevistos; vence quem chegar à independência.",
     icon: Sun,
+    expansion: "life",
   },
   POLITICAL: POLITICAL_GAME_TYPE,
   FUND_TAKEOVER: FUND_TAKEOVER_GAME_TYPE,
@@ -71,12 +72,17 @@ export function winRuleLabel(gameType: GameType, criterion: VictoryCriterion) {
   return gameType === "CLASSIC" ? VICTORY_CRITERIA[criterion].label : (GAME_TYPES[gameType]?.label ?? gameType);
 }
 
-/** O viver de renda com uma profissão por jogador: a página Profissão só existe nele. */
-export function hasProfessions(match: Pick<SimulationData, "game_type" | "salary_mode">) {
-  return match.game_type === "FINANCIAL_INDEPENDENCE" && match.salary_mode === "PROFESSIONS";
+/** Uma profissão por jogador na expansão Vida e profissão: a página Profissão só existe assim. */
+export function hasProfessions(match: Pick<SimulationData, "life_enabled" | "salary_mode">) {
+  return match.life_enabled && match.salary_mode === "PROFESSIONS";
+}
+
+/** A meta de viver de renda, calculada pela despesa: só o "Viver de renda" a tem. */
+export function hasIndependenceGoal(gameType: GameType) {
+  return gameType === "FINANCIAL_INDEPENDENCE";
 }
 
 /** A partida acaba quando alguém chega a um patrimônio-alvo: a meta aparece no topo, no menu e nas estatísticas. */
 export function hasGoal(gameType: GameType) {
-  return gameType === "GOAL_RACE" || gameType === "FINANCIAL_INDEPENDENCE";
+  return gameType === "GOAL_RACE" || hasIndependenceGoal(gameType);
 }

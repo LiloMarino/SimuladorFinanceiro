@@ -25,6 +25,8 @@ class CashflowEventType(Enum):
     CONTRIBUTION = "CONTRIBUTION"
     TAX = "TAX"
     SALARY = "SALARY"
+    # O salário a mais de dezembro, de quem o recebe na profissão
+    THIRTEENTH_SALARY = "THIRTEENTH_SALARY"
     EXPENSE = "EXPENSE"
     UNEXPECTED_EXPENSE = "UNEXPECTED_EXPENSE"
     UNEXPECTED_INCOME = "UNEXPECTED_INCOME"
@@ -135,6 +137,7 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.CONTRIBUTION: 1,
     CashflowEventType.TAX: -1,
     CashflowEventType.SALARY: 1,
+    CashflowEventType.THIRTEENTH_SALARY: 1,
     CashflowEventType.EXPENSE: -1,
     CashflowEventType.UNEXPECTED_EXPENSE: -1,
     CashflowEventType.UNEXPECTED_INCOME: 1,
@@ -228,6 +231,7 @@ CONTRIBUTION_TYPES = frozenset(
     {
         CashflowEventType.CONTRIBUTION,
         CashflowEventType.SALARY,
+        CashflowEventType.THIRTEENTH_SALARY,
         CashflowEventType.PRESIDENT_LEGACY,
         CashflowEventType.EXPENSE,
         CashflowEventType.UNEXPECTED_EXPENSE,
@@ -482,6 +486,11 @@ class GameType(Enum):
         """A partida acaba quando alguém chega a um patrimônio-alvo."""
         return self in (GameType.GOAL_RACE, GameType.FINANCIAL_INDEPENDENCE)
 
+    @property
+    def has_independence_goal(self) -> bool:
+        """A meta é a do viver de renda: sai do orçamento de vida e sobe com a despesa."""
+        return self is GameType.FINANCIAL_INDEPENDENCE
+
 
 class BacktestPriceImpact(Enum):
     """Os níveis do impacto de preço que o backtest oferece: desligado, ou um dos dois ajustes prontos."""
@@ -639,14 +648,14 @@ _LIFE_FREQUENCY_MULTIPLIERS = {
 
 
 class SalaryMode(Enum):
-    """Como a renda do viver de renda se divide: o mesmo salário para todos ou uma profissão para cada jogador."""
+    """Como a renda da vida financeira se divide: o mesmo salário para todos ou uma profissão para cada jogador."""
 
     EQUAL = "EQUAL"
     PROFESSIONS = "PROFESSIONS"
 
 
 class Profession(Enum):
-    """A profissão do jogador no viver de renda; cada uma pertence a um grupo do eleitorado."""
+    """A profissão do jogador; cada uma pertence a um grupo do eleitorado."""
 
     CLT = "CLT"
     PUBLIC_SERVANT = "PUBLIC_SERVANT"
@@ -686,7 +695,7 @@ class LifeHistorySort(Enum):
 
 
 class LifeHistoryCategory(Enum):
-    """Os filtros do histórico do viver de renda."""
+    """Os filtros do histórico da vida financeira."""
 
     UNEXPECTED = "UNEXPECTED"
     LAYOFF = "LAYOFF"

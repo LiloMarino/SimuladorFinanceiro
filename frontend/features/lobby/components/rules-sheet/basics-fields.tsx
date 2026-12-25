@@ -13,7 +13,8 @@ type BasicsFieldsProps = {
   readOnly: boolean;
   coverageCheck: CoverageCheck;
   startDate: SimulationFormValues["startDate"];
-  gameType: SimulationFormValues["gameType"];
+  /** Com a expansão Vida e profissão ligada, o salário toma o lugar do aporte */
+  lifeEnabled: boolean;
   /** Aviso de que a mudança de período levou a primeira eleição para dentro da partida */
   electionNotice: string | null;
   onPeriodChange: (start: string, end: string) => void;
@@ -25,7 +26,7 @@ export function BasicsFields({
   readOnly,
   coverageCheck,
   startDate,
-  gameType,
+  lifeEnabled,
   electionNotice,
   onPeriodChange,
 }: BasicsFieldsProps) {
@@ -58,7 +59,7 @@ export function BasicsFields({
             ["monthlyContribution", "Aporte mensal"],
           ] as const
         )
-          .filter(([name]) => !(gameType === "FINANCIAL_INDEPENDENCE" && name === "monthlyContribution"))
+          .filter(([name]) => !(lifeEnabled && name === "monthlyContribution"))
           .map(([name, label]) => (
             <Controller
               key={name}

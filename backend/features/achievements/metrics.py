@@ -1096,7 +1096,7 @@ def won_financial_independence(ctx: Context) -> Decimal:
     return _flag(
         ctx.won
         and ctx.match.ended_by_goal
-        and ctx.settings.game_type is GameType.FINANCIAL_INDEPENDENCE
+        and ctx.settings.game_type.has_independence_goal
     )
 
 

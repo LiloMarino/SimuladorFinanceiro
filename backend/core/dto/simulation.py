@@ -120,19 +120,32 @@ def validate_goal(
         raise ValueError("A meta precisa ser maior que o saldo inicial.")
 
 
+def validate_life(
+    *,
+    game_type: GameType,
+    life_enabled: bool,
+    monthly_salary: Decimal,
+    monthly_expense: Decimal,
+) -> None:
+    """As regras da expansão Vida e profissão; valem igual para o DTO e para a requisição."""
+    if game_type.has_independence_goal and not life_enabled:
+        raise ValueError(
+            "A vitória por viver de renda exige a expansão Vida e profissão."
+        )
+    if life_enabled and (monthly_salary <= 0 or monthly_expense <= 0):
+        raise ValueError("Salário e despesa mensais precisam ser maiores que zero.")
+
+
 def validate_independence(
     *,
     game_type: GameType,
-    monthly_salary: Decimal,
     monthly_expense: Decimal,
     withdrawal_rate: Decimal,
     starting_cash: Decimal,
 ) -> None:
-    """As regras de viver de renda; valem igual para o DTO e para a requisição."""
-    if game_type is not GameType.FINANCIAL_INDEPENDENCE:
+    """A meta do viver de renda; vale igual para o DTO e para a requisição."""
+    if not game_type.has_independence_goal:
         return
-    if monthly_salary <= 0 or monthly_expense <= 0:
-        raise ValueError("Salário e despesa mensais precisam ser maiores que zero.")
     goal = MONTHS_PER_YEAR * monthly_expense / withdrawal_rate
     if goal <= starting_cash:
         raise ValueError(
@@ -165,7 +178,10 @@ class SimulationSettingsDTO(BaseDTO):
     game_type: GameType
     # Patrimônio-alvo da corrida à meta
     goal_net_worth: Decimal = Field(gt=0)
-    # Viver de renda: o salário e a despesa do mês, os imprevistos por ano e a
+    # Expansão Vida e profissão: o salário e a despesa do mês tomam o lugar do aporte;
+    # trava quando a partida começa
+    life_enabled: bool = False
+    # O salário e a despesa do mês, os imprevistos por ano e, no viver de renda, a
     # fração retirada por ano que dá a meta (12 x despesa / taxa)
     monthly_salary: Decimal = Field(ge=0)
     monthly_expense: Decimal = Field(ge=0)
@@ -176,7 +192,7 @@ class SimulationSettingsDTO(BaseDTO):
     life_frequencies: LifeFrequenciesDTO = Field(default_factory=LifeFrequenciesDTO)
     withdrawal_rate: Decimal = Field(ge=Decimal("0.01"), le=Decimal("0.10"))
     inflation_adjusted: bool
-    # Viver de renda: o mesmo salário para todos ou uma profissão para cada jogador
+    # Com a vida ligada: o mesmo salário para todos ou uma profissão para cada jogador
     salary_mode: SalaryMode = SalaryMode.EQUAL
     player_grouping: PlayerGrouping = PlayerGrouping.INDIVIDUAL
     team_naming: TeamNaming = TeamNaming.COLOR
@@ -244,11 +260,8 @@ class SimulationSettingsDTO(BaseDTO):
 
     @property
     def uses_professions(self) -> bool:
-        """Cada jogador escolhe a profissão: só no viver de renda com o modo de profissões."""
-        return (
-            self.game_type is GameType.FINANCIAL_INDEPENDENCE
-            and self.salary_mode is SalaryMode.PROFESSIONS
-        )
+        """Cada jogador escolhe a profissão: com a vida ligada e o modo de profissões."""
+        return self.life_enabled and self.salary_mode is SalaryMode.PROFESSIONS
 
     @property
     def expert_mode(self) -> bool:
@@ -286,9 +299,14 @@ class SimulationSettingsDTO(BaseDTO):
             goal_net_worth=self.goal_net_worth,
             starting_cash=self.starting_cash,
         )
+        validate_life(
+            game_type=self.game_type,
+            life_enabled=self.life_enabled,
+            monthly_salary=self.monthly_salary,
+            monthly_expense=self.monthly_expense,
+        )
         validate_independence(
             game_type=self.game_type,
-            monthly_salary=self.monthly_salary,
             monthly_expense=self.monthly_expense,
             withdrawal_rate=self.withdrawal_rate,
             starting_cash=self.starting_cash,

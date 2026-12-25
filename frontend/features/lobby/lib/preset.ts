@@ -1,7 +1,7 @@
 import { displayIsoDate, displayMoneyWhole, parseLocalDate } from "@/shared/lib/utils/display";
 import { summarizeAssistances } from "@/shared/lib/assistance";
 import { EXPANSIONS } from "@/shared/lib/expansions";
-import { GAME_TYPES, winRuleLabel } from "@/shared/lib/game-types";
+import { GAME_TYPES, hasIndependenceGoal, winRuleLabel } from "@/shared/lib/game-types";
 import { isIsoDate } from "@/shared/lib/utils/date-field";
 import { VICTORY_CRITERIA } from "@/shared/lib/victory-criteria";
 import type { Preset, PresetRuleGroup, SimulationSettingsData } from "@/types";
@@ -23,7 +23,7 @@ const RULE_GROUP_LABELS: Record<PresetRuleGroup, string> = {
   GAME_TYPE: "Tipo de partida",
   VICTORY: "Quem vence",
   GOAL: "Meta",
-  LIFE: "Vida real",
+  LIFE: "Vida e profissão",
   ASSISTANCES: "Assistências",
   MARKET: "Mercado",
   LEVERAGE: "Alavancagem",
@@ -81,7 +81,7 @@ export function presetSummary(preset: Preset) {
   const years = yearsOf(rules);
   const parts = years === null ? [] : [`${years} anos`];
   const gameType = rules.game_type ?? "CLASSIC";
-  if (gameType === "FINANCIAL_INDEPENDENCE") {
+  if (hasIndependenceGoal(gameType)) {
     parts.push("viver de renda");
     if (rules.price_impact_enabled) parts.push("impacto de preço");
     if (
@@ -93,9 +93,9 @@ export function presetSummary(preset: Preset) {
     }
   } else {
     if (rules.starting_cash) {
-      parts.push(
-        `${moneyShort(Number(rules.starting_cash))} + ${displayMoneyWhole(rules.monthly_contribution ?? 0)}/mês`,
-      );
+      // Com a expansão Vida e profissão, o que entra por mês é o salário
+      const monthly = rules.life_enabled ? "salário" : `${displayMoneyWhole(rules.monthly_contribution ?? 0)}/mês`;
+      parts.push(`${moneyShort(Number(rules.starting_cash))} + ${monthly}`);
     }
     parts.push(tagOf(rules));
   }
@@ -109,7 +109,7 @@ const GROUPING_LABELS: Record<SimulationFormValues["playerGrouping"], string> = 
 
 /** O que o preset guarda das regras de agora, na ordem do diálogo de salvar */
 export function presetIncludes(values: SimulationFormValues): { label: string; value: string }[] {
-  const independence = values.gameType === "FINANCIAL_INDEPENDENCE";
+  const independence = hasIndependenceGoal(values.gameType);
   const assistances = summarizeAssistances([
     values.showEquivalentRate,
     values.showMaturityProjection,
@@ -121,8 +121,11 @@ export function presetIncludes(values: SimulationFormValues): { label: string; v
     values.gameType === "CLASSIC"
       ? { label: "Quem vence", value: VICTORY_CRITERIA[values.victoryCriterion].label }
       : independence
-        ? { label: "Vida real", value: `Salário ${values.monthlySalary} · despesa ${values.monthlyExpense}` }
+        ? null
         : { label: "Meta", value: values.goalNetWorth };
+  const life = values.lifeEnabled
+    ? { label: "Vida e profissão", value: `Salário ${values.monthlySalary} · despesa ${values.monthlyExpense}` }
+    : null;
 
   return [
     {
@@ -137,10 +140,10 @@ export function presetIncludes(values: SimulationFormValues): { label: string; v
       value: `${GROUPING_LABELS[values.playerGrouping]} · ${GAME_TYPES[values.gameType]?.label}`,
     },
     {
-      label: "Saldo e aporte",
-      value: independence ? values.startingCash : `${values.startingCash} + ${values.monthlyContribution}/mês`,
+      label: values.lifeEnabled ? "Saldo inicial" : "Saldo e aporte",
+      value: values.lifeEnabled ? values.startingCash : `${values.startingCash} + ${values.monthlyContribution}/mês`,
     },
-    decides,
+    ...[decides, life].filter((row) => row !== null),
     {
       label: "Assistências",
       value:
@@ -166,7 +169,11 @@ export function presetIncludes(values: SimulationFormValues): { label: string; v
     {
       label: RULE_GROUP_LABELS.EXPANSIONS,
       value:
-        [values.governmentEnabled && EXPANSIONS.government.label, values.fundsEnabled && EXPANSIONS.funds.label]
+        [
+          values.governmentEnabled && EXPANSIONS.government.label,
+          values.fundsEnabled && EXPANSIONS.funds.label,
+          values.lifeEnabled && EXPANSIONS.life.label,
+        ]
           .filter(Boolean)
           .join(" · ") || "Nenhuma",
     },

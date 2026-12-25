@@ -1,5 +1,6 @@
 """Renda e despesa mensais da partida e a meta do viver de renda que sai delas."""
 
+from calendar import monthrange
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
@@ -573,6 +574,26 @@ class LifeBudget:
         return cents(
             kept * (1 - self._taxed_deviation_on(day))
         ) + self.converted_income_on(day)
+
+    def thirteenth_salary_on(self, day: date) -> Decimal:
+        """
+        O 13º que cai em dezembro: um salário líquido do mês de `day` a mais, na proporção
+        dos meses do ano na profissão, e zero na que não o recebe. A renda vitalícia da
+        previdência fica fora dele.
+        """
+        if not self.rule.thirteenth_salary:
+            return Decimal(0)
+        salary = self.net_salary_on(day) - self.converted_income_on(day)
+        return cents(salary * self.months_in_profession(day.year) / MONTHS_PER_YEAR)
+
+    def months_in_profession(self, year: int) -> int:
+        """Os meses de `year` na profissão atual até dezembro; como na lei, o mês de entrada conta com 15 dias ou mais."""
+        since = self.career_start
+        if since.year < year:
+            return MONTHS_PER_YEAR
+        days_worked = monthrange(since.year, since.month)[1] - since.day + 1
+        first = since.month if days_worked >= 15 else since.month + 1
+        return MONTHS_PER_YEAR - first + 1
 
     def income_loss(self) -> IncomeLoss | None:
         """O que a demissão sorteada faz com a renda; a bolsa do mestrado e do doutorado não é demitida."""

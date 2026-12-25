@@ -274,7 +274,7 @@ export type GoalProgress = components["schemas"]["GoalProgressDTO"];
 export type GoalRunner = GoalProgress["players"][number];
 export type PlayerGrouping = components["schemas"]["PlayerGrouping"];
 export type TeamNaming = components["schemas"]["TeamNaming"];
-// Viver de renda: salário igual para todos ou uma profissão por jogador
+// Vida e profissão: salário igual para todos ou uma profissão por jogador
 export type SalaryMode = components["schemas"]["SalaryMode"];
 export type Profession = components["schemas"]["Profession"];
 export type JoinMatchRequest = components["schemas"]["JoinMatchRequest"];
@@ -404,7 +404,7 @@ export type CampaignPromise = components["schemas"]["PromiseDTO"];
 export type PromiseBalance = components["schemas"]["BalanceDTO"];
 export type TermPromises = components["schemas"]["TermPromisesDTO"];
 
-// Viver de renda
+// Vida e profissão
 export type LifeStatus = components["schemas"]["LifeStatusDTO"];
 export type ProfessionPage = components["schemas"]["ProfessionPageDTO"];
 export type IncomeSeries = ProfessionPage["series"][number];

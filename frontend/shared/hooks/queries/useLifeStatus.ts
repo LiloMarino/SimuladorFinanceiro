@@ -7,15 +7,15 @@ import { useSimulation } from "@/shared/hooks/useSimulation";
 import type { LifeStatus } from "@/types";
 
 /**
- * A vida financeira de quem vê a tela no viver de renda. Só o viver de renda tem vida
- * financeira: nos outros tipos a busca nem sai. O dado muda quando o caixa muda e a cada
+ * A vida financeira de quem vê a tela. Ela existe com a expansão Vida e profissão ligada:
+ * sem a expansão a busca nem sai. O dado muda quando o caixa muda e a cada
  * dia: o servidor entrega a vida financeira nova por `life_status_update`.
  */
 export function useLifeStatus() {
   const queryClient = useQueryClient();
   const { simulation } = useSimulation();
   const current = simulation?.active ? simulation.simulation : null;
-  const independence = current?.game_type === "FINANCIAL_INDEPENDENCE";
+  const lifeEnabled = !!current?.life_enabled;
   const queryKey = queryKeys.lifeStatus(current?.id ?? 0);
 
   useRealtime(
@@ -23,13 +23,13 @@ export function useLifeStatus() {
     ({ status }) => {
       void applyRealtime<LifeStatus>(queryClient, queryKey, status);
     },
-    independence,
+    lifeEnabled,
   );
 
   return useQuery({
     queryKey,
     queryFn: ({ signal }) => apiFetch<LifeStatus>("/api/simulation/life", { signal }),
-    enabled: independence,
+    enabled: lifeEnabled,
     staleTime: 0,
   });
 }

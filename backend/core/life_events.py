@@ -1,5 +1,5 @@
 """
-O catálogo de imprevistos de fábrica do viver de renda: família, peso, efeito, valor em
+O catálogo de imprevistos de fábrica da vida financeira: família, peso, efeito, valor em
 despesas mensais e o texto que cada profissão lê. O catálogo é dado puro: o sorteio
 mora no `life_events.py` da simulação e a lista da partida, em `dto/life.py`.
 
@@ -128,7 +128,7 @@ LIFE_EVENT_CATALOG: tuple[LifeEventSpec, ...] = (
         CLT="PLR",
         PUBLIC_SERVANT="Gratificação",
         ENTREPRENEUR="Cliente pagou adiantado",
-        RETIREE="13º adiantado",
+        RETIREE="Cota antiga do PIS/Pasep",
         WELFARE="Bico extra",
         LANDLORD="Multa por atraso do inquilino",
         EXPORTER="Embarque pago adiantado",

@@ -4366,7 +4366,7 @@ export interface paths {
         get?: never;
         /**
          * Escolher a profissão do jogador
-         * @description Escolhe a profissão do jogador na sala, quando o viver de renda joga com profissões. Profissão não tem dono nem limite de jogadores; responde 409 fora desse modo, com a partida em andamento e para quem já jogou a partida salva selecionada.
+         * @description Escolhe a profissão do jogador na sala, quando a partida joga com profissões. Profissão não tem dono nem limite de jogadores; responde 409 fora desse modo, com a partida em andamento e para quem já jogou a partida salva selecionada.
          */
         put: operations["set_player_profession_api_simulation_players_me_profession_put"];
         post?: never;
@@ -4753,7 +4753,7 @@ export interface paths {
         };
         /**
          * Vida financeira do jogador
-         * @description No viver de renda: o salário e a despesa do mês, as demissões que tiram salário, a meta do dia, o juro que o caixa negativo paga por pregão e quantos meses de despesa o caixa cobre.
+         * @description Com a expansão Vida e profissão: o salário e a despesa do mês, as demissões que tiram salário, a meta do dia no viver de renda, o juro que o caixa negativo paga por pregão e quantos meses de despesa o caixa cobre.
          */
         get: operations["get_life_status_api_simulation_life_get"];
         put?: never;
@@ -5132,7 +5132,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Histórico do viver de renda
+         * Histórico da vida financeira
          * @description Imprevistos, demissões, entrada e saída do cheque especial, o juro de cada mês e as mudanças de salário, despesa e juro com a origem na economia da partida, com o caixa do jogador depois de cada um. Paginado: `offset` e `limit` (6 por padrão), filtrável por categoria e ordenável por `sort_by` e `sort_direction`. O padrão é data decrescente; a ordenação considera todo o histórico antes da paginação.
          */
         get: operations["get_life_history_api_simulation_life_history_get"];
@@ -7435,7 +7435,7 @@ export interface components {
          * CashflowEventType
          * @enum {string}
          */
-        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED";
+        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -8053,6 +8053,11 @@ export interface components {
              * @default false
              */
             funds_enabled: boolean;
+            /**
+             * Life Enabled
+             * @default false
+             */
+            life_enabled: boolean;
             /**
              * Fund Max Management Fee
              * @default 0.02
@@ -13037,7 +13042,7 @@ export interface components {
         LifeFrequency: "OFF" | "RARE" | "NORMAL" | "FREQUENT";
         /**
          * LifeHistoryCategory
-         * @description Os filtros do histórico do viver de renda.
+         * @description Os filtros do histórico da vida financeira.
          * @enum {string}
          */
         LifeHistoryCategory: "UNEXPECTED" | "LAYOFF" | "OVERDRAFT" | "BUDGET" | "PROFESSION";
@@ -13096,7 +13101,7 @@ export interface components {
         LifeHistorySort: "date" | "type" | "description" | "amount" | "cash";
         /**
          * LifeStatusDTO
-         * @description A vida financeira de quem pede, no pregão corrente do viver de renda.
+         * @description A vida financeira de quem pede, no pregão corrente.
          */
         LifeStatusDTO: {
             /** Monthly Salary */
@@ -13108,7 +13113,7 @@ export interface components {
             /** Next Salary Skipped By */
             next_salary_skipped_by: string | null;
             /** Goal */
-            goal: string;
+            goal: string | null;
             /** Inflation Adjusted */
             inflation_adjusted: boolean;
             /** Withdrawal Rate */
@@ -13149,7 +13154,7 @@ export interface components {
         };
         /**
          * LifeStatusUpdateEventDTO
-         * @description A vida financeira do jogador no viver de renda, entregue a quem a tem aberta.
+         * @description A vida financeira do jogador, entregue a quem a tem aberta.
          */
         LifeStatusUpdateEventDTO: {
             status: components["schemas"]["LifeStatusDTO"];
@@ -15805,7 +15810,7 @@ export interface components {
         };
         /**
          * Profession
-         * @description A profissão do jogador no viver de renda; cada uma pertence a um grupo do eleitorado.
+         * @description A profissão do jogador; cada uma pertence a um grupo do eleitorado.
          * @enum {string}
          */
         Profession: "CLT" | "PUBLIC_SERVANT" | "ENTREPRENEUR" | "RETIREE" | "WELFARE" | "LANDLORD" | "EXPORTER" | "BANKER" | "FREELANCER" | "BROKER" | "HEIR" | "NEW_GRADUATE" | "ADMINISTRATOR" | "COMMISSIONED" | "OFFERS_BANKER";
@@ -16280,6 +16285,7 @@ export interface components {
             life_event: components["schemas"]["LifeEventDTO"];
             overtime_available: components["schemas"]["OvertimeAvailableEventDTO"];
             exam_result: components["schemas"]["ExamResultEventDTO"];
+            thirteenth_salary: components["schemas"]["ThirteenthSalaryEventDTO"];
             house_report_issued: components["schemas"]["HouseReportIssuedEventDTO"];
             auto_redeem: components["schemas"]["AutoRedeemEventDTO"];
             margin_call: components["schemas"]["MarginCallEventDTO"];
@@ -16698,7 +16704,7 @@ export interface components {
         };
         /**
          * SalaryMode
-         * @description Como a renda do viver de renda se divide: o mesmo salário para todos ou uma profissão para cada jogador.
+         * @description Como a renda da vida financeira se divide: o mesmo salário para todos ou uma profissão para cada jogador.
          * @enum {string}
          */
         SalaryMode: "EQUAL" | "PROFESSIONS";
@@ -16741,6 +16747,11 @@ export interface components {
             game_type: components["schemas"]["GameType"];
             /** Goal Net Worth */
             goal_net_worth: string;
+            /**
+             * Life Enabled
+             * @default false
+             */
+            life_enabled: boolean;
             /** Monthly Salary */
             monthly_salary: string;
             /** Monthly Expense */
@@ -17262,6 +17273,11 @@ export interface components {
             game_type: components["schemas"]["GameType"];
             /** Goal Net Worth */
             goal_net_worth: string;
+            /**
+             * Life Enabled
+             * @default false
+             */
+            life_enabled: boolean;
             /** Monthly Salary */
             monthly_salary: string;
             /** Monthly Expense */
@@ -17495,6 +17511,11 @@ export interface components {
              */
             funds_enabled: boolean;
             /**
+             * Life Enabled
+             * @default false
+             */
+            life_enabled: boolean;
+            /**
              * Fund Max Management Fee
              * @default 0.02
              */
@@ -17573,6 +17594,11 @@ export interface components {
             game_type: components["schemas"]["GameType"];
             /** Goal Net Worth */
             goal_net_worth: string;
+            /**
+             * Life Enabled
+             * @default false
+             */
+            life_enabled: boolean;
             /** Monthly Salary */
             monthly_salary: string;
             /** Monthly Expense */
@@ -19375,6 +19401,21 @@ export interface components {
             /** Macd */
             macd: number;
         };
+        /**
+         * ThirteenthSalaryEventDTO
+         * @description O 13º de dezembro que entrou no caixa do jogador e os meses do ano que ele conta.
+         */
+        ThirteenthSalaryEventDTO: {
+            /** Amount */
+            amount: string;
+            /** Months */
+            months: number;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+        };
         /** TickerSuggestionDTO */
         TickerSuggestionDTO: {
             /** Ticker */
@@ -19901,6 +19942,11 @@ export interface components {
              * @default false
              */
             funds_enabled: boolean;
+            /**
+             * Life Enabled
+             * @default false
+             */
+            life_enabled: boolean;
             /**
              * Fund Max Management Fee
              * @default 0.02

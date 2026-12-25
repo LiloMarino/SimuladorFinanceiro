@@ -195,7 +195,7 @@ function Scene({ beat }: { beat: number }) {
         label={
           <>
             <b className="font-semibold">Seu legado</b>
-            <span className="block text-muted-foreground">no Viver de renda, pago no fim do mandato</span>
+            <span className="block text-muted-foreground">com Vida e profissão, pago no fim do mandato</span>
           </>
         }
         aside={

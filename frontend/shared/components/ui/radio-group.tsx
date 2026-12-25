@@ -18,12 +18,12 @@ function RadioGroup({
   );
 }
 
-/** `fund` e `government`: o marcado usa a cor da expansão. */
+/** `fund`, `government` e `life`: o marcado usa a cor da expansão. */
 function RadioGroupItem({
   className,
   variant = "default",
   ...props
-}: RadioPrimitive.Root.Props & { variant?: "default" | "fund" | "government" }) {
+}: RadioPrimitive.Root.Props & { variant?: "default" | "fund" | "government" | "life" }) {
   return (
     <RadioPrimitive.Root
       data-slot="radio-group-item"
@@ -33,6 +33,8 @@ function RadioGroupItem({
           "data-checked:border-fund data-checked:bg-fund group-has-[:focus-visible]/field-label:data-checked:border-fund dark:data-checked:bg-fund",
         variant === "government" &&
           "data-checked:border-expansion-government data-checked:bg-expansion-government group-has-[:focus-visible]/field-label:data-checked:border-expansion-government dark:data-checked:bg-expansion-government",
+        variant === "life" &&
+          "data-checked:border-expansion-life data-checked:bg-expansion-life group-has-[:focus-visible]/field-label:data-checked:border-expansion-life dark:data-checked:bg-expansion-life",
         className,
       )}
       {...props}

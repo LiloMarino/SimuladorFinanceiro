@@ -363,12 +363,85 @@ def test_the_investor_pool_migration_turns_the_rule_off_in_the_existing_matches(
         )
     engine.dispose()
 
-    command.upgrade(config, "head")
+    command.upgrade(config, "9146fef108a5")
 
     assert _scalar(scratch_url, "SELECT rules FROM simulations") == {
         "funds_enabled": True,
         "fund_investor_pool_enabled": False,
     }
+
+
+def test_the_life_expansion_migration_turns_it_on_only_for_the_income_games(
+    scratch_url: URL,
+) -> None:
+    """Quem jogava o viver de renda segue com a vida ligada; o preset sem as expansões fica como está."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "c3a91f6b2d47")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(text("DELETE FROM presets"))
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, last_simulated_at)"
+                " VALUES ('Renda', 1, jsonb_build_object('game_type', 'FINANCIAL_INDEPENDENCE'), now(), now()),"
+                " ('Liga', 1, jsonb_build_object('game_type', 'CLASSIC'), now(), now())"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO last_simulation_settings (id, settings)"
+                " VALUES (1, jsonb_build_object('game_type', 'CLASSIC'))"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO presets (name, config) VALUES"
+                " ('Renda', jsonb_build_object('game_type', 'FINANCIAL_INDEPENDENCE')),"
+                " ('Gestoras', jsonb_build_object('funds_enabled', true)),"
+                " ('Caixa', jsonb_build_object('starting_cash', '500'))"
+            )
+        )
+    engine.dispose()
+
+    command.upgrade(config, "head")
+
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT string_agg(name || ':' || (rules ->> 'life_enabled'), ',' ORDER BY name)"
+            " FROM simulations",
+        )
+        == "Liga:false,Renda:true"
+    )
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT settings ->> 'life_enabled' FROM last_simulation_settings",
+        )
+        == "false"
+    )
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT string_agg(name || ':' || coalesce(config ->> 'life_enabled', '-'), ',' ORDER BY name)"
+            " FROM presets",
+        )
+        == "Caixa:-,Gestoras:false,Renda:true"
+    )
+
+    command.downgrade(config, "c3a91f6b2d47")
+
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT (SELECT count(*) FROM simulations WHERE rules ? 'life_enabled')"
+            " + (SELECT count(*) FROM presets WHERE config ? 'life_enabled')"
+            " + (SELECT count(*) FROM last_simulation_settings WHERE settings ? 'life_enabled')",
+        )
+        == 0
+    )
 
 
 def test_the_risk_type_migration_goes_down_with_the_news_of_a_change(

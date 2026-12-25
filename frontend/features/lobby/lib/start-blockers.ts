@@ -37,6 +37,7 @@ const FIELD_LABELS: Record<keyof SimulationFormValues, string> = {
   marginSpread: "Acréscimo da compra com margem",
   governmentEnabled: "Governo & Política",
   fundsEnabled: "Gestoras",
+  lifeEnabled: "Vida e profissão",
   fundMaxManagementFee: "Taxa de administração máx.",
   fundMaxPerformanceFee: "Taxa de performance máx.",
   fundGraceMonths: "Carência",

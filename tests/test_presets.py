@@ -172,6 +172,7 @@ def test_realista_is_the_expert_financial_independence_game(api: TestClient) -> 
     settings = api.post(f"/api/presets/{ready['id']}/load").json()["settings"]
 
     assert settings["game_type"] == GameType.FINANCIAL_INDEPENDENCE.value
+    assert settings["life_enabled"] is True
     assert settings["price_impact_enabled"] is True
     assert settings["price_impact_k"] == 0.02
     assert settings["price_impact_decay_days"] == 20

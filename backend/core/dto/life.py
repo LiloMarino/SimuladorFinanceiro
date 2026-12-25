@@ -104,7 +104,7 @@ class LifeEventDTO(BaseDTO):
 
 
 class LifeStatusDTO(BaseDTO):
-    """A vida financeira de quem pede, no pregão corrente do viver de renda."""
+    """A vida financeira de quem pede, no pregão corrente."""
 
     monthly_salary: Decimal
     monthly_expense: Decimal
@@ -112,7 +112,8 @@ class LifeStatusDTO(BaseDTO):
     salary_skipped_by: date | None
     # Pregão da demissão deste mês: o salário do próximo não entra
     next_salary_skipped_by: date | None
-    goal: Decimal
+    # A meta do dia no viver de renda; nula nos outros tipos de partida
+    goal: Decimal | None
     inflation_adjusted: bool
     withdrawal_rate: Decimal
     unexpected_per_year: int
@@ -126,7 +127,7 @@ class LifeStatusDTO(BaseDTO):
     reserve_daily_liquidity: Decimal
     # A cobertura automática também vende Prefixado e IPCA+ (a mercado); os títulos sem perda sempre entram
     cover_with_treasury: bool
-    # Só no viver de renda com profissões: a do jogador e o que a atinge no dia
+    # Só na partida com profissões: a do jogador e o que a atinge no dia
     profession: Profession | None = None
     # O que o sorteio da demissão é para a profissão; nulo quando ela o ignora
     income_loss: IncomeLoss | None = None

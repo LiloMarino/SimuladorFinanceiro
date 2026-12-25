@@ -1,3 +1,4 @@
+import { hasIndependenceGoal } from "@/shared/lib/game-types";
 import { displayGoalPercent } from "@/shared/lib/goal";
 import { POLITICAL_CAPITAL } from "@/shared/lib/political-capital";
 import { displayMoney, displayMoneyCompact, displayNumber, displaySignedPercent } from "@/shared/lib/utils/display";
@@ -22,7 +23,7 @@ export function criterionLabel(report: Pick<OverviewReport, "game_type" | "crite
   if (report.game_type === "CLASSIC") return VICTORY_CRITERIA[report.criterion].label;
   if (report.game_type === "POLITICAL") return POLITICAL_CAPITAL.label;
   if (report.game_type === "FUND_TAKEOVER") return "Último jogador de pé";
-  const target = report.game_type === "FINANCIAL_INDEPENDENCE" ? "independência financeira" : "meta";
+  const target = hasIndependenceGoal(report.game_type) ? "independência financeira" : "meta";
   return `Primeiro a chegar à ${target}${report.goal_net_worth ? ` (${displayMoneyCompact(report.goal_net_worth)})` : ""}`;
 }
 

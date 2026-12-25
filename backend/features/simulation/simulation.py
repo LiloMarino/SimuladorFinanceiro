@@ -231,7 +231,6 @@ from backend.core.enum import (
     FixedIncomeType,
     FundAssemblyAgenda,
     FundComanagerStatus,
-    GameType,
     IndicatorSeries,
     LeveragedSide,
     LifeEventEffect,
@@ -537,6 +536,7 @@ from backend.features.realtime.schemas import (
     StatisticsSnapshotUpdateEventDTO,
     StocksUpdateEventDTO,
     StockUpdateEventDTO,
+    ThirteenthSalaryEventDTO,
 )
 from backend.features.simulation.asset_page_feed import AssetPageFeed
 from backend.features.simulation.cash_feed import CashFeed
@@ -724,7 +724,7 @@ class Simulation:
                 lambda day: self._engine.dollar_on(day),
                 self._unemployment_ratio_on,
             )
-            if settings.game_type is GameType.FINANCIAL_INDEPENDENCE
+            if settings.life_enabled
             else None
         )
         # A profissão de cada jogador (player_id), lida da partida quando ela joga com profissões
@@ -2733,7 +2733,7 @@ class Simulation:
     def _presidential_pay(
         self, player: PlayerDTO, multiple: Decimal, day: date
     ) -> Decimal:
-        """O que `multiple` salários do host valem em reais líquidos para `player` no dia; sem o viver de renda não há salário."""
+        """O que `multiple` salários do host valem em reais líquidos para `player` no dia; sem a expansão Vida e profissão não há salário."""
         if self._life is None:
             return Decimal(0)
         budget = self._life.for_profession(self._profession_of(player.id))
@@ -4079,6 +4079,8 @@ class Simulation:
                         if budget.profession is Profession.BROKER
                         else None,
                     )
+                if day.month == 12 and self.settings.uses_professions:
+                    self._pay_thirteenth_salary(player, budget, day)
                 self._run_capital_month(player, budget, day, profit=salary)
                 self._run_pension_month(player, day)
                 # A parcela do consignado sai do salário que acabou de entrar
@@ -4108,6 +4110,25 @@ class Simulation:
             if event is not None:
                 amount = event.expense_multiple * budget.expense_on(day)
                 self._notify_life_event(event, amount, budget)
+
+    def _pay_thirteenth_salary(
+        self, player: PlayerDTO, budget: LifeBudget, day: date
+    ) -> None:
+        """O 13º de quem o recebe na profissão, em lançamento próprio, com o aviso ao jogador."""
+        amount = budget.thirteenth_salary_on(day)
+        if amount <= 0:
+            return
+        self._engine.pay_thirteenth_salary(player.client_id, amount)
+        if player.kind != PlayerKind.BOT:
+            notify(
+                "thirteenth_salary",
+                ThirteenthSalaryEventDTO(
+                    amount=amount,
+                    months=budget.months_in_profession(day.year),
+                    event_date=day,
+                ).to_json(),
+                to=player.client_id,
+            )
 
     def _apply_life_event(
         self, event: LifeEventTypeDTO, player: PlayerDTO, budget: LifeBudget
@@ -5700,7 +5721,7 @@ class Simulation:
                 self._engine.charge_overdraft_interest(player.client_id, interest)
 
     def get_life_status(self, client_id: UUID) -> LifeStatusDTO | None:
-        """A vida financeira de `client_id` hoje; None fora do viver de renda."""
+        """A vida financeira de `client_id` hoje; None sem a expansão Vida e profissão."""
         if self._life is None:
             return None
         day = self._current_date
@@ -5749,7 +5770,9 @@ class Simulation:
             )
             if loss is not None
             else None,
-            goal=budget.goal_on(day),
+            goal=budget.goal_on(day)
+            if self.settings.game_type.has_independence_goal
+            else None,
             inflation_adjusted=self.settings.inflation_adjusted,
             withdrawal_rate=self.settings.withdrawal_rate,
             unexpected_per_year=per_year,
@@ -5786,7 +5809,7 @@ class Simulation:
 
     @synchronized
     def get_life_history(self, client_id: UUID) -> list[LifeHistoryRowDTO]:
-        """O histórico do viver de renda de `client_id`: os eventos de caixa e, na ordem das datas, as mudanças do orçamento com a origem na economia."""
+        """O histórico da vida financeira de `client_id`: os eventos de caixa e, na ordem das datas, as mudanças do orçamento com a origem na economia."""
         events = repository.event.get_cashflow_events(
             self.settings.id, UserManager.get_player_id(client_id)
         )
@@ -6409,7 +6432,7 @@ class Simulation:
 
     @synchronized
     def starting_cash_for(self, profession: Profession | None) -> Decimal:
-        """O caixa com que quem entra hoje começa: o da profissão, ou o da sala sem o viver de renda."""
+        """O caixa com que quem entra hoje começa: o da profissão, ou o da sala sem profissões."""
         if self._life is None or profession is None:
             return self.settings.starting_cash
         return self._life.for_profession(profession).starting_capital(

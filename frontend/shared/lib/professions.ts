@@ -84,6 +84,11 @@ const GOVERNMENT: RoomRequirement[] = ["government"];
 const GOVERNMENT_RAISE: RoomRequirement[] = ["government", "inflationAdjusted"];
 const INFLATION: RoomRequirement[] = ["inflationAdjusted"];
 
+const THIRTEENTH_SALARY: ProfessionPoint = {
+  text: "13º salário em dezembro",
+  hint: "Um salário a mais por ano, proporcional aos meses do ano na profissão: quem recebe R$ 8.000 por mês ganha mais R$ 8.000 em dezembro pelo ano inteiro, ou R$ 4.000 por 6 meses.",
+};
+
 export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
   CLT: {
     name: "CLT",
@@ -91,7 +96,11 @@ export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
     description:
       "Carteira assinada: salário estável, reajuste que acompanha o PIB e risco de demissão quando o desemprego sobe.",
     incomeMultiple: 1,
-    gains: [{ text: "Renda cheia" }, { text: "Aumento acima da inflação quando o PIB cresce", requires: INFLATION }],
+    gains: [
+      { text: "Renda cheia" },
+      { text: "Aumento acima da inflação quando o PIB cresce", requires: INFLATION },
+      THIRTEENTH_SALARY,
+    ],
     losses: [{ text: "Pode ser demitido e ficar um mês sem salário, mais quando o desemprego sobe" }],
     tags: [{ key: "unemployment" }, { key: "gdp" }, { key: "personalTax", requires: GOVERNMENT }],
   },
@@ -109,6 +118,7 @@ export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
         hint: "No aniversário o salário sobe o IPCA mais 1%. Com IPCA de 4%, o salário sobe 5% na virada do ano.",
       },
       { text: "Mais aumento quando o governo dá aos servidores", requires: GOVERNMENT_RAISE },
+      THIRTEENTH_SALARY,
     ],
     losses: [
       {
@@ -164,6 +174,7 @@ export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
         text: "Previdência que rende o CDI menos 1% e vira renda para sempre",
         hint: "A taxa de administração é de 1% ao ano: com CDI de 10% ao ano, o plano rende 9%. Você entra com o saldo de 24 rendas do mês: com renda de R$ 7.600 (salário da sala de R$ 8.000), são R$ 182.400.",
       },
+      THIRTEENTH_SALARY,
     ],
     losses: [
       {
@@ -251,6 +262,10 @@ export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
       { text: "Troca de setor quando outro paga mais: CLT, Empreendedor, Exportador, Bancário, Autônomo ou Corretor" },
       { text: "A experiência em cada setor não se perde ao sair" },
       { text: "Pode passar no concurso e virar Servidor, com estabilidade" },
+      {
+        text: "13º salário enquanto o setor é CLT ou Bancário",
+        hint: "Em dezembro entra um salário a mais, pelos meses do ano como Administrador: num setor que paga R$ 8.000, o ano inteiro soma R$ 8.000. No Empreendedor, no Exportador, no Autônomo ou no Corretor não há 13º.",
+      },
     ],
     losses: [
       {
@@ -297,6 +312,7 @@ export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
         text: "A renda sobe quando a Selic passa de 12% ao ano",
         hint: "Cada ponto de Selic acima de 12% soma 4 pontos à renda, até o dobro. Com Selic de 16%, a renda vira 1,16× a base (1 + 4 × 4%): de R$ 8.800 para R$ 10.208.",
       },
+      THIRTEENTH_SALARY,
     ],
     losses: [
       { text: "Pode ser demitido e ficar um mês sem salário, mais quando o desemprego sobe" },
@@ -439,6 +455,7 @@ export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
         text: "Recebe 1% de toda oferta pública e emissão de cotas da sala, dividido com os outros banqueiros",
         hint: "A comissão é 1% do valor captado, dividida igualmente entre os Banqueiros de ofertas: numa oferta de R$ 1.000.000, são R$ 10.000; com 2 banqueiros, R$ 5.000 para cada um.",
       },
+      THIRTEENTH_SALARY,
     ],
     losses: [{ text: "Pode ser demitido e ficar um mês sem salário, mais quando o desemprego sobe" }],
     tags: [{ key: "unemployment" }, { key: "personalTax", requires: GOVERNMENT }],

@@ -27,6 +27,21 @@ describe("resumo do preset", () => {
     expect(presetSummary(clasico)).toBe("15 anos · R$ 100 mil + R$ 1.000/mês · Nota geral");
   });
 
+  it("com a expansão Vida e profissão, o que entra por mês é o salário", () => {
+    const comVida = preset({
+      config: {
+        start_date: "2010-01-01",
+        end_date: "2024-12-31",
+        starting_cash: "100000",
+        monthly_contribution: "1000",
+        game_type: "CLASSIC",
+        victory_criterion: "SCORE",
+        life_enabled: true,
+      },
+    });
+    expect(presetSummary(comVida)).toBe("15 anos · R$ 100 mil + salário · Nota geral");
+  });
+
   it("pronto de viver de renda: impacto de preço e Especialista quando as duas ajudas estão desligadas", () => {
     const realista = preset({
       config: {

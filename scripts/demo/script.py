@@ -617,6 +617,7 @@ def profession(director: Director, page: Page) -> None:
         page,
         {
             "game_type": "FINANCIAL_INDEPENDENCE",
+            "life_enabled": True,
             "salary_mode": "PROFESSIONS",
             "monthly_salary": "5000",
         },

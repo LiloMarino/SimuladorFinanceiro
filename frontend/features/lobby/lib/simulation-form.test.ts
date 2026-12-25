@@ -12,6 +12,15 @@ describe("regras da partida ↔ formulário do lobby", () => {
     expect(Object.keys(body)).toEqual(Object.keys(settings));
   });
 
+  it("o viver de renda exige a expansão Vida e profissão", () => {
+    const values = { ...toFormValues(settings), gameType: "FINANCIAL_INDEPENDENCE" as const, lifeEnabled: false };
+    const issues = simulationFormSchema.safeParse(values).error?.issues ?? [];
+    expect(issues.map((issue) => [issue.path[0], issue.message])).toEqual([
+      ["lifeEnabled", "A vitória por viver de renda exige a expansão Vida e profissão."],
+    ]);
+    expect(simulationFormSchema.safeParse({ ...values, gameType: "CLASSIC" }).success).toBe(true);
+  });
+
   it("os rumores ligados voltam como rumors_enabled", () => {
     const values = { ...toFormValues(settings), rumorsEnabled: true };
     expect(toSettingsBody(values).rumors_enabled).toBe(true);

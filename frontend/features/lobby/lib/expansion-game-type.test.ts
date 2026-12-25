@@ -5,6 +5,7 @@ describe("tipo de partida ao desligar uma expansão", () => {
   it("o tipo que depende da expansão volta a Clássica", () => {
     expect(gameTypeWithoutExpansion("FUND_TAKEOVER", "funds")).toBe("CLASSIC");
     expect(gameTypeWithoutExpansion("POLITICAL", "government")).toBe("CLASSIC");
+    expect(gameTypeWithoutExpansion("FINANCIAL_INDEPENDENCE", "life")).toBe("CLASSIC");
   });
 
   it("o tipo de outra expansão fica como está", () => {

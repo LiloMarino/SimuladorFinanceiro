@@ -1,5 +1,5 @@
 """
-Regras do viver de renda, puras: os imprevistos sorteados e o juro do cheque
+Regras da vida financeira, puras: os imprevistos sorteados e o juro do cheque
 especial. Renda, despesa e meta ficam no `LifeBudget`.
 
 Os imprevistos vêm da lista de tipos das regras da partida (`life_events`): quem

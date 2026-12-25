@@ -155,7 +155,7 @@ function Scene({ beat }: { beat: number }) {
               )}
               {comparing && (
                 <Note show variant="info">
-                  só existe no modo Viver de renda
+                  só existe com Vida e profissão
                 </Note>
               )}
               {now.badge === "compound" && (

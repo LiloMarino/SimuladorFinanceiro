@@ -58,7 +58,7 @@ O cartão **Nova partida** é onde o host decide como a simulação será. As re
 - **Iniciar nova simulação** começa a partida com as regras da tela.
 - **Escolher partida salva** troca a partida nova por uma que você já jogou (ver [Simulações salvas](#simulações-salvas)). Com uma partida escolhida, o botão de iniciar vira **Continuar \{nome\}**, e ao lado fica **Trocar partida**.
 
-![A escolha do tipo de partida: Clássica, Corrida à meta, Viver de renda e os dois tipos bloqueados, com quem vence](/demo/screens/match-types.png)
+![A escolha do tipo de partida, com quem vence em cada um e os tipos de expansão bloqueados](/demo/screens/match-types.png)
 
 Nas partidas em equipes, todo jogador precisa estar numa equipe para a partida iniciar. Cada um escolhe a sua no próprio cartão, e o host tem o botão **Distribuir quem falta**, que põe cada um que ainda não escolheu na equipe com menos gente, bots incluídos.
 

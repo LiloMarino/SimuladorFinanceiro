@@ -1,6 +1,6 @@
-import { Briefcase, Landmark, type LucideIcon } from "lucide-react";
+import { Briefcase, HandCoins, Landmark, type LucideIcon } from "lucide-react";
 
-export type ExpansionKey = "government" | "funds";
+export type ExpansionKey = "government" | "funds" | "life";
 
 type ExpansionInfo = {
   label: string;
@@ -9,7 +9,7 @@ type ExpansionInfo = {
   highlights: string[];
   icon: LucideIcon;
   /** A variante das peças do design system na cor da expansão */
-  variant: "government" | "fund";
+  variant: "government" | "fund" | "life";
   /** Classe do fundo do emblema; literal para o Tailwind enxergar */
   emblemClass: string;
   /** Classe do fundo da faixa do cartão: a cor da expansão escurecendo para o fim */
@@ -46,5 +46,19 @@ export const EXPANSIONS: Record<ExpansionKey, ExpansionInfo> = {
     emblemClass: "bg-fund",
     bannerClass:
       "bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_2px,transparent_2px_14px),linear-gradient(120deg,var(--fund),var(--fund-strong))]",
+  },
+  life: {
+    label: "Vida e profissão",
+    description: "Cada jogador vive de um salário, paga as contas e investe o que sobra.",
+    highlights: [
+      "Salário e despesa todo mês, no lugar do aporte fixo",
+      "Imprevistos sorteados, iguais para todos",
+      "Uma profissão por jogador, com 13º para quem tem direito, ou o mesmo salário para todos",
+    ],
+    icon: HandCoins,
+    variant: "life",
+    emblemClass: "bg-expansion-life",
+    bannerClass:
+      "bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_2px,transparent_2px_14px),linear-gradient(120deg,var(--expansion-life),var(--expansion-life-strong))]",
   },
 };

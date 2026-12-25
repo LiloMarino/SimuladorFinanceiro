@@ -64,6 +64,7 @@ PORTFOLIO_RULES = {"starting_cash": 100000, "monthly_contribution": 1000}
 # O Servidor tem salário estável e consignado; o salário da sala deixa sobra no mês
 PROFESSION_RULES = {
     "game_type": "FINANCIAL_INDEPENDENCE",
+    "life_enabled": True,
     "salary_mode": "PROFESSIONS",
     "monthly_salary": "8000",
     "starting_cash": 100000,

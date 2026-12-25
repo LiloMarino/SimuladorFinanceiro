@@ -6,9 +6,10 @@ import { useRealtime } from "@/shared/hooks/useRealtime";
 import { useSimulation } from "@/shared/hooks/useSimulation";
 import { INCOME_LOSS_NAMES } from "@/shared/lib/professions";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { hasIndependenceGoal } from "@/shared/lib/game-types";
 import { displayMonthName, displaySignedMoney } from "@/shared/lib/utils/display";
 
-/** Dono único dos imprevistos em tempo real: renova o histórico e avisa de cada um. */
+/** Dono único dos avisos da vida financeira: renova o que mudou e avisa de cada um. */
 export function LifeNotifications() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -16,11 +17,13 @@ export function LifeNotifications() {
   const { isToastOn } = useNotificationPreferences();
   const current = simulation?.active ? simulation.simulation : null;
   const simulationId = current?.id ?? 0;
-  const independence = current?.game_type === "FINANCIAL_INDEPENDENCE";
+  const lifeEnabled = !!current?.life_enabled;
+  // O histórico mora na Meta no viver de renda e na página da vida financeira nos demais
+  const historyPath = current && hasIndependenceGoal(current.game_type) ? "/goal" : "/life";
 
   const showHistory = (highlightDate: string) => ({
     label: "Ver histórico",
-    onClick: () => navigate("/goal", { state: { highlightDate } }),
+    onClick: () => navigate(historyPath, { state: { highlightDate } }),
   });
 
   useRealtime(
@@ -54,7 +57,23 @@ export function LifeNotifications() {
         action: showHistory(event.event_date),
       });
     },
-    independence,
+    lifeEnabled,
+  );
+
+  useRealtime(
+    "thirteenth_salary",
+    (event) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.lifeHistoryAll(simulationId) });
+
+      if (!isToastOn("LIFE_EVENT")) return;
+
+      const period =
+        event.months === 12 ? "ano inteiro" : `${event.months} ${event.months === 1 ? "mês" : "meses"} do ano`;
+      toast.success("13º salário", {
+        description: `${displaySignedMoney(Number(event.amount))} no caixa · ${period} na profissão`,
+      });
+    },
+    lifeEnabled,
   );
 
   useRealtime(
@@ -72,7 +91,7 @@ export function LifeNotifications() {
         action: { label: "Ver a profissão", onClick: () => void navigate("/profession") },
       });
     },
-    independence,
+    lifeEnabled,
   );
 
   useRealtime(
@@ -97,7 +116,7 @@ export function LifeNotifications() {
         action,
       });
     },
-    independence,
+    lifeEnabled,
   );
 
   useRealtime(
@@ -106,7 +125,7 @@ export function LifeNotifications() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.housePicks(simulationId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.profession(simulationId) });
     },
-    independence,
+    lifeEnabled,
   );
 
   return null;

@@ -14,6 +14,7 @@ import json
 import math
 import os
 import re
+import time
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from datetime import date, timedelta
@@ -1072,6 +1073,7 @@ def lobby_with_professions(page: Page, *, rules: dict | None = None) -> None:
         settings["simulation"]
         | {
             "game_type": "FINANCIAL_INDEPENDENCE",
+            "life_enabled": True,
             "salary_mode": "PROFESSIONS",
             "monthly_salary": "5000",
         }
@@ -1650,6 +1652,7 @@ def fund_match(
     ticker: str = FUND_TICKER,
     state_company: bool = False,
     government_intensity: str = "REAL",
+    life_enabled: bool = False,
 ) -> None:
     """
     Leva o host a uma partida com as regras pedidas e, com `funds`, a gestora dele na
@@ -1671,6 +1674,7 @@ def fund_match(
             running["funds_enabled"] == funds
             and running["government_enabled"] == government
             and running["government_intensity"] == government_intensity
+            and running["life_enabled"] == life_enabled
             and running["game_type"] == game_type
             and (STATE_COMPANY_TICKER in state_owned_tickers(page)) == state_company
         )
@@ -1699,6 +1703,7 @@ def fund_match(
             "funds_enabled": funds,
             "government_enabled": government,
             "government_intensity": government_intensity,
+            "life_enabled": life_enabled,
             "first_election": None,
         }
         | (GOVERNMENT_RULES if government else {})
@@ -1986,7 +1991,9 @@ def topbar_overdraft(page: Page) -> None:
     Topbar do viver de renda sem gestoras, com o caixa negativo: o rótulo vira "Cheque especial"
     com o juro. Dado forjado: o estado da simulação responde o caixa pessoal negativo.
     """
-    topbar_open(page, funds=False, game_type="FINANCIAL_INDEPENDENCE")
+    topbar_open(
+        page, funds=False, game_type="FINANCIAL_INDEPENDENCE", life_enabled=True
+    )
 
     def change(state: dict | list) -> None:
         assert isinstance(state, dict)
@@ -6264,7 +6271,74 @@ def lobby_outside_match_guest(page: Page) -> None:
     dismiss_topic(page)
 
 
+# Uma partida Clássica com a expansão Vida e profissão ligada
+CLASSIC_LIFE_RULES = {
+    "game_type": "CLASSIC",
+    "start_date": "2024-01-02",
+    "end_date": "2026-01-05",
+    "government_enabled": False,
+    "monthly_salary": "8000",
+}
+
+
+def rules_sheet_with_life(page: Page, tab: str) -> Locator:
+    """A janela de regras de uma Clássica com a expansão Vida e profissão ligada, na aba `tab`."""
+    lobby_with_professions(page, rules=CLASSIC_LIFE_RULES)
+    page.get_by_role("button", name="Editar regras").click()
+    dialog = page.get_by_role("dialog")
+    dialog.get_by_role("tab", name=re.compile(rf"^{tab}")).click()
+    page.wait_for_load_state("networkidle")
+    return dialog
+
+
+def lobby_life_expansion(page: Page) -> None:
+    """Aba Expansões com o cartão Vida e profissão ligado e à vista, numa Clássica."""
+    dialog = rules_sheet_with_life(page, "Expansões")
+    dialog.get_by_role("switch", name="Ligar Vida e profissão").evaluate(
+        "element => element.scrollIntoView({block: 'start'})"
+    )
+
+
+def lobby_life_rules(page: Page) -> None:
+    """Aba Regras de uma Clássica com a expansão ligada: o saldo inicial sem o campo do aporte."""
+    dialog = rules_sheet_with_life(page, "Regras")
+    expect(dialog.get_by_text("Aporte mensal")).to_have_count(0)
+
+
+def life_page(page: Page) -> None:
+    """Página Vida financeira de um Servidor numa Clássica, no primeiro mês, com o menu lateral."""
+    page_with_profession(page, "PUBLIC_SERVANT", "/life", rules=CLASSIC_LIFE_RULES)
+    page.get_by_role("heading", name="Vida financeira").first.wait_for()
+
+
+def life_statement_thirteenth(page: Page) -> None:
+    """Extrato de um Servidor depois de dezembro, filtrado em Vida: o 13º salário à vista."""
+    page_with_profession(page, "PUBLIC_SERVANT", "/portfolio", rules=CLASSIC_LIFE_RULES)
+    api_send(page, "POST", "/api/set-speed", {"speed": 100})
+    page.reload()
+    clock = page.get_by_text(re.compile(r"^(Pausado · )?\d{2} jan 2025"))
+    dialog = page.get_by_role("dialog")
+    deadline = time.monotonic() + 200
+    while not clock.count():
+        if time.monotonic() > deadline:
+            raise RuntimeError("A partida não chegou a janeiro de 2025.")
+        if dialog.count():
+            page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+    api_send(page, "POST", "/api/set-speed", {"speed": 0})
+    sidebar(page, "Extrato").click()
+    page.get_by_role("heading", name="Extrato").first.wait_for()
+    page.get_by_role("checkbox", name="Vida").click()
+    expect(page.get_by_text("13º salário").first).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
 STATES: dict[str, Callable[[Page], None]] = {
+    "lobby/expansao-vida": lobby_life_expansion,
+    "lobby/regras-vida": lobby_life_rules,
+    "vida/pagina": life_page,
+    "vida/extrato-13": life_statement_thirteenth,
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
     "profissao/exportador-trava": profession_exporter_lock,

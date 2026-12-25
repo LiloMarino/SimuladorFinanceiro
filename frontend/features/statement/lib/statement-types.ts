@@ -56,6 +56,7 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   INITIAL_DEPOSIT: { label: "Caixa inicial da partida", group: "LIFE" },
   CONTRIBUTION: { label: "Aporte", group: "LIFE" },
   SALARY: { label: "Salário", group: "LIFE" },
+  THIRTEENTH_SALARY: { label: "13º salário", group: "LIFE" },
   EXPENSE: { label: "Despesa", group: "LIFE" },
   UNEXPECTED_EXPENSE: { label: "Imprevisto", group: "LIFE", subtype: "Imprevistos" },
   UNEXPECTED_INCOME: { label: "Imprevisto", group: "LIFE", subtype: "Imprevistos" },

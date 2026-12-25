@@ -9,6 +9,7 @@ import { ProfessionBadge } from "@/shared/components/profession-badge";
 import { StackedBar } from "@/shared/components/stacked-bar";
 import { cn } from "@/shared/lib/utils";
 import { displayAnnualExpenseMultiple, displayRatePercent } from "@/shared/lib/financial-independence";
+import { hasIndependenceGoal } from "@/shared/lib/game-types";
 import { displayProjectionDistance, type GoalProjection } from "@/shared/lib/goal";
 import { GOAL_ETA, INDEPENDENCE_GOAL, RESERVE_MONTHS } from "@/shared/lib/life-metrics";
 import { INCOME_LOSS_NAMES, TAX_NAMES } from "@/shared/lib/professions";
@@ -75,10 +76,13 @@ export function LifeCard({ life, match, cash, projection }: LifeCardProps) {
               <ArrowRight />
             </Button>
           )}
-          <span className="flex items-center gap-1">
-            <Badge variant="info">{displayAnnualExpenseMultiple(Number(life.withdrawal_rate))}</Badge>
-            <MetricHint metric={INDEPENDENCE_GOAL} />
-          </span>
+          {/* Múltiplo da despesa que vale a meta */}
+          {hasIndependenceGoal(match.game_type) && (
+            <span className="flex items-center gap-1">
+              <Badge variant="info">{displayAnnualExpenseMultiple(Number(life.withdrawal_rate))}</Badge>
+              <MetricHint metric={INDEPENDENCE_GOAL} />
+            </span>
+          )}
         </div>
       </CardHeader>
 

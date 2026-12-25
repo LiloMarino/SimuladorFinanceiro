@@ -1,4 +1,5 @@
 import { WITHDRAWAL_RATE_RANGE } from "@/shared/lib/financial-independence";
+import { hasIndependenceGoal, hasProfessions } from "@/shared/lib/game-types";
 import { PROFESSIONS } from "@/shared/lib/professions";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { displayMoneyWhole } from "@/shared/lib/utils/display";
@@ -30,16 +31,16 @@ export function ruleGoal(values: GoalValues): number | null {
     const goal = Number(normalizeNumberString(values.goalNetWorth));
     return goal > 0 ? goal : null;
   }
-  if (values.gameType === "FINANCIAL_INDEPENDENCE") return calculatedGoal(values.monthlyExpense, values.withdrawalRate);
+  if (hasIndependenceGoal(values.gameType)) return calculatedGoal(values.monthlyExpense, values.withdrawalRate);
   return null;
 }
 
-type HeirValues = { gameType: GameType; salaryMode: SalaryMode };
+type HeirValues = { lifeEnabled: boolean; salaryMode: SalaryMode };
 
-/** O Herdeiro só pesa no piso quando cada jogador escolhe a profissão: no viver de renda com o modo de profissões. */
+/** O Herdeiro pesa no piso quando cada jogador escolhe a profissão: na expansão Vida e profissão com o modo de profissões. */
 function activeHeir(heir: RoomHeir | null, values: HeirValues) {
-  const usesProfessions = values.gameType === "FINANCIAL_INDEPENDENCE" && values.salaryMode === "PROFESSIONS";
-  return usesProfessions ? heir : null;
+  const professions = hasProfessions({ life_enabled: values.lifeEnabled, salary_mode: values.salaryMode });
+  return professions ? heir : null;
 }
 
 /** O capital do Herdeiro quando a meta da regra não passa dele e ele começa acima do saldo inicial; nulo quando a meta passa ou sem Herdeiro. */

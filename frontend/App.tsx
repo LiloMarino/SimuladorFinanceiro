@@ -22,6 +22,7 @@ import {
   Map as MapIcon,
   Gavel,
   GraduationCap,
+  HandCoins,
   LineChart,
   Megaphone,
   Newspaper,
@@ -57,6 +58,7 @@ import ImportAssetsPage from "./features/import-assets/pages/import-assets";
 import { RealtimeProvider } from "@/shared/context/realtime";
 import { PageLabelProvider } from "@/shared/context/page-label";
 import GoalPage from "./features/goal/pages/goal";
+import LifePage from "./features/goal/pages/life";
 import ProfessionPage from "./features/profession/pages/profession";
 import CreditPage from "./features/credit/pages/credit";
 import StatisticsPage from "./features/statistics/pages/statistics";
@@ -91,14 +93,6 @@ const navItems: NavItem[] = [
   { key: "portfolio", label: "Carteira", endpoint: "/portfolio", icon: Wallet, group: "Você" },
   { key: "statement", label: "Extrato", endpoint: "/statement", icon: ReceiptText, group: "Você" },
   { key: "goal", label: "Meta", endpoint: "/goal", icon: Flag, group: "Você", goalOnly: true },
-  {
-    key: "profession",
-    label: "Profissão",
-    endpoint: "/profession",
-    icon: BriefcaseBusiness,
-    group: "Você",
-    professionsOnly: true,
-  },
   { key: "credit", label: "Crédito", endpoint: "/credit", icon: Banknote, group: "Você", creditAlert: true },
   { key: "statistics", label: "Estatísticas", endpoint: "/statistics", icon: Trophy, group: "Você" },
   {
@@ -151,6 +145,23 @@ const navItems: NavItem[] = [
     group: "Expansões",
     expansion: "funds",
     offersCount: true,
+  },
+  {
+    key: "life",
+    label: "Vida financeira",
+    endpoint: "/life",
+    icon: HandCoins,
+    group: "Expansões",
+    expansion: "life",
+    outsideIndependence: true,
+  },
+  {
+    key: "profession",
+    label: "Profissão",
+    endpoint: "/profession",
+    icon: BriefcaseBusiness,
+    group: "Expansões",
+    professionsOnly: true,
   },
   { key: "correlation", label: "Correlação", endpoint: "/correlation", icon: Grid3x3, group: "Ferramentas" },
   { key: "tutorial", label: "Como jogar", endpoint: "", icon: GraduationCap, group: "Ferramentas", tutorial: true },
@@ -227,6 +238,7 @@ export default function App() {
                               <Route path="/performance" element={<PerformancePage />} />
                               <Route path="/settings" element={<SettingsPage />} />
                               <Route path="/goal" element={<GoalPage />} />
+                              <Route path="/life" element={<LifePage />} />
                               <Route path="/profession" element={<ProfessionPage />} />
                               <Route path="/credit" element={<CreditPage />} />
                               <Route path="/statistics" element={<StatisticsPage />} />

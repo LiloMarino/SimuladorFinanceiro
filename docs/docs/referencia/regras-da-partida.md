@@ -6,7 +6,7 @@ description: "Todos os campos da janela Regras da partida: o que cada um faz, os
 
 As regras da partida ficam na janela **Regras da partida**, aberta pelo botão **Editar regras** do [lobby](../como-usar/lobby.md). Esta página é a consulta de cada campo: o que ele faz, os valores aceitos, o padrão, quem muda e quando ele trava. Para como cada tipo de partida se decide, veja [Tipos de partida](./tipos-de-partida.md); para a mecânica das profissões, veja [Profissões](../como-funciona/profissoes.md).
 
-A janela tem duas abas, **Regras** e **Expansões**. Na aba Regras, as seções seguem a ordem desta página: Básico, Modo de jogo, Tipo de partida, Vida real, Quem vence, Assistências, Mercado e Alavancagem.
+A janela tem duas abas, **Regras** e **Expansões**. Na aba Regras, as seções seguem a ordem desta página: Básico, Modo de jogo, Tipo de partida, Quem vence, Assistências, Mercado e Alavancagem.
 
 ## Quem edita e quando trava
 
@@ -67,7 +67,7 @@ O capital que cada jogador tem no primeiro dia. É o mesmo para todos, precisa s
 
 ### Aporte mensal
 
-O valor que entra no saldo de cada jogador todo mês simulado, igual para todos. Aceita R$ 0 (o padrão) e qualquer valor positivo. No tipo Viver de renda o campo some, porque o salário e a despesa tomam o lugar do aporte.
+O valor que entra no saldo de cada jogador todo mês simulado, igual para todos. Aceita R$ 0 (o padrão) e qualquer valor positivo. Com a expansão [Vida e profissão](#vida-e-profissão) ligada o campo some, porque o salário e a despesa tomam o lugar do aporte.
 
 ## Modo de jogo
 
@@ -99,6 +99,10 @@ Aparece na Corrida à meta. A meta precisa ser maior que o saldo inicial ("A met
 
 Aparece no Viver de renda e define a meta de independência financeira (12 × despesa mensal ÷ taxa). Aceita de 1% a 10%, e o padrão é 4%. O campo mostra a meta calculada, "Meta de independência financeira".
 
+### Meta mínima com Herdeiro
+
+Com um Herdeiro na sala, jogador ou bot, a meta do Viver de renda e a da Corrida à meta com profissões precisam passar do capital com que ele começa; abaixo disso ele venceria no primeiro dia. Se o Herdeiro começa com R$ 1.580.000 e a despesa de R$ 5.000 com taxa de retirada de 5% dá uma meta de R$ 1.200.000, o lobby avisa "Meta mínima de R$ 1.580.000 por causa do Herdeiro", sugere subir a despesa para R$ 6.600 ou baixar a taxa de retirada para 3,7%, e o botão de iniciar fica travado até a meta passar. Na Corrida à meta o aviso fica no campo da meta, que se sobe direto. Sem Herdeiro, a meta só precisa passar do saldo inicial. O servidor confere a mesma regra ao iniciar a partida, e ela vale para a sala toda: se o Herdeiro entra depois, a meta é conferida de novo. Como a herança é calculada está em [Profissões](../como-funciona/profissoes.md#herdeiro).
+
 ### Carência
 
 Aparece na Aquisição hostil. É o número de meses que a partida espera antes de aceitar uma assembleia de troca de gestor. Aceita de 1 a 120, e o padrão é 12.
@@ -106,68 +110,6 @@ Aparece na Aquisição hostil. É o número de meses que a partida espera antes 
 ### Mínimo de cotas no mercado
 
 Aparece na Aquisição hostil. É a fatia das cotas de cada fundo que o gestor não pode passar: o resto precisa estar à venda. Aceita de 10% a 90%, e o padrão é 50%. Com 50%, o gestor de um fundo de 1.000 cotas fica com até 500; se tinha 800, as 300 a mais vão à venda.
-
-## Vida real
-
-Os campos desta seção aparecem no Viver de renda, onde o salário e a despesa entram e saem todo mês. O sorteio de imprevistos e as correções pelo IPCA seguem as mesmas regras para todos da sala.
-
-### Salário mensal
-
-O que entra no primeiro pregão de cada mês. O padrão é R$ 8.000, e precisa ser maior que zero. Com o modo de salário **Uma profissão por jogador**, o salário é a base que cada profissão multiplica (o Servidor, por exemplo, recebe 0,95× dele, ou R$ 7.600 sobre R$ 8.000).
-
-### Despesa mensal
-
-O que sai no primeiro pregão de cada mês. O padrão é R$ 5.000, e precisa ser maior que zero. A sobra entre o salário e a despesa é o que dá para investir. A despesa maior que o salário é permitida, e a janela só mostra um aviso.
-
-### Modo de salário
-
-Define quem ganha o quê. **Salário igual** (o padrão) faz todos ganharem o salário acima, como CLT. **Uma profissão por jogador** deixa cada um escolher a sua: ela muda o que entra por mês e o que o governo e a economia fazem com a renda. A meta e a despesa continuam as do host. A mecânica de cada profissão está em [Profissões](../como-funciona/profissoes.md), e a escolha da sua, em [Minha preparação](../como-usar/lobby.md#minha-preparação).
-
-Ao adicionar um bot, o host escolhe a profissão dele ou deixa em **Sortear**. Num lote de bots, a profissão escolhida vale para todos, e **Sortear para cada bot** dá uma a cada um.
-
-### Imprevistos
-
-A frequência dos imprevistos da vida real, em quantos caem por ano. Os imprevistos são sorteados iguais para todos os jogadores, nos mesmos dias.
-
-| Frequência | Quantos por ano |
-| --- | --- |
-| Nenhum | 0 |
-| Raros | 1 |
-| Normais (padrão) | 3 |
-| Frequentes | 6 |
-
-O catálogo tem 21 tipos, em três famílias.
-
-**Despesas (12 tipos).** Conserto do carro, despesa de saúde, conserto da casa, eletrodoméstico queimado, celular quebrado, multa de trânsito, veterinário, dentista de urgência, golpe no cartão, viagem de emergência, rateio extra do condomínio e ajuda a um parente. Tiram do caixa de 0,25× a 2× a despesa mensal. Com despesa de R$ 5.000, a multa tira R$ 1.250 e a saúde, R$ 10.000.
-
-**Renda e emprego (2 tipos).** A demissão, em que o salário do mês seguinte não entra, e o revés da profissão, que tira 1× a despesa mensal com o nome da profissão (máquina quebrada para o Empreendedor, reforma entre inquilinos para o Locador, curso pago do bolso para o CLT). A chance da demissão segue o desemprego da partida: com o desemprego no neutro (9%), é a de sempre; com 18%, é o dobro; com 4,5%, a metade. Com imprevistos normais e desemprego de 18%, a demissão chega o dobro de vezes do que com 9%.
-
-**Eventos bons (7 tipos).** Restituição do imposto de renda, bônus do trabalho, prêmio de sorteio, herança pequena, venda de um bem usado, presente de família e a boa fase da profissão. Põem dinheiro no caixa de 0,5× a 3× a despesa mensal. O bônus e a boa fase têm o texto da profissão (PLR para o CLT, gratificação para o Servidor, cliente que pagou adiantado para o Empreendedor, 13º adiantado para o Aposentado, bico extra para o Auxílio, reajuste do aluguel para o Locador, bônus por metas de gestão para o Administrador). Com tudo em Normal, 1 em cada 4 imprevistos é bom.
-
-O sorteio é um só para a partida: o mesmo dia traz o mesmo tipo para todos, e cada jogador lê o texto da própria profissão. Cada imprevisto aparece num aviso na tela, e o bom aparece em verde. O que a demissão faz em cada profissão está em [Profissões](../como-funciona/profissoes.md#demissão-e-imprevistos-da-profissão).
-
-### Tipos de imprevisto
-
-O editor **Tipos de imprevisto** ajusta o catálogo por família.
-
-- A frequência da família é Desligado, Raro, Normal ou Frequente. Raro sorteia metade das vezes do Normal (×0,5), e Frequente, o dobro (×2). Com os eventos bons em Frequente, eles caem o dobro de vezes, e as despesas seguem como estavam.
-- O valor de cada tipo é em despesas mensais, de 0 a 24. Com despesa de R$ 5.000 e o conserto em 2, cada conserto tira R$ 10.000 do caixa de cada jogador.
-- Cada tipo liga e desliga. Tipo desligado não é sorteado, e a frequência por ano continua a mesma: os imprevistos que sobram ficam mais frequentes.
-- O lobby não cria tipos novos. Uma partida salva com tipo próprio continua abrindo e jogando, e o tipo aparece na família do efeito dele.
-
-A lista e as frequências valem para a partida salva e entram no preset.
-
-### Corrigir salário e despesa pelo IPCA
-
-O IPCA é o índice oficial de inflação: mede a alta média dos preços para o consumidor. Ligada, uma vez por ano, no aniversário da partida, o salário e a despesa sobem pela inflação dos 12 meses anteriores, e a meta sobe junto. O salário ainda ganha metade do crescimento do PIB (a soma de tudo que o país produz) nos 12 meses, quando ele é positivo; na recessão, só a inflação. Com inflação de 5% e PIB de 3%, o salário de R$ 8.000 vira R$ 8.520 (alta de 6,5%) e a despesa de R$ 5.000 vira R$ 5.250. Desligada, tudo fica nos reais do início.
-
-Sem a correção, o Autônomo some da escolha e do sorteio dos bots, e quem estava com ele volta a ser CLT.
-
-A meta da Corrida à meta não acompanha a inflação: ela é um valor em reais do dia em que a partida começa.
-
-### Meta mínima com Herdeiro
-
-Com um Herdeiro na sala, jogador ou bot, a meta do Viver de renda precisa passar do capital com que ele começa; abaixo disso ele venceria no primeiro dia. Se o Herdeiro começa com R$ 1.580.000 e a despesa de R$ 5.000 com taxa de retirada de 5% dá uma meta de R$ 1.200.000, o lobby avisa "Meta mínima de R$ 1.580.000 por causa do Herdeiro", sugere subir a despesa para R$ 6.600 ou baixar a taxa de retirada para 3,7%, e o botão de iniciar fica travado até a meta passar. Sem Herdeiro, a meta só precisa passar do saldo inicial. O servidor confere a mesma regra ao iniciar a partida, e ela vale para a sala toda: se o Herdeiro entra depois, a meta é conferida de novo. Como a herança é calculada está em [Profissões](../como-funciona/profissoes.md#herdeiro).
 
 ## Quem vence
 
@@ -226,7 +168,7 @@ Somado à Selic do dia no juro do empréstimo da compra com margem. O padrão é
 
 ## Expansões
 
-A aba **Expansões** liga as duas expansões do jogo. Ambas começam desligadas e travam quando a partida começa.
+A aba **Expansões** liga as três expansões do jogo. Todas começam desligadas e travam quando a partida começa.
 
 ### Governo & Política
 
@@ -277,3 +219,63 @@ O teto da taxa que o gestor cobra sobre o que o fundo rendeu além do CDI. O pad
 Limita o que o [formador de mercado](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) compra de cotas novas ao dinheiro de quem investe de fora da sala, comum a todas as gestoras. Ligado por padrão. Desligado, ele compra sem limite e as telas não mostram esse dinheiro. Partidas salvas criadas em versões sem essa regra continuam com ela desligada.
 
 A Carência e o Mínimo de cotas no mercado, que também são regras de Gestoras, aparecem na seção de Tipo de partida quando o tipo é Aquisição hostil.
+
+### Vida e profissão
+
+O interruptor **Ligar Vida e profissão** faz o salário entrar e a despesa sair todo mês, no lugar do aporte, e traz os imprevistos e as profissões. Vale em qualquer tipo de partida, e o [Viver de renda](./tipos-de-partida.md#viver-de-renda) exige a expansão: desligá-la devolve a partida à Clássica. O sorteio de imprevistos e as correções pelo IPCA seguem as mesmas regras para todos da sala.
+
+Sem dinheiro para a despesa, o jogo vende a renda fixa de liquidez diária e o que falta vai para o cheque especial. Ninguém é eliminado. A página [Vida financeira](../como-usar/meta.md#vida-financeira) mostra o mês, a reserva de emergência e o histórico.
+
+#### Salário mensal
+
+O que entra no primeiro pregão de cada mês. O padrão é R$ 8.000, e precisa ser maior que zero. Com o modo de salário **Uma profissão por jogador**, o salário é a base que cada profissão multiplica (o Servidor, por exemplo, recebe 0,95× dele, ou R$ 7.600 sobre R$ 8.000).
+
+#### Despesa mensal
+
+O que sai no primeiro pregão de cada mês. O padrão é R$ 5.000, e precisa ser maior que zero. A sobra entre o salário e a despesa é o que dá para investir. A despesa maior que o salário é permitida, e a janela só mostra um aviso.
+
+#### Modo de salário
+
+Define quem ganha o quê. **Salário igual** (o padrão) faz todos ganharem o salário acima, como CLT. **Uma profissão por jogador** deixa cada um escolher a sua: ela muda o que entra por mês e o que o governo e a economia fazem com a renda. A despesa continua a do host, e a meta, quando o tipo tem uma, é a mesma para todos. Só com uma profissão por jogador existe o [13º salário](../como-funciona/profissoes.md#13º-salário). A mecânica de cada profissão está em [Profissões](../como-funciona/profissoes.md), e a escolha da sua, em [Minha preparação](../como-usar/lobby.md#minha-preparação).
+
+Ao adicionar um bot, o host escolhe a profissão dele ou deixa em **Sortear**. Num lote de bots, a profissão escolhida vale para todos, e **Sortear para cada bot** dá uma a cada um.
+
+#### Imprevistos
+
+A frequência dos imprevistos da vida real, em quantos caem por ano. Os imprevistos são sorteados iguais para todos os jogadores, nos mesmos dias.
+
+| Frequência | Quantos por ano |
+| --- | --- |
+| Nenhum | 0 |
+| Raros | 1 |
+| Normais (padrão) | 3 |
+| Frequentes | 6 |
+
+O catálogo tem 21 tipos, em três famílias.
+
+**Despesas (12 tipos).** Conserto do carro, despesa de saúde, conserto da casa, eletrodoméstico queimado, celular quebrado, multa de trânsito, veterinário, dentista de urgência, golpe no cartão, viagem de emergência, rateio extra do condomínio e ajuda a um parente. Tiram do caixa de 0,25× a 2× a despesa mensal. Com despesa de R$ 5.000, a multa tira R$ 1.250 e a saúde, R$ 10.000.
+
+**Renda e emprego (2 tipos).** A demissão, em que o salário do mês seguinte não entra, e o revés da profissão, que tira 1× a despesa mensal com o nome da profissão (máquina quebrada para o Empreendedor, reforma entre inquilinos para o Locador, curso pago do bolso para o CLT). A chance da demissão segue o desemprego da partida: com o desemprego no neutro (9%), é a de sempre; com 18%, é o dobro; com 4,5%, a metade. Com imprevistos normais e desemprego de 18%, a demissão chega o dobro de vezes do que com 9%.
+
+**Eventos bons (7 tipos).** Restituição do imposto de renda, bônus do trabalho, prêmio de sorteio, herança pequena, venda de um bem usado, presente de família e a boa fase da profissão. Põem dinheiro no caixa de 0,5× a 3× a despesa mensal. O bônus e a boa fase têm o texto da profissão (PLR para o CLT, gratificação para o Servidor, cliente que pagou adiantado para o Empreendedor, cota antiga do PIS/Pasep para o Aposentado, bico extra para o Auxílio, reajuste do aluguel para o Locador, bônus por metas de gestão para o Administrador). Com tudo em Normal, 1 em cada 4 imprevistos é bom.
+
+O sorteio é um só para a partida: o mesmo dia traz o mesmo tipo para todos, e cada jogador lê o texto da própria profissão. Cada imprevisto aparece num aviso na tela, e o bom aparece em verde. O que a demissão faz em cada profissão está em [Profissões](../como-funciona/profissoes.md#demissão-e-imprevistos-da-profissão).
+
+#### Tipos de imprevisto
+
+O editor **Tipos de imprevisto** ajusta o catálogo por família.
+
+- A frequência da família é Desligado, Raro, Normal ou Frequente. Raro sorteia metade das vezes do Normal (×0,5), e Frequente, o dobro (×2). Com os eventos bons em Frequente, eles caem o dobro de vezes, e as despesas seguem como estavam.
+- O valor de cada tipo é em despesas mensais, de 0 a 24. Com despesa de R$ 5.000 e o conserto em 2, cada conserto tira R$ 10.000 do caixa de cada jogador.
+- Cada tipo liga e desliga. Tipo desligado não é sorteado, e a frequência por ano continua a mesma: os imprevistos que sobram ficam mais frequentes.
+- O lobby não cria tipos novos. Uma partida salva com tipo próprio continua abrindo e jogando, e o tipo aparece na família do efeito dele.
+
+A lista e as frequências valem para a partida salva e entram no preset.
+
+#### Corrigir salário e despesa pelo IPCA
+
+O IPCA é o índice oficial de inflação: mede a alta média dos preços para o consumidor. Ligada, uma vez por ano, no aniversário da partida, o salário e a despesa sobem pela inflação dos 12 meses anteriores, e a meta do Viver de renda sobe junto. O salário ainda ganha metade do crescimento do PIB (a soma de tudo que o país produz) nos 12 meses, quando ele é positivo; na recessão, só a inflação. Com inflação de 5% e PIB de 3%, o salário de R$ 8.000 vira R$ 8.520 (alta de 6,5%) e a despesa de R$ 5.000 vira R$ 5.250. Desligada, tudo fica nos reais do início.
+
+Sem a correção, o Autônomo some da escolha e do sorteio dos bots, e quem estava com ele volta a ser CLT.
+
+A meta da Corrida à meta não acompanha a inflação: ela é um valor em reais do dia em que a partida começa.

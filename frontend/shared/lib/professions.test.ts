@@ -20,7 +20,7 @@ const room = (overrides: Partial<RoomRules> = {}): RoomRules => ({
 describe("visibleProfession", () => {
   it("na sala padrão mostra tudo da profissão", () => {
     const clt = visibleProfession("CLT", room());
-    expect(clt.gains).toHaveLength(2);
+    expect(clt.gains).toHaveLength(3);
     expect(clt.tags).toEqual(["unemployment", "gdp", "personalTax"]);
   });
 
@@ -31,13 +31,17 @@ describe("visibleProfession", () => {
     expect(visibleProfession("PUBLIC_SERVANT", noGovernment).gains.map((point) => point.text)).toEqual([
       "Nunca é demitido",
       "Aumento de 1% ao ano acima da inflação",
+      "13º salário em dezembro",
     ]);
     expect(visibleProfession("WELFARE", noGovernment).tags).toEqual(["unemployment"]);
   });
 
   it("sem correção pela inflação sai o aumento acima da inflação", () => {
     const noInflation = room({ inflation_adjusted: false });
-    expect(visibleProfession("CLT", noInflation).gains).toEqual([{ text: "Renda cheia" }]);
+    expect(visibleProfession("CLT", noInflation).gains.map((point) => point.text)).toEqual([
+      "Renda cheia",
+      "13º salário em dezembro",
+    ]);
     expect(visibleProfession("CLT", noInflation).tags).toContain("gdp");
     expect(visibleProfession("PUBLIC_SERVANT", noInflation).tags).toEqual(["personalTax"]);
   });

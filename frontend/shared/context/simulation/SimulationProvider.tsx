@@ -82,7 +82,7 @@ export function SimulationProvider({ children }: PropsWithChildren) {
         retry: () => void refetch(),
       }}
     >
-      {/* Avisos e renovação da vida financeira do viver de renda */}
+      {/* Avisos e renovação da vida financeira */}
       <LifeNotifications />
       {/* Avisos de parcela, nota e quitação do crédito */}
       <CreditNotifications />

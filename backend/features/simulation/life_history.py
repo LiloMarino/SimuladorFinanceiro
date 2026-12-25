@@ -1,5 +1,5 @@
 """
-Histórico do viver de renda: os imprevistos, as demissões e o cheque especial de
+Histórico da vida financeira: os imprevistos, as demissões e o cheque especial de
 um jogador, montados dos eventos de caixa. Entrar e sair do cheque especial não é
 evento gravado: sai do saldo reconstruído evento a evento. As mudanças de salário,
 despesa e juro do cheque especial, com a origem na economia da partida, vêm do

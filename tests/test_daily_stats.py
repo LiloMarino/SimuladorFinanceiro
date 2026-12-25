@@ -63,6 +63,7 @@ def lived_match(request, room):  # noqa: F811
     SimulationLoader.create(
         rules(
             game_type=game_type,
+            life_enabled=game_type.has_independence_goal,
             starting_cash=Decimal(10000),
             monthly_contribution=Decimal(1000),
             unexpected_per_year=12,

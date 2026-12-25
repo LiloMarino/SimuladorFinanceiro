@@ -47,7 +47,7 @@ type LifeHistoryProps = {
   life: LifeStatus;
 };
 
-/** "Histórico" do viver de renda: imprevistos, demissões, cheque especial e mudanças do orçamento, do mais recente ao mais antigo. */
+/** "Histórico" da vida financeira: imprevistos, demissões, cheque especial e mudanças do orçamento, do mais recente ao mais antigo. */
 export function LifeHistory({ life }: LifeHistoryProps) {
   const [filter, setFilter] = useState<Filter>("ALL");
   const sorting = useTableSortState<LifeHistorySort>({ column: "date", direction: "desc" });

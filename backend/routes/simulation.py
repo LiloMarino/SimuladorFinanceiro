@@ -49,6 +49,7 @@ from backend.core.dto.simulation import (
     validate_goal,
     validate_government,
     validate_independence,
+    validate_life,
 )
 from backend.core.dto.strategy import (
     BotTickerDTO,
@@ -147,6 +148,7 @@ class SimulationRulesRequest(BaseModel):
     )
     government_enabled: bool = False
     funds_enabled: bool = False
+    life_enabled: bool = False
     fund_max_management_fee: Decimal = Field(
         default=Decimal("0.02"), ge=0, le=1, decimal_places=4
     )
@@ -215,10 +217,15 @@ class SimulationRulesRequest(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def validate_life(self):
+    def validate_life_rules(self):
+        validate_life(
+            game_type=self.game_type,
+            life_enabled=self.life_enabled,
+            monthly_salary=self.monthly_salary,
+            monthly_expense=self.monthly_expense,
+        )
         validate_independence(
             game_type=self.game_type,
-            monthly_salary=self.monthly_salary,
             monthly_expense=self.monthly_expense,
             withdrawal_rate=self.withdrawal_rate,
             starting_cash=self.starting_cash,
@@ -345,7 +352,7 @@ class PlayerNickname(BaseModel):
     color: str
     # Índice da equipe (1 a 10); nulo fora do modo em equipes ou enquanto não escolheu
     team: int | None = None
-    # Profissão no viver de renda com profissões; nula nos outros modos
+    # Profissão na partida com profissões; nula nas demais
     profession: Profession | None = None
     # Sigla do partido do Comissionado; nula nas outras profissões
     party: str | None = None
@@ -708,7 +715,7 @@ def set_player_team(payload: PlayerTeamRequest, client_id: ClientID):
     "/players/me/profession",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Escolher a profissão do jogador",
-    description="Escolhe a profissão do jogador na sala, quando o viver de renda joga com profissões. Profissão não tem dono nem limite de jogadores; responde 409 fora desse modo, com a partida em andamento e para quem já jogou a partida salva selecionada.",
+    description="Escolhe a profissão do jogador na sala, quando a partida joga com profissões. Profissão não tem dono nem limite de jogadores; responde 409 fora desse modo, com a partida em andamento e para quem já jogou a partida salva selecionada.",
 )
 def set_player_profession(payload: PlayerProfessionRequest, client_id: ClientID):
     """
@@ -1196,7 +1203,7 @@ def get_goal_progress():
     "/life",
     response_model=LifeStatusDTO,
     summary="Vida financeira do jogador",
-    description="No viver de renda: o salário e a despesa do mês, as demissões que tiram salário, a meta do dia, o juro que o caixa negativo paga por pregão e quantos meses de despesa o caixa cobre.",
+    description="Com a expansão Vida e profissão: o salário e a despesa do mês, as demissões que tiram salário, a meta do dia no viver de renda, o juro que o caixa negativo paga por pregão e quantos meses de despesa o caixa cobre.",
 )
 def get_life_status(client_id: ClientID):
     """
@@ -1206,7 +1213,9 @@ def get_life_status(client_id: ClientID):
         raise ConflictError("Não há partida em andamento.")
     status_ = SimulationManager.get_active_simulation().get_life_status(client_id)
     if status_ is None:
-        raise ConflictError("A partida em andamento não é de viver de renda.")
+        raise ConflictError(
+            "A partida em andamento não tem a expansão Vida e profissão."
+        )
     return status_
 
 
@@ -1560,7 +1569,7 @@ def enroll_course(client_id: ClientID):
 @simulation_router.get(
     "/life-history",
     response_model=LifeHistoryPageDTO,
-    summary="Histórico do viver de renda",
+    summary="Histórico da vida financeira",
     description="Imprevistos, demissões, entrada e saída do cheque especial, o juro de cada mês e as mudanças de salário, despesa e juro com a origem na economia da partida, com o caixa do jogador depois de cada um. Paginado: `offset` e `limit` (6 por padrão), filtrável por categoria e ordenável por `sort_by` e `sort_direction`. O padrão é data decrescente; a ordenação considera todo o histórico antes da paginação.",
 )
 def get_life_history(

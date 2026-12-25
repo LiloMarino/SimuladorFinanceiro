@@ -16,8 +16,10 @@ export interface NavItem {
   debugOnly?: boolean;
   /** Só aparece nas partidas com meta (fora da Clássica); o selo mostra o seu percentual */
   goalOnly?: boolean;
-  /** Só aparece no viver de renda com uma profissão por jogador */
+  /** Só aparece com uma profissão por jogador */
   professionsOnly?: boolean;
+  /** Só aparece fora do viver de renda, que mostra o mesmo assunto na Meta */
+  outsideIndependence?: boolean;
   /** O selo mostra o placar de conquistas ("9/24"), com um ponto dourado quando há alguma nova */
   achievementTally?: boolean;
   /** Ponto vermelho no item enquanto há parcela em atraso ou sem caixa para cobrir */
@@ -31,7 +33,7 @@ export interface NavItem {
   /** O selo mostra quantas ofertas públicas estão abertas, enquanto há alguma */
   offersCount?: boolean;
   /** Só aparece nas partidas com a expansão ligada */
-  expansion?: "government" | "funds";
+  expansion?: "government" | "funds" | "life";
 }
 
 export type RedirectState = {

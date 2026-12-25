@@ -10,6 +10,7 @@ import {
   FieldTitle,
 } from "@/shared/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
+import { hasIndependenceGoal } from "@/shared/lib/game-types";
 import { availableProfessions, PROFESSIONS, professionIncome } from "@/shared/lib/professions";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { displayMoney } from "@/shared/lib/utils/display";
@@ -38,9 +39,17 @@ type SalaryModeFieldsProps = {
 
 /** Como o salário da partida vira renda: igual para todos ou por profissão, com a renda de cada uma sobre o salário digitado. */
 export function SalaryModeFields({ form, readOnly }: SalaryModeFieldsProps) {
-  const [mode, salary, inflationAdjusted, governmentEnabled, fundsEnabled, startDate] = useWatch({
+  const [mode, salary, inflationAdjusted, governmentEnabled, fundsEnabled, startDate, gameType] = useWatch({
     control: form.control,
-    name: ["salaryMode", "monthlySalary", "inflationAdjusted", "governmentEnabled", "fundsEnabled", "startDate"],
+    name: [
+      "salaryMode",
+      "monthlySalary",
+      "inflationAdjusted",
+      "governmentEnabled",
+      "fundsEnabled",
+      "startDate",
+      "gameType",
+    ],
   });
   const salaryAmount = Number(normalizeNumberString(salary));
 
@@ -79,7 +88,10 @@ export function SalaryModeFields({ form, readOnly }: SalaryModeFieldsProps) {
       {mode === "PROFESSIONS" && (
         <div className="grid gap-1 rounded-[10px] border p-3">
           <span className="text-xs text-muted-foreground">
-            Renda no 1º mês, sobre o salário acima. A despesa e a meta continuam as mesmas para todos.
+            Renda no 1º mês, sobre o salário acima.{" "}
+            {hasIndependenceGoal(gameType)
+              ? "A despesa e a meta continuam as mesmas para todos."
+              : "A despesa continua a mesma para todos."}
           </span>
           {availableProfessions({
             inflation_adjusted: inflationAdjusted,

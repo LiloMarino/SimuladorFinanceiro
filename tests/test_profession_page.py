@@ -192,6 +192,7 @@ def test_the_page_is_refused_without_the_professions_mode(monkeypatch):
     ana = person("Ana")
     settings = rules(
         game_type=GameType.FINANCIAL_INDEPENDENCE,
+        life_enabled=True,
         salary_mode=SalaryMode.EQUAL,
         unexpected_per_year=0,
     )

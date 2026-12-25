@@ -13,6 +13,7 @@ const heir = { nickname: "Herdeiro", isBot: true, capital: 1_580_000 };
 describe("piso da meta", () => {
   const values = {
     gameType: "FINANCIAL_INDEPENDENCE" as const,
+    lifeEnabled: true,
     salaryMode: "PROFESSIONS" as const,
     startingCash: "R$ 100.000,00",
     goalNetWorth: "R$ 1.000.000,00",
@@ -33,6 +34,14 @@ describe("piso da meta", () => {
   it("sem Herdeiro, ou fora do modo de profissões, nada trava", () => {
     expect(blockingHeirFloor(null, values)).toBeNull();
     expect(blockingHeirFloor(heir, { ...values, salaryMode: "EQUAL" })).toBeNull();
+    expect(blockingHeirFloor(heir, { ...values, lifeEnabled: false })).toBeNull();
+  });
+
+  it("na corrida à meta com profissões a meta também passa do capital do Herdeiro", () => {
+    const race = { ...values, gameType: "GOAL_RACE" as const };
+    expect(blockingHeirFloor(heir, race)).toBe(1_580_000);
+    expect(blockingHeirFloor(heir, { ...race, goalNetWorth: "R$ 2.000.000,00" })).toBeNull();
+    expect(blockingHeirFloor(heir, { ...race, lifeEnabled: false })).toBeNull();
   });
 
   it("com o saldo inicial acima do capital do Herdeiro o piso é o do saldo, que o formulário trata", () => {

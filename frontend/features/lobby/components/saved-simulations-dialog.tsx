@@ -174,6 +174,11 @@ function SavedSimulationsContent({
                   <ExpansionEmblem expansion="funds" size="sm" />
                 </span>
               )}
+              {s.life_enabled && (
+                <span title={EXPANSIONS.life.label}>
+                  <ExpansionEmblem expansion="life" size="sm" />
+                </span>
+              )}
               {s.status === "FINISHED" ? (
                 <Badge variant="success" size="sm">
                   {s.is_backtest ? "Concluído" : `Terminou${s.winner_nickname ? ` · ${s.winner_nickname} venceu` : ""}`}

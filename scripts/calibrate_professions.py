@@ -1067,6 +1067,8 @@ class Life:
             self.cash += payout
         net = budget.net_salary_on(day, income_lost=skipped)
         self.cash += net
+        if day.month == 12:
+            self.cash += budget.thirteenth_salary_on(day)
         if self.mechanic:
             self._collect_payroll(day)
             self._mechanic_payments(day, net)

@@ -1190,7 +1190,7 @@ const registry = {
       "A parcela de **R$ 2.000** venceu sem caixa nem renda fixa para vender. A **multa** é de 2%: **R$ 40**, uma vez só.",
       "Todo dia corre a **mora**, 1% ao mês sobre a parcela: **R$ 20 a cada 30 dias**. Em 90 dias, **R$ 100 a mais**.",
       "O atraso tira **10 pontos** da nota por **pelo menos 12 meses**: 85 (AA) vira 75 (A), e o próximo empréstimo sai mais caro.",
-      "No **Viver de renda**, despesa sem caixa cai no **cheque especial**: 7,8% ao mês, juro sobre juro. Em 90 dias, **R$ 516 a mais**.",
+      "Com **Vida e profissão**, despesa sem caixa cai no **cheque especial**: 7,8% ao mês, juro sobre juro. Em 90 dias, **R$ 516 a mais**.",
     ],
     verdict: {
       good: "deixar caixa ou renda fixa de liquidez diária para as contas do mês.",
@@ -1693,7 +1693,7 @@ const registry = {
       "Você começa com **R$ 10 mil** e aporta **R$ 1 mil** por mês. Em um ano, **R$ 22 mil** saíram do seu bolso.",
       "A carteira vale **R$ 24.200**, R$ 2.200 acima do que você pôs: retorno de **+10%**, ou R$ 10 a cada R$ 100.",
       "Cai o aporte do mês, e os **dois lados** sobem R$ 1 mil. O ganho é o mesmo, e o retorno desce para **+9,6%**.",
-      "Com profissão, o **salário** entra no lugar do aporte, e as **despesas** descontam do que você pôs.",
+      "Com **Vida e profissão**, o **salário** entra no lugar do aporte, e as **despesas** descontam do que você pôs.",
     ],
     verdict: {
       good: "ganhar mais do que o CDI daria com os mesmos aportes.",
@@ -2250,7 +2250,7 @@ const registry = {
     intro: "Prometer rende apoio já. Governar soma capital ao partido e legado ao presidente, pela mesma aprovação.",
     steps: [
       "Uma **promessa** rende apoio já entre quem a quer. Se o grupo já rejeita seu partido em 9, os 6 pontos viram **5,5**.",
-      "Cada mês de governo soma **capital**: cadeiras mais aprovação. No **Viver de renda**, acima de 40 de aprovação, soma também **legado**, em salários.",
+      "Cada mês de governo soma **capital**: cadeiras mais aprovação. Com **Vida e profissão**, acima de 40 de aprovação, soma também **legado**, em salários.",
       "No fim do mandato a promessa é cobrada. **Cumprida** ou parada, ela muda a rejeição, e a rejeição não passa com o tempo.",
       "Se o **impeachment** vier, o legado se perde inteiro e o partido fica sem metade dos pontos que a presidência rendeu.",
     ],

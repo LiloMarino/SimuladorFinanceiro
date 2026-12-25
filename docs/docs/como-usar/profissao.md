@@ -1,14 +1,14 @@
 ---
-description: "A página Profissão da partida Viver de renda: renda do mês, risco de demissão, o que mexe no seu salário e o histórico do que você fez."
+description: "A página Profissão: renda do mês, risco de demissão, o que mexe no seu salário e o histórico do que você fez."
 ---
 
 # Profissão
 
-A página **Profissão** mostra o que a sua profissão rende, o que ameaça essa renda e o que você pode fazer com ela. Ela existe só em partidas do tipo **Viver de renda** com o salário no modo **Uma profissão por jogador**. No modo **Salário igual**, todos recebem o mesmo e o item não aparece no menu; se você abrir o endereço da página mesmo assim, o jogo leva para a [Carteira](./carteira.md).
+A página **Profissão** mostra o que a sua profissão rende, o que ameaça essa renda e o que você pode fazer com ela. Ela existe nas partidas com a expansão [Vida e profissão](../referencia/regras-da-partida.md#vida-e-profissão) e o salário no modo **Uma profissão por jogador**, em qualquer tipo de partida, e fica no menu, no grupo **Expansões**. Sem a expansão, ou no modo **Salário igual**, em que todos recebem o mesmo, o item não aparece no menu; se você abrir o endereço da página mesmo assim, o jogo leva para a [Carteira](./carteira.md).
 
 ## Escolher a profissão
 
-A escolha acontece no lobby, em **Minha preparação**, na aba **Profissão**. A aba fica desabilitada, com a marca "desligada nas regras", quando a sala não usa uma profissão por jogador. A profissão muda só o que entra por mês e o que o governo faz com a sua renda: a despesa e a meta são as mesmas para todos.
+A escolha acontece no lobby, em **Minha preparação**, na aba **Profissão**. A aba fica desabilitada, com a marca "desligada nas regras", quando a sala não usa uma profissão por jogador. A profissão muda só o que entra por mês e o que o governo faz com a sua renda: a despesa e a meta da partida são as mesmas para todos.
 
 Algumas profissões pedem uma escolha a mais. O Comissionado precisa de um partido, o que só existe com **Governo & Política** ligado, e o Banqueiro de ofertas precisa das **Gestoras** ligadas. A profissão fica no seu perfil e vale nas próximas salas; numa partida salva, vale a que foi guardada nela.
 
