@@ -68,7 +68,7 @@ Duas réguas mostram o quanto você vendeu no mês, porque o lucro é isento enq
 
 ## Posições
 
-O card de posições tem duas abas, **Renda variável** e **Renda fixa**, cada uma com a contagem de itens. Clicar numa linha abre a página do ativo ou do título, onde você negocia.
+O card de posições tem as abas **Renda variável** e **Renda fixa**, cada uma com a contagem de itens. Clicar numa linha abre a página do ativo ou do título, onde você negocia. Na partida com [Opções e futuros](./opcoes-e-futuros.md), há uma terceira aba com esse nome, e a alocação ganha a linha **Opções e futuros** enquanto houver posição.
 
 ### Renda variável
 

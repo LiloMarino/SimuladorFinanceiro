@@ -38,6 +38,7 @@ import { useFundReport } from "../../hooks/queries/useFundReport";
 import { movementText } from "../../lib/fund-movements";
 import type { FundTabActions } from "../../lib/fund-tabs";
 import { FundLeverageCard } from "../fund-leverage-card";
+import { FundDerivativeObligation } from "../fund-derivative-obligation";
 import { FundLoanDebt } from "../fund-loan-debt";
 import { FundMarginLoan } from "../fund-margin-loan";
 import { FundPayableFee } from "../fund-payable-fee";
@@ -222,6 +223,7 @@ function TodayPortfolio({ fund }: { fund: FundDetails }) {
         <FundLoanDebt debt={fund.fees.loan_debt} />
         <FundPayableFee payable={fund.fees.payable} />
         <FundShortObligation obligation={fund.fees.short_obligation} />
+        <FundDerivativeObligation obligation={fund.fees.derivative_obligation} />
         <FundMarginLoan loan={fund.fees.margin_loan} />
         <KeyValueRow
           label="Patrimônio total"
@@ -251,6 +253,7 @@ function MonthPortfolio({ report }: { report: FundMonthlyReport }) {
       <FundPositionsTable positions={report.report.positions} />
       <FundPayableFee payable={report.report.fee_payable} />
       <FundShortObligation obligation={report.report.short_obligation} />
+      <FundDerivativeObligation obligation={report.report.derivative_obligation} />
       <FundMarginLoan loan={report.report.margin_loan} />
     </div>
   );

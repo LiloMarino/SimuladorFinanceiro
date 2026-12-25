@@ -135,3 +135,24 @@ describe("lockedHeadline", () => {
     }
   });
 });
+
+describe("opções e futuros na alocação", () => {
+  const held = {
+    ...portfolio([]),
+    invested_value: "0",
+    invested_pct: "0",
+    locked_value: "0",
+    locked_networth_pct: "0",
+    derivatives: { value: "250", networth_pct: "0.25" },
+  };
+
+  it("ganha linha própria, antes do caixa, e conta como fora do caixa", () => {
+    expect(allocationRows(held).map((r) => r.label)).toEqual([
+      "Renda variável",
+      "Renda fixa",
+      "Opções e futuros",
+      "Caixa",
+    ]);
+    expect(outsideCash(held)).toEqual({ value: 250, pct: 0.25 });
+  });
+});

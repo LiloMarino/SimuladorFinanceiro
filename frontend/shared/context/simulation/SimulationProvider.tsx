@@ -9,6 +9,7 @@ import { useSimulationStatus } from "@/shared/hooks/queries/useSimulationStatus"
 import { AutoRedeemNotifications } from "@/shared/notifications/auto-redeem-notifications";
 import { CorporateActionsNotifications } from "@/shared/notifications/corporate-actions-notifications";
 import { MarginCallNotifications } from "@/shared/notifications/margin-call-notifications";
+import { DerivativeNotifications } from "@/shared/notifications/derivative-notifications";
 import { CreditNotifications } from "@/shared/notifications/credit-notifications";
 import { StrategyNotifications } from "@/shared/notifications/strategy-notifications";
 import { LifeNotifications } from "@/shared/notifications/life-notifications";
@@ -92,6 +93,8 @@ export function SimulationProvider({ children }: PropsWithChildren) {
       <CorporateActionsNotifications />
       {/* Avisos da chamada de margem e do corte forçado */}
       <MarginCallNotifications />
+      {/* Avisos de opções e contratos futuros */}
+      <DerivativeNotifications />
       <StrategyNotifications />
       {/* Atividade desta aba na sala */}
       <PlayerActivityReporter />

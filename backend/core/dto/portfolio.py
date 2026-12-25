@@ -8,6 +8,14 @@ from backend.core.dto.profession import LockedAssetDTO
 from backend.core.dto.sector import SectorAllocationDTO
 
 
+class PortfolioDerivativesDTO(BaseDTO):
+    """O que a conta possui em opções e contratos futuros: o valor das posições que somam e a garantia delas."""
+
+    value: Decimal
+    # Fração dos ativos
+    networth_pct: Decimal
+
+
 class PortfolioDTO(BaseDTO):
     starting_cash: Decimal
     cash: Decimal
@@ -25,7 +33,7 @@ class PortfolioDTO(BaseDTO):
     capital_provided: Decimal
     total_return_value: Decimal
     total_return_pct: Decimal
-    # Frações dos ativos em renda variável, renda fixa, caixa e saldo travado (somam 1)
+    # Frações dos ativos em renda variável, renda fixa, caixa, saldo travado e opções e futuros (somam 1)
     variable_income_networth_pct: Decimal
     fixed_income_networth_pct: Decimal
     cash_pct: Decimal
@@ -34,7 +42,9 @@ class PortfolioDTO(BaseDTO):
     locked_assets: list[LockedAssetDTO]
     # O saldo das contas travadas do jogador: a soma dos patrimônios travados
     locked_value: Decimal
-    # Patrimônio é sempre o líquido: caixa, ações, renda fixa e saldo travado menos a dívida
+    # Nulo na conta sem opção nem contrato futuro
+    derivatives: PortfolioDerivativesDTO | None = None
+    # Patrimônio é sempre o líquido: o que se tem, menos o que se deve
     assets_value: Decimal
     debt: Decimal
     # Parcela em atraso ou prestes a vencer sem caixa para cobri-la

@@ -47694,6 +47694,16 @@
             "type": "string",
             "title": "Locked Value"
           },
+          "derivatives": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioDerivativesDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "assets_value": {
             "type": "string",
             "title": "Assets Value"
@@ -47805,6 +47815,7 @@
           "locked_networth_pct",
           "locked_assets",
           "locked_value",
+          "derivatives",
           "assets_value",
           "debt",
           "credit_alert",
@@ -47823,6 +47834,26 @@
           "fixed_income"
         ],
         "title": "PortfolioDTO"
+      },
+      "PortfolioDerivativesDTO": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "networth_pct": {
+            "type": "string",
+            "title": "Networth Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "networth_pct"
+        ],
+        "title": "PortfolioDerivativesDTO",
+        "description": "O que a conta possui em opções e contratos futuros: o valor das posições que somam e a garantia delas."
       },
       "PortfolioDividendsDTO": {
         "properties": {
@@ -59625,6 +59656,7 @@
           "AUTO_REDEEM",
           "CORPORATE_ACTIONS",
           "MARGIN_CALL",
+          "DERIVATIVES",
           "YEAR_REVIEW",
           "VICE_ANSWER",
           "COMANAGER_INVITED",

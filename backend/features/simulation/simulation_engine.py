@@ -14,7 +14,7 @@ from backend.core.dto.events.cashflow import CashflowEventDTO, ProfessionDetailD
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
 from backend.core.dto.order_preview import LeveragePreviewDTO, OrderPreviewDTO
-from backend.core.dto.portfolio import PortfolioDTO
+from backend.core.dto.portfolio import PortfolioDerivativesDTO, PortfolioDTO
 from backend.core.dto.position import (
     PortfolioPositionDTO,
     PositionDTO,
@@ -1552,9 +1552,10 @@ class SimulationEngine:
         invested_value = variable_income_value + fixed_income_value
         # Os percentuais de alocação são sobre os ativos; o patrimônio é o líquido da dívida
         locked_value = self.locked_value(client_id)
+        derivative_assets = self.derivatives.owned_value(client_id)
         total_assets = assets_of(
             cash=cash,
-            equity=variable_income_value,
+            equity=variable_income_value + derivative_assets,
             fixed=fixed_income_value,
             locked=locked_value,
         )
@@ -1627,6 +1628,12 @@ class SimulationEngine:
             ],
             locked_value=locked_value,
             locked_networth_pct=ratio(locked_value, total_assets),
+            derivatives=PortfolioDerivativesDTO(
+                value=derivative_assets,
+                networth_pct=ratio(derivative_assets, total_assets),
+            )
+            if derivative_assets
+            else None,
             assets_value=total_assets,
             debt=debt,
             credit_alert=self.credit_book.alert(client_id, self.current_date),

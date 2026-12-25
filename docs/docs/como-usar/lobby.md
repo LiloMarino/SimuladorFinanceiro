@@ -54,7 +54,7 @@ O cartão **Nova partida** é onde o host decide como a simulação será. As re
 
 ![A aba Regras das regras da partida, com nome, período, saldo inicial e aporte](/demo/screens/match-rules.png)
 
-- **Editar regras** (para o host numa partida nova) ou **Ver regras** (para os demais e para partidas salvas) abre a janela com todos os campos. Cada um está explicado em [Regras da partida](../referencia/regras-da-partida.md), que também traz os três presets prontos (Iniciante, Clássico e Realista) para começar sem preencher nada.
+- **Editar regras** (para o host numa partida nova) ou **Ver regras** (para os demais e para partidas salvas) abre a janela com todos os campos. Cada um está explicado em [Regras da partida](../referencia/regras-da-partida.md), que também traz os três presets prontos (Iniciante, Clássico e Realista) para começar sem preencher nada. Entre elas está **Opções e futuros**, desligada por padrão, que libera [opções e contratos futuros](./opcoes-e-futuros.md) na partida.
 - **Iniciar nova simulação** começa a partida com as regras da tela.
 - **Escolher partida salva** troca a partida nova por uma que você já jogou (ver [Simulações salvas](#simulações-salvas)). Com uma partida escolhida, o botão de iniciar vira **Continuar \{nome\}**, e ao lado fica **Trocar partida**.
 

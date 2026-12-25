@@ -16015,6 +16015,7 @@ export interface components {
             locked_assets: components["schemas"]["LockedAssetDTO"][];
             /** Locked Value */
             locked_value: string;
+            derivatives: components["schemas"]["PortfolioDerivativesDTO"] | null;
             /** Assets Value */
             assets_value: string;
             /** Debt */
@@ -16047,6 +16048,16 @@ export interface components {
             effective_sectors: string | null;
             /** Fixed Income */
             fixed_income: components["schemas"]["FixedIncomePositionDTO"][];
+        };
+        /**
+         * PortfolioDerivativesDTO
+         * @description O que a conta possui em opções e contratos futuros: o valor das posições que somam e a garantia delas.
+         */
+        PortfolioDerivativesDTO: {
+            /** Value */
+            value: string;
+            /** Networth Pct */
+            networth_pct: string;
         };
         /**
          * PortfolioDividendsDTO
@@ -20194,7 +20205,7 @@ export interface components {
          * @description Um aviso do que acontece com o próprio jogador, ligado ou desligado por tipo.
          * @enum {string}
          */
-        ToastType: "ORDER_EXECUTED" | "ORDER_PARTIAL" | "STRATEGY_ORDERS" | "PLAYER_PRESENCE" | "CREDIT_PAYMENTS" | "CREDIT_RATING" | "LIFE_EVENT" | "AUTO_REDEEM" | "CORPORATE_ACTIONS" | "MARGIN_CALL" | "YEAR_REVIEW" | "VICE_ANSWER" | "COMANAGER_INVITED" | "COMANAGER_ANSWER";
+        ToastType: "ORDER_EXECUTED" | "ORDER_PARTIAL" | "STRATEGY_ORDERS" | "PLAYER_PRESENCE" | "CREDIT_PAYMENTS" | "CREDIT_RATING" | "LIFE_EVENT" | "AUTO_REDEEM" | "CORPORATE_ACTIONS" | "MARGIN_CALL" | "DERIVATIVES" | "YEAR_REVIEW" | "VICE_ANSWER" | "COMANAGER_INVITED" | "COMANAGER_ANSWER";
         /** ToastTypeInfo */
         ToastTypeInfo: {
             type: components["schemas"]["ToastType"];

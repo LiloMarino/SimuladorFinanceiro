@@ -12,7 +12,11 @@ export const HOLDING_CLASSES: Record<HoldingClass, { label: string; color: strin
   treasury: { label: "Tesouro", color: "bg-chart-4", fill: "var(--chart-4)" },
   derivatives: { label: "Opções e contratos futuros", color: "bg-chart-5", fill: "var(--chart-5)" },
   reserved: { label: "Caixa reservado em ordens", color: "bg-chart-7", fill: "var(--chart-7)" },
-  collateral: { label: "Garantia das vendas a descoberto", color: "bg-chart-6", fill: "var(--chart-6)" },
+  collateral: {
+    label: "Garantia das vendas a descoberto, opções e futuros",
+    color: "bg-chart-6",
+    fill: "var(--chart-6)",
+  },
 };
 
 /** As posições de um relatório somadas por classe, na ordem em que as classes aparecem nelas. */

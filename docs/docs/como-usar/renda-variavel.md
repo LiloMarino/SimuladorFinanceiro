@@ -132,6 +132,10 @@ Na bonificação (como 10% de ações novas) a conta pode deixar uma fração: 1
 
 No dia do desdobramento, as ordens abertas da ação são canceladas, porque o preço limite delas deixa de fazer sentido com o preço novo. Quando há dividendo e desdobramento no mesmo dia, o dividendo é pago sobre a quantidade já desdobrada. O DY de 12 meses ajusta os proventos de antes do desdobramento: R$ 1,00 pago antes de um 2 para 1 conta como R$ 0,50 na quantidade de hoje.
 
+## Opções
+
+Na partida com a regra **Opções e futuros** ligada, a página de cada ação e ETF ganha a aba **Opções**, para proteger o que você tem, apostar na alta ou na queda e receber um valor na hora. Veja [Opções e futuros](./opcoes-e-futuros.md).
+
 ## Estratégias automáticas
 
 Quem prefere que o jogo opere por regra, e não ordem a ordem, encontra a página **Estratégias**, descrita em [Estratégias](./estrategias.md). Para ver o que cada ativo rende ao longo do tempo, use a [Carteira](./carteira.md); para guardar o caixa com risco menor, veja a [Renda fixa](./renda-fixa.md).

@@ -36,6 +36,7 @@ const sidebars: SidebarsConfig = {
             'como-usar/renda-variavel',
             'como-usar/renda-fixa',
             'como-usar/tesouro',
+            'como-usar/opcoes-e-futuros',
             'como-usar/gestoras',
             'como-usar/credito',
             'como-usar/extrato',
@@ -104,6 +105,7 @@ const sidebars: SidebarsConfig = {
         'como-funciona/correlacao',
         'como-funciona/profissoes',
         'como-funciona/preco-e-ofertas',
+        'como-funciona/opcoes-e-futuros',
         {
           type: 'category',
           label: 'Conceitos de economia',

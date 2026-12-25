@@ -56,7 +56,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
 /**
  * `group`: linha de título de um grupo de linhas; `warning`: linha que pede atenção;
  * `editing`: linha aberta para edição logo abaixo de outra; `current`: a linha de quem está vendo;
- * `subtle`: fundo leve para linhas que não são de jogador; `highlight`: linha para onde um aviso levou;
+ * `subtle`: fundo leve para linhas que não são de jogador; `highlight`: linha para onde um aviso levou ou a escolhida;
  * `info`: faixa de explicação no meio da tabela (acompanha `TableCell` `info`).
  * `head-group`: primeira linha de um cabeçalho de duas linhas, sem a divisória de baixo: as duas linhas leem como um bloco só.
  * `onActivate`: a linha inteira é clicável e também abre com Enter pelo teclado.

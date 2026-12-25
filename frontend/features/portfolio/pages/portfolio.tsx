@@ -2,6 +2,9 @@ import usePageLabel from "@/shared/hooks/usePageLabel";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { ErrorState } from "@/shared/components/error-state";
+import { DerivativeCallBanner } from "@/shared/components/derivative-call-banner";
+import { useDerivativePositions } from "@/shared/hooks/queries/useDerivativePositions";
+import { useSimulation } from "@/shared/hooks/useSimulation";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { AllocationDonut } from "../components/allocation-donut";
 import { DividendsCard } from "../components/dividends-card";
@@ -14,6 +17,8 @@ import { SectorAllocationCard } from "../components/sector-allocation-card";
 export default function PortfolioPage() {
   usePageLabel("Carteira");
   const { data: portfolio, isLoading, error, refetch } = usePortfolio();
+  const { simulation } = useSimulation();
+  const derivatives = useDerivativePositions({ enabled: !!simulation?.simulation?.derivatives_enabled });
 
   if (isLoading) {
     return (
@@ -42,6 +47,8 @@ export default function PortfolioPage() {
 
   return (
     <>
+      <DerivativeCallBanner calls={derivatives.data?.calls ?? []} />
+
       <PortfolioSummary portfolio={portfolio} />
 
       <DividendsCard />

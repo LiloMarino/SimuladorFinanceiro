@@ -30,6 +30,8 @@ Quem funda na aba **Gestora** da preparação do [lobby](./lobby.md) já começa
 
 Ao escolher a gestora no seletor de caixa da barra de cima, a boleta de renda variável inteira troca para a cor da expansão Gestoras: o cabeçalho passa a dizer **Operando pela** e o nome da gestora, e o botão diz **Comprar** ou **Vender** o ativo **pela gestora**. A conta pessoal não muda. Quem é co-gestor vê o papel dele no cabeçalho.
 
+A gestora do tipo **Multimercado** também opera [opções e contratos futuros](./opcoes-e-futuros.md#pela-gestora), na partida com essa regra ligada.
+
 ## Alavancar pela gestora
 
 Operando a gestora, a boleta oferece **Comprar com margem** e a venda a descoberto como na conta pessoal. O **tipo de risco** diz quanto do patrimônio pode ficar preso nessas operações: 20% na Conservadora, 40% na Ações e 70% na Multimercado. Ex.: uma gestora de Ações com R$ 1.000.000 prende até R$ 400.000 do próprio dinheiro, o que sustenta operações de até R$ 800.000.

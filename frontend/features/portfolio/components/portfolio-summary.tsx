@@ -36,7 +36,7 @@ export function PortfolioSummary({ portfolio }: { portfolio: PortfolioState }) {
   const ownGoal = goal && match ? ownStanding(goal, match.player_grouping, user?.nickname ?? "") : undefined;
   const positive = Number(portfolio.total_return_value) >= 0;
   const allocation = allocationRows(portfolio);
-  const nothingInvested = Number(portfolio.invested_value) === 0;
+  const nothingInvested = Number(portfolio.invested_value) === 0 && !portfolio.derivatives;
   const outside = outsideCash(portfolio);
   const lockedNotes = portfolio.locked_assets.flatMap((a) => (a.note ? [{ kind: a.kind, note: a.note }] : []));
   const indebted = Number(portfolio.debt) > 0;
@@ -183,7 +183,11 @@ function DebtBreakdown({ portfolio }: { portfolio: PortfolioState }) {
     <div className="mt-6 grid gap-3 border-t pt-5">
       <div className="flex items-start justify-between gap-4">
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-12">
-          <Kpi label="Ativos" value={displayMoney(portfolio.assets_value)} note="Ações, renda fixa e caixa" />
+          <Kpi
+            label="Ativos"
+            value={displayMoney(portfolio.assets_value)}
+            note={portfolio.derivatives ? "Ações, renda fixa, opções, futuros e caixa" : "Ações, renda fixa e caixa"}
+          />
           <Kpi
             label="Dívida"
             value={displaySignedMoney(-Number(portfolio.debt))}

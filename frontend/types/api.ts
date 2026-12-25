@@ -510,3 +510,16 @@ export type StrategyLogFilter = "all" | "orders" | "modes";
 // Retrospectivas do ano
 export type Summary = components["schemas"]["SummaryDTO"];
 export type YearReview = components["schemas"]["YearReviewDTO"];
+
+// Opções e contratos futuros
+export type OptionKind = components["schemas"]["OptionKind"];
+export type FutureContract = components["schemas"]["FutureContract"];
+export type OptionSeriesPage = components["schemas"]["OptionSeriesPageDTO"];
+export type OptionPreview = components["schemas"]["OptionPreviewDTO"];
+export type OptionOrderRequest = components["schemas"]["OptionOrderDTO-Input"];
+export type FutureContractsPage = components["schemas"]["FutureContractsPageDTO"];
+export type FutureContractPreview = components["schemas"]["FutureContractPreviewDTO"];
+export type FutureContractOrderRequest = components["schemas"]["FutureContractOrderDTO-Input"];
+export type DerivativePositions = components["schemas"]["DerivativePositionsDTO"];
+export type ClosedDerivative = components["schemas"]["ClosedDerivativeDTO"];
+export type DerivativeCall = components["schemas"]["DerivativeCallDTO"];

@@ -13,6 +13,7 @@ const match = {
   life_enabled: true,
   government_enabled: false,
   funds_enabled: false,
+  derivatives_enabled: false,
 } as const;
 
 const visible = (item: NavItem, over: Partial<Parameters<typeof isNavItemVisible>[1]> = {}) =>
@@ -34,5 +35,14 @@ describe("menu da vida financeira", () => {
     expect(visible(profession)).toBe(true);
     expect(visible(profession, { salary_mode: "EQUAL" })).toBe(false);
     expect(visible(profession, { life_enabled: false })).toBe(false);
+  });
+});
+
+describe("menu dos contratos futuros", () => {
+  const futures: NavItem = { ...base, key: "futures", derivativesOnly: true };
+
+  it("aparece só com a regra de opções e futuros ligada", () => {
+    expect(visible(futures)).toBe(false);
+    expect(visible(futures, { derivatives_enabled: true })).toBe(true);
   });
 });

@@ -80,6 +80,10 @@ export type SimulationEvents = {
   auto_redeem: RealtimeEventCatalog["auto_redeem"];
   corporate_actions: RealtimeEventCatalog["corporate_actions"];
   margin_call: RealtimeEventCatalog["margin_call"];
+  future_contracts_update: RealtimeEventCatalog["future_contracts_update"];
+  derivative_positions_update: RealtimeEventCatalog["derivative_positions_update"];
+  derivative_call: RealtimeEventCatalog["derivative_call"];
+  derivative_closed: RealtimeEventCatalog["derivative_closed"];
   future_recording_progress: FutureRecordingProgressEvent;
   achievement_unlocked: AchievementUnlockedEvent;
   summary_delivered: RealtimeEventCatalog["summary_delivered"];
@@ -114,6 +118,12 @@ export type SimulationEvents = {
   [K in `order_book_snapshot:${string}`]: RealtimeEventCatalog["order_book_snapshot"];
 } & {
   [K in `order_preview:${string}`]: RealtimeEventCatalog["order_preview"];
+} & {
+  [K in `option_series:${string}`]: RealtimeEventCatalog["option_series"];
+} & {
+  [K in `option_preview:${string}`]: RealtimeEventCatalog["option_preview"];
+} & {
+  [K in `future_contract_preview:${string}`]: RealtimeEventCatalog["future_contract_preview"];
 } & {
   [K in `indicators_update:${string}`]: RealtimeEventCatalog["indicators_update"];
 } & {

@@ -1653,6 +1653,9 @@ def fund_match(
     state_company: bool = False,
     government_intensity: str = "REAL",
     life_enabled: bool = False,
+    derivatives: bool = False,
+    fresh: bool = False,
+    extra_rules: dict | None = None,
 ) -> None:
     """
     Leva o host a uma partida com as regras pedidas e, com `funds`, a gestora dele na
@@ -1675,12 +1678,15 @@ def fund_match(
             and running["government_enabled"] == government
             and running["government_intensity"] == government_intensity
             and running["life_enabled"] == life_enabled
+            and running["derivatives_enabled"] == derivatives
             and running["game_type"] == game_type
             and (STATE_COMPANY_TICKER in state_owned_tickers(page)) == state_company
         )
         # Sem a expansão a lista de gestoras recusa o pedido: só se consulta com as regras iguais
-        same_fund = same_rules and (
-            not funds or fund_matches(page, nickname, fund_name, stage)
+        same_fund = (
+            not fresh
+            and same_rules
+            and (not funds or fund_matches(page, nickname, fund_name, stage))
         )
         if same_fund:
             page.goto("/")
@@ -1704,9 +1710,11 @@ def fund_match(
             "government_enabled": government,
             "government_intensity": government_intensity,
             "life_enabled": life_enabled,
+            "derivatives_enabled": derivatives,
             "first_election": None,
         }
         | (GOVERNMENT_RULES if government else {})
+        | (extra_rules or {})
     )
     api_send(page, "PUT", "/api/simulation/settings", rules)
     # A gestora nasce só pelos passos desta receita: o perfil não funda nada no 1º dia
@@ -1750,6 +1758,165 @@ def fund_match(
             api_send(page, "DELETE", f"/api/funds/{fund_id}/offer")
     page.goto("/")
     page.get_by_role("heading", name="Carteira").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def derivatives_match(page: Page, *, shares: int = 200) -> None:
+    """Partida nova com a regra Opções e futuros ligada e `shares` ações da PETR4 compradas a mercado."""
+    fund_match(
+        page,
+        funds=False,
+        stage="none",
+        government=False,
+        derivatives=True,
+        fresh=True,
+        # As opções pedem três meses de preço antes do primeiro pregão da partida
+        extra_rules={
+            "start_date": "2023-01-02",
+            "starting_cash": "100000",
+            "goal_net_worth": "1000000",
+        },
+    )
+    if shares:
+        api_send(
+            page,
+            "POST",
+            "/api/variable-income/PETR4/orders",
+            {"type": "market", "action": "buy", "quantity": shares},
+        )
+
+
+def open_options_tab(page: Page) -> None:
+    page.goto("/variable-income/PETR4?tab=options")
+    page.get_by_text("O que você quer com PETR4?").wait_for()
+    page.get_by_text("Preço por ação").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def goal(page: Page, title: str) -> None:
+    page.get_by_role("button", name=re.compile(f"^{title}")).click()
+    page.get_by_text("Preço por ação").wait_for()
+    page.wait_for_load_state("networkidle")
+
+
+def open_option(page: Page, kind: str, action: str, series: int) -> None:
+    """Negocia um lote da série `series` (da mais barata à mais cara em preço combinado) do primeiro vencimento."""
+    expiry = api_json(page, "/api/derivatives/options/PETR4")["expiries"][0]
+    listed = [item for item in expiry["series"] if item["kind"] == kind]
+    api_send(
+        page,
+        "POST",
+        "/api/derivatives/options/orders",
+        {
+            "ticker": "PETR4",
+            "kind": kind,
+            "expiry": expiry["expiry"],
+            "strike": listed[series]["strike"],
+            "action": action,
+            "quantity": 100,
+        },
+    )
+
+
+def open_future(page: Page, contract: str, action: str) -> None:
+    contracts = api_json(page, "/api/derivatives/futures")["contracts"]
+    chosen = next(item for item in contracts if item["contract"] == contract)
+    api_send(
+        page,
+        "POST",
+        "/api/derivatives/futures/orders",
+        {
+            "contract": contract,
+            "expiry": chosen["expiry"],
+            "action": action,
+            "quantity": 1,
+        },
+    )
+
+
+def options_protect(page: Page) -> None:
+    """Aba Opções da PETR4 com 200 ações: a boleta de proteção."""
+    derivatives_match(page)
+    open_options_tab(page)
+    goal(page, "Proteger as ações")
+
+
+def options_covered_sale(page: Page) -> None:
+    """Aba Opções com a venda de call coberta pelas ações."""
+    derivatives_match(page)
+    open_options_tab(page)
+    goal(page, "Receber agora")
+
+
+def options_naked_confirm(page: Page) -> None:
+    """Venda de call sem as ações, com o diálogo de confirmação aberto."""
+    derivatives_match(page, shares=0)
+    open_options_tab(page)
+    goal(page, "Receber agora")
+    page.get_by_role("button", name=re.compile(r"^Vender \d")).click()
+    page.get_by_role("alertdialog").wait_for()
+
+
+def options_positions(page: Page) -> None:
+    """Aba Opções com uma put comprada e uma call vendida em carteira."""
+    derivatives_match(page)
+    open_option(page, "PUT", "buy", 1)
+    open_option(page, "CALL", "sell", -2)
+    open_options_tab(page)
+    page.get_by_text("Suas opções de PETR4").wait_for()
+
+
+def futures_empty(page: Page) -> None:
+    """Página Futuros sem posição."""
+    derivatives_match(page, shares=0)
+    page.goto("/futures")
+    page.get_by_text("Contratos", exact=True).first.wait_for()
+    page.get_by_text("Valor movimentado").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def futures_position(page: Page) -> None:
+    """Página Futuros com um contrato de bolsa comprado e um de dólar vendido, alguns pregões depois."""
+    derivatives_match(page, shares=0)
+    open_future(page, "INDEX", "buy")
+    open_future(page, "DOLLAR", "sell")
+    page.goto("/futures")
+    page.get_by_text("Valor movimentado").wait_for()
+    api_send(page, "POST", "/api/set-speed", {"speed": 10})
+    expect(page.locator("header").first).to_contain_text(
+        re.compile(r"(09|1\d) jan 2023"), timeout=60_000
+    )
+    api_send(page, "POST", "/api/set-speed", {"speed": 0})
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def futures_short_of_cash(page: Page) -> None:
+    """Página Futuros com o caixa quase todo em ações: a boleta diz quanto falta."""
+    derivatives_match(page, shares=0)
+    api_send(
+        page,
+        "POST",
+        "/api/variable-income/PETR4/orders",
+        {"type": "market", "action": "buy", "max_size": True},
+    )
+    page.goto("/futures")
+    page.get_by_text(re.compile(r"^Faltam R\$")).wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def portfolio_derivatives(page: Page) -> None:
+    """Carteira na aba Opções e futuros, com uma put, uma call vendida e um contrato de bolsa."""
+    derivatives_match(page)
+    open_option(page, "PUT", "buy", 1)
+    open_option(page, "CALL", "sell", -2)
+    open_future(page, "INDEX", "buy")
+    page.goto("/")
+    page.get_by_role("tab", name=re.compile("Opções e futuros")).click()
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
 
@@ -6556,4 +6723,12 @@ STATES: dict[str, Callable[[Page], None]] = {
     "congresso/lider": congress_leader,
     "congresso/votacao": congress_vote,
     "congresso/sem-fila": congress_empty,
+    "derivativos/opcoes-protecao": options_protect,
+    "derivativos/opcoes-venda-coberta": options_covered_sale,
+    "derivativos/opcoes-venda-descoberta": options_naked_confirm,
+    "derivativos/opcoes-com-posicoes": options_positions,
+    "derivativos/futuros-sem-posicao": futures_empty,
+    "derivativos/futuros-com-posicao": futures_position,
+    "derivativos/futuros-sem-caixa": futures_short_of_cash,
+    "derivativos/carteira": portfolio_derivatives,
 }

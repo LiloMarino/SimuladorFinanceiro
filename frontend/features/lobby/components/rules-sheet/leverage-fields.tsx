@@ -1,7 +1,17 @@
 import { Controller, type UseFormReturn } from "react-hook-form";
-import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/shared/components/ui/field";
 import { InfoHint } from "@/shared/components/info-hint";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/components/ui/input-group";
+import { Switch } from "@/shared/components/ui/switch";
 import type { SimulationFormValues } from "../../lib/simulation-form";
 
 type LeverageFieldsProps = {
@@ -50,7 +60,7 @@ function RateField({ form, readOnly, name, label, unit, hint, description }: Rat
   );
 }
 
-/** As três taxas das operações alavancadas: o aluguel do vendido, o ganho de quem empresta e o acréscimo da margem. */
+/** As três taxas das operações alavancadas (aluguel do vendido, ganho de quem empresta e acréscimo da margem) e a chave das opções e dos futuros. */
 export function LeverageFields({ form, readOnly }: LeverageFieldsProps) {
   return (
     <FieldSet disabled={readOnly}>
@@ -91,6 +101,30 @@ export function LeverageFields({ form, readOnly }: LeverageFieldsProps) {
             text: "É o que se soma à Selic do dia no juro do empréstimo da compra com margem. Ex.: com a Selic a 10% e acréscimo de 4 pontos, o empréstimo custa 14% ao ano.",
           }}
           description="Somado à Selic do dia, por pregão que passar."
+        />
+
+        {/* Opções e futuros */}
+        <Controller
+          control={form.control}
+          name="derivativesEnabled"
+          render={({ field }) => (
+            <FieldLabel htmlFor="rules-derivatives">
+              <Field orientation="horizontal">
+                <FieldContent>
+                  <FieldTitle>Opções e futuros</FieldTitle>
+                  <FieldDescription>
+                    Libera opções na página de cada ação e contratos futuros da bolsa e do dólar.
+                  </FieldDescription>
+                </FieldContent>
+                <Switch
+                  id="rules-derivatives"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={readOnly}
+                />
+              </Field>
+            </FieldLabel>
+          )}
         />
       </div>
     </FieldSet>

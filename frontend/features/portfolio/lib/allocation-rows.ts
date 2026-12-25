@@ -27,6 +27,17 @@ export function allocationRows(portfolio: PortfolioState): AllocationRow[] {
       pct: portfolio.fixed_income_networth_pct,
       color: "bg-chart-2",
     },
+    // A linha existe quando a conta tem opção ou contrato futuro
+    ...(portfolio.derivatives
+      ? [
+          {
+            label: "Opções e futuros",
+            value: portfolio.derivatives.value,
+            pct: portfolio.derivatives.networth_pct,
+            color: "bg-chart-5",
+          },
+        ]
+      : []),
     { label: "Caixa", value: portfolio.cash, pct: portfolio.cash_pct, color: "bg-input" },
     ...portfolio.locked_assets.map((asset) => ({
       label: lockedLabel(asset.kind),
@@ -38,10 +49,16 @@ export function allocationRows(portfolio: PortfolioState): AllocationRow[] {
   ];
 }
 
-/** Tudo o que está fora do caixa: o investido mais o patrimônio travado da profissão, com a fração do patrimônio que os dois pesam juntos. */
-export function outsideCash(portfolio: PortfolioState) {
+/** Tudo o que está fora do caixa: o investido, as opções e os futuros e o patrimônio travado da profissão, com a fração do patrimônio que pesam juntos. */
+export function outsideCash({
+  invested_value,
+  invested_pct,
+  locked_value,
+  locked_networth_pct,
+  derivatives,
+}: PortfolioState) {
   return {
-    value: Number(portfolio.invested_value) + Number(portfolio.locked_value),
-    pct: Number(portfolio.invested_pct) + Number(portfolio.locked_networth_pct),
+    value: Number(invested_value) + Number(locked_value) + Number(derivatives?.value ?? 0),
+    pct: Number(invested_pct) + Number(locked_networth_pct) + Number(derivatives?.networth_pct ?? 0),
   };
 }

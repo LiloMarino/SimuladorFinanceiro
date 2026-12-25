@@ -15,6 +15,8 @@ export const toggleVariants = cva(
         // Cédula de voto: opções em caixas lado a lado, a escolhida cheia e escura
         ballot:
           "border border-input bg-card hover:border-foreground hover:bg-card aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:font-semibold aria-pressed:text-primary-foreground aria-pressed:hover:bg-foreground aria-pressed:hover:text-primary-foreground",
+        // Cartões de escolha lado a lado, com título e explicação; o escolhido leva a borda e o fundo da cor primária
+        card: "border border-input bg-card whitespace-normal hover:border-primary hover:bg-card aria-pressed:border-primary aria-pressed:bg-info-soft aria-pressed:ring-1 aria-pressed:ring-primary aria-pressed:hover:bg-info-soft",
         // Troca de modo da página (manual | automático): itens altos, em destaque
         mode: "rounded-[9px] text-[15px] font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm",
       },
@@ -40,6 +42,8 @@ export const toggleVariants = cva(
         // Grupo segmentado de 40 px de altura total, com os 3 px de trilho de cada lado
         // Item do seletor de modo: 44 px, com o ícone ao lado do rótulo
         mode: "h-11 min-w-8 gap-2 px-[18px] [&_svg:not([class*='size-'])]:size-[18px]",
+        // Cartão de escolha: a altura segue o conteúdo, empilhado
+        card: "h-auto min-w-0 flex-col justify-start gap-1 px-2 py-3",
         // Linha da lista vertical: 36 px, rótulo à esquerda e o atalho à direita
         list: "h-9 w-full justify-start gap-2 px-3",
         // Grupo segmentado de 32 px no total: item de 26 px no trilho de 3 px

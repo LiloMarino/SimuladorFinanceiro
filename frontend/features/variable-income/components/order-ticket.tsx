@@ -29,7 +29,7 @@ import { orderBodyOf, shortcutEventOf, type OrderPrefill } from "../lib/order-ti
 import { callPriceOf, exitBaseOf, freeSharesOf, uncoveredShortOf } from "../lib/order-exit";
 import { ownsOrder } from "../lib/order-owner";
 import { orderFieldId } from "../lib/order-field-id";
-import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-ticket-account";
+import { ticketAccountSubmitLabel } from "../lib/order-ticket-account";
 import { FundQuotaBlock } from "./fund-quota-block";
 import { LeverageConfirmDialog } from "./leverage-confirm-dialog";
 import {
@@ -50,7 +50,8 @@ import { ExecutionStrip } from "./execution-strip";
 import { TaxEstimate } from "./order-tax-estimate";
 import { SovereignCashNotice } from "./sovereign-cash-notice";
 import { SovereignStake } from "./sovereign-stake";
-import { TicketAccountBand } from "./ticket-account-band";
+import { TicketAccountBand } from "@/shared/components/ticket-account-band";
+import { ticketAccountHeading } from "@/shared/lib/ticket-account-heading";
 import { TicketBadges } from "./ticket-badges";
 import { useSubmitOrder } from "@/features/variable-income/hooks/mutations/useSubmitOrder";
 

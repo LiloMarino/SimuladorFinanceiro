@@ -10,12 +10,16 @@ export function fundStage(fund: Pick<FundSummary, "listed_on" | "offer_remaining
 
 /** O que a gestora deve, cada dívida com o nome que a tela usa no meio da frase. */
 export const debtsOf = (
-  fees: Pick<FundDetails["fees"], "loan_debt" | "payable" | "margin_loan" | "short_obligation">,
+  fees: Pick<
+    FundDetails["fees"],
+    "loan_debt" | "payable" | "margin_loan" | "short_obligation" | "derivative_obligation"
+  >,
 ) => [
   { name: "empréstimo", value: Number(fees.loan_debt) },
   { name: "taxa a pagar", value: Number(fees.payable) },
   { name: "empréstimo da margem", value: Number(fees.margin_loan) },
   { name: "ações vendidas a descoberto", value: Number(fees.short_obligation) },
+  { name: "opções vendidas e contratos futuros", value: Number(fees.derivative_obligation) },
 ];
 
 /** O patrimônio: a soma do que a gestora tem em cada classe, a preço de hoje, menos o que ela deve. */

@@ -4,13 +4,16 @@ import { ChevronRight } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardAction, CardHeader } from "@/shared/components/ui/card";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
+import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { DailyLiquidityBadge } from "@/shared/components/daily-liquidity-badge";
 import { FlagUs } from "@/shared/components/icons/flag-us";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
+import { ErrorState } from "@/shared/components/error-state";
+import { useDerivativePositions } from "@/shared/hooks/queries/useDerivativePositions";
+import { useSimulation } from "@/shared/hooks/useSimulation";
 import { DIVIDEND_YIELD, YIELD_ON_COST } from "@/shared/lib/dividend-metrics";
 import { OWN_SHARE_METRIC } from "@/shared/lib/leverage-metrics";
 import { MARK_TO_MARKET } from "@/shared/lib/treasury-metrics";
@@ -28,6 +31,8 @@ import { useTableSort } from "@/shared/hooks/useTableSort";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
 import { lendingDescription, LENDING_SCOPE } from "../lib/lending-text";
 import { PositionLendingCell } from "./position-lending";
+import { DerivativePositions } from "./derivative-positions";
+import { EmptyPositions } from "./empty-positions";
 
 /** A base da coluna "% do investido": renda variável e renda fixa, sem o caixa. */
 const investedShareHint = (
@@ -153,33 +158,7 @@ function PairedCell({ main, detail }: { main: ReactNode; detail: ReactNode }) {
   );
 }
 
-function EmptyPositions({
-  title,
-  description,
-  to,
-  action,
-}: {
-  title: string;
-  description: string;
-  to: string;
-  action: string;
-}) {
-  return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button variant="outline" size="sm" nativeButton={false} render={<Link to={to} />}>
-          {action}
-        </Button>
-      </EmptyContent>
-    </Empty>
-  );
-}
-
-/** As posições, renda variável e renda fixa em abas; a linha leva à negociação. */
+/** As posições em abas por tipo; a linha leva à negociação. */
 export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
   const navigate = useNavigate();
   const stockSort = useTableSort(portfolio.variable_income, {
@@ -210,6 +189,11 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
   // A dica do empréstimo cita a taxa da sala
   const { data: settings } = useSimulationSettings();
   const lendingIncomeRate = settings?.simulation.lending_income_rate;
+  // A aba de opções e futuros existe nas partidas com a regra ligada
+  const { simulation } = useSimulation();
+  const derivativesOn = !!simulation?.simulation?.derivatives_enabled;
+  const derivatives = useDerivativePositions({ enabled: derivativesOn });
+  const openDerivatives = derivatives.data ? derivatives.data.options.length + derivatives.data.futures.length : 0;
   const lendingHint = lendingIncomeRate !== undefined && (
     <InfoHint label="Como funciona o empréstimo das ações">
       <div className="grid gap-1.5 text-left text-xs leading-snug">
@@ -236,6 +220,14 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                 {bonds.length}
               </Badge>
             </TabsTrigger>
+            {derivativesOn && (
+              <TabsTrigger value="derivatives">
+                Opções e futuros{" "}
+                <Badge variant="secondary" size="sm">
+                  {openDerivatives}
+                </Badge>
+              </TabsTrigger>
+            )}
           </TabsList>
           <CardAction>
             <span className="text-xs text-muted-foreground">
@@ -459,6 +451,23 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
             </div>
           )}
         </TabsContent>
+
+        {derivativesOn && (
+          <TabsContent value="derivatives">
+            {derivatives.data ? (
+              <DerivativePositions positions={derivatives.data} />
+            ) : derivatives.error ? (
+              <ErrorState
+                title="Não deu para carregar as opções e os futuros"
+                description="A partida continua; tente de novo."
+                error={derivatives.error}
+                onRetry={() => void derivatives.refetch()}
+              />
+            ) : (
+              <Skeleton className="h-40" />
+            )}
+          </TabsContent>
+        )}
       </Tabs>
     </Card>
   );

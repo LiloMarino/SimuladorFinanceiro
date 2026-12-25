@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { useSimulation } from "@/shared/hooks/useSimulation";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import { isSovereignAccount } from "@/shared/lib/active-account";
 import { closePositionOf, type ClosePosition } from "@/shared/lib/close-position";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { ErrorPage } from "@/pages/error";
 import { ErrorState } from "@/shared/components/error-state";
 import { useFund } from "@/shared/hooks/queries/useFund";
@@ -16,6 +18,8 @@ import { StockHeader } from "../components/stock-header";
 import { CorporateEventsCard } from "../components/corporate-events-card";
 import { OrderBookCard } from "../components/order-book-card";
 import { OrderTicket } from "../components/order-ticket";
+import { OptionsTab } from "../components/options/options-tab";
+import { hasOptionMarket } from "../lib/option-goals";
 import type { OrderPrefill } from "../lib/order-ticket-state";
 import { PositionCard } from "../components/position-card";
 import { SovereignAccountNotice } from "../components/sovereign-account-notice";
@@ -118,6 +122,10 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
   const viewer = useBookViewer();
   const today = useToday({ today: stock.price_date });
   const founded = stateCompany?.origin === "FOUNDED" ? stateCompany : null;
+  const { simulation } = useSimulation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const optionsAvailable = !!simulation?.simulation?.derivatives_enabled && hasOptionMarket(stock.asset_class);
+  const tab = optionsAvailable && searchParams.get("tab") === "options" ? "options" : "stock";
   const ownOrders = orders.filter((order) => ownsOrder(order, viewer));
 
   // Clicar numa venda prepara a compra limitada ao preço dela; numa compra, a venda
@@ -139,9 +147,8 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
     if (close) setPrefill((previous) => closePrefillOf((previous?.id ?? 0) + 1, close));
   };
 
-  return (
+  const stockContent = (
     <>
-      <StockHeader stock={stock} stateCompany={stateCompany} fund={fund} housePick={housePicks?.get(stock.ticker)} />
       {/* Oferta da gestora */}
       {fund && <FundSaleCard fund={fund} />}
       {/* Cards do topo da estatal */}
@@ -212,6 +219,31 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
           </Button>
         </div>
       </div>
+    </>
+  );
+
+  return (
+    <>
+      <StockHeader stock={stock} stateCompany={stateCompany} fund={fund} housePick={housePicks?.get(stock.ticker)} />
+      {optionsAvailable ? (
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setSearchParams(value === "options" ? { tab: "options" } : {}, { replace: true })}
+        >
+          <TabsList variant="line">
+            <TabsTrigger value="stock">Ação</TabsTrigger>
+            <TabsTrigger value="options">Opções</TabsTrigger>
+          </TabsList>
+          <TabsContent value="stock" className="mt-3">
+            <div className="grid gap-5">{stockContent}</div>
+          </TabsContent>
+          <TabsContent value="options" className="mt-3">
+            <OptionsTab key={stock.ticker} ticker={stock.ticker} />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        stockContent
+      )}
     </>
   );
 }

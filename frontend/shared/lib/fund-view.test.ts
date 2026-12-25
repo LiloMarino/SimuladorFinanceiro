@@ -15,7 +15,7 @@ describe("fundStage", () => {
   });
 });
 
-const NO_DEBTS = { payable: "0", loan_debt: "0", margin_loan: "0", short_obligation: "0" };
+const NO_DEBTS = { payable: "0", loan_debt: "0", margin_loan: "0", short_obligation: "0", derivative_obligation: "0" };
 
 describe("leituras da página", () => {
   const holders = [

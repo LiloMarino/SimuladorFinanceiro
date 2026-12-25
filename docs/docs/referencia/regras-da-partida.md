@@ -152,7 +152,7 @@ Desligado por padrão. Ligado, o [Jornal](../como-usar/jornal.md#rumores) avisa 
 
 ## Alavancagem
 
-As três taxas da [venda a descoberto e da compra com margem](./tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem). Ficam em **Editar regras**, na seção Alavancagem, valem para todos da sala, entram no preset e ficam gravadas na simulação.
+As três taxas da [venda a descoberto e da compra com margem](./tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem) e a chave das opções e dos futuros. Ficam em **Editar regras**, na seção Alavancagem, valem para todos da sala, entram no preset e ficam gravadas na simulação.
 
 ### Aluguel da venda a descoberto
 
@@ -165,6 +165,10 @@ O que recebe quem empresta as ações de uma posição. O padrão é 1% ao ano, 
 ### Acréscimo da compra com margem
 
 Somado à Selic do dia no juro do empréstimo da compra com margem. O padrão é 4 pontos ao ano, e aceita de 0 a 20. Com a Selic a 10%, o empréstimo custa 14% ao ano.
+
+### Opções e futuros
+
+Desligado por padrão. Ligado, a partida ganha as [opções e os contratos futuros](../como-usar/opcoes-e-futuros.md). Desligado, a aba, o item do menu e a aba da Carteira não aparecem.
 
 ## Expansões
 

@@ -237,6 +237,27 @@ def test_opening_changes_the_net_worth_only_by_the_market_maker_spread(
     assert match.desk.guarantee(match.client) == plan.guarantee_after
 
 
+def test_the_portfolio_allocation_closes_with_open_positions(match: Match):
+    engine = match.sim._engine
+    assert engine.get_portfolio(match.client).derivatives is None
+
+    match.shares(BUY)
+    match.option(BUY, kind=PUT)
+    match.option(SELL)
+
+    portfolio = engine.get_portfolio(match.client)
+    held = portfolio.derivatives
+    assert held is not None
+    # A put comprada e a garantia entram; a call vendida é dívida e fica de fora
+    assert held.value == match.desk.owned_value(match.client) > 0
+    assert portfolio.assets_value == (
+        portfolio.cash + portfolio.variable_income_value + held.value
+    )
+    assert float(
+        portfolio.cash_pct + portfolio.variable_income_networth_pct + held.networth_pct
+    ) == pytest.approx(1)
+
+
 @pytest.mark.parametrize(
     ("kind", "final", "intrinsic"),
     [

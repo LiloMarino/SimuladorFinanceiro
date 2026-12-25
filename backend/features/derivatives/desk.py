@@ -193,6 +193,13 @@ class DerivativesDesk:
             states = self.book(client_id).positions.values()
             return sum((self.position_value(s) for s in states), ZERO)
 
+    def owned_value(self, client_id: UUID) -> Decimal:
+        """O que a conta possui: o valor das posições que somam e a garantia delas. A opção vendida é dívida e fica de fora."""
+        with self._lock:
+            states = self.book(client_id).positions.values()
+            held = sum((max(self.position_value(s), ZERO) for s in states), ZERO)
+            return held + self.guarantee(client_id)
+
     def guarantee(self, client_id: UUID) -> Decimal:
         with self._lock:
             states = self.book(client_id).positions.values()

@@ -33,6 +33,12 @@ A isenção olha o **valor vendido** no mês, não o lucro. Vender pouco e vári
 
 **Proventos.** Dividendos e outros proventos são isentos no simulador. O JCP (juros sobre capital próprio) é tratado como dividendo; na vida real ele paga 15% retidos na fonte, e o simulador não cobra.
 
+## Opções e contratos futuros
+
+O lucro de opções e contratos futuros paga **15%**, ou **20%** no day trade (compra e venda da mesma série no mesmo dia), sem isenção por volume. Ex.: um ganho de R$ 1.000 numa put paga R$ 150, mesmo que você não tenha vendido ação nenhuma no mês.
+
+O resultado entra na conta do mês junto com o das ações, FIIs, ETFs e BDRs: o prejuízo de um abate o lucro do outro, comum com comum e day trade com day trade. Ele conta quando a posição é encerrada ou vence.
+
 ## Renda fixa
 
 O IR é **regressivo**: quanto mais tempo o dinheiro fica aplicado, menor a alíquota. Ele incide só sobre o **rendimento**, nunca sobre o valor aplicado, e o prazo conta desde a primeira aplicação no título.

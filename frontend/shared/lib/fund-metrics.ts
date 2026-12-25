@@ -58,6 +58,16 @@ export const SHORT_OBLIGATION: MetricInfo = {
   format: (value) => `${value}`,
 };
 
+export const DERIVATIVE_OBLIGATION: MetricInfo = {
+  label: "Opções vendidas e futuros",
+  description: "O que custaria hoje encerrar o que a gestora deve em opções e contratos futuros",
+  definition:
+    "Quem vende uma opção recebe o dinheiro na hora e fica devendo recomprá-la. A dívida é o preço de hoje dela, somado ao que os contratos futuros ainda têm a pagar.",
+  example: "Ex.: 100 calls vendidas que hoje valem R$ 1,20 cada: saem R$ 120 do patrimônio.",
+  reading: "O dinheiro recebido está no caixa; esta linha desconta a obrigação que veio junto.",
+  format: (value) => `${value}`,
+};
+
 export const NAV_PER_QUOTA: MetricInfo = {
   label: "Patrimônio por cota",
   description: "O valor justo de uma cota, pelo que a gestora tem",

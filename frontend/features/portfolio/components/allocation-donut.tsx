@@ -24,7 +24,8 @@ export function AllocationDonut({ portfolio }: { portfolio: PortfolioState }) {
   const slices = classSlices(portfolio);
   const assets = topAssets(portfolio);
   const debt = Number(portfolio.debt);
-  const onlyCash = assets.length === 0;
+  const noAssets = assets.length === 0;
+  const onlyCash = noAssets && !portfolio.derivatives;
 
   return (
     <Card>
@@ -35,8 +36,9 @@ export function AllocationDonut({ portfolio }: { portfolio: PortfolioState }) {
             <InfoHint label="Como ler a distribuição">
               <div className="grid gap-1 text-left text-xs leading-snug">
                 <span>
-                  Os ativos são o que você tem hoje (caixa, renda fixa, ações e o patrimônio travado da profissão, como
-                  o FGTS), sem descontar a dívida. Cada % é a fatia sobre esse total.
+                  Os ativos são o que você tem hoje (caixa, renda fixa, ações, opções e futuros com a garantia e o
+                  patrimônio travado da profissão, como o FGTS), sem descontar a dívida. Cada % é a fatia sobre esse
+                  total.
                 </span>
                 <span>Ex.: R$ 50.000 em ações, de R$ 200.000 em ativos, são 25%.</span>
               </div>
@@ -59,7 +61,7 @@ export function AllocationDonut({ portfolio }: { portfolio: PortfolioState }) {
           </Empty>
         ) : (
           <div
-            className={`grid items-start gap-6 lg:gap-9 ${onlyCash ? "lg:grid-cols-[176px_minmax(0,24rem)]" : "lg:grid-cols-[176px_300px_minmax(0,1fr)]"}`}
+            className={`grid items-start gap-6 lg:gap-9 ${noAssets ? "lg:grid-cols-[176px_minmax(0,24rem)]" : "lg:grid-cols-[176px_300px_minmax(0,1fr)]"}`}
           >
             <Ring portfolio={portfolio} slices={slices} hovered={hovered} onHover={setHovered} />
 
@@ -114,7 +116,7 @@ export function AllocationDonut({ portfolio }: { portfolio: PortfolioState }) {
               )}
             </div>
 
-            {!onlyCash && <AssetList assets={assets} />}
+            {!noAssets && <AssetList assets={assets} />}
           </div>
         )}
       </CardContent>
@@ -138,6 +140,7 @@ function Ring({
   const holdsLocked = Number(portfolio.locked_value) > 0;
   const caption = [
     count > 0 ? `${count} ${count === 1 ? "ativo" : "ativos"}` : null,
+    portfolio.derivatives ? "opções e futuros" : null,
     holdsCash ? "caixa" : null,
     holdsLocked ? lockedLabels(portfolio) : null,
   ]

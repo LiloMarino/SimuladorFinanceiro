@@ -34,6 +34,8 @@ export interface NavItem {
   offersCount?: boolean;
   /** Só aparece nas partidas com a expansão ligada */
   expansion?: "government" | "funds" | "life";
+  /** Só aparece nas partidas com a regra de opções e futuros ligada */
+  derivativesOnly?: boolean;
 }
 
 export type RedirectState = {

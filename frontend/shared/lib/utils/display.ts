@@ -65,6 +65,13 @@ export function displayMoney(value: Numeric) {
   return MONEY_FORMAT.format(value as Intl.StringNumericLiteral | number);
 }
 
+/** Ganho ou perda com sinal ("+R$ 824,00", "−R$ 976,00"); com `whole`, em reais inteiros. */
+export function displayResult(value: Numeric, { whole = false }: { whole?: boolean } = {}) {
+  const amount = Number(value);
+  const sign = amount > 0 ? "+" : amount < 0 ? "−" : "";
+  return `${sign}${whole ? displayMoneyWhole(Math.abs(amount)) : displayMoney(Math.abs(amount))}`;
+}
+
 /** Dólares ("US$ 1.978,00"), o saldo da conta em dólar. */
 export function displayDollars(value: Numeric) {
   return DOLLAR_FORMAT.format(value as Intl.StringNumericLiteral | number);

@@ -32,3 +32,16 @@ export async function revalidateOrder(client: QueryClient, ticker: string) {
   ];
   await Promise.all(keys.map((queryKey) => client.invalidateQueries({ queryKey })));
 }
+
+/** Um negócio em opção ou contrato futuro move o caixa, a garantia, as ações presas e as pendências. */
+export async function revalidateDerivativeOrder(client: QueryClient) {
+  const keys = [
+    queryKeys.derivatives(),
+    queryKeys.portfolio(),
+    queryKeys.fundAccounts(),
+    queryKeys.variableIncome(),
+    queryKeys.simulationState(),
+    queryKeys.pending(),
+  ];
+  await Promise.all(keys.map((queryKey) => client.invalidateQueries({ queryKey })));
+}

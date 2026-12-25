@@ -394,6 +394,11 @@ TOASTS: tuple[ToastSpec, ...] = (
         "A sua parte na venda a descoberto ou na compra com margem caiu abaixo de 30%, e o fechamento da operação no pregão seguinte",
     ),
     ToastSpec(
+        ToastType.DERIVATIVES,
+        "Opções e contratos futuros",
+        "Opção ou contrato que venceu, chamada de garantia e posição fechada pelo jogo",
+    ),
+    ToastSpec(
         ToastType.YEAR_REVIEW,
         "Retrospectiva do ano",
         "Na virada do ano, com o atalho para abrir",
