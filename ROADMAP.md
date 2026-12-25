@@ -49,12 +49,11 @@
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (55 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (56 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,6 +112,7 @@
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | — | — | ✅ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | — | — | ✅ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
+| [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
 
@@ -128,7 +128,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 27/32 concluídos
+> **Progresso:** 28/32 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -160,7 +160,7 @@
 | 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | — | ✅ Concluído |
 | 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | — | ✅ Concluído |
 | 28 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | — | ✅ Concluído |
-| 29 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | [F461](#f461), [F466](#f466) | ⏳ Pendente |
+| 29 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | — | ✅ Concluído |
 | 30 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | ⏳ Pendente |
 | 31 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | — | ⏳ Pendente |
 | 32 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
@@ -207,7 +207,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 · 25º | 1 | Médio | Bom | ⏳ |
-| [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | M30 · 5.2 · 31º | 0 | Baixo | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 32º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
@@ -237,7 +236,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F468** | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | N23, N15 | — | M30 · 5.2 | [F467](#f467) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
-| **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F481** | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | N15 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
@@ -342,22 +340,6 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 **Vem depois** do balanceamento da gestora e do redesenho das telas dela: a gravação guarda os preços e o que as telas leem, e as duas coisas mudam nesta versão.
 
 **Aceite:** quem nunca fundou uma gestora termina seguindo só o destaque, em até 8 minutos, e o fecho mostra a taxa ganha e a diluição com os números da própria partida.
-
-<a id="f479"></a>
-**F479 — Partida guiada "Governe o país".** Serve N25 e N34; condicionado por D28. A segunda metade do tutorial do presidente: o jogador já começa eleito, com a promessa de aumentar o auxílio, e governa até o fim do mandato.
-
-**O roteiro:**
-1. **Propor a medida:** aumentar o auxílio, lendo antes o efeito no orçamento e na inflação.
-2. **Contar os votos** em Medidas a caminho: faltam votos para passar.
-3. **Negociar:** oferecer uma emenda a uma bancada e ver a previsão virar.
-4. **Ver a votação** e o prazo até a medida valer.
-5. **Ler o efeito,** com alguns meses correndo depois do play: a aprovação sobe em quem recebe, e o gasto aparece no orçamento e na inflação.
-6. **O resto do mandato, em passagem rápida:** os anos correm sozinhos, com paradas só no que ensina. A campanha e a eleição seguinte caem dentro dele, e o jogador concorre à reeleição com o que fez no governo.
-7. **O fecho, no fim do mandato:** a promessa cumprida, o que ela valeu na aprovação e o que custou à economia. A troca é a lição.
-
-**Vem depois** do gravador para qualquer roteiro e do redesenho de "Medidas a caminho", pelo mesmo motivo da partida da eleição.
-
-**Aceite:** quem nunca foi presidente termina seguindo só o destaque, em até 8 minutos, e o fecho mostra o ganho e o custo da medida com os números da própria partida.
 
 <a id="f480"></a>
 **F480 — Demonstração regravada para a 5.2.** Serve N25. As imagens da docs e do README saem da gravação da demonstração, e as telas que a 5.2 mudou ainda aparecem na forma antiga. O caso já visto é o da aba Congresso (`government-congress.png`, em Como usar o Governo e em Congresso e impeachment), que mostra o cartão Medidas a caminho de antes. Fica no fim da versão, depois de todos os outros itens e antes do release, para gravar uma vez só.
@@ -551,6 +533,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
+| **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 |
 
 <a id="f445"></a>
 **F445 — Gestora que compra com margem e vende a descoberto.** Serve N43 e N33; condicionado por D29. Depende do dinheiro dos investidores com limite (F447), porque alavancar sobre um caixa que cresce sem limite só amplia o ciclo das emissões. Pedido do uso: operando a gestora, fez falta apostar na queda e comprar com dinheiro da corretora. Hoje as duas operações são só da conta pessoal, e na boleta da gestora o campo some sem explicação; a gestora só se endivida pelo empréstimo comum, em nome dela.
@@ -1236,6 +1219,22 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **Dados:** `FIRST_JOB` e `firstJobPay` (`frontend/features/tutorial/lib/concept-examples.ts`) ganham o doutorado, pela regra de `backend/core/graduate.py`: 48 meses, bolsa de 50% e múltiplo final de 3,0.
 
 **Aceite:** com o texto lateral coberto, dá para dizer quais são as fases, quanto dura e quanto custa cada uma, a que salário cada uma leva e quando o doutorado não compensa; todo número está coberto por teste.
+
+<a id="f479"></a>
+**F479 — Partida guiada "Governe o país".** Serve N25 e N34; condicionado por D28. A segunda metade do tutorial do presidente: o jogador já começa eleito, com a promessa de aumentar o auxílio, e governa até o fim do mandato.
+
+**O roteiro:**
+1. **Propor a medida:** aumentar o auxílio, lendo antes o efeito no orçamento e na inflação.
+2. **Contar os votos** em Medidas a caminho: faltam votos para passar.
+3. **Negociar:** oferecer uma emenda a uma bancada e ver a previsão virar.
+4. **Ver a votação** e o prazo até a medida valer.
+5. **Ler o efeito,** com alguns meses correndo depois do play: a aprovação sobe em quem recebe, e o gasto aparece no orçamento e na inflação.
+6. **O resto do mandato, em passagem rápida:** os anos correm sozinhos, com paradas só no que ensina. A campanha e a eleição seguinte caem dentro dele, e o jogador concorre à reeleição com o que fez no governo.
+7. **O fecho, no fim do mandato:** a promessa cumprida, o que ela valeu na aprovação e o que custou à economia. A troca é a lição.
+
+**Vem depois** do gravador para qualquer roteiro e do redesenho de "Medidas a caminho", pelo mesmo motivo da partida da eleição.
+
+**Aceite:** quem nunca foi presidente termina seguindo só o destaque, em até 8 minutos, e o fecho mostra o ganho e o custo da medida com os números da própria partida.
 
 ---
 
