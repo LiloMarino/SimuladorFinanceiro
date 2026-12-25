@@ -73,15 +73,18 @@ def holder_payment(quotas: Decimal, paid_per_quota: Decimal) -> Decimal:
     return (quotas * paid_per_quota).quantize(CENT, ROUND_DOWN)
 
 
-def paid_since(distributions: Iterable[FundDistributionDTO], day: date) -> Decimal:
-    """O rendimento por cota pago depois de `day`: a parte do retorno total que já saiu da cota."""
+def paid_since(
+    distributions: Iterable[FundDistributionDTO], day: date, until: date
+) -> Decimal:
+    """O rendimento por cota pago depois de `day` e até `until`: a parte do retorno total que já
+    saiu da cota."""
     return sum(
         (
             d.paid_per_quota
             for d in distributions
             if d.paid_per_quota is not None
             and d.paid_on is not None
-            and d.paid_on > day
+            and day < d.paid_on <= until
         ),
         Decimal(0),
     )

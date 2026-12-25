@@ -140,8 +140,9 @@ def test_paid_since_sums_only_what_was_paid_after_the_day():
         _row(None, None),
     ]
 
-    assert paid_since(rows, date(2020, 2, 3)) == Decimal("0.50")
-    assert paid_since(rows, date(2020, 1, 1)) == Decimal("1.50")
+    assert paid_since(rows, date(2020, 2, 3), date.max) == Decimal("0.50")
+    assert paid_since(rows, date(2020, 1, 1), date.max) == Decimal("1.50")
+    assert paid_since(rows, date(2020, 1, 1), date(2020, 2, 28)) == Decimal("1.00")
 
 
 def test_drained_is_the_cash_paid_over_the_quotas_in_circulation():

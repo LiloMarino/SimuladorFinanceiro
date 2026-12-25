@@ -84,10 +84,12 @@ from backend.core.dto.fund import (
     FundMergeProposalRequest,
     FundMonthlyReportDTO,
     FundOffersDTO,
+    FundReturnsDTO,
     FundRiskTypeRequest,
     FundRoomItemDTO,
     FundSummaryDTO,
     FundTickerCheckDTO,
+    FundYearDTO,
 )
 from backend.core.dto.goal import GoalProgressDTO, GoalRunnerDTO
 from backend.core.dto.government import (
@@ -382,6 +384,7 @@ from backend.features.fixed_income.entities.fixed_income_position import (
 )
 from backend.features.fixed_income.liquidity import total_redeemable
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
+from backend.features.funds import results as fund_results
 from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.funds.fund_details import FundDetailsBuilder, closed_summary
 from backend.features.funds.fund_estimate import IssuanceEstimator
@@ -2051,6 +2054,21 @@ class Simulation:
             self._issuance_estimator(book),
         )
         return builder.monthly_report(book.by_id(fund_id), month)
+
+    @synchronized
+    def get_fund_year(self, fund_id: int, year: int | None) -> FundYearDTO | None:
+        """Um ano de resultado da gestora; qualquer jogador da sala lê."""
+        fund = self._ensure_funds().by_id(fund_id)
+        return fund_results.year_result(fund.distributions, year)
+
+    @synchronized
+    def get_fund_returns(self, fund_id: int) -> FundReturnsDTO:
+        """Os meses fechados da gestora contra o CDI; qualquer jogador da sala lê."""
+        fund = self._ensure_funds().by_id(fund_id)
+        month_ends = repository.fund.month_end_days(
+            fund.terms.id, last_month_turn(self._engine.current_date)
+        )
+        return fund_results.fund_returns(fund.terms, fund.distributions, month_ends)
 
     @synchronized
     def found_fund(

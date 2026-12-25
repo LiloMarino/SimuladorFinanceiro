@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fundStage, isLosingMonth, managerQuotasOf, managerShareOf, netWorthOf } from "./fund-view";
+import { cdiGap, fundStage, managerQuotasOf, managerShareOf, netWorthOf } from "./fund-view";
 
 describe("fundStage", () => {
   it("sem data de listagem a gestora está fechada", () => {
@@ -71,10 +71,15 @@ describe("leituras da página", () => {
   });
 });
 
-describe("isLosingMonth", () => {
-  it("o mês sem lucro realizado é de prejuízo", () => {
-    const row = { realized_profit: "-120.00" } as Parameters<typeof isLosingMonth>[0];
-    expect(isLosingMonth(row)).toBe(true);
-    expect(isLosingMonth({ ...row, realized_profit: "300.00" })).toBe(false);
+describe("cdiGap", () => {
+  it("escreve a distância até o CDI em pontos, dos dois lados", () => {
+    expect(cdiGap({ fund_return: "0.125", cdi_return: "0.095" })).toEqual({
+      above: true,
+      text: "3,0 pontos acima do CDI",
+    });
+    expect(cdiGap({ fund_return: "-0.02", cdi_return: "0.095" })).toEqual({
+      above: false,
+      text: "11,5 pontos abaixo do CDI",
+    });
   });
 });

@@ -343,7 +343,7 @@ def funds_screens(director: Director, page: Page) -> None:
     with director.album("funds-screens"):
         visit(director, page, "/funds")
         director.shot("funds-room")
-        visit(director, page, f"/funds/{own}?tab=overview")
+        visit(director, page, f"/funds/{own}?tab=result")
         tall_shot(director, page, "fund-details")
     guest.context.close()
 

@@ -2,21 +2,12 @@ import { describe, expect, it } from "vitest";
 import { tabFrom, visibleTabs } from "./fund-tabs";
 
 describe("visibleTabs", () => {
-  it("dá ao gestor as oito abas na ordem da página", () => {
-    expect(visibleTabs(true)).toEqual([
-      "actions",
-      "overview",
-      "portfolio",
-      "quotas",
-      "income",
-      "assembly",
-      "report",
-      "settings",
-    ]);
+  it("dá ao gestor as seis abas na ordem da página", () => {
+    expect(visibleTabs(true)).toEqual(["actions", "result", "portfolio", "quotas", "assembly", "settings"]);
   });
 
-  it("tira a carteira e as configurações de quem não gere", () => {
-    expect(visibleTabs(false)).toEqual(["actions", "overview", "quotas", "income", "assembly", "report"]);
+  it("tira só as configurações de quem não gere", () => {
+    expect(visibleTabs(false)).toEqual(["actions", "result", "portfolio", "quotas", "assembly"]);
   });
 });
 

@@ -860,11 +860,22 @@ def test_a_month_in_shows_report_fees_series_and_returns(started):  # noqa: F811
     assert page.series[0].day == date(2004, 3, 2)
     assert page.series[0].nav == page.offer_price
     assert page.series[-1].day == sim._current_date
-    assert page.return_since == page.series[0].day
-    assert page.nav is not None
-    assert page.return_12m == page.nav / page.series[0].nav - 1
-    assert page.cdi_12m is not None
-    assert page.cdi_12m > 0
+    assert page.fees.received_12m_per_quota == page.fees.received_12m / page.quotas
+    # O retorno conta os meses fechados, desde a oferta, com o último pregão de cada um
+    returns = sim.get_fund_returns(fund_id)
+    assert returns.since_listing is not None
+    assert [p.day for p in returns.since_listing.points] == [
+        date(2004, 3, 2),
+        date(2004, 3, 31),
+        date(2004, 4, 30),
+    ]
+    assert returns.twelve_months == returns.since_listing
+    assert returns.since_listing.cdi_return > 0
+    year = sim.get_fund_year(fund_id, None)
+    assert year is not None
+    assert (year.year, year.years) == (2004, [2004])
+    assert [m.month for m in year.months] == [date(2004, 3, 1), date(2004, 4, 1)]
+    assert returns.months == year.months
 
 
 def test_a_published_month_can_be_read_with_its_numbers_and_operations(started):  # noqa: F811
@@ -921,7 +932,8 @@ def test_there_is_no_report_before_the_first_month_turn(started):  # noqa: F811
     page = open_page(sim, ana, fund_id)
 
     assert page.last_report is None
-    assert page.return_since is not None
+    assert sim.get_fund_returns(fund_id).since_listing is None
+    assert sim.get_fund_year(fund_id, None) is None
 
 
 class FundsListWatch:

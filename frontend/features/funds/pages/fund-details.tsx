@@ -10,11 +10,9 @@ import { managerQuotasOf } from "@/shared/lib/fund-view";
 import type { FundDetails } from "@/types";
 import { ActionsTab } from "../components/tabs/actions-tab";
 import { AssemblyTab } from "../components/tabs/assembly-tab";
-import { IncomeTab } from "../components/tabs/income-tab";
-import { OverviewTab } from "../components/tabs/overview-tab";
 import { PortfolioTab } from "../components/tabs/portfolio-tab";
 import { QuotasTab } from "../components/tabs/quotas-tab";
-import { ReportTab } from "../components/tabs/report-tab";
+import { ResultTab } from "../components/tabs/result-tab";
 import { SettingsTab } from "../components/tabs/settings-tab";
 import { BuybackDialog } from "../components/buyback-dialog";
 import { ClosedFundContent } from "../components/closed-fund-content";
@@ -129,36 +127,24 @@ function FundDetailsContent({ fund, playerId }: DetailsContentProps) {
           <ActionsTab fund={fund} playerId={playerId} actions={actions} />
         </TabsContent>
 
-        {/* Preço, retorno e composição */}
-        <TabsContent value="overview">
-          <OverviewTab fund={fund} actions={actions} />
+        {/* Lucro, retorno e preço */}
+        <TabsContent value="result">
+          <ResultTab fund={fund} actions={actions} />
         </TabsContent>
 
-        {/* Carteira, só do gestor */}
-        {manager && (
-          <TabsContent value="portfolio">
-            <PortfolioTab fund={fund} actions={actions} />
-          </TabsContent>
-        )}
+        {/* Composição, posições e operações */}
+        <TabsContent value="portfolio">
+          <PortfolioTab fund={fund} actions={actions} />
+        </TabsContent>
 
         {/* Cotistas, ofertas e emissões */}
         <TabsContent value="quotas">
           <QuotasTab fund={fund} playerId={playerId} actions={actions} />
         </TabsContent>
 
-        {/* Rendimentos pagos aos cotistas */}
-        <TabsContent value="income">
-          <IncomeTab fund={fund} actions={actions} manager={manager} />
-        </TabsContent>
-
         {/* Votação para trocar o gestor */}
         <TabsContent value="assembly">
           <AssemblyTab fund={fund} actions={actions} />
-        </TabsContent>
-
-        {/* Relatório mensal */}
-        <TabsContent value="report">
-          <ReportTab fund={fund} />
         </TabsContent>
 
         {/* Taxas e parte distribuída, só do gestor */}

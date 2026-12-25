@@ -37,6 +37,8 @@ type RecentPickerProps = {
   noun: string;
   /** A frase que abre a nota no rodapé da grade. */
   description: string;
+  /** Uma opção fora da cronologia, depois do item mais recente: "Hoje". */
+  trailing?: { value: string; label: string };
 };
 
 /** Seletor de uma lista cronológica: com 5 itens ou mais, os 3 recentes ficam à vista e o resto numa grade atrás do "Anteriores". */
@@ -48,6 +50,7 @@ export function RecentPicker({
   title,
   noun,
   description,
+  trailing,
 }: RecentPickerProps) {
   const [open, setOpen] = useState(false);
   const { row, older } = splitRecent(items);
@@ -102,6 +105,7 @@ export function RecentPicker({
           {item.label}
         </ToggleGroupItem>
       ))}
+      {trailing && <ToggleGroupItem value={trailing.value}>{trailing.label}</ToggleGroupItem>}
     </ToggleGroup>
   );
 }

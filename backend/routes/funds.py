@@ -36,10 +36,12 @@ from backend.core.dto.fund import (
     FundOfferRequest,
     FundOffersDTO,
     FundPageDTO,
+    FundReturnsDTO,
     FundRiskTypeRequest,
     FundRoomItemDTO,
     FundSummaryDTO,
     FundTickerCheckDTO,
+    FundYearDTO,
 )
 from backend.core.dto.strategy import (
     MyStrategyDTO,
@@ -159,6 +161,31 @@ def get_fund_report(
     month: Annotated[str, Path(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")],
 ):
     return simulation.get_fund_report(fund_id, date.fromisoformat(f"{month}-01"))
+
+
+@funds_router.get(
+    "/{fund_id}/months",
+    response_model=FundYearDTO | None,
+    summary="Ler o lucro da gestora num ano",
+    description="Os meses fechados do ano (sem `year`, o do último mês fechado): o lucro realizado, o que foi pago e a parte distribuída, em reais e por cota, os totais do ano e do anterior e os anos que existem. Vazio antes do primeiro mês fechado; qualquer jogador da sala lê.",
+)
+def get_fund_year(
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    fund_id: int,
+    year: Annotated[int | None, Query()] = None,
+):
+    return simulation.get_fund_year(fund_id, year)
+
+
+@funds_router.get(
+    "/{fund_id}/returns",
+    response_model=FundReturnsDTO,
+    summary="Ler o retorno da gestora contra o CDI",
+    description="Quanto R$ 100 viraram na gestora (patrimônio por cota mais rendimentos pagos) e no CDI, no fim de cada mês fechado, nos últimos 12 meses e desde a abertura da oferta, com o lucro e o pago por cota dos últimos 12 meses. Qualquer jogador da sala lê.",
+)
+def get_fund_returns(simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int):
+    return simulation.get_fund_returns(fund_id)
 
 
 @funds_router.post(

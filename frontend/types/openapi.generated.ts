@@ -3256,6 +3256,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/funds/{fund_id}/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler o lucro da gestora num ano
+         * @description Os meses fechados do ano (sem `year`, o do último mês fechado): o lucro realizado, o que foi pago e a parte distribuída, em reais e por cota, os totais do ano e do anterior e os anos que existem. Vazio antes do primeiro mês fechado; qualquer jogador da sala lê.
+         */
+        get: operations["get_fund_year_api_funds__fund_id__months_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/funds/{fund_id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler o retorno da gestora contra o CDI
+         * @description Quanto R$ 100 viraram na gestora (patrimônio por cota mais rendimentos pagos) e no CDI, no fim de cada mês fechado, nos últimos 12 meses e desde a abertura da oferta, com o lucro e o pago por cota dos últimos 12 meses. Qualquer jogador da sala lê.
+         */
+        get: operations["get_fund_returns_api_funds__fund_id__returns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/funds/{fund_id}/contributions": {
         parameters: {
             query?: never;
@@ -10131,22 +10171,12 @@ export interface components {
             sellable_keeping_control: string | null;
             /** Composition */
             composition: components["schemas"]["FundCompositionDTO"][];
-            /** Return 12M */
-            return_12m: string | null;
-            /** Return Since */
-            return_since: string | null;
-            /** Cdi 12M */
-            cdi_12m: string | null;
             /** Series */
             series: components["schemas"]["FundSeriesPointDTO"][];
             last_report: components["schemas"]["FundReportDTO"] | null;
             fees: components["schemas"]["FundFeesDTO"];
             leverage: components["schemas"]["FundLeverageDTO"];
             distribution: components["schemas"]["FundDistributionPlanDTO"];
-            /** Distributions */
-            distributions: components["schemas"]["FundDistributionDTO"][];
-            /** Total Return 12M */
-            total_return_12m: string | null;
             /** Movements */
             movements: components["schemas"]["FundMovementDTO"][];
             /** Offer Sold */
@@ -10389,6 +10419,8 @@ export interface components {
             high_water_mark_on: string | null;
             /** Received 12M */
             received_12m: string;
+            /** Received 12M Per Quota */
+            received_12m_per_quota: string;
             /** Payable */
             payable: string;
             /** Loan Debt */
@@ -10749,6 +10781,29 @@ export interface components {
             cash: string;
         };
         /**
+         * FundMonthResultDTO
+         * @description O resultado de um mês fechado da gestora, em reais e por cota.
+         */
+        FundMonthResultDTO: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Profit */
+            profit: string;
+            /** Paid */
+            paid: string;
+            /** Rate */
+            rate: string;
+            /** Profit Per Quota */
+            profit_per_quota: string;
+            /** Paid Per Quota */
+            paid_per_quota: string;
+            /** Cash Short */
+            cash_short: boolean;
+        };
+        /**
          * FundMonthlyReportDTO
          * @description O relatório de um mês fechado: as posições do último pregão e o mês em números.
          */
@@ -10769,6 +10824,8 @@ export interface components {
             nav_end: string;
             /** Cdi Return */
             cdi_return: string;
+            /** Quotas */
+            quotas: string;
             distribution: components["schemas"]["FundDistributionDTO"] | null;
             /** Management Fee Paid */
             management_fee_paid: string;
@@ -10966,6 +11023,63 @@ export interface components {
             margin_loan: string;
             /** Short Obligation */
             short_obligation: string;
+        };
+        /**
+         * FundResultTotalsDTO
+         * @description A soma dos meses de um ano.
+         */
+        FundResultTotalsDTO: {
+            /** Profit */
+            profit: string;
+            /** Paid */
+            paid: string;
+            /** Profit Per Quota */
+            profit_per_quota: string;
+            /** Paid Per Quota */
+            paid_per_quota: string;
+        };
+        /**
+         * FundReturnPeriodDTO
+         * @description A gestora contra o CDI num período: o patrimônio por cota somado aos rendimentos pagos.
+         */
+        FundReturnPeriodDTO: {
+            /** Points */
+            points: components["schemas"]["FundReturnPointDTO"][];
+            /** Fund Return */
+            fund_return: string;
+            /** Cdi Return */
+            cdi_return: string;
+        };
+        /**
+         * FundReturnPointDTO
+         * @description Quanto R$ 100 do começo do período valem no dia, na gestora e no CDI.
+         */
+        FundReturnPointDTO: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Fund */
+            fund: string;
+            /** Cdi */
+            cdi: string;
+        };
+        /**
+         * FundReturnsDTO
+         * @description O que a gestora entregou nos meses fechados.
+         */
+        FundReturnsDTO: {
+            /** Months */
+            months: components["schemas"]["FundMonthResultDTO"][];
+            /** Profitable Months */
+            profitable_months: number;
+            /** Paid Per Quota */
+            paid_per_quota: string;
+            /** Net Worth */
+            net_worth: string | null;
+            twelve_months: components["schemas"]["FundReturnPeriodDTO"] | null;
+            since_listing: components["schemas"]["FundReturnPeriodDTO"] | null;
         };
         /**
          * FundRiskLimitDTO
@@ -11204,6 +11318,20 @@ export interface components {
             status: "free" | "format" | "asset" | "fund";
             /** Owner Name */
             owner_name: string | null;
+        };
+        /**
+         * FundYearDTO
+         * @description Um ano de resultado da gestora: os meses dele, os totais e os anos que existem.
+         */
+        FundYearDTO: {
+            /** Year */
+            year: number;
+            /** Years */
+            years: number[];
+            /** Months */
+            months: components["schemas"]["FundMonthResultDTO"][];
+            totals: components["schemas"]["FundResultTotalsDTO"];
+            previous: components["schemas"]["FundResultTotalsDTO"] | null;
         };
         /**
          * FutureParamsDTO
@@ -27098,6 +27226,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FundMonthlyReportDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_fund_year_api_funds__fund_id__months_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path: {
+                fund_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundYearDTO"] | null;
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_fund_returns_api_funds__fund_id__returns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fund_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundReturnsDTO"];
                 };
             };
             /** @description Unprocessable Content */

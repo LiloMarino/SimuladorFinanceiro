@@ -82,67 +82,6 @@ export const MARKET_PRICE: MetricInfo = {
   topic: "fund-premium",
 };
 
-export const RANKING_PRICE: MetricInfo = {
-  label: "Preço de ranking",
-  description: "O preço que vale na carteira e no ranking, difícil de manipular",
-  definition:
-    "É a média dos negócios dos últimos 20 pregões, pesada pelo tamanho de cada negócio e presa a 30% acima ou abaixo do patrimônio por cota. É o preço que conta quando a cota entra na carteira de alguém.",
-  example:
-    "Ex.: com patrimônio por cota de R$ 100,00, o preço de ranking fica entre R$ 70,00 e R$ 130,00, mesmo que um negócio saia a R$ 200,00.",
-  reading:
-    "Perto do patrimônio por cota, é um preço honesto. Colado no teto de +30% ou no piso de −30%, o mercado está forçando o preço.",
-  format: (value) => `${value}`,
-};
-
-export const RANKING_BAND: MetricInfo = {
-  label: "Faixa de hoje",
-  description: "Entre quais preços o preço de ranking pode ficar hoje",
-  definition:
-    "É o patrimônio por cota de hoje com 30% a menos e 30% a mais. O preço de ranking nunca sai dessa faixa, por mais que o mercado negocie fora dela.",
-  example: "Ex.: patrimônio por cota de R$ 110,44: a faixa vai de R$ 77,31 (−30%) a R$ 143,57 (+30%).",
-  reading:
-    "A faixa anda junto com o patrimônio por cota. Um negócio fora dela não muda o preço de ranking além do teto ou do piso.",
-  format: (value) => `${value}`,
-};
-
-export const DIVIDEND_YIELD: MetricInfo = {
-  label: "Dividend yield",
-  description: "Quanto a cota pagou em rendimentos nos últimos 12 meses, sobre o preço dela",
-  definition:
-    "É a soma dos rendimentos por cota dos últimos 12 meses dividida pelo preço no mercado. Mede a renda que a cota gera, sem contar a variação do preço.",
-  example: "Ex.: R$ 12,00 de rendimentos em 12 meses para uma cota de R$ 100,00 = 12% ao ano.",
-  reading:
-    "Quanto maior, mais renda para quem compra hoje. Compare com o CDI: yield abaixo dele só compensa se o patrimônio por cota crescer. Se a cota cai mais do que o yield paga, o resto da carteira está perdendo.",
-  format: (value) => `${value}%`,
-  topic: "fund-income",
-};
-
-export const PREMIUM: MetricInfo = {
-  label: "Ágio / P/VP",
-  description: "Quanto o preço no mercado passa do patrimônio por cota",
-  definition:
-    "É o preço no mercado dividido pelo patrimônio por cota, menos 1. Positivo é ágio (a cota custa mais do que vale); negativo é deságio (custa menos). O P/VP é a mesma conta sem o menos 1: preço ÷ patrimônio por cota.",
-  example:
-    "Ex.: R$ 141,20 ÷ R$ 128,40 = P/VP 1,10, ou seja, +10,0% de ágio: quem compra paga R$ 12,80 a mais por cota do que ela vale. P/VP 0,90 seria 10% de deságio.",
-  reading:
-    "Com ágio, quem compra paga a mais e quem vende recebe a mais; com deságio é o contrário. O preço tende ao ágio quando a gestora rende mais que o CDI por meses e ao deságio quando rende menos. O deságio também cresce quando o patrimônio sobe antes do preço.",
-  format: (value) => `${value}%`,
-  topic: "fund-premium",
-};
-
-export const RETURN_VS_CDI: MetricInfo = {
-  label: "Rentabilidade em 12 meses",
-  description: "Quanto a cota rendeu no ano, contra o CDI",
-  definition:
-    "É a variação do patrimônio por cota nos últimos 12 meses, ao lado do que o CDI, a taxa que os bancos pagam entre si, rendeu no mesmo período. O CDI é a régua da renda fixa segura.",
-  example:
-    "Ex.: a cota foi de R$ 100,00 a R$ 112,00: rendeu 12%. Com CDI de 10% no ano, rendeu 2 pontos a mais que o CDI.",
-  reading:
-    "Acima do CDI, o gestor entregou mais do que um investimento seguro e paga a taxa de performance. Abaixo, o cotista teria ganhado mais deixando o dinheiro parado em renda fixa.",
-  format: (value) => `${value}%`,
-  topic: "fund-income",
-};
-
 export const MANAGEMENT_FEE: MetricInfo = {
   label: "Taxa de administração",
   description: "Uma parte do patrimônio que vai para o gestor todo mês, ganhe ou perca",
@@ -305,16 +244,50 @@ export const YIELD_PER_QUOTA: MetricInfo = {
 };
 
 export const TOTAL_RETURN: MetricInfo = {
-  label: "Retorno total em 12 meses",
-  description: "O que a cota rendeu no ano, contando os rendimentos pagos",
-  definition:
-    "É a variação do patrimônio por cota somada ao que a cota pagou em rendimentos no período. Pagar rendimento tira dinheiro da cota e o põe no bolso do cotista, e o retorno total conta os dois lados.",
-  example:
-    "Ex.: a cota foi de R$ 100,00 a R$ 108,00 e pagou R$ 6,00 de rendimentos: retorno total de (108 + 6) ÷ 100 − 1 = 14%. A rentabilidade só da cota seria 8%.",
+  label: "Retorno em 12 meses",
+  description: "O que a cota rendeu, contando os rendimentos pagos",
+  definition: "Soma o que o patrimônio por cota subiu com o que a cota pagou em rendimentos no período.",
+  example: "Ex.: a cota foi de R$ 100,00 a R$ 108,00 e pagou R$ 6,00: retorno de 14%.",
   reading:
-    "É a medida justa para comparar gestoras que distribuem muito com as que distribuem pouco, e a mesma em que a taxa de performance é cobrada. Acima do CDI, a gestora entregou mais que a renda fixa segura.",
+    "Acima do CDI, a taxa que os bancos pagam entre si e a régua da renda fixa segura, é bom. Abaixo, a renda fixa rendeu mais sem risco.",
   format: (value) => `${value}%`,
   topic: "fund-income",
+};
+
+export const PROFIT_PER_QUOTA: MetricInfo = {
+  label: "Lucro por cota",
+  description: "O que a carteira ganhou de fato no mês, dividido pelas cotas",
+  definition:
+    "São os dividendos, os juros resgatados e o ganho nas vendas, menos as taxas do gestor e o custo das operações alavancadas, divididos pelas cotas. A conta cresce só quando a gestora ganha mais, e não quando entra cotista novo.",
+  example: "Ex.: R$ 10.000 de lucro no mês em 8.000 cotas: R$ 1,25 por cota.",
+  reading:
+    "Positivo em quase todos os meses é uma carteira que dá lucro. Mês de prejuízo não paga rendimento. A alta do que continua na carteira só conta quando é vendido.",
+  format: (value) => `${value}`,
+  topic: "fund-income",
+};
+
+export const INCOME_12M: MetricInfo = {
+  label: "Rendimento em 12 meses",
+  description: "Quanto cada cota recebeu em dinheiro nos últimos 12 meses",
+  definition:
+    "É a soma dos rendimentos por cota pagos nos 12 últimos meses, ao lado do quanto isso é do preço da cota.",
+  example: "Ex.: R$ 11,00 pagos numa cota de R$ 100,00 são 11% em dinheiro no ano.",
+  reading:
+    "Quanto maior a fatia do preço, mais renda para quem compra hoje. Compare com o CDI: abaixo dele, só compensa se o patrimônio por cota crescer.",
+  format: (value) => `${value}`,
+  topic: "fund-income",
+};
+
+export const FUND_FEES: MetricInfo = {
+  label: "Taxas do gestor",
+  description: "O que o gestor cobra para gerir",
+  definition:
+    "São duas: uma parte do patrimônio por ano (administração) e uma parte do que a gestora render acima do CDI (performance). O lucro e o retorno da gestora já estão sem elas.",
+  example:
+    "Ex.: com 1,5% e 20%, uma cota de R$ 100,00 paga cerca de R$ 1,50 por ano, mais R$ 0,80 se render R$ 4,00 acima do CDI.",
+  reading: "Administração até 1% ao ano é leve e acima de 2% pesa. Performance de até 20% é o usual.",
+  format: (value) => `${value}`,
+  topic: "fund-management-fee",
 };
 
 export const CREDIT_RATING: MetricInfo = {

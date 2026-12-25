@@ -31,5 +31,12 @@ export const managerShareOf = (fund: Pick<FundDetails, "holders" | "manager_play
 export const managerQuotasOf = (fund: Pick<FundDetails, "holders" | "manager_player_id">) =>
   Number(fund.holders.find((holder) => holder.player_id === fund.manager_player_id)?.quotas ?? 0);
 
-/** A linha do histórico em que o mês fechou sem lucro realizado: nada a distribuir. */
-export const isLosingMonth = (row: FundDetails["distributions"][number]) => Number(row.realized_profit) <= 0;
+/** A distância do retorno da gestora até o CDI no período, em pontos percentuais. */
+export function cdiGap(period: { fund_return: string; cdi_return: string }) {
+  const gap = Number(period.fund_return) - Number(period.cdi_return);
+  const above = gap >= 0;
+  const points = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    Math.abs(gap) * 100,
+  );
+  return { above, text: `${points} pontos ${above ? "acima" : "abaixo"} do CDI` };
+}

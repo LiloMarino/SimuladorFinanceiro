@@ -14,7 +14,7 @@ export type FundDialog =
   | "contribute"
   | "merge";
 
-const FUND_TABS = ["actions", "overview", "portfolio", "quotas", "income", "assembly", "report", "settings"] as const;
+const FUND_TABS = ["actions", "result", "portfolio", "quotas", "assembly", "settings"] as const;
 export type FundTab = (typeof FUND_TABS)[number];
 
 /** O que as abas pedem à página: abrir um diálogo, trocar de aba ou mexer num co-gestor. */
@@ -27,17 +27,15 @@ export type FundTabActions = {
 
 export const FUND_TAB_LABEL: Record<FundTab, string> = {
   actions: "Suas ações",
-  overview: "Visão geral",
+  result: "Resultado",
   portfolio: "Carteira",
   quotas: "Cotas",
-  income: "Rendimentos",
   assembly: "Assembleia",
-  report: "Relatório",
   settings: "Configurações",
 };
 
-// A carteira e as configurações são de quem gere; as outras abas são de qualquer cotista
-const MANAGER_ONLY: readonly FundTab[] = ["portfolio", "settings"];
+// As configurações são de quem gere; as outras abas são de qualquer cotista
+const MANAGER_ONLY: readonly FundTab[] = ["settings"];
 
 /** As abas que o jogador vê, na ordem da página. */
 export const visibleTabs = (manager: boolean): FundTab[] =>

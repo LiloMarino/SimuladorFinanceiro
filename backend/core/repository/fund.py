@@ -379,6 +379,20 @@ class FundRepository:
         return [FundDayDTO.model_validate(row) for row in reversed(list(rows))]
 
     @transactional
+    def month_end_days(
+        self, session: Session, fund_id: int, until: date
+    ) -> list[FundDayDTO]:
+        """O último fechamento de cada mês antes de `until`, do mais antigo ao mais recente."""
+        month = func.date_trunc(literal_column("'month'"), FundDays.day)
+        rows = session.scalars(
+            select(FundDays)
+            .where(FundDays.fund_id == fund_id, FundDays.day < until)
+            .ext(distinct_on(month))
+            .order_by(month, FundDays.day.desc())
+        ).all()
+        return [FundDayDTO.model_validate(row) for row in rows]
+
+    @transactional
     def days_of_portfolio(
         self,
         session: Session,

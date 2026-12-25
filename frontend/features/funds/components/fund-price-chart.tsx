@@ -1,11 +1,8 @@
-import { useState } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Kpi } from "@/shared/components/kpi";
-import { MetricLabel } from "@/shared/components/metric-hint";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { FundSection } from "@/shared/components/fund-section";
+import { SeriesLegend } from "@/shared/components/series-legend";
 import { CHART_TICK } from "@/shared/lib/chart-text";
-import { MARKET_PRICE, RANKING_BAND, RANKING_PRICE } from "@/shared/lib/fund-metrics";
+import { MARKET_PRICE } from "@/shared/lib/fund-metrics";
 import { cn } from "@/shared/lib/utils";
 import {
   displayMoney,
@@ -15,7 +12,9 @@ import {
   parseLocalDate,
 } from "@/shared/lib/utils/display";
 import type { ClosedFund, FundDetails } from "@/types";
-import { RANKING_BAND_FRACTION, rangeCutoff, RANGES, type PriceRange } from "../lib/fund-price-range";
+
+/** O preço de ranking fica 30% acima ou abaixo do patrimônio por cota. */
+const RANKING_BAND_FRACTION = 0.3;
 
 type Row = {
   time: number;
@@ -49,8 +48,14 @@ function LegendDot({ color, label }: { color: string; label: string }) {
   );
 }
 
-/** O preço no mercado, o patrimônio por cota e o preço de ranking dentro da faixa de ±30%, dia a dia. */
-function PriceChart({ rows }: { rows: Row[] }) {
+type PriceChartProps = {
+  rows: Row[];
+  /** Com o preço de ranking e a faixa dele */
+  ranking?: boolean;
+};
+
+/** O preço no mercado e o patrimônio por cota, dia a dia. */
+function PriceChart({ rows, ranking = false }: PriceChartProps) {
   if (rows.length < 2) {
     return (
       <p className="py-10 text-center text-[13px] text-muted-foreground">
@@ -93,32 +98,46 @@ function PriceChart({ rows }: { rows: Row[] }) {
                   {MARKET_PRICE.label}: {row.price === null ? "sem negócio" : displayMoney(row.price)}
                 </span>
                 <span className="font-mono text-muted-foreground">Patrimônio por cota: {displayMoney(row.nav)}</span>
-                <span className="font-mono text-muted-foreground">
-                  Preço de ranking: {row.ranking === null ? "—" : displayMoney(row.ranking)}
-                </span>
+                {ranking && (
+                  <span className="font-mono text-muted-foreground">
+                    Preço de ranking: {row.ranking === null ? "—" : displayMoney(row.ranking)}
+                  </span>
+                )}
               </div>
             );
           }}
         />
-        <Area
-          dataKey="band"
-          type="linear"
-          stroke="none"
-          fill="var(--fund)"
-          fillOpacity={0.08}
-          isAnimationActive={false}
-        />
-        <Line dataKey="nav" type="linear" stroke="var(--fund)" strokeWidth={2} dot={false} isAnimationActive={false} />
+        {ranking && (
+          <Area
+            dataKey="band"
+            type="linear"
+            stroke="none"
+            fill="var(--fund)"
+            fillOpacity={0.08}
+            isAnimationActive={false}
+          />
+        )}
         <Line
-          dataKey="ranking"
+          dataKey="nav"
           type="linear"
           stroke="var(--fund)"
-          strokeWidth={1.5}
-          strokeDasharray="4 3"
+          strokeWidth={2}
+          strokeDasharray={ranking ? "0" : "5 4"}
           dot={false}
-          connectNulls
           isAnimationActive={false}
         />
+        {ranking && (
+          <Line
+            dataKey="ranking"
+            type="linear"
+            stroke="var(--fund)"
+            strokeWidth={1.5}
+            strokeDasharray="4 3"
+            dot={false}
+            connectNulls
+            isAnimationActive={false}
+          />
+        )}
         <Line
           dataKey="price"
           type="linear"
@@ -149,67 +168,35 @@ export function FundHistoryChart({ series }: { series: ClosedFund["series"] }) {
   return (
     <FundSection title="Histórico da cota">
       <div className="grid gap-4">
-        <PriceChart rows={toRows(series)} />
+        <PriceChart rows={toRows(series)} ranking />
         <ChartLegend />
       </div>
     </FundSection>
   );
 }
 
-/** O card "Preço da cota": janela do gráfico, o preço de ranking, a faixa de hoje e as linhas. */
-export function FundPriceChart({ fund }: { fund: FundDetails }) {
-  const [range, setRange] = useState<PriceRange>("6m");
+/** O preço no mercado contra o patrimônio por cota nos últimos 12 meses. */
+export function FundNavPriceCard({ fund }: { fund: FundDetails }) {
   const all = toRows(fund.series);
   const last = all.at(-1);
-  const cutoff = last ? rangeCutoff(range, last.day) : 0;
-  const rows = all.filter((row) => row.time >= cutoff);
-  const nav = fund.nav === null ? null : Number(fund.nav);
+  // Antes do primeiro mês fechado o card fica fora: ainda não há história para comparar
+  if (!last || fund.last_report === null) return null;
+  const cutoff = parseLocalDate(last.day);
+  cutoff.setFullYear(cutoff.getFullYear() - 1);
 
   return (
     <FundSection
-      title="Preço da cota"
-      action={
-        <ToggleGroup
-          variant="segmented"
-          aria-label="Janela do gráfico"
-          value={[range]}
-          onValueChange={(values) => {
-            const next = RANGES.find((item) => item.value === values[0]);
-            if (next) setRange(next.value);
-          }}
-        >
-          {RANGES.map((item) => (
-            <ToggleGroupItem key={item.value} value={item.value}>
-              {item.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      }
+      title="Preço e patrimônio por cota"
+      description="Com o preço acima da linha tracejada, quem compra paga mais do que a cota tem de patrimônio."
     >
       <div className="grid gap-4">
-        {/* Preço de ranking e faixa de hoje */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-          <Kpi
-            label={<MetricLabel metric={RANKING_PRICE} />}
-            value={fund.ranking_price === null ? "—" : displayMoney(fund.ranking_price)}
-            note={RANKING_PRICE.description}
-          />
-          <Kpi
-            label={<MetricLabel metric={RANKING_BAND} />}
-            value={
-              nav === null
-                ? "—"
-                : `${displayMoney(nav * (1 - RANKING_BAND_FRACTION))} a ${displayMoney(nav * (1 + RANKING_BAND_FRACTION))}`
-            }
-            note="30% abaixo e acima do patrimônio por cota"
-          />
-        </div>
-
-        {/* Gráfico */}
-        <PriceChart rows={rows} />
-
-        {/* Legenda */}
-        <ChartLegend />
+        <PriceChart rows={all.filter((row) => row.time >= cutoff.getTime())} />
+        <SeriesLegend
+          items={[
+            { label: "Preço da cota", swatch: "border-chart-1", line: "solid" },
+            { label: "Patrimônio por cota", swatch: "border-fund", line: "dashed" },
+          ]}
+        />
       </div>
     </FundSection>
   );

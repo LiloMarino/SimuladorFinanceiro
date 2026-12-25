@@ -1,15 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bot, Lock, Megaphone } from "lucide-react";
 import { FundMark } from "@/shared/components/fund-mark";
-import { CommonKpis } from "@/shared/components/fund-metrics-row";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
-import { Card } from "@/shared/components/ui/card";
 import { fundStage, type FundStage } from "@/shared/lib/fund-view";
 import { displayIsoDate, displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
 import { accountStrategyQuery } from "@/shared/hooks/queries/useMyStrategy";
 import { useStrategies } from "@/shared/hooks/queries/useStrategies";
+import { FundKpis } from "./fund-kpis";
 
 const STAGE_LABEL: Record<FundStage, string> = { closed: "Fechada", offer: "Oferta aberta", listed: "Negociada" };
 
@@ -116,7 +115,7 @@ function PhaseNotice({ fund, stage }: { fund: FundDetails; stage: FundStage }) {
   );
 }
 
-/** O topo fixo da página da gestora: identidade, os quatro números comuns e o aviso da fase. */
+/** O topo fixo da página da gestora: identidade, os quatro números e o aviso da fase. */
 export function FundTop({ fund }: { fund: FundDetails }) {
   const stage = fundStage(fund);
 
@@ -148,12 +147,8 @@ export function FundTop({ fund }: { fund: FundDetails }) {
         <RoleLine fund={fund} />
       </div>
 
-      {/* Os quatro números comuns */}
-      <Card size="flush">
-        <div className="grid grid-cols-2 xl:grid-cols-4">
-          <CommonKpis fund={fund} cellClassName="px-4 py-3.5 nth-[2n]:border-l xl:not-first:border-l" />
-        </div>
-      </Card>
+      {/* Os quatro números */}
+      <FundKpis fund={fund} />
 
       {/* Aviso da fase */}
       <PhaseNotice fund={fund} stage={stage} />

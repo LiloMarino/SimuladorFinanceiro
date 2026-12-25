@@ -6,9 +6,9 @@ description: Fundar e gerir uma gestora, operar alavancado por ela, emitir e rec
 
 Uma **gestora** é um fundo da sala: o gestor investe o dinheiro dela e os cotistas compram **cotas**. O valor de uma cota é o patrimônio por cota, que é tudo o que a gestora tem menos o que ela deve, dividido pelo número de cotas. Ex.: R$ 1.000.000 de patrimônio e 10.000 cotas dão R$ 100,00 por cota. A conta completa, com o preço de ranking, as taxas e as regras de voto, está em [Gestoras, por dentro](../como-funciona/gestoras.md).
 
-Cada gestora tem uma página com abas: **Suas ações**, **Visão geral**, **Carteira**, **Cotas**, **Rendimento**, **Assembleia**, **Relatório** e **Configurações**. O que cada jogador pode fazer fica na aba **Suas ações**, em grupos como **Como gestor**, **Como co-gestor** e **Como cotista**, e as pendências (um convite, uma votação, uma preferência de compra) aparecem no topo, em **Para decidir agora**.
+Cada gestora tem uma página com abas: **Suas ações**, **Resultado**, **Carteira**, **Cotas**, **Assembleia** e, só para o gestor, **Configurações**. O que cada jogador pode fazer fica na aba **Suas ações**, em grupos como **Como gestor**, **Como co-gestor** e **Como cotista**, e as pendências (um convite, uma votação, uma preferência de compra) aparecem no topo, em **Para decidir agora**.
 
-![A página da gestora Aurora Gestão vista pelo gestor, com patrimônio, patrimônio por cota, preço, ágio e o gráfico do preço](/demo/screens/fund-details.png)
+![A página da gestora Aurora Gestão vista pelo gestor, com o patrimônio por cota, o rendimento e o retorno em 12 meses e o lucro por cota mês a mês](/demo/screens/fund-details.png)
 
 ## Fundar uma gestora
 
@@ -34,7 +34,7 @@ Ao escolher a gestora no seletor de caixa da barra de cima, a boleta de renda va
 
 Operando a gestora, a boleta oferece **Comprar com margem** e a venda a descoberto como na conta pessoal. O **tipo de risco** diz quanto do patrimônio pode ficar preso nessas operações: 20% na Conservadora, 40% na Ações e 70% na Multimercado. Ex.: uma gestora de Ações com R$ 1.000.000 prende até R$ 400.000 do próprio dinheiro, o que sustenta operações de até R$ 800.000.
 
-A boleta mostra quanto do limite está em uso. Quando a gestora não pode abrir, o campo aparece travado com o motivo: o limite já está cheio, os gestores somam menos de 10% das cotas ou há uma fusão em votação. Reduzir e encerrar o que está aberto é sempre possível. Os custos saem do patrimônio da gestora, e a chamada de margem avisa todos que operam a carteira. A aba **Visão geral** mostra a qualquer cotista o tipo, o limite e o quanto está em uso.
+A boleta mostra quanto do limite está em uso. Quando a gestora não pode abrir, o campo aparece travado com o motivo: o limite já está cheio, os gestores somam menos de 10% das cotas ou há uma fusão em votação. Reduzir e encerrar o que está aberto é sempre possível. Os custos saem do patrimônio da gestora, e a chamada de margem avisa todos que operam a carteira. A aba **Carteira** mostra a qualquer cotista o tipo, o limite e o quanto está em uso.
 
 O gestor principal escolhe o tipo ao fundar e o muda pelo botão **Mudar o tipo**, na aba **Configurações**. Antes de a cota ir ao mercado, a troca vale na hora; depois, vai à assembleia. A conta completa está em [Gestoras, por dentro](../como-funciona/gestoras.md#operações-alavancadas).
 
@@ -60,7 +60,7 @@ Depois da oferta pública, o gestor pode pôr dinheiro novo na gestora de dois j
 
 No diálogo, o gestor escolhe a quantidade, até o total de cotas que existem hoje, e vê antes de confirmar quanto entra no caixa, o que acontece com o controle e, com a regra ligada, quanto há de [dinheiro dos investidores](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) livre. O preço é o patrimônio por cota do dia do anúncio e não muda até o fim. Nos 10 primeiros pregões só compra quem já é cotista, até a proporção que tinha; nos 5 seguintes a sobra abre a todos, pelo livro de ofertas. Ao fim dos 15 pregões, o que ninguém comprou deixa de existir. O dinheiro entra no caixa da gestora, menos a comissão de 1% dos [Banqueiros de ofertas](./lobby.md), se a sala tiver algum; o diálogo mostra a comissão antes de confirmar.
 
-Na sobra, o formador de mercado só compra de gestora que rendeu acima do CDI, e compra mais de quem agrada os dois públicos dele: quem busca renda quer rendimento todo mês, e quem busca crescimento quer taxa baixa e lucro guardado na gestora. O cartão **Público das emissões** (aba **Configurações** para o gestor, aba **Rendimento** para os demais) diz quem a gestora mais atrai hoje, o que afasta o outro público e como o dinheiro se divide. Por isso mudar uma taxa ou a parte distribuída muda quanto a próxima emissão vende. A conta está em [Gestoras, por dentro](../como-funciona/gestoras.md#o-formador-de-mercado-nas-cotas-novas).
+Na sobra, o formador de mercado só compra de gestora que rendeu acima do CDI, e compra mais de quem agrada os dois públicos dele: quem busca renda quer rendimento todo mês, e quem busca crescimento quer taxa baixa e lucro guardado na gestora. O cartão **Público das emissões** (aba **Configurações** para o gestor, aba **Resultado** para os demais) diz quem a gestora mais atrai hoje, o que afasta o outro público e como o dinheiro se divide. Por isso mudar uma taxa ou a parte distribuída muda quanto a próxima emissão vende. A conta está em [Gestoras, por dentro](../como-funciona/gestoras.md#o-formador-de-mercado-nas-cotas-novas).
 
 Quem não compra não perde valor, mas perde peso: a parte dele no total diminui. Por isso o gestor vê um aviso de controle: com menos de 50% das cotas, os outros cotistas podem juntar mais votos que ele numa assembleia.
 
@@ -74,7 +74,7 @@ Pelo botão **Recomprar**, o gestor informa a **quantidade** de cotas e o **pre�
 
 ## Rendimento e taxas
 
-No último pregão do mês, a gestora apura o lucro realizado, e o gestor escolhe a **parte distribuída** dele; o rendimento cai no primeiro pregão do mês seguinte, igual por cota para todos os cotistas. A aba **Rendimento** mostra o que foi pago e o que está por vir, e a aba **Relatório** compara a gestora com o CDI mês a mês.
+No último pregão do mês, a gestora apura o lucro realizado, e o gestor escolhe a **parte distribuída** dele; o rendimento cai no primeiro pregão do mês seguinte, igual por cota para todos os cotistas. A aba **Resultado** mostra o lucro e o rendimento por cota mês a mês, o retorno da gestora contra o CDI, o preço contra o patrimônio por cota e o rendimento que está por vir. A aba **Carteira** traz, para todos os cotistas, a composição, as posições, as operações e as taxas de cada mês fechado; a carteira de hoje é só do gestor principal.
 
 Para mudar as taxas, use **Mudar taxas** (ou **Conferir taxas**, antes de abrir a oferta), que abre o diálogo **Taxas de** e o nome da gestora. Baixar uma taxa vale a partir do mês seguinte, sem votação. Subir uma taxa vai à assembleia: o diálogo avisa **Subir a taxa vai à assembleia**, e o botão vira **Levar à assembleia**. Os cartões da aba **Configurações** mostram quanto a gestora rende por mês em média, a performance que seria cobrada se o semestre fechasse hoje, a data da próxima cobrança e o total recebido em 12 meses. As fórmulas das duas taxas estão em [Gestoras, por dentro](../como-funciona/gestoras.md#taxas).
 
@@ -131,6 +131,8 @@ O menu **Ofertas públicas**, logo depois de **Gestoras**, reúne as vendas de c
 - **Encerradas** mostra as ofertas que já fecharam, com o preço pago na oferta ao lado do preço da cota hoje e a diferença. Ex.: uma oferta a R$ 100,00 com a cota hoje a R$ 101,80 aparece como "1,8% acima da oferta".
 
 A compra sai pelo detalhe da cota, na renda variável: os botões **Comprar na oferta** e **Ver cota** levam até lá. Quando uma gestora abre oferta pública, o [Jornal](./jornal.md) mostra a manchete numa janela central, com o botão **Comprar cotas**.
+
+Na página da cota, um quadro responde se a gestora dá lucro, se ganha do CDI, onde o dinheiro está e quanto custa, e o link **Mês a mês na gestora** leva à aba **Resultado**.
 
 ## Os bots que compram a sua cota
 

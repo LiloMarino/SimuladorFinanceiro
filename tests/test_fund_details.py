@@ -9,9 +9,10 @@ from typing import cast
 
 import pytest
 
-from backend.core.dto.fund import FundDTO, FundOfferSaleDTO, FundSeriesPointDTO
+from backend.core.dto.events.cashflow import CashflowEventDTO
+from backend.core.dto.fund import FundDTO, FundOfferSaleDTO
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import PlayerKind
+from backend.core.enum import CashflowEventType, PlayerKind
 from backend.core.fund_account import FundAccount
 from backend.features.funds import fund_details
 from backend.features.funds.fund_book import Fund, FundBook
@@ -110,10 +111,6 @@ def builder() -> FundDetailsBuilder:
     )
 
 
-def point(day: date, nav: str) -> FundSeriesPointDTO:
-    return FundSeriesPointDTO(day=day, close=None, nav=Decimal(nav))
-
-
 def fund_with(**terms: object) -> Fund:
     base: dict[str, object] = {
         "id": 1,
@@ -157,31 +154,6 @@ def flat_cdi(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(fund_details, "cdi_growth", lambda start, end: Decimal("1.02"))
 
 
-def test_return_is_the_nav_growth_since_the_first_point_of_the_window(flat_cdi):
-    series = [point(date(2003, 9, 2), "100"), point(date(2004, 8, 31), "105")]
-
-    result = builder()._returns(series, Decimal(110), date(2003, 8, 1), TODAY)
-
-    assert result == (Decimal("0.1"), None, Decimal("0.02"))
-
-
-def test_return_of_a_fund_younger_than_a_year_says_since_when(flat_cdi):
-    series = [point(date(2004, 3, 3), "100")]
-
-    _, since, _ = builder()._returns(series, Decimal(110), date(2004, 3, 2), TODAY)
-
-    assert since == date(2004, 3, 3)
-
-
-def test_return_without_series_or_nav_is_unknown(flat_cdi):
-    series = [point(date(2004, 3, 3), "100")]
-
-    assert builder()._returns([], Decimal(110), None, TODAY) == (None, None, None)
-    assert builder()._returns(series, None, None, TODAY) == (None, None, None)
-    zero = [point(date(2004, 3, 3), "0")]
-    assert builder()._returns(zero, Decimal(1), None, TODAY) == (None, None, None)
-
-
 def test_fees_before_the_offer_have_no_performance_dates(flat_cdi):
     fund = fund_with()
 
@@ -211,6 +183,26 @@ def test_fees_estimate_the_month_and_the_semester_from_the_water_mark(flat_cdi):
         Decimal(100),
         date(2004, 3, 2),
     )
+
+
+def test_fees_received_in_twelve_months_are_split_by_the_quotas_in_circulation(
+    flat_cdi,
+):
+    events = [
+        CashflowEventDTO(
+            player_id=1,
+            simulation_id=1,
+            event_date=day,
+            event_type=CashflowEventType.FUND_MANAGEMENT_FEE,
+            amount=Decimal(amount),
+        )
+        for day, amount in ((date(2003, 8, 1), "999"), (date(2004, 8, 2), "220"))
+    ]
+
+    fees = builder()._fees(fund_with(), None, TODAY, events)
+
+    # Só a cobrada no último ano entra, dividida pelas 110 cotas
+    assert (fees.received_12m, fees.received_12m_per_quota) == (220, 2)
 
 
 def test_next_performance_counts_from_the_last_charge(flat_cdi):

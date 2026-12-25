@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PieChart as PieChartIcon } from "lucide-react";
+import { Donut } from "@/shared/components/donut";
 import { InfoHint } from "@/shared/components/info-hint";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -11,20 +12,11 @@ import { lockedDistributionNote, lockedExits, lockedLabels } from "@/shared/lib/
 import {
   assetCount,
   classSlices,
-  ringArc,
-  sliceAngles,
   topAssets,
   type AssetRow,
   type ClassKey,
   type ClassSlice,
 } from "../lib/allocation-model";
-
-const SIZE = 176;
-const CENTER = SIZE / 2;
-const OUTER = 86;
-const INNER = 63.64;
-// A fatia sob o ponteiro cresce para fora do anel
-const GROWTH = 4;
 
 /** Onde está o patrimônio: um anel por classe (caixa incluído) e, ao lado, as classes e os maiores ativos. */
 export function AllocationDonut({ portfolio }: { portfolio: PortfolioState }) {
@@ -141,7 +133,6 @@ function Ring({
   hovered: ClassKey | null;
   onHover: (key: ClassKey | null) => void;
 }) {
-  const angles = sliceAngles(slices.map((s) => s.fraction));
   const count = assetCount(portfolio);
   const holdsCash = Number(portfolio.cash) > 0;
   const holdsLocked = Number(portfolio.locked_value) > 0;
@@ -154,30 +145,11 @@ function Ring({
     .join(" + ");
 
   return (
-    <div className="relative" style={{ width: SIZE, height: SIZE }}>
-      <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="overflow-visible" aria-hidden="true">
-        {slices.map((slice, i) => {
-          const angle = angles[i];
-          if (!angle) return null;
-          const grown = hovered === slice.key;
-          return (
-            <path
-              key={slice.key}
-              d={ringArc(CENTER, CENTER, grown ? OUTER + GROWTH : OUTER, INNER, angle.start, angle.end)}
-              fillRule="evenodd"
-              style={{ fill: slice.color }}
-              onPointerEnter={() => onHover(slice.key)}
-              onPointerLeave={() => onHover(null)}
-            />
-          );
-        })}
-      </svg>
-      <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-        <span className="text-xs text-muted-foreground">Você tem</span>
-        <span className="text-[15px] font-semibold tabular-nums">{displayMoneyCompact(portfolio.assets_value)}</span>
-        <span className="text-xs text-muted-foreground">{caption || "tudo em caixa"}</span>
-      </div>
-    </div>
+    <Donut slices={slices} hovered={hovered} onHover={onHover}>
+      <span className="text-xs text-muted-foreground">Você tem</span>
+      <span className="text-[15px] font-semibold tabular-nums">{displayMoneyCompact(portfolio.assets_value)}</span>
+      <span className="text-xs text-muted-foreground">{caption || "tudo em caixa"}</span>
+    </Donut>
   );
 }
 

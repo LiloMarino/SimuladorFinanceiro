@@ -388,11 +388,11 @@ export function ActionsTab({ fund, playerId, actions }: ActionsTabProps) {
           <ActionRow
             tone="fund"
             icon={FileText}
-            title="Ler o relatório do mês"
-            description="Para onde foi o dinheiro: a alocação da carteira, as operações, as taxas e os rendimentos."
-            alsoIn="Relatório"
-            actionLabel="Abrir relatório"
-            onAction={() => actions.goTo("report")}
+            title="Ver a carteira do mês"
+            description="Para onde foi o dinheiro: a composição da carteira, as operações e as taxas do mês."
+            alsoIn="Carteira"
+            actionLabel="Abrir a carteira"
+            onAction={() => actions.goTo("portfolio")}
           />
         )}
       </ActionGroup>

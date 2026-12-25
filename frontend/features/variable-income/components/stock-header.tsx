@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { displayCompactNumber, displayMoney } from "@/shared/lib/utils/display";
-import type { HousePick, StateCompanyDetail, StockDetails } from "@/types";
+import { managerShareOf } from "@/shared/lib/fund-view";
+import { displayCompactNumber, displayMoney, displayPercent } from "@/shared/lib/utils/display";
+import type { FundDetails, HousePick, StateCompanyDetail, StockDetails } from "@/types";
 import { originLine } from "../lib/state-company";
 import { DayChange } from "./day-change";
 import { HousePickBadge } from "./house-pick-badge";
@@ -21,12 +22,14 @@ type StockHeaderProps = {
   stock: StockDetails;
   /** A estatal dona da ação; ausente ou `null` para os demais ativos */
   stateCompany?: StateCompanyDetail | null;
+  /** A gestora dona da cota; ausente ou `null` para os demais ativos */
+  fund?: FundDetails | null;
   /** O lado da recomendação do relatório da casa, quando a ação está nele */
   housePick?: HousePick["side"] | undefined;
 };
 
 /** Cabeçalho do ativo: código, nome, o pregão do dia e o preço. */
-export function StockHeader({ stock, stateCompany, housePick }: StockHeaderProps) {
+export function StockHeader({ stock, stateCompany, fund, housePick }: StockHeaderProps) {
   const ohlc = [
     { label: "Abertura", value: displayMoney(stock.open) },
     { label: "Mínima", value: displayMoney(stock.low) },
@@ -55,6 +58,15 @@ export function StockHeader({ stock, stateCompany, housePick }: StockHeaderProps
           {housePick && <HousePickBadge side={housePick} size="default" />}
         </div>
         {stateCompany && <p className="text-[13px] text-muted-foreground">{originLine(stateCompany)}</p>}
+        {fund && (
+          <p className="text-[13px] text-muted-foreground">
+            Gerida por {fund.manager_nickname ?? "—"}, que controla {displayPercent(managerShareOf(fund), 1)} das cotas
+            ·{" "}
+            <Button variant="link" size="sm" nativeButton={false} render={<Link to={`/funds/${fund.id}`} />}>
+              Ver a gestora
+            </Button>
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap items-end gap-6">

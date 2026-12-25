@@ -377,6 +377,8 @@ class FundFeesDTO(BaseDTO):
     high_water_mark_on: date | None
     # O que o gestor recebeu de taxas (administração e performance) nos últimos 12 meses
     received_12m: Decimal
+    # O mesmo dividido pelas cotas em circulação de hoje
+    received_12m_per_quota: Decimal
     # A taxa que o caixa não cobriu e a gestora ainda deve ao gestor
     payable: Decimal
     # O saldo devedor dos empréstimos da gestora, à parte da taxa a pagar
@@ -438,6 +440,8 @@ class FundMonthlyReportDTO(BaseDTO):
     nav_start: Decimal
     nav_end: Decimal
     cdi_return: Decimal
+    # As cotas em circulação no fechamento do mês
+    quotas: Decimal
     # O rendimento apurado na data-com do mês; nulo quando o mês não teve rendimento
     distribution: FundDistributionDTO | None
     # O que a gestora pagou de taxa de administração e de performance no mês
@@ -445,6 +449,76 @@ class FundMonthlyReportDTO(BaseDTO):
     performance_fee_paid: Decimal
     # As operações do mês, da mais antiga à mais nova
     operations: list[FundMovementDTO]
+
+
+class FundMonthResultDTO(BaseDTO):
+    """O resultado de um mês fechado da gestora, em reais e por cota."""
+
+    # O primeiro dia do mês
+    month: date
+    profit: Decimal
+    paid: Decimal
+    # A parte do lucro que virou rendimento naquele mês (0,95 é 95%)
+    rate: Decimal
+    # Pelas cotas em circulação no fim do próprio mês
+    profit_per_quota: Decimal
+    paid_per_quota: Decimal
+    # O caixa não cobriu o rendimento apurado e o pago ficou abaixo dele
+    cash_short: bool
+
+
+class FundResultTotalsDTO(BaseDTO):
+    """A soma dos meses de um ano."""
+
+    profit: Decimal
+    paid: Decimal
+    profit_per_quota: Decimal
+    paid_per_quota: Decimal
+
+
+class FundYearDTO(BaseDTO):
+    """Um ano de resultado da gestora: os meses dele, os totais e os anos que existem."""
+
+    year: int
+    # Os anos com mês fechado, do mais antigo ao mais novo
+    years: list[int]
+    months: list[FundMonthResultDTO]
+    totals: FundResultTotalsDTO
+    # Nulo no primeiro ano
+    previous: FundResultTotalsDTO | None
+
+
+class FundReturnPointDTO(BaseDTO):
+    """Quanto R$ 100 do começo do período valem no dia, na gestora e no CDI."""
+
+    day: date
+    fund: Decimal
+    cdi: Decimal
+
+
+class FundReturnPeriodDTO(BaseDTO):
+    """A gestora contra o CDI num período: o patrimônio por cota somado aos rendimentos pagos."""
+
+    # O começo do período, com R$ 100 nos dois, e o fim de cada mês fechado
+    points: list[FundReturnPointDTO]
+    # 0,10 é 10%
+    fund_return: Decimal
+    cdi_return: Decimal
+
+
+class FundReturnsDTO(BaseDTO):
+    """O que a gestora entregou nos meses fechados."""
+
+    # Os últimos 12 meses fechados, do mais antigo ao mais novo
+    months: list[FundMonthResultDTO]
+    profitable_months: int
+    # A soma do que cada cota recebeu nesses meses
+    paid_per_quota: Decimal
+    # O patrimônio da gestora no fim do último mês fechado; nulo sem mês fechado
+    net_worth: Decimal | None
+    # Os dois períodos são nulos sem mês fechado; a gestora com menos de 12 meses conta desde a oferta
+    twelve_months: FundReturnPeriodDTO | None
+    since_listing: FundReturnPeriodDTO | None
 
 
 class FundOfferBuyerDTO(BaseDTO):
@@ -894,21 +968,12 @@ class FundDetailsDTO(FundSummaryDTO):
     # Quanto o gestor vende sem perder o controle; só o gestor vê
     sellable_keeping_control: Decimal | None
     composition: list[FundCompositionDTO]
-    # Rentabilidade do PL por cota nos últimos 12 meses e o CDI do mesmo período (0,10 é 10%);
-    # numa gestora mais nova que isso valem desde `return_since`
-    return_12m: Decimal | None
-    return_since: date | None
-    cdi_12m: Decimal | None
     series: list[FundSeriesPointDTO]
     last_report: FundReportDTO | None
     fees: FundFeesDTO
     leverage: FundLeverageDTO
-    # O rendimento do mês corrente e o histórico dos meses, do mais novo ao mais antigo
+    # O rendimento do mês corrente
     distribution: FundDistributionPlanDTO
-    distributions: list[FundDistributionDTO]
-    # Retorno total do PL por cota nos últimos 12 meses: a variação da cota mais o que foi pago
-    # de rendimento (0,10 é 10%); vale desde `return_since` numa gestora mais nova
-    total_return_12m: Decimal | None
     # Os movimentos mais novos primeiro
     movements: list[FundMovementDTO]
     # A oferta em andamento: cotas vendidas, o que entrou no caixa e quem comprou; nulos sem oferta aberta

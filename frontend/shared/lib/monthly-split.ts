@@ -4,7 +4,7 @@ export type MonthlyValue = {
   month: string;
   total: number | null;
   part: number | null;
-  /** O motivo do mês, para a dica */
+  /** O que a dica diz além dos dois números, uma frase por linha */
   note?: string;
 };
 
@@ -15,19 +15,23 @@ export type MonthlySlot = MonthlyValue & {
   stackedLoss: number | null;
 };
 
+/** O mês com os trechos da barra dele. */
+export function splitSlot(value: MonthlyValue): MonthlySlot {
+  const { total } = value;
+  const gain = total !== null && total >= 0;
+  const part = value.part ?? 0;
+  return {
+    ...value,
+    stackedPart: gain ? part : null,
+    stackedRest: gain ? Math.max(total - part, 0) : null,
+    stackedLoss: total !== null && total < 0 ? total : null,
+  };
+}
+
 /** Os doze meses do ano na ordem, cada um com os trechos da barra; o mês sem dado fica vazio. */
 export function monthlySlots(year: number, values: MonthlyValue[]): MonthlySlot[] {
   return Array.from({ length: 12 }, (_, index) => {
     const month = `${year}-${String(index + 1).padStart(2, "0")}-01`;
-    const value = values.find((item) => item.month === month) ?? { month, total: null, part: null };
-    const { total } = value;
-    const gain = total !== null && total >= 0;
-    const part = value.part ?? 0;
-    return {
-      ...value,
-      stackedPart: gain ? part : null,
-      stackedRest: gain ? Math.max(total - part, 0) : null,
-      stackedLoss: total !== null && total < 0 ? total : null,
-    };
+    return splitSlot(values.find((item) => item.month === month) ?? { month, total: null, part: null });
   });
 }

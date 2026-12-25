@@ -8,10 +8,8 @@ import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { ErrorPage } from "@/pages/error";
 import { ErrorState } from "@/shared/components/error-state";
-import { FundDistributionsCard } from "@/features/variable-income/components/fund-distributions-card";
-import { FundMetricsRow } from "@/shared/components/fund-metrics-row";
 import { useFund } from "@/shared/hooks/queries/useFund";
-import { FundAboutCard } from "../components/fund-about-card";
+import { FundAnswersCard } from "../components/fund-answers-card";
 import { FundSaleCard } from "../components/fund-sale-card";
 import { StockAnalysis } from "../components/stock-analysis";
 import { StockHeader } from "../components/stock-header";
@@ -143,19 +141,16 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
 
   return (
     <>
-      <StockHeader stock={stock} stateCompany={stateCompany} housePick={housePicks?.get(stock.ticker)} />
-      {fund && (
-        <>
-          {/* Cards da gestora */}
-          <FundSaleCard fund={fund} />
-          <FundMetricsRow fund={fund} viewer={fund.my_role !== "manager"} />
-        </>
-      )}
+      <StockHeader stock={stock} stateCompany={stateCompany} fund={fund} housePick={housePicks?.get(stock.ticker)} />
+      {/* Oferta da gestora */}
+      {fund && <FundSaleCard fund={fund} />}
       {/* Cards do topo da estatal */}
       {founded && <StateCompanyMetricsRow company={founded} />}
       {stateCompany?.origin === "IMPORTED" && <StateCompanyImportedCard company={stateCompany} />}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+          {/* Perguntas sobre a gestora */}
+          {fund && <FundAnswersCard fund={fund} />}
           {indicatorSettings ? (
             <StockAnalysis
               ticker={stock.ticker}
@@ -179,12 +174,6 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
             <Skeleton className="h-96" />
           )}
           {isSovereignAccount(activeAccount) && <SovereignAccountNotice />}
-          {fund && (
-            <>
-              <FundAboutCard fund={fund} />
-              <FundDistributionsCard fund={fund} />
-            </>
-          )}
           {founded && (
             <>
               {/* Cards da estatal */}

@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { CHART_TICK } from "@/shared/lib/chart-text";
-import { monthlySlots, type MonthlySlot, type MonthlyValue } from "@/shared/lib/monthly-split";
+import { monthlySlots, splitSlot, type MonthlySlot, type MonthlyValue } from "@/shared/lib/monthly-split";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayMonthShort, displayMonthYear, displayNumber } from "@/shared/lib/utils/display";
 
@@ -25,10 +25,21 @@ export type MonthlyBandSpan = {
   title?: string;
 };
 
+type SplitLabels = {
+  total: string;
+  part: string;
+  rest: string;
+  loss: string;
+  /** O nome da parte na legenda, quando difere do da linha de números */
+  partLegend?: string;
+  /** O que segue o dinheiro na dica: "por cota" */
+  unit?: string;
+};
+
 type MonthlySplitBarsProps = {
   year: number;
   values: MonthlyValue[];
-  labels: { total: string; part: string; rest: string; loss: string };
+  labels: SplitLabels;
   band?: { label: string; spans: MonthlyBandSpan[] };
   footnote?: ReactNode;
 };
@@ -64,14 +75,107 @@ function NumberRow({
   );
 }
 
+type SplitChartProps = {
+  slots: MonthlySlot[];
+  labels: SplitLabels;
+  /** A versão curta: menor, com o mês escrito de três em três embaixo das barras */
+  compact?: boolean;
+};
+
+/** As barras: cada uma com o total do mês dividido entre a parte destacada e o resto; o negativo desce em vermelho. */
+function SplitChart({ slots, labels, compact = false }: SplitChartProps) {
+  const barSize = compact ? 14 : 22;
+  const unit = labels.unit ? ` ${labels.unit}` : "";
+
+  return (
+    <ResponsiveContainer width="100%" height={compact ? 130 : 190}>
+      <BarChart data={slots} stackOffset="sign" margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" />
+        <XAxis
+          dataKey="month"
+          hide={!compact}
+          interval={2}
+          tickFormatter={displayMonthShort}
+          tick={CHART_TICK}
+          axisLine={false}
+          tickLine={false}
+          height={20}
+        />
+        <YAxis
+          width={compact ? 40 : AXIS_WIDTH}
+          tick={CHART_TICK}
+          axisLine={false}
+          tickLine={false}
+          tickFormatter={(value: number) => displayNumber(value, 2)}
+        />
+        <ReferenceLine y={0} stroke="var(--input)" />
+        <Tooltip
+          cursor={{ fill: "var(--muted)", fillOpacity: 0.6 }}
+          content={({ active, payload }) => {
+            const slot = payload[0]?.payload as MonthlySlot | undefined;
+            if (!active || !slot || (slot.total === null && slot.note === undefined)) return null;
+            return (
+              <div className="grid gap-0.5 rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+                <span className="text-muted-foreground">{displayMonthYear(slot.month)}</span>
+                {slot.total !== null && (
+                  <>
+                    <span className={cn("font-mono font-semibold", slot.total < 0 && "text-destructive")}>
+                      {labels.total} {displayMoney(slot.total)}
+                      {unit}
+                    </span>
+                    <span className="font-mono font-semibold">
+                      {labels.part} {slot.part === null ? "—" : `${displayMoney(slot.part)}${unit}`}
+                    </span>
+                  </>
+                )}
+                {slot.note && <span className="whitespace-pre-line text-muted-foreground">{slot.note}</span>}
+              </div>
+            );
+          }}
+        />
+        <Bar
+          dataKey="stackedPart"
+          stackId="month"
+          fill="var(--chart-1)"
+          barSize={barSize}
+          radius={3}
+          isAnimationActive={false}
+        />
+        <Bar
+          dataKey="stackedRest"
+          stackId="month"
+          fill="var(--risk-base)"
+          barSize={barSize}
+          isAnimationActive={false}
+          shape={(props: RectangleProps) => (
+            <Rectangle {...props} radius={3} height={Math.max((props.height ?? 0) - STACK_GAP, 0)} />
+          )}
+        />
+        <Bar
+          dataKey="stackedLoss"
+          stackId="month"
+          fill="var(--destructive)"
+          barSize={barSize}
+          radius={3}
+          isAnimationActive={false}
+        />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+/** Uma sequência qualquer de meses só em barras, sem os números nem a legenda. */
+export function RecentSplitBars({ values, labels }: { values: MonthlyValue[]; labels: SplitLabels }) {
+  return <SplitChart slots={values.map(splitSlot)} labels={labels} compact />;
+}
+
 /**
- * Um ano em doze barras, cada uma com o total do mês dividido entre a parte destacada e o resto, e
- * os números e as faixas alinhados embaixo delas. O total negativo desce em vermelho.
+ * Um ano em doze barras, com os números e as faixas alinhados embaixo delas.
  */
 export function MonthlySplitBars({ year, values, labels, band, footnote }: MonthlySplitBarsProps) {
   const slots = monthlySlots(year, values);
   const legend = [
-    { color: "bg-chart-1", label: labels.part },
+    { color: "bg-chart-1", label: labels.partLegend ?? labels.part },
     { color: "bg-risk-base", label: labels.rest },
     ...(slots.some((slot) => slot.stackedLoss !== null) ? [{ color: "bg-destructive", label: labels.loss }] : []),
   ];
@@ -80,69 +184,7 @@ export function MonthlySplitBars({ year, values, labels, band, footnote }: Month
     <div className="grid gap-3">
       <div>
         {/* Barras */}
-        <ResponsiveContainer width="100%" height={190}>
-          <BarChart data={slots} stackOffset="sign" margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="month" hide />
-            <YAxis
-              width={AXIS_WIDTH}
-              tick={CHART_TICK}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(value: number) => displayNumber(value, 2)}
-            />
-            <ReferenceLine y={0} stroke="var(--input)" />
-            <Tooltip
-              cursor={{ fill: "var(--muted)", fillOpacity: 0.6 }}
-              content={({ active, payload }) => {
-                const slot = payload[0]?.payload as MonthlySlot | undefined;
-                if (!active || !slot || (slot.total === null && slot.note === undefined)) return null;
-                return (
-                  <div className="grid gap-0.5 rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-                    <span className="text-muted-foreground">{displayMonthYear(slot.month)}</span>
-                    {slot.total !== null && (
-                      <>
-                        <span className={cn("font-mono font-semibold", slot.total < 0 && "text-destructive")}>
-                          {labels.total} {displayMoney(slot.total)}
-                        </span>
-                        <span className="font-mono font-semibold">
-                          {labels.part} {slot.part === null ? "—" : displayMoney(slot.part)}
-                        </span>
-                      </>
-                    )}
-                    {slot.note && <span className="text-muted-foreground">{slot.note}</span>}
-                  </div>
-                );
-              }}
-            />
-            <Bar
-              dataKey="stackedPart"
-              stackId="month"
-              fill="var(--chart-1)"
-              barSize={22}
-              radius={3}
-              isAnimationActive={false}
-            />
-            <Bar
-              dataKey="stackedRest"
-              stackId="month"
-              fill="var(--risk-base)"
-              barSize={22}
-              isAnimationActive={false}
-              shape={(props: RectangleProps) => (
-                <Rectangle {...props} radius={3} height={Math.max((props.height ?? 0) - STACK_GAP, 0)} />
-              )}
-            />
-            <Bar
-              dataKey="stackedLoss"
-              stackId="month"
-              fill="var(--destructive)"
-              barSize={22}
-              radius={3}
-              isAnimationActive={false}
-            />
-          </BarChart>
-        </ResponsiveContainer>
+        <SplitChart slots={slots} labels={labels} />
 
         {/* Meses e números */}
         <div className={cn(COLUMNS, "py-1.25 text-muted-foreground")}>

@@ -14,4 +14,8 @@ export const fundKeys = {
   buybackPreview: (fundId: number, quantity: number, maxPrice: string) =>
     ["funds", "buyback-preview", fundId, quantity, maxPrice] as const,
   report: (fundId: number, month: string) => ["funds", "report", fundId, month] as const,
+  // `closedOn` é o dia do último relatório: a virada do mês muda a chave e a tela busca de novo
+  year: (fundId: number, closedOn: string | null, year: number | null) =>
+    ["funds", "year", fundId, closedOn, year] as const,
+  returns: (fundId: number, closedOn: string | null) => ["funds", "returns", fundId, closedOn] as const,
 };

@@ -19,7 +19,6 @@ from backend.core.dto.fund import (
     FundCompositionDTO,
     FundDetailsDTO,
     FundDirectedIssuanceViewDTO,
-    FundDistributionDTO,
     FundDTO,
     FundFeesDTO,
     FundHolderDTO,
@@ -52,7 +51,7 @@ from backend.features.fixed_income.entities.fixed_income_position import (
 from backend.features.fixed_income.fixed_broker import load_fixed_assets
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds import fund_ledger
-from backend.features.funds.distribution import drained_since, paid_since
+from backend.features.funds.distribution import drained_since
 from backend.features.funds.fees import management_fee, performance_charge
 from backend.features.funds.fund_book import (
     LEFTOVER_SESSIONS,
@@ -216,10 +215,6 @@ class FundDetailsBuilder:
             self._simulation_id, terms.player_id
         )
 
-        series = self._series(fund.terms, today)
-        return_12m, return_since, cdi_12m = self._returns(
-            series, summary.nav, terms.listed_on, today
-        )
         offer = self._offer(fund, players)
         manager = next(
             (player for player in players if player.id == terms.manager_player_id), None
@@ -245,20 +240,13 @@ class FundDetailsBuilder:
                 max(Decimal(0), manager_quotas - control) if is_manager else None
             ),
             composition=composition_of(live),
-            return_12m=return_12m,
-            return_since=return_since,
-            cdi_12m=cdi_12m,
-            series=series,
+            series=self._series(terms, today),
             last_report=self._report(fund, today, cash_events, fund_equity),
             fees=self._fees(fund, summary.nav, today, cash_events),
             leverage=fund_leverage_dto(
                 required(book.leverage_exposure(account.client_id))
             ),
             distribution=book.distribution_plan(fund),
-            distributions=list(reversed(fund.distributions)),
-            total_return_12m=self._total_return(
-                series, summary.nav, fund.distributions
-            ),
             movements=fund_ledger.movements(
                 cash_events=cash_events,
                 contributed_stocks=fund_equity,
@@ -626,6 +614,7 @@ class FundDetailsBuilder:
             nav_start=start_nav,
             nav_end=end.nav,
             cdi_return=cdi_growth(start_day, end.day) - 1,
+            quotas=end.quotas,
             distribution=next(
                 (d for d in fund.distributions if d.cum_date.replace(day=1) == month),
                 None,
@@ -728,42 +717,6 @@ class FundDetailsBuilder:
             ),
         ]
 
-    @staticmethod
-    def _returns(
-        series: list[FundSeriesPointDTO],
-        nav: Decimal | None,
-        listed_on: date | None,
-        today: date,
-    ) -> tuple[Decimal | None, date | None, Decimal | None]:
-        """A rentabilidade do PL por cota e o CDI do mesmo período.
-
-        O período é de 12 meses; numa gestora mais nova começa na abertura da oferta, e
-        `return_since` diz desde quando.
-        """
-        if not series or nav is None or series[0].nav <= 0:
-            return None, None, None
-        first = series[0]
-        younger = listed_on is not None and listed_on > fund_ledger.one_year_before(
-            today
-        )
-        return (
-            nav / first.nav - 1,
-            first.day if younger else None,
-            cdi_growth(first.day, today) - 1,
-        )
-
-    @staticmethod
-    def _total_return(
-        series: list[FundSeriesPointDTO],
-        nav: Decimal | None,
-        distributions: list[FundDistributionDTO],
-    ) -> Decimal | None:
-        """O retorno total do período da série: a variação do PL por cota mais o rendimento pago por cota."""
-        if not series or nav is None or series[0].nav <= 0:
-            return None
-        first = series[0]
-        return (nav + paid_since(distributions, first.day)) / first.nav - 1
-
     def _fees(
         self,
         fund: Fund,
@@ -795,6 +748,9 @@ class FundDetailsBuilder:
             next_on = fund_ledger.next_performance_on(
                 terms.last_performance_on or terms.listed_on
             )
+        received = fund_ledger.fees_received(
+            cash_events, fund_ledger.one_year_before(today)
+        )
         return FundFeesDTO(
             management_fee=terms.management_fee,
             management_monthly_estimate=(
@@ -807,9 +763,8 @@ class FundDetailsBuilder:
             next_performance_on=next_on,
             high_water_mark=terms.high_water_mark,
             high_water_mark_on=terms.high_water_mark_on,
-            received_12m=fund_ledger.fees_received(
-                cash_events, fund_ledger.one_year_before(today)
-            ),
+            received_12m=received,
+            received_12m_per_quota=ratio(received, account.quotas),
             payable=terms.fee_payable,
             loan_debt=self._engine.credit_book.loan_debt(account.client_id, today),
             margin_loan=self._engine.leverage.loans(account.client_id),

@@ -10175,6 +10175,146 @@
         }
       }
     },
+    "/api/funds/{fund_id}/months": {
+      "get": {
+        "tags": [
+          "Gestoras"
+        ],
+        "summary": "Ler o lucro da gestora num ano",
+        "description": "Os meses fechados do ano (sem `year`, o do último mês fechado): o lucro realizado, o que foi pago e a parte distribuída, em reais e por cota, os totais do ano e do anterior e os anos que existem. Vazio antes do primeiro mês fechado; qualquer jogador da sala lê.",
+        "operationId": "get_fund_year_api_funds__fund_id__months_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fund Id"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FundYearDTO"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Fund Year Api Funds  Fund Id  Months Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/funds/{fund_id}/returns": {
+      "get": {
+        "tags": [
+          "Gestoras"
+        ],
+        "summary": "Ler o retorno da gestora contra o CDI",
+        "description": "Quanto R$ 100 viraram na gestora (patrimônio por cota mais rendimentos pagos) e no CDI, no fim de cada mês fechado, nos últimos 12 meses e desde a abertura da oferta, com o lucro e o pago por cota dos últimos 12 meses. Qualquer jogador da sala lê.",
+        "operationId": "get_fund_returns_api_funds__fund_id__returns_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fund Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundReturnsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/funds/{fund_id}/contributions": {
       "post": {
         "tags": [
@@ -30431,40 +30571,6 @@
             "type": "array",
             "title": "Composition"
           },
-          "return_12m": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Return 12M"
-          },
-          "return_since": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Return Since"
-          },
-          "cdi_12m": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cdi 12M"
-          },
           "series": {
             "items": {
               "$ref": "#/components/schemas/FundSeriesPointDTO"
@@ -30490,24 +30596,6 @@
           },
           "distribution": {
             "$ref": "#/components/schemas/FundDistributionPlanDTO"
-          },
-          "distributions": {
-            "items": {
-              "$ref": "#/components/schemas/FundDistributionDTO"
-            },
-            "type": "array",
-            "title": "Distributions"
-          },
-          "total_return_12m": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Total Return 12M"
           },
           "movements": {
             "items": {
@@ -30720,16 +30808,11 @@
           "control_quotas",
           "sellable_keeping_control",
           "composition",
-          "return_12m",
-          "return_since",
-          "cdi_12m",
           "series",
           "last_report",
           "fees",
           "leverage",
           "distribution",
-          "distributions",
-          "total_return_12m",
           "movements",
           "offer_sold",
           "offer_raised",
@@ -31342,6 +31425,10 @@
             "type": "string",
             "title": "Received 12M"
           },
+          "received_12m_per_quota": {
+            "type": "string",
+            "title": "Received 12M Per Quota"
+          },
           "payable": {
             "type": "string",
             "title": "Payable"
@@ -31370,6 +31457,7 @@
           "high_water_mark",
           "high_water_mark_on",
           "received_12m",
+          "received_12m_per_quota",
           "payable",
           "loan_debt",
           "margin_loan",
@@ -32355,6 +32443,52 @@
         "title": "FundMergeSideDTO",
         "description": "Uma das duas gestoras de uma fusão: quem incorpora ou quem é incorporada."
       },
+      "FundMonthResultDTO": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "profit": {
+            "type": "string",
+            "title": "Profit"
+          },
+          "paid": {
+            "type": "string",
+            "title": "Paid"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "profit_per_quota": {
+            "type": "string",
+            "title": "Profit Per Quota"
+          },
+          "paid_per_quota": {
+            "type": "string",
+            "title": "Paid Per Quota"
+          },
+          "cash_short": {
+            "type": "boolean",
+            "title": "Cash Short"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "profit",
+          "paid",
+          "rate",
+          "profit_per_quota",
+          "paid_per_quota",
+          "cash_short"
+        ],
+        "title": "FundMonthResultDTO",
+        "description": "O resultado de um mês fechado da gestora, em reais e por cota."
+      },
       "FundMonthlyReportDTO": {
         "properties": {
           "month": {
@@ -32388,6 +32522,10 @@
           "cdi_return": {
             "type": "string",
             "title": "Cdi Return"
+          },
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
           },
           "distribution": {
             "anyOf": [
@@ -32425,6 +32563,7 @@
           "nav_start",
           "nav_end",
           "cdi_return",
+          "quotas",
           "distribution",
           "management_fee_paid",
           "performance_fee_paid",
@@ -32979,6 +33118,152 @@
         ],
         "title": "FundReportDTO",
         "description": "O relatório mensal: as posições no último pregão do mês fechado."
+      },
+      "FundResultTotalsDTO": {
+        "properties": {
+          "profit": {
+            "type": "string",
+            "title": "Profit"
+          },
+          "paid": {
+            "type": "string",
+            "title": "Paid"
+          },
+          "profit_per_quota": {
+            "type": "string",
+            "title": "Profit Per Quota"
+          },
+          "paid_per_quota": {
+            "type": "string",
+            "title": "Paid Per Quota"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profit",
+          "paid",
+          "profit_per_quota",
+          "paid_per_quota"
+        ],
+        "title": "FundResultTotalsDTO",
+        "description": "A soma dos meses de um ano."
+      },
+      "FundReturnPeriodDTO": {
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/FundReturnPointDTO"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "fund_return": {
+            "type": "string",
+            "title": "Fund Return"
+          },
+          "cdi_return": {
+            "type": "string",
+            "title": "Cdi Return"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "points",
+          "fund_return",
+          "cdi_return"
+        ],
+        "title": "FundReturnPeriodDTO",
+        "description": "A gestora contra o CDI num período: o patrimônio por cota somado aos rendimentos pagos."
+      },
+      "FundReturnPointDTO": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "fund": {
+            "type": "string",
+            "title": "Fund"
+          },
+          "cdi": {
+            "type": "string",
+            "title": "Cdi"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "day",
+          "fund",
+          "cdi"
+        ],
+        "title": "FundReturnPointDTO",
+        "description": "Quanto R$ 100 do começo do período valem no dia, na gestora e no CDI."
+      },
+      "FundReturnsDTO": {
+        "properties": {
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/FundMonthResultDTO"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "profitable_months": {
+            "type": "integer",
+            "title": "Profitable Months"
+          },
+          "paid_per_quota": {
+            "type": "string",
+            "title": "Paid Per Quota"
+          },
+          "net_worth": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Worth"
+          },
+          "twelve_months": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundReturnPeriodDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "since_listing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundReturnPeriodDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "months",
+          "profitable_months",
+          "paid_per_quota",
+          "net_worth",
+          "twelve_months",
+          "since_listing"
+        ],
+        "title": "FundReturnsDTO",
+        "description": "O que a gestora entregou nos meses fechados."
       },
       "FundRiskLimitDTO": {
         "properties": {
@@ -33876,6 +34161,52 @@
         ],
         "title": "FundTickerCheckDTO",
         "description": "O que a conferência da sigla achou: livre, fora do formato, de um ativo ou de uma gestora."
+      },
+      "FundYearDTO": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/FundMonthResultDTO"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/FundResultTotalsDTO"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundResultTotalsDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "years",
+          "months",
+          "totals",
+          "previous"
+        ],
+        "title": "FundYearDTO",
+        "description": "Um ano de resultado da gestora: os meses dele, os totais e os anos que existem."
       },
       "FutureParamsDTO": {
         "properties": {
