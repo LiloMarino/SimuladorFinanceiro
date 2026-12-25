@@ -332,7 +332,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 1. **Fundar** com capital próprio.
 2. **Escolher as taxas** e a parte distribuída, lendo qual público a escolha atrai.
 3. **Montar a carteira** da gestora: uma ação e uma aplicação de renda fixa.
-4. **Abrir a oferta pública:** escolher quantas cotas vender e a que preço, e ver os investidores comprando até a gestora entrar na bolsa. É o que libera a emissão.
+4. **Abrir a oferta pública:** escolher quantas cotas vender, ao patrimônio por cota do dia, e ver a parte que os investidores compram e a gestora entrar na bolsa. É o que libera a emissão.
 5. **O primeiro ano,** com os meses correndo depois do play: ler o desempenho contra o CDI e o rendimento pago.
 6. **Emitir cotas:** ver quanto dinheiro os investidores têm livre, escolher o tamanho e acompanhar a venda.
 7. **O fecho, com os dois lados:** mais dinheiro na gestora rendendo taxa, e uma parte menor dela na mão do fundador.
