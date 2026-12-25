@@ -106,7 +106,7 @@ export function RunoffContributionDialog({
             Cancelar
           </Button>
           <DisabledHint reason={blockedReason}>
-            <Button type="submit" form={FORM_ID} disabled={!canSubmit}>
+            <Button type="submit" form={FORM_ID} data-guided-target="runoff-submit" disabled={!canSubmit}>
               Contribuir
             </Button>
           </DisabledHint>

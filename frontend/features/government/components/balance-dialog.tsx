@@ -19,7 +19,7 @@ import type { PromiseBalance } from "@/types";
 import { useBalances } from "../hooks/queries/useBalances";
 import { AFFINITY, REJECTION } from "../lib/election-metrics";
 import { PROMISE_STATE, stateLabel } from "../lib/promises";
-import { GROUP_INFO } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { PartyMark } from "@/shared/components/party-mark";
 import { SignedDecimal } from "./signed-decimal";
 import { GroupIcon } from "@/shared/components/value-chip";

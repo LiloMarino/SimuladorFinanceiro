@@ -3,7 +3,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import type { GroupReaction, MeasurePreview } from "@/types";
 import { VALUE_INFO } from "@/shared/lib/party-flags";
-import { GROUP_INFO } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { type SpendingKind } from "@/shared/lib/spending-kinds";
 import { reasonOf, splitReactions } from "../lib/spending";
 

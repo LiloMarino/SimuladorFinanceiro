@@ -30,6 +30,9 @@ type ObjectiveRowProps = {
   frames: GuidedScript["frames"];
 };
 
+/** A lista rola até o objetivo em curso quando ele muda */
+const reveal = (row: HTMLDivElement | null) => row?.scrollIntoView({ block: "nearest" });
+
 const toggleLabel = (enabled: boolean) => (enabled ? "Ocultar o destaque" : "Mostrar onde");
 
 /** O que falta para o objetivo de tempo, como régua e texto. */
@@ -61,7 +64,10 @@ function ObjectiveRow({ objective, state, snapshot, startFrame, frames }: Object
   const showing = enabled && state === "current";
 
   return (
-    <div className={cn("flex gap-3 rounded-lg p-3", showing && "bg-info-soft")}>
+    <div
+      ref={state === "current" ? reveal : undefined}
+      className={cn("flex gap-3 rounded-lg p-3", showing && "bg-info-soft")}
+    >
       <span
         className={cn(
           "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2",
@@ -216,14 +222,18 @@ export function GuidePanel({ guided }: { guided: GuidedSession }) {
         </span>
       </div>
 
-      {/* Objetivos */}
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3">
+      {/* Cartão do topo */}
+      <div className="flex flex-col gap-1 px-3 pb-1">
         <TopCard guided={guided} snapshot={snapshot} />
         {snapshot.blocked && (
           <p role="status" className="rounded-lg bg-warning-soft p-3 text-[13px] text-warning">
             {snapshot.blocked}
           </p>
         )}
+      </div>
+
+      {/* Objetivos */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3">
         {script.objectives.map((objective, index) => (
           <ObjectiveRow
             key={objective.id}

@@ -97,10 +97,10 @@ export type GuidedPointer = {
   /** O que o balão diz: a próxima ação. */
   balloon: string;
   /**
-   * O que o controle precisa mostrar para o passo estar feito: o número do campo, ou o estado marcado do
-   * botão, da chave ou da aba. Sem valor, o passo é o gesto no próprio alvo.
+   * O que o controle precisa mostrar para o passo estar feito: o número ou o texto do campo, ou o estado
+   * marcado do botão, da chave ou da aba. Sem valor, o passo é o gesto no próprio alvo.
    */
-  expects?: number | boolean;
+  expects?: number | boolean | string;
   /** O passo vale só com o tempo andando */
   whileRunning?: boolean;
 };

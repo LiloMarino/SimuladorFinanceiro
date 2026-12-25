@@ -27,6 +27,19 @@ Do começo ao fim, um destaque na tela aponta o próximo passo, com um balão qu
 
 A janela marca com **Concluído** o que você já fez, e o botão passa a ser **Jogar de novo**. Esse registro fica no navegador: em outro navegador ou depois de limpar os dados do site, a lista recomeça.
 
+## Ganhe a eleição
+
+A mesma janela **Tutoriais** tem a partida **Ganhe a eleição** (7 min), com o mesmo painel de objetivos e o mesmo destaque. Você começa em junho de 2022, poucos meses antes do 1º turno, com R$ 80.000 para a campanha, e termina na posse:
+
+1. **Fundar o seu partido**, com nome, sigla e as bandeiras pedidas.
+2. **Prometer mais auxílio.** A promessa agrada uns grupos, desagrada outros e é cobrada no fim do mandato.
+3. **Fazer um evento de campanha** no grupo que mais gosta da promessa, pago pelo caixa do partido.
+4. **Ler a pesquisa** e ver o que mudou nesse grupo.
+5. **Passar do 1º turno** e contribuir no 2º com o que resta do seu caixa.
+6. **Vencer e tomar posse.** O painel fecha com o custo da campanha, a votação e a promessa que passa a ser cobrada.
+
+A eleição por inteiro está em [Eleição e Mapa](../como-usar/eleicao-e-mapa.md).
+
 ## Uma partida de verdade
 
 Com os gestos na mão, é hora de uma partida de verdade. As seis cenas abaixo mostram uma do começo ao fim, e cada uma aponta a página de **Como usar** que explica a tela por inteiro.

@@ -11,8 +11,8 @@ import { displayPercent, displayShortDate } from "@/shared/lib/utils/display";
 import type { ElectionPanel, ElectionParty, ElectionPoll, ElectorateRow, VoterGroupInfo } from "@/types";
 import { campaignEnded } from "../lib/election";
 import { BALANCE, REJECTION, SUPPORT } from "../lib/election-metrics";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import {
-  GROUP_INFO,
   READING_LABEL,
   type GroupSort,
   marginRange,

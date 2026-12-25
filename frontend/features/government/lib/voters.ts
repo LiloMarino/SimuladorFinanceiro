@@ -1,13 +1,5 @@
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import type { ElectionParty, ElectionPoll, ElectorateRow, VoterGroup, VoterGroupInfo, VoterValue } from "@/types";
-
-export const GROUP_INFO: Record<VoterGroup, { label: string; short: string }> = {
-  INVESTORS: { label: "Investidores", short: "Investidores" },
-  ENTREPRENEURS: { label: "Empreendedores", short: "Empreendedores" },
-  FORMAL_WORKERS: { label: "Trabalhadores com carteira", short: "Carteira" },
-  PUBLIC_SERVANTS: { label: "Servidores", short: "Servidores" },
-  RETIREES: { label: "Aposentados", short: "Aposentados" },
-  WELFARE: { label: "Quem depende de auxílio", short: "Auxílio" },
-};
 
 /** As duas pontas da escala de cada grupo no mapa: o claro (pouco) e o escuro (muito). */
 export const GROUP_MAP_COLOR: Record<VoterGroup, { light: string; dark: string }> = {

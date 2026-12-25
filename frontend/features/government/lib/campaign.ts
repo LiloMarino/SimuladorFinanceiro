@@ -11,7 +11,7 @@ import type {
   GovernmentNotice,
   VoterGroup,
 } from "@/types";
-import { GROUP_INFO } from "./voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 
 /** O nome, a frase de cada ação e como ela aparece em "no comício" e "Eventos em ago". */
 export const ACTION_INFO: Record<

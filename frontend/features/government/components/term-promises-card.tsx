@@ -12,7 +12,7 @@ import type { TermPromises } from "@/types";
 import { useBalances } from "../hooks/queries/useBalances";
 import { AFFINITY, REJECTION } from "../lib/election-metrics";
 import { PROMISE_STATE, promiseValue, stateLabel, stateSummary } from "../lib/promises";
-import { GROUP_INFO } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { BalanceDialog } from "./balance-dialog";
 import { SignedDecimal } from "./signed-decimal";
 import { GroupIcon } from "@/shared/components/value-chip";

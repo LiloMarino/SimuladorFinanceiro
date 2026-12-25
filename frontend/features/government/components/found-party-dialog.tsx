@@ -128,7 +128,7 @@ export function FoundPartyDialog({ panel, open, onOpenChange, taken, founderColo
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button type="submit" form="found-party-form" disabled={found.isPending}>
+          <Button type="submit" form="found-party-form" data-guided-target="found-submit" disabled={found.isPending}>
             {abbr.length >= 2 ? `Fundar o ${abbr}` : "Fundar partido"}
           </Button>
         </DialogFooter>

@@ -5,6 +5,7 @@ gerado. O que muda de um roteiro para outro mora na receita (`Recipe`).
 """
 
 import json
+import re
 import sys
 import time
 from abc import ABC, abstractmethod
@@ -331,9 +332,12 @@ class Recorder:
             return {key: self.rename(value) for key, value in node.items()}
         if isinstance(node, list):
             return [self.rename(value) for value in node]
-        if node == self.nickname:
-            return DISPLAY_NAME
-        return MATCH_NAME if node == self.match_name else node
+        if node == self.match_name:
+            return MATCH_NAME
+        # O apelido também vem dentro de frases, como a manchete do resultado da eleição
+        if isinstance(node, str):
+            return re.sub(rf"\b{re.escape(self.nickname)}\b", DISPLAY_NAME, node)
+        return node
 
     def render(self, command: str) -> str:
         """O módulo TypeScript com `recording` e os quadros."""

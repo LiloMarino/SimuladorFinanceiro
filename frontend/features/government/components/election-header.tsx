@@ -181,7 +181,9 @@ export function ElectionHeader({ panel, onJoin, onFound }: ElectionHeaderProps) 
                     Filiar-se
                   </Button>
                 )}
-                <Button onClick={onFound}>Fundar partido</Button>
+                <Button data-guided-target="found-party" onClick={onFound}>
+                  Fundar partido
+                </Button>
               </div>
             )}
             <div className="grid justify-items-end">

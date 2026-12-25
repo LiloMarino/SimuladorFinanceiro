@@ -15,7 +15,7 @@ import { displayDayMonth, displayMoney } from "@/shared/lib/utils/display";
 import type { CampaignEntry, CampaignPanel, ElectionParty } from "@/types";
 import { useCampaignHistory } from "../hooks/queries/useCampaignHistory";
 import { BAND_INFO, effectText, entryTitle, signed } from "../lib/campaign";
-import { GROUP_INFO } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { D20 } from "./campaign-dice";
 import { PartyMark } from "@/shared/components/party-mark";
 import { GroupIcon } from "@/shared/components/value-chip";

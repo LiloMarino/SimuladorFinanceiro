@@ -20,4 +20,11 @@ export const guidedTutorials: readonly GuidedTutorialMeta[] = [
     duration: "5 min",
     load: () => import("./first-match").then((module) => module.script),
   },
+  {
+    id: "election",
+    title: "Ganhe a eleição",
+    teaches: "Fundar um partido, prometer, fazer campanha, ler as pesquisas, vencer o 2º turno e tomar posse.",
+    duration: "7 min",
+    load: () => import("./election").then((module) => module.script),
+  },
 ];

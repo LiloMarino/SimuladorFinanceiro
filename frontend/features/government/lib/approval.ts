@@ -7,7 +7,7 @@ import {
   parseLocalDate,
 } from "@/shared/lib/utils/display";
 import type { GovernmentApproval, GovernmentPanel, VoterGroup } from "@/types";
-import { GROUP_INFO } from "./voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 
 const MINUS = "−";
 

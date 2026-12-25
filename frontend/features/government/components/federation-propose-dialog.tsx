@@ -23,7 +23,7 @@ import type { ElectionPanel, ElectionParty } from "@/types";
 import { useProposeFederation } from "../hooks/mutations/useProposeFederation";
 import { useFederationPreview } from "../hooks/queries/useFederationPreview";
 import { federationCandidates, rejectionDelta } from "../lib/federation";
-import { GROUP_INFO } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 
 type FederationProposeDialogProps = {
   open: boolean;

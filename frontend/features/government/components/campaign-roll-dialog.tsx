@@ -108,7 +108,7 @@ export function CampaignRollDialog({
               <Button variant="outline" size="sm" onClick={onClose}>
                 Cancelar
               </Button>
-              <Button size="sm" onClick={() => void throwDice()}>
+              <Button size="sm" data-guided-target="campaign-roll" onClick={() => void throwDice()}>
                 Rolar · {displayMoney(action.price)}
               </Button>
             </DialogFooter>

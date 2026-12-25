@@ -77,6 +77,7 @@ export function ElectionActionsTab({ panel, party, mine, onDialog, onCampaign }:
               alsoIn={`Campanha do ${abbr} › Seu partido`}
               actionLabel="Escolher promessas"
               primary
+              guidedTarget="promises-open"
               onAction={() => onDialog("promises")}
             />
           )}

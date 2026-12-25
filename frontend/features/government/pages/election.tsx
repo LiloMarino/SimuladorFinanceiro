@@ -321,7 +321,11 @@ function ElectionContent({ panel, initialDialog, initialTab }: ElectionContentPr
                 do partido.
               </AlertDescription>
               <AlertAction>
-                <Button size="sm" onClick={() => setDialog("runoff-contribution")}>
+                <Button
+                  size="sm"
+                  data-guided-target="runoff-contribute"
+                  onClick={() => setDialog("runoff-contribution")}
+                >
                   Contribuir
                 </Button>
               </AlertAction>
@@ -353,7 +357,7 @@ function ElectionContent({ panel, initialDialog, initialTab }: ElectionContentPr
         (party && mine ? (
           <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
             <TabsList variant="line">
-              <TabsTrigger value="actions">
+              <TabsTrigger value="actions" data-guided-target="election-tab:actions">
                 Suas ações
                 {pendingCount > 0 && (
                   <Badge variant="warning" size="sm" aria-label={`${pendingCount} decisões com prazo`}>
@@ -361,8 +365,12 @@ function ElectionContent({ panel, initialDialog, initialTab }: ElectionContentPr
                   </Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="race">Corrida</TabsTrigger>
-              <TabsTrigger value="campaign">Campanha do {party.abbr}</TabsTrigger>
+              <TabsTrigger value="race" data-guided-target="election-tab:race">
+                Corrida
+              </TabsTrigger>
+              <TabsTrigger value="campaign" data-guided-target="election-tab:campaign">
+                Campanha do {party.abbr}
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="actions">
               <ElectionActionsTab

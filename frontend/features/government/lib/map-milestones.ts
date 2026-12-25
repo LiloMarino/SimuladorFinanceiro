@@ -2,7 +2,7 @@ import { displayDayMonth } from "@/shared/lib/utils/display";
 import type { CampaignActionKind, MapParty, MapPlace, TimelineMilestone, TimelinePoint } from "@/types";
 import { ACTION_INFO } from "./campaign";
 import { markerDelta, type MarkerDelta } from "./map-timeline";
-import { GROUP_INFO } from "./voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 
 type MilestoneItem = TimelineMilestone["items"][number];
 

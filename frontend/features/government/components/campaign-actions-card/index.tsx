@@ -55,7 +55,7 @@ export function CampaignActionsCard({ campaign, groups, party, parties, poll, on
   return (
     <Card>
       <CardContent>
-        <div ref={top} className="grid scroll-mt-4 gap-4">
+        <div ref={top} className="@container grid scroll-mt-4 gap-4">
           {/* Cabeçalho */}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="grid gap-1">

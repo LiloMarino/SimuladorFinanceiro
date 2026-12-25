@@ -1,6 +1,6 @@
 import type { GovernmentPanel } from "@/types";
 import { partyColor } from "@/shared/lib/party-colors";
-import { GROUP_INFO } from "./voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 
 type Congress = GovernmentPanel["congress"];
 export type House = Congress["house"];

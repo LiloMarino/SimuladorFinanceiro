@@ -56,7 +56,7 @@ export function PromiseEditor({ draft, panel, taken, disabled, onChange }: Promi
         <ToggleGroupItem value="general" className="flex-1">
           Imposto geral
         </ToggleGroupItem>
-        <ToggleGroupItem value="spending" className="flex-1">
+        <ToggleGroupItem value="spending" className="flex-1" data-guided-target="promise-spending">
           Gasto público
         </ToggleGroupItem>
         <ToggleGroupItem value="sector" className="flex-1">
@@ -200,6 +200,7 @@ function TargetField({ draft, option, disabled, onChange }: TargetFieldProps) {
         />
         <Input
           id="promise-target"
+          data-guided-target="promise-target"
           numeric
           inputMode="decimal"
           disabled={disabled}

@@ -34,10 +34,11 @@ const FINISH_STEPS = [
 const RESUME_STEP = toStep("play", "Aperte o play para seguir.");
 const CLOSE_STEP = toStep(CLOSE_DIALOG, "Feche a janela para seguir.");
 
-/** O passo está feito quando o controle já mostra o que ele pede; o campo é comparado como número. */
+/** O passo está feito quando o controle já mostra o que ele pede: o texto igual, ou o mesmo número. */
 function isDone({ expects }: GuidedPointer, { value, checked }: TargetState) {
   if (expects === undefined) return false;
   if (typeof expects === "boolean") return checked === expects;
+  if (typeof expects === "string") return value === expects;
   return Number(normalizeNumberString(value ?? "")) === expects;
 }
 

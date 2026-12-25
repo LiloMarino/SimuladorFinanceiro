@@ -27,7 +27,7 @@ import {
   momentSource,
   previousDate,
 } from "../lib/map-lenses";
-import { GROUP_INFO } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 
 type MapLensMenuProps = {
   map: ElectionMap;

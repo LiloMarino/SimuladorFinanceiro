@@ -12,8 +12,8 @@ import type { ElectionPanel, ElectionParty, VoterGroup, VoterGroupInfo } from "@
 import { AFFINITY, BUDGET, INTENTION, SPENT } from "../lib/election-metrics";
 import { raceRows } from "../lib/federation";
 import { VALUE_INFO, VOTER_VALUES } from "@/shared/lib/party-flags";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import {
-  GROUP_INFO,
   distanceWord,
   groupScores,
   partyOrder,

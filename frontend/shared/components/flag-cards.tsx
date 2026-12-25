@@ -76,6 +76,7 @@ function FlagCard({ flag, selected, locked, note, tag, onToggle }: FlagCardProps
       type="button"
       role="checkbox"
       aria-checked={selected}
+      data-guided-target={`flag:${flag}`}
       disabled={locked !== null}
       onClick={onToggle}
       style={tintOf(flag)}

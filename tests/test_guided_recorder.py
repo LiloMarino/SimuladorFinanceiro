@@ -6,6 +6,7 @@ import httpx2
 import pytest
 
 from scripts.guided import recorder as recorder_module
+from scripts.guided.recipes.election import Election
 from scripts.guided.recorder import (
     SCRIPT_TYPES,
     FrameStep,
@@ -180,3 +181,74 @@ def test_a_module_without_actions_declares_no_send_route() -> None:
 
     assert 'from "../lib/script-types";' in body
     assert body.endswith('"/api/settings", never>[];\n')
+
+
+def test_the_nickname_inside_a_sentence_also_becomes_the_display_name() -> None:
+    app = FakeApp()
+
+    renamed = app.rename({"title": "ana (PRA) vence", "place": "Goiana"})
+
+    assert renamed == {"title": "Você (PRA) vence", "place": "Goiana"}
+
+
+def election_panel(
+    *, finalists: list[int] | None = None, winner: int = 4, round_number: int = 2
+) -> dict[str, Any]:
+    return {
+        "my_party": {"party_id": 4},
+        "runoff_race": {"finalists": finalists} if finalists else None,
+        "last_result": {"round": round_number, "winner": winner},
+    }
+
+
+def poll(group: int, overall: int) -> dict[str, Any]:
+    def entries(points: int) -> list[dict[str, Any]]:
+        return [{"party_id": 4, "points": f"{points}.20"}]
+
+    return {
+        "entries": entries(overall),
+        "groups": [{"group": "WELFARE", "entries": entries(group)}],
+    }
+
+
+def test_the_election_recording_needs_a_runoff_won_by_the_player() -> None:
+    panel = election_panel(finalists=[1, 4])
+
+    Election.check_runoff(panel)
+    Election.check_victory(panel)
+
+
+@pytest.mark.parametrize("finalists", [None, [1, 2]])
+def test_the_election_recording_refuses_a_match_without_the_player_in_the_runoff(
+    finalists: list[int] | None,
+) -> None:
+    with pytest.raises(RuntimeError, match="nada foi gravado"):
+        Election.check_runoff(election_panel(finalists=finalists))
+
+
+@pytest.mark.parametrize(("winner", "round_number"), [(1, 2), (4, 1)])
+def test_the_election_recording_refuses_a_runoff_the_player_did_not_win(
+    winner: int, round_number: int
+) -> None:
+    panel = election_panel(winner=winner, round_number=round_number)
+
+    with pytest.raises(RuntimeError, match="não venceu o 2º turno"):
+        Election.check_victory(panel)
+
+
+def test_the_election_recording_needs_an_event_that_worked() -> None:
+    Election.check_event({"entry": {"band": "NORMAL"}})
+
+    with pytest.raises(RuntimeError, match="dado do evento foi fraco"):
+        Election.check_event({"entry": {"band": "WEAK"}})
+
+
+def test_the_election_recording_needs_a_poll_that_shows_the_event() -> None:
+    def panel(after: dict[str, Any]) -> dict[str, Any]:
+        return {"my_party": {"party_id": 4}, "polls": [poll(30, 21), after]}
+
+    Election.check_poll(panel(poll(32, 21)))
+
+    for flat_group_or_falling_overall in (poll(31, 22), poll(36, 20)):
+        with pytest.raises(RuntimeError, match="não mostra alta"):
+            Election.check_poll(panel(flat_group_or_falling_overall))

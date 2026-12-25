@@ -5,7 +5,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { displayNumber, displayPercent } from "@/shared/lib/utils/display";
 import type { ElectionPanel, ElectionRound } from "@/types";
 import { NOT_VOTED } from "../lib/election-metrics";
-import { GROUP_INFO, pollPoints } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
+import { pollPoints } from "../lib/voters";
 import { GroupIcon } from "@/shared/components/value-chip";
 import { partyColor } from "@/shared/lib/party-colors";
 

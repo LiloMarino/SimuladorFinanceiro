@@ -25,7 +25,7 @@ export function PartyIdentityFields({ control, taken, idPrefix }: PartyIdentityF
           control={control}
           name="name"
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
+            <Field data-invalid={fieldState.invalid} data-guided-target={`${idPrefix}-name`}>
               <FieldLabel htmlFor={`${idPrefix}-name`}>Nome</FieldLabel>
               <Input id={`${idPrefix}-name`} autoComplete="off" aria-invalid={fieldState.invalid} {...field} />
               <FieldError errors={[fieldState.error]} />
@@ -36,7 +36,7 @@ export function PartyIdentityFields({ control, taken, idPrefix }: PartyIdentityF
           control={control}
           name="abbr"
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
+            <Field data-invalid={fieldState.invalid} data-guided-target={`${idPrefix}-abbr`}>
               <FieldLabel htmlFor={`${idPrefix}-abbr`}>Sigla</FieldLabel>
               <Input
                 id={`${idPrefix}-abbr`}

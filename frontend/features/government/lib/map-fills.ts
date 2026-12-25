@@ -21,7 +21,8 @@ import {
   type MapDivision,
   type MapLensId,
 } from "./map-lenses";
-import { GROUP_INFO, GROUP_MAP_COLOR } from "./voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
+import { GROUP_MAP_COLOR } from "./voters";
 
 type ScaleEnds = { from: string; to: string; middle?: string };
 

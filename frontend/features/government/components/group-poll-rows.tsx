@@ -3,7 +3,8 @@ import { partyColor } from "@/shared/lib/party-colors";
 import { displayPercent } from "@/shared/lib/utils/display";
 import type { ElectionParty, ElectionPoll, VoterGroupInfo } from "@/types";
 import { POLL_MARGIN } from "../lib/election-metrics";
-import { GROUP_INFO, pollPoints } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
+import { pollPoints } from "../lib/voters";
 import { GroupPollBar } from "./group-poll-bar";
 import { PartyMark } from "@/shared/components/party-mark";
 
@@ -45,7 +46,12 @@ export function GroupPollRows({ groups, polls, parties }: GroupPollRowsProps) {
         const weightLabel = displayPercent(weight, 0);
         const points = pollPoints(groupPoll.entries);
         return (
-          <div key={groupPoll.group} className="grid h-8 items-center gap-3" style={{ gridTemplateColumns: columns }}>
+          <div
+            key={groupPoll.group}
+            data-guided-target={`group-poll:${groupPoll.group}`}
+            className="grid h-8 items-center gap-3"
+            style={{ gridTemplateColumns: columns }}
+          >
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate text-sm">{label}</span>
               <span className="font-mono text-xs text-faint-foreground">{weightLabel}</span>

@@ -36,6 +36,7 @@ export function ActionChoice({ action, selected, short, cash, noRival, partyAbbr
       type="button"
       role="radio"
       aria-checked={selected}
+      data-guided-target={`campaign-action:${action.action}`}
       disabled={disabled}
       onClick={onSelect}
       className={cn(

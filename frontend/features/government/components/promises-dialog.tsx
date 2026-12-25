@@ -34,7 +34,7 @@ import {
   weightedSupport,
 } from "../lib/promises";
 import { VALUE_INFO } from "@/shared/lib/party-flags";
-import { GROUP_INFO } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { PromiseEditor } from "./promise-editor";
 import { SignedDecimal } from "./signed-decimal";
 import { GroupIcon, ValueChip } from "@/shared/components/value-chip";
@@ -226,6 +226,7 @@ function PromisesForm({ panel, groups, onClose }: PromisesFormProps) {
                 <Button
                   size="sm"
                   variant="outline"
+                  data-guided-target={drafts.length === 0 ? "promise-add" : undefined}
                   disabled={drafts.length >= panel.max_promises || hasIncomplete}
                   onClick={add}
                 >
@@ -335,6 +336,7 @@ function PromisesForm({ panel, groups, onClose }: PromisesFormProps) {
         <DisabledHint reason={blockedReason}>
           <Button
             disabled={locked || hasIncomplete || preview.isError || recalculating || !changed || setPromises.isPending}
+            data-guided-target="promise-submit"
             onClick={() => request && setPromises.mutate(request, { onSuccess: onClose })}
           >
             {retreat.length > 0 ? "Anunciar e pagar o custo" : "Anunciar promessas"}

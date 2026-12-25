@@ -6,7 +6,7 @@ import {
   displayMonthSlashYear,
 } from "@/shared/lib/utils/display";
 import { pad, type HemicycleSeat } from "./house";
-import { GROUP_INFO } from "./voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { partyColor } from "@/shared/lib/party-colors";
 
 /** Reais por mês na escala do orçamento: "R$ 2,54 bi". */

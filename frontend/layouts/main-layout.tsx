@@ -36,8 +36,14 @@ export default function MainLayout({ navItems }: LayoutProps) {
           style={{ "--sidebar-width": "14.5rem" } as React.CSSProperties}
         >
           <Sidebar navItems={navItems} activePage={activePage} />
-          {/* Com o painel dos objetivos ao lado, a rolagem do conteúdo é fina */}
-          <SidebarInset className={cn("overflow-auto", guided && panelOpen && "scrollbar-thin")}>
+          {/* Conteúdo da página */}
+          <SidebarInset
+            className={cn(
+              "overflow-auto",
+              guided && "scroll-pt-(--topbar-height)",
+              guided && panelOpen && "scrollbar-thin",
+            )}
+          >
             <Topbar pageLabel={pageLabel} />
             <main className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-7 pt-6 pb-10">
               <Outlet />

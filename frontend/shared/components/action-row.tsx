@@ -25,6 +25,8 @@ type ActionRowProps = {
   primary?: boolean;
   /** O motivo de a ação estar apagada, escrito à vista; com ele o botão não clica */
   blockedReason?: string | undefined;
+  /** Marca do botão para o destaque da partida guiada */
+  guidedTarget?: string;
 };
 
 /** Uma ação do jogador: o que faz, onde mais ela aparece e o botão que a abre ou leva até ela. */
@@ -42,6 +44,7 @@ export function ActionRow({
   onSecondary,
   primary = false,
   blockedReason,
+  guidedTarget,
 }: ActionRowProps) {
   const blocked = blockedReason !== undefined;
 
@@ -105,6 +108,7 @@ export function ActionRow({
         <Button
           size="sm"
           variant={primary && !blocked ? (tone === "fund" ? "fund" : "default") : "outline"}
+          data-guided-target={guidedTarget}
           disabled={blocked}
           onClick={onAction}
         >

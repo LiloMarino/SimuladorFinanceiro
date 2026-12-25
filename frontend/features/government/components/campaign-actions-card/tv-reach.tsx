@@ -1,7 +1,7 @@
 import { Progress } from "@/shared/components/ui/progress";
 import { displayPercent } from "@/shared/lib/utils/display";
 import type { VoterGroup } from "@/types";
-import { GROUP_INFO } from "../../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { ActionIcon } from "../campaign-action-icon";
 
 /** A TV não escolhe grupo: o ganho vai a todos, na proporção do peso de cada um. */

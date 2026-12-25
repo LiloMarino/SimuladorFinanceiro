@@ -22,7 +22,7 @@ type ContributionFieldProps = {
 /** "Sua contribuição mensal": campo de valor, atalhos e a nota de como o dinheiro sai. */
 export function ContributionField({ id, value, onChange, note, error, autoFocus }: ContributionFieldProps) {
   return (
-    <Field data-invalid={!!error}>
+    <Field data-invalid={!!error} data-guided-target={id}>
       <FieldLabel htmlFor={id}>Sua contribuição mensal</FieldLabel>
       <Input
         id={id}

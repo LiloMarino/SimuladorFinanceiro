@@ -54,13 +54,7 @@ function fits(expected: unknown, actual: unknown): boolean {
   if (typeof expected === "number" || typeof actual === "number") {
     return isNumeric(expected) && isNumeric(actual) && Number(expected) === Number(actual);
   }
-  if (Array.isArray(expected)) {
-    return (
-      Array.isArray(actual) &&
-      actual.length === expected.length &&
-      expected.every((item, index) => fits(item, actual[index]))
-    );
-  }
+  if (Array.isArray(expected)) return Array.isArray(actual) && sameItems(expected, actual);
   if (isRecord(expected)) {
     return (
       isRecord(actual) &&
@@ -70,6 +64,19 @@ function fits(expected: unknown, actual: unknown): boolean {
     );
   }
   return expected === actual;
+}
+
+/** A lista vale como conjunto: cada item esperado bate com um item do pedido, na ordem em que o jogador marcou. */
+function sameItems(expected: unknown[], actual: unknown[]) {
+  const left = [...actual];
+  return (
+    actual.length === expected.length &&
+    expected.every((item) => {
+      const found = left.findIndex((candidate) => fits(item, candidate));
+      if (found >= 0) left.splice(found, 1);
+      return found >= 0;
+    })
+  );
 }
 
 /** Os valores dos trechos `{...}` quando o caminho é o desta rota; nulo quando é de outra. */

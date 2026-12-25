@@ -3,7 +3,8 @@ import type { GovernmentApproval } from "@/types";
 import { factorPoints, projectionSentence } from "../lib/approval";
 import type { GroupApproval } from "../lib/approval";
 import { shareLabel } from "../lib/government";
-import { GROUP_INFO, READING_LABEL } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
+import { READING_LABEL } from "../lib/voters";
 import { GroupIcon } from "@/shared/components/value-chip";
 
 type ApprovalReasonsProps = {

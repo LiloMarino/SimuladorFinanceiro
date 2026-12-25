@@ -68,12 +68,12 @@ export function ActionBody({
   const ready = !!target && short === 0 && (!isAttack || rivalId !== null);
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="grid min-w-0 content-start gap-4.5">
+    <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="@container grid min-w-0 content-start gap-4.5">
         {/* Passo 1: a ação */}
         <div className="grid gap-2">
           <span className="text-xs font-semibold tracking-[.06em] text-faint-foreground uppercase">1 · Ação</span>
-          <div role="radiogroup" aria-label="Ação" className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+          <div role="radiogroup" aria-label="Ação" className="grid gap-2.5 @sm:grid-cols-2 @xl:grid-cols-4">
             {campaign.actions.map((candidate) => (
               <ActionChoice
                 key={candidate.action}
@@ -172,7 +172,13 @@ export function ActionBody({
         {target && <SummaryBody campaign={campaign} kind={kind} group={group} target={target} rival={rival?.abbr} />}
 
         <div className="grid gap-1.5 border-t pt-3">
-          <Button size="lg" className="w-full" disabled={!ready} onClick={onRoll}>
+          <Button
+            size="lg"
+            className="w-full"
+            data-guided-target="campaign-roll-open"
+            disabled={!ready}
+            onClick={onRoll}
+          >
             <Dices />
             Rolar o dado · {displayMoney(price)}
           </Button>

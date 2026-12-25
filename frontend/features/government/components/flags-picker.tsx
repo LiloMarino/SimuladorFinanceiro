@@ -4,7 +4,8 @@ import { cn } from "@/shared/lib/utils";
 import type { ElectionPanel, VoterValue } from "@/types";
 import { AFFINITY } from "../lib/election-metrics";
 import { flagRadarScores } from "@/shared/lib/party-flags";
-import { GROUP_INFO, foundingAffinity, groupList, pleasedBy, signedPoints } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
+import { foundingAffinity, groupList, pleasedBy, signedPoints } from "../lib/voters";
 import { ProfileRadar } from "@/shared/components/profile-radar";
 
 type FlagsPickerProps = {

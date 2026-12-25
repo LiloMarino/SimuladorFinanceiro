@@ -4,7 +4,7 @@ import { displayPercent } from "@/shared/lib/utils/display";
 import { nextMonthLabel } from "@/shared/lib/next-month";
 import type { CampaignAction, CampaignActionKind, ElectionParty, ElectionPoll, VoterGroup } from "@/types";
 import { ACTION_INFO, monthLabel, ratePercent } from "../../lib/campaign";
-import { GROUP_INFO } from "../../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { GroupIcon } from "@/shared/components/value-chip";
 import { GroupPollCell } from "./group-poll-cell";
 
@@ -66,6 +66,7 @@ export function GroupChoices({
             type="button"
             role="radio"
             aria-checked={selected}
+            data-guided-target={`campaign-group:${target.group}`}
             onClick={() => onGroup(target.group!)}
             className={cn(
               rowClass,

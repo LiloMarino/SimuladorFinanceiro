@@ -8,7 +8,7 @@ import { ALL_GROUPS, VERDICT_BADGE, VERDICT_FILL, targetArrow, verdictOf } from 
 import type { GroupVerdict, Selection } from "../lib/approval";
 import { SATISFACTION, TARGET } from "../lib/government-metrics";
 import { shareLabel } from "../lib/government";
-import { GROUP_INFO } from "../lib/voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import { GroupIcon } from "@/shared/components/value-chip";
 
 const VERDICT_ICON = { APPROVES: Check, NEUTRAL: Minus, REPROVES: TrendingDown } as const;

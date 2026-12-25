@@ -1,5 +1,5 @@
 import type { VoterGroup } from "@/types";
-import { GROUP_INFO } from "./voters";
+import { GROUP_INFO } from "@/shared/lib/voter-groups";
 import type { MapDivision, MapLensId } from "./map-lenses";
 
 // O estado do mapa vive na URL: ?lente=&divisao=&partido=&grupo=&lugar=&ano=&ponto=
