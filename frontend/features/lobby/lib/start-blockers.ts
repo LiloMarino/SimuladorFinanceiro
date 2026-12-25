@@ -35,6 +35,7 @@ const FIELD_LABELS: Record<keyof SimulationFormValues, string> = {
   shortRentalRate: "Aluguel da venda a descoberto",
   lendingIncomeRate: "Ganho de quem empresta",
   marginSpread: "Acréscimo da compra com margem",
+  derivativesEnabled: "Opções e futuros",
   governmentEnabled: "Governo & Política",
   fundsEnabled: "Gestoras",
   lifeEnabled: "Vida e profissão",

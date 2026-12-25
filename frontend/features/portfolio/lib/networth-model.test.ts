@@ -232,6 +232,8 @@ describe("toNetworthPoints", () => {
           total_debt: "0",
           margin_loan: "0",
           short_value: "0",
+          derivative_value: "0",
+          derivative_guarantee: "0",
           total_locked: "2500",
           equity_by_class: null,
           total_provided: "10000",

@@ -39,6 +39,7 @@ const emptyPosition = (ticker: string): Position => ({
   ticker,
   size: "0",
   reserved: "0",
+  covering: "0",
   total_cost: "0",
   avg_price: "0",
   current_price: "0",

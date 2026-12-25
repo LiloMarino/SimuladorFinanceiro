@@ -40,6 +40,7 @@ RULE_GROUP_FIELDS: dict[PresetRuleGroup, tuple[str, ...]] = {
         "short_rental_rate",
         "lending_income_rate",
         "margin_spread",
+        "derivatives_enabled",
     ),
     PresetRuleGroup.EXPANSIONS: (
         "government_enabled",

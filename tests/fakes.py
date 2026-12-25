@@ -27,6 +27,7 @@ from backend.core.player_colors import PLAYER_COLORS
 from backend.core.runtime.equity_event_log import EquityEventLog
 from backend.core.utils import is_business_day, next_business_day
 from backend.core.utils.lazy_dict import LazyDict
+from backend.features.derivatives.desk import DerivativesDesk
 from backend.features.economy.growth import MacroMonth, aim_from
 from backend.features.fixed_income.fixed_broker import CoverSale
 from backend.features.profession.profession_book import ProfessionBook
@@ -278,6 +279,8 @@ class FakeSimulationEngine(SimulationEngine):
         # O livro alavancado em memória: nada vem do banco
         self.leverage = LeverageDesk(self, self._lock)
         self.leverage._books = LazyDict(lambda _client: LeveredBook())
+        # A regra das opções e futuros fica desligada: a mesa não lê o banco
+        self.derivatives = DerivativesDesk(self, self._lock)
         self.leverage_events: list[tuple[uuid.UUID, str, Decimal, str | None]] = []
         self.dividends: list[tuple[uuid.UUID, str, Decimal]] = []
         self.per_share: dict[int, Decimal] = {}

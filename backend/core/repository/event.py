@@ -10,6 +10,7 @@ from backend.core.dto.daily_equity_flow import DailyEquityFlowDTO
 from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.cashflow import CashflowEventDTO, ProfessionDetailDTO
 from backend.core.dto.events.credit import CreditEventDTO, LoanDTO
+from backend.core.dto.events.derivative import DerivativeEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.events.strategy import StrategyEventDTO
@@ -21,11 +22,15 @@ from backend.core.enum import (
     PLAYER_KINDS_WITH_COLOR,
     AssetClass,
     CashflowEventType,
+    DerivativeEventType,
     EquityEventType,
+    FutureContract,
+    OptionKind,
 )
 from backend.core.models.models import (
     EventCashflow,
     EventCredit,
+    EventDerivative,
     EventEquity,
     EventFixedIncome,
     GovernmentEvent,
@@ -63,7 +68,11 @@ class EventRepository:
                 (event.simulation_id, event.ticker)
                 for event in events
                 if isinstance(
-                    event, CashflowEventDTO | EquityEventDTO | StrategyEventDTO
+                    event,
+                    CashflowEventDTO
+                    | EquityEventDTO
+                    | StrategyEventDTO
+                    | DerivativeEventDTO,
                 )
                 and event.ticker
             },
@@ -87,6 +96,9 @@ class EventRepository:
 
         if StrategyEventDTO in buckets:
             self._insert_strategy(session, buckets[StrategyEventDTO], stock_ids)
+
+        if DerivativeEventDTO in buckets:
+            self._insert_derivatives(session, buckets[DerivativeEventDTO], stock_ids)
 
     @transactional
     def get_cashflow_events(
@@ -145,6 +157,44 @@ class EventRepository:
         ]
 
     @transactional
+    def get_derivative_events(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> list[DerivativeEventDTO]:
+        """Os eventos de opções e futuros da carteira na ordem em que aconteceram."""
+        rows = session.execute(
+            select(EventDerivative, Stock.ticker)
+            .outerjoin(Stock, Stock.id == EventDerivative.stock_id)
+            .where(
+                EventDerivative.simulation_id == simulation_id,
+                EventDerivative.player_id == player_id,
+            )
+            .order_by(EventDerivative.event_date, EventDerivative.id)
+        ).all()
+        return [
+            DerivativeEventDTO(
+                simulation_id=row.simulation_id,
+                player_id=row.player_id,
+                event_date=row.event_date,
+                event_type=DerivativeEventType(row.event_type),
+                ticker=ticker,
+                option_kind=OptionKind(row.option_kind) if row.option_kind else None,
+                contract=FutureContract(row.contract) if row.contract else None,
+                expiry=row.expiry,
+                strike=row.strike,
+                code=row.code,
+                quantity=row.quantity,
+                covered=row.covered,
+                cost=row.cost,
+                mark=row.mark,
+                guarantee=row.guarantee,
+                shortfall=row.shortfall,
+                price=row.price,
+                result=row.result,
+            )
+            for row, ticker in rows
+        ]
+
+    @transactional
     def get_last_event_date(self, session: Session, simulation_id: int) -> date | None:
         """Data do evento mais recente da simulação, em qualquer tabela de evento."""
         dates = [
@@ -158,6 +208,7 @@ class EventRepository:
                 EventEquity,
                 EventFixedIncome,
                 EventCredit,
+                EventDerivative,
                 GovernmentEvent,
             )
         ]
@@ -389,5 +440,41 @@ class EventRepository:
                     "event_date": e.event_date,
                 }
                 for e in credit_events
+            ],
+        )
+
+    def _insert_derivatives(
+        self,
+        session: Session,
+        derivative_events: list[DerivativeEventDTO],
+        stock_ids: dict[tuple[int, str], int],
+    ) -> None:
+        copy_rows(
+            session,
+            EventDerivative,
+            [
+                {
+                    "simulation_id": e.simulation_id,
+                    "player_id": e.player_id,
+                    "stock_id": stock_ids[e.simulation_id, e.ticker]
+                    if e.ticker
+                    else None,
+                    "event_type": e.event_type.value,
+                    "option_kind": e.option_kind.value if e.option_kind else None,
+                    "contract": e.contract.value if e.contract else None,
+                    "expiry": e.expiry,
+                    "strike": e.strike,
+                    "code": e.code,
+                    "quantity": e.quantity,
+                    "covered": e.covered,
+                    "cost": e.cost,
+                    "mark": e.mark,
+                    "guarantee": e.guarantee,
+                    "shortfall": e.shortfall,
+                    "price": e.price,
+                    "result": e.result,
+                    "event_date": e.event_date,
+                }
+                for e in derivative_events
             ],
         )

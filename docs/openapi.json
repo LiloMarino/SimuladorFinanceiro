@@ -17639,6 +17639,524 @@
         }
       }
     },
+    "/api/derivatives/options/{ticker}": {
+      "get": {
+        "tags": [
+          "Opções e futuros"
+        ],
+        "summary": "Séries de opções de um ativo",
+        "description": "As opções de compra e de venda do ativo por vencimento e preço combinado, com o preço de hoje, as chances pela conta do modelo, a garantia e o que a conta tem de cada uma.",
+        "operationId": "get_option_series_api_derivatives_options__ticker__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          },
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionSeriesPageDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/derivatives/options/preview": {
+      "post": {
+        "tags": [
+          "Opções e futuros"
+        ],
+        "summary": "Prévia de uma ordem de opção",
+        "description": "O que entra ou sai do caixa, a garantia, o resultado no vencimento em alguns preços da ação e o motivo da recusa, quando houver.",
+        "operationId": "preview_option_order_api_derivatives_options_preview_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptionOrderDTO-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/derivatives/options/orders": {
+      "post": {
+        "tags": [
+          "Opções e futuros"
+        ],
+        "summary": "Negociar uma opção",
+        "description": "Compra ou vende a mercado. A ordem contra uma posição aberta primeiro a encerra.",
+        "operationId": "submit_option_order_api_derivatives_options_orders_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptionOrderDTO-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativePositionsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/derivatives/futures": {
+      "get": {
+        "tags": [
+          "Opções e futuros"
+        ],
+        "summary": "Contratos futuros à venda",
+        "description": "Os vencimentos do contrato da bolsa e do contrato de dólar, com o preço, a garantia e o que a conta tem de cada um.",
+        "operationId": "get_futures_api_derivatives_futures_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FutureContractsPageDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/derivatives/futures/preview": {
+      "post": {
+        "tags": [
+          "Opções e futuros"
+        ],
+        "summary": "Prévia de uma ordem de contrato futuro",
+        "description": "Preço, garantia, ganho ou perda a cada 1% e o motivo da recusa, quando houver.",
+        "operationId": "preview_future_order_api_derivatives_futures_preview_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FutureContractOrderDTO-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FutureContractPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/derivatives/futures/orders": {
+      "post": {
+        "tags": [
+          "Opções e futuros"
+        ],
+        "summary": "Negociar um contrato futuro",
+        "description": "Compra ou vende a mercado. A ordem contra uma posição aberta primeiro a encerra.",
+        "operationId": "submit_future_order_api_derivatives_futures_orders_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FutureContractOrderDTO-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativePositionsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/derivatives/positions": {
+      "get": {
+        "tags": [
+          "Opções e futuros"
+        ],
+        "summary": "Opções e contratos futuros da conta",
+        "description": "As posições abertas, as encerradas com a conta de cada uma e as chamadas de garantia.",
+        "operationId": "get_derivative_positions_api_derivatives_positions_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativePositionsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/debug/metrics": {
       "get": {
         "tags": [
@@ -22677,6 +23195,15 @@
           "LEVERAGE_LOAN_CAPITALIZED",
           "LEVERAGE_FORCED_BUYBACK",
           "LEVERAGE_FORCED_SALE",
+          "OPTION_BUY",
+          "OPTION_SELL",
+          "OPTION_BUY_FORCED",
+          "OPTION_EXPIRY_RECEIVED",
+          "OPTION_EXPIRY_PAID",
+          "DERIVATIVE_GUARANTEE_LOCK",
+          "DERIVATIVE_GUARANTEE_RELEASE",
+          "FUTURE_GAIN",
+          "FUTURE_LOSS",
           "STOCK_BUY",
           "STOCK_SELL",
           "STOCK_SHORT_SELL",
@@ -23221,6 +23748,135 @@
           "amount"
         ],
         "title": "ClassAmountDTO"
+      },
+      "ClosedDerivativeDTO": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptionKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FutureContract"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "strike": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strike"
+          },
+          "closed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Closed On"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/DerivativeEventType"
+          },
+          "bought": {
+            "type": "boolean",
+            "title": "Bought"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "expired": {
+            "type": "boolean",
+            "title": "Expired"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "entry_amount": {
+            "type": "string",
+            "title": "Entry Amount"
+          },
+          "entry_price": {
+            "type": "string",
+            "title": "Entry Price"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "ticker",
+          "kind",
+          "contract",
+          "expiry",
+          "strike",
+          "closed_on",
+          "reason",
+          "bought",
+          "quantity",
+          "price",
+          "expired",
+          "difference",
+          "amount",
+          "entry_amount",
+          "entry_price",
+          "result"
+        ],
+        "title": "ClosedDerivativeDTO",
+        "description": "A conta de um encerramento."
       },
       "ClosedFundDTO": {
         "properties": {
@@ -24387,6 +25043,11 @@
             ],
             "title": "Margin Spread",
             "default": "0.04"
+          },
+          "derivatives_enabled": {
+            "type": "boolean",
+            "title": "Derivatives Enabled",
+            "default": false
           },
           "government_enabled": {
             "type": "boolean",
@@ -25846,6 +26507,213 @@
           "endorsed_party_id"
         ],
         "title": "DeclarationDTO"
+      },
+      "DerivativeCallDTO": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FutureContract"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptionKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "title": "Deadline"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "contract",
+          "ticker",
+          "kind",
+          "amount",
+          "deadline"
+        ],
+        "title": "DerivativeCallDTO",
+        "description": "A chamada de garantia em aberto de uma posição."
+      },
+      "DerivativeCallEventDTO": {
+        "properties": {
+          "call": {
+            "$ref": "#/components/schemas/DerivativeCallDTO"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "call",
+          "account"
+        ],
+        "title": "DerivativeCallEventDTO",
+        "description": "A chamada de garantia aberta ou refeita ao fechamento."
+      },
+      "DerivativeClosedEventDTO": {
+        "properties": {
+          "closed": {
+            "$ref": "#/components/schemas/ClosedDerivativeDTO"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "closed",
+          "account"
+        ],
+        "title": "DerivativeClosedEventDTO",
+        "description": "A conta de uma posição encerrada pelo jogo: vencimento ou fechamento forçado."
+      },
+      "DerivativeEventType": {
+        "type": "string",
+        "enum": [
+          "OPTION_TRADE",
+          "FUTURE_TRADE",
+          "OPTION_FORCED_CLOSE",
+          "FUTURE_FORCED_CLOSE",
+          "OPTION_EXPIRY",
+          "FUTURE_EXPIRY",
+          "OPTION_ADJUSTMENT",
+          "FUTURE_SETTLEMENT",
+          "GUARANTEE",
+          "CALL",
+          "TRANSFER"
+        ],
+        "title": "DerivativeEventType",
+        "description": "O que aconteceu com uma posição em opção ou contrato futuro."
+      },
+      "DerivativePositionsDTO": {
+        "properties": {
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionPositionDTO"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "futures": {
+            "items": {
+              "$ref": "#/components/schemas/FutureContractPositionDTO"
+            },
+            "type": "array",
+            "title": "Futures"
+          },
+          "closed": {
+            "items": {
+              "$ref": "#/components/schemas/ClosedDerivativeDTO"
+            },
+            "type": "array",
+            "title": "Closed"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/DerivativeCallDTO"
+            },
+            "type": "array",
+            "title": "Calls"
+          },
+          "total_value": {
+            "type": "string",
+            "title": "Total Value"
+          },
+          "total_guarantee": {
+            "type": "string",
+            "title": "Total Guarantee"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "options",
+          "futures",
+          "closed",
+          "calls",
+          "total_value",
+          "total_guarantee"
+        ],
+        "title": "DerivativePositionsDTO"
+      },
+      "DerivativePositionsEventDTO": {
+        "properties": {
+          "positions": {
+            "$ref": "#/components/schemas/DerivativePositionsDTO"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "positions",
+          "account"
+        ],
+        "title": "DerivativePositionsEventDTO",
+        "description": "As opções e os contratos futuros da conta no pregão."
       },
       "DiceBand": {
         "type": "string",
@@ -31539,6 +32407,10 @@
           "short_obligation": {
             "type": "string",
             "title": "Short Obligation"
+          },
+          "derivative_obligation": {
+            "type": "string",
+            "title": "Derivative Obligation"
           }
         },
         "additionalProperties": false,
@@ -31556,7 +32428,8 @@
           "payable",
           "loan_debt",
           "margin_loan",
-          "short_obligation"
+          "short_obligation",
+          "derivative_obligation"
         ],
         "title": "FundFeesDTO"
       },
@@ -31718,6 +32591,7 @@
           "stocks",
           "fixed_income",
           "treasury",
+          "derivatives",
           "reserved",
           "collateral"
         ]
@@ -33200,6 +34074,10 @@
           "short_obligation": {
             "type": "string",
             "title": "Short Obligation"
+          },
+          "derivative_obligation": {
+            "type": "string",
+            "title": "Derivative Obligation"
           }
         },
         "additionalProperties": false,
@@ -33209,7 +34087,8 @@
           "positions",
           "fee_payable",
           "margin_loan",
-          "short_obligation"
+          "short_obligation",
+          "derivative_obligation"
         ],
         "title": "FundReportDTO",
         "description": "O relatório mensal: as posições no último pregão do mês fechado."
@@ -33410,6 +34289,31 @@
           "comanager",
           "viewer"
         ]
+      },
+      "FundRoomDTO": {
+        "properties": {
+          "used": {
+            "type": "string",
+            "title": "Used"
+          },
+          "limit": {
+            "type": "string",
+            "title": "Limit"
+          },
+          "added": {
+            "type": "string",
+            "title": "Added"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "used",
+          "limit",
+          "added"
+        ],
+        "title": "FundRoomDTO",
+        "description": "O limite de alavancagem da gestora: o usado, o teto e o que a ordem soma."
       },
       "FundRoomItemDTO": {
         "properties": {
@@ -34302,6 +35206,438 @@
         ],
         "title": "FundYearDTO",
         "description": "Um ano de resultado da gestora: os meses dele, os totais e os anos que existem."
+      },
+      "FutureContract": {
+        "type": "string",
+        "enum": [
+          "INDEX",
+          "DOLLAR"
+        ],
+        "title": "FutureContract",
+        "description": "O minicontrato futuro: o da bolsa, sobre o Ibovespa, e o do dólar."
+      },
+      "FutureContractOrderDTO-Input": {
+        "properties": {
+          "contract": {
+            "$ref": "#/components/schemas/FutureContract"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "action": {
+            "$ref": "#/components/schemas/OrderAction"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contract",
+          "expiry",
+          "action",
+          "quantity"
+        ],
+        "title": "FutureContractOrderDTO"
+      },
+      "FutureContractOrderDTO-Output": {
+        "properties": {
+          "contract": {
+            "$ref": "#/components/schemas/FutureContract"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "action": {
+            "$ref": "#/components/schemas/OrderAction"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contract",
+          "expiry",
+          "action",
+          "quantity"
+        ],
+        "title": "FutureContractOrderDTO"
+      },
+      "FutureContractPositionDTO": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "contract": {
+            "$ref": "#/components/schemas/FutureContract"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "sessions_left": {
+            "type": "integer",
+            "title": "Sessions Left"
+          },
+          "opened_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Opened On"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "entry_price": {
+            "type": "string",
+            "title": "Entry Price"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "spot": {
+            "type": "string",
+            "title": "Spot"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "guarantee": {
+            "type": "string",
+            "title": "Guarantee"
+          },
+          "per_percent": {
+            "type": "string",
+            "title": "Per Percent"
+          },
+          "settlements": {
+            "items": {
+              "$ref": "#/components/schemas/SettlementDTO"
+            },
+            "type": "array",
+            "title": "Settlements"
+          },
+          "settlements_total": {
+            "type": "string",
+            "title": "Settlements Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "contract",
+          "expiry",
+          "sessions_left",
+          "opened_on",
+          "quantity",
+          "entry_price",
+          "price",
+          "spot",
+          "value",
+          "result",
+          "guarantee",
+          "per_percent",
+          "settlements",
+          "settlements_total"
+        ],
+        "title": "FutureContractPositionDTO"
+      },
+      "FutureContractPreviewDTO": {
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/FutureContractOrderDTO-Output"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "spot": {
+            "type": "string",
+            "title": "Spot"
+          },
+          "contract_value": {
+            "type": "string",
+            "title": "Contract Value"
+          },
+          "closing": {
+            "type": "string",
+            "title": "Closing"
+          },
+          "opening": {
+            "type": "string",
+            "title": "Opening"
+          },
+          "realized_result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Realized Result"
+          },
+          "guarantee_change": {
+            "type": "string",
+            "title": "Guarantee Change"
+          },
+          "guarantee": {
+            "type": "string",
+            "title": "Guarantee"
+          },
+          "cash_after": {
+            "type": "string",
+            "title": "Cash After"
+          },
+          "quantity_after": {
+            "type": "string",
+            "title": "Quantity After"
+          },
+          "rise_result": {
+            "type": "string",
+            "title": "Rise Result"
+          },
+          "fall_result": {
+            "type": "string",
+            "title": "Fall Result"
+          },
+          "fund_room": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundRoomDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order",
+          "code",
+          "refusal",
+          "price",
+          "spot",
+          "contract_value",
+          "closing",
+          "opening",
+          "realized_result",
+          "guarantee_change",
+          "guarantee",
+          "cash_after",
+          "quantity_after",
+          "rise_result",
+          "fall_result",
+          "fund_room"
+        ],
+        "title": "FutureContractPreviewDTO"
+      },
+      "FutureContractPreviewEventDTO": {
+        "properties": {
+          "preview": {
+            "$ref": "#/components/schemas/FutureContractPreviewDTO"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "preview",
+          "account"
+        ],
+        "title": "FutureContractPreviewEventDTO",
+        "description": "A prévia recalculada do último pedido de ordem de contrato futuro do cliente."
+      },
+      "FutureContractQuoteDTO": {
+        "properties": {
+          "contract": {
+            "$ref": "#/components/schemas/FutureContract"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "sessions_left": {
+            "type": "integer",
+            "title": "Sessions Left"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "buy_price": {
+            "type": "string",
+            "title": "Buy Price"
+          },
+          "sell_price": {
+            "type": "string",
+            "title": "Sell Price"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          },
+          "spot": {
+            "type": "string",
+            "title": "Spot"
+          },
+          "contract_value": {
+            "type": "string",
+            "title": "Contract Value"
+          },
+          "guarantee": {
+            "type": "string",
+            "title": "Guarantee"
+          },
+          "per_percent": {
+            "type": "string",
+            "title": "Per Percent"
+          },
+          "held_quantity": {
+            "type": "string",
+            "title": "Held Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contract",
+          "code",
+          "expiry",
+          "sessions_left",
+          "price",
+          "buy_price",
+          "sell_price",
+          "unit_price",
+          "spot",
+          "contract_value",
+          "guarantee",
+          "per_percent",
+          "held_quantity"
+        ],
+        "title": "FutureContractQuoteDTO",
+        "description": "Um vencimento de contrato futuro, com o preço de agora e o que a conta tem dele."
+      },
+      "FutureContractsPageDTO": {
+        "properties": {
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "contracts": {
+            "items": {
+              "$ref": "#/components/schemas/FutureContractQuoteDTO"
+            },
+            "type": "array",
+            "title": "Contracts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refusal",
+          "contracts"
+        ],
+        "title": "FutureContractsPageDTO"
+      },
+      "FutureContractsUpdateEventDTO": {
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/FutureContractsPageDTO"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page",
+          "account"
+        ],
+        "title": "FutureContractsUpdateEventDTO",
+        "description": "Os contratos futuros à venda no pregão, com o que a conta tem de cada um."
       },
       "FutureParamsDTO": {
         "properties": {
@@ -42425,6 +43761,605 @@
         ],
         "title": "OperationsReportDTO"
       },
+      "OptionExpiryDTO": {
+        "properties": {
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "sessions_left": {
+            "type": "integer",
+            "title": "Sessions Left"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/OptionSeriesDTO"
+            },
+            "type": "array",
+            "title": "Series"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expiry",
+          "sessions_left",
+          "series"
+        ],
+        "title": "OptionExpiryDTO"
+      },
+      "OptionKind": {
+        "type": "string",
+        "enum": [
+          "CALL",
+          "PUT"
+        ],
+        "title": "OptionKind",
+        "description": "A opção de compra (call) e a opção de venda (put)."
+      },
+      "OptionOrderDTO-Input": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "maxLength": 12,
+            "title": "Ticker"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OptionKind"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "strike": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Strike"
+          },
+          "action": {
+            "$ref": "#/components/schemas/OrderAction"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "kind",
+          "expiry",
+          "strike",
+          "action",
+          "quantity"
+        ],
+        "title": "OptionOrderDTO"
+      },
+      "OptionOrderDTO-Output": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "maxLength": 12,
+            "title": "Ticker"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OptionKind"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "strike": {
+            "type": "string",
+            "title": "Strike"
+          },
+          "action": {
+            "$ref": "#/components/schemas/OrderAction"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "kind",
+          "expiry",
+          "strike",
+          "action",
+          "quantity"
+        ],
+        "title": "OptionOrderDTO"
+      },
+      "OptionPositionDTO": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OptionKind"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "sessions_left": {
+            "type": "integer",
+            "title": "Sessions Left"
+          },
+          "strike": {
+            "type": "string",
+            "title": "Strike"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "covered": {
+            "type": "string",
+            "title": "Covered"
+          },
+          "naked": {
+            "type": "string",
+            "title": "Naked"
+          },
+          "protected_shares": {
+            "type": "string",
+            "title": "Protected Shares"
+          },
+          "spot": {
+            "type": "string",
+            "title": "Spot"
+          },
+          "entry_price": {
+            "type": "string",
+            "title": "Entry Price"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "guarantee": {
+            "type": "string",
+            "title": "Guarantee"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "ticker",
+          "kind",
+          "expiry",
+          "sessions_left",
+          "strike",
+          "quantity",
+          "covered",
+          "naked",
+          "protected_shares",
+          "spot",
+          "entry_price",
+          "price",
+          "value",
+          "result",
+          "guarantee"
+        ],
+        "title": "OptionPositionDTO"
+      },
+      "OptionPreviewDTO": {
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/OptionOrderDTO-Output"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "spot": {
+            "type": "string",
+            "title": "Spot"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "premium": {
+            "type": "string",
+            "title": "Premium"
+          },
+          "closing": {
+            "type": "string",
+            "title": "Closing"
+          },
+          "opening": {
+            "type": "string",
+            "title": "Opening"
+          },
+          "realized_result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Realized Result"
+          },
+          "covered": {
+            "type": "string",
+            "title": "Covered"
+          },
+          "naked": {
+            "type": "string",
+            "title": "Naked"
+          },
+          "guarantee_change": {
+            "type": "string",
+            "title": "Guarantee Change"
+          },
+          "guarantee": {
+            "type": "string",
+            "title": "Guarantee"
+          },
+          "cash_after": {
+            "type": "string",
+            "title": "Cash After"
+          },
+          "exercise_chance": {
+            "type": "string",
+            "title": "Exercise Chance"
+          },
+          "gain_chance": {
+            "type": "string",
+            "title": "Gain Chance"
+          },
+          "quantity_after": {
+            "type": "string",
+            "title": "Quantity After"
+          },
+          "payoff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PayoffDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "with_shares": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SharesPayoffDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fund_room": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundRoomDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order",
+          "code",
+          "refusal",
+          "spot",
+          "price",
+          "premium",
+          "closing",
+          "opening",
+          "realized_result",
+          "covered",
+          "naked",
+          "guarantee_change",
+          "guarantee",
+          "cash_after",
+          "exercise_chance",
+          "gain_chance",
+          "quantity_after",
+          "payoff",
+          "with_shares",
+          "fund_room"
+        ],
+        "title": "OptionPreviewDTO"
+      },
+      "OptionPreviewEventDTO": {
+        "properties": {
+          "preview": {
+            "$ref": "#/components/schemas/OptionPreviewDTO"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "preview",
+          "account"
+        ],
+        "title": "OptionPreviewEventDTO",
+        "description": "A prévia recalculada do último pedido de ordem de opção do cliente."
+      },
+      "OptionSeriesDTO": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OptionKind"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry"
+          },
+          "strike": {
+            "type": "string",
+            "title": "Strike"
+          },
+          "distance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance"
+          },
+          "distance_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Label"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "buy_price": {
+            "type": "string",
+            "title": "Buy Price"
+          },
+          "sell_price": {
+            "type": "string",
+            "title": "Sell Price"
+          },
+          "strike_gap": {
+            "type": "string",
+            "title": "Strike Gap"
+          },
+          "exercise_chance": {
+            "type": "string",
+            "title": "Exercise Chance"
+          },
+          "buy_gain_chance": {
+            "type": "string",
+            "title": "Buy Gain Chance"
+          },
+          "sell_gain_chance": {
+            "type": "string",
+            "title": "Sell Gain Chance"
+          },
+          "guarantee_per_lot": {
+            "type": "string",
+            "title": "Guarantee Per Lot"
+          },
+          "held_quantity": {
+            "type": "string",
+            "title": "Held Quantity"
+          },
+          "held_covered": {
+            "type": "string",
+            "title": "Held Covered"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "kind",
+          "expiry",
+          "strike",
+          "distance",
+          "distance_label",
+          "price",
+          "buy_price",
+          "sell_price",
+          "strike_gap",
+          "exercise_chance",
+          "buy_gain_chance",
+          "sell_gain_chance",
+          "guarantee_per_lot",
+          "held_quantity",
+          "held_covered"
+        ],
+        "title": "OptionSeriesDTO",
+        "description": "Uma série de opções de uma ação, com os preços de agora e o que a conta tem dela."
+      },
+      "OptionSeriesEventDTO": {
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/OptionSeriesPageDTO"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page",
+          "account"
+        ],
+        "title": "OptionSeriesEventDTO",
+        "description": "A tabela de séries da ação no pregão, para quem a tem aberta."
+      },
+      "OptionSeriesPageDTO": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "missing_sessions": {
+            "type": "integer",
+            "title": "Missing Sessions"
+          },
+          "spot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spot"
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "lot": {
+            "type": "string",
+            "title": "Lot"
+          },
+          "shares": {
+            "type": "string",
+            "title": "Shares"
+          },
+          "free_shares": {
+            "type": "string",
+            "title": "Free Shares"
+          },
+          "expiries": {
+            "items": {
+              "$ref": "#/components/schemas/OptionExpiryDTO"
+            },
+            "type": "array",
+            "title": "Expiries"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "refusal",
+          "missing_sessions",
+          "spot",
+          "volatility",
+          "rate",
+          "lot",
+          "shares",
+          "free_shares",
+          "expiries"
+        ],
+        "title": "OptionSeriesPageDTO"
+      },
       "OrderAction": {
         "type": "string",
         "enum": [
@@ -43849,6 +45784,16 @@
             "title": "Short Value",
             "default": "0"
           },
+          "derivative_value": {
+            "type": "string",
+            "title": "Derivative Value",
+            "default": "0"
+          },
+          "derivative_guarantee": {
+            "type": "string",
+            "title": "Derivative Guarantee",
+            "default": "0"
+          },
           "total_locked": {
             "type": "string",
             "title": "Total Locked",
@@ -43884,6 +45829,8 @@
           "total_debt",
           "margin_loan",
           "short_value",
+          "derivative_value",
+          "derivative_guarantee",
           "total_locked",
           "equity_by_class"
         ],
@@ -43959,6 +45906,76 @@
           "amount"
         ],
         "title": "PayerAmountDTO"
+      },
+      "PayoffDTO": {
+        "properties": {
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/PayoffPointDTO"
+            },
+            "type": "array",
+            "title": "Outcomes"
+          },
+          "line": {
+            "items": {
+              "$ref": "#/components/schemas/PayoffPointDTO"
+            },
+            "type": "array",
+            "title": "Line"
+          },
+          "max_loss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Loss"
+          },
+          "break_even": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Even"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcomes",
+          "line",
+          "max_loss",
+          "break_even"
+        ],
+        "title": "PayoffDTO",
+        "description": "Uma leitura do que acontece no vencimento."
+      },
+      "PayoffPointDTO": {
+        "properties": {
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "result"
+        ],
+        "title": "PayoffPointDTO",
+        "description": "O resultado, em reais, se a ação terminar o vencimento a `price`."
       },
       "PayrollLoanDTO": {
         "properties": {
@@ -44316,6 +46333,7 @@
           "OVERDUE_INSTALLMENT",
           "NEGATIVE_CASH",
           "MARGIN_CALL",
+          "DERIVATIVE_CALL",
           "IMPEACHMENT_RISK",
           "CASH_SHORT",
           "STRATEGY_ERROR",
@@ -45923,6 +47941,16 @@
             "title": "Short Value",
             "default": "0"
           },
+          "derivative_value": {
+            "type": "string",
+            "title": "Derivative Value",
+            "default": "0"
+          },
+          "derivative_guarantee": {
+            "type": "string",
+            "title": "Derivative Guarantee",
+            "default": "0"
+          },
           "total_locked": {
             "type": "string",
             "title": "Total Locked",
@@ -45962,6 +47990,8 @@
           "total_debt",
           "margin_loan",
           "short_value",
+          "derivative_value",
+          "derivative_guarantee",
           "total_locked",
           "equity_by_class",
           "total_provided"
@@ -45981,6 +48011,11 @@
           "reserved": {
             "type": "string",
             "title": "Reserved"
+          },
+          "covering": {
+            "type": "string",
+            "title": "Covering",
+            "default": "0"
           },
           "total_cost": {
             "type": "string",
@@ -46070,6 +48105,7 @@
           "ticker",
           "size",
           "reserved",
+          "covering",
           "total_cost",
           "avg_price",
           "current_price",
@@ -46126,6 +48162,11 @@
             "type": "string",
             "title": "Reserved"
           },
+          "covering": {
+            "type": "string",
+            "title": "Covering",
+            "default": "0"
+          },
           "total_cost": {
             "type": "string",
             "title": "Total Cost"
@@ -46177,6 +48218,7 @@
           "ticker",
           "size",
           "reserved",
+          "covering",
           "total_cost",
           "avg_price",
           "current_price",
@@ -48536,6 +50578,27 @@
           "order_preview": {
             "$ref": "#/components/schemas/OrderPreviewEventDTO"
           },
+          "option_series": {
+            "$ref": "#/components/schemas/OptionSeriesEventDTO"
+          },
+          "option_preview": {
+            "$ref": "#/components/schemas/OptionPreviewEventDTO"
+          },
+          "future_contracts_update": {
+            "$ref": "#/components/schemas/FutureContractsUpdateEventDTO"
+          },
+          "future_contract_preview": {
+            "$ref": "#/components/schemas/FutureContractPreviewEventDTO"
+          },
+          "derivative_positions_update": {
+            "$ref": "#/components/schemas/DerivativePositionsEventDTO"
+          },
+          "derivative_call": {
+            "$ref": "#/components/schemas/DerivativeCallEventDTO"
+          },
+          "derivative_closed": {
+            "$ref": "#/components/schemas/DerivativeClosedEventDTO"
+          },
           "indicators_update": {
             "$ref": "#/components/schemas/IndicatorsUpdateEventDTO"
           },
@@ -48683,6 +50746,13 @@
           "order_updated",
           "order_book_snapshot",
           "order_preview",
+          "option_series",
+          "option_preview",
+          "future_contracts_update",
+          "future_contract_preview",
+          "derivative_positions_update",
+          "derivative_call",
+          "derivative_closed",
           "indicators_update",
           "candle_patterns_update",
           "ibovespa_update",
@@ -49889,6 +51959,11 @@
             "title": "Margin Spread",
             "default": "0.04"
           },
+          "derivatives_enabled": {
+            "type": "boolean",
+            "title": "Derivatives Enabled",
+            "default": false
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -50069,6 +52144,7 @@
           "short_rental_rate",
           "lending_income_rate",
           "margin_spread",
+          "derivatives_enabled",
           "government_enabled",
           "funds_enabled",
           "fund_max_management_fee",
@@ -50881,6 +52957,49 @@
         "title": "SettingsResponse",
         "description": "As preferências do usuário mais o modo debug do servidor, só leitura."
       },
+      "SettlementDTO": {
+        "properties": {
+          "session": {
+            "type": "string",
+            "format": "date",
+            "title": "Session"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session",
+          "value"
+        ],
+        "title": "SettlementDTO"
+      },
+      "SharesPayoffDTO": {
+        "properties": {
+          "shares": {
+            "type": "string",
+            "title": "Shares"
+          },
+          "with_option": {
+            "$ref": "#/components/schemas/PayoffDTO"
+          },
+          "shares_only": {
+            "$ref": "#/components/schemas/PayoffDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "shares",
+          "with_option",
+          "shares_only"
+        ],
+        "title": "SharesPayoffDTO",
+        "description": "As duas leituras de quem tem as ações à vista, contadas a partir do preço de hoje."
+      },
       "SignalDTO": {
         "properties": {
           "errors": {
@@ -51205,6 +53324,11 @@
             "title": "Margin Spread",
             "default": "0.04"
           },
+          "derivatives_enabled": {
+            "type": "boolean",
+            "title": "Derivatives Enabled",
+            "default": false
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -51312,6 +53436,7 @@
           "short_rental_rate",
           "lending_income_rate",
           "margin_spread",
+          "derivatives_enabled",
           "government_enabled",
           "funds_enabled",
           "fund_max_management_fee",
@@ -51581,6 +53706,11 @@
             "title": "Margin Spread",
             "default": "0.04"
           },
+          "derivatives_enabled": {
+            "type": "boolean",
+            "title": "Derivatives Enabled",
+            "default": false
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -51849,6 +53979,11 @@
             "title": "Margin Spread",
             "default": "0.04"
           },
+          "derivatives_enabled": {
+            "type": "boolean",
+            "title": "Derivatives Enabled",
+            "default": false
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -51952,6 +54087,7 @@
           "short_rental_rate",
           "lending_income_rate",
           "margin_spread",
+          "derivatives_enabled",
           "government_enabled",
           "funds_enabled",
           "fund_max_management_fee",
@@ -52213,6 +54349,16 @@
           "margin_loan": {
             "type": "string",
             "title": "Margin Loan"
+          },
+          "derivative_value": {
+            "type": "string",
+            "title": "Derivative Value",
+            "default": "0"
+          },
+          "derivative_guarantee": {
+            "type": "string",
+            "title": "Derivative Guarantee",
+            "default": "0"
           }
         },
         "additionalProperties": false,
@@ -52230,7 +54376,9 @@
           "equity_by_class",
           "short_value",
           "collateral_cash",
-          "margin_loan"
+          "margin_loan",
+          "derivative_value",
+          "derivative_guarantee"
         ],
         "title": "SnapshotDTO",
         "description": "A linha do dia do jogador: o motor monta tudo, e o caixa e o aporte são os do motor."
@@ -58786,6 +60934,11 @@
             "title": "Margin Spread",
             "default": "0.04"
           },
+          "derivatives_enabled": {
+            "type": "boolean",
+            "title": "Derivatives Enabled",
+            "default": false
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -59666,6 +61819,9 @@
       "name": "Tesouro"
     },
     {
+      "name": "Opções e futuros"
+    },
+    {
       "name": "Gráfico"
     },
     {
@@ -59746,6 +61902,7 @@
         "Renda variável",
         "Renda fixa",
         "Tesouro",
+        "Opções e futuros",
         "Gráfico",
         "Estratégias automáticas",
         "Backtest",

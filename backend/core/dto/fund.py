@@ -289,7 +289,13 @@ type FundHolderKind = Literal["player", "bot", "maker"]
 # As classes em que a gestora mantém patrimônio: o Tesouro à parte da renda fixa de crédito,
 # e o caixa separado pelas ordens pendentes e pela garantia das vendas a descoberto
 type FundHoldingClass = Literal[
-    "cash", "stocks", "fixed_income", "treasury", "reserved", "collateral"
+    "cash",
+    "stocks",
+    "fixed_income",
+    "treasury",
+    "derivatives",
+    "reserved",
+    "collateral",
 ]
 type FundMovementType = Literal[
     "contribution",
@@ -354,6 +360,8 @@ class FundReportDTO(BaseDTO):
     # O empréstimo da compra com margem e o valor das ações vendidas a descoberto naquele pregão
     margin_loan: Decimal
     short_obligation: Decimal
+    # O que se devia nas opções vendidas e nos contratos futuros naquele pregão
+    derivative_obligation: Decimal
 
 
 class FundSeriesPointDTO(BaseDTO):
@@ -387,6 +395,8 @@ class FundFeesDTO(BaseDTO):
     margin_loan: Decimal
     # O valor de hoje das ações que a gestora vendeu a descoberto e tem de devolver
     short_obligation: Decimal
+    # O que custa hoje recomprar as opções vendidas e acertar os contratos futuros
+    derivative_obligation: Decimal
 
 
 class FundDistributionPlanDTO(BaseDTO):

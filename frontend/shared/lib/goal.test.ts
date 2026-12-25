@@ -33,6 +33,8 @@ const point = (snapshot_date: string, total_networth: string): PortfolioHistoryP
   total_debt: "0",
   margin_loan: "0",
   short_value: "0",
+  derivative_value: "0",
+  derivative_guarantee: "0",
   total_locked: "0",
   equity_by_class: null,
   total_provided: "0",

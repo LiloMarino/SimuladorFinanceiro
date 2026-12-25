@@ -51,6 +51,7 @@ from backend.core.sectors import allocate_by_sector
 from backend.core.utils import format_quantity, ratio, required
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.credit.credit_book import CreditBook
+from backend.features.derivatives.desk import DerivativesDesk
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
 )
@@ -85,6 +86,7 @@ from backend.features.variable_income.entities.order import (
 )
 from backend.features.variable_income.entities.position import (
     Position,
+    covering_shares_refusal,
     lent_shares_refusal,
 )
 from backend.features.variable_income.income_tax import (
@@ -121,6 +123,10 @@ class BalanceSheet(NamedTuple):
     short_value: Decimal
     collateral_cash: Decimal
     margin_loan: Decimal
+    # As opções e os contratos futuros: o valor deles (a opção vendida entra negativa)
+    # e a garantia em dinheiro
+    derivative_value: Decimal
+    derivative_guarantee: Decimal
 
 
 # O que o toast do resgate automático diz que foi coberto
@@ -141,6 +147,10 @@ COVER_REASONS: dict[CashflowEventType, str] = {
     CashflowEventType.LEVERAGE_FORCED_BUYBACK: "a recompra forçada da venda a descoberto",
     CashflowEventType.STOCK_COVER: "a recompra da venda a descoberto",
     CashflowEventType.LEVERAGE_LOAN_PAYMENT: "o empréstimo da compra com margem",
+    CashflowEventType.OPTION_BUY_FORCED: "a recompra forçada da opção vendida",
+    CashflowEventType.OPTION_EXPIRY_PAID: "o vencimento da opção vendida",
+    CashflowEventType.DERIVATIVE_GUARANTEE_LOCK: "a garantia da opção ou do contrato futuro",
+    CashflowEventType.FUTURE_LOSS: "o acerto do contrato futuro",
 }
 
 
@@ -176,6 +186,8 @@ class SimulationEngine:
         self.fixed_broker = FixedBroker(self, self._lock)
         self.credit_book = CreditBook(self, self._lock)
         self.leverage = LeverageDesk(self, self._lock)
+        self.derivatives = DerivativesDesk(self, self._lock)
+        self.broker.covering_of = self.derivatives.covering
         # O resgate e a cobertura alcançam só a renda fixa acima do bloqueio das operações alavancadas
         self.fixed_broker.blocked_source = self.leverage.fi_blocked
         self.fixed_income_market = FixedIncomeMarket(
@@ -606,9 +618,11 @@ class SimulationEngine:
                 self.matching_engine.cancel_ticker(tickers[stock_id])
         closes = {c.ticker: to_decimal(c.close) for c in candles}
         classes = {ticker: stock.asset_class for ticker, stock in self.stocks.items()}
-        return self.broker.apply_corporate_events(
+        applied = self.broker.apply_corporate_events(
             events, tickers, classes, closes, client_ids
         )
+        self.derivatives.apply_corporate_events(events, tickers, client_ids)
+        return applied
 
     def move_leverage_cash(
         self,
@@ -618,6 +632,16 @@ class SimulationEngine:
         ticker: str,
     ) -> None:
         """Movimento de caixa de uma operação alavancada, gravado com o ativo para refazer o livro."""
+        self._move_cash(client_id, delta, event_type, ticker=ticker)
+
+    def move_derivative_cash(
+        self,
+        client_id: UUID,
+        delta: Decimal,
+        event_type: CashflowEventType,
+        ticker: str | None,
+    ) -> None:
+        """Movimento de caixa de uma opção (com o ativo) ou de um contrato futuro."""
         self._move_cash(client_id, delta, event_type, ticker=ticker)
 
     def record_leverage(
@@ -877,7 +901,7 @@ class SimulationEngine:
 
     def assess_income_tax(self, player_id: int) -> list[MonthlyTax]:
         ledger, events = self._tax_books(player_id)
-        return self._assess(events, self.current_date, ledger)
+        return self._assess(player_id, events, self.current_date, ledger)
 
     def _tax_books(
         self, player_id: int
@@ -899,6 +923,7 @@ class SimulationEngine:
                 self.tax_policy_on,
                 self.classification,
                 ledger,
+                self.derivatives.tax_results(player_id),
             )
             if ledger:
                 self._tax_ledgers[player_id] = ledger
@@ -912,6 +937,7 @@ class SimulationEngine:
 
     def _assess(
         self,
+        player_id: int,
         events: Sequence[EquityEventDTO],
         today: date,
         ledger: TaxLedger | None,
@@ -923,6 +949,7 @@ class SimulationEngine:
             self.tax_policy_on,
             self.classification,
             ledger,
+            self.derivatives.tax_results(player_id),
         )
 
     def asset_class(self, ticker: str) -> AssetClass | None:
@@ -982,6 +1009,10 @@ class SimulationEngine:
                 position = self.broker.get_positions(order.client_id).get(order.ticker)
                 if position is not None and position.lent > 0:
                     raise UnprocessableEntityError(lent_shares_refusal(position.lent))
+                if position is not None and position.covering > 0:
+                    raise UnprocessableEntityError(
+                        covering_shares_refusal(position.covering)
+                    )
                 raise UnprocessableEntityError("Não há quantidade livre para vender")
             order.size = order.remaining = size
             return
@@ -1074,6 +1105,8 @@ class SimulationEngine:
         try:
             if plan.side is LeveragedSide.SHORT:
                 self.leverage.require_free_shares(client_id, ticker, quantity)
+            else:
+                self.leverage.require_no_covering(client_id, ticker)
             self.leverage.validate_open(client_id, plan)
         except InsufficentCashError:
             refusal = refusal or (
@@ -1272,8 +1305,10 @@ class SimulationEngine:
             impact_factor=self.impact_factor_on(ticker, self.current_date),
         )
         today = self.current_date
-        without = _month(self._assess(events, today, ledger), today)
-        with_sale = _month(self._assess([*events, sale], today, ledger), today)
+        without = _month(self._assess(player_id, events, today, ledger), today)
+        with_sale = _month(
+            self._assess(player_id, [*events, sale], today, ledger), today
+        )
         return preview.model_copy(
             update={
                 "profit": (price - position.avg_price) * quantity,
@@ -1396,12 +1431,14 @@ class SimulationEngine:
             return equity, fixed, self._cash[client_id]
 
     def _equity_term(self, client_id: UUID, equity: Iterable[PositionDTO]) -> Decimal:
-        """O termo de ações do patrimônio: o valor das posições (a venda a descoberto entra negativa), mais a garantia em caixa, menos o empréstimo da margem."""
+        """O termo de ações do patrimônio: o valor das posições (a venda a descoberto entra negativa), mais a garantia em caixa, menos o empréstimo da margem, mais as opções e os contratos futuros com a garantia deles."""
         positions = sum((p.current_value for p in equity), Decimal(0))
         return (
             positions
             + self.leverage.collateral_cash(client_id)
             - self.leverage.loans(client_id)
+            + self.derivatives.value(client_id)
+            + self.derivatives.guarantee(client_id)
         )
 
     @staticmethod
@@ -1450,6 +1487,8 @@ class SimulationEngine:
             short_value=short_value,
             collateral_cash=self.leverage.collateral_cash(client_id),
             margin_loan=self.leverage.loans(client_id),
+            derivative_value=self.derivatives.value(client_id),
+            derivative_guarantee=self.derivatives.guarantee(client_id),
         )
 
     def liquid_wealth(self, client_id: UUID) -> Decimal:

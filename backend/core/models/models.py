@@ -68,6 +68,7 @@ from backend.core.enum import (
     CreditGrade,
     Currency,
     DataOrigin,
+    DerivativeEventType,
     DrawingKind,
     EquityEventType,
     FixedIncomeEventType,
@@ -80,12 +81,14 @@ from backend.core.enum import (
     FundDirectedIssuanceStatus,
     FundIssuanceKind,
     FundRiskType,
+    FutureContract,
     GovernmentEventType,
     HouseResult,
     IndicatorSeries,
     LifeEventKey,
     LoanKind,
     NewsType,
+    OptionKind,
     OrderAction,
     OrderType,
     PlayerKind,
@@ -798,6 +801,74 @@ class EventEquity(Base):
     )
 
 
+class EventDerivative(Base):
+    """Os eventos de opções e de contratos futuros; a posição é a soma deles."""
+
+    __tablename__ = "event_derivative"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="event_derivative_simulation_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["stock_id"],
+            ["stocks.id"],
+            onupdate="CASCADE",
+            name="event_derivative_stock_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="event_derivative_player_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="event_derivative_pkey"),
+        # A linha é de uma opção (ação, tipo e preço combinado) ou de um contrato futuro
+        CheckConstraint(
+            "(stock_id IS NULL) = (contract IS NOT NULL)"
+            " AND (stock_id IS NULL) = (option_kind IS NULL)"
+            " AND (stock_id IS NULL) = (strike IS NULL)",
+            name="event_derivative_asset_check",
+        ),
+        Index(
+            "event_derivative_simulation_player_idx",
+            "simulation_id",
+            "player_id",
+            "event_date",
+        ),
+    )
+
+    id: Mapped[int] = _identity_key(BigInteger)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    stock_id: Mapped[int | None] = mapped_column(Integer)
+    event_type: Mapped[str] = mapped_column(
+        _native_enum(DerivativeEventType, "derivative_event_type"), nullable=False
+    )
+    option_kind: Mapped[str | None] = mapped_column(
+        _native_enum(OptionKind, "option_kind")
+    )
+    contract: Mapped[str | None] = mapped_column(
+        _native_enum(FutureContract, "future_contract")
+    )
+    expiry: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    strike: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    code: Mapped[str] = mapped_column(Text, nullable=False)
+    quantity: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
+    covered: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
+    cost: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    mark: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    guarantee: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    shortfall: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    result: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+
+
 class EventFixedIncome(Base):
     __tablename__ = "event_fixed_income"
     __table_args__ = (
@@ -1159,10 +1230,11 @@ SNAPSHOT_EQUITY_COLUMNS = {
     asset_class: f"equity_{asset_class.value.lower()}" for asset_class in AssetClass
 }
 _SNAPSHOT_EQUITY_PARTS = " + ".join(SNAPSHOT_EQUITY_COLUMNS.values())
-# O termo de ações do patrimônio: o que possui, a venda a descoberto (negativa) e a
-# garantia, menos o empréstimo da margem
+# O termo de ações do patrimônio: o que possui, a venda a descoberto (negativa), a
+# garantia, as opções e futuros e a garantia deles, menos o empréstimo da margem
 _SNAPSHOT_EQUITY_TOTAL = (
     f"{_SNAPSHOT_EQUITY_PARTS} + short_value + collateral_cash - margin_loan"
+    " + derivative_value + derivative_guarantee"
 )
 # O patrimônio é a soma inteira das parcelas: o Postgres não deixa uma coluna gerada citar outra
 _SNAPSHOT_NETWORTH_TOTAL = (
@@ -1298,6 +1370,14 @@ class Snapshots(Base):
     )
     # O empréstimo da margem, que subtrai do patrimônio
     margin_loan: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False, server_default=text("0")
+    )
+    # As opções compradas menos as vendidas, ao preço do dia, e o futuro sem acerto
+    derivative_value: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False, server_default=text("0")
+    )
+    # A garantia em caixa das opções vendidas e dos contratos futuros
+    derivative_guarantee: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
     # Os totais são do banco: a soma das parcelas acima

@@ -70,6 +70,8 @@ class PortfolioRepository:
                 total_debt=row.total_debt,
                 margin_loan=row.margin_loan,
                 short_value=row.short_value,
+                derivative_value=row.derivative_value,
+                derivative_guarantee=row.derivative_guarantee,
                 total_locked=row.total_locked,
                 equity_by_class=row.equity_by_class,
             )

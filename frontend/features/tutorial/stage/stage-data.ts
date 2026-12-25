@@ -80,6 +80,7 @@ export const STAGE_POSITION: Position = {
   ticker: "PETR4",
   size: "100",
   reserved: "0",
+  covering: "0",
   total_cost: "3812.00",
   avg_price: "38.12",
   current_price: "38.12",

@@ -104,6 +104,8 @@ class StatisticsRepository:
             Snapshots.total_debt,
             Snapshots.margin_loan,
             Snapshots.short_value,
+            Snapshots.derivative_value,
+            Snapshots.derivative_guarantee,
             Snapshots.total_locked,
         ).where(Snapshots.simulation_id.in_(simulation_ids))
         if until is None:
@@ -147,6 +149,8 @@ class StatisticsRepository:
             debt,
             margin_loan,
             short_value,
+            derivative_value,
+            derivative_guarantee,
             locked,
         ) in snapshots:
             grouped[(sim_id, player_id)].append(
@@ -160,6 +164,8 @@ class StatisticsRepository:
                     total_debt=debt,
                     margin_loan=margin_loan,
                     short_value=short_value,
+                    derivative_value=derivative_value,
+                    derivative_guarantee=derivative_guarantee,
                     total_locked=locked,
                 )
             )

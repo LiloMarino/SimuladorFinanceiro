@@ -29,6 +29,15 @@ from backend.core.dto.candle_challenge import (
 from backend.core.dto.candle_patterns import CandlePatternsUpdateDTO
 from backend.core.dto.chart import IbovespaPointDTO
 from backend.core.dto.credit import CreditOverviewDTO
+from backend.core.dto.derivative import (
+    ClosedDerivativeDTO,
+    DerivativeCallDTO,
+    DerivativePositionsDTO,
+    FutureContractPreviewDTO,
+    FutureContractsPageDTO,
+    OptionPreviewDTO,
+    OptionSeriesPageDTO,
+)
 from backend.core.dto.dividends import AssetCorporateEventsDTO
 from backend.core.dto.economy import EconomyPanelDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO, FixedIncomeOfferDTO
@@ -451,6 +460,56 @@ class MarginCallEventDTO(BaseDTO):
     account: int | None
 
 
+class OptionSeriesEventDTO(BaseDTO):
+    """A tabela de séries da ação no pregão, para quem a tem aberta."""
+
+    page: OptionSeriesPageDTO
+    # A conta em que a tela está (id da gestora; nulo é a pessoal)
+    account: int | None
+
+
+class OptionPreviewEventDTO(BaseDTO):
+    """A prévia recalculada do último pedido de ordem de opção do cliente."""
+
+    preview: OptionPreviewDTO
+    account: int | None
+
+
+class FutureContractsUpdateEventDTO(BaseDTO):
+    """Os contratos futuros à venda no pregão, com o que a conta tem de cada um."""
+
+    page: FutureContractsPageDTO
+    account: int | None
+
+
+class FutureContractPreviewEventDTO(BaseDTO):
+    """A prévia recalculada do último pedido de ordem de contrato futuro do cliente."""
+
+    preview: FutureContractPreviewDTO
+    account: int | None
+
+
+class DerivativePositionsEventDTO(BaseDTO):
+    """As opções e os contratos futuros da conta no pregão."""
+
+    positions: DerivativePositionsDTO
+    account: int | None
+
+
+class DerivativeCallEventDTO(BaseDTO):
+    """A chamada de garantia aberta ou refeita ao fechamento."""
+
+    call: DerivativeCallDTO
+    account: int | None
+
+
+class DerivativeClosedEventDTO(BaseDTO):
+    """A conta de uma posição encerrada pelo jogo: vencimento ou fechamento forçado."""
+
+    closed: ClosedDerivativeDTO
+    account: int | None
+
+
 class DividendLineDTO(BaseDTO):
     ticker: str
     amount: Decimal
@@ -747,6 +806,13 @@ class RealtimeEventCatalog(BaseDTO):
     order_updated: OrderEventDTO
     order_book_snapshot: OrderBookSnapshotEventDTO
     order_preview: OrderPreviewEventDTO
+    option_series: OptionSeriesEventDTO
+    option_preview: OptionPreviewEventDTO
+    future_contracts_update: FutureContractsUpdateEventDTO
+    future_contract_preview: FutureContractPreviewEventDTO
+    derivative_positions_update: DerivativePositionsEventDTO
+    derivative_call: DerivativeCallEventDTO
+    derivative_closed: DerivativeClosedEventDTO
     indicators_update: IndicatorsUpdateEventDTO
     candle_patterns_update: CandlePatternsUpdateDTO
     ibovespa_update: IbovespaUpdateEventDTO

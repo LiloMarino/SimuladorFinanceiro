@@ -37,7 +37,10 @@ from backend.core.money import cents, round_cents
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_business_day
 from backend.core.utils.lazy_dict import LazyDict
-from backend.features.variable_income.entities.position import lent_shares_refusal
+from backend.features.variable_income.entities.position import (
+    covering_shares_refusal,
+    lent_shares_refusal,
+)
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine
@@ -58,6 +61,10 @@ RESERVED_SHARES_REFUSAL = (
 )
 
 # O motivo da recusa da compra com margem enquanto há venda a descoberto no ativo
+MARGIN_BUY_WHILE_COVERING_REFUSAL = (
+    "Recompre a opção de compra (call) que você vendeu antes de comprar este ativo "
+    "com margem."
+)
 MARGIN_BUY_WHILE_SHORT_REFUSAL = (
     "Recompre a venda a descoberto antes de comprar com margem"
 )
@@ -438,16 +445,27 @@ class LeverageDesk:
     def require_free_shares(
         self, client_id: UUID, ticker: str, quantity: Decimal
     ) -> None:
-        """A venda alavancada que passa das ações livres só segue sem ações reservadas por ordens no ativo nem emprestadas."""
+        """A venda alavancada que passa das ações livres só segue sem ações reservadas por ordens no ativo, emprestadas nem presas."""
         position = self._position(client_id, ticker)
-        if position is None or (position.reserved <= 0 and position.lent <= 0):
+        if position is None or not (
+            position.reserved > 0 or position.lent > 0 or position.covering > 0
+        ):
             return
         if quantity > position.free:
-            if position.lent > 0 and quantity <= max(
-                position.size - position.reserved, ZERO
-            ):
+            unreserved = max(position.size - position.reserved, ZERO)
+            if position.lent > 0 and quantity <= unreserved - position.covering:
                 raise UnprocessableEntityError(lent_shares_refusal(position.lent))
+            if position.covering > 0 and quantity <= unreserved:
+                raise UnprocessableEntityError(
+                    covering_shares_refusal(position.covering)
+                )
             raise UnprocessableEntityError(RESERVED_SHARES_REFUSAL)
+
+    def require_no_covering(self, client_id: UUID, ticker: str) -> None:
+        """A compra com margem só segue sem ações presas no ativo: as presas são compradas à vista."""
+        position = self._position(client_id, ticker)
+        if position is not None and position.covering > 0:
+            raise UnprocessableEntityError(MARGIN_BUY_WHILE_COVERING_REFUSAL)
 
     def require_no_short(self, client_id: UUID, ticker: str) -> None:
         """A compra com margem em ordem pendente só segue sem venda a descoberto no ativo."""

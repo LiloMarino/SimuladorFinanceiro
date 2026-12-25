@@ -146,6 +146,8 @@ class SimulationRulesRequest(BaseModel):
     margin_spread: Decimal = Field(
         default=Decimal("0.04"), ge=0, le=Decimal("0.20"), decimal_places=4
     )
+    # Opções e contratos futuros
+    derivatives_enabled: bool = False
     government_enabled: bool = False
     funds_enabled: bool = False
     life_enabled: bool = False

@@ -256,6 +256,63 @@ def test_the_break_events_go_down_as_events_that_move_the_same_cash(
     )
 
 
+def test_the_derivative_events_go_down_as_events_that_move_the_same_cash(
+    scratch_url: URL,
+) -> None:
+    """O caixa que as opções e os contratos futuros moveram continua movido no schema antigo."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "b7d2e4a91c05")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, last_simulated_at)"
+                " VALUES ('Liga', 1, '{}'::jsonb, now(), now())"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO players (simulation_id, kind, client_id, starting_cash)"
+                " SELECT id, 'FUND', gen_random_uuid(), 0 FROM simulations"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO stocks (ticker, name, asset_class, currency, origin)"
+                " VALUES ('AAAA3', 'Aaaa', 'STOCK', enum_first(NULL::currency),"
+                " enum_first(NULL::asset_origin))"
+            )
+        )
+        for event_type, has_stock in (
+            ("OPTION_BUY", True),
+            ("OPTION_EXPIRY_RECEIVED", True),
+            ("DERIVATIVE_GUARANTEE_LOCK", False),
+            ("FUTURE_GAIN", False),
+        ):
+            connection.execute(
+                text(
+                    "INSERT INTO event_cashflow (simulation_id, player_id, event_type, amount, event_date, stock_id)"
+                    " SELECT simulation_id, id, CAST(:event_type AS cashflow_event_type), 10, current_date,"
+                    " CASE WHEN :has_stock THEN (SELECT max(id) FROM stocks) END FROM players"
+                ),
+                {"event_type": event_type, "has_stock": has_stock},
+            )
+    engine.dispose()
+
+    command.downgrade(config, "c3a91f6b2d47")
+
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT string_agg(event_type::text, ',' ORDER BY id) FROM event_cashflow"
+            " WHERE stock_id IS NULL",
+        )
+        == "DEBUG_WITHDRAW,DEBUG_DEPOSIT,DEBUG_WITHDRAW,DEBUG_DEPOSIT"
+    )
+
+
 def test_the_new_catalog_migration_drops_the_removed_achievement_and_keeps_the_rest(
     scratch_url: URL,
 ) -> None:

@@ -68,6 +68,7 @@ export const settings: SimulationSettingsData = {
   short_rental_rate: "0.0300",
   lending_income_rate: "0.0100",
   margin_spread: "0.0400",
+  derivatives_enabled: false,
   government_enabled: false,
   funds_enabled: false,
   fund_max_management_fee: "0.0200",

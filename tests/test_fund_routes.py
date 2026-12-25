@@ -436,6 +436,7 @@ def _page(fund_id: int) -> FundDetailsDTO:
             loan_debt=zero,
             margin_loan=zero,
             short_obligation=zero,
+            derivative_obligation=zero,
         ),
         distribution=FundDistributionPlanDTO(
             rate=Decimal("0.95"),

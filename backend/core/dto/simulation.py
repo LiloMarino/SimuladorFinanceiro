@@ -212,6 +212,8 @@ class SimulationSettingsDTO(BaseDTO):
     margin_spread: Decimal = Field(
         default=Decimal("0.04"), ge=0, le=Decimal("0.20"), decimal_places=4
     )
+    # Opções e contratos futuros
+    derivatives_enabled: bool = False
     # Expansão Governo & Política: trava quando a partida começa
     government_enabled: bool = False
     # Expansão Gestoras: trava quando a partida começa

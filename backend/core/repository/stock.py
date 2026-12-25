@@ -29,6 +29,7 @@ from backend.core.enum import (
 )
 from backend.core.models.models import (
     ChartDrawings,
+    EventDerivative,
     EventEquity,
     HouseRecommendations,
     News,
@@ -794,6 +795,9 @@ class StockRepository:
         stock_id = select(Stock.id).where(Stock.ticker == ticker, catalog_only())
         citing = union(
             select(EventEquity.simulation_id).where(EventEquity.stock_id.in_(stock_id)),
+            select(EventDerivative.simulation_id).where(
+                EventDerivative.stock_id.in_(stock_id)
+            ),
             select(StrategyLog.simulation_id).where(StrategyLog.stock_id.in_(stock_id)),
             select(ChartDrawings.simulation_id).where(
                 ChartDrawings.stock_id.in_(stock_id)

@@ -17,6 +17,9 @@ class PatrimonialHistoryDTO(BaseDTO):
     margin_loan: Decimal = Decimal(0)
     # O valor das ações vendidas a descoberto, negativo, já somado em `total_equity`
     short_value: Decimal = Decimal(0)
+    # As opções e futuros ao preço do dia e a garantia deles, já somados em `total_equity`
+    derivative_value: Decimal = Decimal(0)
+    derivative_guarantee: Decimal = Decimal(0)
     # O saldo das contas travadas (o FGTS), já somado em `total_networth`
     total_locked: Decimal = Decimal(0)
     # A renda variável por tipo; nula na leitura que não a carrega

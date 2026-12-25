@@ -152,10 +152,16 @@ class Broker:
         # As ordens limitadas e stop pendentes de um jogador: a posição refeita dos eventos
         # volta com as ações que elas seguram reservadas
         self.pending_orders_of: Callable[[UUID], Iterable[Order]] | None = None
+        # As ações presas nas opções de compra vendidas da conta, por ativo
+        self.covering_of: Callable[[UUID, str], Decimal] | None = None
 
     def _load_client_positions(self, client_id: UUID) -> dict[str, Position]:
         """A posição dos eventos mais a reserva das vendas pendentes, que não é evento."""
         positions = load_positions(self._simulation_engine.simulation_id, client_id)
+        # As presas vêm antes das reservas: a ordem pendente só segura o que sobra
+        if self.covering_of is not None:
+            for ticker, position in positions.items():
+                position.covering = self.covering_of(client_id, ticker)
         if self.pending_orders_of is None:
             return positions
         for order in self.pending_orders_of(client_id):
@@ -170,6 +176,13 @@ class Broker:
             held = order.held_shares if order.leveraged else order.remaining
             position.reserve(min(held, position.free))
         return positions
+
+    def set_covering(self, client_id: UUID, ticker: str, quantity: Decimal) -> None:
+        """Guarda na posição as ações que as opções de compra vendidas prendem."""
+        with self._lock:
+            position = self._positions[client_id].get(ticker)
+            if position is not None:
+                position.covering = quantity
 
     def get_positions(self, client_id: UUID) -> dict[str, Position]:
         with self._lock:
@@ -566,6 +579,7 @@ class Broker:
         position = self._positions[order.client_id].get(order.ticker)
         if order.action == OrderAction.BUY:
             engine.leverage.require_no_short(order.client_id, order.ticker)
+            engine.leverage.require_no_covering(order.client_id, order.ticker)
             held_cash = OPENING_SHARE * reserved_price * order.size
         else:
             engine.leverage.require_free_shares(
@@ -897,6 +911,7 @@ class Broker:
             if after_cover < money_price * opened:
                 raise InsufficentCashError()
         elif opened > 0:
+            desk.require_no_covering(order.client_id, order.ticker)
             plan = desk.plan(
                 order.client_id,
                 order.ticker,

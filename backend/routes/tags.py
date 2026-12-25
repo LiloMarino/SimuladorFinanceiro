@@ -33,6 +33,7 @@ class ApiTag(StrEnum):
     VARIABLE_INCOME = "Renda variável", ApiBlock.MARKET
     FIXED_INCOME = "Renda fixa", ApiBlock.MARKET
     TREASURY = "Tesouro", ApiBlock.MARKET
+    DERIVATIVES = "Opções e futuros", ApiBlock.MARKET
     CHART = "Gráfico", ApiBlock.MARKET
     STRATEGIES = "Estratégias automáticas", ApiBlock.MARKET
     BACKTEST = "Backtest", ApiBlock.MARKET

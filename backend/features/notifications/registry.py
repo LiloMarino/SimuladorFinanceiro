@@ -434,6 +434,12 @@ PENDING: tuple[PendingSpec, ...] = (
         "Some quando a sua parte na operação volta a 30% ou mais, ou a operação fecha",
     ),
     PendingSpec(
+        PendingType.DERIVATIVE_CALL,
+        PendingSeverity.SEVERE,
+        "Chamada de garantia",
+        "Some quando o dinheiro cobre a garantia ou a posição fecha",
+    ),
+    PendingSpec(
         PendingType.IMPEACHMENT_RISK,
         PendingSeverity.SEVERE,
         "Risco de impeachment",

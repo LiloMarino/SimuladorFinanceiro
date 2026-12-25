@@ -12,6 +12,14 @@ def lent_shares_refusal(lent: Decimal) -> str:
     return f"{format_quantity(lent)} ações estão emprestadas; peça a devolução."
 
 
+def covering_shares_refusal(covering: Decimal) -> str:
+    """O motivo da recusa da venda que só caberia vendendo as ações presas."""
+    return (
+        f"{format_quantity(covering)} ações estão presas na opção de compra (call) "
+        "que você vendeu; recompre a opção para vendê-las."
+    )
+
+
 @dataclass
 class Position:
     """Representa uma posição aberta em um ativo."""
@@ -25,23 +33,28 @@ class Position:
     lending: bool = False
     # Pregão em que a devolução pedida entra em vigor; até lá as ações seguem emprestadas
     return_on: date | None = None
+    # Ações presas nas opções de compra (call) vendidas, mantidas pela mesa de derivativos
+    covering: Decimal = field(default_factory=Decimal)
 
     @property
     def lent(self) -> Decimal:
-        """As ações emprestadas: as que a posição tem fora das reservadas por ordens abertas."""
+        """As ações emprestadas: as que a posição tem fora das reservadas por ordens abertas e das presas."""
         if not self.lending or self.size <= 0:
             return Decimal(0)
-        return max(self.size - self.reserved, Decimal(0))
+        return max(self.size - self.reserved - self.covering, Decimal(0))
 
     @property
     def free(self) -> Decimal:
-        """As ações que dá para vender ou reservar: nem reservadas por ordem aberta, nem emprestadas."""
-        return max(self.size - self.reserved - self.lent, Decimal(0))
+        """As ações que dá para vender ou reservar: nem reservadas por ordem aberta, nem emprestadas, nem presas."""
+        return max(self.size - self.reserved - self.covering - self.lent, Decimal(0))
 
     def shortage(self, size: Decimal) -> InsufficentPositionError:
         """O erro de faltar ação livre para `size`; cita as emprestadas quando a devolução bastaria."""
-        if self.lent > 0 and size <= max(self.size - self.reserved, Decimal(0)):
+        unreserved = max(self.size - self.reserved, Decimal(0))
+        if self.lent > 0 and size <= unreserved - self.covering:
             return InsufficentPositionError(lent_shares_refusal(self.lent))
+        if self.covering > 0 and size <= unreserved:
+            return InsufficentPositionError(covering_shares_refusal(self.covering))
         return InsufficentPositionError()
 
     def start_lending(self) -> None:
@@ -139,6 +152,7 @@ class Position:
             ticker=self.ticker,
             size=self.size,
             reserved=self.reserved,
+            covering=self.covering,
             total_cost=self.total_cost,
             avg_price=self.avg_price,
             current_price=current_price,

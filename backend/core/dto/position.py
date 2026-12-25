@@ -57,6 +57,8 @@ class PositionDTO(BaseDTO):
     ticker: str
     size: Decimal
     reserved: Decimal
+    # Ações presas nas opções de compra vendidas, que não se vendem enquanto a opção está aberta
+    covering: Decimal = Decimal(0)
     total_cost: Decimal
     avg_price: Decimal
     current_price: Decimal

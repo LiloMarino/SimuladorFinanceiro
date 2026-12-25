@@ -101,6 +101,7 @@ def builder() -> FundDetailsBuilder:
         credit_book=SimpleNamespace(loan_debt=lambda *_args: Decimal(0)),
         leverage=SimpleNamespace(loans=lambda *_args: Decimal(0)),
         short_obligation=lambda *_args: Decimal(0),
+        derivatives=SimpleNamespace(book=lambda *_args: SimpleNamespace(positions={})),
     )
     return FundDetailsBuilder(
         cast("FundBook", None),

@@ -30,6 +30,7 @@ from backend.core.enum import DataOrigin
 from backend.core.models.models import (
     EconomicIndicatorHistory,
     EventCashflow,
+    EventDerivative,
     EventEquity,
     EventFixedIncome,
     GeneratedFuture,
@@ -55,7 +56,12 @@ def played_periods(session: Session) -> list[tuple[int, date, date]]:
     recorded = union_all(
         *(
             select(model.simulation_id, model.event_date.label("day"))
-            for model in (EventCashflow, EventEquity, EventFixedIncome)
+            for model in (
+                EventCashflow,
+                EventEquity,
+                EventFixedIncome,
+                EventDerivative,
+            )
         ),
         select(Snapshots.simulation_id, Snapshots.snapshot_date.label("day")),
     ).subquery()

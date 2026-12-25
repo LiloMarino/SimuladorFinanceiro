@@ -22,6 +22,7 @@ const TARGETS: Record<PendingType, (item: Pending) => PendingTarget> = {
     item.fund_id === null
       ? { label: "Ver ativo", to: `/variable-income/${item.key.split(":")[1]}` }
       : { label: "Ver carteira da gestora", to: `/funds/${item.fund_id}?tab=portfolio` },
+  DERIVATIVE_CALL: (item) => ({ label: "Ver carteira", to: fundLink(item, "/portfolio") }),
   IMPEACHMENT_RISK: () => ({ label: "Ver governo", to: "/government" }),
   SELIC_MEETING: () => ({ label: "Marcar a Selic", to: "/government?tab=accounts" }),
   CASH_SHORT: (item) => ({ label: "Ver crédito", to: fundLink(item, "/credit") }),

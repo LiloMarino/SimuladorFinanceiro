@@ -1,5 +1,6 @@
 from bisect import bisect_left, bisect_right, insort
 from datetime import date, timedelta
+from decimal import Decimal
 from operator import attrgetter
 
 from backend.core import repository
@@ -7,9 +8,12 @@ from backend.core.dto.candle import CandleDTO
 from backend.core.dto.price_bar import PriceBar
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import AssetClass
+from backend.core.money import to_decimal
 
 # Pregões usados na média de volume que serve de régua para o tamanho da ordem
 AVERAGE_VOLUME_WINDOW = 20
+# Até onde a consulta de pregão adiante de um dia enxerga
+LOOK_AHEAD = timedelta(days=15)
 
 _BAR_DATE = attrgetter("price_date")
 
@@ -87,6 +91,36 @@ class PriceCatalog:
             return None
         recent = bars[end - AVERAGE_VOLUME_WINDOW : end]
         return sum(bar.volume for bar in recent) / AVERAGE_VOLUME_WINDOW
+
+    def closes(
+        self, ticker: str, until: date, count: int
+    ) -> list[tuple[date, Decimal]]:
+        """Os últimos `count` fechamentos do ativo até `until`, inclusive."""
+        self.cover(until)
+        bars = self._bars.get(self._ids.get(ticker, 0), [])
+        end = bisect_right(bars, until, key=_BAR_DATE)
+        return [
+            (bar.price_date, to_decimal(bar.close))
+            for bar in bars[max(end - count, 0) : end]
+        ]
+
+    def traded_after(self, ticker: str, day: date) -> bool:
+        """Se o ativo ainda tem pregão depois de `day` nos dados da partida."""
+        self.cover(day + LOOK_AHEAD)
+        bars = self._bars.get(self._ids.get(ticker, 0), [])
+        return bool(bars) and bars[-1].price_date > day
+
+    def trades_on(self, day: date) -> bool:
+        """Se a bolsa abre em `day`; além dos dados da partida, todo dia conta."""
+        self.cover(day + LOOK_AHEAD)
+        later = False
+        for bars in self._bars.values():
+            index = bisect_left(bars, day, key=_BAR_DATE)
+            if index < len(bars):
+                if bars[index].price_date == day:
+                    return True
+                later = True
+        return not later
 
     def cover(self, day: date) -> None:
         """Garante que a memória cobre `day`, lendo do banco só o ano que falta."""

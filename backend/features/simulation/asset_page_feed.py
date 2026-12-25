@@ -179,7 +179,13 @@ class AssetPageFeed:
         engine = self._simulation._engine
         position = engine.broker.get_positions(acting).get(ticker)
         held: tuple[Decimal, ...] = (
-            (position.size, position.reserved, position.lent, position.avg_price)
+            (
+                position.size,
+                position.reserved,
+                position.lent,
+                position.covering,
+                position.avg_price,
+            )
             if position
             else ()
         )

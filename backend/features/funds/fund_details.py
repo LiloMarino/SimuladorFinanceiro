@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING
+from uuid import UUID
 
 from backend.core import repository
 from backend.core.dates import next_month_start
@@ -45,6 +46,7 @@ from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.fund_reference import PREMIUM_LIMIT
 from backend.core.money import cents
 from backend.core.utils import last_month_turn, next_month_turn, ratio, required
+from backend.features.derivatives.book import DerivativeBook, DerivativeState
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
 )
@@ -83,6 +85,11 @@ _CLASSES: tuple[FundHoldingClass, ...] = (
     "fixed_income",
     "treasury",
 )
+_OPTIONAL_CLASSES: tuple[FundHoldingClass, ...] = (
+    "derivatives",
+    "reserved",
+    "collateral",
+)
 
 # (ticker, nome, classe, quantidade, valor em reais) de uma posição, antes das frações
 type Line = tuple[str | None, str, FundHoldingClass, Decimal | None, Decimal]
@@ -113,7 +120,7 @@ def positions_of(lines: Iterable[Line]) -> list[FundPositionDTO]:
 
 def composition_of(lines: Iterable[Line]) -> list[FundCompositionDTO]:
     """O patrimônio somado por classe, na mesma ordem. As quatro classes da carteira saem
-    sempre; o caixa reservado e a garantia, quando a gestora tem algum."""
+    sempre; as opções e os contratos, o caixa reservado e a garantia, quando a gestora tem."""
     lines = list(lines)
     total = sum((line[4] for line in lines), Decimal(0))
     by_class: dict[FundHoldingClass, Decimal] = defaultdict(Decimal)
@@ -125,7 +132,7 @@ def composition_of(lines: Iterable[Line]) -> list[FundCompositionDTO]:
             value=by_class[asset_class],
             fraction=ratio(by_class[asset_class], total),
         )
-        for asset_class in (*_CLASSES, "reserved", "collateral")
+        for asset_class in (*_CLASSES, *_OPTIONAL_CLASSES)
         if asset_class in _CLASSES or asset_class in by_class
     ]
 
@@ -143,6 +150,32 @@ def collateral_lines(value: Decimal) -> list[Line]:
         return []
     name = "Garantia das vendas a descoberto"
     return [(None, name, "collateral", None, value)]
+
+
+def derivative_lines(
+    positions: Iterable[tuple[DerivativeState, Decimal]],
+) -> tuple[list[Line], Decimal]:
+    """As linhas das opções compradas e dos contratos futuros, e o que se deve nas opções
+    vendidas e nos contratos. Cada posição vem com o valor dela."""
+    lines: list[Line] = []
+    obligation = guarantee = Decimal(0)
+    for state, value in positions:
+        guarantee += state.guarantee
+        obligation -= min(value, Decimal(0))
+        key = state.key
+        if key.contract is not None:
+            name = f"{state.code}: {key.contract.label}"
+        elif state.quantity > 0:
+            name = f"{state.code}: {required(key.kind).label} de {key.ticker}"
+        else:
+            continue
+        lines.append(
+            (None, name, "derivatives", state.quantity, max(value, Decimal(0)))
+        )
+    if guarantee > 0:
+        name = "Garantia das opções e dos contratos futuros"
+        lines.append((None, name, "collateral", None, guarantee))
+    return lines, obligation
 
 
 def closed_summary(book: FundBook, terms: FundDTO) -> ClosedFundSummaryDTO:
@@ -427,7 +460,15 @@ class FundDetailsBuilder:
         )
         lines.extend(reserved_lines(engine.broker.reserved_cash_of(client)))
         lines.extend(collateral_lines(engine.leverage.collateral_cash(client)))
+        lines.extend(self._live_derivatives(client)[0])
         return lines
+
+    def _live_derivatives(self, client_id: UUID) -> tuple[list[Line], Decimal]:
+        desk = self._engine.derivatives
+        return derivative_lines(
+            (state, desk.position_value(state))
+            for state in desk.book(client_id).positions.values()
+        )
 
     @staticmethod
     def _fixed_line(
@@ -523,6 +564,23 @@ class FundDetailsBuilder:
         )
         lines.extend(collateral_lines(levered.collateral))
 
+        # As opções e os contratos daquele pregão, a preços dele
+        derivatives = DerivativeBook(
+            event
+            for event in repository.event.get_derivative_events(
+                self._simulation_id, fund.terms.player_id
+            )
+            if event.event_date < turn
+        )
+        held_derivatives: list[tuple[DerivativeState, Decimal]] = []
+        for state in derivatives.positions.values():
+            last = closes.get(state.key.ticker) if state.key.ticker else None
+            spot = None if last is None else Decimal(str(last))
+            value = engine.derivatives.value_at(state, close, spot)
+            held_derivatives.append((state, value))
+        option_lines, obligation = derivative_lines(held_derivatives)
+        lines.extend(option_lines)
+
         # A taxa a pagar do fechamento daquele pregão, gravada junto do PL do dia
         closed = repository.fund.days(fund.terms.id, turn, 1)
         report = FundReportDTO(
@@ -533,6 +591,7 @@ class FundDetailsBuilder:
             else Decimal(0),
             margin_loan=levered.loan,
             short_obligation=short_obligation,
+            derivative_obligation=obligation,
         )
         return report
 
@@ -769,6 +828,7 @@ class FundDetailsBuilder:
             loan_debt=self._engine.credit_book.loan_debt(account.client_id, today),
             margin_loan=self._engine.leverage.loans(account.client_id),
             short_obligation=self._engine.short_obligation(account.client_id),
+            derivative_obligation=self._live_derivatives(account.client_id)[1],
         )
 
     # =========================

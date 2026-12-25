@@ -15,6 +15,8 @@ IRPF da Receita:
   day trade, o de FII compensa FII e o de cripto compensa cripto, no mês ou em
   qualquer mês seguinte;
 - o FII paga 20%; a cota de gestora paga 15% e não tem isenção, como o ETF;
+- o resultado de opção e de contrato futuro entra no conjunto comum ou no de day
+  trade, sem isenção e sem contar no teto das vendas de ações;
 - o DARF vence no último dia útil do mês seguinte; imposto abaixo de R$ 10,00 soma
   ao do período seguinte.
 """
@@ -39,6 +41,16 @@ from backend.features.variable_income.entities.position import Position
 
 ZERO = Decimal(0)
 DARF_MINIMUM = Decimal(10)
+
+
+@dataclass(frozen=True, slots=True)
+class ClosedResult:
+    """Um resultado já apurado fora da renda variável à vista (opção ou contrato
+    futuro), que vai direto ao conjunto comum ou ao de day trade do mês."""
+
+    trade_date: date
+    result: Decimal
+    day_trade: bool
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -253,6 +265,7 @@ def assess(
     policy_on: PolicyOn = default_policy_on,
     classification: Mapping[str, StockSegmentDTO] | None = None,
     opening: TaxLedger | None = None,
+    closed: Sequence[ClosedResult] = (),
 ) -> list[MonthlyTax]:
     """Todos os meses da primeira operação até o mês de `today`, com o prejuízo e o
     saldo abaixo do mínimo atravessando de um mês para o outro. `events` vem em
@@ -263,7 +276,9 @@ def assess(
 
     As alíquotas e o teto de isenção de cada mês são os vigentes no último dia dele (ou
     em `today`, no mês corrente); a regra de setor vale pelo dia de cada venda."""
-    months, _ = _run(events, asset_classes, today, policy_on, classification, opening)
+    months, _ = _run(
+        events, asset_classes, today, policy_on, classification, opening, closed
+    )
     return [*opening.months, *months] if opening else months
 
 
@@ -274,18 +289,26 @@ def close_months(
     policy_on: PolicyOn = default_policy_on,
     classification: Mapping[str, StockSegmentDTO] | None = None,
     opening: TaxLedger | None = None,
+    closed: Sequence[ClosedResult] = (),
 ) -> TaxLedger | None:
     """Fecha todos os meses anteriores ao de `today`. `events` são os dos meses a
     fechar, ou deles em diante (os do mês corrente não entram na conta). Sem nenhum
     mês a fechar devolve `opening`."""
     last_closed = date(today.year, today.month, 1) - timedelta(days=1)
     closing = [event for event in events if event.event_date <= last_closed]
-    if opening is None and not closing:
+    settled_before = [c for c in closed if c.trade_date <= last_closed]
+    if opening is None and not closing and not settled_before:
         return None
     if opening and opening.next_month > (last_closed.year, last_closed.month):
         return opening
     months, state = _run(
-        closing, asset_classes, last_closed, policy_on, classification, opening
+        closing,
+        asset_classes,
+        last_closed,
+        policy_on,
+        classification,
+        opening,
+        settled_before,
     )
     positions, losses, carried = state
     return TaxLedger(
@@ -304,6 +327,7 @@ def _run(
     policy_on: PolicyOn,
     classification: Mapping[str, StockSegmentDTO] | None,
     opening: TaxLedger | None,
+    closed: Sequence[ClosedResult],
 ) -> tuple[
     list[MonthlyTax], tuple[dict[str, Position], dict[LossPool, Decimal], Decimal]
 ]:
@@ -314,13 +338,16 @@ def _run(
         dict(opening.losses) if opening else dict.fromkeys(LossPool, ZERO)
     )
     carried = opening.carried if opening else ZERO
-    if opening is None and not events:
+    if opening is None and not events and not closed:
         return [], (positions, losses, carried)
-    first = (
-        opening.next_month
-        if opening
-        else (events[0].event_date.year, events[0].event_date.month)
-    )
+    if opening:
+        first = opening.next_month
+    else:
+        start = min(
+            [event.event_date for event in events[:1]]
+            + [item.trade_date for item in closed]
+        )
+        first = (start.year, start.month)
     # Resultado de cada (mês, classe, day trade ou não)
     by_month: defaultdict[tuple[int, int], dict[tuple[AssetClass, bool], _Category]]
     by_month = defaultdict(dict)
@@ -352,6 +379,13 @@ def _run(
     for trade in day_trades:
         item = category(trade.trade_date, trade.ticker, day_trade=True)
         add(item, trade.ticker, trade.trade_date, trade.result, trade.proceeds)
+
+    outside: defaultdict[tuple[tuple[int, int], LossPool], Decimal]
+    outside = defaultdict(Decimal)
+    for item in closed:
+        month_of = (item.trade_date.year, item.trade_date.month)
+        pool = LossPool.DAY_TRADE if item.day_trade else LossPool.COMMON
+        outside[(month_of, pool)] += item.result
 
     months: list[MonthlyTax] = []
 
@@ -393,6 +427,7 @@ def _run(
                 if _pool(cls, day_trade) is pool and (cls, day_trade) not in exempt_keys
             ]
             net = sum((item.result for item in members), ZERO)
+            net += outside.get(((year, month), pool), ZERO)
             if net > ZERO:
                 compensated = min(losses[pool], net)
                 taxable = net - compensated

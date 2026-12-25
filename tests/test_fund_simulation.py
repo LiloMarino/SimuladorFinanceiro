@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import uuid
+from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
 
@@ -55,7 +56,10 @@ TICKER = "AURA11"
 
 
 def empty_match(
-    *others: str, bots: tuple[str, ...] = (), start: date = START
+    *others: str,
+    bots: tuple[str, ...] = (),
+    start: date = START,
+    rules: Mapping[str, object] | None = None,
 ) -> tuple[Simulation, PlayerDTO]:
     """Partida com a expansão das gestoras e a jogadora Ana, mais os jogadores de `others` e os bots de `bots`, ainda sem gestora."""
     ana = new_user("Ana")
@@ -69,6 +73,7 @@ def empty_match(
                 "end_date": date(2004, 12, 31),
                 "starting_cash": CASH,
                 "funds_enabled": True,
+                **(rules or {}),
             }
         )
     )

@@ -1071,7 +1071,8 @@ class FundBook:
         return FundExposure(
             risk_type=fund.terms.risk_type,
             net_worth=self._net_worth(client_id),
-            used=engine.leverage.own_money(client_id),
+            used=engine.leverage.own_money(client_id)
+            + engine.derivatives.exposure(client_id),
             pending=engine.broker.pending_own_money(client_id, skip_order_id),
             operators_share=self.operators_quotas(fund) / quotas
             if quotas
@@ -1925,6 +1926,8 @@ class FundBook:
                 d_client, plan.cash.from_daughter, CashflowEventType.FUND_MERGE_EXIT
             )
             engine.charge_fund_merge_exit(d_client, plan.cash.from_daughter)
+        # A série em lados opostos fecha com o caixa da incorporada ainda nela
+        engine.derivatives.close_opposing(d_client, m_client)
         # O caixa que sobrou na incorporada passa à incorporadora, e ela completa a saída
         leftover = engine.get_cash(d_client)
         if leftover > 0:
@@ -1945,6 +1948,7 @@ class FundBook:
         for ticker, position in list(broker.get_positions(d_client).items()):
             if position.size > 0:
                 broker.merge_position(d_client, m_client, ticker, position.size)
+        engine.derivatives.transfer(d_client, m_client)
         engine.fixed_broker.transfer_all(d_client, m_client)
         engine.credit_book.transfer_loans(d_client, m_client)
 
@@ -2107,6 +2111,8 @@ class FundBook:
         self._directed.cancel(fund)
         self._drop_invites(fund)
 
+        # As opções e os contratos fecham antes: soltam as ações presas
+        engine.derivatives.close_all(client_id)
         self._close_positions(client_id)
         engine.fixed_broker.seize_all(client_id)
         engine.credit_book.write_off(client_id)

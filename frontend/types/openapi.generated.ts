@@ -5696,6 +5696,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/derivatives/options/{ticker}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Séries de opções de um ativo
+         * @description As opções de compra e de venda do ativo por vencimento e preço combinado, com o preço de hoje, as chances pela conta do modelo, a garantia e o que a conta tem de cada uma.
+         */
+        get: operations["get_option_series_api_derivatives_options__ticker__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/derivatives/options/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prévia de uma ordem de opção
+         * @description O que entra ou sai do caixa, a garantia, o resultado no vencimento em alguns preços da ação e o motivo da recusa, quando houver.
+         */
+        post: operations["preview_option_order_api_derivatives_options_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/derivatives/options/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Negociar uma opção
+         * @description Compra ou vende a mercado. A ordem contra uma posição aberta primeiro a encerra.
+         */
+        post: operations["submit_option_order_api_derivatives_options_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/derivatives/futures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contratos futuros à venda
+         * @description Os vencimentos do contrato da bolsa e do contrato de dólar, com o preço, a garantia e o que a conta tem de cada um.
+         */
+        get: operations["get_futures_api_derivatives_futures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/derivatives/futures/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prévia de uma ordem de contrato futuro
+         * @description Preço, garantia, ganho ou perda a cada 1% e o motivo da recusa, quando houver.
+         */
+        post: operations["preview_future_order_api_derivatives_futures_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/derivatives/futures/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Negociar um contrato futuro
+         * @description Compra ou vende a mercado. A ordem contra uma posição aberta primeiro a encerra.
+         */
+        post: operations["submit_future_order_api_derivatives_futures_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/derivatives/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opções e contratos futuros da conta
+         * @description As posições abertas, as encerradas com a conta de cada uma e as chamadas de garantia.
+         */
+        get: operations["get_derivative_positions_api_derivatives_positions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/debug/metrics": {
         parameters: {
             query?: never;
@@ -7435,7 +7575,7 @@ export interface components {
          * CashflowEventType
          * @enum {string}
          */
-        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED";
+        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "OPTION_BUY" | "OPTION_SELL" | "OPTION_BUY_FORCED" | "OPTION_EXPIRY_RECEIVED" | "OPTION_EXPIRY_PAID" | "DERIVATIVE_GUARANTEE_LOCK" | "DERIVATIVE_GUARANTEE_RELEASE" | "FUTURE_GAIN" | "FUTURE_LOSS" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -7610,6 +7750,49 @@ export interface components {
             asset_class: components["schemas"]["AssetClass"];
             /** Amount */
             amount: string;
+        };
+        /**
+         * ClosedDerivativeDTO
+         * @description A conta de um encerramento.
+         */
+        ClosedDerivativeDTO: {
+            /** Code */
+            code: string;
+            /** Ticker */
+            ticker: string | null;
+            kind: components["schemas"]["OptionKind"] | null;
+            contract: components["schemas"]["FutureContract"] | null;
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /** Strike */
+            strike: string | null;
+            /**
+             * Closed On
+             * Format: date
+             */
+            closed_on: string;
+            reason: components["schemas"]["DerivativeEventType"];
+            /** Bought */
+            bought: boolean;
+            /** Quantity */
+            quantity: string;
+            /** Price */
+            price: string;
+            /** Expired */
+            expired: boolean;
+            /** Difference */
+            difference: string | null;
+            /** Amount */
+            amount: string;
+            /** Entry Amount */
+            entry_amount: string;
+            /** Entry Price */
+            entry_price: string;
+            /** Result */
+            result: string;
         };
         /**
          * ClosedFundDTO
@@ -8043,6 +8226,11 @@ export interface components {
              * @default 0.04
              */
             margin_spread: number | string;
+            /**
+             * Derivatives Enabled
+             * @default false
+             */
+            derivatives_enabled: boolean;
             /**
              * Government Enabled
              * @default false
@@ -8529,6 +8717,73 @@ export interface components {
             nickname: string | null;
             /** Endorsed Party Id */
             endorsed_party_id: number | null;
+        };
+        /**
+         * DerivativeCallDTO
+         * @description A chamada de garantia em aberto de uma posição.
+         */
+        DerivativeCallDTO: {
+            /** Code */
+            code: string;
+            contract: components["schemas"]["FutureContract"] | null;
+            /** Ticker */
+            ticker: string | null;
+            kind: components["schemas"]["OptionKind"] | null;
+            /** Amount */
+            amount: string;
+            /**
+             * Deadline
+             * Format: date
+             */
+            deadline: string;
+        };
+        /**
+         * DerivativeCallEventDTO
+         * @description A chamada de garantia aberta ou refeita ao fechamento.
+         */
+        DerivativeCallEventDTO: {
+            call: components["schemas"]["DerivativeCallDTO"];
+            /** Account */
+            account: number | null;
+        };
+        /**
+         * DerivativeClosedEventDTO
+         * @description A conta de uma posição encerrada pelo jogo: vencimento ou fechamento forçado.
+         */
+        DerivativeClosedEventDTO: {
+            closed: components["schemas"]["ClosedDerivativeDTO"];
+            /** Account */
+            account: number | null;
+        };
+        /**
+         * DerivativeEventType
+         * @description O que aconteceu com uma posição em opção ou contrato futuro.
+         * @enum {string}
+         */
+        DerivativeEventType: "OPTION_TRADE" | "FUTURE_TRADE" | "OPTION_FORCED_CLOSE" | "FUTURE_FORCED_CLOSE" | "OPTION_EXPIRY" | "FUTURE_EXPIRY" | "OPTION_ADJUSTMENT" | "FUTURE_SETTLEMENT" | "GUARANTEE" | "CALL" | "TRANSFER";
+        /** DerivativePositionsDTO */
+        DerivativePositionsDTO: {
+            /** Options */
+            options: components["schemas"]["OptionPositionDTO"][];
+            /** Futures */
+            futures: components["schemas"]["FutureContractPositionDTO"][];
+            /** Closed */
+            closed: components["schemas"]["ClosedDerivativeDTO"][];
+            /** Calls */
+            calls: components["schemas"]["DerivativeCallDTO"][];
+            /** Total Value */
+            total_value: string;
+            /** Total Guarantee */
+            total_guarantee: string;
+        };
+        /**
+         * DerivativePositionsEventDTO
+         * @description As opções e os contratos futuros da conta no pregão.
+         */
+        DerivativePositionsEventDTO: {
+            positions: components["schemas"]["DerivativePositionsDTO"];
+            /** Account */
+            account: number | null;
         };
         /**
          * DiceBand
@@ -10480,6 +10735,8 @@ export interface components {
             margin_loan: string;
             /** Short Obligation */
             short_obligation: string;
+            /** Derivative Obligation */
+            derivative_obligation: string;
         };
         /** FundFeesRequest */
         FundFeesRequest: {
@@ -10518,7 +10775,7 @@ export interface components {
         /** @enum {string} */
         FundHolderKind: "player" | "bot" | "maker";
         /** @enum {string} */
-        FundHoldingClass: "cash" | "stocks" | "fixed_income" | "treasury" | "reserved" | "collateral";
+        FundHoldingClass: "cash" | "stocks" | "fixed_income" | "treasury" | "derivatives" | "reserved" | "collateral";
         /**
          * FundIdentityDTO
          * @description A identidade da gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida.
@@ -11074,6 +11331,8 @@ export interface components {
             margin_loan: string;
             /** Short Obligation */
             short_obligation: string;
+            /** Derivative Obligation */
+            derivative_obligation: string;
         };
         /**
          * FundResultTotalsDTO
@@ -11156,6 +11415,18 @@ export interface components {
         };
         /** @enum {string} */
         FundRole: "manager" | "comanager" | "viewer";
+        /**
+         * FundRoomDTO
+         * @description O limite de alavancagem da gestora: o usado, o teto e o que a ordem soma.
+         */
+        FundRoomDTO: {
+            /** Used */
+            used: string;
+            /** Limit */
+            limit: string;
+            /** Added */
+            added: string;
+        };
         /**
          * FundRoomItemDTO
          * @description A gestora na lista da sala, com as cotas e o papel de quem consulta.
@@ -11383,6 +11654,166 @@ export interface components {
             months: components["schemas"]["FundMonthResultDTO"][];
             totals: components["schemas"]["FundResultTotalsDTO"];
             previous: components["schemas"]["FundResultTotalsDTO"] | null;
+        };
+        /**
+         * FutureContract
+         * @description O minicontrato futuro: o da bolsa, sobre o Ibovespa, e o do dólar.
+         * @enum {string}
+         */
+        FutureContract: "INDEX" | "DOLLAR";
+        /** FutureContractOrderDTO */
+        "FutureContractOrderDTO-Input": {
+            contract: components["schemas"]["FutureContract"];
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            action: components["schemas"]["OrderAction"];
+            /** Quantity */
+            quantity: number | string;
+        };
+        /** FutureContractOrderDTO */
+        "FutureContractOrderDTO-Output": {
+            contract: components["schemas"]["FutureContract"];
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            action: components["schemas"]["OrderAction"];
+            /** Quantity */
+            quantity: string;
+        };
+        /** FutureContractPositionDTO */
+        FutureContractPositionDTO: {
+            /** Code */
+            code: string;
+            contract: components["schemas"]["FutureContract"];
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /** Sessions Left */
+            sessions_left: number;
+            /**
+             * Opened On
+             * Format: date
+             */
+            opened_on: string;
+            /** Quantity */
+            quantity: string;
+            /** Entry Price */
+            entry_price: string;
+            /** Price */
+            price: string;
+            /** Spot */
+            spot: string;
+            /** Value */
+            value: string;
+            /** Result */
+            result: string;
+            /** Guarantee */
+            guarantee: string;
+            /** Per Percent */
+            per_percent: string;
+            /** Settlements */
+            settlements: components["schemas"]["SettlementDTO"][];
+            /** Settlements Total */
+            settlements_total: string;
+        };
+        /** FutureContractPreviewDTO */
+        FutureContractPreviewDTO: {
+            order: components["schemas"]["FutureContractOrderDTO-Output"];
+            /** Code */
+            code: string;
+            /** Refusal */
+            refusal: string | null;
+            /** Price */
+            price: string;
+            /** Spot */
+            spot: string;
+            /** Contract Value */
+            contract_value: string;
+            /** Closing */
+            closing: string;
+            /** Opening */
+            opening: string;
+            /** Realized Result */
+            realized_result: string | null;
+            /** Guarantee Change */
+            guarantee_change: string;
+            /** Guarantee */
+            guarantee: string;
+            /** Cash After */
+            cash_after: string;
+            /** Quantity After */
+            quantity_after: string;
+            /** Rise Result */
+            rise_result: string;
+            /** Fall Result */
+            fall_result: string;
+            fund_room: components["schemas"]["FundRoomDTO"] | null;
+        };
+        /**
+         * FutureContractPreviewEventDTO
+         * @description A prévia recalculada do último pedido de ordem de contrato futuro do cliente.
+         */
+        FutureContractPreviewEventDTO: {
+            preview: components["schemas"]["FutureContractPreviewDTO"];
+            /** Account */
+            account: number | null;
+        };
+        /**
+         * FutureContractQuoteDTO
+         * @description Um vencimento de contrato futuro, com o preço de agora e o que a conta tem dele.
+         */
+        FutureContractQuoteDTO: {
+            contract: components["schemas"]["FutureContract"];
+            /** Code */
+            code: string;
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /** Sessions Left */
+            sessions_left: number;
+            /** Price */
+            price: string;
+            /** Buy Price */
+            buy_price: string;
+            /** Sell Price */
+            sell_price: string;
+            /** Unit Price */
+            unit_price: string | null;
+            /** Spot */
+            spot: string;
+            /** Contract Value */
+            contract_value: string;
+            /** Guarantee */
+            guarantee: string;
+            /** Per Percent */
+            per_percent: string;
+            /** Held Quantity */
+            held_quantity: string;
+        };
+        /** FutureContractsPageDTO */
+        FutureContractsPageDTO: {
+            /** Refusal */
+            refusal: string | null;
+            /** Contracts */
+            contracts: components["schemas"]["FutureContractQuoteDTO"][];
+        };
+        /**
+         * FutureContractsUpdateEventDTO
+         * @description Os contratos futuros à venda no pregão, com o que a conta tem de cada um.
+         */
+        FutureContractsUpdateEventDTO: {
+            page: components["schemas"]["FutureContractsPageDTO"];
+            /** Account */
+            account: number | null;
         };
         /**
          * FutureParamsDTO
@@ -14288,6 +14719,213 @@ export interface components {
             /** Teams */
             teams: components["schemas"]["TeamOperationsDTO"][];
         };
+        /** OptionExpiryDTO */
+        OptionExpiryDTO: {
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /** Sessions Left */
+            sessions_left: number;
+            /** Series */
+            series: components["schemas"]["OptionSeriesDTO"][];
+        };
+        /**
+         * OptionKind
+         * @description A opção de compra (call) e a opção de venda (put).
+         * @enum {string}
+         */
+        OptionKind: "CALL" | "PUT";
+        /** OptionOrderDTO */
+        "OptionOrderDTO-Input": {
+            /** Ticker */
+            ticker: string;
+            kind: components["schemas"]["OptionKind"];
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /** Strike */
+            strike: number | string;
+            action: components["schemas"]["OrderAction"];
+            /** Quantity */
+            quantity: number | string;
+        };
+        /** OptionOrderDTO */
+        "OptionOrderDTO-Output": {
+            /** Ticker */
+            ticker: string;
+            kind: components["schemas"]["OptionKind"];
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /** Strike */
+            strike: string;
+            action: components["schemas"]["OrderAction"];
+            /** Quantity */
+            quantity: string;
+        };
+        /** OptionPositionDTO */
+        OptionPositionDTO: {
+            /** Code */
+            code: string;
+            /** Ticker */
+            ticker: string;
+            kind: components["schemas"]["OptionKind"];
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /** Sessions Left */
+            sessions_left: number;
+            /** Strike */
+            strike: string;
+            /** Quantity */
+            quantity: string;
+            /** Covered */
+            covered: string;
+            /** Naked */
+            naked: string;
+            /** Protected Shares */
+            protected_shares: string;
+            /** Spot */
+            spot: string;
+            /** Entry Price */
+            entry_price: string;
+            /** Price */
+            price: string;
+            /** Value */
+            value: string;
+            /** Result */
+            result: string;
+            /** Guarantee */
+            guarantee: string;
+        };
+        /** OptionPreviewDTO */
+        OptionPreviewDTO: {
+            order: components["schemas"]["OptionOrderDTO-Output"];
+            /** Code */
+            code: string;
+            /** Refusal */
+            refusal: string | null;
+            /** Spot */
+            spot: string;
+            /** Price */
+            price: string;
+            /** Premium */
+            premium: string;
+            /** Closing */
+            closing: string;
+            /** Opening */
+            opening: string;
+            /** Realized Result */
+            realized_result: string | null;
+            /** Covered */
+            covered: string;
+            /** Naked */
+            naked: string;
+            /** Guarantee Change */
+            guarantee_change: string;
+            /** Guarantee */
+            guarantee: string;
+            /** Cash After */
+            cash_after: string;
+            /** Exercise Chance */
+            exercise_chance: string;
+            /** Gain Chance */
+            gain_chance: string;
+            /** Quantity After */
+            quantity_after: string;
+            payoff: components["schemas"]["PayoffDTO"] | null;
+            with_shares: components["schemas"]["SharesPayoffDTO"] | null;
+            fund_room: components["schemas"]["FundRoomDTO"] | null;
+        };
+        /**
+         * OptionPreviewEventDTO
+         * @description A prévia recalculada do último pedido de ordem de opção do cliente.
+         */
+        OptionPreviewEventDTO: {
+            preview: components["schemas"]["OptionPreviewDTO"];
+            /** Account */
+            account: number | null;
+        };
+        /**
+         * OptionSeriesDTO
+         * @description Uma série de opções de uma ação, com os preços de agora e o que a conta tem dela.
+         */
+        OptionSeriesDTO: {
+            /** Code */
+            code: string;
+            kind: components["schemas"]["OptionKind"];
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /** Strike */
+            strike: string;
+            /** Distance */
+            distance: string | null;
+            /** Distance Label */
+            distance_label: string | null;
+            /** Price */
+            price: string;
+            /** Buy Price */
+            buy_price: string;
+            /** Sell Price */
+            sell_price: string;
+            /** Strike Gap */
+            strike_gap: string;
+            /** Exercise Chance */
+            exercise_chance: string;
+            /** Buy Gain Chance */
+            buy_gain_chance: string;
+            /** Sell Gain Chance */
+            sell_gain_chance: string;
+            /** Guarantee Per Lot */
+            guarantee_per_lot: string;
+            /** Held Quantity */
+            held_quantity: string;
+            /** Held Covered */
+            held_covered: string;
+        };
+        /**
+         * OptionSeriesEventDTO
+         * @description A tabela de séries da ação no pregão, para quem a tem aberta.
+         */
+        OptionSeriesEventDTO: {
+            page: components["schemas"]["OptionSeriesPageDTO"];
+            /** Account */
+            account: number | null;
+        };
+        /** OptionSeriesPageDTO */
+        OptionSeriesPageDTO: {
+            /** Ticker */
+            ticker: string;
+            /** Refusal */
+            refusal: string | null;
+            /** Missing Sessions */
+            missing_sessions: number;
+            /** Spot */
+            spot: string | null;
+            /** Volatility */
+            volatility: string | null;
+            /** Rate */
+            rate: string;
+            /** Lot */
+            lot: string;
+            /** Shares */
+            shares: string;
+            /** Free Shares */
+            free_shares: string;
+            /** Expiries */
+            expiries: components["schemas"]["OptionExpiryDTO"][];
+        };
         /**
          * OrderAction
          * @enum {string}
@@ -14764,6 +15402,16 @@ export interface components {
              */
             short_value: string;
             /**
+             * Derivative Value
+             * @default 0
+             */
+            derivative_value: string;
+            /**
+             * Derivative Guarantee
+             * @default 0
+             */
+            derivative_guarantee: string;
+            /**
              * Total Locked
              * @default 0
              */
@@ -14798,6 +15446,30 @@ export interface components {
             asset_class: components["schemas"]["AssetClass"];
             /** Amount */
             amount: string;
+        };
+        /**
+         * PayoffDTO
+         * @description Uma leitura do que acontece no vencimento.
+         */
+        PayoffDTO: {
+            /** Outcomes */
+            outcomes: components["schemas"]["PayoffPointDTO"][];
+            /** Line */
+            line: components["schemas"]["PayoffPointDTO"][];
+            /** Max Loss */
+            max_loss: string | null;
+            /** Break Even */
+            break_even: string | null;
+        };
+        /**
+         * PayoffPointDTO
+         * @description O resultado, em reais, se a ação terminar o vencimento a `price`.
+         */
+        PayoffPointDTO: {
+            /** Price */
+            price: string;
+            /** Result */
+            result: string;
         };
         /** PayrollLoanDTO */
         PayrollLoanDTO: {
@@ -14935,7 +15607,7 @@ export interface components {
          * @description Um tipo de pendência: o que pede ação do jogador e fica à vista até a condição acabar.
          * @enum {string}
          */
-        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
+        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "DERIVATIVE_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
         /**
          * PendingUpdateEventDTO
          * @description As pendências do jogador, das graves para as de aviso.
@@ -15433,6 +16105,16 @@ export interface components {
              */
             short_value: string;
             /**
+             * Derivative Value
+             * @default 0
+             */
+            derivative_value: string;
+            /**
+             * Derivative Guarantee
+             * @default 0
+             */
+            derivative_guarantee: string;
+            /**
              * Total Locked
              * @default 0
              */
@@ -15452,6 +16134,11 @@ export interface components {
             size: string;
             /** Reserved */
             reserved: string;
+            /**
+             * Covering
+             * @default 0
+             */
+            covering: string;
             /** Total Cost */
             total_cost: string;
             /** Avg Price */
@@ -15492,6 +16179,11 @@ export interface components {
             size: string;
             /** Reserved */
             reserved: string;
+            /**
+             * Covering
+             * @default 0
+             */
+            covering: string;
             /** Total Cost */
             total_cost: string;
             /** Avg Price */
@@ -16313,6 +17005,13 @@ export interface components {
             order_updated: components["schemas"]["OrderEventDTO"];
             order_book_snapshot: components["schemas"]["OrderBookSnapshotEventDTO"];
             order_preview: components["schemas"]["OrderPreviewEventDTO"];
+            option_series: components["schemas"]["OptionSeriesEventDTO"];
+            option_preview: components["schemas"]["OptionPreviewEventDTO"];
+            future_contracts_update: components["schemas"]["FutureContractsUpdateEventDTO"];
+            future_contract_preview: components["schemas"]["FutureContractPreviewEventDTO"];
+            derivative_positions_update: components["schemas"]["DerivativePositionsEventDTO"];
+            derivative_call: components["schemas"]["DerivativeCallEventDTO"];
+            derivative_closed: components["schemas"]["DerivativeClosedEventDTO"];
             indicators_update: components["schemas"]["IndicatorsUpdateEventDTO"];
             candle_patterns_update: components["schemas"]["CandlePatternsUpdateDTO"];
             ibovespa_update: components["schemas"]["IbovespaUpdateEventDTO"];
@@ -16802,6 +17501,11 @@ export interface components {
              */
             margin_spread: string;
             /**
+             * Derivatives Enabled
+             * @default false
+             */
+            derivatives_enabled: boolean;
+            /**
              * Government Enabled
              * @default false
              */
@@ -17157,6 +17861,26 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** SettlementDTO */
+        SettlementDTO: {
+            /**
+             * Session
+             * Format: date
+             */
+            session: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * SharesPayoffDTO
+         * @description As duas leituras de quem tem as ações à vista, contadas a partir do preço de hoje.
+         */
+        SharesPayoffDTO: {
+            /** Shares */
+            shares: string;
+            with_option: components["schemas"]["PayoffDTO"];
+            shares_only: components["schemas"]["PayoffDTO"];
+        };
         /**
          * SignalDTO
          * @description O que a estratégia olha num ativo: as linhas do gráfico e onde ela compraria e venderia.
@@ -17327,6 +18051,11 @@ export interface components {
              * @default 0.04
              */
             margin_spread: string;
+            /**
+             * Derivatives Enabled
+             * @default false
+             */
+            derivatives_enabled: boolean;
             /**
              * Government Enabled
              * @default false
@@ -17501,6 +18230,11 @@ export interface components {
              */
             margin_spread: number | string;
             /**
+             * Derivatives Enabled
+             * @default false
+             */
+            derivatives_enabled: boolean;
+            /**
              * Government Enabled
              * @default false
              */
@@ -17648,6 +18382,11 @@ export interface components {
              * @default 0.04
              */
             margin_spread: string;
+            /**
+             * Derivatives Enabled
+             * @default false
+             */
+            derivatives_enabled: boolean;
             /**
              * Government Enabled
              * @default false
@@ -17797,6 +18536,16 @@ export interface components {
             collateral_cash: string;
             /** Margin Loan */
             margin_loan: string;
+            /**
+             * Derivative Value
+             * @default 0
+             */
+            derivative_value: string;
+            /**
+             * Derivative Guarantee
+             * @default 0
+             */
+            derivative_guarantee: string;
         };
         /** SnapshotUpdateEventDTO */
         SnapshotUpdateEventDTO: {
@@ -19932,6 +20681,11 @@ export interface components {
              * @default 0.04
              */
             margin_spread: number | string;
+            /**
+             * Derivatives Enabled
+             * @default false
+             */
+            derivatives_enabled: boolean;
             /**
              * Government Enabled
              * @default false
@@ -32743,6 +33497,311 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangelogResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_option_series_api_derivatives_options__ticker__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionSeriesPageDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_option_order_api_derivatives_options_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionOrderDTO-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submit_option_order_api_derivatives_options_orders_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionOrderDTO-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativePositionsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_futures_api_derivatives_futures_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FutureContractsPageDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_future_order_api_derivatives_futures_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FutureContractOrderDTO-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FutureContractPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submit_future_order_api_derivatives_futures_orders_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FutureContractOrderDTO-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativePositionsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_derivative_positions_api_derivatives_positions_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativePositionsDTO"];
                 };
             };
             /** @description Unprocessable Content */

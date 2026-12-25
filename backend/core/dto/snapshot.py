@@ -33,6 +33,8 @@ class SnapshotDTO(BaseDTO):
     short_value: Decimal
     collateral_cash: Decimal
     margin_loan: Decimal
+    derivative_value: Decimal = Decimal(0)
+    derivative_guarantee: Decimal = Decimal(0)
 
     @field_serializer("equity_by_class")
     def _serialize_equity_by_class(
@@ -59,6 +61,8 @@ class SnapshotDTO(BaseDTO):
             + stored(self.short_value)
             + stored(self.collateral_cash)
             - stored(self.margin_loan)
+            + stored(self.derivative_value)
+            + stored(self.derivative_guarantee)
         )
         return Balance(
             self.snapshot_date,
@@ -88,4 +92,6 @@ class SnapshotDTO(BaseDTO):
             short_value=m.short_value,
             collateral_cash=m.collateral_cash,
             margin_loan=m.margin_loan,
+            derivative_value=m.derivative_value,
+            derivative_guarantee=m.derivative_guarantee,
         )

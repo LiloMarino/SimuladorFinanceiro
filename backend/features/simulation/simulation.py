@@ -11,6 +11,8 @@ from functools import partial, wraps
 from typing import TYPE_CHECKING, Any, Concatenate, ParamSpec, TypeVar
 from uuid import UUID
 
+from fastapi import HTTPException
+
 from backend import config
 from backend.core import repository
 from backend.core.administrator import (
@@ -41,6 +43,15 @@ from backend.core.dto.credit import (
     PayrollLoanDTO,
     PayrollQuoteDTO,
     PrepaymentPreviewDTO,
+)
+from backend.core.dto.derivative import (
+    DerivativePositionsDTO,
+    FutureContractOrderDTO,
+    FutureContractPreviewDTO,
+    FutureContractsPageDTO,
+    OptionOrderDTO,
+    OptionPreviewDTO,
+    OptionSeriesPageDTO,
 )
 from backend.core.dto.dividends import AssetCorporateEventsDTO, PortfolioDividendsDTO
 from backend.core.dto.economic_indicators import EconomicIndicatorsDTO
@@ -231,6 +242,7 @@ from backend.core.enum import (
     FixedIncomeType,
     FundAssemblyAgenda,
     FundComanagerStatus,
+    FundRiskType,
     IndicatorSeries,
     LeveragedSide,
     LifeEventEffect,
@@ -356,6 +368,7 @@ from backend.features.credit.overview import (
 )
 from backend.features.credit.overview import build_quote as build_loan_quote
 from backend.features.credit.rules import PAYROLL_MARGIN
+from backend.features.derivatives import views as derivative_views
 from backend.features.economy.growth import (
     NEUTRAL_UNEMPLOYMENT,
     MacroCourse,
@@ -541,6 +554,7 @@ from backend.features.realtime.schemas import (
 from backend.features.simulation.asset_page_feed import AssetPageFeed
 from backend.features.simulation.cash_feed import CashFeed
 from backend.features.simulation.day_feed import DayFeed
+from backend.features.simulation.derivative_feed import DerivativeFeed
 from backend.features.simulation.fund_preview_feed import (
     FundPreviewFeed,
     FundPreviewKind,
@@ -744,6 +758,7 @@ class Simulation:
         self._property_book = PropertyBook(settings.id)
         self._current_date = resume_from or self.settings.start_date - timedelta(days=1)
         self._feed = AssetPageFeed(self)
+        self._derivative_feed = DerivativeFeed(self)
         self._day_feed = DayFeed(self)
         self._cash_feed = CashFeed(self)
         self._funds_feed = FundsFeed(self)
@@ -767,6 +782,9 @@ class Simulation:
             )
         )
         self._engine.use_locked_assets(self._locked_assets_of)
+        self._engine.derivatives.use_rules(
+            lambda: self.settings.derivatives_enabled, self._derivatives_refusal
+        )
         self._price_impact = PriceImpact(
             settings.id,
             settings.price_impact_enabled,
@@ -3001,6 +3019,35 @@ class Simulation:
             )
         return items
 
+    def _derivative_call_pending(
+        self, client_id: UUID, fund: tuple[int, str] | None = None
+    ) -> list[PendingDTO]:
+        """As chamadas de garantia de opções e contratos futuros que o dinheiro da conta não cobre."""
+        calls = self._engine.derivatives.calls(client_id)
+        owed = sum((call.amount for call in calls), Decimal(0))
+        if not calls or self._engine.coverable_cash(client_id) >= owed:
+            return []
+        items: list[PendingDTO] = []
+        for call in calls:
+            if call.contract is not None:
+                name, subject = call.contract.label, call.contract.value
+            else:
+                name = f"{required(call.kind).label} de {call.ticker}"
+                subject = required(call.ticker)
+            onde = "" if fund is None else f" da {fund[1]}"
+            items.append(
+                registry.pending(
+                    PendingType.DERIVATIVE_CALL,
+                    f"{name} ({call.code}){onde}: faltam {format_money(call.amount)} de garantia · "
+                    f"sem o dinheiro a posição fecha inteira na abertura do pregão de {call.deadline:%d/%m}",
+                    ref=f"{subject}:{call.code}"
+                    + ("" if fund is None else f":{fund[0]}"),
+                    title=f"Chamada de garantia na {call.code}{onde}",
+                    fund_id=None if fund is None else fund[0],
+                )
+            )
+        return items
+
     @synchronized
     def get_pending(self, player: PlayerDTO) -> list[PendingDTO]:
         """O que pede ação do jogador agora: as graves primeiro, cada uma some quando a condição acaba."""
@@ -3023,12 +3070,17 @@ class Simulation:
                 )
             items.append(registry.pending(PendingType.NEGATIVE_CASH, detail))
         items += self._margin_call_pending(client_id)
+        items += self._derivative_call_pending(client_id)
         if self._funds is not None:
             # A chamada da carteira de uma gestora vai a cada um que a opera
             for fund in self._funds.funds():
                 if client_id in self._engine.audience(fund.account.client_id)[0]:
+                    owner = (fund.terms.id, fund.ticker)
                     items += self._margin_call_pending(
-                        fund.account.client_id, fund=(fund.terms.id, fund.ticker)
+                        fund.account.client_id, fund=owner
+                    )
+                    items += self._derivative_call_pending(
+                        fund.account.client_id, fund=owner
                     )
         items += self._strategies.pending(player)
         if self._funds is not None:
@@ -3552,6 +3604,7 @@ class Simulation:
                         called, {c.ticker: to_decimal(c.open) for c in stocks}
                     )
                 )
+                self._engine.derivatives.cut_calls(self._leverage_accounts(players))
 
             self._engine.update_market_data(stocks, cut_margin_calls)
 
@@ -3583,6 +3636,8 @@ class Simulation:
             elif month_changed:
                 self._apply_monthly_contributions(players)
             self._settle_credit(players, month_changed)
+            # Vencimentos, acerto dos contratos futuros e garantia, ao preço de fechamento
+            self._engine.derivatives.close_day(self._leverage_accounts(players))
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 reason = self._government.on_tick(
@@ -3644,6 +3699,7 @@ class Simulation:
                     StockUpdateEventDTO(stock=stock).to_json(),
                 )
             self._feed.publish_day([*stocks, *created_candles])
+            self._derivative_feed.publish_day()
             notify(
                 "simulation_update",
                 SimulationTickUpdateEventDTO(current_date=self._current_date).to_json(),
@@ -3862,6 +3918,8 @@ class Simulation:
             short_value=balance.short_value,
             collateral_cash=balance.collateral_cash,
             margin_loan=balance.margin_loan,
+            derivative_value=balance.derivative_value,
+            derivative_guarantee=balance.derivative_guarantee,
         )
 
     def _backtest_failed(self, nickname: str, day: date, message: str) -> None:
@@ -6183,6 +6241,93 @@ class Simulation:
         """Os indicadores de agora; o pedido fica registrado e o ponto novo chega pelo aviso `indicators_update:{ticker}`."""
         return self._feed.watch_indicators(requester, ticker, request)
 
+    # =========================
+    # Opções e contratos futuros
+    # =========================
+
+    def _derivatives_refusal(self, client_id: UUID, opening: bool) -> str | None:
+        """Por que a conta não opera opções e contratos futuros; com `opening`, por que não abre posição."""
+        player = UserManager.get_player(client_id)
+        if player is not None and player.kind == PlayerKind.BOT:
+            return "Bots não operam opções nem contratos futuros."
+        if self._is_sovereign_account(client_id):
+            return "O Fundo Soberano não opera opções nem contratos futuros."
+        try:
+            self._ensure_can_operate(client_id)
+        except HTTPException as exc:
+            return str(exc.detail)
+        fund = None if self._funds is None else self._funds.of_client(client_id)
+        if (
+            opening
+            and fund is not None
+            and fund.terms.risk_type is not FundRiskType.MULTIMARKET
+        ):
+            return (
+                "Só a gestora do tipo Multimercado abre posição em opções e "
+                "contratos futuros."
+            )
+        return None
+
+    @synchronized
+    def watch_option_series(
+        self, requester: UUID, account: int | None, ticker: str
+    ) -> OptionSeriesPageDTO:
+        """As séries de agora; a tabela nova chega pelo aviso `option_series:{ticker}`."""
+        return self._derivative_feed.watch_series(requester, account, ticker)
+
+    @synchronized
+    def watch_option_preview(
+        self, requester: UUID, account: int | None, order: OptionOrderDTO
+    ) -> OptionPreviewDTO:
+        """A prévia de agora; a prévia nova chega pelo aviso `option_preview:{ticker}`."""
+        return self._derivative_feed.watch_option_preview(requester, account, order)
+
+    @synchronized
+    def get_futures(
+        self, requester: UUID, account: int | None
+    ) -> FutureContractsPageDTO:
+        return derivative_views.futures_page(
+            self._engine.derivatives, self.acting_client(requester, account)
+        )
+
+    @synchronized
+    def watch_future_preview(
+        self, requester: UUID, account: int | None, order: FutureContractOrderDTO
+    ) -> FutureContractPreviewDTO:
+        """A prévia de agora; a prévia nova chega pelo aviso `future_contract_preview:{contract}`."""
+        return self._derivative_feed.watch_future_preview(requester, account, order)
+
+    @synchronized
+    def get_derivative_positions(
+        self, requester: UUID, account: int | None
+    ) -> DerivativePositionsDTO:
+        return derivative_views.positions(
+            self._engine.derivatives, self.acting_client(requester, account)
+        )
+
+    @synchronized
+    def trade_option(
+        self, client_id: UUID, order: OptionOrderDTO
+    ) -> DerivativePositionsDTO:
+        self._engine.derivatives.trade_option(client_id, order)
+        return self._after_derivative_trade(client_id, order.ticker)
+
+    @synchronized
+    def trade_future(
+        self, client_id: UUID, order: FutureContractOrderDTO
+    ) -> DerivativePositionsDTO:
+        self._engine.derivatives.trade_future(client_id, order)
+        return self._after_derivative_trade(client_id, None)
+
+    def _after_derivative_trade(
+        self, client_id: UUID, ticker: str | None
+    ) -> DerivativePositionsDTO:
+        EventManager.flush()
+        if self._funds is not None and self._funds.of_client(client_id) is not None:
+            self._notify_funds_update()
+        self._derivative_feed.traded(client_id, ticker)
+        return derivative_views.positions(self._engine.derivatives, client_id)
+
     def _refresh_order_previews(self) -> None:
         # A varredura roda dentro do lock, como uma operação sincronizada: as consultas
         # dela não disparam a varredura de novo
@@ -6212,6 +6357,8 @@ class Simulation:
         self._engine.fixed_broker._assets.pop(client_id, None)
         # Remove os empréstimos em cache
         self._engine.credit_book.forget(client_id)
+        # Remove as opções e os contratos futuros em cache
+        self._engine.derivatives.forget(client_id)
 
     def _pause_for_result(self, reason: PauseReason) -> None:
         """O resultado de um turno pausa a partida para todos, com o dia já apurado."""

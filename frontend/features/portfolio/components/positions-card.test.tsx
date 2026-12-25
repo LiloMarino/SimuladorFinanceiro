@@ -18,6 +18,7 @@ const position = (ticker: string): StockPosition => ({
   asset_class: "STOCK",
   size: "100",
   reserved: "0",
+  covering: "0",
   total_cost: "4000",
   avg_price: "40",
   current_price: "42",

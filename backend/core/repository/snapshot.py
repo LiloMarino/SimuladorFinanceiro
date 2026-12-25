@@ -32,6 +32,8 @@ def _row(snapshot: SnapshotDTO) -> dict[str, object]:
         "short_value": snapshot.short_value,
         "collateral_cash": snapshot.collateral_cash,
         "margin_loan": snapshot.margin_loan,
+        "derivative_value": snapshot.derivative_value,
+        "derivative_guarantee": snapshot.derivative_guarantee,
         **{
             column: snapshot.equity_by_class.get(asset_class, Decimal(0))
             for asset_class, column in SNAPSHOT_EQUITY_COLUMNS.items()

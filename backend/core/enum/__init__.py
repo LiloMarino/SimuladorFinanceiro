@@ -87,6 +87,18 @@ class CashflowEventType(Enum):
     LEVERAGE_LOAN_CAPITALIZED = "LEVERAGE_LOAN_CAPITALIZED"
     LEVERAGE_FORCED_BUYBACK = "LEVERAGE_FORCED_BUYBACK"
     LEVERAGE_FORCED_SALE = "LEVERAGE_FORCED_SALE"
+    # Opções e contratos futuros: o preço pago e recebido pela opção (e a recompra que a
+    # chamada de garantia força), o acerto do vencimento, a garantia que sai do caixa e
+    # volta e o acerto diário do futuro
+    OPTION_BUY = "OPTION_BUY"
+    OPTION_SELL = "OPTION_SELL"
+    OPTION_BUY_FORCED = "OPTION_BUY_FORCED"
+    OPTION_EXPIRY_RECEIVED = "OPTION_EXPIRY_RECEIVED"
+    OPTION_EXPIRY_PAID = "OPTION_EXPIRY_PAID"
+    DERIVATIVE_GUARANTEE_LOCK = "DERIVATIVE_GUARANTEE_LOCK"
+    DERIVATIVE_GUARANTEE_RELEASE = "DERIVATIVE_GUARANTEE_RELEASE"
+    FUTURE_GAIN = "FUTURE_GAIN"
+    FUTURE_LOSS = "FUTURE_LOSS"
     # Negociação de ativos: a compra e a venda pelo valor executado (com ativo e quantidade),
     # a venda que abre a descoberto e a compra que a recompra, as mesmas pernas quando o corte
     # forçado as faz, e a reserva de caixa que a ordem aberta segura
@@ -181,6 +193,15 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.LEVERAGE_LOAN_CAPITALIZED: 0,
     CashflowEventType.LEVERAGE_FORCED_BUYBACK: 0,
     CashflowEventType.LEVERAGE_FORCED_SALE: 0,
+    CashflowEventType.OPTION_BUY: -1,
+    CashflowEventType.OPTION_SELL: 1,
+    CashflowEventType.OPTION_BUY_FORCED: -1,
+    CashflowEventType.OPTION_EXPIRY_RECEIVED: 1,
+    CashflowEventType.OPTION_EXPIRY_PAID: -1,
+    CashflowEventType.DERIVATIVE_GUARANTEE_LOCK: -1,
+    CashflowEventType.DERIVATIVE_GUARANTEE_RELEASE: 1,
+    CashflowEventType.FUTURE_GAIN: 1,
+    CashflowEventType.FUTURE_LOSS: -1,
     CashflowEventType.STOCK_BUY: -1,
     CashflowEventType.STOCK_SELL: 1,
     CashflowEventType.STOCK_SHORT_SELL: 1,
@@ -256,7 +277,18 @@ CASHFLOW_TYPES_WITH_QUANTITY = frozenset(
     }
 )
 
-# Os lançamentos que citam o ativo sem quantidade: o provento, o livro da operação
+# Os lançamentos da opção, que citam a ação sobre a qual ela é
+OPTION_CASH_TYPES = frozenset(
+    {
+        CashflowEventType.OPTION_BUY,
+        CashflowEventType.OPTION_SELL,
+        CashflowEventType.OPTION_BUY_FORCED,
+        CashflowEventType.OPTION_EXPIRY_RECEIVED,
+        CashflowEventType.OPTION_EXPIRY_PAID,
+    }
+)
+
+# Os lançamentos que citam o ativo sem quantidade: o provento, a opção, o livro da operação
 # alavancada e as marcas do corte forçado
 CASHFLOW_TYPES_WITH_ASSET_ONLY = (
     frozenset(
@@ -268,6 +300,7 @@ CASHFLOW_TYPES_WITH_ASSET_ONLY = (
         }
     )
     | LEVERAGE_LEDGER_TYPES
+    | OPTION_CASH_TYPES
 )
 
 # O lançamento que a cobertura automática grava com o tipo do que ela vendeu
@@ -431,6 +464,56 @@ class AssetOrigin(Enum):
 
     DOMESTIC = "DOMESTIC"
     FOREIGN = "FOREIGN"
+
+
+class OptionKind(Enum):
+    """A opção de compra (call) e a opção de venda (put)."""
+
+    CALL = "CALL"
+    PUT = "PUT"
+
+    @property
+    def label(self) -> str:
+        """O nome como o jogador lê, com a sigla do mercado ao lado."""
+        if self is OptionKind.CALL:
+            return "opção de compra (call)"
+        return "opção de venda (put)"
+
+
+class FutureContract(Enum):
+    """O minicontrato futuro: o da bolsa, sobre o Ibovespa, e o do dólar."""
+
+    INDEX = "INDEX"
+    DOLLAR = "DOLLAR"
+
+    @property
+    def label(self) -> str:
+        if self is FutureContract.INDEX:
+            return "mini da bolsa"
+        return "mini do dólar"
+
+
+class DerivativeEventType(Enum):
+    """O que aconteceu com uma posição em opção ou contrato futuro."""
+
+    # A ordem do jogador
+    OPTION_TRADE = "OPTION_TRADE"
+    FUTURE_TRADE = "FUTURE_TRADE"
+    # O fechamento que o jogo faz: chamada sem dinheiro, quebra ou fusão da gestora
+    OPTION_FORCED_CLOSE = "OPTION_FORCED_CLOSE"
+    FUTURE_FORCED_CLOSE = "FUTURE_FORCED_CLOSE"
+    OPTION_EXPIRY = "OPTION_EXPIRY"
+    FUTURE_EXPIRY = "FUTURE_EXPIRY"
+    # O ajuste de provento, desdobramento ou grupamento: a posição sai de uma série e entra na outra
+    OPTION_ADJUSTMENT = "OPTION_ADJUSTMENT"
+    # O acerto diário do futuro
+    FUTURE_SETTLEMENT = "FUTURE_SETTLEMENT"
+    # A garantia refeita
+    GUARANTEE = "GUARANTEE"
+    # O que faltou de garantia ou de acerto e abriu a chamada
+    CALL = "CALL"
+    # A posição que passa de uma gestora para outra na fusão
+    TRANSFER = "TRANSFER"
 
 
 class AssetClass(Enum):
@@ -1764,6 +1847,7 @@ class PendingType(Enum):
     OVERDUE_INSTALLMENT = "OVERDUE_INSTALLMENT"
     NEGATIVE_CASH = "NEGATIVE_CASH"
     MARGIN_CALL = "MARGIN_CALL"
+    DERIVATIVE_CALL = "DERIVATIVE_CALL"
     IMPEACHMENT_RISK = "IMPEACHMENT_RISK"
     CASH_SHORT = "CASH_SHORT"
     STRATEGY_ERROR = "STRATEGY_ERROR"

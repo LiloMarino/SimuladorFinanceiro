@@ -45,6 +45,15 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   SPLIT_FRACTION_SALE: { label: "Venda da fração do desdobramento", group: "TRADING", subtype: "Vendas" },
   ORDER_RESERVE: { label: "Caixa reservado para ordem", group: "TRADING", subtype: "Reservas" },
   ORDER_RESERVE_REFUND: { label: "Reserva da ordem devolvida", group: "TRADING", subtype: "Reservas" },
+  OPTION_BUY: { label: "Compra de opção", group: "TRADING", subtype: "Compras" },
+  OPTION_BUY_FORCED: { label: "Recompra de opção", group: "TRADING", subtype: "Compras" },
+  OPTION_SELL: { label: "Venda de opção", group: "TRADING", subtype: "Vendas" },
+  OPTION_EXPIRY_RECEIVED: {
+    label: "Recebido no vencimento de opção",
+    group: "TRADING",
+    subtype: "Vencimentos de opção",
+  },
+  OPTION_EXPIRY_PAID: { label: "Pago no vencimento de opção", group: "TRADING", subtype: "Vencimentos de opção" },
 
   FIXED_INCOME_INVEST: { label: "Aplicação em renda fixa", group: "FIXED_INCOME" },
   FIXED_INCOME_REDEEM: { label: "Resgate de renda fixa", group: "FIXED_INCOME" },
@@ -80,6 +89,10 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   LEVERAGE_LOAN_CAPITALIZED: { label: "Juro da margem somado ao empréstimo", group: "LEVERAGE" },
   LEVERAGE_FORCED_BUYBACK: { label: "Corte forçado: recompra da posição vendida", group: "LEVERAGE" },
   LEVERAGE_FORCED_SALE: { label: "Corte forçado: venda da posição", group: "LEVERAGE" },
+  DERIVATIVE_GUARANTEE_LOCK: { label: "Garantia de opções e futuros depositada", group: "LEVERAGE" },
+  DERIVATIVE_GUARANTEE_RELEASE: { label: "Garantia de opções e futuros devolvida", group: "LEVERAGE" },
+  FUTURE_GAIN: { label: "Ganho do dia no contrato futuro", group: "LEVERAGE" },
+  FUTURE_LOSS: { label: "Perda do dia no contrato futuro", group: "LEVERAGE" },
 
   FUND_TRANSFER_OUT: { label: "Integralização na gestora", group: "MANAGER" },
   FUND_TRANSFER_IN: { label: "Integralização recebida pela gestora", group: "MANAGER" },
@@ -115,7 +128,7 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
 };
 
 /** Compra e venda que o corte forçado fez: levam o selo "corte forçado". */
-const FORCED_TYPES: readonly CashflowEventType[] = ["STOCK_BUY_FORCED", "STOCK_SELL_FORCED"];
+const FORCED_TYPES: readonly CashflowEventType[] = ["STOCK_BUY_FORCED", "STOCK_SELL_FORCED", "OPTION_BUY_FORCED"];
 
 /** Os tipos que descrevem a negociação de um ativo com a quantidade negociada. */
 const TRADE_VERBS: Partial<Record<CashflowEventType, string>> = {

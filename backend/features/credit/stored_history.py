@@ -32,6 +32,8 @@ def stored_point(snapshot: SnapshotDTO) -> PatrimonialHistoryDTO:
     short_value = _stored(snapshot.short_value)
     collateral_cash = _stored(snapshot.collateral_cash)
     margin_loan = _stored(snapshot.margin_loan)
+    derivative_value = _stored(snapshot.derivative_value)
+    derivative_guarantee = _stored(snapshot.derivative_guarantee)
     cash = _stored(snapshot.total_cash)
     fixed = _stored(snapshot.total_fixed)
     locked = _stored(snapshot.total_locked)
@@ -39,6 +41,7 @@ def stored_point(snapshot: SnapshotDTO) -> PatrimonialHistoryDTO:
     with localcontext(_EXACT):
         equity = sum(by_class.values(), Decimal(0))
         equity += short_value + collateral_cash - margin_loan
+        equity += derivative_value + derivative_guarantee
         networth = cash + equity + fixed + locked - debt
     return PatrimonialHistoryDTO(
         snapshot_date=snapshot.snapshot_date,
@@ -50,6 +53,8 @@ def stored_point(snapshot: SnapshotDTO) -> PatrimonialHistoryDTO:
         total_debt=debt,
         margin_loan=margin_loan,
         short_value=short_value,
+        derivative_value=derivative_value,
+        derivative_guarantee=derivative_guarantee,
         total_locked=locked,
         equity_by_class={c: v for c, v in by_class.items() if v > 0},
     )

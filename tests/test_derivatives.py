@@ -1,0 +1,606 @@
+"""As opções e os contratos futuros numa partida: ordens, caixa, garantia, pregão e retomada."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+from uuid import UUID
+
+import pytest
+
+from backend.core import repository
+from backend.core.dto.corporate_event import CorporateEventDTO
+from backend.core.dto.derivative import (
+    FutureContractOrderDTO,
+    OptionOrderDTO,
+)
+from backend.core.dto.player import PlayerDTO
+from backend.core.enum import (
+    CashflowEventType,
+    CorporateEventKind,
+    DerivativeEventType,
+    FundRiskType,
+    FutureContract,
+    OptionKind,
+    OrderAction,
+)
+from backend.core.exceptions import InsufficentPositionError
+from backend.core.exceptions.http_exceptions import UnprocessableEntityError
+from backend.core.money import cents
+from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.simulation_manager import SimulationManager
+from backend.features.derivatives.desk import (
+    LOT_REFUSAL,
+    RULE_OFF_REFUSAL,
+    DerivativesDesk,
+)
+from backend.features.funds.leverage_limit import FundExposure
+from backend.features.simulation.simulation import Simulation
+from backend.features.simulation.simulation_loader import SimulationLoader
+from backend.features.variable_income.entities.order import MarketOrder
+from tests.fakes import move_cash
+from tests.test_fund_simulation import TICKER, empty_match
+from tests.test_simulation_loader import started  # noqa: F401
+
+BUY = OrderAction.BUY
+SELL = OrderAction.SELL
+CALL = OptionKind.CALL
+PUT = OptionKind.PUT
+STOCK = "BANK_A"
+EXPIRY = date(2004, 3, 19)
+INDEX_EXPIRY = date(2004, 4, 14)
+ON = {"derivatives_enabled": True}
+
+
+@dataclass
+class Match:
+    """Partida com a regra ligada, o preço da ação e do contrato na mão do teste."""
+
+    sim: Simulation
+    ana: PlayerDTO
+    prices: dict[str, Decimal]
+    moves: list[tuple[UUID, Decimal, CashflowEventType]]
+
+    @property
+    def desk(self) -> DerivativesDesk:
+        return self.sim._engine.derivatives
+
+    @property
+    def client(self) -> UUID:
+        return self.ana.client_id
+
+    def cash(self, client_id: UUID | None = None) -> Decimal:
+        return self.sim._engine.get_cash(client_id or self.client)
+
+    def networth(self) -> Decimal:
+        return self.sim._engine.networth(self.client, Decimal(0))
+
+    def positions(self, client_id: UUID | None = None):
+        return list(self.desk.book(client_id or self.client).positions.values())
+
+    def option_order(
+        self,
+        action: OrderAction,
+        quantity: int = 100,
+        kind: OptionKind = CALL,
+        strike: str = "40",
+        expiry: date = EXPIRY,
+    ) -> OptionOrderDTO:
+        return OptionOrderDTO(
+            ticker=STOCK,
+            kind=kind,
+            expiry=expiry,
+            strike=Decimal(strike),
+            action=action,
+            quantity=Decimal(quantity),
+        )
+
+    def option(
+        self,
+        action: OrderAction,
+        quantity: int = 100,
+        kind: OptionKind = CALL,
+        strike: str = "40",
+        client_id: UUID | None = None,
+    ) -> None:
+        self.sim.trade_option(
+            client_id or self.client,
+            self.option_order(action, quantity, kind, strike),
+        )
+
+    def future_order(
+        self, action: OrderAction, quantity: int = 1
+    ) -> FutureContractOrderDTO:
+        return FutureContractOrderDTO(
+            contract=FutureContract.INDEX,
+            expiry=INDEX_EXPIRY,
+            action=action,
+            quantity=Decimal(quantity),
+        )
+
+    def future(
+        self, action: OrderAction, quantity: int = 1, client_id: UUID | None = None
+    ) -> None:
+        self.sim.trade_future(
+            client_id or self.client, self.future_order(action, quantity)
+        )
+
+    def price_of(self, action: OrderAction, **series) -> Decimal:
+        return self.desk.plan_option(
+            self.client, self.option_order(action, **series)
+        ).price
+
+    def shares(self, action: OrderAction, quantity: int = 100) -> None:
+        self.sim.create_order(
+            MarketOrder(
+                client_id=self.client,
+                ticker=STOCK,
+                size=Decimal(quantity),
+                action=action,
+                placed_on=self.sim._current_date,
+            )
+        )
+
+    def moved(self, *kinds: CashflowEventType) -> Decimal:
+        """O que os lançamentos de opções e contratos de `kinds` (todos, sem eles) moveram."""
+        return sum(
+            (delta for _, delta, kind in self.moves if not kinds or kind in kinds),
+            Decimal(0),
+        )
+
+    def reload(self) -> Simulation:
+        EventManager.flush()
+        summary = repository.simulation.get_simulation(self.sim.settings.id)
+        assert summary is not None
+        SimulationLoader.load(summary)
+        return SimulationManager.get_active_simulation()
+
+
+def _control(sim: Simulation, ana: PlayerDTO, monkeypatch: pytest.MonkeyPatch) -> Match:
+    """A ação a R$ 40 com oscilação de 30% e o índice a 20.000 pontos."""
+    prices = {STOCK: Decimal(40), "index": Decimal(20000)}
+    market = sim._engine.derivatives.market
+    monkeypatch.setattr(market, "spot", lambda ticker, opening=False: prices[STOCK])
+    monkeypatch.setattr(
+        market, "_volatility_until", lambda ticker, until: Decimal("0.30")
+    )
+    monkeypatch.setattr(market, "future_spot", lambda contract: prices["index"])
+    monkeypatch.setattr(
+        market, "future_price", lambda contract, expiry: prices["index"]
+    )
+    moves: list[tuple[UUID, Decimal, CashflowEventType]] = []
+    original = sim._engine.move_derivative_cash
+
+    def record(client_id, delta, kind, ticker):
+        moves.append((client_id, delta, kind))
+        original(client_id, delta, kind, ticker)
+
+    monkeypatch.setattr(sim._engine, "move_derivative_cash", record)
+    return Match(sim, ana, prices, moves)
+
+
+@pytest.fixture
+def match(started, monkeypatch: pytest.MonkeyPatch) -> Match:  # noqa: F811
+    sim, ana = empty_match(rules=ON)
+    return _control(sim, ana, monkeypatch)
+
+
+def test_with_the_rule_off_every_order_is_refused(started):  # noqa: F811
+    sim, ana = empty_match()
+    order = OptionOrderDTO(
+        ticker=STOCK,
+        kind=CALL,
+        expiry=EXPIRY,
+        strike=Decimal(40),
+        action=BUY,
+        quantity=Decimal(100),
+    )
+    future = FutureContractOrderDTO(
+        contract=FutureContract.INDEX,
+        expiry=INDEX_EXPIRY,
+        action=BUY,
+        quantity=Decimal(1),
+    )
+
+    with pytest.raises(UnprocessableEntityError, match=RULE_OFF_REFUSAL):
+        sim.trade_option(ana.client_id, order)
+    with pytest.raises(UnprocessableEntityError, match=RULE_OFF_REFUSAL):
+        sim.trade_future(ana.client_id, future)
+    assert sim.get_derivative_positions(ana.client_id, None).options == []
+
+
+def test_the_bot_is_refused(started):  # noqa: F811
+    sim, _ = empty_match(bots=("Robô",), rules=ON)
+    bot = next(iter(repository.player.bot_player_ids(sim.settings.id)))
+
+    refusal = sim._derivatives_refusal(bot, True)
+
+    assert refusal == "Bots não operam opções nem contratos futuros."
+
+
+def test_the_order_goes_in_lots_of_one_hundred(match: Match):
+    with pytest.raises(UnprocessableEntityError, match=LOT_REFUSAL):
+        match.option(BUY, 150)
+
+
+@pytest.mark.parametrize("action", [BUY, SELL])
+def test_opening_changes_the_net_worth_only_by_the_market_maker_spread(
+    match: Match, action: OrderAction
+):
+    before = match.networth()
+    plan = match.desk.plan_option(match.client, match.option_order(action))
+
+    match.option(action)
+
+    assert match.networth() == before - abs(plan.price - plan.mid) * 100
+    assert match.desk.guarantee(match.client) == plan.guarantee_after
+
+
+@pytest.mark.parametrize(
+    ("kind", "final", "intrinsic"),
+    [
+        (CALL, "43", "300"),
+        (CALL, "37", "0"),
+        (PUT, "37", "300"),
+        (PUT, "43", "0"),
+    ],
+)
+@pytest.mark.parametrize("action", [BUY, SELL])
+def test_the_option_expires_in_cash_against_the_closing_price(
+    match: Match,
+    monkeypatch: pytest.MonkeyPatch,
+    action: OrderAction,
+    kind: OptionKind,
+    final: str,
+    intrinsic: str,
+):
+    premium = match.price_of(action, kind=kind) * 100
+    match.option(action, kind=kind)
+    monkeypatch.setattr(match.desk.market, "delisted", lambda ticker: False)
+    while match.sim._current_date < date(2004, 3, 18):
+        match.sim.next_tick()
+    match.prices[STOCK] = Decimal(final)
+
+    match.sim.next_tick()
+
+    sign = 1 if action is BUY else -1
+    [closed] = match.sim.get_derivative_positions(match.client, None).closed
+    assert closed.reason == DerivativeEventType.OPTION_EXPIRY
+    assert closed.amount == sign * Decimal(intrinsic)
+    assert closed.result == sign * (Decimal(intrinsic) - premium)
+    assert match.moved(
+        CashflowEventType.OPTION_EXPIRY_RECEIVED,
+        CashflowEventType.OPTION_EXPIRY_PAID,
+    ) == sign * Decimal(intrinsic)
+    assert match.positions() == []
+    assert match.desk.guarantee(match.client) == 0
+
+
+def test_the_covered_call_holds_the_shares_until_it_is_bought_back(match: Match):
+    match.shares(BUY)
+    match.option(SELL)
+
+    [state] = match.positions()
+    assert state.covered == 100
+    assert match.desk.guarantee(match.client) == 0
+    with pytest.raises(InsufficentPositionError, match="presas na opção de compra"):
+        match.shares(SELL)
+
+    match.option(BUY)
+    match.shares(SELL)
+
+    assert match.positions() == []
+    assert STOCK not in match.sim._engine.broker.get_positions(match.client) or (
+        match.sim._engine.broker.get_positions(match.client)[STOCK].size == 0
+    )
+
+
+def test_the_naked_call_refreshes_the_guarantee_calls_and_is_cut(match: Match):
+    match.option(SELL)
+    [state] = match.positions()
+    opening_guarantee = state.guarantee
+    assert state.covered == 0
+    # O preço da opção mais 20% da ação, por opção
+    assert (
+        opening_guarantee
+        == (match.desk.plan_option(match.client, match.option_order(SELL)).mid + 8)
+        * 100
+    )
+    move_cash(match.sim._engine, match.client, Decimal(100) - match.cash())
+
+    match.prices[STOCK] = Decimal(60)
+    match.sim.next_tick()
+
+    [call] = match.sim.get_derivative_positions(match.client, None).calls
+    [state] = match.positions()
+    assert match.cash() == 0
+    assert state.guarantee == opening_guarantee + 100
+    assert call.amount == state.shortfall > 0
+
+    match.sim.next_tick()
+
+    assert match.positions() == []
+    [closed] = match.sim.get_derivative_positions(match.client, None).closed
+    assert closed.reason == DerivativeEventType.OPTION_FORCED_CLOSE
+    # A recompra custa mais que a garantia: o que passa sai do caixa
+    assert match.cash() == opening_guarantee + 100 - closed.price * 100 < 0
+
+
+def test_the_money_that_arrives_in_time_answers_the_call(match: Match):
+    match.option(SELL)
+    move_cash(match.sim._engine, match.client, -match.cash())
+    match.prices[STOCK] = Decimal(60)
+    match.sim.next_tick()
+    assert match.desk.calls(match.client)
+
+    move_cash(match.sim._engine, match.client, Decimal(10000))
+    match.sim.next_tick()
+
+    [state] = match.positions()
+    assert not match.desk.calls(match.client)
+    assert state.shortfall == 0 and state.guarantee > 0
+
+
+def test_the_future_settles_each_session_and_at_expiry(match: Match):
+    before = match.cash()
+    match.future(BUY)
+    # O formador cobra um passo, e a garantia é 15% de 20.000 pontos a R$ 0,20
+    assert match.desk.guarantee(match.client) == 600
+    assert match.cash() == before - 600
+
+    for price in ("20100", "19900", "20000"):
+        match.prices["index"] = Decimal(price)
+        match.sim.next_tick()
+
+    [position] = match.sim.get_derivative_positions(match.client, None).futures
+    assert [item.value for item in position.settlements] == [
+        Decimal("19.00"),
+        Decimal("-40.00"),
+        Decimal("20.00"),
+    ]
+    assert position.settlements_total == position.result == Decimal("-1.00")
+    assert position.value == 0
+
+    while match.sim._current_date < date(2004, 4, 13):
+        match.sim.next_tick()
+    match.prices["index"] = Decimal(20500)
+    match.sim.next_tick()
+
+    assert match.positions() == []
+    # (20.500 - 20.005) x R$ 0,20
+    assert match.moved() == Decimal("99.00")
+    assert match.desk.guarantee(match.client) == 0
+
+
+@pytest.mark.parametrize("thirds", [(100, 100, 100), (200, 100)])
+def test_closing_in_parts_leaves_nothing_behind(match: Match, thirds: tuple[int, ...]):
+    for _ in range(3):
+        match.option(BUY)
+        match.prices[STOCK] += Decimal("0.70")
+
+    for quantity in thirds:
+        match.option(SELL, quantity)
+
+    assert match.positions() == []
+    resumed = match.reload()
+    assert not resumed._engine.derivatives.book(match.client).positions
+
+
+def _event(kind: CorporateEventKind, value: float) -> CorporateEventDTO:
+    stock = repository.stock.get_stocks()
+    stock_id = next(item.id for item in stock if item.ticker == STOCK)
+    return CorporateEventDTO(
+        stock_id=stock_id, ex_date=date(2004, 3, 2), kind=kind, value=value
+    )
+
+
+def _apply(match: Match, event: CorporateEventDTO) -> None:
+    match.desk.apply_corporate_events([event], {event.stock_id: STOCK}, [match.client])
+
+
+def test_the_split_divides_the_strike_and_keeps_the_value(match: Match):
+    match.option(SELL)
+    [before] = match.positions()
+    cost, guarantee, cash = before.cost, before.guarantee, match.cash()
+    value = match.desk.value(match.client)
+
+    _apply(match, _event(CorporateEventKind.SPLIT, 2))
+    match.prices[STOCK] = Decimal(20)
+
+    [after] = match.positions()
+    assert after.key.strike == 20
+    assert after.quantity == -200
+    assert (after.cost, after.guarantee) == (cost, guarantee)
+    assert match.cash() == cash
+    # O preço de uma opção arredondado ao centavo, vezes a quantidade nova
+    assert abs(match.desk.value(match.client) - value) <= 1
+    assert not match.desk.closed(match.client)
+
+
+def test_the_cash_dividend_takes_its_value_from_each_strike(match: Match):
+    """Duas séries em que o preço novo de uma é o antigo da outra seguem separadas."""
+    match.option(BUY, 100, strike="38")
+    match.option(BUY, 200, strike="40")
+    cash = match.cash()
+
+    _apply(match, _event(CorporateEventKind.DIVIDEND, 2))
+
+    held = {state.key.strike: state.quantity for state in match.positions()}
+    assert held == {Decimal(36): 100, Decimal(38): 200}
+    assert match.cash() == cash
+    assert not match.desk.closed(match.client)
+
+
+def test_the_resumed_match_keeps_positions_guarantee_and_call(match: Match):
+    match.shares(BUY)
+    match.option(SELL)
+    match.option(SELL, kind=PUT, strike="38")
+    match.future(BUY)
+    move_cash(match.sim._engine, match.client, -match.cash())
+    match.prices["index"] = Decimal(19000)
+    match.sim.next_tick()
+    live = match.desk.book(match.client)
+    positions, calls = dict(live.positions), match.desk.calls(match.client)
+    assert calls
+
+    # O livro relido do banco é o mesmo, com a chamada e o prazo dela
+    match.desk.forget(match.client)
+    saved = match.desk.book(match.client)
+    assert saved is not live
+    assert saved.positions == positions
+    assert saved.closed == live.closed
+    assert match.desk.calls(match.client) == calls
+
+    resumed = match.reload()
+
+    broker = resumed._engine.broker
+    assert broker.get_positions(match.client)[STOCK].covering == 100
+    assert resumed._engine.derivatives.covering(match.client, STOCK) == 100
+
+
+def _fund_match(
+    monkeypatch: pytest.MonkeyPatch, risk_type: FundRiskType
+) -> tuple[Match, UUID]:
+    """A gestora de Ana, com R$ 100 mil, do tipo `risk_type`, com ela dona de um décimo."""
+    sim, ana = empty_match(rules=ON)
+    assert sim._funds is not None
+    fund = sim._funds.found(
+        ticker=TICKER,
+        name="Aura",
+        founder_player_id=ana.id,
+        manager_player_id=ana.id,
+        management_fee=Decimal("0.02"),
+        performance_fee=Decimal("0.20"),
+        risk_type=risk_type,
+    )
+    fund.account.quotas = Decimal(1000)
+    move_cash(sim._engine, fund.account.client_id, Decimal(100000))
+    sim._funds.open_offer(TICKER, Decimal(200))
+    sim._funds.close_offer(TICKER)
+    quotas = (fund.account.quotas / 5).to_integral_value()
+    move_cash(sim._engine, ana.client_id, 100 * quotas)
+    sim._engine.broker.buy_from_fund(ana.client_id, TICKER, quotas, Decimal(100))
+    return _control(sim, ana, monkeypatch), fund.account.client_id
+
+
+def _exposure(match: Match, account: UUID) -> FundExposure:
+    exposure = match.sim._engine.fund_exposure(account)
+    assert exposure is not None
+    return exposure
+
+
+def test_only_the_multimarket_fund_opens_positions(
+    started,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    match, account = _fund_match(monkeypatch, FundRiskType.CONSERVATIVE)
+
+    with pytest.raises(UnprocessableEntityError, match="Multimercado"):
+        match.option(BUY, client_id=account)
+
+
+def test_the_fund_counts_premium_and_guarantee_against_its_limit(
+    started,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    match, account = _fund_match(monkeypatch, FundRiskType.MULTIMARKET)
+    bought = match.price_of(BUY) * 100
+    match.option(BUY, client_id=account)
+    match.option(SELL, kind=PUT, strike="38", client_id=account)
+
+    used = _exposure(match, account).used
+    assert used == bought + match.desk.guarantee(account)
+
+    room = _exposure(match, account)
+    too_many = 100 * (int(room.headroom / match.price_of(BUY) / 100) + 1)
+    with pytest.raises(UnprocessableEntityError) as refused:
+        match.option(BUY, too_many, client_id=account)
+
+    plan = match.desk.plan_option(account, match.option_order(BUY, too_many))
+    assert plan.refusal == room.refusal(cents(plan.price * too_many))
+    assert plan.refusal == refused.value.detail
+
+
+def test_the_fund_result_with_options_feeds_its_month(
+    started,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    match, account = _fund_match(monkeypatch, FundRiskType.MULTIMARKET)
+    assert match.sim._funds is not None
+    fund = match.sim._funds.get(TICKER)
+    paid = match.price_of(BUY) * 100
+    match.option(BUY, client_id=account)
+    match.prices[STOCK] = Decimal(45)
+    sold = match.desk.plan_option(account, match.option_order(SELL)).price * 100
+
+    match.option(SELL, client_id=account)
+
+    assert fund.terms.month_sales_gain == sold - paid > 0
+
+
+@pytest.mark.parametrize("forced", [False, True])
+def test_the_future_counts_each_settlement_once_in_the_fund_month(
+    started,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+    forced: bool,
+):
+    match, account = _fund_match(monkeypatch, FundRiskType.MULTIMARKET)
+    assert match.sim._funds is not None
+    fund = match.sim._funds.get(TICKER)
+    match.future(BUY, client_id=account)
+    for price in ("20100", "20300"):
+        match.prices["index"] = Decimal(price)
+        match.desk.close_day([account])
+    match.prices["index"] = Decimal(20500)
+
+    if forced:
+        match.desk.close_all(account)
+    else:
+        match.future(SELL, client_id=account)
+
+    # (20.495 - 20.005) x R$ 0,20, com um passo do formador em cada ponta
+    [closed] = match.desk.book(account).closed
+    assert fund.terms.month_sales_gain == closed.result == Decimal("98.00")
+
+
+def test_the_broken_fund_closes_the_positions_before_the_cash(
+    started,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    match, account = _fund_match(monkeypatch, FundRiskType.MULTIMARKET)
+    assert match.sim._funds is not None
+    match.option(BUY, client_id=account)
+    match.option(SELL, kind=PUT, strike="38", client_id=account)
+    match.future(BUY)
+    fund = match.sim._funds.get(TICKER)
+
+    match.sim._funds._liquidate(fund, match.sim._current_date)
+
+    assert not match.desk.book(account).positions
+    assert match.desk.guarantee(account) == 0
+    # A carteira pessoal da gestora fica como estava
+    assert len(match.positions()) == 1
+
+
+def test_the_fund_that_stops_being_multimarket_keeps_and_only_closes(
+    started,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    match, account = _fund_match(monkeypatch, FundRiskType.MULTIMARKET)
+    assert match.sim._funds is not None
+    match.option(BUY, client_id=account)
+    fund = match.sim._funds.get(TICKER)
+    fund.terms = fund.terms.model_copy(update={"risk_type": FundRiskType.CONSERVATIVE})
+
+    with pytest.raises(UnprocessableEntityError, match="Multimercado"):
+        match.option(BUY, client_id=account)
+    match.option(SELL, client_id=account)
+
+    assert not match.desk.book(account).positions
+
+
+def test_the_dollar_contract_waits_for_the_exchange_rate(match: Match):
+    market = match.desk.market
+    # Sem o dólar na data, o contrato dele não é oferecido
+    assert type(market).future_spot(market, FutureContract.DOLLAR) is None
