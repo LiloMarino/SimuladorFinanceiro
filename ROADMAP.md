@@ -315,9 +315,10 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 1. **Fundar** com capital próprio.
 2. **Escolher as taxas** e a parte distribuída, lendo qual público a escolha atrai.
 3. **Montar a carteira** da gestora: uma ação e uma aplicação de renda fixa.
-4. **O primeiro ano,** com os meses correndo depois do play: ler o desempenho contra o CDI e o rendimento pago.
-5. **Emitir cotas:** ver quanto dinheiro os investidores têm livre, escolher o tamanho e acompanhar a venda.
-6. **O fecho, com os dois lados:** mais dinheiro na gestora rendendo taxa, e uma parte menor dela na mão do fundador.
+4. **Abrir a oferta pública:** escolher quantas cotas vender e a que preço, e ver os investidores comprando até a gestora entrar na bolsa. É o que libera a emissão.
+5. **O primeiro ano,** com os meses correndo depois do play: ler o desempenho contra o CDI e o rendimento pago.
+6. **Emitir cotas:** ver quanto dinheiro os investidores têm livre, escolher o tamanho e acompanhar a venda.
+7. **O fecho, com os dois lados:** mais dinheiro na gestora rendendo taxa, e uma parte menor dela na mão do fundador.
 
 A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 
@@ -334,7 +335,8 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 3. **Negociar:** oferecer uma emenda a uma bancada e ver a previsão virar.
 4. **Ver a votação** e o prazo até a medida valer.
 5. **Ler o efeito,** com alguns meses correndo depois do play: a aprovação sobe em quem recebe, e o gasto aparece no orçamento e na inflação.
-6. **O fecho, no fim do mandato:** a promessa cumprida, o que ela valeu na aprovação e o que custou à economia. A troca é a lição.
+6. **O resto do mandato, em passagem rápida:** os anos correm sozinhos, com paradas só no que ensina. A campanha e a eleição seguinte caem dentro dele, e o jogador concorre à reeleição com o que fez no governo.
+7. **O fecho, no fim do mandato:** a promessa cumprida, o que ela valeu na aprovação e o que custou à economia. A troca é a lição.
 
 **Vem depois** do gravador para qualquer roteiro e do redesenho de "Medidas a caminho", pelo mesmo motivo da partida da eleição.
 
