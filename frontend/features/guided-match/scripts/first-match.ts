@@ -200,6 +200,5 @@ export const script: GuidedScript = {
   frames,
   answers,
   objectives,
-  finish: () =>
-    `Em janeiro a carteira rendeu ${displayPercent(portfolioReturn)} e o CDI ${displayPercent(cdiReturn)}. Na partida de verdade o tempo também passa só quando alguém aperta o play.`,
+  finish: () => "Na partida de verdade o tempo também passa só quando alguém aperta o play.",
 };

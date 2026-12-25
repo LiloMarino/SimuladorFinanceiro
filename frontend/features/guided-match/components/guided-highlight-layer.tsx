@@ -44,7 +44,14 @@ const readTarget: ReadTarget = (target) => {
 const sameRect = (a: HighlightRect | null, b: HighlightRect | null) =>
   a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
 
-type Placed = { highlight: GuidedHighlight; rect: HighlightRect; onDark: boolean; inDialog: boolean };
+type Placed = {
+  highlight: GuidedHighlight;
+  rect: HighlightRect;
+  onDark: boolean;
+  inDialog: boolean;
+  /** O jogador está com o cursor no campo do alvo: o anel de foco do próprio campo já o marca. */
+  typing: boolean;
+};
 
 const samePlaced = (a: Placed | null, b: Placed | null) =>
   a === b ||
@@ -54,6 +61,7 @@ const samePlaced = (a: Placed | null, b: Placed | null) =>
     a.highlight.balloon === b.highlight.balloon &&
     a.onDark === b.onDark &&
     a.inDialog === b.inDialog &&
+    a.typing === b.typing &&
     sameRect(a.rect, b.rect));
 
 /** Acha o destaque na tela e mede o alvo marcado; acompanha rolagem, redimensionamento e o alvo aparecendo depois. */
@@ -75,6 +83,7 @@ function usePlaced(find: () => GuidedHighlight | null, enabled: boolean) {
         rect: { x: bounds.left, y: bounds.top, width: bounds.width, height: bounds.height },
         onDark: element.closest('[data-slot="sidebar"]') !== null,
         inDialog: element.closest(DIALOGS) !== null,
+        typing: document.activeElement instanceof HTMLInputElement && element.contains(document.activeElement),
       };
     }
     setPlaced((previous) => (samePlaced(previous, next) ? previous : next));
@@ -149,20 +158,22 @@ export function GuidedHighlightLayer() {
   }, [done, doneObjective]);
 
   if (!placed) return null;
-  const { highlight: active, rect, onDark, inDialog } = placed;
+  const { highlight: active, rect, onDark, inDialog, typing } = placed;
 
   const dismiss = () => (active.veil && doneObjective ? dismissDone(doneObjective.id) : setHighlightEnabled(false));
   const outline = onDark ? "outline-inverse" : "outline";
 
   return (
     <>
-      <Highlight
-        key={`${active.target}:${pathname}`}
-        rect={rect}
-        variant={active.veil ? "veil" : outline}
-        placement={inDialog ? "dialog" : "screen"}
-        pulse={!active.veil}
-      />
+      {(active.veil || !typing) && (
+        <Highlight
+          key={`${active.target}:${pathname}`}
+          rect={rect}
+          variant={active.veil ? "veil" : outline}
+          placement={inDialog ? "dialog" : "screen"}
+          pulse={!active.veil}
+        />
+      )}
       <Balloon
         role="status"
         tone={onDark ? "inverse" : "default"}

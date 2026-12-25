@@ -37,10 +37,10 @@ export async function apiFetch<R = unknown>(path: string, init: ApiFetchInit<R> 
   const readOnly = method === "GET" || path.endsWith("/order-preview");
   const requestSignal = readOnly ? AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(30_000)]) : signal;
 
+  // Na partida guiada o roteiro responde no lugar do servidor, pelo mesmo caminho de erro e de sucesso
+  const guided = guidedTransport();
   let res: Response;
   try {
-    // Na partida guiada o roteiro responde no lugar do servidor, pelo mesmo caminho de erro e de sucesso
-    const guided = guidedTransport();
     if (guided) {
       const answer = guided.request(path, { method, body });
       return await handleApiResponse<R>(
@@ -64,6 +64,10 @@ export async function apiFetch<R = unknown>(path: string, init: ApiFetchInit<R> 
     // Cancelamento segue como está; o resto é a requisição que não chegou ao servidor
     if (signal?.aborted) throw err;
     if (err instanceof ApiError) throw err;
+    if (guided) {
+      console.error(err);
+      throw new ApiError("O tutorial travou. Encerre e comece de novo.", 500, null);
+    }
     if (requestSignal?.aborted) throw new ApiError("O servidor demorou para responder. Tente novamente.", 408, null);
     throw new ApiError(defaultErrorMessage(NETWORK_ERROR_STATUS), NETWORK_ERROR_STATUS, null);
   }

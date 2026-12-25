@@ -430,5 +430,5 @@ export const script: GuidedScript = {
   answers,
   objectives,
   finish: () =>
-    `Você cumpriu a promessa e foi reeleito por ${finalShare} a ${finalRivalShare}. O que ela valeu: a satisfação de quem recebe foi de ${lowSatisfaction} para ${readSatisfaction}, e o balanço do mandato deixa no ${party.abbr} +${displayNumber(loyalty, 1)} de afinidade no grupo, apoio que não cai com o tempo. O que custou: ${displayMoneyLarge(firstCost + secondCost)} por ano, cerca de ${addedDebt} pontos do PIB a mais de dívida, até ${inflationPeak} ponto de inflação em cada aumento e ${emendation} por mês em emenda. O agrado passou (a satisfação terminou em ${endSatisfaction}) e a conta ficou.`,
+    `O que a promessa valeu: a satisfação de quem recebe foi de ${lowSatisfaction} para ${readSatisfaction}, o balanço do mandato deixa no ${party.abbr} +${displayNumber(loyalty, 1)} de afinidade no grupo, apoio que não cai com o tempo, e a reeleição veio por ${finalShare} a ${finalRivalShare}. O que custou: ${displayMoneyLarge(firstCost + secondCost)} por ano, cerca de ${addedDebt} pontos do PIB a mais de dívida, até ${inflationPeak} ponto de inflação em cada aumento e ${emendation} por mês em emenda. O agrado passou (a satisfação terminou em ${endSatisfaction}) e a conta ficou.`,
 };

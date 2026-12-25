@@ -333,5 +333,5 @@ export const script: GuidedScript = {
   answers,
   objectives,
   finish: () =>
-    `A campanha custou ${displayMoneyWhole(contribution + partySpent)}: ${displayMoneyWhole(contribution)} do seu bolso e ${displayMoneyWhole(partySpent)} do caixa do partido (o evento e a sobra, que vira propaganda sozinha). Você venceu por ${finalShare} a ${finalRivalShare} dos votos válidos, ${finalPoints} de cada 100 eleitores. Agora a promessa "${promiseTitle}" é cobrada até o fim do mandato. O próximo passo é o tutorial "Governe o país".`,
+    `A campanha custou ${displayMoneyWhole(contribution + partySpent)}: ${displayMoneyWhole(contribution)} do seu bolso e ${displayMoneyWhole(partySpent)} do caixa do partido (o evento e a sobra, que vira propaganda sozinha). A vitória foi por ${finalShare} a ${finalRivalShare} dos votos válidos, ${finalPoints} de cada 100 eleitores. Agora a promessa "${promiseTitle}" é cobrada até o fim do mandato. O próximo passo é o tutorial "Governe o país".`,
 };

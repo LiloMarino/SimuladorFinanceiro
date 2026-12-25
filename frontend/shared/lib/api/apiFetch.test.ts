@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { queryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { selectFund } from "@/shared/lib/active-account";
+import { setGuidedTransport } from "@/shared/lib/guided-transport";
 import type { FundAccount } from "@/types";
 import { apiFetch } from "./apiFetch";
 
@@ -45,6 +46,27 @@ describe("consultas sem resposta", () => {
     await apiFetch("/api/fixed-income/id/buy", { method: "POST", body: { quantity: "100" } });
     expect(timeout).not.toHaveBeenCalled();
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("partida guiada", () => {
+  afterEach(() => setGuidedTransport(null));
+
+  it("a exceção do roteiro vira erro do tutorial, com a causa no console", async () => {
+    const cause = new Error("quadro sem rota");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    setGuidedTransport({
+      request: () => {
+        throw cause;
+      },
+      check: () => null,
+      acceptsRealtime: () => false,
+    });
+
+    await expect(apiFetch("/api/government/parties", { method: "POST" })).rejects.toMatchObject({
+      message: "O tutorial travou. Encerre e comece de novo.",
+    });
+    expect(log).toHaveBeenCalledWith(cause);
   });
 });
 
