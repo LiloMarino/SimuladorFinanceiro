@@ -45,7 +45,7 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
     {
       icon: List,
       title: "Simulações salvas",
-      description: "Continue uma partida antiga ou veja o resultado",
+      description: "Continue uma partida ou veja o resultado",
       onClick: onOpenSaved,
       badge: savedCount
         ? { text: `${savedCount} ${savedCount === 1 ? "salva" : "salvas"}`, variant: "secondary" }
@@ -54,13 +54,13 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
     {
       icon: GraduationCap,
       title: "Tutoriais",
-      description: "Jogue uma partida gravada, um objetivo de cada vez",
+      description: "Aprenda jogando, um objetivo por vez",
       onClick: openTutorialsList,
     },
     {
       icon: FlaskConical,
       title: "Testar estratégias",
-      description: "Rode estratégias sobre anos de mercado sem esperar o jogo. Só o host roda.",
+      description: "Rode estratégias em anos de mercado",
       onClick: () => void navigate("/backtest/new"),
       badge: { text: "Backtest", variant: "info" },
       lockedBecause: !isHost
@@ -78,7 +78,7 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
     {
       icon: BookOpen,
       title: "Padrões de vela",
-      description: "Folheie o catálogo: o desenho de cada padrão e o que ele sugere",
+      description: "O desenho de cada padrão e o que sugere",
       onClick: () => catalog.open(),
     },
     {
@@ -102,7 +102,7 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
   return (
     <section className="grid gap-2.5">
       <span className="text-xs font-semibold tracking-[.06em] text-faint-foreground uppercase">Fora da partida</span>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {tools.map(({ icon: Icon, title, description, onClick, badge, lockedBecause }) => (
           <button
             key={title}
@@ -110,19 +110,21 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
             onClick={onClick}
             disabled={!!lockedBecause}
             title={lockedBecause}
-            className="flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-3.5 text-left transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-card"
+            className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 text-left transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-card"
           >
             <span className="flex size-[34px] shrink-0 items-center justify-center rounded-lg bg-info-soft text-primary">
               <Icon className="size-4" />
             </span>
-            <span className="grid gap-0.5">
-              <b className="font-semibold">{title}</b>
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className="flex items-center justify-between gap-2">
+                <b className="font-semibold">{title}</b>
+                {badge && (
+                  <Badge variant={badge.variant} size="sm">
+                    {badge.text}
+                  </Badge>
+                )}
+              </span>
               <span className="text-xs text-muted-foreground">{lockedBecause ?? description}</span>
-              {badge && (
-                <Badge variant={badge.variant} size="sm" className="mt-1">
-                  {badge.text}
-                </Badge>
-              )}
             </span>
           </button>
         ))}

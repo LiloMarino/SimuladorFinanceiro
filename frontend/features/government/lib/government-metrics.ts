@@ -43,8 +43,8 @@ export const FORECAST: MetricInfo = {
   description: "Os votos Sim prováveis e a chance de passar",
   definition:
     "A faixa vai do Sim com os deputados que devem desobedecer até o Sim sem nenhum. É o provável: cada deputado decide por si e o resultado pode sair dela.",
-  example: "Ex.: passa em 80 de cada 100 quer dizer que, em 80 de cada 100 votações assim, a medida passa.",
-  reading: "Perto de 100 é quase certo passar, perto de 0 é quase certo cair, perto de 50 é cara ou coroa.",
+  example: "Ex.: 80% de chance quer dizer que, em 80 de cada 100 votações assim, a medida passa.",
+  reading: "Perto de 100% é quase certo passar, perto de 0% é quase certo cair, perto de 50% é cara ou coroa.",
   format: (value) => `${value}`,
   topic: "congress-base",
 };
@@ -218,11 +218,11 @@ export const RESULT: MetricInfo = {
 
 export const PASS_CHANCE: MetricInfo = {
   label: "Chance de passar",
-  description: "Em quantas de cada 100 votações como esta a medida passa",
+  description: "A chance de a medida passar, em porcentagem",
   definition: "De cada 100 votações como esta, em quantas a medida passa. Cada deputado decide por si.",
-  example: "Ex.: 88 em 100 quer dizer que, em 88 de cada 100 votações assim, a medida passa.",
-  reading: "Perto de 100 é quase certo passar, perto de 0 é quase certo cair, perto de 50 é cara ou coroa.",
-  format: (value) => `${value} em 100`,
+  example: "Ex.: 88% quer dizer que, em 88 de cada 100 votações assim, a medida passa.",
+  reading: "Perto de 100% é quase certo passar, perto de 0% é quase certo cair, perto de 50% é cara ou coroa.",
+  format: (value) => `${value}%`,
   topic: "congress-base",
 };
 

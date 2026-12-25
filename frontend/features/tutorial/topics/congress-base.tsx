@@ -81,7 +81,7 @@ function Scene({ beat }: { beat: number }) {
           )}
           {(now.forecast || now.grid) && (
             <Badge variant="info" size="chip">
-              Passa em {example.passed} de cada 100
+              {example.passed}% de chance
             </Badge>
           )}
         </div>

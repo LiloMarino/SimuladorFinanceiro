@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Button } from "@/shared/components/ui/button";
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import type { GovernmentPanel } from "@/types";
-import { outlookLabel } from "../lib/house";
+import { requestChanceSentence } from "../lib/house";
 import { VoteDialog } from "./vote-dialog";
 
 type ImpeachmentRequestCardProps = { request: NonNullable<GovernmentPanel["congress"]["impeachment_request"]> };
@@ -26,8 +26,8 @@ export function ImpeachmentRequestCard({ request }: ImpeachmentRequestCardProps)
               {request.party
                 ? `O ${request.party} pediu o impeachment com o governo abaixo do piso de aprovação.`
                 : "O governo fechou meses seguidos abaixo do piso de aprovação."}{" "}
-              Para tirar {president}, {vote.needed} das 101 cadeiras precisam votar Sim. O pedido{" "}
-              {outlookLabel(vote).toLowerCase()}.
+              Para tirar {president}, {vote.needed} das 101 cadeiras precisam votar Sim.{" "}
+              {vote.pass_chance !== null && requestChanceSentence(vote.pass_chance)}
             </span>
             <Button size="xs" variant="outline" className="justify-self-start" onClick={() => setOpen(true)}>
               Ver a votação

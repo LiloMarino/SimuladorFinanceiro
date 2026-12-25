@@ -24,14 +24,7 @@ import type {
 } from "@/types";
 import { IndicatorSelector } from "../indicator-selector";
 import { PatternCard } from "../candle-patterns/pattern-card";
-import {
-  PatternCatalogIconButton,
-  PatternChip,
-  PatternError,
-  PatternNotice,
-  PatternSwitch,
-  type PatternNoticeProps,
-} from "../candle-patterns/pattern-controls";
+import { PatternChip, PatternError, PatternNotice, type PatternNoticeProps } from "../candle-patterns/pattern-controls";
 import { PatternList } from "../candle-patterns/pattern-list";
 import { PatternPanel } from "../candle-patterns/pattern-panel";
 import { useChartAnnotations, type Annotations } from "../../hooks/useChartAnnotations";
@@ -440,16 +433,17 @@ export function StockChart(props: StockChartProps) {
       </ToggleGroup>
     </DisabledHint>
   );
-  const patternSwitch = hintsOn && (
-    <div className="flex items-center gap-1">
-      <PatternSwitch
-        checked={settings.patterns}
-        onCheckedChange={(patterns) => onSettingsChange({ ...settings, patterns })}
-        indecision={settings.indecision_patterns}
-        onIndecisionChange={(indecision_patterns) => onSettingsChange({ ...settings, indecision_patterns })}
-      />
-      <PatternCatalogIconButton />
-    </div>
+  const patternPanel = hints && (
+    <PatternPanel
+      enabled={settings.patterns}
+      onEnabledChange={(patterns) => onSettingsChange({ ...settings, patterns })}
+      indecision={settings.indecision_patterns}
+      onIndecisionChange={(indecision_patterns) => onSettingsChange({ ...settings, indecision_patterns })}
+      patterns={periodPatterns}
+      activeDay={activePattern?.end ?? null}
+      onSelect={focusPattern}
+      layer={fullscreen}
+    />
   );
   const ordersPanel = (
     <OrdersPanel
@@ -708,20 +702,7 @@ export function StockChart(props: StockChartProps) {
             />
           </div>
           <div className="flex items-center gap-2">
-            {hints && (
-              <div className="flex items-center gap-1">
-                <PatternCatalogIconButton />
-                <PatternPanel
-                  enabled={settings.patterns}
-                  onEnabledChange={(patterns) => onSettingsChange({ ...settings, patterns })}
-                  indecision={settings.indecision_patterns}
-                  onIndecisionChange={(indecision_patterns) => onSettingsChange({ ...settings, indecision_patterns })}
-                  patterns={periodPatterns}
-                  activeDay={activePattern?.end ?? null}
-                  onSelect={focusPattern}
-                />
-              </div>
-            )}
+            {patternPanel}
             {ordersPanel}
             {indicatorSelector}
           </div>
@@ -792,7 +773,7 @@ export function StockChart(props: StockChartProps) {
       <div className="flex flex-wrap items-start justify-between gap-2.5">
         <div className="flex flex-wrap gap-1.5">{seriesLegend}</div>
         <div className="flex flex-wrap items-center gap-2">
-          {patternSwitch}
+          {patternPanel}
           {ordersPanel}
           {indicatorSelector}
         </div>

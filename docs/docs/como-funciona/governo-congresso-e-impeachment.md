@@ -21,7 +21,7 @@ Cada partido com cadeiras forma uma bancada, e a bancada tem uma orientação, S
 
 Nem todo deputado obedece. Cada bancada tem eleitores com opiniões sobre a medida, e quanto mais a orientação contraria o que esses eleitores querem, maior a chance de cada deputado votar contra o líder. Essa chance nunca passa de 1 em 3. Ex.: numa bancada de 15 deputados cujos eleitores rejeitam por completo a medida que o líder orientou Sim, devem votar Não cerca de 5 (um terço de 15); no dia podem ser mais ou menos. Se os eleitores só se incomodam um pouco, a fatia é proporcionalmente menor. O sorteio de quem desobedece é feito deputado a deputado, e a mesma partida sempre sorteia igual.
 
-Por isso a tela mostra o placar provável em faixa e a chance de passar. A faixa vai do Sim com os deputados que devem desobedecer votando contra até o Sim sem nenhum desobediente; é o provável, não uma garantia. A chance se lê assim: passa em 80 de cada 100 quer dizer que, em 80 de cada 100 votações como essa, a medida passa e, nas outras 20, cai. A tela só diz “Passa” ou “Cai”, sem número, quando o resultado é certo.
+Por isso a tela mostra o placar provável em faixa e a chance de passar. A faixa vai do Sim com os deputados que devem desobedecer votando contra até o Sim sem nenhum desobediente; é o provável, não uma garantia. A chance se lê assim: 80% quer dizer que, em 80 de cada 100 votações como essa, a medida passa e, nas outras 20, cai. Perto das pontas a tela diz “mais de 99%” e “menos de 1%”; com o resultado certo, a votação aberta diz só “Passa” ou “Cai” e a fila mostra 100% ou 0%.
 
 A aprovação do governo não decide o voto de cada medida. Ela pesa de outro jeito: governo fraco encarece o apoio da base e, abaixo de 25, abre o caminho do impeachment.
 

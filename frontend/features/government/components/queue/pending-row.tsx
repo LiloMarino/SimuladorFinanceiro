@@ -1,7 +1,6 @@
 import { Check } from "lucide-react";
 import { PartyMark } from "@/shared/components/party-mark";
 import { Button } from "@/shared/components/ui/button";
-import { Progress } from "@/shared/components/ui/progress";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { partyColor } from "@/shared/lib/party-colors";
 import { cn } from "@/shared/lib/utils";
@@ -10,7 +9,7 @@ import type { GovernmentMeasure } from "@/types";
 import { useGuideBloc } from "../../hooks/mutations/useGuideBloc";
 import { useWithdrawMeasure } from "../../hooks/mutations/useWithdrawMeasure";
 import { useBreakConfirmation } from "../../hooks/useBreakConfirmation";
-import { inHundred, orientationLabel, type BlocVote, type Vote } from "../../lib/house";
+import { chancePercent, orientationLabel, outlookTone, queueChance, type BlocVote, type Vote } from "../../lib/house";
 import { BreakOrientationAlert } from "../break-orientation-alert";
 import { MeasureSummary } from "./measure-summary";
 
@@ -34,6 +33,7 @@ export function PendingRow({ measure, vote, columns, onOpen }: PendingRowProps) 
   // Orienta quem lidera o partido que decide pela bancada; os demais leem
   const guide = vote.guide && !vote.guide.led_by ? vote.guide : null;
   const bloc = vote.blocs.find((item) => item.key === (guide?.bloc_key ?? vote.own_bloc?.bloc_key));
+  const { chance, swing } = queueChance(vote);
 
   return (
     <li
@@ -46,19 +46,11 @@ export function PendingRow({ measure, vote, columns, onOpen }: PendingRowProps) 
       <MeasureSummary measure={measure} onOpen={onOpen} />
 
       {/* Chance de passar */}
-      <div className="grid gap-1.5">
-        {guide && bloc ? (
-          guide.scenarios.map((scenario) => (
-            <ChanceBar
-              key={String(scenario.orientation)}
-              label={`com ${orientationLabel(scenario.orientation)}`}
-              chance={scenario.pass_chance}
-              current={scenario.orientation === bloc.orientation}
-            />
-          ))
-        ) : (
-          <ChanceBar chance={vote.pass_chance ?? 0} current />
-        )}
+      <div className="grid gap-0.5">
+        <b className={cn("font-mono text-xl font-semibold", outlookTone({ pass_chance: chance }))}>
+          {chance === null ? "—" : chancePercent(chance)}
+        </b>
+        {swing && <span className="text-xs text-muted-foreground">{swing}</span>}
       </div>
 
       {/* Voto do partido */}
@@ -122,25 +114,6 @@ export function PendingRow({ measure, vote, columns, onOpen }: PendingRowProps) 
         </div>
       )}
     </li>
-  );
-}
-
-/** Uma barra da chance de passar; a do voto que vale hoje vem em destaque. */
-function ChanceBar({ label, chance, current }: { label?: string; chance: number; current: boolean }) {
-  return (
-    <div
-      className={cn(
-        "grid items-center gap-2.5 text-[13px]",
-        label ? "grid-cols-[3.75rem_1fr_7rem]" : "grid-cols-[1fr_7rem]",
-        current ? "font-semibold" : "text-muted-foreground",
-      )}
-    >
-      {label && <span>{label}</span>}
-      <Progress value={chance * 100} size="md" indicatorTone={current ? "strong" : "muted"} aria-hidden />
-      <span className="text-right whitespace-nowrap">
-        <span className="font-mono">{inHundred(chance)}</span> em 100
-      </span>
-    </div>
   );
 }
 

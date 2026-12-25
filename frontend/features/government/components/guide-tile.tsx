@@ -5,13 +5,11 @@ import { cn } from "@/shared/lib/utils";
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import { useGuideBloc } from "../hooks/mutations/useGuideBloc";
 import { useBreakConfirmation } from "../hooks/useBreakConfirmation";
-import { causeLabel, chanceLabel, orientationLabel, outlook, rangeLabel, type Vote } from "../lib/house";
+import { causeLabel, chanceLabel, orientationLabel, outlookTone, rangeLabel, type Vote } from "../lib/house";
 import { VALUE_INFO } from "@/shared/lib/party-flags";
 import { BreakOrientationAlert } from "./break-orientation-alert";
 
 type Guide = NonNullable<Vote["guide"]>;
-
-const CHANCE_TONE = { passes: "text-success", falls: "text-destructive", open: "text-warning" } as const;
 
 type GuideTileProps = {
   guide: Guide;
@@ -100,7 +98,7 @@ export function GuideTile({ guide, measureId, current, subject }: GuideTileProps
           return (
             <div key={String(scenario.orientation)} className="rounded-md bg-card px-3 py-2 text-[13px] leading-normal">
               <b>Se {scenario.orientation ? "orientar Sim" : "ficar Não"}</b>
-              <b className={cn("block text-lg", CHANCE_TONE[outlook(scenario)])}>{chanceLabel(scenario.pass_chance)}</b>
+              <b className={cn("block text-lg", outlookTone(scenario))}>{chanceLabel(scenario.pass_chance)}</b>
               Sim {rangeLabel(scenario.low, scenario.high)}.{" "}
               {scenario.expected_defectors === 0
                 ? `Ninguém do ${guide.abbr} deve desobedecer.`

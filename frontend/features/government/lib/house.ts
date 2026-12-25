@@ -27,26 +27,60 @@ export function rangeLabel(low: number | null, high: number | null): string {
   return low === high ? `${low}` : `${low} a ${high}`;
 }
 
-/** A leitura da chance de passar: 90 em cada 100 ou mais passa, 10 ou menos cai, o resto está em aberto. */
+/** A leitura da chance de passar: 90% ou mais passa, 10% ou menos cai, o resto está em aberto. */
 export function outlook(vote: Pick<Vote, "pass_chance">): "passes" | "falls" | "open" {
   if (vote.pass_chance === null) return "open";
-  const inHundred = Math.round(vote.pass_chance * 100);
-  if (inHundred >= 90) return "passes";
-  return inHundred <= 10 ? "falls" : "open";
+  const percent = Math.round(vote.pass_chance * 100);
+  if (percent >= 90) return "passes";
+  return percent <= 10 ? "falls" : "open";
 }
 
-/** "Passa em 80 de cada 100"; "Passa" e "Cai" ficam para a chance exata de 1 e de 0. */
+const OUTLOOK_TONE = { passes: "text-success", falls: "text-destructive", open: "text-warning" } as const;
+
+/** A cor da chance, pela leitura dela. */
+export const outlookTone = (vote: Pick<Vote, "pass_chance">) => OUTLOOK_TONE[outlook(vote)];
+
+/** "62% de chance"; "Passa" e "Cai" ficam para a chance exata de 1 e de 0. */
 export function chanceLabel(chance: number): string {
   if (chance === 1) return "Passa";
   if (chance === 0) return "Cai";
-  return `Passa em ${inHundred(chance)} de cada 100`;
+  const label = `${chancePercent(chance)} de chance`;
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-/** A chance em cada 100; perto das pontas, sem arredondar para o certo. */
-export function inHundred(chance: number): string {
-  if (chance === 1 || chance === 0) return `${chance * 100}`;
-  if (chance > 0.99) return "mais de 99";
-  return chance < 0.01 ? "menos de 1" : `${Math.round(chance * 100)}`;
+/** A chance em porcentagem: "62%"; perto das pontas, sem arredondar para o certo. */
+export function chancePercent(chance: number): string {
+  if (chance > 0.99 && chance < 1) return "mais de 99%";
+  if (chance > 0 && chance < 0.01) return "menos de 1%";
+  return `${Math.round(chance * 100)}%`;
+}
+
+/** A frase do pedido de impeachment: "O pedido tem 62% de chance de passar." */
+export function requestChanceSentence(chance: number): string {
+  if (chance === 1) return "O pedido passa.";
+  if (chance === 0) return "O pedido cai.";
+  return `O pedido tem ${chancePercent(chance)} de chance de passar.`;
+}
+
+// A partir de quanto a troca de voto aparece na fila; a folga cobre a subtração de frações (0,62 - 0,52)
+const SWING_THRESHOLD = 0.1 - 1e-9;
+
+/**
+ * A chance na fila, com o voto que vale agora. Quem orienta lê também a chance do outro voto, quando trocar muda 10
+ * pontos ou mais.
+ */
+export function queueChance(vote: Vote): { chance: number | null; swing: string | null } {
+  const guide = vote.guide && !vote.guide.led_by ? vote.guide : null;
+  const bloc = vote.blocs.find((item) => item.key === guide?.bloc_key);
+  const now = guide?.scenarios.find((scenario) => scenario.orientation === bloc?.orientation);
+  const other = guide?.scenarios.find((scenario) => scenario.orientation !== bloc?.orientation);
+  if (!now || !other) return { chance: vote.pass_chance, swing: null };
+  const change = other.pass_chance - now.pass_chance;
+  const swing =
+    Math.abs(change) < SWING_THRESHOLD
+      ? null
+      : `Votando ${orientationLabel(other.orientation)}, ${change > 0 ? "sobe" : "cai"} para ${chancePercent(other.pass_chance)}`;
+  return { chance: now.pass_chance, swing };
 }
 
 /** A chance da votação na fila; votada, "—". */

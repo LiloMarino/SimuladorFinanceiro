@@ -7,7 +7,9 @@ import {
   outlook,
   outlookLabel,
   partySeats,
+  queueChance,
   rangeLabel,
+  requestChanceSentence,
   resultLabel,
   seatChange,
   seatShare,
@@ -79,7 +81,7 @@ describe("rangeLabel", () => {
 });
 
 describe("outlook", () => {
-  it("passa a partir de 90 em cada 100 e cai até 10", () => {
+  it("passa a partir de 90% e cai até 10%", () => {
     expect(outlook({ pass_chance: 0.9 })).toBe("passes");
     expect(outlook({ pass_chance: 0.89 })).toBe("open");
     expect(outlook({ pass_chance: 0.11 })).toBe("open");
@@ -89,20 +91,75 @@ describe("outlook", () => {
 });
 
 describe("chanceLabel", () => {
-  it("diz a chance em cada 100", () => {
-    expect(chanceLabel(0.8)).toBe("Passa em 80 de cada 100");
-    expect(chanceLabel(0.99)).toBe("Passa em 99 de cada 100");
-    expect(chanceLabel(0.01)).toBe("Passa em 1 de cada 100");
-    expect(outlookLabel({ pass_chance: 0.8 })).toBe("Passa em 80 de cada 100");
+  it("diz a chance em porcentagem", () => {
+    expect(chanceLabel(0.8)).toBe("80% de chance");
+    expect(chanceLabel(0.99)).toBe("99% de chance");
+    expect(chanceLabel(0.01)).toBe("1% de chance");
+    expect(outlookLabel({ pass_chance: 0.8 })).toBe("80% de chance");
   });
 
   it("só diz que passa ou cai com a chance exata", () => {
     expect(chanceLabel(1)).toBe("Passa");
     expect(chanceLabel(0)).toBe("Cai");
-    expect(chanceLabel(0.999999999999)).toBe("Passa em mais de 99 de cada 100");
-    expect(chanceLabel(0.991)).toBe("Passa em mais de 99 de cada 100");
-    expect(chanceLabel(1e-12)).toBe("Passa em menos de 1 de cada 100");
-    expect(chanceLabel(0.009)).toBe("Passa em menos de 1 de cada 100");
+    expect(chanceLabel(0.999999999999)).toBe("Mais de 99% de chance");
+    expect(chanceLabel(0.991)).toBe("Mais de 99% de chance");
+    expect(chanceLabel(1e-12)).toBe("Menos de 1% de chance");
+    expect(chanceLabel(0.009)).toBe("Menos de 1% de chance");
+  });
+});
+
+describe("requestChanceSentence", () => {
+  it("diz a chance do pedido numa frase inteira", () => {
+    expect(requestChanceSentence(0.62)).toBe("O pedido tem 62% de chance de passar.");
+    expect(requestChanceSentence(0.999)).toBe("O pedido tem mais de 99% de chance de passar.");
+    expect(requestChanceSentence(1)).toBe("O pedido passa.");
+    expect(requestChanceSentence(0)).toBe("O pedido cai.");
+  });
+});
+
+describe("queueChance", () => {
+  const scenario = (orientation: boolean, pass_chance: number) => ({
+    orientation,
+    pass_chance,
+    low: 44,
+    high: 54,
+    expected_defectors: 1,
+    cause: null,
+    cause_share: null,
+  });
+  const guided = (orientation: boolean, yes: number, no: number) =>
+    vote([blocVote({ key: 1, orientation })], {
+      pass_chance: orientation ? yes : no,
+      guide: {
+        bloc_key: 1,
+        abbr: "PRL",
+        seats: 4,
+        deadline: "2026-01-10",
+        default_orientation: true,
+        by_deal: false,
+        led_by: null,
+        pulled_value: null,
+        yes_moves: [],
+        scenarios: [scenario(true, yes), scenario(false, no)],
+      },
+    });
+
+  it("avisa que a chance cai ao trocar o voto, a partir de 10 pontos", () => {
+    expect(queueChance(guided(true, 0.62, 0.18))).toEqual({ chance: 0.62, swing: "Votando Não, cai para 18%" });
+    expect(queueChance(guided(true, 0.62, 0.52)).swing).toBe("Votando Não, cai para 52%");
+  });
+
+  it("avisa que a chance sobe ao trocar o voto", () => {
+    expect(queueChance(guided(false, 0.8, 0.18))).toEqual({ chance: 0.18, swing: "Votando Sim, sobe para 80%" });
+  });
+
+  it("fica só com o número quando a troca muda menos de 10 pontos", () => {
+    expect(queueChance(guided(true, 0.62, 0.521))).toEqual({ chance: 0.62, swing: null });
+    expect(queueChance(guided(false, 0.99, 0.97)).swing).toBeNull();
+  });
+
+  it("sem guia, mostra a chance da votação", () => {
+    expect(queueChance(vote([blocVote({})], { pass_chance: 0.4 }))).toEqual({ chance: 0.4, swing: null });
   });
 });
 

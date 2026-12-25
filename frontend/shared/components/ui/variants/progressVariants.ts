@@ -28,8 +28,7 @@ export const progressIndicatorVariants = cva("h-full rounded-full transition-all
   variants: {
     tone: {
       default: "bg-primary",
-      // Comparação de dois cenários: o que vale hoje em cor cheia, o outro apagado
-      strong: "bg-foreground",
+      // O que não está em vigor, apagado ao lado do que vale
       muted: "bg-faint-foreground/55",
       inverse: "bg-sidebar-primary",
       // Progresso de quem vê a tela, claro para os marcadores aparecerem sobre ele

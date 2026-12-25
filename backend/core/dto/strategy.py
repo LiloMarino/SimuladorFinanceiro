@@ -47,8 +47,8 @@ class StrategyParamOptionDTO(BaseDTO):
     label: str
     # A descrição curta ao lado da opção
     summary: str
-    # O critério em português claro, com um exemplo numérico
-    hint: str
+    # O critério em português claro, com um exemplo numérico; vem nas opções que a tela explica numa dica
+    hint: str | None = None
 
 
 class StrategyParamDTO(BaseDTO):

@@ -269,7 +269,7 @@ function ChoiceField({ param, value, onChange }: ChoiceFieldProps) {
               <FieldContent>
                 <div className="flex items-center gap-1.5">
                   <FieldLabel htmlFor={id}>{option.label}</FieldLabel>
-                  <InfoHint label={`Como a regra ${option.label} escolhe`}>{option.hint}</InfoHint>
+                  {option.hint && <InfoHint label={`Como a regra ${option.label} escolhe`}>{option.hint}</InfoHint>}
                 </div>
                 <FieldDescription>{option.summary}</FieldDescription>
               </FieldContent>
@@ -399,28 +399,25 @@ function TargetsField({ param, rows, error, options, onChange }: TargetsFieldPro
           const current = kinds.find((option) => option.value === kind);
           return (
             <div key={index} className="flex flex-wrap items-center gap-2">
-              <div className="flex w-56 max-w-full items-center gap-1">
-                <OptionSelect
-                  id={`${id}-${index}`}
-                  options={kinds.map((option) => ({
-                    value: option.value,
-                    label: option.label,
-                    description: option.summary,
-                    disabled:
-                      option.value === "stock"
-                        ? free.length === 0 && kind !== "stock"
-                        : usedKinds.has(option.value) && option.value !== kind,
-                    reason: option.value === "stock" ? "Todas as ações já estão nas metas." : "Já está nas metas.",
-                  }))}
-                  value={kind}
-                  onChange={(value) => changeKind(index, value)}
-                  search={false}
-                  invalid={!!error}
-                  aria-label={`Tipo do alvo ${index + 1}`}
-                  className="w-full"
-                />
-                {current && <InfoHint label={`Como funciona ${current.label}`}>{current.hint}</InfoHint>}
-              </div>
+              <OptionSelect
+                id={`${id}-${index}`}
+                options={kinds.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                  description: option.summary,
+                  disabled:
+                    option.value === "stock"
+                      ? free.length === 0 && kind !== "stock"
+                      : usedKinds.has(option.value) && option.value !== kind,
+                  reason: option.value === "stock" ? "Todas as ações já estão nas metas." : "Já está nas metas.",
+                }))}
+                value={kind}
+                onChange={(value) => changeKind(index, value)}
+                search={false}
+                invalid={!!error}
+                aria-label={`Tipo do alvo ${index + 1}`}
+                className="w-56 max-w-full"
+              />
               {kind === "stock" && (
                 <OptionSelect
                   options={options

@@ -1,9 +1,7 @@
 import { MetricLabel } from "@/shared/components/metric-hint";
 import { cn } from "@/shared/lib/utils";
 import { FORECAST } from "../lib/government-metrics";
-import { outlook, outlookLabel, rangeLabel, SEAT_TOTAL, seatShare, type Vote } from "../lib/house";
-
-const TONE = { passes: "text-success", falls: "text-destructive", open: "text-warning" } as const;
+import { outlookLabel, outlookTone, rangeLabel, SEAT_TOTAL, seatShare, type Vote } from "../lib/house";
 
 /** O placar da votação: os votos Sim numa barra de 0 a 101, com a marca dos votos necessários para passar. */
 export function VoteScoreboard({ vote }: { vote: Vote }) {
@@ -23,10 +21,10 @@ export function VoteScoreboard({ vote }: { vote: Vote }) {
         )}
         <span className="text-[13px] text-muted-foreground">
           Sim · {vote.needed} votos Sim para passar{" "}
-          <b className={cn("font-mono text-[22px]", voted ? "text-foreground" : TONE[outlook(vote)])}>{value}</b>
+          <b className={cn("font-mono text-[22px]", voted ? "text-foreground" : outlookTone(vote))}>{value}</b>
         </span>
       </div>
-      {!voted && <b className={cn("text-right text-sm", TONE[outlook(vote)])}>{outlookLabel(vote)}</b>}
+      {!voted && <b className={cn("text-right text-sm", outlookTone(vote))}>{outlookLabel(vote)}</b>}
       <div
         role="img"
         aria-label={`Placar: ${value} votos Sim de ${SEAT_TOTAL}, ${vote.needed} para passar`}

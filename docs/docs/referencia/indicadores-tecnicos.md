@@ -129,7 +129,7 @@ O veredito só sai quando a maioria dos 7 indicadores (pelo menos 4) já tem val
 
 ## Padrões de vela
 
-No gráfico de **Velas**, o interruptor **Padrões de vela** (ligado por padrão) marca as formas de vela que costumam anteceder uma alta ou uma baixa. Cada marcação traz o nome curto sobre a vela, quando ele cabe sem esbarrar em outro nome (os que ficam de fora aparecem no quadro sob o cursor): seta verde embaixo quando o padrão sugere alta, vermelha em cima quando sugere baixa e um ponto cinza nas velas de indecisão. Padrão de várias velas ganha também uma faixa atrás dele. O interruptor lembra a sua escolha.
+No gráfico de **Velas**, o botão **Padrões de vela** abre um painel, e a chave **Mostrar no gráfico** (ligada por padrão) marca as formas de vela que costumam anteceder uma alta ou uma baixa. Cada marcação traz o nome curto sobre a vela, quando ele cabe sem esbarrar em outro nome (os que ficam de fora aparecem no quadro sob o cursor): seta verde embaixo quando o padrão sugere alta, vermelha em cima quando sugere baixa e um ponto cinza nas velas de indecisão. Padrão de várias velas ganha também uma faixa atrás dele. A chave lembra a sua escolha, e o botão mostra quantos padrões há no período.
 
 | Padrão | Velas | Sugere |
 |---|---|---|
@@ -168,9 +168,9 @@ No gráfico de **Velas**, o interruptor **Padrões de vela** (ligado por padrão
 
 Quando dois padrões terminam no mesmo pregão, o gráfico mostra o de mais velas.
 
-O **doji** e o **pião** são **velas de indecisão**: o pregão terminou perto de onde abriu, sem sugerir alta nem baixa. Eles aparecem em cerca de 1 em cada 6 pregões, por isso nascem desligados. O interruptor **Velas de indecisão**, ao lado de **Padrões de vela** (na tela cheia, dentro do painel), liga os dois.
+O **doji** e o **pião** são **velas de indecisão**: o pregão terminou perto de onde abriu, sem sugerir alta nem baixa. Eles aparecem em cerca de 1 em cada 6 pregões, por isso nascem desligados. A chave **Velas de indecisão**, no mesmo painel, liga os dois.
 
-O **catálogo** mostra o desenho, a regra e o que cada padrão costuma sugerir. Ele abre pelo livrinho ao lado de **Padrões de vela** no gráfico, pelo cartão **Padrões de vela** do [lobby](../como-usar/lobby.md#fora-da-partida) e pelo grupo **Padrões de vela** do Como jogar.
+O **catálogo** mostra o desenho, a regra e o que cada padrão costuma sugerir. Ele abre pelo **Catálogo de padrões**, dentro do painel do botão **Padrões de vela** no gráfico, pelo cartão **Padrões de vela** do [lobby](../como-usar/lobby.md#fora-da-partida) e pelo grupo **Padrões de vela** do Como jogar.
 
 Com o mouse sobre um padrão aparece o card **E se ele acertou?**, com o desenho animado da forma, o que ela conta sobre o pregão e o histórico do padrão naquela ação. Os 5 pregões seguintes ficam contornados no gráfico.
 
@@ -182,7 +182,7 @@ No gráfico de **Linha**, os marcadores não aparecem; um aviso conta quantos pa
 
 ### Lista dos padrões
 
-No card do gráfico, embaixo dele, a seção **Padrões neste período** lista cada padrão com a data, o lado, o nome, a variação do preço em 5 pregões e o resultado (acertou ou errou). Fechada, ela mostra só a contagem e quantos acertaram ("X de Y"); as velas de indecisão não apostam em lado e ficam fora dessa conta. Clicar numa linha leva o gráfico até o padrão e abre o card. A seção lembra se você a deixou aberta. Na tela cheia a lista mora no painel do botão **Padrões de vela**, junto do interruptor, e fica sempre aberta.
+No card do gráfico, embaixo dele, a seção **Padrões neste período** lista cada padrão com a data, o lado, o nome, a variação do preço em 5 pregões e o resultado (acertou ou errou). Fechada, ela mostra só a contagem e quantos acertaram ("X de Y"); as velas de indecisão não apostam em lado e ficam fora dessa conta. Clicar numa linha leva o gráfico até o padrão e abre o card. A seção lembra se você a deixou aberta. Na tela cheia a lista mora no painel do botão **Padrões de vela**, junto das chaves, e fica sempre aberta.
 
 ### Desafio da vela
 

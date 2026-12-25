@@ -18821,7 +18821,7 @@ export interface components {
             /** Summary */
             summary: string;
             /** Hint */
-            hint: string;
+            hint: string | null;
         };
         StrategyParamValue: boolean | number | string | string[] | components["schemas"]["AssetTargetDTO"][];
         /**

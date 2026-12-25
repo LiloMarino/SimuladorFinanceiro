@@ -79,75 +79,36 @@ _KIND_OPTIONS = (
         value=TargetKind.STOCK.value,
         label=KIND_NAMES[TargetKind.STOCK],
         summary="Uma ação ou ETF que você escolhe.",
-        hint=(
-            "A estratégia compra e vende este ativo para manter a meta. Ex.: com "
-            "R$ 10.000 na carteira, BOVA11 em 40% são R$ 4.000 em BOVA11."
-        ),
     ),
     StrategyParamOptionDTO(
         value=TargetKind.RULE_STOCKS.value,
         label=KIND_NAMES[TargetKind.RULE_STOCKS],
         summary="As ações que uma regra escolhe, em partes iguais.",
-        hint=(
-            "A meta é dividida em partes iguais entre as ações da lista que a regra "
-            "monta todo mês. Ex.: regra Mais negociadas, 10 ações e meta de 30%: cada "
-            "ação fica com 3% da carteira. A ação que sai da lista é vendida. Só um "
-            "alvo pode usar a regra."
-        ),
     ),
     StrategyParamOptionDTO(
         value=TargetKind.DAILY_CDI.value,
         label=KIND_NAMES[TargetKind.DAILY_CDI],
         summary="Renda fixa que rende o CDI e sai em qualquer dia.",
-        hint=(
-            "É onde fica o que sobra até 100%, e este alvo soma a meta dele à dessa "
-            "sobra. Ex.: com 60% em ações e 10% neste alvo, a renda fixa de liquidez "
-            "diária fica com 40%."
-        ),
     ),
     StrategyParamOptionDTO(
         value=TargetKind.TREASURY_SELIC.value,
         label=KIND_NAMES[TargetKind.TREASURY_SELIC],
         summary="Título do governo que rende a taxa básica mais uma taxa pequena.",
-        hint=(
-            "Rende a SELIC mais uma taxa pequena, e o preço quase não oscila antes do "
-            "vencimento. Ex.: com a SELIC a 10% ao ano e taxa de 0,10%, rende cerca de "
-            "10,1% ao ano. Para reduzir a posição, vende primeiro o que vence antes. "
-            "Sem Tesouro à venda, a meta fica na renda fixa de liquidez diária."
-        ),
     ),
     StrategyParamOptionDTO(
         value=TargetKind.TREASURY_PREFIXED.value,
         label=KIND_NAMES[TargetKind.TREASURY_PREFIXED],
         summary="Título do governo com a taxa travada na compra.",
-        hint=(
-            "A taxa fica travada na compra; se os juros caem depois, o título vale "
-            "mais e o bot pode vender com lucro. Compra o de vencimento mais longo do "
-            "dia e, para reduzir a posição, vende primeiro o que vence antes. Sem "
-            "Tesouro à venda, a meta fica na renda fixa de liquidez diária."
-        ),
     ),
     StrategyParamOptionDTO(
         value=TargetKind.TREASURY_IPCA.value,
         label=KIND_NAMES[TargetKind.TREASURY_IPCA],
         summary="Título do governo que rende a inflação mais uma taxa fixa.",
-        hint=(
-            "Rende o IPCA mais uma taxa fixa, e o preço oscila antes do vencimento: se "
-            "os juros sobem, o título vale menos. Compra o de vencimento mais longo do "
-            "dia e vende primeiro o que vence antes. Sem Tesouro à venda, a meta fica "
-            "na renda fixa de liquidez diária."
-        ),
     ),
     StrategyParamOptionDTO(
         value=TargetKind.DOLLAR_ACCOUNT.value,
         label=KIND_NAMES[TargetKind.DOLLAR_ACCOUNT],
         summary="Dólar aplicado, que protege contra a alta da moeda.",
-        hint=(
-            "Compra dólar e aplica a taxa básica americana; paga o IOF do câmbio na "
-            "entrada, e o valor em reais sobe e desce com o dólar. Ex.: R$ 1.000 em "
-            "dólar com a moeda 10% mais cara valem R$ 1.100. Sem a conta em dólar, a "
-            "meta fica na renda fixa de liquidez diária."
-        ),
     ),
 )
 
