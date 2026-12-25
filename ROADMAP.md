@@ -46,7 +46,7 @@
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
-| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 | — | — | — | 🔍 |
+| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 | — | Alto | Médio | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
@@ -165,7 +165,7 @@
 | 31 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | — | ✅ Concluído |
 | 32 | [**F56**](#f56) | Feature | Novidades no app | — | ⏳ Pendente |
 | 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ⏳ Pendente |
-| 34 | [**F456**](#f456) | Feature | Opções e futuros | — | 🔍 Em avaliação |
+| 34 | [**F456**](#f456) | Feature | Opções e futuros | — | ⏳ Pendente |
 | 35 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
@@ -209,7 +209,7 @@
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 · 30º | 0 | Médio | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M30 · 5.2 · 32º | 0 | Baixo | Bom | ⏳ |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | M30 · 5.2 · 33º | 0 | Alto | Bom | ⏳ |
-| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 · 34º | 0 | — | — | 🔍 |
+| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 · 34º | 0 | Alto | Médio | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 35º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
@@ -234,6 +234,7 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | M30 · 5.2 | — | Alto | Médio | Alto | Bom |
+| **F456** | Feature | Opções e futuros | N43, N41 | — | M30 · 5.2 | — | Alto | Alto | Alto | Médio |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
@@ -307,6 +308,34 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Onde mexe.** A regra nova é uma chave do JSON das regras; as partidas, os presets e as últimas regras "Viver de renda" já gravados são convertidos para a expansão ligada. Validação no molde de `validate_government`; `Expansion` (`backend/core/professions.py`); `EXPANSION_NAMES` (`backend/features/strategy/registry.py`); `frontend/shared/lib/expansions.ts`; o cartão das regras no lobby; e a barra lateral. O orçamento de vida deixa de pressupor uma meta, e as cerca de 40 leituras de `uses_professions` passam a olhar a expansão.
 
+<a id="f456"></a>
+**F456 — Opções e futuros.** Serve N43 e N41. Ideia do playtest de 23/12: os dois instrumentos que faltam para operar como numa corretora completa.
+
+**A ideia.**
+- **Opção:** paga-se um valor pequeno pelo direito de comprar (call) ou vender (put) uma ação a um preço combinado até uma data. Serve de seguro: com a ação a R$ 100, uma put de R$ 95 que custa R$ 2 limita a perda a R$ 7 por ação, por mais que ela caia.
+- **Futuro:** um contrato que trava hoje o preço de uma data adiante, com o ganho ou a perda acertado todo dia na conta. Serve para se proteger da bolsa ou do dólar, ou para apostar com pouco dinheiro.
+
+O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
+
+**Formato.** Uma chave nas regras da sala, ao lado da margem e da venda a descoberto, desligada por padrão. Operam os jogadores e as gestoras do tipo Multimercado. Bots e estratégias automáticas ficam fora.
+
+**Opções.**
+- **Quais ações:** toda ação e ETF com 63 pregões (3 meses) de preço. Cota de gestora, FII, BDR e cripto ficam fora.
+- **Séries:** vencimento na terceira sexta-feira do mês, nos 3 meses à frente, com 5 preços: o de hoje, ±5% e ±10%. São 15 calls e 15 puts por ação, calculadas quando alguém abre a tela; a série que tem posição aberta continua negociável até vencer.
+- **Preço:** Black-Scholes, com a oscilação da ação nos últimos 63 pregões e o CDI do dia. O outro lado é sempre o formador de mercado, com a diferença dele entre compra e venda. Só ordem a mercado.
+- **Vencimento:** automático, em dinheiro. A call de R$ 40 com a ação a R$ 45 paga R$ 5 por ação; sem ganho, a opção vence valendo zero. O aviso mostra a conta. A opção só se exerce no vencimento, e antes dele se vende ao formador.
+- **Venda coberta:** a call vendida por quem tem as ações, que ficam presas até ela fechar.
+- **Venda descoberta:** prende em dinheiro o preço da opção mais 20% do valor da ação. Com a ação a R$ 40 e a opção a R$ 1,78, são R$ 9,78 por ação, ou R$ 978 em 100. A garantia é refeita todo pregão, e quando falta dinheiro o jogo fecha a posição, no prazo da chamada de margem.
+- **Provento, desdobramento e grupamento:** ajustam o preço combinado e a quantidade, como na B3, para que o evento não dê ganho nem perda a ninguém.
+
+**Futuros.** Os minicontratos da B3: o da bolsa vale R$ 0,20 por ponto do Ibovespa, e o do dólar, US$ 10 mil. O preço é o do dia corrigido pelos juros até o vencimento, a garantia é de 15% do valor do contrato, e o ganho ou a perda do dia entra e sai do caixa todo pregão. Sem dinheiro para o acerto, o jogo fecha a posição.
+
+**Gestora Multimercado.** A garantia e o que ela pagou por opções compradas contam no limite de 70% do patrimônio preso em operações, com as outras travas da alavancagem (os gestores com 10% das cotas, sem fusão em votação). As posições entram no patrimônio por cota, na carteira que o cotista vê e na liquidação da quebra. A gestora que deixa de ser Multimercado mantém o que está aberto e não abre mais nada.
+
+**Imposto.** 15% sobre o ganho, 20% no day trade, sem a isenção mensal de R$ 20 mil das ações. O prejuízo compensa com o de ações, e vice-versa.
+
+**Ensino.** Um tópico próprio no Como jogar: o que é call e put, a put como seguro, o que acontece no vencimento, a venda coberta e a descoberta, e o futuro com o acerto do dia.
+
 <a id="f470"></a>
 **F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz até uma emissão que vende, no formato da "Primeira partida".
 
@@ -348,7 +377,6 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 | **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | D29 | — | [F447](#f447) | Escolher as decisões do mês, quem pega emprestado, como o banco começa e como os bancões do jogo entram no ranking |
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | — | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
-| **F456** | Feature | Opções e futuros | N43, N41 | — | M30 · 5.2 | — | Escolher o formato (opção da sala ou expansão), como se forma o preço e o que entra primeiro |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -428,22 +456,6 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 - **Vender antes do vencimento:** a marcação a mercado do Tesouro serve de base.
 - **Debênture incentivada**, isenta de IR, na primeira entrega ou depois.
 - **Backtest:** com o histórico real, o calote sorteado criaria perda que não houve.
-
-<a id="f456"></a>
-**F456 — Opções e futuros.** Serve N43 e N41. Ideia do playtest de 23/12: os dois instrumentos que faltam para operar como numa corretora completa.
-
-**A ideia.**
-- **Opção:** paga-se um valor pequeno pelo direito de comprar (call) ou vender (put) uma ação a um preço combinado até uma data. Serve de seguro: com a ação a R$ 100, uma put de R$ 95 que custa R$ 2 limita a perda a R$ 7 por ação, por mais que ela caia.
-- **Futuro:** um contrato que trava hoje o preço de uma data adiante, com o ganho ou a perda acertado todo dia na conta. Serve para se proteger da bolsa ou do dólar, ou para apostar com pouco dinheiro.
-
-O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
-
-**Em aberto.**
-- **O formato.** Dois instrumentos são pouco conteúdo ao lado de Governo & Política e Gestoras. Proposta: uma opção nas regras da sala, e não uma expansão.
-- **O preço da opção:** Black-Scholes com a oscilação medida da ação, sem histórico real de opções na base.
-- **Quem está do outro lado:** o formador de mercado, sempre.
-- **O que entra primeiro:** a compra de call e put tem perda limitada ao que se pagou; vender opção e operar futuro exigem garantia e chamada de margem.
-- **Como ensinar** a um leigo, com um tópico próprio no Como jogar.
 
 ---
 
