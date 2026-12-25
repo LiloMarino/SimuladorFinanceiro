@@ -244,7 +244,7 @@ def test_the_break_events_go_down_as_events_that_move_the_same_cash(
             )
     engine.dispose()
 
-    command.downgrade(config, "9146fef108a5")
+    command.downgrade(config, "5b1e7c2d9a04")
 
     assert (
         _scalar(
@@ -262,7 +262,7 @@ def test_the_derivative_events_go_down_as_events_that_move_the_same_cash(
     """O caixa que as opções e os contratos futuros moveram continua movido no schema antigo."""
     url = scratch_url.render_as_string(hide_password=False)
     config = alembic_config(url)
-    command.upgrade(config, "b7d2e4a91c05")
+    command.upgrade(config, "head")
 
     engine = create_engine(scratch_url, poolclass=NullPool)
     with engine.begin() as connection:
@@ -301,7 +301,7 @@ def test_the_derivative_events_go_down_as_events_that_move_the_same_cash(
             )
     engine.dispose()
 
-    command.downgrade(config, "c3a91f6b2d47")
+    command.downgrade(config, "5b1e7c2d9a04")
 
     assert (
         _scalar(
@@ -420,11 +420,12 @@ def test_the_investor_pool_migration_turns_the_rule_off_in_the_existing_matches(
         )
     engine.dispose()
 
-    command.upgrade(config, "9146fef108a5")
+    command.upgrade(config, "head")
 
     assert _scalar(scratch_url, "SELECT rules FROM simulations") == {
         "funds_enabled": True,
         "fund_investor_pool_enabled": False,
+        "life_enabled": False,
     }
 
 
@@ -434,7 +435,7 @@ def test_the_life_expansion_migration_turns_it_on_only_for_the_income_games(
     """Quem jogava o viver de renda segue com a vida ligada; o preset sem as expansões fica como está."""
     url = scratch_url.render_as_string(hide_password=False)
     config = alembic_config(url)
-    command.upgrade(config, "c3a91f6b2d47")
+    command.upgrade(config, "5b1e7c2d9a04")
 
     engine = create_engine(scratch_url, poolclass=NullPool)
     with engine.begin() as connection:
@@ -488,7 +489,7 @@ def test_the_life_expansion_migration_turns_it_on_only_for_the_income_games(
         == "Caixa:-,Gestoras:false,Renda:true"
     )
 
-    command.downgrade(config, "c3a91f6b2d47")
+    command.downgrade(config, "5b1e7c2d9a04")
 
     assert (
         _scalar(
@@ -528,7 +529,7 @@ def test_the_risk_type_migration_goes_down_with_the_news_of_a_change(
             )
     engine.dispose()
 
-    command.downgrade(config, "9146fef108a5")
+    command.downgrade(config, "5b1e7c2d9a04")
 
     assert (
         _scalar(scratch_url, "SELECT string_agg(news_type::text, ',') FROM news")
