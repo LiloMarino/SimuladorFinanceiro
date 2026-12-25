@@ -41,7 +41,6 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
-| [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
@@ -50,7 +49,7 @@
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (59 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -90,6 +89,7 @@
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | ✅ |
+| [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | — | — | ✅ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | — | — | ✅ |
@@ -128,7 +128,7 @@
 >
 > **Serve:** N23, N8, N4, N14, N15, N25, N34, N41, N43
 >
-> **Progresso:** 31/35 concluídos
+> **Progresso:** 32/35 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@
 | 30 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | ⏳ Pendente |
 | 31 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | — | ✅ Concluído |
 | 32 | [**F56**](#f56) | Feature | Novidades no app | — | ✅ Concluído |
-| 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ⏳ Pendente |
+| 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ✅ Concluído |
 | 34 | [**F456**](#f456) | Feature | Opções e futuros | — | ⏳ Pendente |
 | 35 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
 
@@ -207,7 +207,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 · 30º | 0 | Médio | Bom | ⏳ |
-| [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | M30 · 5.2 · 33º | 0 | Alto | Bom | ⏳ |
 | [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 · 34º | 0 | Alto | Médio | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 35º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
@@ -231,7 +230,6 @@
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
-| **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | M30 · 5.2 | — | Alto | Médio | Alto | Bom |
 | **F456** | Feature | Opções e futuros | N43, N41 | — | M30 · 5.2 | — | Alto | Alto | Alto | Médio |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
@@ -284,24 +282,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
-
-<a id="f452"></a>
-**F452 — Expansão Vida e profissão, em qualquer tipo de partida.** Serve N23 e N41; condicionado por D23. Do playtest de 23/12: jogar com profissão exige a meta de viver de renda, e a meta acaba a partida cedo demais.
-
-**Hoje.** A profissão só existe no tipo "Viver de renda" (`uses_professions`, `backend/core/dto/simulation.py`), e o orçamento de vida só é montado nele (`LifeBudget`, em `backend/core/life_budget.py`, criado em `backend/features/simulation/simulation.py`). As outras partidas têm um aporte mensal fixo.
-
-**Decidido.**
-- **Tudo da vida mora na expansão:** salário, despesas, imprevistos, profissões e a vitória "Viver de renda", que passa a exigi-la, como a vitória política exige Governo & Política.
-- **Liga em qualquer tipo de partida**, inclusive sem meta. Ligada, o salário menos a despesa toma o lugar do aporte mensal; desligada, fica o aporte fixo.
-- **Mesmo salário para todos** continua como opção, dentro da expansão.
-- **Valores padrão iguais aos do "Viver de renda":** salário de R$ 8.000 e despesa de R$ 5.000 em todo tipo de partida.
-- **Quem fica sem dinheiro continua jogando**, como hoje: o jogo vende a renda fixa para pagar a conta, e o que falta vira saldo negativo no cheque especial. Vale igual nas partidas sem meta; ninguém é eliminado.
-- **O salário conta no patrimônio.** O critério Patrimônio, a corrida à meta, a vitória política e a aquisição hostil usam o patrimônio inteiro, e a equipe vale a média dos membros, como hoje. A profissão é uma classe já calibrada, e quem quer igualdade usa "mesmo salário para todos". A nota, o retorno e o Sharpe já descontam o salário e a despesa.
-- **A meta da corrida fica acima do capital de quem começa mais rico** (o Herdeiro), a mesma regra que já vale para o "Viver de renda".
-- **13º salário:** quem o recebe na vida real (CLT, Servidor e Aposentado, e as profissões que seguem a regra do CLT) ganha um salário a mais em dezembro, proporcional aos meses do ano na profissão, num lançamento próprio do extrato. São 8,3% a mais por ano, e por isso ele entra junto com a medição do equilíbrio entre as profissões (D23).
-- **A vida financeira** (o mês a mês, a reserva de emergência e o histórico) aparece em toda partida com a expansão: na Meta do "Viver de renda" e numa página própria nas demais.
-
-**Onde mexe.** A regra nova é uma chave do JSON das regras; as partidas, os presets e as últimas regras "Viver de renda" já gravados são convertidos para a expansão ligada. Validação no molde de `validate_government`; `Expansion` (`backend/core/professions.py`); `EXPANSION_NAMES` (`backend/features/strategy/registry.py`); `frontend/shared/lib/expansions.ts`; o cartão das regras no lobby; e a barra lateral. O orçamento de vida deixa de pressupor uma meta, e as cerca de 40 leituras de `uses_professions` passam a olhar a expansão.
 
 <a id="f456"></a>
 **F456 — Opções e futuros.** Serve N43 e N41. Ideia do playtest de 23/12: os dois instrumentos que faltam para operar como numa corretora completa.
@@ -483,6 +463,7 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 |
+| **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 |
@@ -659,6 +640,24 @@ Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a dist
 **No design system** nascem o tamanho largo e a aparência de papel do `DialogContent`, como variantes do componente.
 
 **No servidor,** o painel do governo passa a dizer, no último impeachment, qual partido assume sem vice e quando acaba o mandato, e a frase de apoio do 1º turno sem vencedor passa a trazer a data do 2º.
+
+<a id="f452"></a>
+**F452 — Expansão Vida e profissão, em qualquer tipo de partida.** Serve N23 e N41; condicionado por D23. Do playtest de 23/12: jogar com profissão exige a meta de viver de renda, e a meta acaba a partida cedo demais.
+
+**Hoje.** A profissão só existe no tipo "Viver de renda" (`uses_professions`, `backend/core/dto/simulation.py`), e o orçamento de vida só é montado nele (`LifeBudget`, em `backend/core/life_budget.py`, criado em `backend/features/simulation/simulation.py`). As outras partidas têm um aporte mensal fixo.
+
+**Decidido.**
+- **Tudo da vida mora na expansão:** salário, despesas, imprevistos, profissões e a vitória "Viver de renda", que passa a exigi-la, como a vitória política exige Governo & Política.
+- **Liga em qualquer tipo de partida**, inclusive sem meta. Ligada, o salário menos a despesa toma o lugar do aporte mensal; desligada, fica o aporte fixo.
+- **Mesmo salário para todos** continua como opção, dentro da expansão.
+- **Valores padrão iguais aos do "Viver de renda":** salário de R$ 8.000 e despesa de R$ 5.000 em todo tipo de partida.
+- **Quem fica sem dinheiro continua jogando**, como hoje: o jogo vende a renda fixa para pagar a conta, e o que falta vira saldo negativo no cheque especial. Vale igual nas partidas sem meta; ninguém é eliminado.
+- **O salário conta no patrimônio.** O critério Patrimônio, a corrida à meta, a vitória política e a aquisição hostil usam o patrimônio inteiro, e a equipe vale a média dos membros, como hoje. A profissão é uma classe já calibrada, e quem quer igualdade usa "mesmo salário para todos". A nota, o retorno e o Sharpe já descontam o salário e a despesa.
+- **A meta da corrida fica acima do capital de quem começa mais rico** (o Herdeiro), a mesma regra que já vale para o "Viver de renda".
+- **13º salário:** quem o recebe na vida real (CLT, Servidor e Aposentado, e as profissões que seguem a regra do CLT) ganha um salário a mais em dezembro, proporcional aos meses do ano na profissão, num lançamento próprio do extrato. São 8,3% a mais por ano, e por isso ele entra junto com a medição do equilíbrio entre as profissões (D23).
+- **A vida financeira** (o mês a mês, a reserva de emergência e o histórico) aparece em toda partida com a expansão: na Meta do "Viver de renda" e numa página própria nas demais.
+
+**Onde mexe.** A regra nova é uma chave do JSON das regras; as partidas, os presets e as últimas regras "Viver de renda" já gravados são convertidos para a expansão ligada. Validação no molde de `validate_government`; `Expansion` (`backend/core/professions.py`); `EXPANSION_NAMES` (`backend/features/strategy/registry.py`); `frontend/shared/lib/expansions.ts`; o cartão das regras no lobby; e a barra lateral. O orçamento de vida deixa de pressupor uma meta, e as cerca de 40 leituras de `uses_professions` passam a olhar a expansão.
 
 <a id="f457"></a>
 **F457 — Correções da 5.1.0.** O lote de consertos da versão: dois defeitos vistos numa partida com a expansão Governo e os achados do playtest de 23/12/2026.
