@@ -5676,6 +5676,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/version/changelog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter as novidades de cada versão
+         * @description Retorna a versão em execução e as seções do CHANGELOG.md já estruturadas. Sem o arquivo, a lista vem vazia.
+         */
+        get: operations["get_app_changelog_api_version_changelog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/debug/metrics": {
         parameters: {
             query?: never;
@@ -7526,6 +7546,32 @@ export interface components {
             nickname: string;
             /** Wins */
             wins: number;
+        };
+        /** ChangeGroupDTO */
+        ChangeGroupDTO: {
+            /**
+             * Title
+             * @description Título do grupo, como Novidades ou Correções
+             */
+            title: string;
+            /**
+             * Items
+             * @description Uma mudança por item
+             */
+            items: string[];
+        };
+        /** ChangelogResponse */
+        ChangelogResponse: {
+            /**
+             * Installed Version
+             * @description Versão do app em execução (SemVer)
+             */
+            installed_version: string;
+            /**
+             * Releases
+             * @description Versões do changelog, da mais nova para a mais antiga
+             */
+            releases: components["schemas"]["ReleaseNotesDTO"][];
         };
         /** ChartDrawingDTO */
         "ChartDrawingDTO-Input": {
@@ -16309,6 +16355,45 @@ export interface components {
         ReinvestShareRequest: {
             /** Share */
             share: number | string;
+        };
+        /** ReleaseNotesDTO */
+        ReleaseNotesDTO: {
+            /**
+             * Version
+             * @description Número da versão (SemVer)
+             */
+            version: string;
+            /**
+             * Name
+             * @description Nome da versão; vazio quando ela não tem
+             */
+            name: string;
+            /**
+             * Released On
+             * Format: date
+             * @description Data de lançamento
+             */
+            released_on: string;
+            /**
+             * Summary
+             * @description Resumo da versão, uma frase por item
+             */
+            summary: string[];
+            /**
+             * Notice
+             * @description Aviso sobre o que continua valendo para quem atualiza
+             */
+            notice: string;
+            /**
+             * Breaking
+             * @description Se a versão quebra a compatibilidade
+             */
+            breaking: boolean;
+            /**
+             * Groups
+             * @description Mudanças por grupo, com as quebras por último
+             */
+            groups: components["schemas"]["ChangeGroupDTO"][];
         };
         /** RenamePresetRequest */
         RenamePresetRequest: {
@@ -32574,6 +32659,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VersionResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_app_changelog_api_version_changelog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangelogResponse"];
                 };
             };
             /** @description Unprocessable Content */

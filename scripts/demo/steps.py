@@ -16,11 +16,14 @@ from playwright.sync_api import (
     Route,
 )
 
+from backend.core.version import get_version
 from scripts.demo.director import DEVICE_SCALE, VIEWPORT, Director
 from scripts.demo.server import DEMO_DIR, demo_settings
 
 # O aviso "Tópico sobre esta tela" cobriria a cena
 TUTORIAL_OFF = 'localStorage.setItem("tutorial", JSON.stringify({ style: "off" }));'
+# A faixa de novidades do lobby cobriria a cena: a versão instalada entra como vista
+NEWS_SEEN = f'localStorage.setItem("news-seen-version", "{get_version()}");'
 # O link de convite mostra o IP da máquina que grava; nas imagens vai um da rede local
 INVITE_URL = "http://192.168.0.10:8000"
 # As telas publicadas mostram pastas de exemplo no lugar das do computador que grava
@@ -60,6 +63,7 @@ def open_context(browser: Browser) -> BrowserContext:
     )
     context.add_init_script(path=DEMO_DIR / "cursor.js")
     context.add_init_script(TUTORIAL_OFF)
+    context.add_init_script(NEWS_SEEN)
     context.route("**/api/tunnel/status", mask_invite)
     context.route("**/api/settings/folders", mask_folders)
     context.route("**/api/settings", mask_debug)

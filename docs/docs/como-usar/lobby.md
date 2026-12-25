@@ -75,6 +75,9 @@ O cartão **Fora da partida** reúne os atalhos que não precisam de simulação
 - **Tutoriais**, que jogam uma partida gravada, um objetivo de cada vez.
 - **Padrões de vela**, o catálogo com o desenho de cada padrão e o que ele sugere. Ver [Padrões de vela](../referencia/indicadores-tecnicos.md#padrões-de-vela).
 - **Correlação entre ativos**, para ver quais ações andam juntas.
+- **Novidades**, o que mudou em cada versão. A etiqueta mostra a versão instalada.
+
+Depois de uma atualização, uma faixa no topo do lobby conta **O que há de novo** na versão instalada, com o começo do resumo. **Ver novidades** abre a janela com o resumo, o aviso sobre o que continua valendo, as mudanças em grupos que abrem e as versões anteriores. Abrir a janela ou fechar a faixa dispensa o aviso naquele navegador, e o cartão **Novidades** continua à mão. A faixa e o cartão aparecem para todos na sala.
 
 ![O lobby de um convidado, com Ver regras, o aviso de que espera o host iniciar e Testar estratégias bloqueado](/demo/screens/lobby-guest.png)
 

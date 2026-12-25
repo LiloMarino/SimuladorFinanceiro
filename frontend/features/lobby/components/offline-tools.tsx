@@ -8,6 +8,7 @@ import {
   Grid3x3,
   List,
   type LucideIcon,
+  Megaphone,
 } from "lucide-react";
 import { openTutorialsList } from "@/shared/lib/tutorials-list";
 import { Badge } from "@/shared/components/ui/badge";
@@ -17,6 +18,7 @@ import { useBacktestStatus } from "@/shared/hooks/queries/useBacktestStatus";
 import { usePatternCatalog } from "@/shared/hooks/usePatternCatalog";
 import { useSimulation } from "@/shared/hooks/useSimulation";
 import { useSimulationList } from "@/shared/hooks/queries/useSimulationList";
+import { useChangelog } from "../hooks/queries/useChangelog";
 
 type Tool = {
   icon: LucideIcon;
@@ -29,13 +31,22 @@ type Tool = {
 };
 
 /** Ferramentas de fora da partida, com contadores do que pede atenção. */
-export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void; isHost: boolean }) {
+export function OfflineTools({
+  onOpenSaved,
+  onOpenNews,
+  isHost,
+}: {
+  onOpenSaved: () => void;
+  onOpenNews: () => void;
+  isHost: boolean;
+}) {
   const navigate = useNavigate();
   const catalog = usePatternCatalog();
   const { simulation } = useSimulation();
   const { data: backtest } = useBacktestStatus();
   const { data: saved } = useSimulationList();
   const { data: coverage } = useSeriesCoverage();
+  const { data: changelog } = useChangelog();
 
   const savedCount = saved?.length ?? 0;
   const outdatedCount = (coverage ?? []).filter(isOutdatedStock).length;
@@ -96,6 +107,13 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
         ? { text: `${outdatedCount} ${outdatedCount === 1 ? "desatualizada" : "desatualizadas"}`, variant: "warning" }
         : undefined,
       lockedBecause: backtestRunning ? "Disponível quando o backtest terminar" : undefined,
+    },
+    {
+      icon: Megaphone,
+      title: "Novidades",
+      description: "O que mudou em cada versão",
+      onClick: onOpenNews,
+      badge: changelog ? { text: changelog.installed_version, variant: "info" } : undefined,
     },
   ];
 

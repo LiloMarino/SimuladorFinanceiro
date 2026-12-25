@@ -38,7 +38,7 @@ O `!` é a única marca de quebra de compatibilidade, e quem faz o commit que qu
 
 ## Changelog
 
-O `CHANGELOG.md` da raiz é gerado pelo mesmo `git-cliff`, sem edição manual: `feat:` vira "Novidades", `fix:` vira "Correções", e os outros tipos ficam de fora. Cada seção diz se as partidas salvas e o `config.toml` continuam valendo. A seção da versão vira a descrição da release no GitHub e a página [Novidades](../novidades.md) destes docs.
+O `CHANGELOG.md` da raiz é gerado pelo mesmo `git-cliff`, sem edição manual: `feat:` vira "Novidades", `fix:` vira "Correções", e os outros tipos ficam de fora. Cada seção diz se as partidas salvas e o `config.toml` continuam valendo. A seção da versão vira a descrição da release no GitHub e a página [Novidades](../novidades.md) destes docs. O app também a mostra, no lobby: cada frase do resumo vira um item de lista.
 
 ### Nome e resumo da versão
 

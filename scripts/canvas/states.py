@@ -40,7 +40,7 @@ from scripts.demo.server import (
     demo_settings,
     recording_database,
 )
-from scripts.demo.steps import sidebar
+from scripts.demo.steps import NEWS_SEEN, sidebar
 
 WORK_DIR = PROJECT_ROOT / "build" / "canvas"
 # O conteúdo da página, dentro da casca (menu e topbar): é o que o port copia para o canvas
@@ -80,9 +80,16 @@ def seed_base(playwright: Playwright, base_url: str) -> None:
     api.dispose()
 
 
+def open_login(page: Page, *, news_seen: bool = True) -> None:
+    """A tela de entrada. O navegador já viu as novidades da versão, e o lobby sai sem a faixa."""
+    if news_seen:
+        page.add_init_script(NEWS_SEEN)
+    page.goto("/login")
+
+
 def start_match(page: Page) -> None:
     """Entra com o nickname do host até a Carteira da simulação: a nova, ou a que já está aberta."""
-    page.goto("/login")
+    open_login(page)
     page.get_by_label("Seu nickname").fill(demo_settings()["host"]["nickname"])
     page.get_by_role("button", name="Entrar").click()
     # Com o app mantido de pé entre rodadas, a conta do host já existe: o login pede a
@@ -911,7 +918,7 @@ def open_saved_match(page: Page, nickname: str, simulation_name: str) -> None:
     é a selecionada, o lobby oferece "Continuar" com o nome dela; senão ela é escolhida na
     lista de simulações salvas.
     """
-    page.goto("/login")
+    open_login(page)
     page.get_by_label("Seu nickname").fill(nickname)
     page.get_by_role("button", name="Entrar").click()
     # Nickname com conta pede a confirmação; o login leva ao lobby, ou à partida se já há uma ativa
@@ -1034,7 +1041,7 @@ def lobby_with_professions(page: Page, *, rules: dict | None = None) -> None:
     salário de 5000 do host. As regras vão pela API das settings, a mesma que o formulário chama.
     `rules` sobrescreve campos da sala por cima disso (ex.: governo desligado).
     """
-    page.goto("/login")
+    open_login(page)
     page.get_by_label("Seu nickname").fill(demo_settings()["host"]["nickname"])
     page.get_by_role("button", name="Entrar").click()
     # Conta do host já existente pede a confirmação; se há partida ativa, o login leva à Carteira
@@ -1575,7 +1582,7 @@ FUND_STAGES = ("founded", "contributed", "offer-open", "offer-closed")
 
 def host_login(page: Page) -> None:
     """Entra com o nickname do host e espera o app abrir: o lobby ou a partida ativa."""
-    page.goto("/login")
+    open_login(page)
     page.get_by_label("Seu nickname").fill(demo_settings()["host"]["nickname"])
     page.get_by_role("button", name="Entrar").click()
     returning = page.get_by_role("button", name="Sou eu, entrar")
@@ -5197,7 +5204,7 @@ def futures_login(page: Page) -> None:
         raise RuntimeError(
             "As receitas de muitos futuros pedem CANVAS_NICKNAME: o nickname do host."
         )
-    page.goto("/login")
+    open_login(page)
     page.get_by_label("Seu nickname").fill(nickname)
     page.get_by_role("button", name="Entrar").click()
     returning = page.get_by_role("button", name="Sou eu, entrar")
@@ -5244,9 +5251,9 @@ def import_assets_batch(page: Page) -> None:
     page.wait_for_load_state("networkidle")
 
 
-def open_lobby(page: Page) -> None:
+def open_lobby(page: Page, *, news_seen: bool = True) -> None:
     """Entra com o nickname do host até o lobby; uma partida ativa é encerrada pela API para o lobby abrir."""
-    page.goto("/login")
+    open_login(page, news_seen=news_seen)
     page.get_by_label("Seu nickname").fill(demo_settings()["host"]["nickname"])
     page.get_by_role("button", name="Entrar").click()
     returning = page.get_by_role("button", name="Sou eu, entrar")
@@ -5262,6 +5269,29 @@ def open_lobby(page: Page) -> None:
             raise RuntimeError(f"A partida ativa não parou: HTTP {stopped.status}")
         page.goto("/lobby")
     page.get_by_role("button", name="Adicionar bot").wait_for()
+
+
+def lobby_news_banner(page: Page) -> None:
+    """Lobby de quem acabou de atualizar: a faixa com as novidades da versão."""
+    open_lobby(page, news_seen=False)
+    page.get_by_role("button", name="Ver novidades").wait_for()
+    dismiss_topic(page)
+
+
+def lobby_news_dialog(page: Page) -> None:
+    """Lobby com o diálogo de novidades aberto pelo cartão: a versão instalada e as anteriores."""
+    open_lobby(page)
+    dismiss_topic(page)
+    page.get_by_role("button", name=re.compile(r"^Novidades")).click()
+    page.get_by_role("heading", name=re.compile("^O que há de novo")).wait_for()
+
+
+def lobby_news_older_release(page: Page) -> None:
+    """O diálogo de novidades com a versão 5.0.0 aberta."""
+    lobby_news_dialog(page)
+    release = page.get_by_role("button", name=re.compile(r"^5\.0\.0 "))
+    release.click()
+    release.evaluate("element => element.scrollIntoView({ block: 'start' })")
 
 
 def open_bot_dialog(page: Page) -> Locator:
@@ -6398,6 +6428,9 @@ STATES: dict[str, Callable[[Page], None]] = {
     "lobby-gestora/expansao-desligada": lobby_fund_disabled,
     "lobby-gestora/carregando": lobby_fund_loading,
     "lobby-gestora/erro-ao-salvar": lobby_fund_save_failed,
+    "lobby/novidades-faixa": lobby_news_banner,
+    "lobby/novidades-aberto": lobby_news_dialog,
+    "lobby/novidades-versao-antiga": lobby_news_older_release,
     "lobby/fora-da-partida": lobby_outside_match,
     "lobby/fora-da-partida-convidado": lobby_outside_match_guest,
     "lobby/cogestao-quem-funda": lobby_comanagers_founder,

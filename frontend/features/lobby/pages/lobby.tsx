@@ -14,8 +14,11 @@ import type { SimulationSettings } from "@/types";
 import { BacktestBanner } from "../components/backtest-banner";
 import { LobbyHeader } from "../components/lobby-header";
 import { LobbyMatch } from "../components/lobby-match";
+import { useLobbyNews } from "../hooks/useLobbyNews";
 import { useLobbyRules } from "../hooks/useLobbyRules";
 import { LobbyPlayersList } from "../components/lobby-player-list";
+import { NewsBanner } from "../components/news/news-banner";
+import { NewsDialog } from "../components/news/news-dialog";
 import { OfflineTools } from "../components/offline-tools";
 import { SavedSimulationsDialog } from "../components/saved-simulations-dialog";
 
@@ -68,6 +71,7 @@ export function LobbyPage() {
 function LobbyContent({ settings }: { settings: SimulationSettings }) {
   const [savedOpen, setSavedOpen] = useState(false);
   const { grouping, teamPicker, naming, professions, professionRules } = useLobbyRules(settings);
+  const news = useLobbyNews();
 
   return (
     <div className="mx-auto flex max-w-280 flex-col gap-5 px-7 py-10">
@@ -79,6 +83,10 @@ function LobbyContent({ settings }: { settings: SimulationSettings }) {
         professions={professions}
         savedPlayers={settings.selected_players}
       />
+
+      {news.banner && (
+        <NewsBanner release={news.banner} onOpen={() => news.onOpenChange(true)} onDismiss={news.dismiss} />
+      )}
 
       <BacktestBanner />
 
@@ -108,7 +116,13 @@ function LobbyContent({ settings }: { settings: SimulationSettings }) {
         />
       </div>
 
-      <OfflineTools onOpenSaved={() => setSavedOpen(true)} isHost={settings.is_host} />
+      <OfflineTools
+        onOpenSaved={() => setSavedOpen(true)}
+        onOpenNews={() => news.onOpenChange(true)}
+        isHost={settings.is_host}
+      />
+
+      <NewsDialog open={news.open} onOpenChange={news.onOpenChange} />
 
       <SavedSimulationsDialog
         open={savedOpen}

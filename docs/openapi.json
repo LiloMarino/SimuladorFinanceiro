@@ -17597,6 +17597,48 @@
         }
       }
     },
+    "/api/version/changelog": {
+      "get": {
+        "tags": [
+          "Versão"
+        ],
+        "summary": "Obter as novidades de cada versão",
+        "description": "Retorna a versão em execução e as seções do CHANGELOG.md já estruturadas. Sem o arquivo, a lista vem vazia.",
+        "operationId": "get_app_changelog_api_version_changelog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangelogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/debug/metrics": {
       "get": {
         "tags": [
@@ -23008,6 +23050,53 @@
           "wins"
         ],
         "title": "ChallengeWinsDTO"
+      },
+      "ChangeGroupDTO": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Título do grupo, como Novidades ou Correções"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "Uma mudança por item"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "items"
+        ],
+        "title": "ChangeGroupDTO"
+      },
+      "ChangelogResponse": {
+        "properties": {
+          "installed_version": {
+            "type": "string",
+            "title": "Installed Version",
+            "description": "Versão do app em execução (SemVer)"
+          },
+          "releases": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseNotesDTO"
+            },
+            "type": "array",
+            "title": "Releases",
+            "description": "Versões do changelog, da mais nova para a mais antiga"
+          }
+        },
+        "type": "object",
+        "required": [
+          "installed_version",
+          "releases"
+        ],
+        "title": "ChangelogResponse"
       },
       "ChartDrawingDTO-Input": {
         "properties": {
@@ -48678,6 +48767,64 @@
           "share"
         ],
         "title": "ReinvestShareRequest"
+      },
+      "ReleaseNotesDTO": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Número da versão (SemVer)"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Nome da versão; vazio quando ela não tem"
+          },
+          "released_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Released On",
+            "description": "Data de lançamento"
+          },
+          "summary": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Summary",
+            "description": "Resumo da versão, uma frase por item"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "description": "Aviso sobre o que continua valendo para quem atualiza"
+          },
+          "breaking": {
+            "type": "boolean",
+            "title": "Breaking",
+            "description": "Se a versão quebra a compatibilidade"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeGroupDTO"
+            },
+            "type": "array",
+            "title": "Groups",
+            "description": "Mudanças por grupo, com as quebras por último"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "name",
+          "released_on",
+          "summary",
+          "notice",
+          "breaking",
+          "groups"
+        ],
+        "title": "ReleaseNotesDTO"
       },
       "RenamePresetRequest": {
         "properties": {

@@ -257,6 +257,8 @@ export type BotParam = BotReport["params"][number];
 export type PlayerActivity = components["schemas"]["PlayerActivity"];
 export type SimulationInfo = components["schemas"]["SimulationStatusResponse"];
 export type SimulationListItem = components["schemas"]["SavedSimulationDTO"];
+export type Changelog = components["schemas"]["ChangelogResponse"];
+export type ReleaseNotes = components["schemas"]["ReleaseNotesDTO"];
 // Presets de partida
 export type Preset = components["schemas"]["PresetDTO"];
 export type AppliedPreset = components["schemas"]["AppliedPresetDTO"];

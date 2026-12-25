@@ -18,6 +18,7 @@ a = Analysis(
         ('backend/static', 'backend/static'),
         ('backend/migrations', 'backend/migrations'),
         ('pyproject.toml', '.'),
+        ('CHANGELOG.md', '.'),
     ] + postgres_datas,
     hiddenimports=[
         'psycopg_binary',
