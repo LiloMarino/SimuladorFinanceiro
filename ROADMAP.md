@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-24):** Decididas as regras em aberto da 5.2: o dinheiro dos investidores, os dois públicos da cota, a gestora alavancada e os roteiros das partidas guiadas, com a do presidente em duas. Faltam só as escolhas de desenho de quatro telas.
+> **Última mudança (2026-12-25):** O ensino das opções e dos futuros virou um card próprio, com quatro cenas animadas.
 
 ## Glossário
 
@@ -25,12 +25,12 @@
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F451](#f451), [F462](#f462), [F466](#f466), [F467](#f467), [F468](#f468), [F481](#f481) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F446](#f446), [F447](#f447), [F448](#f448), [F449](#f449), [F452](#f452), [F453](#f453), [F454](#f454), [F468](#f468), [F470](#f470) | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478), [F479](#f479), [F480](#f480) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478), [F479](#f479), [F480](#f480), [F482](#f482) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F451](#f451) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F445](#f445) | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F466](#f466), [F467](#f467), [F469](#f469), [F479](#f479) | — | — | — |
-| **N41** | — | Aprender como a economia real funciona, jogando | — | [F452](#f452), [F453](#f453), [F454](#f454), [F455](#f455), [F456](#f456) | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F445](#f445), [F456](#f456), [F459](#f459), [F465](#f465), [F471](#f471) | — | — | — |
+| **N41** | — | Aprender como a economia real funciona, jogando | — | [F452](#f452), [F453](#f453), [F454](#f454), [F455](#f455), [F456](#f456), [F482](#f482) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F445](#f445), [F456](#f456), [F459](#f459), [F465](#f465), [F471](#f471), [F482](#f482) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.3 | — | Médio | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 | — | Baixo | Bom | ⏳ |
@@ -47,6 +47,7 @@
 | [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 | — | Alto | Médio | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
+| [**F482**](#f482) | Feature | Opções e futuros no Como jogar | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
@@ -78,7 +79,7 @@
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
-| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | ✅ |
+| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478), [F482](#f482) | — | — | ✅ |
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478), [F479](#f479) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F56**](#f56) | Feature | Novidades no app | M30 · 5.2 | — | — | — | ✅ |
@@ -128,7 +129,7 @@
 >
 > **Serve:** N23, N8, N4, N14, N15, N25, N34, N41, N43
 >
-> **Progresso:** 32/35 concluídos
+> **Progresso:** 32/36 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -166,7 +167,8 @@
 | 32 | [**F56**](#f56) | Feature | Novidades no app | — | ✅ Concluído |
 | 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ✅ Concluído |
 | 34 | [**F456**](#f456) | Feature | Opções e futuros | — | ⏳ Pendente |
-| 35 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
+| 35 | [**F482**](#f482) | Feature | Opções e futuros no Como jogar | [F456](#f456) | ⏳ Pendente |
+| 36 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -207,8 +209,8 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 · 30º | 0 | Médio | Bom | ⏳ |
-| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 · 34º | 0 | Alto | Médio | ⏳ |
-| [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 35º | 0 | Baixo | Bom | ⏳ |
+| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 · 34º | 1 | Alto | Médio | ⏳ |
+| [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 36º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -233,6 +235,7 @@
 | **F456** | Feature | Opções e futuros | N43, N41 | — | M30 · 5.2 | — | Alto | Alto | Alto | Médio |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
+| **F482** | Feature | Opções e futuros no Como jogar | N43, N41, N25 | D27 | M30 · 5.2 | [F456](#f456) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -315,7 +318,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 - **Carteira:** uma aba com as posições abertas e as encerradas, com a conta de cada vencimento.
 - As telas só aparecem com a regra ligada na sala.
 
-**Ensino.** Um tópico próprio no Como jogar: o que é call e put, a put como seguro, o que acontece no vencimento, a venda coberta e a descoberta, e o futuro com o acerto do dia.
+**Ensino.** O tutorial do Como jogar é a F482. Aqui entram as telas, as dicas e a docs.
 
 <a id="f470"></a>
 **F470 — Partida guiada da gestora.** Serve N25 e N23; condicionado por D28. O jogador funda uma gestora e a conduz até uma emissão que vende, no formato da "Primeira partida".
@@ -344,6 +347,30 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 3. Publicar com `pnpm demo publish`.
 
 **Aceite:** nenhuma imagem da docs nem do README mostra uma tela que a 5.2 trocou.
+
+<a id="f482"></a>
+**F482 — Opções e futuros no Como jogar.** Serve N43, N41 e N25; condicionado por D27. Quem nunca operou esses instrumentos precisa ver a conta antes de abrir a boleta. São quatro cenas animadas, numa trilha nova da Renda variável, "Opções e futuros", logo depois de "Operar alavancado".
+
+**Vale para as quatro.** O roteiro é o da cena "Médias móveis": a conta montada na frente do jogador, o que fazer com ela, o caso que dá certo, o caso que dá errado e os dois lados juntos no fim. Todo termo é explicado antes de ser usado, com a palavra comum primeiro e o nome do mercado depois. A figura nasce do conceito, e os números são os mesmos no texto e na cena.
+
+**1. "Opções: call e put".** Paga-se um valor pequeno, o **prêmio**, pelo direito de comprar (**call**) ou de vender (**put**) uma ação a um preço combinado até uma data. A cena segue uma call até o vencimento em dois finais: a ação acima do preço combinado, e a opção paga a diferença; a ação abaixo, e ela vence valendo zero. A lição é que quem compra perde no máximo o prêmio.
+
+**2. "Proteger as ações com uma put".** 100 ações a R$ 40,00 e uma put de R$ 38,00 para daqui a dois meses, a R$ 1,00 por ação: o seguro custa R$ 100.
+- **A ação cai a R$ 30,00:** sem a put, perda de R$ 1.000. Com ela, R$ 200 da queda até R$ 38,00 mais os R$ 100 do seguro: perda de R$ 300.
+- **A ação sobe a R$ 46,00:** sem a put, ganho de R$ 600. Com ela, R$ 500.
+- **Fecho:** a queda para de doer a partir de R$ 38,00, a alta continua sua, e os R$ 100 do seguro saem do bolso mesmo quando nada acontece.
+
+**3. "Vender opções: coberta e descoberta".** Quem vende recebe o prêmio e assume a obrigação. Uma call de R$ 42,00 vendida por R$ 1,00, com a ação a R$ 40,00.
+- **Coberta (tem as 100 ações):** a R$ 41,00, a call vence sem valor e os R$ 100 ficam. A R$ 48,00, as ações ganham R$ 800, a call devolve R$ 600 e sobram R$ 300 contando o prêmio: o ganho para em R$ 42,00.
+- **Descoberta (não tem as ações):** a R$ 48,00, a perda é de R$ 500; a R$ 60,00, de R$ 1.700. A perda cresce junto com a ação, e por isso a corretora prende uma garantia.
+
+**4. "Futuro: o acerto de cada dia".** Um minicontrato da bolsa com o índice em 130.000 pontos vale R$ 26.000 e prende R$ 3.900 de garantia. Cada ponto vale R$ 0,20. Em três dias, +1.000, −1.500 e −800 pontos: entram R$ 200, saem R$ 300 e saem R$ 160. O caixa termina R$ 260 menor, sem nada ter sido vendido. O fecho mostra os dois usos: apostar com pouco dinheiro, e proteger a carteira vendendo o contrato.
+
+**Ordem.** A cena 2 sai primeiro, em duas versões para escolher. A escolhida vira o molde das outras três.
+
+**Ligações.** Os ⓘ da aba Opções, da página Futuros e da boleta abrem o tópico do conceito que explicam, e o "Saiba mais" leva à docs de opções e futuros.
+
+**Aceite:** os números de cada cena têm teste, e cada resultado em reais que o texto cita aparece na figura.
 
 ---
 
