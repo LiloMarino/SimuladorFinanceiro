@@ -140,15 +140,18 @@ class _Candles:
 
 
 def _back(values: npt.NDArray[np.float64], n: int) -> npt.NDArray[np.float64]:
-    """O vetor deslocado: a posição i traz a vela `n` pregões antes (NaN no começo)."""
+    """
+    O vetor deslocado: a posição i traz a vela `n` pregões antes (NaN no começo). Um
+    histórico mais curto que `n` sai inteiro NaN.
+    """
     out = np.full_like(values, np.nan)
-    out[n:] = values[: len(values) - n]
+    out[n:] = values[: max(len(values) - n, 0)]
     return out
 
 
 def _back_mask(mask: Mask, n: int) -> Mask:
     out = np.zeros_like(mask)
-    out[n:] = mask[: len(mask) - n]
+    out[n:] = mask[: max(len(mask) - n, 0)]
     return out
 
 

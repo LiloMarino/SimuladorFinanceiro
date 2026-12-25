@@ -212,8 +212,11 @@ class AssetPageFeed:
         for candle in candles:
             ticker = candle.ticker
             self._publish_previews(ticker)
-            self._publish_chart(ticker, candle, hints)
-            self._publish_state_company(ticker)
+            guarded(
+                partial(self._publish_chart, ticker, candle, hints),
+                "o gráfico do ativo",
+            )
+            guarded(partial(self._publish_state_company, ticker), "a estatal")
 
     def _publish_ibovespa(self) -> None:
         if not subscribed_clients(IBOVESPA_EVENT):

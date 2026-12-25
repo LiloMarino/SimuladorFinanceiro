@@ -301,6 +301,28 @@ def test_the_patterns_go_to_every_subscriber_of_the_asset_only(
     assert sim.details_calls == 1
 
 
+def test_a_chart_that_fails_does_not_stop_the_day_nor_the_other_screens(
+    server: RecordingServer,
+    sim: FakeSimulation,
+    feed: AssetPageFeed,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    def broken(_frame: Any) -> None:
+        raise ValueError("falha no cálculo")
+
+    monkeypatch.setattr(asset_page_feed, "build_candle_patterns_update", broken)
+    open_tab(
+        server,
+        "ana",
+        [f"candle_patterns_update:{TICKER}", f"state_company_update:{TICKER}"],
+    )
+
+    publish(feed, sim)
+
+    assert server.of(f"candle_patterns_update:{TICKER}") == []
+    assert len(server.of(f"state_company_update:{TICKER}")) == 1
+
+
 def test_the_patterns_follow_the_chart_hints_setting(
     server: RecordingServer, sim: FakeSimulation, feed: AssetPageFeed
 ):

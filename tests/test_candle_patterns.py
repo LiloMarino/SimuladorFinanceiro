@@ -10,6 +10,7 @@ from backend.features.technical_analysis.patterns import (
     PATTERNS,
     Occurrence,
     build_candle_patterns,
+    build_candle_patterns_update,
     detect,
     outcome,
 )
@@ -370,3 +371,13 @@ def test_neutral_patterns_never_count_as_checked():
     doji = next(s for s in result.stats if s.code == "doji")
     assert doji.checked == 0
     assert any(p.code == "doji" and p.change_5d is not None for p in result.patterns)
+
+
+@pytest.mark.parametrize("sessions", range(7))
+def test_an_asset_with_few_sessions_has_patterns_calculated(sessions: int):
+    # A cota de uma gestora recém-fundada começa sem histórico e ganha uma vela por pregão
+    candles = frame(trend("up") + flat(16, 17)).iloc[:sessions]
+
+    update = build_candle_patterns_update(candles)
+
+    assert update.patterns == build_candle_patterns(candles).patterns
