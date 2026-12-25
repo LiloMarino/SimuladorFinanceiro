@@ -11,6 +11,7 @@ parte do mesmo dado.
 """
 
 import json
+import math
 import os
 import re
 from collections.abc import Callable, Generator
@@ -2077,21 +2078,19 @@ def tab_actions_holder(page: Page) -> None:
     page.get_by_text("Como cotista").first.wait_for()
 
 
-def tab_overview(page: Page) -> None:
-    """A Visão geral da gestora listada."""
-    fund_tab_page(page, "offer-closed", "Visão geral", "Quanto rendeu")
+def tab_result(page: Page) -> None:
+    """A aba Resultado da gestora listada, ainda sem mês fechado."""
+    fund_tab_page(page, "offer-closed", "Resultado", "O primeiro mês ainda não fechou")
 
 
-def tab_overview_closed(page: Page) -> None:
-    """A Visão geral da gestora fechada: o estado vazio."""
-    fund_tab_page(
-        page, "contributed", "Visão geral", "Preço e histórico chegam com o mercado"
-    )
+def tab_result_closed(page: Page) -> None:
+    """A aba Resultado da gestora fechada: o estado vazio."""
+    fund_tab_page(page, "contributed", "Resultado", "A gestora ainda está fechada")
 
 
 def tab_portfolio(page: Page) -> None:
     """A Carteira do gestor."""
-    fund_tab_page(page, "offer-closed", "Carteira", "Patrimônio da gestora")
+    fund_tab_page(page, "offer-closed", "Carteira", "A carteira hoje")
 
 
 def turn_off_fund_strategy(page: Page) -> None:
@@ -2257,66 +2256,322 @@ def issuance_no_estimate(page: Page) -> None:
     page.get_by_text("a gestora rende 2 pontos abaixo do CDI").wait_for()
 
 
-REPORT_MONTHS = [
-    f"{year}-{month:02d}-01"
-    for year, month in [(2030, m) for m in range(1, 13)] + [(2031, 1), (2031, 2)]
-]
+class ForgedMonth(NamedTuple):
+    """Um mês fechado forjado, em valores por cota."""
+
+    month: date
+    profit: float
+    paid: float
+    rate: float
+    quotas: int
+    nav: float
+    # Quanto R$ 100 do começo valem no fim do mês, na gestora e no CDI
+    fund_index: float
+    cdi_index: float
+    price: float
+    fee: float
+    cash_short: bool
 
 
-def tab_report_months(page: Page) -> None:
-    """Dado forjado: a gestora do host com catorze relatórios mensais, para o seletor de meses mostrar os recentes e o resto em Anteriores."""
+# Os meses no prejuízo, pelo lucro por cota
+FORGED_LOSSES = {(2020, 3): -2.14, (2020, 4): -0.46, (2021, 9): -0.62}
+FORGED_LISTED_ON = date(2019, 8, 30)
 
-    def forge_detail(body: dict | list) -> None:
+
+def month_end(day: date) -> date:
+    """O último dia do mês de `day`."""
+    return (day.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+
+
+def forged_fund_months() -> list[ForgedMonth]:
+    """Três anos de gestora, de set/2019 a ago/2022, sempre os mesmos números."""
+    months: list[ForgedMonth] = []
+    nav, fund_index, cdi_index = 100.0, 100.0, 100.0
+    for index in range(36):
+        year, position = divmod(2019 * 12 + 8 + index, 12)
+        month = position + 1
+        wave = math.sin(index * 0.9)
+        profit = FORGED_LOSSES.get(
+            (year, month), round(nav / 100 * 0.98 * (1 + 0.35 * wave) + 0.12, 2)
+        )
+        rate = (
+            0.8
+            if date(2021, 7, 1) <= date(year, month, 1) <= date(2022, 3, 1)
+            else 0.95
+        )
+        paid = round(profit * rate, 2) if profit > 0 else 0.0
+        mark = nav * (0.0012 + 0.011 * math.sin(index * 0.61 + 1))
+        end_nav = nav + profit - paid + mark
+        fund_index *= (end_nav + paid) / nav
+        cdi_index *= 1 + (
+            0.0035 if year <= 2020 else 0.0045 if year == 2021 else 0.0092
+        )
+        nav = end_nav
+        months.append(
+            ForgedMonth(
+                month=date(year, month, 1),
+                profit=profit,
+                paid=paid,
+                rate=rate,
+                quotas=18000 if date(year, month, 1) >= date(2021, 3, 1) else 10000,
+                nav=round(nav, 2),
+                fund_index=fund_index,
+                cdi_index=cdi_index,
+                price=round(nav * (1.03 + 0.045 * math.sin(index * 0.8)), 2),
+                fee=round(nav * 0.00125 + (0.06 if profit > 0.9 else 0), 2),
+                cash_short=(year, month) == (2022, 5),
+            )
+        )
+    return months
+
+
+def money(value: float) -> str:
+    return f"{value:.2f}"
+
+
+def forged_month_result(item: ForgedMonth) -> dict:
+    """O mês como as rotas de resultado o devolvem."""
+    return {
+        "month": item.month.isoformat(),
+        "profit": money(item.profit * item.quotas),
+        "paid": money(item.paid * item.quotas),
+        "rate": str(item.rate),
+        "profit_per_quota": money(item.profit),
+        "paid_per_quota": money(item.paid),
+        "cash_short": item.cash_short,
+    }
+
+
+def forged_totals(months: list[ForgedMonth]) -> dict:
+    return {
+        "profit": money(sum(item.profit * item.quotas for item in months)),
+        "paid": money(sum(item.paid * item.quotas for item in months)),
+        "profit_per_quota": money(sum(item.profit for item in months)),
+        "paid_per_quota": money(sum(item.paid for item in months)),
+    }
+
+
+def forged_period(months: list[ForgedMonth], count: int) -> dict:
+    """O período dos `count` últimos meses, com R$ 100 no fim do mês anterior a eles."""
+    window = months[-count:]
+    before = months[-count - 1] if count < len(months) else None
+    fund_base = before.fund_index if before else 100.0
+    cdi_base = before.cdi_index if before else 100.0
+    start = month_end(before.month) if before else FORGED_LISTED_ON
+    points = [{"day": start.isoformat(), "fund": "100.00", "cdi": "100.00"}] + [
+        {
+            "day": month_end(item.month).isoformat(),
+            "fund": money(item.fund_index / fund_base * 100),
+            "cdi": money(item.cdi_index / cdi_base * 100),
+        }
+        for item in window
+    ]
+    return {
+        "points": points,
+        "fund_return": str(round(window[-1].fund_index / fund_base - 1, 4)),
+        "cdi_return": str(round(window[-1].cdi_index / cdi_base - 1, 4)),
+    }
+
+
+def forged_positions(net_worth: float) -> list[dict]:
+    """A carteira forjada: três ações, uma renda fixa, um título do Tesouro, o caixa e a garantia de uma venda a descoberto."""
+    rows = [
+        ("PETR4", "Petrobras", "stocks", "4200", 0.19),
+        ("VALE3", "Vale", "stocks", "2100", 0.15),
+        ("ITUB4", "Itaú Unibanco", "stocks", "5000", 0.12),
+        (None, "CDB Banco Meridiano 112% do CDI", "fixed_income", None, 0.27),
+        (None, "Tesouro IPCA+ 2029", "treasury", None, 0.14),
+        (None, "Caixa", "cash", None, 0.10),
+        ("MGLU3", "Magazine Luiza, vendida", "collateral", "9000", 0.03),
+    ]
+    return [
+        {
+            "ticker": ticker,
+            "name": name,
+            "asset_class": asset_class,
+            "quantity": quantity,
+            "value": money(net_worth * fraction),
+            "fraction": str(fraction),
+        }
+        for ticker, name, asset_class, quantity, fraction in rows
+    ]
+
+
+def forge_fund_history(page: Page) -> None:
+    """
+    Dado forjado: a gestora do host com três anos de meses fechados, três deles no prejuízo, o
+    número de cotas mudando em março de 2021 e a carteira em quatro classes. A partida nova não
+    fechou mês: o resultado, o retorno, a carteira do mês e a página vêm prontos.
+    """
+    months = forged_fund_months()
+    last = months[-1]
+    net_worth = last.nav * last.quotas
+    positions = forged_positions(net_worth)
+    composition = [
+        {
+            "asset_class": asset_class,
+            "value": money(net_worth * fraction),
+            "fraction": str(fraction),
+        }
+        for asset_class, fraction in [
+            ("stocks", 0.46),
+            ("fixed_income", 0.27),
+            ("treasury", 0.14),
+            ("cash", 0.10),
+            ("collateral", 0.03),
+        ]
+    ]
+
+    def change(body: dict | list) -> None:
         assert isinstance(body, dict)
-        body["last_report"] = {"day": "2031-02-28", "positions": [], "fee_payable": "0"}
+        body["listed_on"] = FORGED_LISTED_ON.isoformat()
+        body["manager_since"] = date(2019, 8, 1).isoformat()
+        body["nav"] = money(last.nav)
+        body["price"] = money(last.price)
+        body["quotas"] = str(last.quotas)
+        body["my_quotas"] = "9500"
+        body["management_fee"] = "0.015"
+        body["performance_fee"] = "0.2"
+        body["composition"] = composition
+        body["positions"] = positions
+        body["series"] = [
+            {
+                "day": month_end(item.month).isoformat(),
+                "close": money(item.price),
+                "nav": money(item.nav),
+                "ranking_price": None,
+            }
+            for item in months
+        ]
+        body["last_report"] = {
+            "day": month_end(last.month).isoformat(),
+            "positions": positions,
+            "fee_payable": "0",
+            "margin_loan": "0",
+            "short_obligation": "5400",
+        }
+        received = sum(item.fee * item.quotas for item in months[-12:])
+        body["fees"]["received_12m"] = money(received)
+        body["fees"]["received_12m_per_quota"] = money(received / last.quotas)
+        body["distribution"].update(
+            {
+                "rate": "0.95",
+                "projected_per_quota": "1.02",
+                "projected": money(1.02 * last.quotas),
+                "cash": money(net_worth * 0.10),
+                "cash_enough": True,
+                "cum_date_on": "2022-09-30",
+                "pay_on": "2022-10-17",
+            }
+        )
 
-    def forge_report(route: Route) -> None:
-        month = route.request.url.rsplit("/", 1)[-1]
+    def forge_year(route: Route) -> None:
+        years = sorted({item.month.year for item in months})
+        query = parse_qs(urlparse(route.request.url).query)
+        year = int(query["year"][0]) if "year" in query else years[-1]
+        chosen = [item for item in months if item.month.year == year]
+        previous = [item for item in months if item.month.year == year - 1]
         route.fulfill(
             json={
-                "month": f"{month}-01",
-                "months": REPORT_MONTHS,
+                "year": year,
+                "years": years,
+                "months": [forged_month_result(item) for item in chosen],
+                "totals": forged_totals(chosen),
+                "previous": forged_totals(previous) if previous else None,
+            }
+        )
+
+    def forge_returns(route: Route) -> None:
+        recent = months[-12:]
+        route.fulfill(
+            json={
+                "months": [forged_month_result(item) for item in recent],
+                "profitable_months": sum(item.profit > 0 for item in recent),
+                "paid_per_quota": money(sum(item.paid for item in recent)),
+                "net_worth": money(net_worth),
+                "twelve_months": forged_period(months, 12),
+                "since_listing": forged_period(months, len(months)),
+            }
+        )
+
+    def forge_report(route: Route) -> None:
+        key = route.request.url.rsplit("/", 1)[-1]
+        index = next(
+            i for i, item in enumerate(months) if item.month.isoformat().startswith(key)
+        )
+        item = months[index]
+        worth = item.nav * item.quotas
+        day = month_end(item.month).isoformat()
+        route.fulfill(
+            json={
+                "month": item.month.isoformat(),
+                "months": [other.month.isoformat() for other in months],
                 "report": {
-                    "day": f"{month}-28",
-                    "positions": [
-                        {
-                            "ticker": None,
-                            "name": "Caixa",
-                            "asset_class": "cash",
-                            "quantity": None,
-                            "value": "5000",
-                            "fraction": "1",
-                        }
-                    ],
+                    "day": day,
+                    "positions": forged_positions(worth),
                     "fee_payable": "0",
+                    "margin_loan": "0",
+                    "short_obligation": money(worth * 0.03),
                 },
                 "loan_debt": "0",
-                "nav_start": "100",
-                "nav_end": "101",
-                "cdi_return": "0.01",
+                "nav_start": money(months[index - 1].nav if index else 100),
+                "nav_end": money(item.nav),
+                "cdi_return": "0.0092",
+                "quotas": str(item.quotas),
                 "distribution": None,
-                "management_fee_paid": "8",
+                "management_fee_paid": money(item.nav * 0.00125 * item.quotas),
                 "performance_fee_paid": "0",
-                "operations": [],
+                "operations": [
+                    {
+                        "day": item.month.replace(day=number).isoformat(),
+                        "type": kind,
+                        "quotas": quantity,
+                        "price": None,
+                        "amount": amount,
+                        "ticker": ticker,
+                    }
+                    for number, kind, ticker, quantity, amount in [
+                        (22, "asset_sell", "VALE3", "500", "38450.00"),
+                        (9, "asset_buy", "PETR4", "1200", "36120.00"),
+                        (3, "asset_buy", "ITUB4", "800", "21360.00"),
+                    ]
+                ],
             }
         )
 
     fund_match(page, stage="offer-closed")
-    patch_get(page, FUND_DETAIL_PATTERN, forge_detail)
+    patch_get(page, FUND_DETAIL_PATTERN, change)
+    page.route(re.compile(r"/api/funds/\d+/months(\?.*)?$"), forge_year)
+    page.route(re.compile(r"/api/funds/\d+/returns$"), forge_returns)
     page.route(re.compile(r"/api/funds/\d+/reports/[\d-]+$"), forge_report)
+
+
+def fund_purchase_answers(page: Page) -> None:
+    """Dado forjado: a página da cota de uma gestora com três anos de história, com o quadro das quatro perguntas."""
+    forge_fund_history(page)
+    page.goto(f"/variable-income/{FUND_TICKER}")
+    page.get_by_text("Lucro em 11 dos 12").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def fund_result_history(page: Page) -> None:
+    """Dado forjado: a aba Resultado de uma gestora com três anos de história, vista pelo gestor."""
+    forge_fund_history(page)
     open_funds_page(page)
-    open_fund_tab(page, "Relatório")
-    page.get_by_role("button", name=re.compile(r"^Anteriores")).wait_for()
+    open_fund_tab(page, "Resultado", "Rendimento pago em 2022")
 
 
-def tab_income(page: Page) -> None:
-    """A aba Rendimentos."""
-    fund_tab_page(page, "offer-closed", "Rendimentos", "Quanto a cota paga")
-
-
-def tab_report(page: Page) -> None:
-    """A aba Relatório."""
-    fund_tab_page(page, "offer-closed", "Relatório", "O primeiro relatório")
+def fund_portfolio_month(page: Page) -> None:
+    """Dado forjado: a aba Carteira no último mês fechado, com os meses antigos atrás de Anteriores e as operações do mês."""
+    forge_fund_history(page)
+    open_funds_page(page)
+    open_fund_tab(page, "Carteira", "A carteira hoje")
+    page.get_by_role("group", name="Mês da carteira").get_by_role(
+        "button", name="ago", exact=True
+    ).click()
+    page.get_by_text("Operações de agosto").first.wait_for()
+    page.wait_for_load_state("networkidle")
 
 
 def tab_settings(page: Page) -> None:
@@ -2863,40 +3118,6 @@ def funds_offer_closed(page: Page) -> None:
     fund_tab_page(page, "offer-closed", "Cotas", "Oferta pública encerrada")
 
 
-def funds_long_distributions(page: Page) -> None:
-    """
-    A gestora listada vista pelo gestor, com 14 meses de rendimentos na tabela, de dezembro de
-    2020 para trás. Dado forjado: a partida nova não tem rendimento apurado, e as linhas vêm
-    prontas em `distributions`.
-    """
-
-    def change(body: dict | list) -> None:
-        assert isinstance(body, dict)
-        rows = []
-        for index in range(14):
-            year, month = divmod(11 - index, 12)
-            day = f"{2020 + year}-{month + 1:02d}-28"
-            profit = 4200 + 310 * (index % 5)
-            rows.append(
-                {
-                    "cum_date": day,
-                    "realized_profit": str(profit),
-                    "rate": "0.9",
-                    "quotas": "500",
-                    "per_quota": str(round(profit * 0.9 / 500, 2)),
-                    "paid_per_quota": str(round(profit * 0.9 / 500, 2)),
-                    "paid": str(round(profit * 0.9, 2)),
-                    "paid_on": day,
-                }
-            )
-        body["distributions"] = rows
-
-    fund_match(page, stage="offer-closed")
-    patch_get(page, FUND_DETAIL_PATTERN, change)
-    open_funds_page(page)
-    open_fund_tab(page, "Rendimentos", "Pago em")
-
-
 def funds_loading(page: Page) -> None:
     """Dado forjado: a lista de gestoras nunca responde e a página fica em esqueleto."""
     fund_match(page, stage="none")
@@ -3185,9 +3406,9 @@ def fund_frozen_panel(page: Page) -> None:
 
 def fund_premium_hint(page: Page) -> None:
     """A página da gestora com a dica do ágio aberta por hover."""
-    fund_tab_page(page, "offer-closed", "Visão geral", "Quanto rendeu")
-    page.get_by_role("button", name="O que é Preço de ranking").hover()
-    page.locator('[data-slot="tooltip-content"]').wait_for()
+    fund_page(page, "offer-closed")
+    page.get_by_role("button", name="O que é Patrimônio por cota").first.hover()
+    page.locator('[data-slot="popover-content"]').wait_for()
 
 
 # A identidade da gestora salva no perfil e a rota que grava a escolha da aba Gestora
@@ -3722,7 +3943,7 @@ def comanager_invite_received(page: Page) -> None:
 def stock_fund_quota(page: Page) -> None:
     """
     Detalhe da cota AURO11 de uma gestora já listada, depois da oferta pública encerrada, com a
-    expansão Gestoras ligada: o livro, a boleta com o bloco da cota e o card "Sobre a gestora".
+    expansão Gestoras ligada: o livro, a boleta com o bloco da cota e quem gere a gestora no topo.
     """
     fund_match(page, stage="offer-closed")
     page.goto(f"/variable-income/{FUND_TICKER}")
@@ -6037,7 +6258,6 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestoras/fechada": funds_closed,
     "gestoras/oferta-aberta": funds_offer_open,
     "gestoras/oferta-encerrada": funds_offer_closed,
-    "gestoras/rendimentos-longos": funds_long_distributions,
     "gestoras/carregando": funds_loading,
     "gestoras/erro": funds_error,
     "gestoras/texto-longo": funds_long_text,
@@ -6060,8 +6280,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestoras/aba-acoes": tab_actions,
     "gestoras/aba-acoes-fechada": tab_actions_closed,
     "gestoras/aba-acoes-cotista": tab_actions_holder,
-    "gestoras/aba-geral": tab_overview,
-    "gestoras/aba-geral-fechada": tab_overview_closed,
+    "gestoras/aba-resultado": tab_result,
+    "gestoras/aba-resultado-fechada": tab_result_closed,
     "gestoras/aba-carteira": tab_portfolio,
     "gestoras/aba-carteira-congelada": tab_portfolio_frozen,
     "gestoras/aba-cotas": tab_quotas,
@@ -6069,9 +6289,9 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestora/preferencia-dialogo": preference_dialog,
     "gestora/emissao-estimativa": issuance_estimate_dialog,
     "gestora/emissao-sem-captacao": issuance_no_estimate,
-    "gestora/relatorio-meses": tab_report_months,
-    "gestoras/aba-rendimentos": tab_income,
-    "gestoras/aba-relatorio": tab_report,
+    "gestora/compra": fund_purchase_answers,
+    "gestora/resultado": fund_result_history,
+    "gestora/carteira": fund_portfolio_month,
     "gestoras/aba-config": tab_settings,
     "gestoras/config-automatico": settings_automatic,
     "gestora/configuracoes-resumo-automatico": settings_automatic_summary,
