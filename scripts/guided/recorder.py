@@ -34,8 +34,10 @@ DISPLAY_NAME = "Você"
 MATCH_NAME = "Partida guiada"
 
 STATE_PATH = "/api/get-simulation-state"
-POLL_SECONDS = 0.05
-SETTLE_SECONDS = 0.5
+# O motor abre um pregão a cada 1 / velocidade segundos: é o tempo que o gravador tem para
+# ver o dia virar e pausar antes do seguinte
+RECORDING_SPEED = 10
+POLL_SECONDS = 0.005
 
 Route = dict[str, Any]
 
@@ -285,16 +287,23 @@ class Recorder:
 
     def next_day(self) -> dict[str, Any]:
         """
-        Deixa passar um pregão e pausa: o dia em andamento termina antes da pausa. A pausa
-        que a própria partida fez fica como está, com o motivo dela. Devolve o estado do dia.
+        Deixa passar exatamente um pregão e pausa; a resposta da pausa sai com o dia já
+        fechado, e as telas podem ser lidas em seguida. A pausa que a própria partida fez
+        fica como está, com o motivo dela. Devolve o estado do dia.
         """
         before = self.state()["current_date"]
-        self.call("POST", "/api/set-speed", {"speed": 1})
+        self.call("POST", "/api/set-speed", {"speed": RECORDING_SPEED})
         while (state := self.state())["current_date"] == before:
             time.sleep(POLL_SECONDS)
-        if not match_pause(state):
-            self.call("POST", "/api/set-speed", {"speed": 0})
-        time.sleep(SETTLE_SECONDS)
+        if match_pause(state):
+            return state
+        self.call("POST", "/api/set-speed", {"speed": 0})
+        day, stopped = state["current_date"], self.state()["current_date"]
+        if stopped != day:
+            raise RuntimeError(
+                f"A pausa chegou tarde: a partida passou de {day} para {stopped}."
+                " Grave de novo; nada foi gravado."
+            )
         return state
 
     def fast_forward(

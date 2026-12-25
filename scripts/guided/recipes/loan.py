@@ -24,6 +24,7 @@ class Loan(Recipe):
     output = GUIDED_MATCH / "lib" / "fixtures" / "loan.frames.ts"
     origin = NewMatch(
         {
+            "game_type": "CLASSIC",
             "start_date": "2019-01-01",
             "end_date": "2019-12-31",
             "starting_cash": "10000",

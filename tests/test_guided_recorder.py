@@ -40,6 +40,8 @@ class FakeApp(Recorder):
         self.pause_reason: str | None = "HOST"
         self.speeds: list[int] = []
         self.debt = "0"
+        # Pregões que passam entre o gravador ver o dia virar e a pausa valer
+        self.days_until_pause = 0
 
     def call(self, method: str, path: str, body: Any = None) -> Any:
         if path == "/api/set-speed":
@@ -49,6 +51,7 @@ class FakeApp(Recorder):
                 paused = self.day == self.pause_on
                 self.pause_reason = "CAMPAIGN_OPENED" if paused else None
             else:
+                self.day += timedelta(days=self.days_until_pause)
                 self.pause_reason = "HOST"
             return None
         if path == "/api/get-simulation-state":
@@ -176,7 +179,15 @@ def test_the_match_pause_gets_its_own_frame_and_keeps_its_reason() -> None:
     assert state["response"]["pause_reason"] == "CAMPAIGN_OPENED"
     assert "/api/credit" in paths(paused)
     # No dia da pausa o gravador não manda a velocidade 0
-    assert app.speeds[:4] == [1, 0, 1, 1]
+    assert [speed > 0 for speed in app.speeds[:4]] == [True, False, True, True]
+
+
+def test_a_day_that_slips_past_the_pause_stops_the_recording() -> None:
+    app = FakeApp()
+    app.days_until_pause = 1
+
+    with pytest.raises(RuntimeError, match="A pausa chegou tarde"):
+        app.next_day()
 
 
 def test_the_module_shows_display_names_and_declares_its_routes() -> None:
