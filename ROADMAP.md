@@ -340,6 +340,12 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 
 **Imposto.** 15% sobre o ganho, 20% no day trade, sem a isenção mensal de R$ 20 mil das ações. O prejuízo compensa com o de ações, e vice-versa.
 
+**Telas (decidido em 25/12/2026).**
+- **Opções:** uma aba na página da ação, que começa pelo objetivo do jogador: proteger as ações, ganhar com a alta, ganhar com a queda ou receber agora. Depois vêm a data e o preço combinado, com um gráfico do resultado no vencimento. A boleta mostra o custo, a perda máxima, o preço em que empata e a chance. A venda descoberta pede confirmação.
+- **Futuros:** uma página no menu Mercado, com os quatro contratos em lista, a boleta ao lado e o acerto de cada dia em gráfico.
+- **Carteira:** uma aba com as posições abertas e as encerradas, com a conta de cada vencimento.
+- As telas só aparecem com a regra ligada na sala.
+
 **Ensino.** Um tópico próprio no Como jogar: o que é call e put, a put como seguro, o que acontece no vencimento, a venda coberta e a descoberta, e o futuro com o acerto do dia.
 
 <a id="f470"></a>
