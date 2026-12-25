@@ -44,12 +44,11 @@
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
-| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 | — | Alto | Médio | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F482**](#f482) | Feature | Opções e futuros no Como jogar | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (61 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (62 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -90,6 +89,7 @@
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | ✅ |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | M30 · 5.2 | — | — | — | ✅ |
+| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | — | — | ✅ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | — | — | ✅ |
@@ -129,7 +129,7 @@
 >
 > **Serve:** N23, N8, N4, N14, N15, N25, N34, N41, N43
 >
-> **Progresso:** 33/36 concluídos
+> **Progresso:** 34/36 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -166,7 +166,7 @@
 | 31 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | — | ✅ Concluído |
 | 32 | [**F56**](#f56) | Feature | Novidades no app | — | ✅ Concluído |
 | 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ✅ Concluído |
-| 34 | [**F456**](#f456) | Feature | Opções e futuros | — | ⏳ Pendente |
+| 34 | [**F456**](#f456) | Feature | Opções e futuros | — | ✅ Concluído |
 | 35 | [**F482**](#f482) | Feature | Opções e futuros no Como jogar | [F456](#f456) | ⏳ Pendente |
 | 36 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
 
@@ -208,7 +208,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F456**](#f456) | Feature | Opções e futuros | M30 · 5.2 · 34º | 1 | Alto | Médio | ⏳ |
+| [**F482**](#f482) | Feature | Opções e futuros no Como jogar | M30 · 5.2 · 35º | 0 | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 36º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
@@ -231,7 +231,6 @@
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
-| **F456** | Feature | Opções e futuros | N43, N41 | — | M30 · 5.2 | — | Alto | Alto | Alto | Médio |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F482** | Feature | Opções e futuros no Como jogar | N43, N41, N25 | D27 | M30 · 5.2 | [F456](#f456) | Médio | Baixo | Alto | Bom |
 
@@ -283,40 +282,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
-
-<a id="f456"></a>
-**F456 — Opções e futuros.** Serve N43 e N41. Ideia do playtest de 23/12: os dois instrumentos que faltam para operar como numa corretora completa.
-
-**A ideia.**
-- **Opção:** paga-se um valor pequeno pelo direito de comprar (call) ou vender (put) uma ação a um preço combinado até uma data. Serve de seguro: com a ação a R$ 100, uma put de R$ 95 que custa R$ 2 limita a perda a R$ 7 por ação, por mais que ela caia.
-- **Futuro:** um contrato que trava hoje o preço de uma data adiante, com o ganho ou a perda acertado todo dia na conta. Serve para se proteger da bolsa ou do dólar, ou para apostar com pouco dinheiro.
-
-O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
-
-**Formato.** Uma chave nas regras da sala, ao lado da margem e da venda a descoberto, desligada por padrão. Operam os jogadores e as gestoras do tipo Multimercado. Bots e estratégias automáticas ficam fora.
-
-**Opções.**
-- **Quais ações:** toda ação e ETF com 63 pregões (3 meses) de preço. Cota de gestora, FII, BDR e cripto ficam fora.
-- **Séries:** vencimento na terceira sexta-feira do mês, nos 3 meses à frente, com 5 preços: o de hoje, ±5% e ±10%. São 15 calls e 15 puts por ação, calculadas quando alguém abre a tela; a série que tem posição aberta continua negociável até vencer.
-- **Preço:** Black-Scholes, com a oscilação da ação nos últimos 63 pregões e o CDI do dia. O outro lado é sempre o formador de mercado, com a diferença dele entre compra e venda. Só ordem a mercado.
-- **Vencimento:** automático, em dinheiro. A call de R$ 40 com a ação a R$ 45 paga R$ 5 por ação; sem ganho, a opção vence valendo zero. O aviso mostra a conta. A opção só se exerce no vencimento, e antes dele se vende ao formador.
-- **Venda coberta:** a call vendida por quem tem as ações, que ficam presas até ela fechar.
-- **Venda descoberta:** prende em dinheiro o preço da opção mais 20% do valor da ação. Com a ação a R$ 40 e a opção a R$ 1,78, são R$ 9,78 por ação, ou R$ 978 em 100. A garantia é refeita todo pregão, e quando falta dinheiro o jogo fecha a posição, no prazo da chamada de margem.
-- **Provento, desdobramento e grupamento:** ajustam o preço combinado e a quantidade, como na B3, para que o evento não dê ganho nem perda a ninguém.
-
-**Futuros.** Os minicontratos da B3: o da bolsa vale R$ 0,20 por ponto do Ibovespa, e o do dólar, US$ 10 mil. O preço é o do dia corrigido pelos juros até o vencimento, a garantia é de 15% do valor do contrato, e o ganho ou a perda do dia entra e sai do caixa todo pregão. Sem dinheiro para o acerto, o jogo fecha a posição.
-
-**Gestora Multimercado.** A garantia e o que ela pagou por opções compradas contam no limite de 70% do patrimônio preso em operações, com as outras travas da alavancagem (os gestores com 10% das cotas, sem fusão em votação). As posições entram no patrimônio por cota, na carteira que o cotista vê e na liquidação da quebra. A gestora que deixa de ser Multimercado mantém o que está aberto e não abre mais nada.
-
-**Imposto.** 15% sobre o ganho, 20% no day trade, sem a isenção mensal de R$ 20 mil das ações. O prejuízo compensa com o de ações, e vice-versa.
-
-**Telas (decidido em 25/12/2026).**
-- **Opções:** uma aba na página da ação, que começa pelo objetivo do jogador: proteger as ações, ganhar com a alta, ganhar com a queda ou receber agora. Depois vêm a data e o preço combinado, com um gráfico do resultado no vencimento. A boleta mostra o custo, a perda máxima, o preço em que empata e a chance. A venda descoberta pede confirmação.
-- **Futuros:** uma página no menu Mercado, com os quatro contratos em lista, a boleta ao lado e o acerto de cada dia em gráfico.
-- **Carteira:** uma aba com as posições abertas e as encerradas, com a conta de cada vencimento.
-- As telas só aparecem com a regra ligada na sala.
-
-**Ensino.** O tutorial do Como jogar é a F482. Aqui entram as telas, as dicas e a docs.
 
 <a id="f480"></a>
 **F480 — Demonstração regravada para a 5.2.** Serve N25. As imagens da docs e do README saem da gravação da demonstração, e as telas que a 5.2 mudou ainda aparecem na forma antiga. O caso já visto é o da aba Congresso (`government-congress.png`, em Como usar o Governo e em Congresso e impeachment), que mostra o cartão Medidas a caminho de antes. Fica no fim da versão, depois de todos os outros itens e antes do release, para gravar uma vez só.
@@ -471,6 +436,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 |
 | **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | M30 · 5.2 |
+| **F456** | Feature | Opções e futuros | N43, N41 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 |
@@ -666,6 +632,40 @@ Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a dist
 - **A vida financeira** (o mês a mês, a reserva de emergência e o histórico) aparece em toda partida com a expansão: na Meta do "Viver de renda" e numa página própria nas demais.
 
 **Onde mexe.** A regra nova é uma chave do JSON das regras; as partidas, os presets e as últimas regras "Viver de renda" já gravados são convertidos para a expansão ligada. Validação no molde de `validate_government`; `Expansion` (`backend/core/professions.py`); `EXPANSION_NAMES` (`backend/features/strategy/registry.py`); `frontend/shared/lib/expansions.ts`; o cartão das regras no lobby; e a barra lateral. O orçamento de vida deixa de pressupor uma meta, e as cerca de 40 leituras de `uses_professions` passam a olhar a expansão.
+
+<a id="f456"></a>
+**F456 — Opções e futuros.** Serve N43 e N41. Ideia do playtest de 23/12: os dois instrumentos que faltam para operar como numa corretora completa.
+
+**A ideia.**
+- **Opção:** paga-se um valor pequeno pelo direito de comprar (call) ou vender (put) uma ação a um preço combinado até uma data. Serve de seguro: com a ação a R$ 100, uma put de R$ 95 que custa R$ 2 limita a perda a R$ 7 por ação, por mais que ela caia.
+- **Futuro:** um contrato que trava hoje o preço de uma data adiante, com o ganho ou a perda acertado todo dia na conta. Serve para se proteger da bolsa ou do dólar, ou para apostar com pouco dinheiro.
+
+O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
+
+**Formato.** Uma chave nas regras da sala, ao lado da margem e da venda a descoberto, desligada por padrão. Operam os jogadores e as gestoras do tipo Multimercado. Bots e estratégias automáticas ficam fora.
+
+**Opções.**
+- **Quais ações:** toda ação e ETF com 63 pregões (3 meses) de preço. Cota de gestora, FII, BDR e cripto ficam fora.
+- **Séries:** vencimento na terceira sexta-feira do mês, nos 3 meses à frente, com 5 preços: o de hoje, ±5% e ±10%. São 15 calls e 15 puts por ação, calculadas quando alguém abre a tela; a série que tem posição aberta continua negociável até vencer.
+- **Preço:** Black-Scholes, com a oscilação da ação nos últimos 63 pregões e o CDI do dia. O outro lado é sempre o formador de mercado, com a diferença dele entre compra e venda. Só ordem a mercado.
+- **Vencimento:** automático, em dinheiro. A call de R$ 40 com a ação a R$ 45 paga R$ 5 por ação; sem ganho, a opção vence valendo zero. O aviso mostra a conta. A opção só se exerce no vencimento, e antes dele se vende ao formador.
+- **Venda coberta:** a call vendida por quem tem as ações, que ficam presas até ela fechar.
+- **Venda descoberta:** prende em dinheiro o preço da opção mais 20% do valor da ação. Com a ação a R$ 40 e a opção a R$ 1,78, são R$ 9,78 por ação, ou R$ 978 em 100. A garantia é refeita todo pregão, e quando falta dinheiro o jogo fecha a posição, no prazo da chamada de margem.
+- **Provento, desdobramento e grupamento:** ajustam o preço combinado e a quantidade, como na B3, para que o evento não dê ganho nem perda a ninguém.
+
+**Futuros.** Os minicontratos da B3: o da bolsa vale R$ 0,20 por ponto do Ibovespa, e o do dólar, US$ 10 mil. O preço é o do dia corrigido pelos juros até o vencimento, a garantia é de 15% do valor do contrato, e o ganho ou a perda do dia entra e sai do caixa todo pregão. Sem dinheiro para o acerto, o jogo fecha a posição.
+
+**Gestora Multimercado.** A garantia e o que ela pagou por opções compradas contam no limite de 70% do patrimônio preso em operações, com as outras travas da alavancagem (os gestores com 10% das cotas, sem fusão em votação). As posições entram no patrimônio por cota, na carteira que o cotista vê e na liquidação da quebra. A gestora que deixa de ser Multimercado mantém o que está aberto e não abre mais nada.
+
+**Imposto.** 15% sobre o ganho, 20% no day trade, sem a isenção mensal de R$ 20 mil das ações. O prejuízo compensa com o de ações, e vice-versa.
+
+**Telas (decidido em 25/12/2026).**
+- **Opções:** uma aba na página da ação, que começa pelo objetivo do jogador: proteger as ações, ganhar com a alta, ganhar com a queda ou receber agora. Depois vêm a data e o preço combinado, com um gráfico do resultado no vencimento. A boleta mostra o custo, a perda máxima, o preço em que empata e a chance. A venda descoberta pede confirmação.
+- **Futuros:** uma página no menu Mercado, com os quatro contratos em lista, a boleta ao lado e o acerto de cada dia em gráfico.
+- **Carteira:** uma aba com as posições abertas e as encerradas, com a conta de cada vencimento.
+- As telas só aparecem com a regra ligada na sala.
+
+**Ensino.** O tutorial do Como jogar é a F482. Aqui entram as telas, as dicas e a docs.
 
 <a id="f457"></a>
 **F457 — Correções da 5.1.0.** O lote de consertos da versão: dois defeitos vistos numa partida com a expansão Governo e os achados do playtest de 23/12/2026.
