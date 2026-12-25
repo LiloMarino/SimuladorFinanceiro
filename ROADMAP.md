@@ -243,7 +243,13 @@
 **Aceite:** um amigo fora da rede local entra na partida só abrindo o link, sem instalar nada; com o host desconectado, nenhum outro jogador consegue virar host.
 
 <a id="f56"></a>
-**F56 — Novidades no app.** Serve N14. Como as notas de patch de um jogo: o `CHANGELOG.md` da F51 vai junto no executável, o backend o serve com a versão, e o lobby mostra as novidades da versão atual. Na primeira abertura depois de atualizar, o card ou o selo de novidades fica em destaque até ser aberto (o navegador guarda a última versão vista); aberto, mostra "O que há de novo na versão X" e dá acesso ao histórico inteiro. O lugar exato no lobby, que já está cheio, sai de uma iteração no Claude Design antes de implementar.
+**F56 — Novidades no app.** Serve N14. Como as notas de patch de um jogo: o `CHANGELOG.md` da F51 vai junto no executável, o backend o serve com a versão, e o lobby mostra as novidades da versão atual.
+
+**Decidido em 25/12/2026** (desenho com 2 variantes, escolhida a faixa de aviso):
+
+- Na primeira abertura depois de atualizar, uma faixa sob o convite diz "O que há de novo na X" com o começo do resumo, "Ver novidades" e fechar. Ela some quando a pessoa abre ou fecha, e o navegador guarda a última versão vista.
+- O histórico fica num cartão "Novidades" em Fora da partida, com o número da versão.
+- A janela é uma leitura de cima para baixo: o resumo da versão em lista, uma frase por item; o aviso sobre as partidas salvas, em verde quando continuam valendo e em amarelo quando a versão quebra algo; as listas de Novidades, Correções, Desempenho e Quebras fechadas, com a contagem; e, embaixo, as versões anteriores para abrir.
 
 <a id="f60"></a>
 **F60 — Modo servidor dedicado (`--headless`).** O mesmo executável, sem o navegador: para rodar numa VPS ou num PC ligado direto, sem ninguém jogando nele. `--headless` na linha de comando, ou `[server] headless = true` no `config.toml`, pula o `webbrowser.open` do `main.py`, que hoje roda sempre que o app é o executável, e imprime no terminal os endereços para entrar (o da rede local e, com a F6, o do túnel). O administrador é quem entra com o apelido de `[host] nickname`, que é como o host é definido hoje (`routes/simulation.py`). Como a recuperação de login é por apelido, num servidor exposto à internet qualquer um que digite esse apelido viraria o host; por isso, no modo servidor, o `config.toml` ganha `[host] pin`, e o login com o apelido do host só passa com ele. Serve a quem quer deixar uma sala aberta para os amigos entrarem quando quiserem, sem depender de o host estar com o computador ligado jogando.
