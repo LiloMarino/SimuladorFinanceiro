@@ -44,10 +44,9 @@
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
-| [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (63 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (64 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,6 +111,7 @@
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | — | — | ✅ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | — | — | ✅ |
+| [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | — | — | ✅ |
 | [**F481**](#f481) | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | M30 · 5.2 | — | — | — | ✅ |
 | [**F482**](#f482) | Feature | Opções e futuros no Como jogar | M30 · 5.2 | — | — | — | ✅ |
 
@@ -129,7 +129,7 @@
 >
 > **Serve:** N23, N8, N4, N14, N15, N25, N34, N41, N43
 >
-> **Progresso:** 35/36 concluídos
+> **Progresso:** 36/36 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -168,7 +168,7 @@
 | 33 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | ✅ Concluído |
 | 34 | [**F456**](#f456) | Feature | Opções e futuros | — | ✅ Concluído |
 | 35 | [**F482**](#f482) | Feature | Opções e futuros no Como jogar | — | ✅ Concluído |
-| 36 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ⏳ Pendente |
+| 36 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | — | ✅ Concluído |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -208,7 +208,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 36º | 0 | Baixo | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -230,7 +229,6 @@
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
-| **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -280,16 +278,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
-
-<a id="f480"></a>
-**F480 — Demonstração regravada para a 5.2.** Serve N25. As imagens da docs e do README saem da gravação da demonstração, e as telas que a 5.2 mudou ainda aparecem na forma antiga. O caso já visto é o da aba Congresso (`government-congress.png`, em Como usar o Governo e em Congresso e impeachment), que mostra o cartão Medidas a caminho de antes. Fica no fim da versão, depois de todos os outros itens e antes do release, para gravar uma vez só.
-
-**O que fazer.**
-1. Rodar `pnpm demo` inteiro. O roteiro do Congresso já foi ajustado para o cartão novo, mas ainda não rodou: é o primeiro lugar a olhar se a gravação parar.
-2. Comparar as imagens novas com as telas do app, com atenção a eleição, Governo, gestora e Como jogar, e conferir se a legenda de cada uma na docs ainda descreve o que ela mostra.
-3. Publicar com `pnpm demo publish`.
-
-**Aceite:** nenhuma imagem da docs nem do README mostra uma tela que a 5.2 trocou.
 
 ---
 
@@ -434,6 +422,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 |
+| **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 |
 | **F481** | Melhoria | Acertos do playtest no lobby, na votação e no gráfico | N15 | — | M30 · 5.2 |
 | **F482** | Feature | Opções e futuros no Como jogar | N43, N41, N25 | D27 | M30 · 5.2 |
 
@@ -1248,6 +1237,16 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **Vem depois** do gravador para qualquer roteiro e do redesenho de "Medidas a caminho", pelo mesmo motivo da partida da eleição.
 
 **Aceite:** quem nunca foi presidente termina seguindo só o destaque, em até 8 minutos, e o fecho mostra o ganho e o custo da medida com os números da própria partida.
+
+<a id="f480"></a>
+**F480 — Demonstração regravada para a 5.2.** Serve N25. As imagens da docs e do README saem da gravação da demonstração, e as telas que a 5.2 mudou ainda aparecem na forma antiga. O caso já visto é o da aba Congresso (`government-congress.png`, em Como usar o Governo e em Congresso e impeachment), que mostra o cartão Medidas a caminho de antes. Fica no fim da versão, depois de todos os outros itens e antes do release, para gravar uma vez só.
+
+**O que fazer.**
+1. Rodar `pnpm demo` inteiro. O roteiro do Congresso já foi ajustado para o cartão novo, mas ainda não rodou: é o primeiro lugar a olhar se a gravação parar.
+2. Comparar as imagens novas com as telas do app, com atenção a eleição, Governo, gestora e Como jogar, e conferir se a legenda de cada uma na docs ainda descreve o que ela mostra.
+3. Publicar com `pnpm demo publish`.
+
+**Aceite:** nenhuma imagem da docs nem do README mostra uma tela que a 5.2 trocou.
 
 <a id="f481"></a>
 **F481 — Acertos do playtest no lobby, na votação e no gráfico.** Serve N15. Do playtest de 24/12/2026: quatro peças que incomodaram no uso, com a forma de cada uma escolhida entre duas variantes desenhadas.
