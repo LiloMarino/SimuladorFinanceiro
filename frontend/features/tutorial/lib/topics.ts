@@ -1141,7 +1141,8 @@ const registry = {
     minutes: 2,
     summary: "O direito de comprar ou de vender uma ação por um preço combinado, e quanto ele pode render ou custar.",
     screens: [],
-    intro: "Uma opção vale até uma data. Quem compra paga um prêmio e perde, no máximo, esse prêmio.",
+    intro:
+      "Uma opção vale até uma data. Quem compra paga um prêmio e perde, no máximo, esse prêmio. No jogo, você não precisa ter a ação nem fica com ela no fim: recebe a diferença em dinheiro. Na vida real, as ações trocam de mão. Na tela de Opções, a call é o **Ganhar com a alta** e a put é o **Ganhar com a queda**.",
     steps: [
       "**Call:** o direito de **comprar** 100 ações a **R$ 27** em um mês. Custa **R$ 80**, o **prêmio**.",
       "**A ação sobe a R$ 31:** a call paga R$ 400. Menos o prêmio, **+R$ 320**.",
