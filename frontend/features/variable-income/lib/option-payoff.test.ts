@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { payoffSeries, valueAt } from "./option-payoff";
+import { outcomeName, payoffSeries, valueAt } from "./option-payoff";
 
 const points = (...pairs: [string, string][]) => pairs.map(([price, result]) => ({ price, result }));
 
@@ -27,5 +27,13 @@ describe("valueAt", () => {
     const line = points(["24", "505"], ["31.5", "505"], ["36", "-1745"]);
 
     expect(valueAt(line, 45)).toBe(-6245);
+  });
+});
+
+describe("outcomeName", () => {
+  it("diz a variação nas pontas e o nome do preço nos outros finais", () => {
+    expect(outcomeName({ kind: "fall", change: "-0.2" })).toBe("cai 20%");
+    expect(outcomeName({ kind: "rise", change: "0.2" })).toBe("sobe 20%");
+    expect(outcomeName({ kind: "break_even", change: "0.128" })).toBe("no empate");
   });
 });

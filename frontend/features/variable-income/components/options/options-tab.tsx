@@ -58,6 +58,7 @@ function OptionsBoard({ page }: { page: OptionSeriesPage }) {
   return (
     <div className={LAYOUT}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+        {held.length > 0 && <OptionPositionsCard ticker={ticker} positions={held} />}
         {blocked ? (
           <Card>
             <CardContent>
@@ -100,7 +101,6 @@ function OptionsBoard({ page }: { page: OptionSeriesPage }) {
             onQuantity={(quantity) => change({ quantity })}
           />
         )}
-        {positions && <OptionPositionsCard ticker={ticker} positions={held} />}
       </div>
     </div>
   );

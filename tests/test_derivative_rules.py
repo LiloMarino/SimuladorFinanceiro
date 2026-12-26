@@ -8,7 +8,7 @@ import pytest
 
 from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.enum import CorporateEventKind, FutureContract, OptionKind
-from backend.features.derivatives import contracts, pricing, series
+from backend.features.derivatives import contracts, pricing, series, views
 from backend.features.variable_income.income_tax import ClosedResult, assess
 from tests.test_income_tax import CLASSES, _buy, _sell
 
@@ -187,3 +187,102 @@ def test_the_option_gain_is_taxed_without_any_exemption(day_trade: bool, tax: De
     months = _tax([ClosedResult(date(2024, 3, 8), Decimal(100), day_trade)])
 
     assert months[(2024, 3)].tax == tax
+
+
+def _outcomes(payoff):
+    return {outcome.kind: outcome for outcome in payoff.outcomes}
+
+
+@pytest.mark.parametrize(
+    ("spot", "strike", "entry", "kind"),
+    [
+        ("6.70", "7.00", "0.56", CALL),
+        ("6.70", "6.40", "0.43", PUT),
+        ("6.70", "7.40", "0.42", CALL),
+        ("40", "36", "0.30", PUT),
+        ("0.10", "0.11", "0.01", CALL),
+        ("0.10", "0.09", "0.01", PUT),
+    ],
+)
+@pytest.mark.parametrize("quantity", [100, -100])
+def test_the_ends_of_the_expiry_pass_the_break_even(
+    spot: str, strike: str, entry: str, kind: OptionKind, quantity: int
+):
+    payoff = views.option_payoff(
+        Decimal(spot), kind, Decimal(strike), Decimal(quantity), Decimal(entry)
+    )
+    results = [payoff.outcomes[0].result, payoff.outcomes[-1].result]
+
+    # Comprar mostra uma ponta com lucro e vender uma com prejuízo
+    assert (max(results) > 0) if quantity > 0 else (min(results) < 0)
+    assert [o.price for o in payoff.outcomes] == sorted(
+        o.price for o in payoff.outcomes
+    )
+    assert payoff.line[0].price == payoff.outcomes[0].price >= 0
+    assert payoff.line[-1].price == payoff.outcomes[-1].price
+    for outcome in payoff.outcomes:
+        assert outcome.result == outcome.option + outcome.premium
+
+
+def test_the_ends_are_the_same_distance_from_today_in_steps_of_five_percent():
+    """Call de R$ 7,00 a R$ 0,56 com a ação a R$ 6,70: o empate está a 12,8% e a ponta a 20%."""
+    payoff = views.option_payoff(
+        Decimal("6.70"), CALL, Decimal(7), Decimal(100), Decimal("0.56")
+    )
+
+    assert [(o.kind, o.price, o.result) for o in payoff.outcomes] == [
+        ("fall", Decimal("5.36"), Decimal(-56)),
+        ("today", Decimal("6.70"), Decimal(-56)),
+        ("strike", Decimal("7.00"), Decimal(-56)),
+        ("break_even", Decimal("7.56"), Decimal(0)),
+        ("rise", Decimal("8.04"), Decimal(48)),
+    ]
+    assert payoff.outcomes[-1].change == Decimal("0.2")
+
+
+def test_the_ends_are_at_least_ten_percent_away_and_stop_at_zero():
+    near = views.option_payoff(
+        Decimal(40), CALL, Decimal(40), Decimal(100), Decimal("0.10")
+    )
+    far = views.option_payoff(
+        Decimal(10), CALL, Decimal(19), Decimal(100), Decimal("0.01")
+    )
+
+    assert [near.outcomes[0].price, near.outcomes[-1].price] == [36, 44]
+    # O empate em 19,01 está a 90% de hoje: a ponta vai a 140%, e a de baixo para no zero
+    assert [far.outcomes[0].price, far.outcomes[-1].price] == [0, 24]
+
+
+def test_the_endings_at_the_same_price_become_one():
+    """O combinado no preço de hoje fica como combinado, e o empate colado nele vence os dois."""
+    at_the_money = views.option_payoff(
+        Decimal(40), CALL, Decimal(40), Decimal(100), Decimal(2)
+    )
+    glued = views.option_payoff(
+        Decimal(40), CALL, Decimal(40), Decimal(100), Decimal("0.10")
+    )
+
+    assert [o.kind for o in at_the_money.outcomes] == [
+        "fall",
+        "strike",
+        "break_even",
+        "rise",
+    ]
+    assert [o.kind for o in glued.outcomes] == ["fall", "break_even", "rise"]
+
+
+@pytest.mark.parametrize("quantity", [300, -300])
+def test_the_account_with_the_shares_closes_in_cents(quantity: int):
+    kind = PUT if quantity > 0 else CALL
+    both = views.shares_payoff(
+        Decimal("6.70"), kind, Decimal("6.40"), Decimal(quantity), Decimal("0.43")
+    )
+
+    for outcome in both.with_option.outcomes:
+        assert outcome.shares is not None
+        assert outcome.result == outcome.option + outcome.premium + outcome.shares
+    assert _outcomes(both.with_option)["break_even"].result == 0
+    assert [p.price for p in both.shares_only] == [
+        both.with_option.outcomes[0].price,
+        both.with_option.outcomes[-1].price,
+    ]

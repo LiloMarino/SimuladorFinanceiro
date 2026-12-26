@@ -12405,6 +12405,18 @@ export interface components {
             /** Covered Years */
             covered_years: string;
         };
+        /**
+         * HeldSeriesDTO
+         * @description A posição que a conta já tem na série, somada à que a ordem abre.
+         */
+        HeldSeriesDTO: {
+            /** Quantity */
+            quantity: string;
+            /** Max Loss */
+            max_loss: string | null;
+            /** Max Loss With Shares */
+            max_loss_with_shares: string | null;
+        };
         /** HighlightsDTO */
         HighlightsDTO: {
             biggest_return: components["schemas"]["PlayerHighlightDTO"] | null;
@@ -14840,6 +14852,8 @@ export interface components {
             value: string;
             /** Result */
             result: string;
+            /** Break Even */
+            break_even: string | null;
             /** Guarantee */
             guarantee: string;
         };
@@ -14880,6 +14894,7 @@ export interface components {
             quantity_after: string;
             payoff: components["schemas"]["PayoffDTO"] | null;
             with_shares: components["schemas"]["SharesPayoffDTO"] | null;
+            held_series: components["schemas"]["HeldSeriesDTO"] | null;
             fund_room: components["schemas"]["FundRoomDTO"] | null;
         };
         /**
@@ -14960,6 +14975,8 @@ export interface components {
             shares: string;
             /** Free Shares */
             free_shares: string;
+            /** Unprotected Shares */
+            unprotected_shares: string;
             /** Expiries */
             expiries: components["schemas"]["OptionExpiryDTO"][];
         };
@@ -15153,6 +15170,8 @@ export interface components {
          * @enum {string}
          */
         OrderType: "market" | "limit" | "stop" | "stop_limit";
+        /** @enum {string} */
+        OutcomeKind: "fall" | "today" | "strike" | "break_even" | "rise";
         /** OverallItem */
         OverallItem: {
             /**
@@ -15504,13 +15523,32 @@ export interface components {
          */
         PayoffDTO: {
             /** Outcomes */
-            outcomes: components["schemas"]["PayoffPointDTO"][];
+            outcomes: components["schemas"]["PayoffOutcomeDTO"][];
             /** Line */
             line: components["schemas"]["PayoffPointDTO"][];
             /** Max Loss */
             max_loss: string | null;
             /** Break Even */
             break_even: string | null;
+        };
+        /**
+         * PayoffOutcomeDTO
+         * @description Um final do vencimento com a conta aberta: `result` é a soma das parcelas.
+         */
+        PayoffOutcomeDTO: {
+            kind: components["schemas"]["OutcomeKind"];
+            /** Price */
+            price: string;
+            /** Change */
+            change: string;
+            /** Option */
+            option: string;
+            /** Premium */
+            premium: string;
+            /** Shares */
+            shares: string | null;
+            /** Result */
+            result: string;
         };
         /**
          * PayoffPointDTO
@@ -17943,7 +17981,8 @@ export interface components {
             /** Shares */
             shares: string;
             with_option: components["schemas"]["PayoffDTO"];
-            shares_only: components["schemas"]["PayoffDTO"];
+            /** Shares Only */
+            shares_only: components["schemas"]["PayoffPointDTO"][];
         };
         /**
          * SignalDTO

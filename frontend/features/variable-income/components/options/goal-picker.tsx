@@ -6,11 +6,31 @@ import { displayDayMonth, displayMoneyWhole, displayNumber, displayQuantity } fr
 import type { OptionKind } from "@/types";
 import type { OptionChoice, OptionDraft, OptionGoal } from "../../lib/option-goals";
 
-const GOALS: { goal: OptionGoal; title: string; text: string; Icon: LucideIcon }[] = [
-  { goal: "protect", title: "Proteger as ações", text: "Um seguro: se cair, você recebe a diferença.", Icon: Umbrella },
-  { goal: "rise", title: "Ganhar com a alta", text: "Paga pouco e perde no máximo o que pagou.", Icon: TrendingUp },
-  { goal: "fall", title: "Ganhar com a queda", text: "Paga pouco e perde no máximo o que pagou.", Icon: TrendingDown },
-  { goal: "earn", title: "Receber agora", text: "Vende o direito a outro e fica com o compromisso.", Icon: HandCoins },
+const GOALS: { goal: OptionGoal; title: string; text: (ticker: string) => string; Icon: LucideIcon }[] = [
+  {
+    goal: "protect",
+    title: "Proteger as ações",
+    text: (ticker) => `Um seguro: se ${ticker} cair, você recebe a diferença.`,
+    Icon: Umbrella,
+  },
+  {
+    goal: "rise",
+    title: "Ganhar com a alta",
+    text: () => "Se subir além do combinado, você ganha. Senão, perde só o que pagou.",
+    Icon: TrendingUp,
+  },
+  {
+    goal: "fall",
+    title: "Ganhar com a queda",
+    text: () => "Se cair abaixo do combinado, você ganha. Senão, perde só o que pagou.",
+    Icon: TrendingDown,
+  },
+  {
+    goal: "earn",
+    title: "Vender uma promessa",
+    text: () => "Recebe na hora e paga a conta se o preço passar do combinado.",
+    Icon: HandCoins,
+  },
 ];
 
 type GoalPickerProps = {
@@ -22,7 +42,7 @@ type GoalPickerProps = {
 
 /** O que o jogador quer com a ação, até quando e a que preço combinado. */
 export function GoalPicker({ ticker, choice, expiries, onChange }: GoalPickerProps) {
-  const { goal, kind, shares, series, chosen, expiry, quantity } = choice;
+  const { goal, kind, shares, unprotected, series, chosen, expiry, quantity } = choice;
   const selling = goal === "earn";
 
   return (
@@ -31,7 +51,9 @@ export function GoalPicker({ ticker, choice, expiries, onChange }: GoalPickerPro
         <div className="flex items-center gap-1.5">
           <CardTitle>O que você quer com {ticker}?</CardTitle>
           <InfoHint label="O que é uma opção" topic="call-put">
-            Uma opção é o direito de comprar (call) ou vender (put) a ação por um preço combinado até o vencimento.
+            Uma opção é o direito de comprar (call) ou vender (put) a ação por um preço combinado até o vencimento. Não
+            precisa ter a ação para apostar na alta ou na queda. Não há empréstimo: quem compra paga só o preço da
+            opção.
           </InfoHint>
         </div>
       </CardHeader>
@@ -48,7 +70,11 @@ export function GoalPicker({ ticker, choice, expiries, onChange }: GoalPickerPro
             }
           >
             {GOALS.map(({ goal: key, title, text, Icon }) => {
-              const blocked = key === "protect" && shares <= 0;
+              const blocked = key === "protect" && unprotected <= 0;
+              const blockedText =
+                shares > 0
+                  ? `Suas ${displayQuantity(String(shares))} ${ticker} já estão protegidas.`
+                  : `Você não tem ${ticker} para proteger.`;
               return (
                 <ToggleGroupItem key={key} value={key} disabled={blocked}>
                   <span className="flex w-full items-center gap-1.5 text-left text-sm font-semibold">
@@ -56,7 +82,7 @@ export function GoalPicker({ ticker, choice, expiries, onChange }: GoalPickerPro
                     {title}
                   </span>
                   <span className="w-full text-left text-xs font-normal text-muted-foreground">
-                    {blocked ? `Você não tem ${ticker} para proteger.` : text}
+                    {blocked ? blockedText : text(ticker)}
                   </span>
                 </ToggleGroupItem>
               );
@@ -66,7 +92,7 @@ export function GoalPicker({ ticker, choice, expiries, onChange }: GoalPickerPro
           {/* Lado vendido */}
           {selling && (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold">O que você vende</span>
+              <span className="text-sm font-semibold">O que você promete</span>
               <ToggleGroup
                 variant="segmented"
                 value={[kind]}
@@ -74,8 +100,8 @@ export function GoalPicker({ ticker, choice, expiries, onChange }: GoalPickerPro
                   values[0] && onChange({ earnKind: values[0] as OptionKind, strike: null, quantity: null })
                 }
               >
-                <ToggleGroupItem value="CALL">A alta (call)</ToggleGroupItem>
-                <ToggleGroupItem value="PUT">A queda (put)</ToggleGroupItem>
+                <ToggleGroupItem value="CALL">Que não vai subir (call)</ToggleGroupItem>
+                <ToggleGroupItem value="PUT">Que não vai cair (put)</ToggleGroupItem>
               </ToggleGroup>
             </div>
           )}

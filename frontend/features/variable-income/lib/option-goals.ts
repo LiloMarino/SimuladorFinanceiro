@@ -40,7 +40,11 @@ const wholeLots = (quantity: number, lot: number) => Math.floor(quantity / lot) 
 export function resolveOptionChoice(draft: OptionDraft, page: OptionSeriesPage) {
   const lot = Number(page.lot);
   const shares = Number(page.shares);
-  const goal = draft.goal ?? (shares > 0 ? "protect" : "rise");
+  const unprotected = Number(page.unprotected_shares);
+  // Proteger pede ações sem proteção: sem elas, a escolha volta ao objetivo padrão
+  const exhausted = draft.goal === "protect" && unprotected <= 0;
+  const picked = exhausted ? { ...draft, goal: null, strike: null, quantity: null } : draft;
+  const goal = picked.goal ?? (unprotected > 0 ? "protect" : "rise");
   const kind: OptionKind = goal === "rise" ? "CALL" : goal === "earn" ? draft.earnKind : "PUT";
   const expiry =
     page.expiries.find((item) => item.expiry === draft.expiry) ??
@@ -49,7 +53,7 @@ export function resolveOptionChoice(draft: OptionDraft, page: OptionSeriesPage) 
     .filter((item) => item.kind === kind && item.distance !== null)
     .sort((a, b) => Number(a.strike) - Number(b.strike));
   // A série escolhida; sem escolha (ou com o preço fora da tabela nova), a mais próxima do padrão
-  const target = draft.strike === null ? null : Number(draft.strike);
+  const target = picked.strike === null ? null : Number(picked.strike);
   const gap = (item: OptionSeries) =>
     target === null ? Math.abs(Number(item.distance) - DEFAULT_DISTANCE[kind]) : Math.abs(Number(item.strike) - target);
   const chosen = series.reduce<OptionSeries | null>(
@@ -57,9 +61,9 @@ export function resolveOptionChoice(draft: OptionDraft, page: OptionSeriesPage) 
     null,
   );
 
-  // Proteger abre com o lote das ações; vender a alta, com o lote das ações livres
-  const covering = goal === "protect" ? shares : goal === "earn" && kind === "CALL" ? Number(page.free_shares) : 0;
-  const quantity = draft.quantity ?? Math.max(lot, wholeLots(covering, lot));
+  // Proteger abre com o lote das ações sem proteção; vender a alta, com o das ações livres
+  const covering = goal === "protect" ? unprotected : goal === "earn" && kind === "CALL" ? Number(page.free_shares) : 0;
+  const quantity = picked.quantity ?? Math.max(lot, wholeLots(covering, lot));
 
   const order: OptionOrderRequest | null =
     expiry && chosen
@@ -73,7 +77,7 @@ export function resolveOptionChoice(draft: OptionDraft, page: OptionSeriesPage) 
         }
       : null;
 
-  return { goal, kind, lot, shares, expiry, series, chosen, quantity, order };
+  return { goal, kind, lot, shares, unprotected, expiry, series, chosen, quantity, order };
 }
 
 export type OptionChoice = ReturnType<typeof resolveOptionChoice>;

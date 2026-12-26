@@ -77,6 +77,21 @@ export function optionSentence(position: Pick<OptionPosition, "kind" | "ticker" 
   return `Acima de ${price}, a alta fica com quem comprou.`;
 }
 
+/** De que lado do empate a posição ganha (comprada) ou perde (vendida), no vencimento. */
+export function optionBreakEvenSentence(
+  position: Pick<OptionPosition, "kind" | "quantity" | "covered" | "protected_shares" | "break_even">,
+) {
+  if (position.break_even === null) return null;
+  const side = position.kind === "CALL" ? "acima" : "abaixo";
+  const price = displayMoney(position.break_even);
+  const bought = Number(position.quantity) > 0;
+  const sentence = `${bought ? "só dá lucro" : "dá prejuízo"} ${side} de ${price}.`;
+  // A conta é só da opção: as ações que ela protege ou que a cobrem ficam de fora
+  return Number(bought ? position.protected_shares : position.covered) > 0
+    ? `Sem contar as ações, ${sentence}`
+    : sentence.charAt(0).toUpperCase() + sentence.slice(1);
+}
+
 /** "1 mini da bolsa comprado", "2 minis de dólar vendidos". */
 export function futureHolding(contract: FutureContract, quantity: string) {
   const size = Math.abs(Number(quantity));

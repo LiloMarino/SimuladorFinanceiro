@@ -1,5 +1,5 @@
 ---
-description: Como proteger ações, apostar na alta ou na queda, receber prêmio na hora e negociar os minicontratos da bolsa e do dólar.
+description: Como proteger ações, apostar na alta ou na queda, vender uma promessa e negociar os minicontratos da bolsa e do dólar.
 ---
 
 # Opções e futuros
@@ -22,26 +22,60 @@ Na aba **Opções** de uma ação, escolha o que você quer fazer.
 | **Proteger as ações** | Compra de put | Você tem a ação e quer limitar a perda numa queda |
 | **Ganhar com a alta** | Compra de call | Você espera alta e quer arriscar só o prêmio |
 | **Ganhar com a queda** | Compra de put | Você espera queda e quer arriscar só o prêmio |
-| **Receber agora** | Venda de call ou de put | Você aceita um compromisso em troca do prêmio |
+| **Vender uma promessa** | Venda de call ou de put | Você recebe o prêmio na hora e paga a conta se o preço passar do combinado |
+
+Não é preciso ter a ação para apostar na alta ou na queda, e não há empréstimo: quem compra paga só o preço da opção.
 
 Depois escolha **Até quando** (um dos três próximos vencimentos), o **Preço combinado** e a **Quantidade**, em lotes de 100 opções. A ordem é sempre a mercado.
 
-A boleta mostra, antes de você confirmar, quanto você paga ou recebe agora, o preço por ação, a perda máxima, o preço com que você empata, a chance de a opção ser usada e o caixa depois. O card **Como termina** desenha o ganho e a perda no vencimento para cada preço da ação.
+A boleta mostra, antes de você confirmar:
 
-Exemplo: a ação está a R$ 30,00 e você compra 100 puts com preço combinado de R$ 28,50, a R$ 0,60 cada. Você paga R$ 60,00. Se a ação terminar a R$ 25,00, cada opção vale R$ 3,50 (28,50 − 25,00) e você recebe R$ 350,00. Se terminar acima de R$ 28,50, a opção vence sem valor e os R$ 60,00 são o custo da proteção.
+- quanto você paga ou recebe agora e o preço por ação;
+- a perda máxima. Se você já tem opções da mesma série, uma linha à parte mostra a perda máxima de todas juntas;
+- o preço a partir do qual o resultado vira: na compra, **Só dá lucro acima de** (ou **abaixo de**); na venda, **Dá prejuízo acima de** (ou **abaixo de**), com a conta escrita embaixo;
+- uma chance, medida pela oscilação da ação nos últimos 3 meses (30% quer dizer 30 de cada 100 vezes). Na compra para ganhar é a **chance de dar lucro**; na venda sem as ações, a **chance de dar prejuízo**; quando as ações entram na conta, a de a ação terminar além do preço combinado;
+- a garantia que fica presa, quando há, e o caixa depois.
 
-### Receber agora
+### O resultado no vencimento
 
-Ao vender, o prêmio entra no caixa na hora e o compromisso fica até o vencimento.
+O card **Quanto você ganha ou perde em** (seguido da data do vencimento) diz em uma frase o que precisa acontecer, desenha o resultado para cada preço da ação e faz a conta numa tabela.
+
+Exemplo: a ação está a R$ 30,00 e você compra 100 puts com preço combinado de R$ 28,50, a R$ 0,60 cada. Você paga R$ 60,00, e a frase do card é: só dá lucro se a ação cair abaixo de R$ 27,90; acima de R$ 28,50 você perde os R$ 60 que pagou, e nada além disso.
+
+| Se a ação terminar em | A opção paga | Você pagou | Resultado |
+| --- | ---: | ---: | ---: |
+| cai 15% · R$ 25,50 | +R$ 300,00 | −R$ 60,00 | +R$ 240,00 |
+| no empate · R$ 27,90 | +R$ 60,00 | −R$ 60,00 | R$ 0,00 |
+| no combinado · R$ 28,50 | R$ 0,00 | −R$ 60,00 | −R$ 60,00 |
+| no preço de hoje · R$ 30,00 | R$ 0,00 | −R$ 60,00 | −R$ 60,00 |
+| sobe 15% · R$ 34,50 | R$ 0,00 | −R$ 60,00 | −R$ 60,00 |
+
+A primeira e a última linha são uma queda e uma alta do mesmo tamanho, de pelo menos 10% e sempre além do preço combinado e do empate. No gráfico, a área verde é lucro e a vermelha é prejuízo, com marcas no preço de hoje, no combinado e no ponto em que o resultado vira. Passar o mouse numa linha da tabela marca o ponto no gráfico.
+
+Na proteção e na venda de call coberta, as ações entram na conta: a tabela ganha a coluna **As ações**, com o que elas ganham ou perdem desde hoje, e o gráfico traça em tracejado o resultado só delas.
+
+### Proteger as ações
+
+As puts que você já tem contam como proteção. A escolha **Proteger as ações** sugere a quantidade de ações ainda sem proteção e fica indisponível quando todas já estão protegidas.
+
+### Vender uma promessa
+
+Ao vender, o prêmio entra no caixa na hora e o compromisso fica até o vencimento. Em **O que você promete**, escolha **Que não vai subir (call)** ou **Que não vai cair (put)**.
 
 - **Vender call com as ações em carteira.** Se você tem ações livres suficientes, elas ficam presas e não saem até a opção ser encerrada ou vencer. Se a ação passar do preço combinado, você paga a diferença, e o ganho das ações fica limitado ali.
 - **Vender put, ou call sem as ações.** Uma parte do caixa fica presa como **garantia**, e ela é refeita a cada pregão. A perda pode passar muito do prêmio recebido, e numa call sem as ações ela não tem limite. A boleta pede uma confirmação antes dessa venda.
 
 ### Acompanhar e encerrar
 
-O card **Suas opções** mostra cada posição com o resultado e o botão **Fechar posição**, que negocia ao preço do momento. Uma ordem no sentido contrário faz o mesmo, e o que passar da posição abre uma nova.
+Enquanto há posição na ação, o card **Suas opções de** (seguido do código dela) fica no alto da aba. Cada posição mostra o resultado em reais e em percentual, quanto vale hoje e quanto custou (na vendida, quanto custa fechar hoje e quanto você recebeu), o que acontece no vencimento, a partir de que preço dá lucro ou prejuízo, quantos pregões faltam e o botão **Fechar posição**, que negocia ao preço do momento. Uma ordem no sentido contrário faz o mesmo, e o que passar da posição abre uma nova.
 
 No vencimento o jogo acerta a diferença em dinheiro. A opção que vale alguma coisa paga ao comprador a diferença entre o preço da ação e o preço combinado, e quem vendeu paga esse valor. As ações continuam na carteira.
+
+### O código da opção
+
+Cada opção tem um código, como na bolsa, formado por três partes: a raiz da ação (o código dela sem o número), a letra do mês do vencimento e o preço combinado vezes 10, sem a vírgula. As letras de **A** a **L** são calls de janeiro a dezembro, e as de **M** a **X** são puts de janeiro a dezembro.
+
+Exemplo: **PETRB70** é uma opção de PETR4 (**PETR**), call de fevereiro (**B**), com preço combinado de R$ 7,00 (**70**). A put de fevereiro com o mesmo preço é a **PETRN70**.
 
 ## Futuros
 

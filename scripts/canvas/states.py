@@ -1847,14 +1847,14 @@ def options_covered_sale(page: Page) -> None:
     """Aba Opções com a venda de call coberta pelas ações."""
     derivatives_match(page)
     open_options_tab(page)
-    goal(page, "Receber agora")
+    goal(page, "Vender uma promessa")
 
 
 def options_naked_confirm(page: Page) -> None:
     """Venda de call sem as ações, com o diálogo de confirmação aberto."""
     derivatives_match(page, shares=0)
     open_options_tab(page)
-    goal(page, "Receber agora")
+    goal(page, "Vender uma promessa")
     page.get_by_role("button", name=re.compile(r"^Vender \d")).click()
     page.get_by_role("alertdialog").wait_for()
 

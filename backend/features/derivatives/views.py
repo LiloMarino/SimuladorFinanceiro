@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -17,13 +16,16 @@ from backend.core.dto.derivative import (
     FutureContractPreviewDTO,
     FutureContractQuoteDTO,
     FutureContractsPageDTO,
+    HeldSeriesDTO,
     OptionExpiryDTO,
     OptionOrderDTO,
     OptionPositionDTO,
     OptionPreviewDTO,
     OptionSeriesDTO,
     OptionSeriesPageDTO,
+    OutcomeKind,
     PayoffDTO,
+    PayoffOutcomeDTO,
     PayoffPointDTO,
     SettlementDTO,
     SharesPayoffDTO,
@@ -48,11 +50,13 @@ from backend.features.derivatives.pricing import LOT, chance_above, former_quote
 if TYPE_CHECKING:
     from backend.features.derivatives.desk import DerivativesDesk, TradePlan
 
-# Os passos dos preços redondos do gráfico, em cada ordem de grandeza, e a distância
-# entre eles em relação ao preço da ação
-_ROUND_STEPS = tuple(Decimal(v) for v in ("1", "2", "2.5", "3", "4", "5"))
-_OUTCOME_SPACING = Decimal("0.1")
-_OUTCOME_COUNT = 5
+# As pontas do vencimento ficam à mesma distância de hoje, em múltiplos do passo, e passam
+# do preço combinado e do empate com folga de metade da distância deles
+_END_STEP = Decimal("0.05")
+_END_MINIMUM = Decimal("0.10")
+_END_SLACK = Decimal("1.5")
+# Finais a menos disso um do outro, em relação ao preço de hoje, são o mesmo
+_SAME_PRICE = Decimal("0.005")
 
 
 def _sign(kind: OptionKind) -> int:
@@ -113,43 +117,100 @@ def closed_dto(closed: ClosedDerivative) -> ClosedDerivativeDTO:
 # =========================
 
 
-def round_prices(spot: Decimal) -> list[Decimal]:
-    """Cinco preços redondos da ação em volta do de hoje."""
-    target = spot * _OUTCOME_SPACING
-    magnitude = Decimal(1).scaleb(target.adjusted())
-    step = max(
-        (s * magnitude for s in _ROUND_STEPS if s * magnitude <= target),
-        default=magnitude,
-    )
-    center = (spot / step).quantize(Decimal(1), ROUND_HALF_UP) * step
-    half = _OUTCOME_COUNT // 2
-    return [
-        price.quantize(CENT)
-        for offset in range(-half, half + 1)
-        if (price := center + offset * step) >= 0
-    ]
+def _break_even(kind: OptionKind, strike: Decimal, entry: Decimal) -> Decimal | None:
+    """O preço da ação no vencimento em que a opção sozinha não dá lucro nem prejuízo."""
+    price = cents(strike + _sign(kind) * entry)
+    return price if price > 0 else None
+
+
+def _option_max_loss(
+    kind: OptionKind, strike: Decimal, quantity: Decimal, entry: Decimal
+) -> Decimal | None:
+    """`quantity` com sinal; nula quando a perda não tem limite."""
+    if quantity > 0:
+        loss = entry * quantity
+    elif kind is OptionKind.PUT:
+        loss = (strike - entry) * -quantity
+    else:
+        return None
+    return _money(max(loss, ZERO))
+
+
+def _shares_max_loss(
+    spot: Decimal,
+    strike: Decimal,
+    quantity: Decimal,
+    entry: Decimal,
+) -> Decimal:
+    """A perda da opção junto com tantas ações quantas ela tem, contadas de hoje."""
+    worst = spot + entry - strike if quantity > 0 else spot - entry
+    return _money(max(worst * abs(quantity), ZERO))
+
+
+def _ends(spot: Decimal, levels: list[Decimal]) -> tuple[Decimal, Decimal]:
+    """Os preços das pontas, simétricos em volta do de hoje."""
+    farthest = max((abs(level - spot) for level in levels), default=ZERO) / spot
+    steps = (farthest * _END_SLACK / _END_STEP).to_integral_value(ROUND_CEILING)
+    distance = max(steps * _END_STEP, _END_MINIMUM)
+    low = max(spot * (1 - distance), ZERO)
+    high = spot * (1 + distance)
+    return low.quantize(CENT, ROUND_FLOOR), high.quantize(CENT, ROUND_CEILING)
 
 
 def _payoff(
     spot: Decimal,
-    kinks: list[Decimal],
-    result: Callable[[Decimal], Decimal],
+    kind: OptionKind,
+    strike: Decimal,
+    quantity: Decimal,
+    entry: Decimal,
+    *,
+    shares: Decimal | None,
     max_loss: Decimal | None,
     break_even: Decimal | None,
 ) -> PayoffDTO:
-    outcomes = round_prices(spot)
-    inner = [p.quantize(CENT) for p in (*kinks, break_even) if p is not None and p >= 0]
-    low = min(outcomes[0], *inner) if inner else outcomes[0]
-    high = max(outcomes[-1], *inner) if inner else outcomes[-1]
+    """`quantity` com sinal; `shares` são as ações que entram na conta, quando entram."""
 
-    def point(price: Decimal) -> PayoffPointDTO:
-        return PayoffPointDTO(price=price, result=_money(result(price)))
+    def outcome(name: OutcomeKind, price: Decimal) -> PayoffOutcomeDTO:
+        option = _money(_intrinsic(kind, price, strike) * quantity)
+        premium = _money(-entry * quantity)
+        stock = None if shares is None else _money((price - spot) * shares)
+        return PayoffOutcomeDTO(
+            kind=name,
+            price=price,
+            change=_rounded(price / spot - 1) or ZERO,
+            option=option,
+            premium=premium,
+            shares=stock,
+            result=option + premium + (stock or ZERO),
+        )
+
+    levels = [cents(level) for level in (strike, break_even) if level is not None]
+    low, high = _ends(spot, levels)
+    middle: list[tuple[OutcomeKind, Decimal]] = []
+    # Na ordem de prioridade: quando dois preços se confundem, fica o primeiro
+    candidates: tuple[tuple[OutcomeKind, Decimal | None], ...] = (
+        ("break_even", break_even),
+        ("strike", strike),
+        ("today", spot),
+    )
+    for name, level in candidates:
+        if level is not None and all(
+            abs(level - other) >= spot * _SAME_PRICE for _, other in middle
+        ):
+            middle.append((name, cents(level)))
+    ends: list[tuple[OutcomeKind, Decimal]] = [("fall", low), ("rise", high)]
 
     return PayoffDTO(
-        outcomes=[point(p) for p in outcomes],
-        line=[point(p) for p in sorted({low, high, *inner})],
-        max_loss=None if max_loss is None else _money(max(max_loss, ZERO)),
-        break_even=None if break_even is None else _money(break_even),
+        outcomes=[
+            outcome(name, price)
+            for name, price in sorted([*ends, *middle], key=lambda item: item[1])
+        ],
+        line=[
+            PayoffPointDTO(price=price, result=outcome("today", price).result)
+            for price in sorted({low, high, *(p for p in levels if low < p < high)})
+        ],
+        max_loss=max_loss,
+        break_even=break_even,
     )
 
 
@@ -160,20 +221,16 @@ def option_payoff(
     quantity: Decimal,
     entry: Decimal,
 ) -> PayoffDTO:
-    """A posição sozinha; `quantity` com sinal e `entry` o preço de entrada por opção."""
-    if quantity > 0:
-        max_loss = entry * quantity
-    elif kind is OptionKind.PUT:
-        max_loss = (strike - entry) * -quantity
-    else:
-        max_loss = None
-    break_even = strike + _sign(kind) * entry
+    """A opção sozinha; `quantity` com sinal e `entry` o preço de entrada por opção."""
     return _payoff(
         spot,
-        [strike],
-        lambda price: (_intrinsic(kind, price, strike) - entry) * quantity,
-        max_loss,
-        break_even if break_even > 0 else None,
+        kind,
+        strike,
+        quantity,
+        entry,
+        shares=None,
+        max_loss=_option_max_loss(kind, strike, quantity, entry),
+        break_even=_break_even(kind, strike, entry),
     )
 
 
@@ -189,23 +246,24 @@ def shares_payoff(
     vendida), contadas a partir do preço de hoje, ao lado das ações sozinhas.
     """
     shares = abs(quantity)
-    if quantity > 0:
-        max_loss = (spot + entry - strike) * shares
-        break_even = spot + entry
-    else:
-        max_loss = (spot - entry) * shares
-        break_even = spot - entry
-
-    def with_option(price: Decimal) -> Decimal:
-        option = (_intrinsic(kind, price, strike) - entry) * quantity
-        return option + (price - spot) * shares
-
+    with_option = _payoff(
+        spot,
+        kind,
+        strike,
+        quantity,
+        entry,
+        shares=shares,
+        max_loss=_shares_max_loss(spot, strike, quantity, entry),
+        break_even=cents(spot + entry if quantity > 0 else spot - entry),
+    )
+    low, high = with_option.line[0].price, with_option.line[-1].price
     return SharesPayoffDTO(
         shares=shares,
-        with_option=_payoff(spot, [strike], with_option, max_loss, break_even),
-        shares_only=_payoff(
-            spot, [], lambda price: (price - spot) * shares, spot * shares, spot
-        ),
+        with_option=with_option,
+        shares_only=[
+            PayoffPointDTO(price=price, result=_money((price - spot) * shares))
+            for price in (low, high)
+        ],
     )
 
 
@@ -260,6 +318,22 @@ def _series_dto(
     )
 
 
+def unprotected_shares(desk: DerivativesDesk, client_id: UUID, ticker: str) -> Decimal:
+    """As ações à vista que nenhuma opção de venda comprada da conta protege."""
+    shares, _ = desk.shares(client_id, ticker)
+    bought = sum(
+        (
+            state.quantity
+            for key, state in desk.book(client_id).positions.items()
+            if key.ticker == ticker
+            and key.kind is OptionKind.PUT
+            and state.quantity > 0
+        ),
+        ZERO,
+    )
+    return max(shares - bought, ZERO)
+
+
 def series_page(
     desk: DerivativesDesk, client_id: UUID, ticker: str
 ) -> OptionSeriesPageDTO:
@@ -303,6 +377,7 @@ def series_page(
         lot=LOT,
         shares=shares,
         free_shares=free,
+        unprotected_shares=unprotected_shares(desk, client_id, ticker),
         expiries=[
             OptionExpiryDTO(
                 expiry=expiry,
@@ -342,17 +417,7 @@ def option_preview(
     covered_after = (state.covered if state else ZERO) - plan.released + plan.covered
     naked_after = max(-after - covered_after, ZERO)
 
-    # O preço de entrada da posição que fica: o médio dela, somado ao que a ordem abre
-    entry = ZERO
-    if after:
-        if plan.opening and held * after > 0:
-            entry = (required(state).cost + price * plan.sign * plan.opening) / after
-        elif plan.opening:
-            entry = price
-        else:
-            entry = required(state).entry_price
-
-    payoff = with_shares = None
+    payoff = with_shares = held_series = None
     exercise = gain = ZERO
     if spot > 0 and price > 0:
         sigma = market.volatility(order.ticker) or ZERO
@@ -367,14 +432,32 @@ def option_preview(
         gain = ending_beyond(order.strike + _sign(order.kind) * price)
         if order.action is OrderAction.SELL:
             gain = 1 - gain
-        if after:
-            payoff = option_payoff(spot, order.kind, order.strike, after, entry)
-            protects = after > 0 and order.kind is OptionKind.PUT
-            covers = after < 0 and order.kind is OptionKind.CALL and covered_after > 0
+        if plan.opening:
+            opened = plan.sign * plan.opening
+            # As contas do vencimento partem do preço de hoje que a tela mostra
+            quoted = cents(spot)
+            payoff = option_payoff(quoted, order.kind, order.strike, opened, price)
             shares, _ = desk.shares(client_id, order.ticker)
-            if (protects or covers) and shares >= abs(after):
+            protects = opened > 0 and order.kind is OptionKind.PUT
+            covers = opened < 0 and order.kind is OptionKind.CALL and covered_after > 0
+            if (
+                protects
+                and unprotected_shares(desk, client_id, order.ticker) >= plan.opening
+            ) or (covers and shares >= abs(after)):
                 with_shares = shares_payoff(
-                    spot, order.kind, order.strike, after, entry
+                    quoted, order.kind, order.strike, opened, price
+                )
+            if held * opened > 0:
+                entry = (required(state).cost + price * opened) / after
+                together = (protects or covers) and shares >= abs(after)
+                held_series = HeldSeriesDTO(
+                    quantity=abs(held),
+                    max_loss=_option_max_loss(order.kind, order.strike, after, entry),
+                    max_loss_with_shares=_shares_max_loss(
+                        quoted, order.strike, after, entry
+                    )
+                    if together
+                    else None,
                 )
 
     return OptionPreviewDTO(
@@ -397,6 +480,7 @@ def option_preview(
         quantity_after=after,
         payoff=payoff,
         with_shares=with_shares,
+        held_series=held_series,
         fund_room=_fund_room(desk, client_id, plan),
     )
 
@@ -516,6 +600,9 @@ def positions(desk: DerivativesDesk, client_id: UUID) -> DerivativePositionsDTO:
                     price=price,
                     value=value,
                     result=_money(value - state.cost),
+                    break_even=_break_even(
+                        required(key.kind), required(key.strike), state.entry_price
+                    ),
                     guarantee=state.guarantee,
                 )
             )

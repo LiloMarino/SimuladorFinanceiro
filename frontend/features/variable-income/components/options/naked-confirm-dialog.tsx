@@ -50,8 +50,8 @@ function Body({
       <AlertDialogHeader>
         <AlertDialogTitle>Vender {displayQuantity(quantity)} calls sem ações para cobrir?</AlertDialogTitle>
         <AlertDialogDescription>
-          Você recebe {displayMoney(preview.premium)} agora e prende {displayMoney(preview.guarantee_change)} de
-          garantia.
+          Você recebe {displayMoney(preview.premium)} agora. Do seu caixa, {displayMoney(preview.guarantee_change)}{" "}
+          ficam presos de garantia até a posição fechar.
         </AlertDialogDescription>
       </AlertDialogHeader>
 

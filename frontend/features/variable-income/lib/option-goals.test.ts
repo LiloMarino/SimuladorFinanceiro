@@ -31,7 +31,7 @@ const table = [
   series("CALL", "25.00", null),
 ];
 
-const page = (shares: string, freeShares = shares): OptionSeriesPage => ({
+const page = (shares: string, freeShares = shares, unprotected = shares): OptionSeriesPage => ({
   ticker: "PETR4",
   refusal: null,
   missing_sessions: 0,
@@ -41,6 +41,7 @@ const page = (shares: string, freeShares = shares): OptionSeriesPage => ({
   lot: "100",
   shares,
   free_shares: freeShares,
+  unprotected_shares: unprotected,
   expiries: [
     { expiry: "2021-01-15", sessions_left: 8, series: table },
     { expiry: "2021-02-19", sessions_left: 33, series: table },
@@ -69,7 +70,22 @@ describe("resolveOptionChoice", () => {
     expect(choice.order).toMatchObject({ kind: "CALL", strike: "31.50", action: "buy", quantity: 100 });
   });
 
-  it("receber agora vende o que foi escolhido, com as ações livres na alta", () => {
+  it("protege só as ações que ainda não têm proteção", () => {
+    const choice = resolveOptionChoice(EMPTY_OPTION_DRAFT, page("450", "450", "200"));
+
+    expect(choice.goal).toBe("protect");
+    expect(choice.order).toMatchObject({ kind: "PUT", quantity: 200 });
+  });
+
+  it("com todas as ações protegidas, a proteção escolhida volta ao objetivo padrão", () => {
+    const draft = { ...EMPTY_OPTION_DRAFT, goal: "protect" as const, strike: "28.50", quantity: 400 };
+    const choice = resolveOptionChoice(draft, page("400", "400", "0"));
+
+    expect(choice.goal).toBe("rise");
+    expect(choice.order).toMatchObject({ kind: "CALL", strike: "31.50", quantity: 100 });
+  });
+
+  it("vender a promessa usa o que foi escolhido, com as ações livres na alta", () => {
     const call = resolveOptionChoice({ ...EMPTY_OPTION_DRAFT, goal: "earn" }, page("400", "300"));
     const put = resolveOptionChoice({ ...EMPTY_OPTION_DRAFT, goal: "earn", earnKind: "PUT" }, page("400", "300"));
 

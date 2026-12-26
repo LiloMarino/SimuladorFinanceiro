@@ -19,16 +19,17 @@ import { accountTone } from "@/shared/lib/active-account";
 import { optionName } from "@/shared/lib/derivative-text";
 import type { TopicId } from "@/shared/lib/tutorial-topic-ids";
 import { cn } from "@/shared/lib/utils";
-import {
-  displayMoney,
-  displayPercent,
-  displayQuantity,
-  displayResult,
-  displayShortDate,
-} from "@/shared/lib/utils/display";
+import { displayMoney, displayQuantity, displayResult, displayShortDate } from "@/shared/lib/utils/display";
 import type { OptionPreview } from "@/types";
 import type { OptionChoice } from "../../lib/option-goals";
-import { isNakedCallSale, optionBadge, optionMeaning, shownPayoff } from "../../lib/option-ticket-text";
+import {
+  breakEvenReading,
+  chanceReading,
+  isNakedCallSale,
+  optionBadge,
+  optionMeaning,
+  shownPayoff,
+} from "../../lib/option-ticket-text";
 import { ticketAccountHeading } from "@/shared/lib/ticket-account-heading";
 import { TicketAccountBand } from "@/shared/components/ticket-account-band";
 import { NakedConfirmDialog } from "./naked-confirm-dialog";
@@ -43,7 +44,7 @@ const OPTION_TOPICS: Record<OptionChoice["goal"], { topic: TopicId; text: string
   fall: { topic: "call-put", text: "A put paga o quanto a ação ficar abaixo do preço combinado no vencimento." },
   earn: {
     topic: "write-options",
-    text: "Quem vende recebe o prêmio agora e paga a diferença se o comprador usar a opção.",
+    text: "Quem vende recebe o preço da opção agora e paga a diferença se o comprador usar a opção.",
   },
 };
 
@@ -131,7 +132,10 @@ export function OptionTicket({
               <QuantityStepper value={quantity} step={lot} label={`${count} opções`} onChange={onQuantity} />
               {goal === "protect" && (
                 <p className="text-xs text-muted-foreground">
-                  Você tem {displayQuantity(shares.total)} {ticker}.
+                  Você tem {displayQuantity(shares.total)} {ticker}
+                  {choice.unprotected < Number(shares.total) &&
+                    `, ${displayQuantity(String(choice.unprotected))} ainda sem proteção`}
+                  .
                 </p>
               )}
             </div>
@@ -201,6 +205,16 @@ function Summary({ ticker, goal, preview }: { ticker: string; goal: OptionChoice
   const { payoff, sharesOnly } = shownPayoff(goal, preview);
   const selling = preview.order.action === "sell";
   const guaranteeChange = Number(preview.guarantee_change);
+  const breakEven = breakEvenReading(goal, preview);
+  const chance = chanceReading(goal, preview);
+  const held = preview.held_series;
+
+  // Com as ações na venda, a perda é a da própria ação; sem elas, o teto em reais, quando existe
+  const lossText = (maxLoss: string | null) => {
+    if (sharesOnly && selling) return "a queda das ações";
+    if (maxLoss === null) return <span className="text-destructive">sem limite</span>;
+    return displayResult(-Number(maxLoss));
+  };
 
   return (
     <div className="border-t border-muted">
@@ -225,6 +239,7 @@ function Summary({ ticker, goal, preview }: { ticker: string; goal: OptionChoice
             </span>
           }
           value={displayMoney(Math.abs(guaranteeChange))}
+          note={guaranteeChange > 0 ? "volta para o caixa quando a posição fecha" : undefined}
         />
       )}
       {selling && Number(preview.covered) > 0 && (
@@ -233,43 +248,40 @@ function Summary({ ticker, goal, preview }: { ticker: string; goal: OptionChoice
       {payoff && (
         <KeyValueRow
           label={sharesOnly ? "Perda máxima com as ações" : "Perda máxima"}
-          value={
-            payoff.max_loss === null ? (
-              <span className="text-destructive">sem limite</span>
-            ) : sharesOnly && selling ? (
-              "a queda das ações"
-            ) : (
-              displayResult(-Number(payoff.max_loss))
-            )
-          }
+          value={lossText(payoff.max_loss)}
         />
       )}
-      {payoff && payoff.break_even !== null && (
+      {payoff && held && (
+        <KeyValueRow
+          label={`Com as ${displayQuantity(held.quantity)} que você já tem`}
+          note={`perda máxima das ${displayQuantity(String(Number(held.quantity) + Number(preview.opening)))} juntas`}
+          value={lossText(sharesOnly ? held.max_loss_with_shares : held.max_loss)}
+        />
+      )}
+      {breakEven && (
         <KeyValueRow
           label={
             <span className="inline-flex items-center gap-1">
-              Empata com {ticker} a
+              {breakEven.label}
               <InfoHint label="O que é o empate">
-                O preço da ação no vencimento em que você não ganha nem perde. Com o empate em{" "}
-                {displayMoney(payoff.break_even)}, de um lado desse preço o resultado é ganho e do outro é perda.
+                É o empate: se {ticker} terminar o vencimento em {displayMoney(breakEven.price)}, você não ganha nem
+                perde. De um lado desse preço o resultado é ganho e do outro é perda.
               </InfoHint>
             </span>
           }
-          value={displayMoney(payoff.break_even)}
+          value={displayMoney(breakEven.price)}
+          note={breakEven.note}
         />
       )}
-      {payoff && (
+      {chance && (
         <KeyValueRow
           label={
             <span className="inline-flex items-center gap-1">
-              {selling ? "Chance de o comprador usar" : "Chance de ser usada"}
-              <InfoHint label="Como ler a chance">
-                Estimativa pela oscilação dos últimos 3 meses: 30% quer dizer que, em 30 de cada 100 vezes, a ação
-                terminaria além do preço combinado.
-              </InfoHint>
+              {chance.label}
+              <InfoHint label="Como ler a chance">{chance.hint}</InfoHint>
             </span>
           }
-          value={displayPercent(preview.exercise_chance, 0)}
+          value={chance.value}
         />
       )}
       {preview.fund_room && Number(preview.fund_room.added) > 0 && (
@@ -279,7 +291,13 @@ function Summary({ ticker, goal, preview }: { ticker: string; goal: OptionChoice
           note={`${displayMoney(preview.fund_room.used)} já usados de ${displayMoney(preview.fund_room.limit)}.`}
         />
       )}
-      {Number(preview.cash_after) >= 0 && <KeyValueRow label="Caixa depois" value={displayMoney(preview.cash_after)} />}
+      {Number(preview.cash_after) >= 0 && (
+        <KeyValueRow
+          label="Caixa depois"
+          value={displayMoney(preview.cash_after)}
+          note={guaranteeChange > 0 ? "já sem a garantia" : undefined}
+        />
+      )}
     </div>
   );
 }

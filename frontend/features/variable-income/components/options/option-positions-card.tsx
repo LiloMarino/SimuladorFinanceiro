@@ -3,9 +3,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useSubmitOptionOrder } from "@/shared/hooks/mutations/useSubmitOptionOrder";
 import { useTradeLock } from "@/shared/hooks/useTradeLock";
-import { optionName, optionSentence, optionSide } from "@/shared/lib/derivative-text";
+import { optionBreakEvenSentence, optionName, optionSentence, optionSide } from "@/shared/lib/derivative-text";
 import { cn } from "@/shared/lib/utils";
-import { displayQuantity, displayResult, displayShortDate } from "@/shared/lib/utils/display";
+import {
+  displayMoney,
+  displayQuantity,
+  displayResult,
+  displayShortDate,
+  displaySignedPercent,
+} from "@/shared/lib/utils/display";
 import type { DerivativePositions } from "@/types";
 
 type OptionPositionsCardProps = {
@@ -37,9 +43,14 @@ export function OptionPositionsCard({ ticker, positions }: OptionPositionsCardPr
       </CardHeader>
       <CardContent>
         <div className="grid gap-4">
-          {positions.length === 0 && <p className="text-xs text-muted-foreground">Você não tem opções de {ticker}.</p>}
           {positions.map((position) => {
             const result = Number(position.result);
+            const bought = Number(position.quantity) > 0;
+            const worth = Math.abs(Number(position.value));
+            // O que a posição custou (comprada) ou rendeu (vendida) ao abrir
+            const opened = Math.abs(Number(position.value) - result);
+            const sessions = position.sessions_left;
+            const breakEven = optionBreakEvenSentence(position);
             const closing =
               submit.isPending &&
               submit.variables.strike === position.strike &&
@@ -48,25 +59,45 @@ export function OptionPositionsCard({ ticker, positions }: OptionPositionsCardPr
             return (
               <div
                 key={position.code}
-                className="grid justify-items-start gap-1.5 border-t border-muted pt-3 first:border-t-0 first:pt-0"
+                className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-muted pt-4 first:border-t-0 first:pt-0"
               >
-                <div className="flex w-full justify-between gap-3 text-[13px] font-semibold">
-                  <span>{optionName(position.kind, position.strike)}</span>
+                {/* Nome e código */}
+                <div className="grid min-w-40 flex-1 gap-0.5">
+                  <span className="text-[13px] font-semibold">{optionName(position.kind, position.strike)}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {position.code} · {displayQuantity(String(Math.abs(Number(position.quantity))))} opções
+                  </span>
+                  <span className="text-xs text-muted-foreground">{optionSide(position)}</span>
+                </div>
+                {/* Resultado */}
+                <div className="grid min-w-44 flex-1 gap-0.5">
                   <span
                     className={cn(
-                      "font-mono tabular-nums",
+                      "font-mono text-[13px] font-bold tabular-nums",
                       result < 0 && "text-destructive",
                       result > 0 && "text-success",
                     )}
                   >
                     {displayResult(position.result)}
+                    {opened > 0 && ` (${displaySignedPercent(result / opened, 1)})`}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {bought ? "vale hoje" : "fechar hoje custa"} {displayMoney(worth)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {bought ? "custou" : "você recebeu"} {displayMoney(opened)}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {optionSide(position)} · {displayQuantity(String(Math.abs(Number(position.quantity))))} · vence{" "}
-                  {displayShortDate(position.expiry)}
-                </p>
-                <p className="text-[13px]">{optionSentence(position)}</p>
+                {/* Vencimento */}
+                <div className="grid min-w-56 flex-[2] gap-0.5">
+                  <span className="text-[13px]">
+                    {optionSentence(position)} {breakEven}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {sessions === 1 ? "falta 1 pregão" : `faltam ${sessions} pregões`} · vence{" "}
+                    {displayShortDate(position.expiry)}
+                  </span>
+                </div>
                 <Button
                   type="button"
                   variant="outline"

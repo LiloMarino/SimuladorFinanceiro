@@ -37634,6 +37634,45 @@
         "title": "HeirMechanicDTO",
         "description": "A herança do Herdeiro."
       },
+      "HeldSeriesDTO": {
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "max_loss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Loss"
+          },
+          "max_loss_with_shares": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Loss With Shares"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quantity",
+          "max_loss",
+          "max_loss_with_shares"
+        ],
+        "title": "HeldSeriesDTO",
+        "description": "A posição que a conta já tem na série, somada à que a ordem abre."
+      },
       "HighlightsDTO": {
         "properties": {
           "biggest_return": {
@@ -44085,6 +44124,17 @@
             "type": "string",
             "title": "Result"
           },
+          "break_even": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Even"
+          },
           "guarantee": {
             "type": "string",
             "title": "Guarantee"
@@ -44108,6 +44158,7 @@
           "price",
           "value",
           "result",
+          "break_even",
           "guarantee"
         ],
         "title": "OptionPositionDTO"
@@ -44215,6 +44266,16 @@
               }
             ]
           },
+          "held_series": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeldSeriesDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "fund_room": {
             "anyOf": [
               {
@@ -44248,6 +44309,7 @@
           "quantity_after",
           "payoff",
           "with_shares",
+          "held_series",
           "fund_room"
         ],
         "title": "OptionPreviewDTO"
@@ -44467,6 +44529,10 @@
             "type": "string",
             "title": "Free Shares"
           },
+          "unprotected_shares": {
+            "type": "string",
+            "title": "Unprotected Shares"
+          },
           "expiries": {
             "items": {
               "$ref": "#/components/schemas/OptionExpiryDTO"
@@ -44487,6 +44553,7 @@
           "lot",
           "shares",
           "free_shares",
+          "unprotected_shares",
           "expiries"
         ],
         "title": "OptionSeriesPageDTO"
@@ -45139,6 +45206,16 @@
           "stop_limit"
         ],
         "title": "OrderType"
+      },
+      "OutcomeKind": {
+        "type": "string",
+        "enum": [
+          "fall",
+          "today",
+          "strike",
+          "break_even",
+          "rise"
+        ]
       },
       "OverallItem": {
         "properties": {
@@ -46075,7 +46152,7 @@
         "properties": {
           "outcomes": {
             "items": {
-              "$ref": "#/components/schemas/PayoffPointDTO"
+              "$ref": "#/components/schemas/PayoffOutcomeDTO"
             },
             "type": "array",
             "title": "Outcomes"
@@ -46120,6 +46197,57 @@
         ],
         "title": "PayoffDTO",
         "description": "Uma leitura do que acontece no vencimento."
+      },
+      "PayoffOutcomeDTO": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/OutcomeKind"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "change": {
+            "type": "string",
+            "title": "Change"
+          },
+          "option": {
+            "type": "string",
+            "title": "Option"
+          },
+          "premium": {
+            "type": "string",
+            "title": "Premium"
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shares"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "price",
+          "change",
+          "option",
+          "premium",
+          "shares",
+          "result"
+        ],
+        "title": "PayoffOutcomeDTO",
+        "description": "Um final do vencimento com a conta aberta: `result` é a soma das parcelas."
       },
       "PayoffPointDTO": {
         "properties": {
@@ -53187,7 +53315,11 @@
             "$ref": "#/components/schemas/PayoffDTO"
           },
           "shares_only": {
-            "$ref": "#/components/schemas/PayoffDTO"
+            "items": {
+              "$ref": "#/components/schemas/PayoffPointDTO"
+            },
+            "type": "array",
+            "title": "Shares Only"
           }
         },
         "additionalProperties": false,

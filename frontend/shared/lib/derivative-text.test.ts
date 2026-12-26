@@ -6,6 +6,7 @@ import {
   futureHolding,
   futureMovement,
   futurePriceText,
+  optionBreakEvenSentence,
   optionSentence,
   optionSide,
 } from "./derivative-text";
@@ -118,5 +119,23 @@ describe("a conta de um encerramento", () => {
     const { title, description } = closedToast(EXPIRED_CALL, "Alpha");
     expect(plain(title)).toBe("Na Alpha: A call de R$ 27,50 de PETR4 venceu");
     expect(plain(description)).toContain("Resultado: R$ 54,00.");
+  });
+});
+
+describe("optionBreakEvenSentence", () => {
+  const position = { kind: "CALL" as const, quantity: "100", covered: "0", protected_shares: "0", break_even: "7.56" };
+
+  it("diz o lado do lucro na comprada e o do prejuízo na vendida", () => {
+    expect(optionBreakEvenSentence(position)!.replaceAll("\u00a0", " ")).toBe("Só dá lucro acima de R$ 7,56.");
+    expect(optionBreakEvenSentence({ ...position, kind: "PUT", quantity: "-100" })).toContain("Dá prejuízo abaixo de");
+  });
+
+  it("separa a conta da opção das ações que ela protege ou que a cobrem", () => {
+    const protective = { ...position, kind: "PUT" as const, protected_shares: "100" };
+
+    expect(optionBreakEvenSentence(protective)).toContain("Sem contar as ações, só dá lucro abaixo de");
+    expect(optionBreakEvenSentence({ ...position, quantity: "-100", covered: "100" })).toContain(
+      "Sem contar as ações, dá prejuízo acima de",
+    );
   });
 });

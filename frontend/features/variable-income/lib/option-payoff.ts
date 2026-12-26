@@ -1,3 +1,4 @@
+import { displayPercent } from "@/shared/lib/utils/display";
 import type { OptionPreview } from "@/types";
 
 type PayoffLine = NonNullable<OptionPreview["payoff"]>["line"];
@@ -10,6 +11,21 @@ export function valueAt(line: PayoffLine, price: number) {
   const start = points[after === -1 ? points.length - 2 : Math.max(after, 1) - 1]!;
   const slope = (end.result - start.result) / (end.price - start.price);
   return start.result + slope * (price - start.price);
+}
+
+type PayoffOutcome = NonNullable<OptionPreview["payoff"]>["outcomes"][number];
+
+/** Como a tabela do vencimento chama cada final: "cai 20%", "no empate". */
+export function outcomeName({ kind, change }: Pick<PayoffOutcome, "kind" | "change">) {
+  const size = displayPercent(Math.abs(Number(change)), 0);
+  const names: Record<PayoffOutcome["kind"], string> = {
+    fall: `cai ${size}`,
+    today: "no preço de hoje",
+    strike: "no combinado",
+    break_even: "no empate",
+    rise: `sobe ${size}`,
+  };
+  return names[kind];
 }
 
 /**

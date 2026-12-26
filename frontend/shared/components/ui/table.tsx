@@ -3,16 +3,17 @@
 import * as React from "react";
 import { cn } from "@/shared/lib/utils";
 
-type TableDensity = "default" | "compact";
+type TableDensity = "default" | "compact" | "dense";
 
 const TableDensityContext = React.createContext<TableDensity>("default");
 
 /** O espaço de cada lado da célula: `compact` tem 12 px (10 px abaixo de 1400 px de janela) e a primeira coluna fica em 16 px. */
 const sidePaddingOf = (density: TableDensity) =>
-  density === "compact" ? "px-3 max-[1399px]:px-2.5 first:pl-4" : "px-4";
+  density === "default" ? "px-4" : "px-3 max-[1399px]:px-2.5 first:pl-4";
 
 /**
- * `density`: `compact` aperta o espaço lateral das células de `TableHead` e `TableCell` para caber mais colunas.
+ * `density`: `compact` aperta o espaço lateral das células de `TableHead` e `TableCell` para caber mais colunas;
+ * `dense` soma a isso o corpo em 13 px, para colunas de valores longos num card estreito.
  * `scrollable`: sem ele a tabela fica na largura do pai, sem barra de rolagem horizontal; o que passa da borda é cortado.
  */
 function Table({
@@ -27,7 +28,11 @@ function Table({
         data-slot="table-container"
         className={cn("relative w-full", scrollable ? "overflow-x-auto" : "overflow-x-clip")}
       >
-        <table data-slot="table" className={cn("w-full caption-bottom text-sm", className)} {...props} />
+        <table
+          data-slot="table"
+          className={cn("w-full caption-bottom", density === "dense" ? "text-[13px]" : "text-sm", className)}
+          {...props}
+        />
       </div>
     </TableDensityContext.Provider>
   );
@@ -152,7 +157,7 @@ function TableHead({
  * `numeric`: valor alinhado à direita, em mono com algarismos alinhados.
  * `variant`: `group` é o título de um grupo de linhas; `note` é o texto de apoio, em tom discreto;
  * `info` é o texto da faixa de explicação (linha `info`).
- * `tone`: cor do valor, para o que está esperando (`warning`) ou isento (`success`).
+ * `tone`: cor do valor, para o que está esperando (`warning`), isento ou ganho (`success`) e perda (`destructive`).
  * `tinted`: coluna com fundo em laranja suave, para destacar uma coluna inteira (acompanha `TableHead` `tinted`).
  * `wrap`: o texto quebra em duas linhas em vez de alargar a coluna.
  * `trailing`: coluna final só com o ícone de abrir, estreita e sem espaço à esquerda (acompanha `TableHead` `trailing`).
@@ -171,7 +176,7 @@ function TableCell({
   wrap?: boolean | undefined;
   trailing?: boolean | undefined;
   variant?: "default" | "group" | "note" | "info" | undefined;
-  tone?: "warning" | "success" | undefined;
+  tone?: "warning" | "success" | "destructive" | undefined;
   tinted?: boolean | undefined;
 }) {
   const sidePadding = sidePaddingOf(React.useContext(TableDensityContext));
@@ -188,6 +193,7 @@ function TableCell({
         variant === "info" && "text-[13px] text-info",
         tone === "warning" && "text-warning",
         tone === "success" && "text-success",
+        tone === "destructive" && "text-destructive",
         tinted && "bg-warning-soft/40",
         trailing && "w-9 pl-0 max-[1399px]:pl-0",
         className,

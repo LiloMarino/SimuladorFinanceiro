@@ -30,6 +30,7 @@ from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.money import cents
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.simulation_manager import SimulationManager
+from backend.features.derivatives import views
 from backend.features.derivatives.desk import (
     LOT_REFUSAL,
     RULE_OFF_REFUSAL,
@@ -625,3 +626,108 @@ def test_the_dollar_contract_waits_for_the_exchange_rate(match: Match):
     market = match.desk.market
     # Sem o dólar na data, o contrato dele não é oferecido
     assert type(market).future_spot(market, FutureContract.DOLLAR) is None
+
+
+def _preview(match: Match, action: OrderAction, **series):
+    return views.option_preview(
+        match.desk, match.client, match.option_order(action, **series)
+    )
+
+
+def test_the_payoff_reads_only_what_the_order_opens(match: Match):
+    match.option(BUY, 100)
+
+    preview = _preview(match, BUY, quantity=200)
+
+    assert preview.payoff is not None
+    assert preview.payoff.max_loss == preview.price * 200
+    held = preview.held_series
+    assert held is not None and held.quantity == 100
+    assert held.max_loss == -preview.premium + match.positions()[0].cost
+    assert held.max_loss_with_shares is None
+
+
+def test_the_order_that_only_closes_has_no_expiry_to_read(match: Match):
+    match.option(BUY, 200)
+
+    preview = _preview(match, SELL, quantity=100)
+
+    assert preview.payoff is None
+    assert preview.with_shares is None
+    assert preview.held_series is None
+
+
+def test_the_protection_counts_only_the_shares_without_one(match: Match):
+    match.shares(BUY, 300)
+    match.option(BUY, 100, kind=PUT, strike="38")
+
+    page = views.series_page(match.desk, match.client, STOCK)
+    fits = _preview(match, BUY, kind=PUT, quantity=200)
+    over = _preview(match, BUY, kind=PUT, quantity=300)
+
+    assert page.unprotected_shares == 200
+    assert fits.with_shares is not None and fits.with_shares.shares == 200
+    assert over.with_shares is None
+
+
+def test_the_protected_shares_leave_nothing_to_protect(match: Match):
+    match.shares(BUY, 100)
+    match.option(BUY, 200, kind=PUT)
+
+    page = views.series_page(match.desk, match.client, STOCK)
+    preview = _preview(match, BUY, kind=PUT)
+
+    assert page.unprotected_shares == 0
+    assert preview.with_shares is None
+    held = preview.held_series
+    assert held is not None and held.max_loss_with_shares is None
+
+
+def test_the_protection_on_top_of_another_adds_up_with_the_shares(match: Match):
+    match.shares(BUY, 300)
+    match.option(BUY, 100, kind=PUT)
+
+    preview = _preview(match, BUY, kind=PUT)
+
+    assert preview.with_shares is not None
+    held = preview.held_series
+    assert held is not None and held.max_loss_with_shares is not None
+
+
+def test_the_expiry_math_starts_from_todays_price_in_cents(match: Match):
+    match.prices[STOCK] = Decimal("40.189998626708984")
+    match.shares(BUY, 100)
+
+    preview = _preview(match, BUY, kind=PUT, strike="38")
+
+    assert preview.with_shares is not None
+    outcomes = preview.with_shares.with_option.outcomes
+    today = next(item for item in outcomes if item.kind == "today")
+    assert today.price == Decimal("40.19")
+    assert today.shares == 0
+
+
+@pytest.mark.parametrize(("shares", "covered"), [(100, True), (0, False)])
+def test_only_the_covered_sale_reads_with_the_shares(
+    match: Match, shares: int, covered: bool
+):
+    if shares:
+        match.shares(BUY, shares)
+
+    preview = _preview(match, SELL)
+
+    assert (preview.with_shares is not None) is covered
+    assert preview.payoff is not None
+    assert preview.payoff.max_loss is None
+
+
+@pytest.mark.parametrize(("action", "kind"), [(BUY, CALL), (SELL, PUT)])
+def test_the_position_carries_its_break_even(
+    match: Match, action: OrderAction, kind: OptionKind
+):
+    match.option(action, kind=kind)
+
+    [position] = match.sim.get_derivative_positions(match.client, None).options
+
+    sign = 1 if kind is CALL else -1
+    assert position.break_even == cents(40 + sign * position.entry_price)

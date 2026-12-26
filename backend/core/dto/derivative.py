@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import Field
 
@@ -12,6 +13,9 @@ from backend.core.enum import (
     OptionKind,
     OrderAction,
 )
+
+# O que um final do vencimento marca: as duas pontas, o preço de hoje, o combinado e o empate
+type OutcomeKind = Literal["fall", "today", "strike", "break_even", "rise"]
 
 
 class OptionSeriesDTO(BaseDTO):
@@ -64,6 +68,8 @@ class OptionSeriesPageDTO(BaseDTO):
     # Ações à vista na conta, e quantas delas estão livres para cobrir uma opção de compra
     shares: Decimal
     free_shares: Decimal
+    # Ações à vista que nenhuma opção de venda comprada protege
+    unprotected_shares: Decimal
     expiries: list[OptionExpiryDTO]
 
 
@@ -74,12 +80,28 @@ class PayoffPointDTO(BaseDTO):
     result: Decimal
 
 
+class PayoffOutcomeDTO(BaseDTO):
+    """Um final do vencimento com a conta aberta: `result` é a soma das parcelas."""
+
+    kind: OutcomeKind
+    price: Decimal
+    # A variação sobre o preço de hoje (0.2 = +20%)
+    change: Decimal
+    # O que a opção paga no vencimento: positivo para quem comprou, negativo para quem vendeu
+    option: Decimal
+    # O preço das opções: pago é negativo, recebido é positivo
+    premium: Decimal
+    # O ganho ou a perda das ações desde hoje; nulo na leitura sem as ações
+    shares: Decimal | None
+    result: Decimal
+
+
 class PayoffDTO(BaseDTO):
     """Uma leitura do que acontece no vencimento."""
 
-    # O resultado em preços redondos em volta do de hoje
-    outcomes: list[PayoffPointDTO]
-    # Os pontos da linha do gráfico: os extremos, o preço combinado e o de empate
+    # Até cinco finais, do preço menor para o maior
+    outcomes: list[PayoffOutcomeDTO]
+    # Os pontos da linha do gráfico: as pontas, o preço combinado e o de empate
     line: list[PayoffPointDTO]
     # Nulo quando a perda não tem limite
     max_loss: Decimal | None
@@ -92,7 +114,8 @@ class SharesPayoffDTO(BaseDTO):
     # Ações que entram na conta: tantas quantas as opções
     shares: Decimal
     with_option: PayoffDTO
-    shares_only: PayoffDTO
+    # A linha das ações sem a opção, na mesma faixa de preços
+    shares_only: list[PayoffPointDTO]
 
 
 class FundRoomDTO(BaseDTO):
@@ -110,6 +133,17 @@ class OptionOrderDTO(BaseDTO):
     strike: Decimal = Field(gt=0)
     action: OrderAction
     quantity: Decimal = Field(gt=0)
+
+
+class HeldSeriesDTO(BaseDTO):
+    """A posição que a conta já tem na série, somada à que a ordem abre."""
+
+    # As opções que a conta já tem, sem sinal
+    quantity: Decimal
+    # A perda máxima do conjunto; nula quando não tem limite
+    max_loss: Decimal | None
+    # A mesma perda contando as ações; nula quando elas não cobrem o conjunto
+    max_loss_with_shares: Decimal | None
 
 
 class OptionPreviewDTO(BaseDTO):
@@ -136,10 +170,13 @@ class OptionPreviewDTO(BaseDTO):
     cash_after: Decimal
     exercise_chance: Decimal
     gain_chance: Decimal
-    # A posição que fica na série, no vencimento; nula quando a ordem a encerra inteira
+    # A posição que fica na série; zero quando a ordem a encerra inteira
     quantity_after: Decimal
+    # O vencimento do que a ordem abre, ao preço dela; nulo quando ela só encerra
     payoff: PayoffDTO | None
     with_shares: SharesPayoffDTO | None
+    # Presente quando a ordem soma a uma posição que a conta já tem na série
+    held_series: HeldSeriesDTO | None
     fund_room: FundRoomDTO | None
 
 
@@ -217,6 +254,8 @@ class OptionPositionDTO(BaseDTO):
     # O que a posição vale hoje: a vendida é obrigação e entra negativa
     value: Decimal
     result: Decimal
+    # O preço da ação no vencimento em que a opção não dá lucro nem prejuízo
+    break_even: Decimal | None
     guarantee: Decimal
 
 
