@@ -175,7 +175,7 @@ sql = false      # com o debug ligado, grava o SQL no database.log
 
 Os valores de `[simulation]` são o padrão de fábrica das regras da partida. Depois que o host edita as regras no lobby, o banco guarda as últimas usadas e elas passam a valer no lugar do arquivo; para o `config.toml` voltar a mandar, use **Restaurar padrões** na janela **Regras da partida**.
 
-Rodando do código-fonte, o programa do link pela internet (`cloudflared`) é baixado no primeiro uso para a pasta `cloudflared/` na raiz, fora do git; no executável, para a pasta do app. O link aponta para a porta do backend, que entrega o front buildado em `backend/static`: a página servida pelo `pnpm dev` fica fora dele.
+Rodando do código-fonte, o programa do link pela internet (`cloudflared`) é baixado no primeiro uso para a pasta `cloudflared/` na raiz, fora do git; no executável, para a pasta do app. Os dois links do convite, o da rede local e o da internet, apontam para a porta do backend, que entrega o front buildado em `backend/static`. O `pnpm dev` refaz esse build ao subir; o que você mudar no front depois disso chega a quem abre o link com `pnpm --dir frontend exec vite build`.
 
 O proxy do `pnpm dev` do frontend (`/api` e `/socket.io`) segue o `[server] port` deste arquivo, ou 8000 quando ele não existe. Ao mudar a porta, reinicie o `pnpm dev`.
 
