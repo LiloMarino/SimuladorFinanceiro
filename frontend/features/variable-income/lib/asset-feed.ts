@@ -92,9 +92,9 @@ export function mergeIndicatorsUpdate(
   return { series: mergeSeries(current.series, event.update.series), summary: event.update.summary };
 }
 
-/** Troca os padrões que terminam do `from_date` em diante pelos do aviso e leva as estatísticas inteiras. */
+/** Troca os padrões que terminam do `from_date` em diante pelos do aviso e leva as estatísticas e a base inteiras. */
 export function mergePatternsUpdate(current: CandlePatterns, update: PatternsEvent): CandlePatterns {
   const { from_date: from } = update;
   const kept = from === null ? [] : current.patterns.filter((pattern) => pattern.end < from);
-  return { patterns: [...kept, ...update.patterns], stats: update.stats };
+  return { patterns: [...kept, ...update.patterns], stats: update.stats, baseline: update.baseline };
 }

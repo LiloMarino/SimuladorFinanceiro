@@ -215,8 +215,8 @@ export function StockChart(props: StockChartProps) {
   const periodStart = fromDay(initialData, selectedScale);
   const knownPatterns = hints?.patterns?.patterns;
   const allPatterns = useMemo(
-    () => shownPatterns(knownPatterns ?? [], settings.indecision_patterns),
-    [knownPatterns, settings.indecision_patterns],
+    () => shownPatterns(knownPatterns ?? [], settings.pattern_strength, settings.indecision_patterns),
+    [knownPatterns, settings.pattern_strength, settings.indecision_patterns],
   );
   const periodPatterns = useMemo(() => patternsSince(allPatterns, periodStart), [allPatterns, periodStart]);
   const activePattern =
@@ -437,6 +437,8 @@ export function StockChart(props: StockChartProps) {
     <PatternPanel
       enabled={settings.patterns}
       onEnabledChange={(patterns) => onSettingsChange({ ...settings, patterns })}
+      strength={settings.pattern_strength}
+      onStrengthChange={(pattern_strength) => onSettingsChange({ ...settings, pattern_strength })}
       indecision={settings.indecision_patterns}
       onIndecisionChange={(indecision_patterns) => onSettingsChange({ ...settings, indecision_patterns })}
       patterns={periodPatterns}
@@ -573,6 +575,7 @@ export function StockChart(props: StockChartProps) {
           ticker={ticker}
           pattern={activePattern}
           stats={statsOf(hints.patterns, activePattern.code)}
+          baseline={hints.patterns?.baseline}
           today={activePattern.end === lastDay}
         />
       )}

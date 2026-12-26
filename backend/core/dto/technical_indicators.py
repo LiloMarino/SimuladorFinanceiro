@@ -29,6 +29,10 @@ type ReadingSignal = Literal["buy", "neutral", "sell", "none"]
 
 type SummaryVerdict = Literal["strong_buy", "buy", "neutral", "sell", "strong_sell"]
 
+# Quais padrões de vela o gráfico marca, pela confiabilidade que os livros lhes dão:
+# só os de alta, os de média e alta, ou todos
+type PatternStrength = Literal["strong", "medium", "all"]
+
 
 class MovingAverageDTO(BaseDTO):
     kind: MovingAverageKind
@@ -75,6 +79,7 @@ class IndicatorSettingsDTO(BaseDTO):
     params: IndicatorParamsDTO = IndicatorParamsDTO()
     # Os marcadores de padrões de vela no gráfico de velas
     patterns: bool = True
+    pattern_strength: PatternStrength = "medium"
     # Com os padrões ligados, marca também os que não sugerem lado (o doji e o pião)
     indecision_patterns: bool = False
     # As linhas das ordens pendentes e da posição no gráfico

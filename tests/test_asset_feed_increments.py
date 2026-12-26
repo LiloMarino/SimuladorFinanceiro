@@ -40,11 +40,17 @@ def prices() -> pd.DataFrame:
 
 
 def merge_patterns(
-    current: CandlePatternsDTO, from_date, patterns: list[CandlePatternDTO], stats
+    current: CandlePatternsDTO,
+    from_date,
+    patterns: list[CandlePatternDTO],
+    stats,
+    baseline,
 ) -> CandlePatternsDTO:
     """A mesma regra do front: troca os padrões que terminam de `from_date` em diante."""
     kept = [p for p in current.patterns if from_date is not None and p.end < from_date]
-    return CandlePatternsDTO(patterns=[*kept, *patterns], stats=stats)
+    return CandlePatternsDTO(
+        patterns=[*kept, *patterns], stats=stats, baseline=baseline
+    )
 
 
 def test_the_incremental_patterns_equal_the_full_recalculation_every_day(
@@ -54,7 +60,9 @@ def test_the_incremental_patterns_equal_the_full_recalculation_every_day(
     for day in range(11, DAYS + 1):
         frame = prices.iloc[:day]
         update = build_candle_patterns_update(frame)
-        screen = merge_patterns(screen, update.from_date, update.patterns, update.stats)
+        screen = merge_patterns(
+            screen, update.from_date, update.patterns, update.stats, update.baseline
+        )
 
         assert screen == build_candle_patterns(frame), f"dia {day}"
 

@@ -106,6 +106,20 @@ def test_indicators_stored_without_the_order_lines_get_them_on(
     assert indicators["patterns"] is False
 
 
+def test_indicators_stored_without_the_pattern_strength_show_the_main_ones(
+    client: TestClient, stored: _FakeSettingsRepository
+) -> None:
+    stored.stored = {
+        **PREFERENCES,
+        "indicators": {"visible": [], "indecision_patterns": True},
+    }
+
+    indicators = client.get("/api/settings").json()["indicators"]
+
+    assert indicators["pattern_strength"] == "medium"
+    assert indicators["indecision_patterns"] is True
+
+
 def test_put_stores_the_order_lines_switch(
     client: TestClient, stored: _FakeSettingsRepository
 ) -> None:

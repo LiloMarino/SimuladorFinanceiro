@@ -42,9 +42,10 @@ export function valueOn(points: IndicatorPoint[] | null | undefined, day: string
   return points.find((point) => point.date === day)?.value ?? null;
 }
 
-/** O quadro fica à direita da mira e passa para a esquerda perto da borda. */
+/** O quadro fica à direita da mira, passa para a esquerda perto da borda e nunca sai do gráfico. */
 export function popLeft({ x, width }: { x: number; width: number }, popWidth: number) {
-  return x + 16 + popWidth > width ? x - 16 - popWidth : x + 16;
+  const left = x + 16 + popWidth > width ? x - 16 - popWidth : x + 16;
+  return Math.max(0, Math.min(left, width - popWidth));
 }
 
 /** O valor do dia, ou quando o indicador aparece se o histórico ainda é curto. */

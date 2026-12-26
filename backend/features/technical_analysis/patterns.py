@@ -33,6 +33,7 @@ from backend.core.dto.candle_patterns import (
     CandlePatternDTO,
     CandlePatternsDTO,
     CandlePatternsUpdateDTO,
+    PatternBaselineDTO,
     PatternDirection,
     PatternStatsDTO,
 )
@@ -465,14 +466,22 @@ def outcome(frame: pd.DataFrame, occurrence: Occurrence) -> float | None:
     return None if np.isnan(change) else change
 
 
+def _baseline(changes: npt.NDArray[np.float64]) -> PatternBaselineDTO:
+    """Conta os pregões do histórico que subiram e caíram; zero e NaN ficam fora, como no placar."""
+    up = int(np.count_nonzero(changes > 0))
+    down = int(np.count_nonzero(changes < 0))
+    return PatternBaselineDTO(checked=up + down, up=up, down=down)
+
+
 def build_candle_patterns(
     frame: pd.DataFrame, since: date | None = None
 ) -> CandlePatternsDTO:
-    """Os padrões do histórico e o placar de cada um; `since` limita a lista, o placar é sempre inteiro."""
+    """Os padrões do histórico, o placar de cada um e a base; `since` limita só a lista."""
     marks = _marks(frame)
     ends = np.flatnonzero(marks >= 0)
     rules = marks[ends]
-    changes = _changes(frame)[ends]
+    every_change = _changes(frame)
+    changes = every_change[ends]
     # Positivo é acerto e negativo é erro; zero (sem lado ou sem variação) e NaN (sem
     # desfecho) ficam fora do placar
     moves = changes * _SIGNS[rules]
@@ -505,6 +514,7 @@ def build_candle_patterns(
             PatternStatsDTO(code=code, checked=int(checked[i]), hits=int(hits[i]))
             for i, code in enumerate(PATTERNS)
         ],
+        baseline=_baseline(every_change),
     )
 
 
@@ -514,11 +524,15 @@ def build_candle_patterns_update(frame: pd.DataFrame) -> CandlePatternsUpdateDTO
     pregões é novo ou acabou de ganhar o desfecho; os mais antigos já estão fechados.
     """
     if not len(frame):
+        empty = build_candle_patterns(frame)
         return CandlePatternsUpdateDTO(
-            from_date=None, patterns=[], stats=build_candle_patterns(frame).stats
+            from_date=None, patterns=[], stats=empty.stats, baseline=empty.baseline
         )
     from_date = frame.index[max(len(frame) - OUTCOME_SESSIONS - 1, 0)].date()
     recent = build_candle_patterns(frame, since=from_date)
     return CandlePatternsUpdateDTO(
-        from_date=from_date, patterns=recent.patterns, stats=recent.stats
+        from_date=from_date,
+        patterns=recent.patterns,
+        stats=recent.stats,
+        baseline=recent.baseline,
     )

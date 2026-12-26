@@ -148,25 +148,30 @@ describe("padrões de vela do aviso", () => {
     hit,
   });
 
-  it("troca os padrões do período reavaliado e leva as estatísticas", () => {
+  const baseline = { checked: 0, up: 0, down: 0 };
+
+  it("troca os padrões do período reavaliado e leva as estatísticas e a base", () => {
     const current: CandlePatterns = {
       patterns: [pattern("2024-01-01", true), pattern("2024-01-04"), pattern("2024-01-05")],
       stats: [],
+      baseline,
     };
     const update: PatternsEvent = {
       from_date: "2024-01-04",
       patterns: [pattern("2024-01-04", true), pattern("2024-01-08")],
       stats: [{ code: "doji", checked: 3, hits: 2 }],
+      baseline: { checked: 40, up: 21, down: 19 },
     };
     const merged = mergePatternsUpdate(current, update);
     expect(merged.patterns.map((p) => p.end)).toEqual(["2024-01-01", "2024-01-04", "2024-01-08"]);
     expect(merged.patterns[1]?.hit).toBe(true);
     expect(merged.stats).toEqual(update.stats);
+    expect(merged.baseline).toEqual(update.baseline);
   });
 
   it("sem data de corte o aviso traz tudo", () => {
-    const current: CandlePatterns = { patterns: [pattern("2024-01-01")], stats: [] };
-    const merged = mergePatternsUpdate(current, { from_date: null, patterns: [], stats: [] });
+    const current: CandlePatterns = { patterns: [pattern("2024-01-01")], stats: [], baseline };
+    const merged = mergePatternsUpdate(current, { from_date: null, patterns: [], stats: [], baseline });
     expect(merged.patterns).toEqual([]);
   });
 });

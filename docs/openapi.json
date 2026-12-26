@@ -23086,13 +23086,17 @@
             },
             "type": "array",
             "title": "Stats"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/PatternBaselineDTO"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "patterns",
-          "stats"
+          "stats",
+          "baseline"
         ],
         "title": "CandlePatternsDTO",
         "description": "A lista e as estatísticas contam o histórico inteiro até a data da simulação."
@@ -23124,6 +23128,9 @@
             },
             "type": "array",
             "title": "Stats"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/PatternBaselineDTO"
           }
         },
         "additionalProperties": false,
@@ -23131,10 +23138,11 @@
         "required": [
           "from_date",
           "patterns",
-          "stats"
+          "stats",
+          "baseline"
         ],
         "title": "CandlePatternsUpdateDTO",
-        "description": "O que o último pregão muda nos padrões: os que terminam a partir de `from_date` (os recém-\nformados e os que ganharam desfecho) e as estatísticas inteiras. Quem tem a lista troca\nnela tudo o que termina de `from_date` em diante por `patterns`."
+        "description": "O que o último pregão muda nos padrões: os que terminam a partir de `from_date` (os recém-\nformados e os que ganharam desfecho), as estatísticas e a base inteiras. Quem tem a lista\ntroca nela tudo o que termina de `from_date` em diante por `patterns`."
       },
       "CapitalSaleOptionDTO": {
         "properties": {
@@ -39022,6 +39030,10 @@
             "title": "Patterns",
             "default": true
           },
+          "pattern_strength": {
+            "$ref": "#/components/schemas/PatternStrength",
+            "default": "medium"
+          },
           "indecision_patterns": {
             "type": "boolean",
             "title": "Indecision Patterns",
@@ -39079,6 +39091,10 @@
             "title": "Patterns",
             "default": true
           },
+          "pattern_strength": {
+            "$ref": "#/components/schemas/PatternStrength",
+            "default": "medium"
+          },
           "indecision_patterns": {
             "type": "boolean",
             "title": "Indecision Patterns",
@@ -39096,6 +39112,7 @@
           "visible",
           "params",
           "patterns",
+          "pattern_strength",
           "indecision_patterns",
           "orders"
         ],
@@ -45950,6 +45967,31 @@
         ],
         "title": "PatrimonialHistoryDTO"
       },
+      "PatternBaselineDTO": {
+        "properties": {
+          "checked": {
+            "type": "integer",
+            "title": "Checked"
+          },
+          "up": {
+            "type": "integer",
+            "title": "Up"
+          },
+          "down": {
+            "type": "integer",
+            "title": "Down"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "checked",
+          "up",
+          "down"
+        ],
+        "title": "PatternBaselineDTO",
+        "description": "O que o preço fez nos 5 pregões seguintes a um pregão qualquer: a base de comparação dos padrões."
+      },
       "PatternDirection": {
         "type": "string",
         "enum": [
@@ -45980,6 +46022,14 @@
           "hits"
         ],
         "title": "PatternStatsDTO"
+      },
+      "PatternStrength": {
+        "type": "string",
+        "enum": [
+          "strong",
+          "medium",
+          "all"
+        ]
       },
       "PauseReason": {
         "type": "string",
@@ -53074,6 +53124,7 @@
                 "stochastic_k": 14
               },
               "patterns": true,
+              "pattern_strength": "medium",
               "indecision_patterns": false,
               "orders": true
             }

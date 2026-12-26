@@ -67,20 +67,31 @@ class PatternStatsDTO(BaseDTO):
     hits: int
 
 
+class PatternBaselineDTO(BaseDTO):
+    """O que o preço fez nos 5 pregões seguintes a um pregão qualquer: a base de comparação dos padrões."""
+
+    # Pregões com desfecho e com variação diferente de zero
+    checked: int
+    up: int
+    down: int
+
+
 class CandlePatternsDTO(BaseDTO):
     """A lista e as estatísticas contam o histórico inteiro até a data da simulação."""
 
     patterns: list[CandlePatternDTO]
     stats: list[PatternStatsDTO]
+    baseline: PatternBaselineDTO
 
 
 class CandlePatternsUpdateDTO(BaseDTO):
     """
     O que o último pregão muda nos padrões: os que terminam a partir de `from_date` (os recém-
-    formados e os que ganharam desfecho) e as estatísticas inteiras. Quem tem a lista troca
-    nela tudo o que termina de `from_date` em diante por `patterns`.
+    formados e os que ganharam desfecho), as estatísticas e a base inteiras. Quem tem a lista
+    troca nela tudo o que termina de `from_date` em diante por `patterns`.
     """
 
     from_date: date | None
     patterns: list[CandlePatternDTO]
     stats: list[PatternStatsDTO]
+    baseline: PatternBaselineDTO

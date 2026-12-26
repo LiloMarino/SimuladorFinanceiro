@@ -7547,12 +7547,13 @@ export interface components {
             patterns: components["schemas"]["CandlePatternDTO"][];
             /** Stats */
             stats: components["schemas"]["PatternStatsDTO"][];
+            baseline: components["schemas"]["PatternBaselineDTO"];
         };
         /**
          * CandlePatternsUpdateDTO
          * @description O que o último pregão muda nos padrões: os que terminam a partir de `from_date` (os recém-
-         *     formados e os que ganharam desfecho) e as estatísticas inteiras. Quem tem a lista troca
-         *     nela tudo o que termina de `from_date` em diante por `patterns`.
+         *     formados e os que ganharam desfecho), as estatísticas e a base inteiras. Quem tem a lista
+         *     troca nela tudo o que termina de `from_date` em diante por `patterns`.
          */
         CandlePatternsUpdateDTO: {
             /** From Date */
@@ -7561,6 +7562,7 @@ export interface components {
             patterns: components["schemas"]["CandlePatternDTO"][];
             /** Stats */
             stats: components["schemas"]["PatternStatsDTO"][];
+            baseline: components["schemas"]["PatternBaselineDTO"];
         };
         /**
          * CapitalSaleOptionDTO
@@ -12994,6 +12996,8 @@ export interface components {
              * @default true
              */
             patterns: boolean;
+            /** @default medium */
+            pattern_strength: components["schemas"]["PatternStrength"];
             /**
              * Indecision Patterns
              * @default false
@@ -13046,6 +13050,8 @@ export interface components {
              * @default true
              */
             patterns: boolean;
+            /** @default medium */
+            pattern_strength: components["schemas"]["PatternStrength"];
             /**
              * Indecision Patterns
              * @default false
@@ -15452,6 +15458,18 @@ export interface components {
                 [key: string]: string;
             } | null;
         };
+        /**
+         * PatternBaselineDTO
+         * @description O que o preço fez nos 5 pregões seguintes a um pregão qualquer: a base de comparação dos padrões.
+         */
+        PatternBaselineDTO: {
+            /** Checked */
+            checked: number;
+            /** Up */
+            up: number;
+            /** Down */
+            down: number;
+        };
         /** @enum {string} */
         PatternDirection: "up" | "down" | "neutral";
         /** PatternStatsDTO */
@@ -15462,6 +15480,8 @@ export interface components {
             /** Hits */
             hits: number;
         };
+        /** @enum {string} */
+        PatternStrength: "strong" | "medium" | "all";
         /**
          * PauseReason
          * @description Por que a partida está parada; o host pausa, e o calendário do governo também.
@@ -17884,6 +17904,7 @@ export interface components {
              *         "stochastic_k": 14
              *       },
              *       "patterns": true,
+             *       "pattern_strength": "medium",
              *       "indecision_patterns": false,
              *       "orders": true
              *     }

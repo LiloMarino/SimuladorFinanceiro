@@ -373,6 +373,16 @@ def test_neutral_patterns_never_count_as_checked():
     assert any(p.code == "doji" and p.change_5d is not None for p in result.patterns)
 
 
+def test_the_baseline_counts_every_session_with_an_outcome():
+    # Só os três primeiros pregões têm um 5º pregão à frente: um sobe, um cai e um empata
+    candles = frame(flat(10, 10, 10, 10, 10, 11, 9, 10))
+
+    baseline = build_candle_patterns(candles).baseline
+
+    assert (baseline.checked, baseline.up, baseline.down) == (2, 1, 1)
+    assert build_candle_patterns_update(candles).baseline == baseline
+
+
 @pytest.mark.parametrize("sessions", range(7))
 def test_an_asset_with_few_sessions_has_patterns_calculated(sessions: int):
     # A cota de uma gestora recém-fundada começa sem histórico e ganha uma vela por pregão

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PATTERN_INFO, type PatternSide } from "./candle-patterns";
+import { PATTERN_INFO, RELIABILITY_LABEL, type PatternSide } from "./candle-patterns";
 import { candleBoxes, DRAWING_WIDTH } from "./pattern-geometry";
 
 const pages = import.meta.glob<string>("../../../docs/docs/referencia/indicadores-tecnicos.md", {
@@ -10,24 +10,25 @@ const pages = import.meta.glob<string>("../../../docs/docs/referencia/indicadore
 
 const DOCS_SIDE: Record<PatternSide, string> = { up: "Alta", down: "Baixa", neutral: "Nenhum (indecisão)" };
 
-/** As linhas da tabela "Padrão | Velas | Sugere" da documentação, com o número de velas sem o complemento. */
+/** As linhas da tabela de padrões da documentação, com o número de velas sem o complemento. */
 function documentedPatterns() {
-  const [, table = ""] = Object.values(pages).join("").split("| Padrão | Velas | Sugere |");
+  const [, table = ""] = Object.values(pages).join("").split("| Padrão | Velas | Sugere | Confiabilidade nos livros |");
   const [rows = ""] = table.trimStart().split(/\r?\n\r?\n/);
   return rows
     .split(/\r?\n/)
     .slice(1)
     .map((row) => row.split("|").map((cell) => cell.trim()))
-    .map(([, name, candles = "", side]) => ({ name, candles: parseInt(candles), side }));
+    .map(([, name, candles = "", side, reliability]) => ({ name, candles: parseInt(candles), side, reliability }));
 }
 
 describe("fichas dos padrões de vela", () => {
   it("a tabela da documentação tem os mesmos padrões, na mesma ordem", () => {
     expect(documentedPatterns()).toEqual(
-      Object.values(PATTERN_INFO).map(({ name, candles, side }) => ({
+      Object.values(PATTERN_INFO).map(({ name, candles, side, reliability }) => ({
         name,
         candles: candles.length,
         side: DOCS_SIDE[side],
+        reliability: RELIABILITY_LABEL[reliability],
       })),
     );
   });

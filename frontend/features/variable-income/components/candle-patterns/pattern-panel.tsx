@@ -4,14 +4,26 @@ import { Button } from "@/shared/components/ui/button";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
 import { Switch } from "@/shared/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { usePatternCatalog } from "@/shared/hooks/usePatternCatalog";
-import type { CandlePattern } from "@/types";
+import type { CandlePattern, IndicatorSettings } from "@/types";
 import { LayerTrigger } from "../layer-trigger";
 import { PatternList } from "./pattern-list";
+
+type PatternStrength = IndicatorSettings["pattern_strength"];
+
+/** As escolhas de "Quais mostrar", cada uma com a frequência com que as marcas aparecem. */
+const STRENGTHS: { value: PatternStrength; label: string; description: string }[] = [
+  { value: "strong", label: "Fortes", description: "Só os de confiabilidade alta, cerca de 1 a cada 16 velas" },
+  { value: "medium", label: "Principais", description: "Confiabilidade média e alta, cerca de 1 a cada 9 velas" },
+  { value: "all", label: "Todos", description: "Qualquer confiabilidade, cerca de 1 a cada 5 velas" },
+];
 
 interface PatternPanelProps {
   enabled: boolean;
   onEnabledChange: (enabled: boolean) => void;
+  strength: PatternStrength;
+  onStrengthChange: (strength: PatternStrength) => void;
   indecision: boolean;
   onIndecisionChange: (indecision: boolean) => void;
   /** Os padrões do período, contados no botão com a camada ligada */
@@ -26,6 +38,8 @@ interface PatternPanelProps {
 export function PatternPanel({
   enabled,
   onEnabledChange,
+  strength,
+  onStrengthChange,
   indecision,
   onIndecisionChange,
   patterns,
@@ -35,6 +49,7 @@ export function PatternPanel({
 }: PatternPanelProps) {
   const catalog = usePatternCatalog();
   const count = enabled ? patterns.length : 0;
+  const chosen = STRENGTHS.find((option) => option.value === strength);
   return (
     <Popover>
       {layer ? (
@@ -60,6 +75,25 @@ export function PatternPanel({
               <FieldDescription>Formas que costumam anteceder alta ou baixa</FieldDescription>
             </FieldContent>
             <Switch id="candle-patterns-layer" size="sm" checked={enabled} onCheckedChange={onEnabledChange} />
+          </Field>
+          <Field data-disabled={!enabled}>
+            <FieldLabel id="candle-patterns-strength">Quais mostrar</FieldLabel>
+            <ToggleGroup
+              variant="segmented"
+              size="sm"
+              fill
+              aria-labelledby="candle-patterns-strength"
+              disabled={!enabled}
+              value={[strength]}
+              onValueChange={(values) => values[0] && onStrengthChange(values[0] as PatternStrength)}
+            >
+              {STRENGTHS.map((option) => (
+                <ToggleGroupItem key={option.value} value={option.value}>
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <FieldDescription>{chosen?.description}</FieldDescription>
           </Field>
           <Field orientation="horizontal" data-disabled={!enabled}>
             <FieldContent>

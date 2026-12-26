@@ -3,15 +3,17 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Progress } from "@/shared/components/ui/progress";
 import { cn } from "@/shared/lib/utils";
 import { displaySignedPercent } from "@/shared/lib/utils/display";
-import type { CandlePattern, PatternStats } from "@/types";
-import { PATTERN_INFO, SIDE_LABEL } from "@/shared/lib/candle-patterns";
-import { displayPatternDays, hitRate } from "@/shared/lib/pattern-view";
+import type { CandlePattern, CandlePatterns, PatternStats } from "@/types";
+import { PATTERN_INFO, RELIABILITY_LABEL, SIDE_LABEL } from "@/shared/lib/candle-patterns";
+import { baselineComparison, displayPatternDays, hitRate } from "@/shared/lib/pattern-view";
 import { PatternDrawing } from "@/shared/components/candle-patterns/pattern-drawing";
 
 interface PatternCardProps {
   ticker: string;
   pattern: CandlePattern;
   stats: PatternStats;
+  /** O que o preço fez depois de um pregão qualquer do ativo */
+  baseline: CandlePatterns["baseline"] | undefined;
   /** O padrão fecha hoje; o dia vem escrito como "Hoje". */
   today: boolean;
   className?: string;
@@ -19,7 +21,7 @@ interface PatternCardProps {
 }
 
 /** O que o padrão é, o que sugere e quanto o histórico do ativo deu razão a ele. */
-export function PatternCard({ ticker, pattern, stats, today, className, style }: PatternCardProps) {
+export function PatternCard({ ticker, pattern, stats, baseline, today, className, style }: PatternCardProps) {
   const info = PATTERN_INFO[pattern.code];
   const side = SIDE_LABEL[pattern.direction];
   const days = displayPatternDays(pattern);
@@ -45,8 +47,15 @@ export function PatternCard({ ticker, pattern, stats, today, className, style }:
         </div>
       </div>
       <span>{info.summary}</span>
+      {/* Confiabilidade */}
+      <span>
+        Confiabilidade nos livros: <b>{RELIABILITY_LABEL[info.reliability]}</b>{" "}
+        <span className="text-xs text-muted-foreground">(tradição, não acerto medido)</span>
+      </span>
 
-      {pattern.direction !== "neutral" && <HistoryBlock ticker={ticker} stats={stats} side={pattern.direction} />}
+      {pattern.direction !== "neutral" && (
+        <HistoryBlock ticker={ticker} stats={stats} baseline={baseline} side={pattern.direction} />
+      )}
 
       {/* Desta vez */}
       <div className="flex items-center justify-between border-t pt-2">
@@ -66,12 +75,14 @@ function badgeVariant(side: CandlePattern["direction"]) {
 interface HistoryBlockProps {
   ticker: string;
   stats: PatternStats;
+  baseline: CandlePatterns["baseline"] | undefined;
   side: "up" | "down";
 }
 
 /** "E se ele acertou?": a taxa do histórico, ou o aviso de amostra pequena. */
-function HistoryBlock({ ticker, stats, side }: HistoryBlockProps) {
+function HistoryBlock({ ticker, stats, baseline, side }: HistoryBlockProps) {
   const rate = hitRate(stats);
+  const comparison = baseline ? baselineComparison(stats, baseline, side) : null;
   const went = side === "up" ? "subiu" : "caiu";
 
   if (rate === null) {
@@ -99,13 +110,12 @@ function HistoryBlock({ ticker, stats, side }: HistoryBlockProps) {
     );
   }
 
-  const misses = stats.checked - stats.hits;
   return (
     <div className="grid gap-1.5">
       <span className="text-xs font-medium text-muted-foreground">E se ele acertou?</span>
       <span>
-        No histórico da {ticker} até hoje, apareceu <b className="font-mono">{displayCount(stats.checked)}</b> vezes; em{" "}
-        <b className="font-mono">{displayCount(stats.hits)}</b> o preço {went} nos 5 pregões seguintes.
+        Na {ticker}, o preço {went} nos 5 pregões seguintes em <b className="font-mono">{displayCount(stats.hits)}</b>{" "}
+        das <b className="font-mono">{displayCount(stats.checked)}</b> vezes em que apareceu.
       </span>
       <div className="flex items-center gap-2">
         <Progress
@@ -119,12 +129,22 @@ function HistoryBlock({ ticker, stats, side }: HistoryBlockProps) {
           {Math.round(rate * 100)}% de {displayCount(stats.checked)}
         </span>
       </div>
-      <span className="text-xs text-muted-foreground">
-        Padrão não é garantia: nas outras {displayCount(misses)} vezes, o preço foi para o outro lado.
-      </span>
+      {comparison && (
+        <span>
+          Depois de um dia qualquer, {went} em <b className="font-mono">{Math.round(comparison.rate * 100)}%</b> de{" "}
+          {displayCount(comparison.sessions)}. <b>{VERDICT_TEXT[comparison.verdict]}</b>
+        </span>
+      )}
     </div>
   );
 }
+
+const VERDICT_TEXT = {
+  better: "Aqui ele foi melhor que o acaso.",
+  worse: "Aqui ele foi pior que o acaso.",
+  same: "Aqui ele não fez diferença.",
+  luck: "Com essa amostra, a diferença pode ser só sorte.",
+};
 
 const displayCount = (value: number) => new Intl.NumberFormat("pt-BR").format(value);
 

@@ -5,7 +5,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/ui/dialog";
-import { PATTERN_INFO, SIDE_LABEL, type PatternSide } from "@/shared/lib/candle-patterns";
+import { InfoHint } from "@/shared/components/info-hint";
+import {
+  PATTERN_INFO,
+  RELIABILITY_HINT,
+  RELIABILITY_LABEL,
+  SIDE_LABEL,
+  type PatternSide,
+} from "@/shared/lib/candle-patterns";
 import { candleCount, cardNumber, CATALOG_ORDER, CATALOG_SECTIONS, neighbors, sectionPatterns } from "../lib/catalog";
 
 const SIDE_BADGE = { up: "success", down: "destructive", neutral: "secondary" } as const satisfies Record<
@@ -103,6 +110,7 @@ function PatternCard({ code, onSelect }: { code: CandlePatternCode; onSelect: (c
         </Badge>
         <span className="text-xs text-muted-foreground">{candleCount(code)}</span>
       </span>
+      <span className="text-xs text-muted-foreground">confiabilidade {RELIABILITY_LABEL[info.reliability]}</span>
     </button>
   );
 }
@@ -134,6 +142,10 @@ function PatternPage({
             <div className="flex flex-wrap items-center gap-2.5">
               <h3 className="text-[22px] font-bold">{info.name}</h3>
               <Badge variant={SIDE_BADGE[info.side]}>{SIDE_LABEL[info.side].card}</Badge>
+              <Badge variant="outline">Confiabilidade nos livros: {RELIABILITY_LABEL[info.reliability]}</Badge>
+              <InfoHint label="O que é a confiabilidade">
+                {RELIABILITY_HINT} O acerto de verdade em cada ação aparece no card do padrão, no gráfico.
+              </InfoHint>
             </div>
           </div>
           <div className="grid gap-1">
