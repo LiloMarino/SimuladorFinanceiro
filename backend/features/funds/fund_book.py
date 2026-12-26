@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
 from statistics import fmean
@@ -1347,12 +1347,25 @@ class FundBook:
             total=pool.total, free=free, offer_quotas_covered=covered
         )
 
-    def audiences_view(self, fund: Fund) -> FundAudiencesDTO | None:
-        """Como os dois públicos da sobra veem a gestora hoje; nulo na que ainda não negocia ou sem PL por cota."""
+    def audiences_view(
+        self, fund: Fund, distribution_rate: Decimal | None = None
+    ) -> FundAudiencesDTO | None:
+        """Como os dois públicos da sobra veem a gestora hoje; nulo na que ainda não negocia ou sem PL por cota.
+
+        Com `distribution_rate`, a visão é a de quem distribui essa parte do lucro, com o
+        rendimento já pago como está.
+        """
         nav = self._nav(fund)
         if not fund.listed or nav is None:
             return None
         reference = self._reference(fund, nav, self._engine.current_date)
+        if distribution_rate is not None:
+            costs = replace(
+                reference.audiences.costs, distribution=float(distribution_rate)
+            )
+            reference = replace(
+                reference, audiences=replace(reference.audiences, costs=costs)
+            )
         audiences, attracts = reference.audiences, reference.attracts
         others = [audience for audience in FundAudience if audience not in attracts]
         drag = audiences.drag(others[0]) if len(others) == 1 else None

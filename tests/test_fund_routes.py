@@ -64,6 +64,10 @@ class _Book:
     def closed(self, ticker: str) -> None:
         return None
 
+    def audiences_view(self, fund: object, distribution_rate: Decimal) -> None:
+        """A cota da gestora da Ana ainda não é negociada no mercado."""
+        return None
+
     def founding_blocked_until(self, user_id: int) -> date | None:
         return None
 
@@ -171,6 +175,7 @@ def with_funds() -> Iterator[TestClient]:
         ("post", "/api/funds/5/directed-issuance/refusal", None),
         ("delete", "/api/funds/5/directed-issuance", None),
         ("get", "/api/funds/5/directed-issuance/preview?quotas=10", None),
+        ("get", "/api/funds/5/distribution/preview?distribution_rate=0.5", None),
     ],
 )
 def test_every_route_is_refused_when_the_expansion_is_off(
@@ -207,8 +212,16 @@ def test_distribution_rate_outside_zero_to_one_hundred_percent_is_unprocessable(
     response = with_funds.put(
         "/api/funds/5/distribution", json={"distribution_rate": rate}
     )
+    preview = with_funds.get(
+        f"/api/funds/5/distribution/preview?distribution_rate={rate}"
+    )
 
-    assert response.status_code == 422
+    assert response.status_code == preview.status_code == 422
+
+
+def test_the_audiences_preview_of_a_fund_that_does_not_trade_yet_is_a_conflict():
+    with pytest.raises(ConflictError, match="negociada"):
+        _simulation(_Book()).preview_fund_audiences(ANA, 5, Decimal("0.5"))
 
 
 def test_performance_fee_above_the_match_ceiling_is_unprocessable(
@@ -243,6 +256,7 @@ def test_performance_fee_above_the_match_ceiling_is_unprocessable(
         ),
         ("delete", "/api/funds/5/directed-issuance", None),
         ("get", "/api/funds/5/directed-issuance/preview?quotas=10", None),
+        ("get", "/api/funds/5/distribution/preview?distribution_rate=0.5", None),
     ],
 )
 def test_only_the_manager_operates_the_fund(method: str, path: str, body: dict | None):

@@ -22,11 +22,11 @@ export function MetricHint({ metric, extra }: Props) {
 }
 
 /** Rótulo de coluna ou de card com a dica ao lado. */
-export function MetricLabel({ metric }: Props) {
+export function MetricLabel({ metric, extra }: Props) {
   return (
     <span className="inline-flex items-center gap-1">
       {metric.label}
-      <MetricHint metric={metric} />
+      <MetricHint metric={metric} extra={extra} />
     </span>
   );
 }

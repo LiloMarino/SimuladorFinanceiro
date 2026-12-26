@@ -188,7 +188,40 @@ def test_the_screen_shows_both_audiences_in_a_tie_and_none_without_performance(
     assert none.drag is None
 
 
+def test_the_preview_judges_the_fund_with_the_asked_distribution(
+    memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
+):
+    """Taxas em metade do teto: distribuir 95% afasta o crescimento, 50% empata e 0% o atrai."""
+    _performance(monkeypatch, "0.05")
+    setup = _issuable(memory)
+    fund = setup.book.get(TICKER)
+    fund.terms = fund.terms.model_copy(
+        update={
+            "management_fee": Decimal("0.01"),
+            "performance_fee": Decimal("0.10"),
+            "distribution_rate": Decimal("0.95"),
+        }
+    )
+
+    today = setup.book.audiences_view(fund)
+    tie = setup.book.audiences_view(fund, Decimal("0.5"))
+    none_paid = setup.book.audiences_view(fund, Decimal(0))
+
+    assert today is not None and tie is not None and none_paid is not None
+    assert (today.attracts, today.drag) == (
+        [FundAudience.INCOME],
+        FundAudienceDrag.DISTRIBUTION,
+    )
+    assert tie.attracts == [FundAudience.INCOME, FundAudience.GROWTH]
+    assert (none_paid.attracts, none_paid.drag) == (
+        [FundAudience.GROWTH],
+        FundAudienceDrag.SHORT_HISTORY,
+    )
+    assert fund.terms.distribution_rate == Decimal("0.95")
+
+
 def test_a_fund_that_does_not_trade_yet_has_no_audiences(memory: MemoryFunds):
     setup = _setup(memory)
 
     assert setup.book.audiences_view(setup.book.get(TICKER)) is None
+    assert setup.book.audiences_view(setup.book.get(TICKER), Decimal("0.5")) is None

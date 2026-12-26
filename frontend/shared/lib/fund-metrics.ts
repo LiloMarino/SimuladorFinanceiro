@@ -92,6 +92,18 @@ export const MARKET_PRICE: MetricInfo = {
   topic: "fund-premium",
 };
 
+export const RANKING_PRICE: MetricInfo = {
+  label: "Preço no ranking",
+  description: "Quanto a cota conta no patrimônio de quem a tem, no ranking inclusive",
+  definition:
+    "É o preço médio dos negócios dos últimos 20 pregões, em que cada um pesa pelas cotas negociadas: dia de muito negócio pesa mais. Ele fica no máximo 30% acima ou abaixo do patrimônio por cota. Sem negócio nos 20 pregões, é o próprio patrimônio por cota.",
+  example:
+    "Ex.: 100 cotas a R$ 110,00 num dia e 300 a R$ 130,00 no outro: (100 × 110 + 300 × 130) ÷ 400 = R$ 125,00. Com o patrimônio por cota em R$ 90,00, o máximo é R$ 117,00, e é quanto a cota conta.",
+  reading:
+    "Um negócio pequeno mexe pouco nele. Acima do patrimônio por cota, a cota conta no ranking por mais do que a gestora tem; abaixo, por menos.",
+  format: (value) => `${value}`,
+};
+
 export const MANAGEMENT_FEE: MetricInfo = {
   label: "Taxa de administração",
   description: "Uma parte do patrimônio que vai para o gestor todo mês, ganhe ou perca",

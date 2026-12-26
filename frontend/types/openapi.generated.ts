@@ -3832,6 +3832,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/funds/{fund_id}/distribution/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever o público das emissões com outra parte distribuída
+         * @description Quem o formador de mercado mais atrai se a gestora distribuir `distribution_rate` do lucro, com o rendimento já pago como está. Só o gestor consulta; não altera nada. Recusa com a cota ainda não negociada.
+         */
+        get: operations["preview_fund_audiences_api_funds__fund_id__distribution_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/funds/{fund_id}/distribution": {
         parameters: {
             query?: never;
@@ -10152,6 +10172,17 @@ export interface components {
             income_yield: number;
             /** Income Cdi */
             income_cdi: number;
+        };
+        /**
+         * FundAudiencesPreviewEventDTO
+         * @description O público das emissões com a parte distribuída do último pedido do gestor na gestora, só para ele.
+         */
+        FundAudiencesPreviewEventDTO: {
+            /** Distribution Rate */
+            distribution_rate: string;
+            preview: components["schemas"]["FundAudiencesDTO"] | null;
+            /** Refused */
+            refused: string | null;
         };
         /**
          * FundBuybackDTO
@@ -16966,6 +16997,7 @@ export interface components {
             fund_directed_preview: components["schemas"]["FundDirectedPreviewEventDTO"];
             fund_merge_preview: components["schemas"]["FundMergePreviewEventDTO"];
             fund_buyback_preview: components["schemas"]["FundBuybackPreviewEventDTO"];
+            fund_audiences_preview: components["schemas"]["FundAudiencesPreviewEventDTO"];
             corporate_events_update: components["schemas"]["AssetCorporateEventsDTO"];
             comanager_update: components["schemas"]["ComanagerEventDTO"];
             budget_update: components["schemas"]["BudgetDTO"];
@@ -29436,6 +29468,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FundBuybackPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_fund_audiences_api_funds__fund_id__distribution_preview_get: {
+        parameters: {
+            query: {
+                distribution_rate: number | string;
+            };
+            header?: never;
+            path: {
+                fund_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundAudiencesDTO"];
                 };
             };
             /** @description Unprocessable Content */

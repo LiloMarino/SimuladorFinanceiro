@@ -44,6 +44,7 @@ from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO, FixedIncome
 from backend.core.dto.fixed_income_projection import FixedIncomeQuoteDTO
 from backend.core.dto.fund import (
     FundAccountDTO,
+    FundAudiencesDTO,
     FundBuybackPreviewDTO,
     FundDirectedIssuancePreviewDTO,
     FundIssuancePreviewDTO,
@@ -256,6 +257,14 @@ class FundBuybackPreviewEventDTO(BaseDTO):
     quantity: int
     max_price: Decimal
     preview: FundBuybackPreviewDTO | None
+    refused: str | None
+
+
+class FundAudiencesPreviewEventDTO(BaseDTO):
+    """O público das emissões com a parte distribuída do último pedido do gestor na gestora, só para ele."""
+
+    distribution_rate: Decimal
+    preview: FundAudiencesDTO | None
     refused: str | None
 
 
@@ -757,6 +766,7 @@ class RealtimeEventCatalog(BaseDTO):
     fund_directed_preview: FundDirectedPreviewEventDTO
     fund_merge_preview: FundMergePreviewEventDTO
     fund_buyback_preview: FundBuybackPreviewEventDTO
+    fund_audiences_preview: FundAudiencesPreviewEventDTO
     corporate_events_update: AssetCorporateEventsDTO
     comanager_update: ComanagerEventDTO
     budget_update: BudgetDTO

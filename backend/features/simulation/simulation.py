@@ -72,6 +72,7 @@ from backend.core.dto.fund import (
     FundAssemblyDTO,
     FundAssemblyFeeProposalRequest,
     FundAssemblyVoteRequest,
+    FundAudiencesDTO,
     FundBuybackDTO,
     FundBuybackPreviewDTO,
     FundBuybackRequest,
@@ -2481,6 +2482,19 @@ class Simulation:
     ) -> FundBuybackPreviewDTO:
         fund = self._managed_fund(player, fund_id)
         return self._fund_previews(player).buyback(fund, Decimal(quantity), max_price)
+
+    @synchronized
+    def preview_fund_audiences(
+        self, player: PlayerDTO, fund_id: int, distribution_rate: Decimal
+    ) -> FundAudiencesDTO:
+        """O público das emissões com outra parte distribuída; o gestor o consulta também durante a presidência, como a aba dele."""
+        fund = self._managed_fund(player, fund_id, frozen_ok=True)
+        view = self._ensure_funds().audiences_view(fund, distribution_rate)
+        if view is None:
+            raise ConflictError(
+                "O público das emissões aparece depois que a cota é negociada no mercado."
+            )
+        return view
 
     @synchronized
     def watch_fund_preview[T: BaseDTO](

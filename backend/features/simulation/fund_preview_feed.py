@@ -1,7 +1,7 @@
 """
 Os avisos das prévias de operação da gestora (emissão, subscrição, oferta dirigida,
-incorporação e recompra): o servidor entrega a prévia recalculada, ou o motivo da recusa, a
-quem ainda tem o diálogo aberto.
+incorporação, recompra e público das emissões): o servidor entrega a prévia recalculada, ou o
+motivo da recusa, a quem ainda a tem aberta.
 
 Cada prévia deriva do pedido do cliente (assinatura com parâmetro): a rota HTTP responde na
 hora e registra o último pedido dele na gestora; ao fechar a operação em curso, o servidor
@@ -22,6 +22,7 @@ from fastapi import HTTPException
 
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.fund import (
+    FundAudiencesDTO,
     FundBuybackPreviewDTO,
     FundDirectedIssuancePreviewDTO,
     FundIssuancePreviewDTO,
@@ -32,6 +33,7 @@ from backend.core.dto.player import PlayerDTO
 from backend.core.runtime.user_manager import UserManager
 from backend.features.realtime.client_requests import ClientRequests
 from backend.features.realtime.schemas import (
+    FundAudiencesPreviewEventDTO,
     FundBuybackPreviewEventDTO,
     FundDirectedPreviewEventDTO,
     FundIssuancePreviewEventDTO,
@@ -57,7 +59,7 @@ class FundPreviewKind[T: BaseDTO]:
 
     # Prefixo do evento `{prefix}:{fund_id}`
     prefix: str
-    # Os parâmetros do pedido (quantidade, preço, gestora incorporada) viram o resultado da prévia
+    # Os parâmetros do pedido (quantidade, preço, gestora incorporada, parte distribuída) viram o resultado da prévia
     compute: Callable[[Simulation, PlayerDTO, int, tuple], T]
     # Monta o aviso com os parâmetros do pedido e a prévia ou o motivo da recusa
     event: Callable[[tuple, T | None, str | None], BaseDTO]
@@ -115,12 +117,21 @@ BUYBACK = FundPreviewKind[FundBuybackPreviewDTO](
     reads_fund_cash=True,
 )
 
+AUDIENCES = FundPreviewKind[FundAudiencesDTO](
+    "fund_audiences_preview",
+    lambda sim, player, fund_id, p: sim.preview_fund_audiences(player, fund_id, p[0]),
+    lambda p, preview, refused: FundAudiencesPreviewEventDTO(
+        distribution_rate=p[0], preview=preview, refused=refused
+    ),
+)
+
 KINDS: tuple[FundPreviewKind[Any], ...] = (
     ISSUANCE,
     SUBSCRIPTION,
     DIRECTED,
     MERGE,
     BUYBACK,
+    AUDIENCES,
 )
 
 

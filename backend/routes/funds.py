@@ -7,10 +7,12 @@ from fastapi import APIRouter, Path, Query, Response, status
 from backend.core import repository
 from backend.core.dto.fund import (
     ClosedFundSummaryDTO,
+    DistributionRate,
     FundAccountDTO,
     FundAssemblyConveneRequest,
     FundAssemblyFeeProposalRequest,
     FundAssemblyVoteRequest,
+    FundAudiencesDTO,
     FundBuybackDTO,
     FundBuybackPreviewDTO,
     FundBuybackRequest,
@@ -53,6 +55,7 @@ from backend.core.dto.strategy import (
 from backend.core.repository.strategy import LogFilter
 from backend.features.funds.leverage_limit import leverage_rules
 from backend.features.simulation.fund_preview_feed import (
+    AUDIENCES,
     BUYBACK,
     DIRECTED,
     ISSUANCE,
@@ -617,6 +620,23 @@ def preview_fund_buyback(
 ):
     return simulation.watch_fund_preview(
         BUYBACK, player, fund_id, (quantity, max_price)
+    )
+
+
+@funds_router.get(
+    "/{fund_id}/distribution/preview",
+    response_model=FundAudiencesDTO,
+    summary="Prever o público das emissões com outra parte distribuída",
+    description="Quem o formador de mercado mais atrai se a gestora distribuir `distribution_rate` do lucro, com o rendimento já pago como está. Só o gestor consulta; não altera nada. Recusa com a cota ainda não negociada.",
+)
+def preview_fund_audiences(
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    fund_id: int,
+    distribution_rate: Annotated[DistributionRate, Query()],
+):
+    return simulation.watch_fund_preview(
+        AUDIENCES, player, fund_id, (distribution_rate,)
     )
 
 

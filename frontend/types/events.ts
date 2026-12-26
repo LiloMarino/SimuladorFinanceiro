@@ -147,5 +147,7 @@ export type SimulationEvents = {
 } & {
   [K in `fund_buyback_preview:${string}`]: RealtimeEventCatalog["fund_buyback_preview"];
 } & {
+  [K in `fund_audiences_preview:${string}`]: RealtimeEventCatalog["fund_audiences_preview"];
+} & {
   [K in `corporate_events_update:${string}`]: RealtimeEventCatalog["corporate_events_update"];
 };

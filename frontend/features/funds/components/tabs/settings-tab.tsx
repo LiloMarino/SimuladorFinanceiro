@@ -20,12 +20,16 @@ import { FundLeverageCard } from "../fund-leverage-card";
 
 const MARK_GAP = 12;
 
+/** A parte distribuída já pedida, ou a de hoje sem pedido pendente, em pontos. */
+const requestedPoints = (fund: FundDetails) => rateToPoints(fund.pending_distribution_rate ?? fund.distribution_rate);
+
+type DistributionCardProps = { fund: FundDetails; points: number; onPointsChange: (points: number) => void };
+
 /** O card "Parte do lucro distribuída": a régua, o que ela muda por cota e o botão de salvar. */
-function DistributionCard({ fund }: { fund: FundDetails }) {
+function DistributionCard({ fund, points, onPointsChange }: DistributionCardProps) {
   const plan = fund.distribution;
   const today = rateToPoints(fund.distribution_rate);
-  const start = rateToPoints(fund.pending_distribution_rate ?? fund.distribution_rate);
-  const [points, setPoints] = useState(start);
+  const start = requestedPoints(fund);
   const setDistribution = useSetFundDistribution(fund.id);
 
   // O rendimento é dividido entre todas as cotas em circulação, as do formador de mercado inclusive
@@ -69,7 +73,7 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
             max={100}
             step={DISTRIBUTION_STEP}
             value={points}
-            onValueChange={setPoints}
+            onValueChange={onPointsChange}
             marks={marks}
           />
         </div>
@@ -77,11 +81,13 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
         {/* Prévia por cota */}
         <div>
           <KeyValueRow
-            label={`Com o lucro de ${displayMonthName(plan.cum_date_on)} até hoje`}
+            label={`${profit < 0 ? "Prejuízo" : "Lucro"} de ${displayMonthName(plan.cum_date_on)} até hoje`}
             value={displayMoney(plan.realized_profit)}
           />
           <KeyValueRow label={`Hoje, com ${today}%`} value={`${displayMoney(perQuotaAt(today))} por cota`} />
-          <KeyValueRow label={`Com ${points}%`} value={`${displayMoney(perQuotaAt(points))} por cota`} />
+          {points !== today && (
+            <KeyValueRow label={`Com ${points}%`} value={`${displayMoney(perQuotaAt(points))} por cota`} />
+          )}
           <KeyValueRow label="Fica no caixa" value={`+${displayMoney(stays)} por cota`} total />
         </div>
 
@@ -101,13 +107,16 @@ type SettingsTabProps = { fund: FundDetails; actions: Pick<FundTabActions, "open
 
 /** As configurações do gestor: as taxas, a parte do lucro distribuída, o tipo de risco e o resumo do automático da carteira. */
 export function SettingsTab({ fund, actions }: SettingsTabProps) {
+  // A régua da parte distribuída é lida também pela prévia dos públicos, ao lado dela
+  const [points, setPoints] = useState(() => requestedPoints(fund));
+
   return (
     <div className="grid items-start gap-5 pt-3 xl:grid-cols-2">
       <FundFeesCard fund={fund} onChange={() => actions.open("fees")} />
-      <DistributionCard fund={fund} />
       <FundLeverageCard fund={fund} onChangeType={() => actions.open("risk")} />
-      <div className="empty:hidden xl:col-span-2">
-        <FundAudiencesCard fund={fund} />
+      <DistributionCard fund={fund} points={points} onPointsChange={setPoints} />
+      <div className="empty:hidden">
+        <FundAudiencesCard fund={fund} draft={points} />
       </div>
       <div className="xl:col-span-2">
         <FundAutomaticSummary fund={fund} />

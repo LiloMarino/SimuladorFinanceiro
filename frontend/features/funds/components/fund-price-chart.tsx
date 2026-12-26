@@ -1,9 +1,10 @@
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FundSection } from "@/shared/components/fund-section";
-import { SeriesLegend } from "@/shared/components/series-legend";
+import { KeyValueRow } from "@/shared/components/key-value-row";
+import { MetricLabel } from "@/shared/components/metric-hint";
+import { SeriesLegend, type SeriesLegendItem } from "@/shared/components/series-legend";
 import { CHART_TICK } from "@/shared/lib/chart-text";
-import { MARKET_PRICE } from "@/shared/lib/fund-metrics";
-import { cn } from "@/shared/lib/utils";
+import { MARKET_PRICE, NAV_PER_QUOTA, RANKING_PRICE } from "@/shared/lib/fund-metrics";
 import {
   displayMoney,
   displayNumber,
@@ -13,7 +14,7 @@ import {
 } from "@/shared/lib/utils/display";
 import type { ClosedFund, FundDetails } from "@/types";
 
-/** O preço de ranking fica 30% acima ou abaixo do patrimônio por cota. */
+/** O preço no ranking fica até 30% acima ou abaixo do patrimônio por cota. */
 const RANKING_BAND_FRACTION = 0.3;
 
 type Row = {
@@ -39,23 +40,8 @@ function toRows(series: FundDetails["series"]): Row[] {
   });
 }
 
-function LegendDot({ color, label }: { color: string; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span className={cn("size-2.5 rounded-full", color)} />
-      {label}
-    </span>
-  );
-}
-
-type PriceChartProps = {
-  rows: Row[];
-  /** Com o preço de ranking e a faixa dele */
-  ranking?: boolean;
-};
-
-/** O preço no mercado e o patrimônio por cota, dia a dia. */
-function PriceChart({ rows, ranking = false }: PriceChartProps) {
+/** O preço no mercado, o patrimônio por cota e o preço no ranking com a faixa dele, dia a dia. */
+function PriceChart({ rows }: { rows: Row[] }) {
   if (rows.length < 2) {
     return (
       <p className="py-10 text-center text-[13px] text-muted-foreground">
@@ -97,47 +83,42 @@ function PriceChart({ rows, ranking = false }: PriceChartProps) {
                 <span className="font-mono font-semibold">
                   {MARKET_PRICE.label}: {row.price === null ? "sem negócio" : displayMoney(row.price)}
                 </span>
-                <span className="font-mono text-muted-foreground">Patrimônio por cota: {displayMoney(row.nav)}</span>
-                {ranking && (
-                  <span className="font-mono text-muted-foreground">
-                    Preço de ranking: {row.ranking === null ? "—" : displayMoney(row.ranking)}
-                  </span>
-                )}
+                <span className="font-mono text-muted-foreground">
+                  {NAV_PER_QUOTA.label}: {displayMoney(row.nav)}
+                </span>
+                <span className="font-mono text-muted-foreground">
+                  {RANKING_PRICE.label}: {row.ranking === null ? "—" : displayMoney(row.ranking)}
+                </span>
               </div>
             );
           }}
         />
-        {ranking && (
-          <Area
-            dataKey="band"
-            type="linear"
-            stroke="none"
-            fill="var(--fund)"
-            fillOpacity={0.08}
-            isAnimationActive={false}
-          />
-        )}
+        <Area
+          dataKey="band"
+          type="linear"
+          stroke="none"
+          fill="var(--fund)"
+          fillOpacity={0.08}
+          isAnimationActive={false}
+        />
         <Line
           dataKey="nav"
           type="linear"
           stroke="var(--fund)"
           strokeWidth={2}
-          strokeDasharray={ranking ? "0" : "5 4"}
+          strokeDasharray="5 4"
           dot={false}
           isAnimationActive={false}
         />
-        {ranking && (
-          <Line
-            dataKey="ranking"
-            type="linear"
-            stroke="var(--fund)"
-            strokeWidth={1.5}
-            strokeDasharray="4 3"
-            dot={false}
-            connectNulls
-            isAnimationActive={false}
-          />
-        )}
+        <Line
+          dataKey="ranking"
+          type="linear"
+          stroke="var(--chart-5)"
+          strokeWidth={1.5}
+          dot={false}
+          connectNulls
+          isAnimationActive={false}
+        />
         <Line
           dataKey="price"
           type="linear"
@@ -152,24 +133,20 @@ function PriceChart({ rows, ranking = false }: PriceChartProps) {
   );
 }
 
-function ChartLegend() {
-  return (
-    <div className="flex flex-wrap gap-4">
-      <LegendDot color="bg-chart-1" label="Preço no mercado" />
-      <LegendDot color="bg-fund" label="Patrimônio por cota" />
-      <LegendDot color="bg-fund/60" label="Preço de ranking" />
-      <LegendDot color="bg-fund/10" label="Faixa de ±30%" />
-    </div>
-  );
-}
+const PRICE_LEGEND: SeriesLegendItem[] = [
+  { label: MARKET_PRICE.label, swatch: "border-chart-1", line: "solid" },
+  { label: NAV_PER_QUOTA.label, swatch: "border-fund", line: "dashed" },
+  { label: RANKING_PRICE.label, swatch: "border-chart-5", line: "solid" },
+  { label: "Faixa do ranking (±30% do patrimônio)", swatch: "bg-fund/15" },
+];
 
 /** O histórico da cota que saiu do mercado, com os 12 meses até o fim dela. */
 export function FundHistoryChart({ series }: { series: ClosedFund["series"] }) {
   return (
     <FundSection title="Histórico da cota">
       <div className="grid gap-4">
-        <PriceChart rows={toRows(series)} ranking />
-        <ChartLegend />
+        <PriceChart rows={toRows(series)} />
+        <SeriesLegend items={PRICE_LEGEND} />
       </div>
     </FundSection>
   );
@@ -187,16 +164,16 @@ export function FundNavPriceCard({ fund }: { fund: FundDetails }) {
   return (
     <FundSection
       title="Preço e patrimônio por cota"
-      description="Com o preço acima da linha tracejada, quem compra paga mais do que a cota tem de patrimônio."
+      description="Com o preço no mercado acima da linha tracejada, quem compra paga mais do que a cota tem de patrimônio."
     >
       <div className="grid gap-4">
-        <PriceChart rows={all.filter((row) => row.time >= cutoff.getTime())} />
-        <SeriesLegend
-          items={[
-            { label: "Preço da cota", swatch: "border-chart-1", line: "solid" },
-            { label: "Patrimônio por cota", swatch: "border-fund", line: "dashed" },
-          ]}
+        <KeyValueRow
+          label={<MetricLabel metric={RANKING_PRICE} />}
+          note={RANKING_PRICE.description}
+          value={fund.ranking_price === null ? "—" : displayMoney(fund.ranking_price)}
         />
+        <PriceChart rows={all.filter((row) => row.time >= cutoff.getTime())} />
+        <SeriesLegend items={PRICE_LEGEND} />
       </div>
     </FundSection>
   );

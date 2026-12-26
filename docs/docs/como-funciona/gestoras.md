@@ -28,7 +28,7 @@ O **[formador de mercado](./preco-e-ofertas.md#formador-de-mercado-em-cotas-e-em
 
 ### Preço de ranking
 
-O **preço de ranking** é o que o mercado paga pela cota hoje, sem depender de um único negócio. É a média dos preços dos últimos 20 pregões, ponderada pela quantidade negociada (cada negócio pesa pelo número de cotas que trocou de mãos). Essa média nunca sai de uma faixa de 30% para cima ou para baixo do patrimônio por cota do dia: com patrimônio por cota de R$ 100,00, o preço de ranking fica entre R$ 70,00 e R$ 130,00. Sem negócio nos 20 pregões, a cota vale o patrimônio por cota.
+O **preço de ranking** é o que o mercado paga pela cota hoje, sem depender de um único negócio. É a média dos preços dos últimos 20 pregões, ponderada pela quantidade negociada (cada negócio pesa pelo número de cotas que trocou de mãos). Essa média nunca sai de uma faixa de 30% para cima ou para baixo do patrimônio por cota do dia: com patrimônio por cota de R$ 100,00, o preço de ranking fica entre R$ 70,00 e R$ 130,00. Sem negócio nos 20 pregões, a cota vale o patrimônio por cota. É por esse preço que a cota conta no patrimônio de quem a tem, no ranking inclusive; o gráfico da aba **Resultado** da gestora o mostra como **Preço no ranking**.
 
 ## Emissão de cotas
 

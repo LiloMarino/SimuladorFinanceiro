@@ -17,6 +17,7 @@ from backend.features.realtime import ws_broker
 from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.simulation import fund_preview_feed as feed_module
 from backend.features.simulation.fund_preview_feed import (
+    AUDIENCES,
     BUYBACK,
     DIRECTED,
     ISSUANCE,
@@ -33,6 +34,7 @@ EVENT_DTOS = (
     "FundDirectedPreviewEventDTO",
     "FundMergePreviewEventDTO",
     "FundBuybackPreviewEventDTO",
+    "FundAudiencesPreviewEventDTO",
 )
 
 
@@ -91,6 +93,9 @@ class FakeSimulation:
         self, user: Any, _fund: int, quantity: Any, price: Any
     ) -> Any:
         return self._answer(user, quantity, price)
+
+    def preview_fund_audiences(self, user: Any, _fund: int, rate: Any) -> Any:
+        return self._answer(user, rate)
 
 
 @pytest.fixture
@@ -154,6 +159,7 @@ PARAMS = {
     DIRECTED: (10,),
     MERGE: (3,),
     BUYBACK: (5, 12),
+    AUDIENCES: (0.5,),
 }
 
 

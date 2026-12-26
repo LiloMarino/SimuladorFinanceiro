@@ -12124,6 +12124,82 @@
         }
       }
     },
+    "/api/funds/{fund_id}/distribution/preview": {
+      "get": {
+        "tags": [
+          "Gestoras"
+        ],
+        "summary": "Prever o público das emissões com outra parte distribuída",
+        "description": "Quem o formador de mercado mais atrai se a gestora distribuir `distribution_rate` do lucro, com o rendimento já pago como está. Só o gestor consulta; não altera nada. Recusa com a cota ainda não negociada.",
+        "operationId": "preview_fund_audiences_api_funds__fund_id__distribution_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fund Id"
+            }
+          },
+          {
+            "name": "distribution_rate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Distribution Rate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundAudiencesDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/funds/{fund_id}/distribution": {
       "put": {
         "tags": [
@@ -30570,6 +30646,44 @@
         ],
         "title": "FundAudiencesDTO",
         "description": "Como os dois públicos da sobra de uma emissão veem a gestora hoje."
+      },
+      "FundAudiencesPreviewEventDTO": {
+        "properties": {
+          "distribution_rate": {
+            "type": "string",
+            "title": "Distribution Rate"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundAudiencesDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "distribution_rate",
+          "preview",
+          "refused"
+        ],
+        "title": "FundAudiencesPreviewEventDTO",
+        "description": "O público das emissões com a parte distribuída do último pedido do gestor na gestora, só para ele."
       },
       "FundBuybackDTO": {
         "properties": {
@@ -50458,6 +50572,9 @@
           "fund_buyback_preview": {
             "$ref": "#/components/schemas/FundBuybackPreviewEventDTO"
           },
+          "fund_audiences_preview": {
+            "$ref": "#/components/schemas/FundAudiencesPreviewEventDTO"
+          },
           "corporate_events_update": {
             "$ref": "#/components/schemas/AssetCorporateEventsDTO"
           },
@@ -50728,6 +50845,7 @@
           "fund_directed_preview",
           "fund_merge_preview",
           "fund_buyback_preview",
+          "fund_audiences_preview",
           "corporate_events_update",
           "comanager_update",
           "budget_update",
