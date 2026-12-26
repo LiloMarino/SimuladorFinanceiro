@@ -34,7 +34,6 @@
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
-| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.4 | — | — | — | 🔍 |
@@ -43,7 +42,7 @@
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (34 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (35 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -80,6 +79,7 @@
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.3 | — | — | — | ✅ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | — | — | — | — | 🚫 |
 | [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | M27 · 5.3 | — | — | — | ✅ |
+| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 | — | — | — | ✅ |
 | [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | M27 · 5.3 | — | — | — | ✅ |
 
 </details>
@@ -96,7 +96,7 @@
 >
 > **Serve:** N2, N25
 >
-> **Progresso:** 4/5 concluídos
+> **Progresso:** 5/5 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -104,7 +104,7 @@
 | 2 | [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | — | ✅ Concluído |
 | 3 | [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | — | ✅ Concluído |
 | 4 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | — | ✅ Concluído |
-| 5 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ⏳ Pendente |
+| 5 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ✅ Concluído |
 
 ### 5.4 — Expansão Banco (M32)
 
@@ -156,7 +156,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.4 · 1º | 0 | — | — | 🔍 |
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 · 2º | 0 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
@@ -174,7 +173,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 | — | Médio | Baixo | Médio | Bom |
 
 <a id="f176"></a>
@@ -215,9 +213,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f395"></a>
-**F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, permissões) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
 
 <a id="f483"></a>
 **F483 — Ícones das conquistas revisados, com desenho próprio onde o Lucide não tem o bicho ou o objeto.** Serve N15.
@@ -343,6 +338,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F5** | Spike | Spike: provider de túnel pela internet | N2 | — | M27 · 5.3 |
 | **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.3 |
 | **F81** | Manutenção | CORS fora das rotas HTTP | — | — | M27 · 5.3 |
+| **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 |
 | **F484** | Feature | Permissões por papel, com o jogador promovido | N2 | D30 | M27 · 5.3 |
 
 <a id="f5"></a>
@@ -360,6 +356,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f81"></a>
 **F81 — CORS fora das rotas HTTP.** O CORS é a lista de sites que o navegador deixa conversar com o servidor do jogo, e hoje ela libera todos, com credenciais. Nenhuma tela precisa disso: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Sai o `CORSMiddleware` do `main.py`, e outro site deixa de ler as rotas sem dono e de mandar pedidos que mudam dados. O Socket.IO fica como está: a conexão já exige o cookie `client_id`, que o navegador não manda a partir de outro site (`SameSite=Lax`), e restringir a origem ali pediria uma exceção para o Vite sem ganho de proteção.
+
+<a id="f395"></a>
+**F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, permissões) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
 
 <a id="f484"></a>
 **F484 — Permissões por papel, com o jogador promovido.** Serve N2; segue a D30. O link pela internet deixa a sala ao alcance de quem tiver o endereço, e hoje 19 rotas que mudam dados ou a partida não pedem identificação (a importação de dados quase inteira e a velocidade), além de o apelido do host poder ser assumido por qualquer um com ele desconectado.
