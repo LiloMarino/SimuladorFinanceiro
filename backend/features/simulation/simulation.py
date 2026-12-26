@@ -4621,6 +4621,7 @@ class Simulation:
         """
         if not self.settings.uses_professions:
             raise ConflictError("A partida joga com salário igual: não há profissões.")
+        self._ensure_not_eliminated(player)
         profession = self._profession_of(player.id)
         state = apply_action(
             profession,
@@ -4810,8 +4811,10 @@ class Simulation:
             None,
         )
         health_multiple = health.expense_multiple if health else Decimal(0)
+        # O bot eliminado só assiste, como o jogador
+        eliminated = self._funds.eliminated if self._funds is not None else {}
         for player in players:
-            if player.kind != PlayerKind.BOT:
+            if player.kind != PlayerKind.BOT or player.id in eliminated:
                 continue
             reserve = Reserve(
                 cash=self._engine.coverable_cash(player.client_id),

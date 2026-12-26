@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 from fastapi import FastAPI
@@ -760,6 +761,27 @@ def test_the_route_turns_the_overtime_on_and_off(monkeypatch):
     assert on.json()["state"]["overtime"] is True
     assert again.status_code == 409
     assert off.json()["state"]["overtime"] is False
+
+
+def test_who_was_eliminated_only_watches_the_profession(idle_strategy, monkeypatch):
+    ana = person("Ana")
+    bot = UserManager.add_bot(
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.CLT)
+    )
+    sim = match(monkeypatch, starting_cash=RICH)
+    with_growth(sim, monkeypatch, GROWING)
+    players = [in_match(ana), in_match(bot)]
+    eliminated = {p.id: sim.get_current_date() for p in players}
+    monkeypatch.setattr(sim, "_funds", SimpleNamespace(eliminated=eliminated))
+
+    refusal(
+        lambda: sim.apply_profession_action(players[0], SetOvertime(kind=OVERTIME_ON))
+    )
+    # Sem orçamento de ninguém: a política do bot eliminado nem começa
+    sim._run_bot_policies(players, sim.get_current_date(), {})
+
+    assert not state_of(sim, ana).overtime
+    assert not state_of(sim, bot).overtime
 
 
 def test_the_route_refuses_the_overtime_in_a_recession(monkeypatch):
