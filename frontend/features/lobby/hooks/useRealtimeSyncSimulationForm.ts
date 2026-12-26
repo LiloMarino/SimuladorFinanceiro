@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
-import { useDebounce } from "use-debounce";
+import { useDebouncedCallback } from "use-debounce";
 import { useRealtime } from "@/shared/hooks/useRealtime";
-import type { CreateSimulationRequest, SimulationSettingsData } from "@/types";
+import type { SimulationSettingsData } from "@/types";
 import type { SimulationFormValues } from "../lib/simulation-form";
-import { useAsyncLock } from "@/features/lobby/hooks/useAsyncLock";
 import { ASSISTANCES, type AssistanceField } from "@/shared/lib/assistance";
-import { isSameRules, toFormValues, toSettingsBody } from "../lib/simulation-form";
+import { RulesSync } from "../lib/rules-sync";
 import { useRestoreSimulationSettings } from "./mutations/useRestoreSimulationSettings";
 import { useUpdateSimulationSettings } from "./mutations/useUpdateSimulationSettings";
 
@@ -29,14 +28,10 @@ export function useRealtimeSyncSimulationForm({
   locked: boolean;
   debounceMs: number;
 }) {
-  const lock = useAsyncLock();
+  const [sync] = useState(() => new RulesSync(form, initial));
   // Momento do último salvamento confirmado: vira o "Salvo há N s" do painel de regras
   const [savedAt, setSavedAt] = useState<number | null>(null);
 
-  /** Mantém o último payload REAL enviado à API */
-  const lastSentRef = useRef<CreateSimulationRequest | null>(toSettingsBody(toFormValues(initial)));
-  // As assistências que o servidor confirmou: a escolha recusada volta para elas
-  const confirmedAssistancesRef = useRef(assistancesOf(toFormValues(initial)));
   // A escolha de assistências que o servidor recusou; some quando um salvamento é confirmado
   const [rejectedAssistances, setRejectedAssistances] = useState<AssistanceChoice | null>(null);
 
@@ -52,25 +47,14 @@ export function useRealtimeSyncSimulationForm({
     error: restoreError,
   } = useRestoreSimulationSettings();
 
-  /** Aplica a confirmação do servidor sem deixá-la voltar pelo autosave. */
-  const applySettings = (settings: SimulationSettingsData) => {
-    const formValues = toFormValues(settings);
-    lastSentRef.current = toSettingsBody(formValues);
-    confirmedAssistancesRef.current = assistancesOf(formValues);
-    form.reset(formValues);
-  };
-
   /** O interruptor volta ao valor confirmado e a escolha fica guardada para "Tentar de novo". */
-  const rejectAssistances = useCallback(
-    (attempted: SimulationFormValues) => {
-      const chosen = assistancesOf(attempted);
-      const confirmed = confirmedAssistancesRef.current;
-      if (ASSISTANCES.every(({ field }) => chosen[field] === confirmed[field])) return;
-      setRejectedAssistances(chosen);
-      for (const { field } of ASSISTANCES) form.setValue(field, confirmed[field], { shouldValidate: true });
-    },
-    [form],
-  );
+  const rejectAssistances = (attempted: SimulationFormValues) => {
+    const chosen = assistancesOf(attempted);
+    const confirmed = assistancesOf(sync.confirmed);
+    if (ASSISTANCES.every(({ field }) => chosen[field] === confirmed[field])) return;
+    setRejectedAssistances(chosen);
+    for (const { field } of ASSISTANCES) form.setValue(field, confirmed[field], { shouldValidate: true });
+  };
 
   const retryAssistances = () => {
     if (!rejectedAssistances) return;
@@ -79,63 +63,48 @@ export function useRealtimeSyncSimulationForm({
   };
 
   /** 🔹 Realtime → Form */
-  // Quem edita também recebe, porque mais de uma pessoa muda as mesmas regras. O aviso igual ao último
-  // corpo enviado é o eco do próprio salvamento, e o formulário pode já estar à frente dele.
-  useRealtime("simulation_settings_update", (data) => {
-    void lock.runExclusive(async () => {
-      if (lastSentRef.current && isSameRules(data, lastSentRef.current)) return;
-      applySettings(data);
-    });
-  });
+  // Quem edita também recebe, porque mais de uma pessoa muda as mesmas regras
+  useRealtime("simulation_settings_update", (data) => void sync.receive(data));
 
   /** 🔹 Form → API */
   const values = useWatch({ control: form.control }) as SimulationFormValues;
-  const [debouncedValues] = useDebounce(values, debounceMs);
+  const { isValid } = form.formState;
 
-  useEffect(() => {
-    if (!canEdit || locked) return;
-    if (!form.formState.isValid) return;
-    if (lock.isLocked()) return;
-
-    // O corpo anterior e o novo saem do toSettingsBody: o JSON compara as chaves na mesma ordem
-    const payload = toSettingsBody(debouncedValues);
-
-    // Descarta duplicatas reais
-    const last = lastSentRef.current;
-    if (last && JSON.stringify(last) === JSON.stringify(payload)) return;
-    lastSentRef.current = payload;
-
-    void lock.runExclusive(async () => {
-      // A falha fica em `saveError`, mostrada no rodapé do painel de regras
-      await updateSettings(payload, {
-        onSuccess: () => {
-          confirmedAssistancesRef.current = assistancesOf(debouncedValues);
-          setRejectedAssistances(null);
-          setSavedAt(Date.now());
-        },
-      }).catch(() => rejectAssistances(debouncedValues));
-    });
-  }, [debouncedValues, canEdit, locked, updateSettings, form.formState.isValid, lock, rejectAssistances]);
-
-  const restoreDefaults = () =>
-    lock.runExclusive(async () => {
+  const save = useDebouncedCallback(() => {
+    if (!canEdit || locked || !isValid) return;
+    void sync.save(async (body, sent) => {
       try {
-        const settings = await requestRestoreDefaults();
-        resetUpdate();
-        applySettings(settings);
+        await updateSettings(body);
+        setRejectedAssistances(null);
         setSavedAt(Date.now());
+        return true;
       } catch {
-        // A mutação guarda o erro para o rodapé do painel.
+        // A falha fica em `saveError`, mostrada no rodapé do painel de regras
+        rejectAssistances(sent);
+        return false;
       }
     });
+  }, debounceMs);
+
+  // Cada mudança reinicia a contagem do salvamento
+  useEffect(() => save(), [values, canEdit, locked, isValid, save]);
+
+  const restoreDefaults = async () => {
+    try {
+      await sync.load(() => requestRestoreDefaults());
+      resetUpdate();
+      setSavedAt(Date.now());
+    } catch {
+      // A mutação guarda o erro para o rodapé do painel.
+    }
+  };
 
   /** Regras que o servidor já gravou (um preset carregado): entram no formulário sem voltar pelo autosave. */
-  const applyServerSettings = (settings: SimulationSettingsData) =>
-    lock.runExclusive(async () => {
-      resetUpdate();
-      applySettings(settings);
-      setSavedAt(Date.now());
-    });
+  const applyServerSettings = async (settings: SimulationSettingsData) => {
+    await sync.load(() => Promise.resolve(settings));
+    resetUpdate();
+    setSavedAt(Date.now());
+  };
 
   return {
     savedAt,
