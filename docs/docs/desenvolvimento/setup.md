@@ -93,7 +93,7 @@ Na raiz do projeto:
 pnpm dev
 ```
 
-Isso usa `concurrently` para iniciar o backend e o frontend simultaneamente em um único terminal.
+Isso instala o que os arquivos de lock pedem (`pnpm run deps`), para as dependências locais acompanharem cada `git pull`, e usa `concurrently` para iniciar o backend e o frontend simultaneamente em um único terminal.
 
 :::tip[Swagger Docs]
 Acesse `http://localhost:8000/docs` para ver a documentação interativa da API (Swagger UI).
