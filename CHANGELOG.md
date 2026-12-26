@@ -4,6 +4,88 @@ Mudanças de cada versão do Simulador Financeiro, da mais nova para a mais anti
 O número segue o [SemVer](https://semver.org/lang/pt-BR/): a versão maior avisa quando algo
 deixa de funcionar para quem atualiza, a menor traz novidade e a de correção conserta bug.
 
+## 5.2.0 Vida e Carreira (26/12/2026)
+
+A vida e a profissão deixam de ser só do Viver de renda: a expansão Vida e profissão liga salário, despesas, imprevistos e 13º em qualquer tipo de partida, e sala nova já abre com uma profissão por jogador. Chegam as opções e os contratos futuros, numa regra da sala que começa desligada, com compra de call e put, venda coberta e descoberta e minicontratos de índice e de dólar com ajuste diário. A aba Opções mostra a conta de cada final do vencimento, com um gráfico que diz por extenso o resultado em cada preço, o Extrato traz o código de cada opção e contrato, e o Como jogar ganha quatro tópicos com a mesma conta à vista. A gestora passa a operar com margem e vendida, conforme o tipo de risco dela, pode quebrar, capta de investidores com dinheiro limitado e ganha as abas de resultado e carteira, com o retorno contra o CDI. O Público das emissões mostra, antes mesmo de abrir a oferta, quanto desse dinheiro ela alcança e o que atrai ou afasta cada público: quanto mais o tipo deixa alavancar, menos gente que busca renda compra dela. Antes de uma votação, a gestora diz como os bots e o formador de mercado votariam hoje. Três partidas guiadas novas ensinam jogando: fundar um partido e vencer a eleição, governar o país até a reeleição e abrir uma gestora. O catálogo de padrões de vela sobe para 32, e o gráfico mostra só os principais, com a confiabilidade dos livros e a comparação com um dia qualquer da mesma ação. O resultado da eleição e o do impeachment saem numa edição extra do jornal, o menu separa as páginas de cada expansão e o lobby mostra as novidades de cada versão.
+
+Quem jogava o Viver de renda segue com a expansão Vida e profissão ligada; as outras partidas salvas seguem sem ela e sem opções e futuros.
+
+Suas partidas salvas e o `config.toml` continuam valendo.
+
+
+### Novidades
+
+- Adicionado o Tesouro Selic na renda fixa automática e no rebalanceamento
+- Adicionada a oscilação diária da cota de gestora em volta do patrimônio, com o prêmio do desempenho na média do último mês
+- Ampliado o catálogo de padrões de vela para 32, com as velas de indecisão à parte e acesso direto no gráfico, no lobby e no Como jogar
+- Adicionada a janela central de busca na documentação
+- Adicionados os cartões dos termos nas conquistas, o topo alinhado e o comando que as apaga no modo debug
+- Adicionado o destaque que conduz a primeira partida guiada do começo ao fim
+- Ajustados os tutoriais de renda fixa, crédito, gestora, CLT e Auxílio
+- Refeita a cena Como ler as médias móveis com a compra, a venda e o preço de lado
+- Refeito O primeiro emprego como A carreira do Recém-formado, da formatura ao doutorado
+- Refeito o resultado da eleição e do impeachment como edição extra do jornal
+- Juntados os dois tópicos de médias móveis num só, com a cena que ensina a ler
+- Refeito o cartão Medidas a caminho, com o voto do partido na própria linha
+- Adicionado o limite do dinheiro dos investidores na emissão de cotas das gestoras
+- Adicionados os públicos de renda e de crescimento na emissão de cotas das gestoras
+- Adicionados o resultado por ano, a história do preço e a troca de política na tela da estatal
+- Refeitos os tutoriais de fundamentos com a conta narrada na cena
+- Refeitos os tutoriais de operações com o livro, o stop e o alvo narrados na cena
+- Refeitos os tutoriais de operar alavancado com o dinheiro andando na cena
+- Refeitas as cenas de IR e IOF, quitar antes, juro real e marcação a mercado do Como jogar
+- Refeitos os tutoriais dos indicadores técnicos com acerto e erro na cena
+- Refeitos os tutoriais de análise da carteira e retirado o de setores
+- Refeitos os tutoriais das gestoras, com administração e fusão em tópicos próprios
+- Adicionadas as cotas de gestoras às regras de escolha de ativos das estratégias
+- Adicionadas a compra com margem, a venda a descoberto e a quebra das gestoras
+- Adicionada a partida guiada da eleição, da fundação do partido até a posse
+- Adicionada a partida guiada "Governe o país", da posse até a reeleição
+- Adicionadas à gestora as abas de resultado e carteira, com o retorno contra o CDI
+- Juntados os padrões de vela num botão só, mostrada em porcentagem a chance de a medida passar e igualados os cartões do lobby
+- Adicionadas as novidades de cada versão no lobby
+- Adicionada a expansão Vida e profissão, com 13º salário, em qualquer tipo de partida
+- Adicionadas as regras de opções e contratos futuros à partida
+- Adicionada a partida guiada da gestora
+- Adicionadas as telas de opções e contratos futuros
+- Adicionadas ao Como jogar as animações de opções e contratos futuros
+- Refeita a cena de proteger as ações com uma put, com a conta de cada final à vista
+- Padronizadas as cenas de opções e futuros do Como jogar, com a conta de cada final no lugar dos gráficos lado a lado
+- Colocada uma profissão por jogador como o modo de salário padrão de sala nova
+- Adicionados os saltos de quantidade com Shift e Ctrl em opções e futuros
+- Mostrado na gestora o público das emissões ao mover a parte distribuída, o preço no ranking no gráfico e a conta do dinheiro dos investidores
+- Mostrados no gráfico só os padrões de vela principais, sem sobrepor, com a confiabilidade dos livros e a comparação com um dia qualquer
+- Refeita a aba Opções com a conta de cada final à vista, o ponto do lucro no gráfico e as posições abertas no alto
+- Padronizada a aba Opções e futuros da carteira, com as encerradas onde se opera, quanto o caixa aguenta nos futuros e a origem própria nas estatísticas
+- Adicionado o custo de poder alavancar mais ao tipo de risco da gestora, que agrada menos quem busca renda
+- Explicados os eixos do gráfico de resultado das opções, com o final escolhido pelo mouse dito por extenso
+- Separadas no menu as páginas de cada expansão
+- Exibido no extrato e nos avisos o código das opções e dos contratos futuros
+- Avisado antes da votação como os bots e o formador de mercado votariam hoje
+- Explicado no Como jogar que a opção paga a diferença em dinheiro, sem trocar as ações
+- Dividido em quatro grupos o dinheiro dos investidores das gestoras, com a rosca do que cada tipo alcança
+- Exibido o público das emissões também na gestora que ainda não foi ao mercado
+
+### Correções
+
+- Corrigidos os textos, os totais e os avisos da economia, do lobby, das conquistas e dos tutoriais
+- Corrigidos o rendimento e a conversão das cotas do Fundo Soberano na fusão de gestoras
+- Corrigido o valor da cota da gestora enquanto uma ordem dela espera no livro
+- Corrigida a fatia do patrimônio na prévia da ordem alavancada
+- Corrigido o aviso de compra da ordem limitada que ficou esperando
+- Corrigidos os textos da campanha, que é paga pelo caixa do partido
+- Corrigida a partida que parava no 3º pregão da cota de uma gestora nova, com a tela da cota aberta
+- Corrigidos o texto repetido no fim das partidas guiadas, o contorno duplicado no campo em foco e a mensagem de falha do tutorial
+- Corrigido o andamento das animações do Como jogar, que seguiam com a barra parada
+- Trocada a cor da expansão Vida e profissão, que se confundia com a do Governo
+- Corrigido o volume negociado, que somava as cotas recebidas na fundação da gestora
+- Corrigidos na carteira o gráfico de proventos, que invadia a lista ao lado, e o texto da rosca, que passava por cima do anel
+- Reunido num lugar só o botão de operar a carteira da gestora
+
+### Desempenho
+
+- Acelerada a gravação das partidas guiadas
+
 ## 5.1.0 Ensino (23/12/2026)
 
 O Como jogar passa a ensinar o jogo em trilhas: tópicos de conceito sobre investir, a boleta, a renda variável e a fixa, o crédito, os fundos, a profissão, o governo e a economia, os indicadores técnicos e os padrões de vela, com as animações refeitas, passo a passo de ordem limitada, de operar alavancado e de pegar crédito, e a partida guiada, o primeiro tutorial jogável. O clique no ⓘ abre o tópico da tela. Os conceitos de economia, como juro real, curva de Phillips e prêmio de risco, aparecem nomeados nas telas, num cartão que mostra o número da partida e leva à página de cada um na documentação. Chegam o catálogo de padrões de vela em cartas, com a página de cada padrão e o atalho no gráfico, e o catálogo de conquistas refeito, com as categorias Carreira, Governo e Gestoras. O lobby ganha a intensidade do governo, que multiplica o efeito das medidas na economia, e cada setor passa a poder ter alíquota própria. A documentação se reorganiza por tipo de leitor, e a demonstração e o README mostram o jogo de hoje.
