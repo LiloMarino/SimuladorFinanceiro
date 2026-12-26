@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 from backend import config
 from backend.core import repository
 from backend.core.dto.life import DEFAULT_LIFE_EVENTS
-from backend.core.enum import GameType
+from backend.core.dto.simulation import SimulationSettingsDTO
+from backend.core.enum import GameType, SalaryMode
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.routes import simulation as simulation_routes
@@ -66,6 +67,25 @@ def test_manager_remembers_rules_but_generates_a_new_name(
     assert restored.start_date == date(2012, 1, 2)
     assert restored.game_type is GameType.GOAL_RACE
     assert restored.goal_net_worth == Decimal(250000)
+
+
+@pytest.mark.usefixtures("database")
+def test_a_new_room_starts_with_one_profession_per_player(
+    pending_settings: None,
+) -> None:
+    rules = SettingsManager.restore_defaults()
+
+    assert rules.salary_mode is SalaryMode.PROFESSIONS
+    # Sem a expansão de vida o modo de salário não vale: ninguém escolhe profissão
+    assert rules.life_enabled is False
+    assert rules.uses_professions is False
+
+
+def test_rules_saved_without_the_salary_mode_read_as_equal_salary() -> None:
+    saved = simulation_settings().model_dump(mode="json")
+    saved.pop("salary_mode")
+
+    assert SimulationSettingsDTO.model_validate(saved).salary_mode is SalaryMode.EQUAL
 
 
 @pytest.mark.usefixtures("database")

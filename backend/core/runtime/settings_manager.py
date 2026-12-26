@@ -14,6 +14,7 @@ from backend.core.enum import (
     GameType,
     PlayerGrouping,
     PresetRuleGroup,
+    SalaryMode,
     VictoryCriterion,
 )
 
@@ -65,6 +66,7 @@ class SettingsManager:
             unexpected_per_year=config.toml.simulation.unexpected_per_year,
             withdrawal_rate=Decimal(str(config.toml.simulation.withdrawal_rate)),
             inflation_adjusted=False,
+            salary_mode=SalaryMode.PROFESSIONS,
         )
 
     @staticmethod

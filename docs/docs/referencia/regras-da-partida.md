@@ -240,7 +240,7 @@ O que sai no primeiro pregão de cada mês. O padrão é R$ 5.000, e precisa ser
 
 #### Modo de salário
 
-Define quem ganha o quê. **Salário igual** (o padrão) faz todos ganharem o salário acima, como CLT. **Uma profissão por jogador** deixa cada um escolher a sua: ela muda o que entra por mês e o que o governo e a economia fazem com a renda. A despesa continua a do host, e a meta, quando o tipo tem uma, é a mesma para todos. Só com uma profissão por jogador existe o [13º salário](../como-funciona/profissoes.md#13º-salário). A mecânica de cada profissão está em [Profissões](../como-funciona/profissoes.md), e a escolha da sua, em [Minha preparação](../como-usar/lobby.md#minha-preparação).
+Define quem ganha o quê. **Uma profissão por jogador** (o padrão) deixa cada um escolher a sua: ela muda o que entra por mês e o que o governo e a economia fazem com a renda. **Salário igual** faz todos ganharem o salário acima, como CLT. A despesa continua a do host, e a meta, quando o tipo tem uma, é a mesma para todos. Só com uma profissão por jogador existe o [13º salário](../como-funciona/profissoes.md#13º-salário). A mecânica de cada profissão está em [Profissões](../como-funciona/profissoes.md), e a escolha da sua, em [Minha preparação](../como-usar/lobby.md#minha-preparação).
 
 Ao adicionar um bot, o host escolhe a profissão dele ou deixa em **Sortear**. Num lote de bots, a profissão escolhida vale para todos, e **Sortear para cada bot** dá uma a cada um.
 

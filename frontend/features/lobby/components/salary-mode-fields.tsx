@@ -19,16 +19,16 @@ import type { SimulationFormValues } from "../lib/simulation-form";
 
 const SALARY_MODE_OPTIONS: { value: SalaryMode; label: string; description: string; icon: LucideIcon }[] = [
   {
-    value: "EQUAL",
-    label: "Salário igual",
-    description: "Todos ganham o salário acima, como CLT.",
-    icon: Equal,
-  },
-  {
     value: "PROFESSIONS",
     label: "Uma profissão por jogador",
     description: "Cada um escolhe a sua: muda o que entra por mês e o que o governo e a economia fazem com a renda.",
     icon: Shapes,
+  },
+  {
+    value: "EQUAL",
+    label: "Salário igual",
+    description: "Todos ganham o salário acima, como CLT.",
+    icon: Equal,
   },
 ];
 
