@@ -9988,6 +9988,7 @@ export interface components {
             history: components["schemas"]["FundAssemblyResultDTO"][];
             /** Options */
             options: components["schemas"]["FundAssemblyOptionDTO"][];
+            automatic_vote: components["schemas"]["FundAssemblyAutoVoteDTO"] | null;
             /** Merge Partners */
             merge_partners: components["schemas"]["FundMergeSideDTO"][];
             /** Convene Quotas */

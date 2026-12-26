@@ -867,6 +867,7 @@ class FundAssemblies:
         """
         holdings = self.holdings(fund)
         total = fund.account.quotas
+        auto = self.auto_vote(fund)
         options = []
         for agenda in FundAssemblyAgenda:
             block, next_allowed = self.block_for(fund, viewer, today, agenda, holdings)
@@ -900,6 +901,9 @@ class FundAssemblies:
                 if (result := _result(assembly, nicknames, partners)) is not None
             ],
             options=options,
+            automatic_vote=(
+                _auto_dto(auto.quotas, auto, total) if auto.quotas > 0 else None
+            ),
             merge_partners=merge_partners,
             convene_quotas=total * CONVENE_SHARE,
             my_quotas=holdings.get(viewer.id, Decimal(0)),

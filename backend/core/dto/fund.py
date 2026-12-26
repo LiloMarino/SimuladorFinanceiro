@@ -811,6 +811,9 @@ class FundAssemblyPanelDTO(BaseDTO):
     # As votações concluídas pelo voto, da mais nova à mais antiga
     history: list[FundAssemblyResultDTO]
     options: list[FundAssemblyOptionDTO]
+    # Como os bots cotistas e o formador de mercado, juntos, votariam agora numa proposta do gestor
+    # (taxa ou tipo de risco); nulo quando nenhum dos dois tem cotas
+    automatic_vote: FundAssemblyAutoVoteDTO | None
     # As gestoras com que quem consulta pode propor a fusão desta; vazia sem nenhuma
     merge_partners: list[FundMergeSideDTO]
     # Cotas mínimas para convocar (10% das em circulação) e as de quem consulta

@@ -77,6 +77,7 @@ const panel = (over: Partial<Panel> = {}): Panel => ({
   current: [],
   history: [],
   options: [],
+  automatic_vote: null,
   merge_partners: [],
   convene_quotas: "100",
   my_quotas: "40",

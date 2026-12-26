@@ -54,6 +54,9 @@ export const currentOf = (panel: Panel, agenda: FundAssemblyAgenda) =>
 export const optionOf = (panel: Panel, agenda: FundAssemblyAgenda) =>
   panel.options.find((option) => option.agenda === agenda);
 
+/** Os bots e o formador de mercado votariam hoje contra uma proposta do gestor. */
+export const againstToday = (panel: Panel) => panel.automatic_vote?.stance === "against";
+
 /** As votações abertas que esperam o voto de quem consulta. */
 export const votesToCastOf = (panel: Panel) =>
   panel.current.filter((assembly) => assembly.status === "VOTING" && assembly.can_vote && assembly.my_vote === null);

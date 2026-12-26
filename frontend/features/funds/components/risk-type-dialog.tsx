@@ -17,7 +17,8 @@ import { fundStage } from "@/shared/lib/fund-view";
 import type { FundDetails, FundRiskType } from "@/types";
 import { useProposeFundRiskType } from "../hooks/mutations/useProposeFundRiskType";
 import { useSetFundRiskType } from "../hooks/mutations/useSetFundRiskType";
-import { blockReason, optionOf, riskTypeTitle } from "../lib/fund-assembly";
+import { againstToday, blockReason, optionOf, riskTypeTitle } from "../lib/fund-assembly";
+import { InvestorsVoteNote } from "./investors-vote-note";
 
 type RiskTypeFormProps = { fund: FundDetails; onOpenChange: (open: boolean) => void };
 
@@ -40,13 +41,14 @@ function RiskTypeForm({ fund, onOpenChange }: RiskTypeFormProps) {
     <>
       <DialogBody>
         <RiskTypeControls value={riskType} onChange={setRiskType} idPrefix="change" />
-        <Alert variant="info">
+        <Alert variant={voted && againstToday(fund.assembly) ? "warning" : "info"}>
           {voted ? <Vote /> : <CalendarClock />}
           <AlertTitle>{voted ? "A troca de tipo vai à assembleia" : "O tipo novo vale na hora"}</AlertTitle>
           <AlertDescription>
             {voted &&
               `${changed ? riskTypeTitle({ risk_type_from: current, risk_type_to: riskType }) : "A troca"} tem 5 pregões de votação dos cotistas e, aprovada, vale no fechamento do resultado. `}
             Uma operação já aberta acima do limite novo continua aberta: o que o limite impede é abrir outra.
+            {voted && <InvestorsVoteNote vote={fund.assembly.automatic_vote} />}
           </AlertDescription>
         </Alert>
         {reason !== null && <p className="text-[13px] text-destructive">{reason}</p>}

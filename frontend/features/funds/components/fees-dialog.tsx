@@ -17,11 +17,12 @@ import { displayIsoDate, displayMoney, displayPercent } from "@/shared/lib/utils
 import type { FundDetails } from "@/types";
 import { useProposeFeeIncrease } from "../hooks/mutations/useProposeFeeIncrease";
 import { useSetFundFees } from "../hooks/mutations/useSetFundFees";
-import { blockReason, feeTitle, optionOf } from "../lib/fund-assembly";
+import { againstToday, blockReason, feeTitle, optionOf } from "../lib/fund-assembly";
 import { futureShareOf } from "../lib/fund-comanagers";
 import { aboveWaterMark, feeToBody, feeToPoints, managementPerMonth, raisesFee, snapFee } from "../lib/fund-fees";
 import { fundStage, netWorthOf } from "@/shared/lib/fund-view";
 import { FeeControls } from "./fee-controls";
+import { InvestorsVoteNote } from "./investors-vote-note";
 
 type FeesDialogProps = {
   open: boolean;
@@ -78,7 +79,7 @@ function RaiseNote({ fund, management, performance }: RaiseNoteProps) {
   ];
 
   return (
-    <Alert variant="info">
+    <Alert variant={againstToday(fund.assembly) ? "warning" : "info"}>
       <Vote />
       <AlertTitle>Subir a taxa vai à assembleia</AlertTitle>
       <AlertDescription>
@@ -91,6 +92,7 @@ function RaiseNote({ fund, management, performance }: RaiseNoteProps) {
           </>
         )}{" "}
         Baixar vale no mês seguinte, sem votação.
+        <InvestorsVoteNote vote={fund.assembly.automatic_vote} />
       </AlertDescription>
     </Alert>
   );

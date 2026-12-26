@@ -1025,6 +1025,22 @@ def test_the_panel_shows_bots_and_the_market_apart_from_the_players(
     assert {voter.player_id for voter in current.voters} == {ANA.id, BETO.id, CAIO.id}
 
 
+@pytest.mark.parametrize(("beats_cdi", "stance"), [(True, "favor"), (False, "against")])
+def test_the_panel_tells_the_automatic_vote_before_any_proposal(
+    memory: MemoryFunds, beats_cdi: bool, stance: str
+):
+    setup = _assemblable(memory)
+    fund = setup.book.get(TICKER)
+    _performance(setup, beats_cdi=beats_cdi)
+
+    panel = setup.book.assembly_panel(fund, GESTOR, {}, {})
+
+    assert panel.current == []
+    assert panel.automatic_vote is not None
+    assert panel.automatic_vote.quotas == Decimal(100) + fund.account.maker_quotas
+    assert panel.automatic_vote.stance == stance
+
+
 def test_swap_and_merge_votes_have_no_bot_or_market_vote(memory: MemoryFunds):
     setup = _assemblable(memory)
     fund = setup.book.get(TICKER)

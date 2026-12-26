@@ -30058,6 +30058,16 @@
             "type": "array",
             "title": "Options"
           },
+          "automatic_vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundAssemblyAutoVoteDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "merge_partners": {
             "items": {
               "$ref": "#/components/schemas/FundMergeSideDTO"
@@ -30092,6 +30102,7 @@
           "current",
           "history",
           "options",
+          "automatic_vote",
           "merge_partners",
           "convene_quotas",
           "my_quotas",
