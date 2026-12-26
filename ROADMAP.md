@@ -18,14 +18,14 @@
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | [F5](#f5), [F6](#f6), [F484](#f484) | — | — | — |
+| **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | — | — | — | — |
 | **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F347](#f347) | — | — | — |
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F483](#f483) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F453](#f453), [F454](#f454) | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284) | — | — | — |
@@ -42,7 +42,7 @@
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (35 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (29 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,13 +74,7 @@
 | **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | — | — | — | ✅ |
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | — | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F453](#f453), [F455](#f455) | — | — | ✅ |
-| **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | [F484](#f484) | — | — | ✅ |
-| [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 | — | — | — | ✅ |
-| [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.3 | — | — | — | ✅ |
-| [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | — | — | — | — | 🚫 |
-| [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | M27 · 5.3 | — | — | — | ✅ |
-| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 | — | — | — | ✅ |
-| [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | M27 · 5.3 | — | — | — | ✅ |
+| **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
 
 </details>
 
@@ -89,22 +83,6 @@
 ## 🚀 Próximas versões
 
 > O que entra em cada versão, na ordem de trabalho. Item arquivado conta como concluído.
-
-### 5.3 — Jogo pela internet (M27)
-
-> **Objetivo:** Amigos de longe entram na sala por um link de convite, cada um só mexe no que o papel dele permite, e o README e a docs mostram o jogo pela internet.
->
-> **Serve:** N2, N25
->
-> **Progresso:** 5/5 concluídos
-
-| # | ID | Tipo | Resumo | Depende de | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | — | ✅ Concluído |
-| 2 | [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | — | ✅ Concluído |
-| 3 | [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | — | ✅ Concluído |
-| 4 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | — | ✅ Concluído |
-| 5 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ✅ Concluído |
 
 ### 5.4 — Expansão Banco (M32)
 
@@ -333,52 +311,10 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 ## ✅ Concluído
 
-| ID | Tipo | Resumo | Serve | D# | Marco |
-| --- | --- | --- | --- | --- | --- |
-| **F5** | Spike | Spike: provider de túnel pela internet | N2 | — | M27 · 5.3 |
-| **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.3 |
-| **F81** | Manutenção | CORS fora das rotas HTTP | — | — | M27 · 5.3 |
-| **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 |
-| **F484** | Feature | Permissões por papel, com o jogador promovido | N2 | D30 | M27 · 5.3 |
-
-<a id="f5"></a>
-**F5 — Spike: provider de túnel pela internet.** Origem: #77. Escolhido o Quick Tunnel da Cloudflare, pelo programa `cloudflared` 2026.12.2, medido em 26/12/2026 com um servidor Socket.IO de teste e a mesma configuração de uvicorn do app. (1) **Tamanho:** 53 MB no Windows; o executável do jogo não cresce, porque o programa é baixado no primeiro uso (embutido, somaria cerca de 18 MB comprimidos aos 115 MB). (2) **Conta:** não exige. (3) **Tempo real:** o WebSocket passa, com ida e volta mediana de 60 ms (p95 de 65 ms, ou seja, 95 em cada 100 trocas abaixo disso), e seguiu conectado parado por 130 s; o polling também passa, com 373 ms. Com 20 conexões trocando 20 KB por 15 s, nenhuma caiu em nenhum dos dois. O SSE não volta: esse túnel não o suporta. (4) **Origem da conexão:** o uvicorn lê o `X-Forwarded-For` que o túnel manda, e o visitante não aparece como `127.0.0.1` nem forjando o cabeçalho. (5) **Limites:** o link muda a cada abertura, são até 200 pedidos simultâneos por túnel e a Cloudflare não garante disponibilidade. (6) **Cuidado na implementação:** pedir o endereço antes de o DNS público responder deixou a máquina uns 25 s sem achar o link; esperando o DNS público (3 s), o primeiro acesso funcionou aos 4 s. **Descartados:** LocalTunnel (o visitante passa por uma página de senha), Playit (HTTPS só no plano pago), zrok (exige conta), Pinggy (reconecta a cada hora) e localhost.run (o plano grátis atrasava os pedidos no teste).
-
-<a id="f6"></a>
-**F6 — Link de convite pela internet no lobby.** Origem: #77. O host clica em gerar o link no lobby, copia e manda; o amigo entra só abrindo o endereço. Usa o Quick Tunnel da Cloudflare, escolhido no spike.
-
-- **Botão no lobby, sem configuração:** o convite da rede local segue como está, e a mesma faixa ganha o link da internet, com os estados baixando, conectando, no ar e falhou. Só o host liga e desliga; todos na sala veem e copiam o link. A chave `[server] provider` do `config.toml` sai: o arquivo de quem já joga tem `provider = "lan"` gravado, e o link dependeria de editar o arquivo à mão. O valor antigo é ignorado.
-- **Programa baixado no primeiro uso:** o `cloudflared`, numa versão fixa, vai para a pasta do app depois de conferido pelo SHA-256. Um arquivo diferente do esperado é apagado e não roda. Windows, Linux e macOS.
-- **Vida do túnel:** fecha junto com o jogo, inclusive quando o jogo é morto. Se cair no meio, a faixa avisa e o host gera outro.
-- **O link só aparece quando abre:** o servidor espera o DNS público responder antes de mostrá-lo.
-
-**Aceite:** um amigo fora da rede local entra na partida só abrindo o link, sem instalar nada.
-
-<a id="f81"></a>
-**F81 — CORS fora das rotas HTTP.** O CORS é a lista de sites que o navegador deixa conversar com o servidor do jogo, e hoje ela libera todos, com credenciais. Nenhuma tela precisa disso: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Sai o `CORSMiddleware` do `main.py`, e outro site deixa de ler as rotas sem dono e de mandar pedidos que mudam dados. O Socket.IO fica como está: a conexão já exige o cookie `client_id`, que o navegador não manda a partir de outro site (`SameSite=Lax`), e restringir a origem ali pediria uma exceção para o Vite sem ganho de proteção.
-
-<a id="f395"></a>
-**F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, permissões) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
-
-<a id="f484"></a>
-**F484 — Permissões por papel, com o jogador promovido.** Serve N2; segue a D30. O link pela internet deixa a sala ao alcance de quem tiver o endereço, e hoje 19 rotas que mudam dados ou a partida não pedem identificação (a importação de dados quase inteira e a velocidade), além de o apelido do host poder ser assumido por qualquer um com ele desconectado.
-
-- **Papéis:** host, promovido e jogador. Cada papel é um conjunto de permissões num lugar só, e a rota declara a permissão que exige. Um papel novo é uma entrada nesse conjunto.
-- **Promovido:** edita as regras e os presets, mexe nos bots e nas equipes, seleciona, cria, continua e encerra a partida, remove jogador da sala e usa a importação de dados.
-- **Só o host:** apagar partida salva, abrir o link pela internet, backtest e rodadas de futuros, ferramentas de debug, pastas do app e promover ou rebaixar alguém. Ninguém remove nem rebaixa o host, e o promovido não remove outro promovido.
-- **Promoção:** o host promove na lista de jogadores do lobby. Vale até o servidor fechar e não vai para o banco. A tela do promovido muda na hora.
-- **Velocidade e pausa:** só quem joga a partida.
-- **Host no próprio computador:** registrar ou recuperar a conta com o apelido do host só funciona de uma conexão da própria máquina. Quem vem pela rede local ou pelo túnel recebe a recusa com o motivo.
-
-**Aceite:** com o host desconectado, nenhum outro jogador vira host; um teste percorre todas as rotas e falha se uma que muda dados não declarar quem pode usá-la.
+> Nenhum item neste status.
 
 ---
 
 ## 🚫 Descartado
 
-| ID | Tipo | Resumo | Serve |
-| --- | --- | --- | --- |
-| **F60** | Feature | Modo servidor dedicado (--headless) | — |
-
-<a id="f60"></a>
-**F60 — Descartado.** 🚫 Ninguém pediu uma sala sempre ligada, e com o link pela internet o host já hospeda do próprio computador. O modo sem tela pediria também um PIN no login, para o host administrar de longe. O pedido volta como item novo se aparecer quem use.
+> Nenhum item neste status.

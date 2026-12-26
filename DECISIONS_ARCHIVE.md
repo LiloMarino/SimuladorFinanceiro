@@ -5179,6 +5179,52 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 
 **Aceite:** os números de cada cena têm teste, e cada resultado em reais que o texto cita aparece na figura.
 
+### F5 · arquivado em 2026-12-26
+
+*Kanban:* Spike: provider de túnel pela internet · Spike · ✅ Concluído · atende N2 · marco M27
+
+**F5 — Spike: provider de túnel pela internet.** Origem: #77. Escolhido o Quick Tunnel da Cloudflare, pelo programa `cloudflared` 2026.12.2, medido em 26/12/2026 com um servidor Socket.IO de teste e a mesma configuração de uvicorn do app. (1) **Tamanho:** 53 MB no Windows; o executável do jogo não cresce, porque o programa é baixado no primeiro uso (embutido, somaria cerca de 18 MB comprimidos aos 115 MB). (2) **Conta:** não exige. (3) **Tempo real:** o WebSocket passa, com ida e volta mediana de 60 ms (p95 de 65 ms, ou seja, 95 em cada 100 trocas abaixo disso), e seguiu conectado parado por 130 s; o polling também passa, com 373 ms. Com 20 conexões trocando 20 KB por 15 s, nenhuma caiu em nenhum dos dois. O SSE não volta: esse túnel não o suporta. (4) **Origem da conexão:** o uvicorn lê o `X-Forwarded-For` que o túnel manda, e o visitante não aparece como `127.0.0.1` nem forjando o cabeçalho. (5) **Limites:** o link muda a cada abertura, são até 200 pedidos simultâneos por túnel e a Cloudflare não garante disponibilidade. (6) **Cuidado na implementação:** pedir o endereço antes de o DNS público responder deixou a máquina uns 25 s sem achar o link; esperando o DNS público (3 s), o primeiro acesso funcionou aos 4 s. **Descartados:** LocalTunnel (o visitante passa por uma página de senha), Playit (HTTPS só no plano pago), zrok (exige conta), Pinggy (reconecta a cada hora) e localhost.run (o plano grátis atrasava os pedidos no teste).
+
+### F6 · arquivado em 2026-12-26
+
+*Kanban:* Link de convite pela internet no lobby · Feature · ✅ Concluído · atende N2 · marco M27
+
+**F6 — Link de convite pela internet no lobby.** Origem: #77. O host clica em gerar o link no lobby, copia e manda; o amigo entra só abrindo o endereço. Usa o Quick Tunnel da Cloudflare, escolhido no spike.
+
+- **Botão no lobby, sem configuração:** o convite da rede local segue como está, e a mesma faixa ganha o link da internet, com os estados baixando, conectando, no ar e falhou. Só o host liga e desliga; todos na sala veem e copiam o link. A chave `[server] provider` do `config.toml` sai: o arquivo de quem já joga tem `provider = "lan"` gravado, e o link dependeria de editar o arquivo à mão. O valor antigo é ignorado.
+- **Programa baixado no primeiro uso:** o `cloudflared`, numa versão fixa, vai para a pasta do app depois de conferido pelo SHA-256. Um arquivo diferente do esperado é apagado e não roda. Windows, Linux e macOS.
+- **Vida do túnel:** fecha junto com o jogo, inclusive quando o jogo é morto. Se cair no meio, a faixa avisa e o host gera outro.
+- **O link só aparece quando abre:** o servidor espera o DNS público responder antes de mostrá-lo.
+
+**Aceite:** um amigo fora da rede local entra na partida só abrindo o link, sem instalar nada.
+
+### F81 · arquivado em 2026-12-26
+
+*Kanban:* CORS fora das rotas HTTP · Manutenção · ✅ Concluído · marco M27
+
+**F81 — CORS fora das rotas HTTP.** O CORS é a lista de sites que o navegador deixa conversar com o servidor do jogo, e hoje ela libera todos, com credenciais. Nenhuma tela precisa disso: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Sai o `CORSMiddleware` do `main.py`, e outro site deixa de ler as rotas sem dono e de mandar pedidos que mudam dados. O Socket.IO fica como está: a conexão já exige o cookie `client_id`, que o navegador não manda a partir de outro site (`SameSite=Lax`), e restringir a origem ali pediria uma exceção para o Vite sem ganho de proteção.
+
+### F395 · arquivado em 2026-12-26
+
+*Kanban:* README e docs revisados depois do jogo pela internet · Docs · ✅ Concluído · atende N25 · marco M27
+
+**F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, permissões) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
+
+### F484 · arquivado em 2026-12-26
+
+*Kanban:* Permissões por papel, com o jogador promovido · Feature · ✅ Concluído · atende N2 · decisões D30 · marco M27
+
+**F484 — Permissões por papel, com o jogador promovido.** Serve N2; segue a D30. O link pela internet deixa a sala ao alcance de quem tiver o endereço, e hoje 19 rotas que mudam dados ou a partida não pedem identificação (a importação de dados quase inteira e a velocidade), além de o apelido do host poder ser assumido por qualquer um com ele desconectado.
+
+- **Papéis:** host, promovido e jogador. Cada papel é um conjunto de permissões num lugar só, e a rota declara a permissão que exige. Um papel novo é uma entrada nesse conjunto.
+- **Promovido:** edita as regras e os presets, mexe nos bots e nas equipes, seleciona, cria, continua e encerra a partida, remove jogador da sala e usa a importação de dados.
+- **Só o host:** apagar partida salva, abrir o link pela internet, backtest e rodadas de futuros, ferramentas de debug, pastas do app e promover ou rebaixar alguém. Ninguém remove nem rebaixa o host, e o promovido não remove outro promovido.
+- **Promoção:** o host promove na lista de jogadores do lobby. Vale até o servidor fechar e não vai para o banco. A tela do promovido muda na hora.
+- **Velocidade e pausa:** só quem joga a partida.
+- **Host no próprio computador:** registrar ou recuperar a conta com o apelido do host só funciona de uma conexão da própria máquina. Quem vem pela rede local ou pelo túnel recebe a recusa com o motivo.
+
+**Aceite:** com o host desconectado, nenhum outro jogador vira host; um teste percorre todas as rotas e falha se uma que muda dados não declarar quem pode usá-la.
+
 ## Itens descartados
 
 ### F15 · arquivado em 2026-10-17
@@ -5294,6 +5340,12 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 *Kanban:* Tópico "Ler as estatísticas" do Como jogar · Feature · 🚫 Descartado · atende N25
 
 **F420 — Descartado.** 🚫 Ler as estatísticas virou um objetivo da primeira partida guiada (F422): o jogador abre o relatório da própria partida para ver se bateu o CDI.
+
+### F60 · arquivado em 2026-12-26
+
+*Kanban:* Modo servidor dedicado (--headless) · Feature · 🚫 Descartado
+
+**F60 — Descartado.** 🚫 Ninguém pediu uma sala sempre ligada, e com o link pela internet o host já hospeda do próprio computador. O modo sem tela pediria também um PIN no login, para o host administrar de longe. O pedido volta como item novo se aparecer quem use.
 
 ## Marcos
 
@@ -5434,6 +5486,12 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 *Marco:* Vida e Carreira · versão 5.2 · serve N23, N8, N4, N14, N15, N25, N34, N41, N43 · itens F457, F473, F474, F458, F459, F471, F472, F475, F476, F477, F478, F460, F462, F464, F463, F465, F450, F446, F447, F448, F449, F451, F466, F467, F468, F445, F461, F469, F479, F470, F481, F56, F452, F456, F482, F480
 
 > **Objetivo:** A profissão, o salário e as contas do mês viram uma expansão que liga em qualquer tipo de partida, e a bolsa ganha opções e futuros. A cota da gestora oscila, a emissão disputa um dinheiro finito, e as telas do governo, da estatal e da gestora mostram o que decide a compra e o voto. Os tutoriais ensinam as ordens, a presidência e a gestora, e o lobby mostra as novidades da versão.
+
+### M27 · arquivado em 2026-12-26
+
+*Marco:* Jogo pela internet · versão 5.3 · serve N2, N25 · itens F5, F484, F81, F6, F395
+
+> **Objetivo:** Amigos de longe entram na sala por um link de convite, cada um só mexe no que o papel dele permite, e o README e a docs mostram o jogo pela internet.
 
 ## Decisões
 
