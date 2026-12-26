@@ -47,10 +47,18 @@ export function LobbyPlayerMenu({ player }: LobbyPlayerMenuProps) {
         <DropdownMenuContent>
           {canPromote && (
             <DropdownMenuItem
+              size="rich"
               onClick={() => setRole.mutate({ nickname: player.nickname, role: promoted ? "PLAYER" : "MODERATOR" })}
             >
-              {promoted ? <ShieldMinus /> : <ShieldCheck />}
-              {promoted ? "Rebaixar" : "Promover"}
+              {promoted ? <ShieldMinus className="mt-0.5" /> : <ShieldCheck className="mt-0.5" />}
+              <span className="grid gap-px">
+                {promoted ? "Rebaixar" : "Promover"}
+                <span className="text-xs text-muted-foreground">
+                  {promoted
+                    ? "Volta a só jogar e ver as regras"
+                    : "Edita as regras, inicia a partida, cuida da sala e importa dados"}
+                </span>
+              </span>
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>

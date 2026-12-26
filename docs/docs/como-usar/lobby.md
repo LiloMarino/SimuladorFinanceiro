@@ -29,7 +29,7 @@ O apelido do host só entra pelo próprio computador que roda o jogo, pelo ender
 
 ## Quem pode o quê
 
-No menu **⋯** de cada pessoa, o host escolhe **Promover**. O jogador promovido ajuda a tocar a sala: a tela dele destrava na hora, a lista mostra a etiqueta **Promovido** e o **Rebaixar**, no mesmo menu, desfaz. A promoção é da conta, vale mesmo que a pessoa saia e volte, e dura até o servidor fechar. Bots não são promovidos.
+No menu **⋯** de cada pessoa, o host escolhe **Promover**. O jogador promovido ajuda a tocar a sala: a tela dele destrava na hora e um aviso conta o que mudou, a lista mostra a etiqueta **Promovido** e o **Rebaixar**, no mesmo menu, desfaz. A promoção é da conta, vale mesmo que a pessoa saia e volte, e dura até o servidor fechar. Bots não são promovidos.
 
 | O que | Host | Promovido | Jogador |
 |---|---|---|---|

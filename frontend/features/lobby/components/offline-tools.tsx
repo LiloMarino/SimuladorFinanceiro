@@ -35,6 +35,7 @@ type Tool = {
 export function OfflineTools({ onOpenSaved, onOpenNews }: { onOpenSaved: () => void; onOpenNews: () => void }) {
   const navigate = useNavigate();
   const canBacktest = useCan("BACKTEST");
+  const canImport = useCan("IMPORT_DATA");
   const catalog = usePatternCatalog();
   const { simulation } = useSimulation();
   const { data: backtest } = useBacktestStatus();
@@ -95,7 +96,7 @@ export function OfflineTools({ onOpenSaved, onOpenNews }: { onOpenSaved: () => v
     {
       icon: CalendarDays,
       title: "Central de dados",
-      description: "Importe ações e atualize indicadores",
+      description: canImport ? "Importe ações e atualize indicadores" : "Veja as ações e os indicadores da base",
       onClick: () => void navigate("/import-assets"),
       badge: outdatedCount
         ? { text: `${outdatedCount} ${outdatedCount === 1 ? "desatualizada" : "desatualizadas"}`, variant: "warning" }

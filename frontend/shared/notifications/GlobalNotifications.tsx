@@ -83,6 +83,17 @@ export function GlobalNotifications() {
     isToastOn("PLAYER_PRESENCE"),
   );
 
+  // O host mudou o papel deste jogador; as telas destravam ou travam na mesma hora
+  useRealtime("role_update", ({ role }) => {
+    if (role === "MODERATOR") {
+      toast.success("O host promoveu você", {
+        description: "Agora você edita as regras, inicia a partida, cuida da sala e importa dados.",
+      });
+    } else {
+      toast.info("Sua promoção acabou", { description: "As regras e o início da partida voltaram para o host." });
+    }
+  });
+
   // Tiraram este jogador da sala: o aviso conta o motivo e a sessão encerra, como no botão Sair
   useRealtime("player_removed", () => {
     toast.warning("Tiraram você da sala", { description: "Entre de novo com o seu apelido para voltar." });
