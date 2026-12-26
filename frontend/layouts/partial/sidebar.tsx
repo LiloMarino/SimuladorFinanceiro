@@ -42,7 +42,14 @@ interface SidebarProps {
   activePage: string;
 }
 
-const NAV_GROUPS: NavItem["group"][] = ["Mercado", "Você", "Expansões", "Ferramentas"];
+const NAV_GROUPS: NavItem["group"][] = [
+  "Mercado",
+  "Você",
+  "Governo & Política",
+  "Gestoras",
+  "Vida e profissão",
+  "Ferramentas",
+];
 
 export default function Sidebar({ navItems, activePage }: SidebarProps) {
   const { user } = useAuth();

@@ -3,7 +3,7 @@ import { Wallet } from "lucide-react";
 import type { NavItem } from "@/types";
 import { isNavItemVisible } from "./nav-visibility";
 
-const base = { label: "Item", endpoint: "/item", icon: Wallet, group: "Expansões" } as const;
+const base = { label: "Item", endpoint: "/item", icon: Wallet, group: "Vida e profissão" } as const;
 const lifePage: NavItem = { ...base, key: "life", expansion: "life", outsideIndependence: true };
 const profession: NavItem = { ...base, key: "profession", professionsOnly: true };
 

@@ -8,7 +8,8 @@ export interface NavItem {
   label: string;
   endpoint: string;
   icon: LucideIcon;
-  group: "Mercado" | "Você" | "Expansões" | "Ferramentas";
+  /** Seção do menu; cada expansão da partida tem a sua, com o nome dela */
+  group: "Mercado" | "Você" | "Governo & Política" | "Gestoras" | "Vida e profissão" | "Ferramentas";
   badge?: string;
   /** `warning`: selo âmbar (ferramentas de debug) */
   badgeTone?: "warning";
