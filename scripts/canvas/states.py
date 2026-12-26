@@ -33,7 +33,7 @@ from playwright.sync_api import (
 )
 
 from backend.core.utils import PROJECT_ROOT
-from scripts.demo.__main__ import import_stocks, missing_indicators
+from scripts.demo.__main__ import host_api, import_stocks, missing_indicators
 from scripts.demo.server import (
     base_database_url,
     build_frontend,
@@ -70,15 +70,16 @@ def seed_base(playwright: Playwright, base_url: str) -> None:
     por rodada; o que a fonte não entrega sai nomeado, e o estado que depende dele mostra
     a falta na tela.
     """
-    api = playwright.request.new_context(base_url=base_url)
-    import_stocks(api)
-    for series in missing_indicators(api):
-        response = api.post(f"/api/import-assets/indicators/{series}", timeout=180_000)
-        if not response.ok:
-            print(
-                f"aviso: o indicador {series} não veio da fonte; o banco segue sem ele"
+    with host_api(playwright, base_url) as api:
+        import_stocks(api)
+        for series in missing_indicators(api):
+            response = api.post(
+                f"/api/import-assets/indicators/{series}", timeout=180_000
             )
-    api.dispose()
+            if not response.ok:
+                print(
+                    f"aviso: o indicador {series} não veio da fonte; o banco segue sem ele"
+                )
 
 
 def open_login(page: Page, *, news_seen: bool = True) -> None:

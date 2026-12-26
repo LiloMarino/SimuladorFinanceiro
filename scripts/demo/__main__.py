@@ -27,8 +27,9 @@ import os
 import shutil
 import subprocess
 import time
-from collections.abc import Collection
+from collections.abc import Collection, Generator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 from playwright.sync_api import APIRequestContext, Playwright, sync_playwright
 
@@ -42,6 +43,7 @@ from scripts.demo.server import (
     base_database_url,
     build_frontend,
     demo_server,
+    demo_settings,
     recording_database,
 )
 from scripts.demo.steps import open_context
@@ -55,16 +57,34 @@ PUBLISH_BRANCH = "demo"
 DOCS_WORKFLOW = "deploy-docs.yml"
 
 
+@contextmanager
+def host_api(playwright: Playwright, base_url: str) -> Generator[APIRequestContext]:
+    """
+    A API com a sessão do host, que pode importar dados. A conta existe só aqui dentro: o
+    banco-base sai sem jogador, e a gravação começa com quem chega pela primeira vez.
+    """
+    api = playwright.request.new_context(base_url=base_url)
+    account = {"nickname": demo_settings()["host"]["nickname"]}
+    for path in ("/api/session/init", "/api/user/register"):
+        response = api.post(path, data=account)
+        if not response.ok:
+            raise RuntimeError(f"O host não entrou: {response.text()}")
+    try:
+        yield api
+    finally:
+        api.delete("/api/user")
+        api.dispose()
+
+
 def seed(playwright: Playwright, base_url: str) -> None:
     """
     Prepara o banco-base. As cotações entram sempre, porque os CSVs são a fonte; os
     indicadores, só as séries que ainda não estão lá.
     """
-    api = playwright.request.new_context(base_url=base_url)
-    import_stocks(api)
-    for series in missing_indicators(api):
-        fetch_indicator(api, series)
-    api.dispose()
+    with host_api(playwright, base_url) as api:
+        import_stocks(api)
+        for series in missing_indicators(api):
+            fetch_indicator(api, series)
 
 
 def import_stocks(api: APIRequestContext) -> None:
