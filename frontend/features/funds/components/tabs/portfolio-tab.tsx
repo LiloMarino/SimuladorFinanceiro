@@ -89,10 +89,8 @@ function CashNotice({ fund, installment }: { fund: FundDetails; installment: num
   );
 }
 
-type OperateProps = { fund: FundDetails; label?: string };
-
 /** O botão que põe a conta da gestora em uso; congelada ou no automático, a carteira não recebe ordens à mão e o botão não aparece. */
-function OperateButton({ fund, label = "Operar a carteira" }: OperateProps) {
+function OperateButton({ fund }: { fund: FundDetails }) {
   const { fund: activeFund, switchAccount } = useActiveAccount();
   if (fund.frozen_until !== null || fund.automatic) return null;
   const operating = activeFund?.fund_id === fund.id;
@@ -103,7 +101,7 @@ function OperateButton({ fund, label = "Operar a carteira" }: OperateProps) {
     </Button>
   ) : (
     <Button size="xs" variant="fund" onClick={() => switchAccount(fund.id)}>
-      {label}
+      Operar a carteira
     </Button>
   );
 }
@@ -118,9 +116,12 @@ function LoanCard({ fund }: { fund: FundDetails }) {
 
   if (!operating || !credit) {
     return (
-      <FundSection title="Empréstimo da gestora" action={<OperateButton fund={fund} />}>
-        <KeyValueRow label={<MetricLabel metric={CREDIT_RATING} />} value="Opere a carteira para ver" />
-        <KeyValueRow label="Deve" value={displayMoney(debt)} />
+      <FundSection title="Empréstimo da gestora">
+        <KeyValueRow
+          label="Deve"
+          value={displayMoney(debt)}
+          note="A nota de crédito, os juros e o limite aparecem com a carteira em uso."
+        />
       </FundSection>
     );
   }
@@ -211,9 +212,6 @@ function TodayPortfolio({ fund }: { fund: FundDetails }) {
 
   return (
     <div className="grid gap-4">
-      <div className="justify-self-start">
-        <OperateButton fund={fund} />
-      </div>
       <div className="max-w-160">
         <HoldingDonut composition={fund.composition} values>
           <NetWorthCenter value={netWorth} />
@@ -398,7 +396,12 @@ export function PortfolioTab({ fund, actions }: { fund: FundDetails; actions: Fu
                 ? "Só você vê a de hoje. Os cotistas veem a do último mês fechado."
                 : "Publicada no fim do mês, igual para todos."
             }
-            action={picker}
+            action={
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {today && <OperateButton fund={fund} />}
+                {picker}
+              </div>
+            }
           >
             {today || !report ? <TodayPortfolio fund={fund} /> : <MonthPortfolio report={report} />}
           </FundSection>
