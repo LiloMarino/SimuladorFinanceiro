@@ -221,7 +221,7 @@ No card do gráfico, embaixo dele, a seção **Padrões neste período** lista c
 
 O desafio da vela é um minijogo do [lobby](../como-usar/lobby.md), para jogar enquanto a partida não começa. Dentro da partida ficam os marcadores de padrão, o card **E se ele acertou?** e a lista de padrões.
 
-![Uma pergunta do Desafio da vela, com o gráfico de uma Estrela da tarde e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
+![Uma pergunta do Desafio da vela, com o gráfico do padrão sorteado e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
 
 ## Legendas nos indicadores
 
