@@ -37,6 +37,7 @@ type IssuanceDialogProps = {
   rules: FundDetails["issuance_rules"];
   /** Nulo com o limite desligado na partida */
   investorMoney: FundDetails["investor_money"];
+  riskType: FundDetails["leverage"]["risk_type"];
 };
 
 /** Emissão de cotas novas: o gestor escolhe quantas, e o preço fica fixo no patrimônio por cota de hoje. */
@@ -49,6 +50,7 @@ export function IssuanceDialog({
   totalQuotas,
   rules,
   investorMoney,
+  riskType,
 }: IssuanceDialogProps) {
   const [quotasText, setQuotasText] = useState("");
   const quotas = Number(quotasText);
@@ -117,7 +119,7 @@ export function IssuanceDialog({
               label="Se vender tudo, entra no caixa"
               value={valid && preview ? displayMoney(preview.raised) : "—"}
             />
-            {investorMoney && <InvestorMoneyRow money={investorMoney} />}
+            {investorMoney && <InvestorMoneyRow money={investorMoney} riskType={riskType} />}
             {valid && preview?.estimate && (
               <IssuanceEstimate
                 estimate={preview.estimate}

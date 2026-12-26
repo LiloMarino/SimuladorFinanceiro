@@ -5,6 +5,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
+from functools import partial
 from statistics import fmean
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
@@ -29,6 +30,7 @@ from backend.core.dto.fund import (
     FundDistributionDTO,
     FundDistributionPlanDTO,
     FundDTO,
+    FundInvestorGroupDTO,
     FundInvestorMoneyDTO,
     FundIssuanceDTO,
     FundIssuancePhase,
@@ -66,15 +68,18 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.fund_account import FundAccount
 from backend.core.fund_reference import (
-    INCOME_APPEAL,
     INCOME_WINDOW_MONTHS,
+    INVESTOR_GROUPS,
     FundAudiences,
     FundReference,
     GrowthCosts,
     IncomeRecord,
+    income_reach,
     income_share,
+    maker_demand,
     maker_leftover,
     performance_premium,
+    reached_groups,
     share_of_cap,
 )
 from backend.core.indicators import annual_index_rate, index_daily_rate
@@ -137,7 +142,7 @@ from backend.features.funds.fund_merge import (
     settle_exits,
 )
 from backend.features.funds.fund_offer import FundOffer
-from backend.features.funds.investor_pool import InvestorPool
+from backend.features.funds.investor_pool import InvestorPool, QuotaGrant
 from backend.features.funds.leverage_limit import FundExposure
 from backend.features.funds.performance import (
     NAV_HISTORY,
@@ -243,6 +248,11 @@ def takeover_offer_size(held: Decimal, quotas: Decimal, cap: Decimal) -> Decimal
     while total + maker_stake(total) < needed:
         total += 1
     return total - quotas
+
+
+def selic_income_share(today: date) -> float:
+    """A parte do público de renda no dinheiro dos investidores com a SELIC de `today`."""
+    return income_share(float(annual_index_rate(IndicatorSeries.SELIC, today)))
 
 
 def cdi_growth(start: date, end: date) -> Decimal:
@@ -808,15 +818,15 @@ class FundBook:
         today = self._engine.current_date
         account = fund.account
         account.offer_remaining = size
-        stake = maker_stake(account.quotas + size)
+        grant = QuotaGrant(maker_stake(account.quotas + size))
         pool = self._investor_pool if pooled else None
         if pool is not None:
-            (stake,) = pool.allot([(stake, nav)])
-        if stake > 0:
-            account.subscribe_maker(stake, nav)
-            self._engine.credit_fund_subscription(account.client_id, stake * nav)
+            grant = pool.draw(fund.terms.risk_type, grant.quotas, nav)
+        if grant.quotas > 0:
+            account.subscribe_maker(grant.quotas, nav)
+            self._engine.credit_fund_subscription(account.client_id, grant.quotas * nav)
             if pool is not None:
-                pool.spend(stake * nav)
+                pool.spend(grant.paid)
         fund.nav = nav
         price = Decimal(str(round(float(nav), 2)))
         offer_id = repository.fund.open_offer(
@@ -1325,27 +1335,56 @@ class FundBook:
             leftover = issuance.quotas - issuance.sold
             fund.account.offer_remaining = leftover if leftover > 0 else None
 
-    def maker_quotas_affordable(
-        self, claims: list[tuple[Decimal, Decimal]]
-    ) -> list[Decimal]:
-        """As cotas de cada pedido `(cotas, preço)` do formador de mercado que o dinheiro dos investidores paga; sem o limite, todas."""
+    def leftover_grants(
+        self, sales: list[tuple[Decimal, Decimal, FundReference]]
+    ) -> list[QuotaGrant]:
+        """O que o formador de mercado compra de cada sobra `(cotas, preço, referência)`, com o dinheiro dos investidores dividido entre elas; sem o limite, tudo o que os grupos pedem."""
         if self._investor_pool is None:
-            return [quotas for quotas, _ in claims]
-        return self._investor_pool.allot(claims)
+            return [
+                QuotaGrant(maker_leftover(left, reference))
+                for left, _, reference in sales
+            ]
+        return self._investor_pool.allot(
+            [
+                (
+                    price,
+                    {
+                        group: quotas * price
+                        for group, quotas in maker_demand(left, reference).items()
+                    },
+                )
+                for left, price, reference in sales
+            ]
+        )
 
     def investor_money(self, fund: Fund) -> FundInvestorMoneyDTO | None:
         """O dinheiro dos investidores como o gestor o vê antes de emitir ou de abrir a oferta; nulo sem o limite."""
         pool = self._investor_pool
         if pool is None:
             return None
-        free = pool.free
+        risk_type = fund.terms.risk_type
+        free = pool.free(risk_type)
         covered = None
         nav = None if fund.listed else self._nav(fund)
         if nav is not None and nav > 0:
             affordable = (free / nav).to_integral_value(rounding=ROUND_FLOOR)
             covered = offer_size_within(fund.account.quotas, affordable)
+        reached = reached_groups(risk_type)
         return FundInvestorMoneyDTO(
-            total=pool.total, free=free, offer_quotas_covered=covered
+            total=pool.total,
+            free=free,
+            offer_quotas_covered=covered,
+            groups=[
+                FundInvestorGroupDTO(
+                    group=group,
+                    audience=INVESTOR_GROUPS[group].audience,
+                    risk_types=list(INVESTOR_GROUPS[group].risk_types),
+                    total=money.total,
+                    free=money.free,
+                    reached=group in reached,
+                )
+                for group, money in pool.groups().items()
+            ],
         )
 
     def audiences_view(
@@ -1377,6 +1416,9 @@ class FundBook:
         return FundAudiencesDTO(
             attracts=attracts,
             income_share=audiences.income_share,
+            income_reach=income_reach(audiences.risk_type),
+            income_interest=reference.interest(FundAudience.INCOME),
+            growth_interest=reference.interest(FundAudience.GROWTH),
             drag=drag,
             drag_cap_fraction=None if drag is None else fee_fractions.get(drag),
             income_months=audiences.income.months,
@@ -1387,38 +1429,39 @@ class FundBook:
 
     def _leftover_claim(
         self, fund: Fund, today: date
-    ) -> tuple[Decimal, Decimal] | None:
-        """As cotas e o preço que o formador de mercado pede no último pregão da sobra, ou nulo.
+    ) -> tuple[Decimal, Decimal, FundReference] | None:
+        """A sobra, o preço e a referência da emissão em que o formador de mercado compra hoje, o último pregão dela; ou nulo.
 
-        Com desempenho acima do CDI, cada público compra a parte dele no dinheiro na medida da
-        atratividade da cota: o maior entre o prêmio do desempenho e o ágio da foto, vezes o fator
-        do público.
+        Com desempenho acima do CDI, cada grupo alcançado pela gestora compra a parte dele no
+        dinheiro na medida da atratividade da cota (o maior entre o prêmio do desempenho e o ágio
+        da foto) vezes o fator do público dele.
         """
         issuance, left = fund.issuance, fund.account.offer_remaining
         if issuance is None or fund.nav is None or not left or today < issuance.ends_on:
             return None
         reference = self._reference(fund, fund.nav, today)
-        quotas = maker_leftover(left, reference)
-        return (quotas, issuance.price) if quotas > 0 else None
+        if maker_leftover(left, reference) <= 0:
+            return None
+        return left, issuance.price, reference
 
-    def _leftover_purchases(self, today: date) -> dict[str, Decimal]:
-        """As cotas que o formador de mercado compra em cada emissão que fecha hoje, por ticker.
+    def _leftover_purchases(self, today: date) -> dict[str, QuotaGrant]:
+        """O que o formador de mercado compra em cada emissão que fecha hoje, por ticker.
 
-        As emissões do mesmo dia dividem o dinheiro dos investidores na proporção do que cada uma
-        venderia a ele.
+        As emissões do mesmo dia dividem o dinheiro de cada grupo na proporção do que cada uma
+        pede a ele.
         """
         claims = {
             fund.ticker: claim
             for fund in self._funds.values()
             if fund.listed and (claim := self._leftover_claim(fund, today)) is not None
         }
-        bought = self.maker_quotas_affordable(list(claims.values()))
-        return dict(zip(claims, bought, strict=True))
+        grants = self.leftover_grants(list(claims.values()))
+        return dict(zip(claims, grants, strict=True))
 
-    def _maker_buys_leftover(self, fund: Fund, quotas: Decimal) -> None:
+    def _maker_buys_leftover(self, fund: Fund, grant: QuotaGrant) -> None:
         """Depois dos jogadores e dos bots, as cotas que o formador de mercado compra da sobra nascem nas mãos dele ao preço fixo da emissão, pagas com o caixa sintético dele."""
         issuance, account = fund.issuance, fund.account
-        left = account.offer_remaining
+        left, quotas = account.offer_remaining, grant.quotas
         if issuance is None or not left or quotas <= 0:
             return
         price = issuance.price
@@ -1426,7 +1469,7 @@ class FundBook:
         account.subscribe_maker(quotas, price)
         self._engine.credit_fund_subscription(account.client_id, quotas * price)
         if self._investor_pool is not None:
-            self._investor_pool.spend(quotas * price)
+            self._investor_pool.spend(grant.paid)
         account.record_trade(quotas, price)
         self._record_offer_sale(fund.ticker, None, quotas, price)
 
@@ -2708,8 +2751,6 @@ class FundBook:
         """
         # A quebra é decidida antes de tudo: a quebrada não distribui nem conclui votação hoje
         self.close_broken(today)
-        if self._investor_pool is not None:
-            self._investor_pool.settle()
         # As compras do formador saem antes do laço: as emissões do mesmo dia dividem o bolso
         leftovers = self._leftover_purchases(today)
         candles: list[CandleDTO] = []
@@ -2721,7 +2762,9 @@ class FundBook:
             if fund.nav is None or not fund.listed:
                 continue
             self._settle_takeover(fund, today)
-            self._maker_buys_leftover(fund, leftovers.get(fund.ticker, Decimal(0)))
+            self._maker_buys_leftover(
+                fund, leftovers.get(fund.ticker, QuotaGrant(Decimal(0)))
+            )
             trades = fund.account.take_day()
             stock = self._engine.stocks[fund.ticker]
             candle = close_candle(
@@ -2778,6 +2821,9 @@ class FundBook:
             self._save(fund)
             candles.append(candle)
         self._advance_merges(today)
+        # O aportado do dia e os negócios do formador no pregão se gravam uma vez só
+        if self._investor_pool is not None:
+            self._investor_pool.settle()
         return candles
 
     def on_month(self, today: date) -> None:
@@ -3085,6 +3131,7 @@ class FundBook:
             maker_quotas=terms.maker_quotas,
             maker_cash=terms.maker_cash,
             offer_remaining=terms.offer_remaining,
+            on_maker_trade=partial(self._maker_traded, terms.ticker),
         )
         # Os dias depois do último processado são refeitos pelo tick
         after = self._engine.current_date + timedelta(days=1)
@@ -3291,9 +3338,7 @@ class FundBook:
         """Os públicos da sobra em `today`: a parte de cada um pela SELIC do dia, e as taxas, a parte distribuída, o tipo e os rendimentos da gestora em vigor."""
         terms = fund.terms
         return FundAudiences(
-            income_share=income_share(
-                float(annual_index_rate(IndicatorSeries.SELIC, today))
-            ),
+            income_share=selic_income_share(today),
             income=self._income_record(fund, nav),
             costs=GrowthCosts(
                 management_fee=share_of_cap(
@@ -3304,7 +3349,7 @@ class FundBook:
                 ),
                 distribution=float(terms.distribution_rate),
             ),
-            income_appeal=INCOME_APPEAL[terms.risk_type],
+            risk_type=terms.risk_type,
         )
 
     def _income_record(self, fund: Fund, nav: Decimal) -> IncomeRecord:
@@ -3432,6 +3477,17 @@ class FundBook:
         elif fund.account.offer_remaining is None:
             self._mark_offer_closed(fund, today)
         self._save(fund)
+
+    def _maker_traded(self, ticker: str, action: OrderAction, value: Decimal) -> None:
+        """O negócio do formador de mercado com a cota passa pelo dinheiro dos investidores: a compra sai dele e a venda volta."""
+        pool = self._investor_pool
+        if pool is None:
+            return
+        risk_type = self._funds[ticker].terms.risk_type
+        if action == OrderAction.BUY:
+            pool.maker_bought(risk_type, value)
+        else:
+            pool.maker_sold(risk_type, value)
 
     def _publish_fee_payable(self, fund: Fund) -> None:
         """A taxa a pagar é dívida da conta da gestora no motor, e o balanço da carteira a soma."""

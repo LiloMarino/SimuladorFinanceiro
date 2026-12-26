@@ -2601,9 +2601,18 @@ class FundInvestorPools(Base):
     simulation_id: Mapped[int] = mapped_column(
         BigInteger, primary_key=True, autoincrement=False
     )
-    # O que entrou, o que o formador de mercado gastou e os rendimentos que voltaram a ele
+    # O que entrou, o que cada grupo de investidores tem aplicado em cotas e o que voltou além disso
     total: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
-    used: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    used_growth: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    used_income_any: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False
+    )
+    used_income_stock: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False
+    )
+    used_income_conservative: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False
+    )
     returned: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # O aportado já contado no total, `{id do jogador: valor}`, com o valor em texto
     counted: Mapped[dict] = mapped_column(JSONB, nullable=False)

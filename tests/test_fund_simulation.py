@@ -23,6 +23,8 @@ from backend.core.enum import (
     AssetClass,
     CashflowEventType,
     CorporateEventKind,
+    FundInvestorGroup,
+    FundRiskType,
     OrderAction,
     PlayerKind,
     Profession,
@@ -38,6 +40,7 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_business_day, required
 from backend.features.funds.fund_book import FundBook
+from backend.features.funds.investor_pool import InvestorPool
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.strategy import fund_quotas
@@ -722,6 +725,11 @@ def _invested(sim: Simulation) -> Decimal:
     return sum(sim._invested_by_player().values(), Decimal(0))
 
 
+def _used(pool: InvestorPool) -> dict[FundInvestorGroup, Decimal]:
+    """O aplicado de cada grupo com dinheiro livre."""
+    return {group: money.total - money.free for group, money in pool.groups().items()}
+
+
 def test_the_match_pool_follows_the_contributions_and_survives_the_resume(
     started,  # noqa: F811
 ):
@@ -743,6 +751,10 @@ def test_the_match_pool_follows_the_contributions_and_survives_the_resume(
     assert pool.total == 2 * _invested(sim)
     saved = repository.fund.investor_pool(sim.settings.id)
     assert saved is not None and set(saved.counted) == {p.id for p in people}
+    # O aplicado de cada grupo volta do banco na coluna dele
+    pool.spend(pool.draw(FundRiskType.STOCK, Decimal(10), Decimal(100)).paid)
+    used = _used(pool)
+    assert used[FundInvestorGroup.GROWTH] > 0
 
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
@@ -752,6 +764,7 @@ def test_the_match_pool_follows_the_contributions_and_survives_the_resume(
     after = resumed._funds._investor_pool
     assert after is not None
     assert after.total == 2 * _invested(resumed)
+    assert _used(after) == used
 
 
 def test_with_the_rule_off_the_match_has_no_pool(started):  # noqa: F811

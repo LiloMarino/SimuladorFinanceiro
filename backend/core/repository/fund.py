@@ -39,6 +39,7 @@ from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
     FundBuybackState,
+    FundInvestorGroup,
     FundIssuanceKind,
     FundRiskType,
     PlayerKind,
@@ -63,6 +64,9 @@ from backend.core.models.models import (
 from backend.core.repository.player import add_account_player
 from backend.core.repository.player_nickname import HAS_NICKNAME, PLAYER_NICKNAME
 from backend.core.repository.ticker_claim import claim_stock, letters_taken
+
+# A coluna do aplicado de cada grupo de investidores
+_USED_COLUMNS = {group: f"used_{group.value.lower()}" for group in FundInvestorGroup}
 
 # Colunas da linha de `funds` que mudam depois de a gestora nascer
 _MUTABLE = (
@@ -929,7 +933,9 @@ class FundRepository:
             return None
         return FundInvestorPoolDTO(
             total=row.total,
-            used=row.used,
+            used={
+                group: getattr(row, column) for group, column in _USED_COLUMNS.items()
+            },
             returned=row.returned,
             counted={
                 int(player_id): Decimal(amount)
@@ -943,7 +949,7 @@ class FundRepository:
     ) -> None:
         values = {
             "total": pool.total,
-            "used": pool.used,
+            **{column: pool.used[group] for group, column in _USED_COLUMNS.items()},
             "returned": pool.returned,
             "counted": {
                 str(player_id): str(amount)

@@ -1975,6 +1975,15 @@ class FundAudience(StrEnum):
     GROWTH = "growth"
 
 
+class FundInvestorGroup(Enum):
+    """Uma fatia do dinheiro dos investidores: o público dela e os tipos de gestora que ela aceita."""
+
+    GROWTH = "GROWTH"
+    INCOME_ANY = "INCOME_ANY"
+    INCOME_STOCK = "INCOME_STOCK"
+    INCOME_CONSERVATIVE = "INCOME_CONSERVATIVE"
+
+
 class FundAudienceDrag(Enum):
     """O que mais afasta um público da gestora hoje."""
 
@@ -1984,11 +1993,10 @@ class FundAudienceDrag(Enum):
     MISSED_MONTHS = "MISSED_MONTHS"
     LOW_YIELD = "LOW_YIELD"
     SHORT_HISTORY = "SHORT_HISTORY"
-    RISK_TYPE = "RISK_TYPE"
 
 
 class FundRiskType(Enum):
-    """O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e quanto ela agrada quem busca renda."""
+    """O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e que parte de quem busca renda ela alcança."""
 
     CONSERVATIVE = "CONSERVATIVE"
     STOCK = "STOCK"

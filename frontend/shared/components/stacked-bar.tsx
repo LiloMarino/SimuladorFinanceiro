@@ -10,9 +10,9 @@ export type StackedBarSegment = {
   fill?: string;
 };
 
-const SIZE_CLASS = { md: "h-2.5", lg: "h-3" } as const;
+const SIZE_CLASS = { md: "h-2.5 rounded-full", lg: "h-3 rounded-full", xl: "h-5.5 rounded-md" } as const;
 
-/** Barra empilhada: cada trecho ocupa a sua fração do total. `size`: md = 10 px, lg = 12 px. */
+/** Barra empilhada: cada trecho ocupa a sua fração do total. `size`: md = 10 px, lg = 12 px, xl = 22 px. */
 export function StackedBar({
   segments,
   size = "md",
@@ -23,10 +23,7 @@ export function StackedBar({
   className?: string;
 }) {
   return (
-    <div
-      role="presentation"
-      className={cn("flex gap-0.5 overflow-hidden rounded-full bg-muted", SIZE_CLASS[size], className)}
-    >
+    <div role="presentation" className={cn("flex gap-0.5 overflow-hidden bg-muted", SIZE_CLASS[size], className)}>
       {segments.map((segment) => (
         <span
           key={segment.key}

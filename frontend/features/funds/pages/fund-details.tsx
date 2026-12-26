@@ -174,6 +174,7 @@ function FundDetailsContent({ fund, playerId }: DetailsContentProps) {
             managerQuotas={managerQuotasOf(fund)}
             totalQuotas={total}
             investorMoney={fund.investor_money}
+            riskType={fund.leverage.risk_type}
           />
           <IssuanceDialog
             open={dialog === "issuance"}
@@ -184,6 +185,7 @@ function FundDetailsContent({ fund, playerId }: DetailsContentProps) {
             totalQuotas={total}
             rules={fund.issuance_rules}
             investorMoney={fund.investor_money}
+            riskType={fund.leverage.risk_type}
           />
           <DirectedIssuanceDialog open={dialog === "directed"} onOpenChange={closeDialog} fund={fund} />
           <BuybackDialog open={dialog === "buyback"} onOpenChange={closeDialog} fund={fund} />

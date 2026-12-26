@@ -152,7 +152,12 @@ class Match:
         for player in PLAYERS:
             self.engine.cash[player.client_id] = STARTING_CASH
         self.pool = (
-            InvestorPool(1, lambda: self.invested, lambda _: ECONOMY)
+            InvestorPool(
+                1,
+                lambda: self.invested,
+                lambda _: ECONOMY,
+                lambda: fund_book_module.selic_income_share(self.engine.current_date),
+            )
             if pooled
             else None
         )
@@ -342,7 +347,9 @@ class Match:
         )
         maker_paid, fees = self.maker_paid, self.fees
         pool = self.pool
-        pool_total, pool_free = (pool.total, pool.free) if pool else (None, None)
+        pool_total, pool_free = (
+            (pool.total, pool.free(fund.terms.risk_type)) if pool else (None, None)
+        )
         issuances = [
             (i.quotas * i.price, i.sold * i.price)
             for i in self.memory.issuances_saved.get(fund.terms.id, [])

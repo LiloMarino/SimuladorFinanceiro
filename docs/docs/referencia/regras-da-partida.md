@@ -220,7 +220,7 @@ O teto da taxa que o gestor cobra sobre o que o fundo rendeu além do CDI. O pad
 
 #### Dinheiro dos investidores
 
-Limita o que o [formador de mercado](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) compra de cotas novas ao dinheiro de quem investe de fora da sala, comum a todas as gestoras. Ligado por padrão. Desligado, ele compra sem limite e as telas não mostram esse dinheiro. Partidas salvas criadas em versões sem essa regra continuam com ela desligada.
+Limita o que o [formador de mercado](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) compra de cotas novas ao dinheiro de quem investe de fora da sala, comum a todas as gestoras e dividido em grupos conforme o tipo de risco que cada um aceita. O dinheiro volta quando o investidor vende a cota. Ligado por padrão. Desligado, ele compra sem limite e as telas não mostram esse dinheiro. Partidas salvas criadas em versões sem essa regra continuam com ela desligada.
 
 A Carência e o Mínimo de cotas no mercado, que também são regras de Gestoras, aparecem na seção de Tipo de partida quando o tipo é Aquisição hostil.
 

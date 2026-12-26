@@ -398,7 +398,7 @@ from backend.features.fixed_income.entities.fixed_income_position import (
 from backend.features.fixed_income.liquidity import total_redeemable
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds import results as fund_results
-from backend.features.funds.fund_book import Fund, FundBook
+from backend.features.funds.fund_book import Fund, FundBook, selic_income_share
 from backend.features.funds.fund_details import FundDetailsBuilder, closed_summary
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.funds.fund_preview import FundPreviewBuilder
@@ -882,6 +882,7 @@ class Simulation:
                         self._macro.latest(day).growth
                         + annual_index_rate(IndicatorSeries.IPCA, day)
                     ),
+                    lambda: selic_income_share(self._engine.current_date),
                 )
                 if settings.fund_investor_pool_enabled
                 else None,

@@ -1,7 +1,9 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
 
+from backend.core.enum import OrderAction
 from backend.core.maker_account import MakerAccount
 
 
@@ -13,6 +15,13 @@ class FundAccount(MakerAccount):
     client_id: UUID
     # Nulo sem oferta aberta
     offer_remaining: Decimal | None = None
+    # Avisado de cada negócio do formador de mercado com a cota, com o lado dele e o valor
+    on_maker_trade: Callable[[OrderAction, Decimal], None] | None = None
+
+    def maker_trade(self, action: OrderAction, size: Decimal, price: Decimal) -> None:
+        super().maker_trade(action, size, price)
+        if self.on_maker_trade is not None:
+            self.on_maker_trade(action, size * price)
 
     def issue(self, size: Decimal) -> None:
         """A oferta vendeu `size` cotas: elas passam a existir e saem do saldo da oferta.

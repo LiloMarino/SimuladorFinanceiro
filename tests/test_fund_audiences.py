@@ -163,6 +163,7 @@ def test_the_screen_tells_who_the_fund_attracts_and_what_repels_the_other(
     assert view.drag is FundAudienceDrag.MANAGEMENT_FEE
     assert view.drag_cap_fraction == 1.0
     assert view.income_share == pytest.approx(0.5)
+    assert view.income_reach == 1.0
 
 
 def test_the_screen_shows_both_audiences_in_a_tie_and_none_without_performance(
@@ -236,7 +237,7 @@ def test_a_fund_that_does_not_trade_yet_has_no_audiences(memory: MemoryFunds):
         (FundRiskType.MULTIMARKET, 291),
     ],
 )
-def test_the_riskier_type_sells_fewer_quotas_to_who_seeks_income(
+def test_the_riskier_type_reaches_less_of_who_seeks_income(
     memory: MemoryFunds,
     monkeypatch: pytest.MonkeyPatch,
     risk_type: FundRiskType,
@@ -267,30 +268,32 @@ def test_the_riskier_type_sells_fewer_quotas_to_who_seeks_income(
 
 
 @pytest.mark.parametrize(
-    ("risk_type", "drag"),
-    [
-        (FundRiskType.CONSERVATIVE, FundAudienceDrag.SHORT_HISTORY),
-        (FundRiskType.MULTIMARKET, FundAudienceDrag.RISK_TYPE),
-    ],
+    ("performance", "interest"),
+    # Sem meses fechados, renda tem fator 1; com as taxas zeradas e 95% distribuído, crescimento 1,5 - 0,95 / 3
+    [("0.05", (0.5, 0.5917)), ("0", (0.0, 0.0))],
 )
-def test_the_view_blames_what_costs_most_to_who_seeks_income(
+def test_the_view_says_what_part_of_its_money_each_audience_puts_in(
     memory: MemoryFunds,
     monkeypatch: pytest.MonkeyPatch,
-    risk_type: FundRiskType,
-    drag: FundAudienceDrag,
+    performance: str,
+    interest: tuple[float, float],
 ):
-    _performance(monkeypatch, "0.05")
+    """O tipo da gestora decide o alcance do dinheiro; o interesse de cada público é o mesmo em todos."""
+    _performance(monkeypatch, performance)
     setup = _issuable(memory)
     fund = setup.book.get(TICKER)
     fund.terms = fund.terms.model_copy(
         update={
             "management_fee": Decimal(0),
             "performance_fee": Decimal(0),
-            "risk_type": risk_type,
+            "distribution_rate": Decimal("0.95"),
+            "risk_type": FundRiskType.MULTIMARKET,
         }
     )
 
-    view = setup.book.audiences_view(fund, Decimal(0))
+    view = setup.book.audiences_view(fund)
 
     assert view is not None
-    assert (view.attracts, view.drag) == ([FundAudience.GROWTH], drag)
+    assert (view.income_interest, view.growth_interest) == pytest.approx(
+        interest, abs=1e-4
+    )

@@ -194,10 +194,12 @@ export const ISSUANCE_ESTIMATE: MetricInfo = {
 export const INVESTOR_MONEY: MetricInfo = {
   label: "Dinheiro dos investidores",
   description: "O que paga as compras de cotas novas do formador de mercado",
-  definition: "É o dinheiro de quem investe de fora da sala, dividido entre todas as gestoras.",
-  example: "Ex.: com R$ 10.000,00 livres e a cota a R$ 100,00, o formador de mercado compra no máximo 100 cotas.",
+  definition:
+    "É o dinheiro de quem investe de fora da sala, dividido entre todas as gestoras. Uma parte dele só entra em gestoras que alavancam menos. A barra mostra o livre para esta gestora, o que já virou cotas e o que não aceita o tipo dela.",
+  example:
+    "Ex.: com R$ 10.000,00 livres para a gestora e a cota a R$ 100,00, o formador de mercado compra no máximo 100 cotas.",
   reading:
-    "Só o que está livre paga compra nova. Ele cresce com o que a sala aporta e com a economia, e recebe de volta os rendimentos que as gestoras pagam.",
+    "Só o que está livre paga compra nova. Ele cresce com o que a sala aporta e com a economia, e recebe de volta os rendimentos que as gestoras pagam e o dinheiro das cotas que o investidor vende.",
   format: (value) => `${value}`,
   topic: "fund-issuance",
 };
@@ -206,11 +208,11 @@ export const FUND_AUDIENCES: MetricInfo = {
   label: "Público das emissões",
   description: "Quem o formador de mercado representa ao comprar a sobra",
   definition:
-    "O formador de mercado compra a sobra com o dinheiro de dois públicos. Quem busca renda quer um rendimento pago todo mês e prefere o tipo Conservadora, que alavanca menos. Quem busca crescimento quer taxas baixas e o lucro guardado na gestora. Cada um compra mais da gestora que o agrada, e nenhum compra a que não rende acima do CDI.",
+    "O formador de mercado compra a sobra com o dinheiro de dois públicos. Quem busca renda quer um rendimento pago todo mês, e parte dele só aceita gestora que alavanca menos: a Conservadora alcança todo o dinheiro desse público, a Ações 75% e a Multimercado metade. Quem busca crescimento quer taxas baixas e o lucro guardado na gestora, e investe em qualquer tipo. Cada um compra mais da gestora que o agrada, e nenhum compra a que não rende acima do CDI.",
   example:
-    "Ex.: com o dinheiro dividido meio a meio, a gestora que agrada muito só quem busca renda vende bem para essa metade e pouco para a outra.",
+    "Ex.: com o dinheiro meio a meio, de cada R$ 100 da sobra R$ 50 são de quem busca crescimento. Se a gestora interessa 80% a esse público, ele compra R$ 40.",
   reading:
-    "A divisão muda com a SELIC, o juro básico do país: com ela baixa, mais dinheiro procura renda; com ela alta, mais procura crescimento. Agradar os dois vende mais da sobra.",
+    "A divisão muda com a SELIC, o juro básico do país: com ela baixa, mais dinheiro procura renda; com ela alta, mais procura crescimento. Agradar os dois vende mais da sobra. A rosca mostra o dinheiro que ainda está livre e, em Geral, o tamanho de cada grupo, com o que fica fora do alcance do tipo da gestora.",
   format: (value) => `${value}`,
   topic: "fund-issuance",
 };

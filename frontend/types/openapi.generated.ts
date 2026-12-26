@@ -10156,7 +10156,7 @@ export interface components {
          * @description O que mais afasta um público da gestora hoje.
          * @enum {string}
          */
-        FundAudienceDrag: "MANAGEMENT_FEE" | "PERFORMANCE_FEE" | "DISTRIBUTION" | "MISSED_MONTHS" | "LOW_YIELD" | "SHORT_HISTORY" | "RISK_TYPE";
+        FundAudienceDrag: "MANAGEMENT_FEE" | "PERFORMANCE_FEE" | "DISTRIBUTION" | "MISSED_MONTHS" | "LOW_YIELD" | "SHORT_HISTORY";
         /**
          * FundAudiencesDTO
          * @description Como os dois públicos da sobra de uma emissão veem a gestora hoje.
@@ -10166,6 +10166,12 @@ export interface components {
             attracts: components["schemas"]["FundAudience"][];
             /** Income Share */
             income_share: number;
+            /** Income Reach */
+            income_reach: number;
+            /** Income Interest */
+            income_interest: number;
+            /** Growth Interest */
+            growth_interest: number;
             drag: components["schemas"]["FundAudienceDrag"] | null;
             /** Drag Cap Fraction */
             drag_cap_fraction: number | null;
@@ -10837,6 +10843,28 @@ export interface components {
             risk_type: components["schemas"]["FundRiskType"];
         };
         /**
+         * FundInvestorGroup
+         * @description Uma fatia do dinheiro dos investidores: o público dela e os tipos de gestora que ela aceita.
+         * @enum {string}
+         */
+        FundInvestorGroup: "GROWTH" | "INCOME_ANY" | "INCOME_STOCK" | "INCOME_CONSERVATIVE";
+        /**
+         * FundInvestorGroupDTO
+         * @description Um grupo do dinheiro dos investidores, visto por uma gestora.
+         */
+        FundInvestorGroupDTO: {
+            group: components["schemas"]["FundInvestorGroup"];
+            audience: components["schemas"]["FundAudience"];
+            /** Risk Types */
+            risk_types: components["schemas"]["FundRiskType"][];
+            /** Total */
+            total: string;
+            /** Free */
+            free: string;
+            /** Reached */
+            reached: boolean;
+        };
+        /**
          * FundInvestorMoneyDTO
          * @description O dinheiro dos investidores como a tela o mostra antes de emitir ou de abrir a oferta.
          */
@@ -10847,6 +10875,8 @@ export interface components {
             free: string;
             /** Offer Quotas Covered */
             offer_quotas_covered: string | null;
+            /** Groups */
+            groups: components["schemas"]["FundInvestorGroupDTO"][];
         };
         /**
          * FundIssuanceDTO
@@ -11435,12 +11465,12 @@ export interface components {
             risk_type: components["schemas"]["FundRiskType"];
             /** Limit */
             limit: string;
-            /** Income Appeal */
-            income_appeal: number;
+            /** Income Reach */
+            income_reach: number;
         };
         /**
          * FundRiskType
-         * @description O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e quanto ela agrada quem busca renda.
+         * @description O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e que parte de quem busca renda ela alcança.
          * @enum {string}
          */
         FundRiskType: "CONSERVATIVE" | "STOCK" | "MULTIMARKET";

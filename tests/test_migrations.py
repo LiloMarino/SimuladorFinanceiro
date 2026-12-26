@@ -429,6 +429,46 @@ def test_the_investor_pool_migration_turns_the_rule_off_in_the_existing_matches(
     }
 
 
+def test_the_investor_groups_migration_splits_the_used_money_and_sums_it_back(
+    scratch_url: URL,
+) -> None:
+    """Na divisão de meio a meio entre os públicos: metade do aplicado é de crescimento."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "b7d2e4a91c05")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, last_simulated_at)"
+                " VALUES ('Liga', 1, '{}'::jsonb, now(), now())"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO fund_investor_pools (simulation_id, total, used, returned, counted)"
+                " SELECT id, 20000, 8000, 0, '{}'::jsonb FROM simulations"
+            )
+        )
+    engine.dispose()
+
+    command.upgrade(config, "c3a9f1d72b84")
+
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT concat_ws(',', used_growth, used_income_any, used_income_stock,"
+            " used_income_conservative) FROM fund_investor_pools",
+        )
+        == "4000.000000,2000.000000,1000.000000,1000.000000"
+    )
+
+    command.downgrade(config, "b7d2e4a91c05")
+
+    assert _scalar(scratch_url, "SELECT used FROM fund_investor_pools") == 8000
+
+
 def test_the_life_expansion_migration_turns_it_on_only_for_the_income_games(
     scratch_url: URL,
 ) -> None:

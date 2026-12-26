@@ -33,6 +33,7 @@ type OfferDialogProps = {
   totalQuotas: number;
   /** Nulo com o limite desligado na partida */
   investorMoney: FundDetails["investor_money"];
+  riskType: FundDetails["leverage"]["risk_type"];
 };
 
 /** Oferta pública: o gestor escolhe quantas cotas novas a sala pode comprar ao patrimônio por cota, em 5 pregões. */
@@ -45,6 +46,7 @@ export function OfferDialog({
   managerQuotas,
   totalQuotas,
   investorMoney,
+  riskType,
 }: OfferDialogProps) {
   const [quotasText, setQuotasText] = useState("");
   const openOffer = useOpenFundOffer(fundId);
@@ -86,7 +88,7 @@ export function OfferDialog({
             <KeyValueRow label="Preço fixo por cota (patrimônio por cota)" value={displayMoney(nav)} />
             <KeyValueRow label="Duração" value="5 pregões" />
             <KeyValueRow label="Se vender tudo, entra" value={valid ? displayMoney(quotas * nav) : "—"} />
-            {investorMoney && <InvestorMoneyRow money={investorMoney} />}
+            {investorMoney && <InvestorMoneyRow money={investorMoney} riskType={riskType} />}
           </div>
           {makerBuysLess && (
             <p className="text-xs text-muted-foreground">

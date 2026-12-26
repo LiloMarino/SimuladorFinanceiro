@@ -30600,8 +30600,7 @@
           "DISTRIBUTION",
           "MISSED_MONTHS",
           "LOW_YIELD",
-          "SHORT_HISTORY",
-          "RISK_TYPE"
+          "SHORT_HISTORY"
         ],
         "title": "FundAudienceDrag",
         "description": "O que mais afasta um público da gestora hoje."
@@ -30618,6 +30617,18 @@
           "income_share": {
             "type": "number",
             "title": "Income Share"
+          },
+          "income_reach": {
+            "type": "number",
+            "title": "Income Reach"
+          },
+          "income_interest": {
+            "type": "number",
+            "title": "Income Interest"
+          },
+          "growth_interest": {
+            "type": "number",
+            "title": "Growth Interest"
           },
           "drag": {
             "anyOf": [
@@ -30662,6 +30673,9 @@
         "required": [
           "attracts",
           "income_share",
+          "income_reach",
+          "income_interest",
+          "growth_interest",
           "drag",
           "drag_cap_fraction",
           "income_months",
@@ -32790,6 +32804,58 @@
         "title": "FundIdentityDTO",
         "description": "A identidade da gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida."
       },
+      "FundInvestorGroup": {
+        "type": "string",
+        "enum": [
+          "GROWTH",
+          "INCOME_ANY",
+          "INCOME_STOCK",
+          "INCOME_CONSERVATIVE"
+        ],
+        "title": "FundInvestorGroup",
+        "description": "Uma fatia do dinheiro dos investidores: o público dela e os tipos de gestora que ela aceita."
+      },
+      "FundInvestorGroupDTO": {
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/FundInvestorGroup"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/FundAudience"
+          },
+          "risk_types": {
+            "items": {
+              "$ref": "#/components/schemas/FundRiskType"
+            },
+            "type": "array",
+            "title": "Risk Types"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "free": {
+            "type": "string",
+            "title": "Free"
+          },
+          "reached": {
+            "type": "boolean",
+            "title": "Reached"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "audience",
+          "risk_types",
+          "total",
+          "free",
+          "reached"
+        ],
+        "title": "FundInvestorGroupDTO",
+        "description": "Um grupo do dinheiro dos investidores, visto por uma gestora."
+      },
       "FundInvestorMoneyDTO": {
         "properties": {
           "total": {
@@ -32810,6 +32876,13 @@
               }
             ],
             "title": "Offer Quotas Covered"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/FundInvestorGroupDTO"
+            },
+            "type": "array",
+            "title": "Groups"
           }
         },
         "additionalProperties": false,
@@ -32817,7 +32890,8 @@
         "required": [
           "total",
           "free",
-          "offer_quotas_covered"
+          "offer_quotas_covered",
+          "groups"
         ],
         "title": "FundInvestorMoneyDTO",
         "description": "O dinheiro dos investidores como a tela o mostra antes de emitir ou de abrir a oferta."
@@ -34387,9 +34461,9 @@
             "type": "string",
             "title": "Limit"
           },
-          "income_appeal": {
+          "income_reach": {
             "type": "number",
-            "title": "Income Appeal"
+            "title": "Income Reach"
           }
         },
         "additionalProperties": false,
@@ -34397,7 +34471,7 @@
         "required": [
           "risk_type",
           "limit",
-          "income_appeal"
+          "income_reach"
         ],
         "title": "FundRiskLimitDTO",
         "description": "Um tipo de gestora: a fração do patrimônio que ele deixa prender em operações alavancadas e o que ele custa."
@@ -34410,7 +34484,7 @@
           "MULTIMARKET"
         ],
         "title": "FundRiskType",
-        "description": "O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e quanto ela agrada quem busca renda."
+        "description": "O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e que parte de quem busca renda ela alcança."
       },
       "FundRiskTypeRequest": {
         "properties": {

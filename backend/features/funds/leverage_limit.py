@@ -17,7 +17,7 @@ from backend.core.dto.fund import (
     FundRiskLimitDTO,
 )
 from backend.core.enum import FundRiskType
-from backend.core.fund_reference import INCOME_APPEAL
+from backend.core.fund_reference import income_reach
 from backend.core.money import CENT, round_cents
 from backend.core.utils import (
     format_money,
@@ -125,7 +125,7 @@ def leverage_rules() -> FundLeverageRulesDTO:
             FundRiskLimitDTO(
                 risk_type=risk_type,
                 limit=limit,
-                income_appeal=INCOME_APPEAL[risk_type],
+                income_reach=income_reach(risk_type),
             )
             for risk_type, limit in RISK_LIMITS.items()
         ],

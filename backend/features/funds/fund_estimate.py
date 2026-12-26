@@ -76,7 +76,8 @@ class IssuanceEstimator:
         from_issuer = max(Decimal(0), demand - self._cheaper_quotas(fund.ticker, price))
         bots = min(from_issuer, leftover)
         wanted = maker_leftover(leftover - bots, reference)
-        (maker,) = self._book.maker_quotas_affordable([(wanted, price)])
+        (grant,) = self._book.leftover_grants([(leftover - bots, price, reference)])
+        maker = grant.quotas
         # Só a compra dos bots paga comissão: o formador de mercado subscreve com caixa sintético
         commission = self._engine.offer_commission_on(bots * price)
         quotas = bots + maker

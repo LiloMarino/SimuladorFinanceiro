@@ -3,7 +3,12 @@ from datetime import date
 from decimal import ROUND_FLOOR, Decimal
 from typing import Protocol
 
-from backend.core.enum import FundAudience, FundAudienceDrag, FundRiskType
+from backend.core.enum import (
+    FundAudience,
+    FundAudienceDrag,
+    FundInvestorGroup,
+    FundRiskType,
+)
 
 # O maior preço de uma compra automática de cota, em múltiplo do patrimônio por cota (P/VP)
 MAX_PREMIUM = 1.2
@@ -20,16 +25,39 @@ INCOME_MIN_MONTHS = 3
 LOW_SELIC = (0.02, 0.65)
 HIGH_SELIC = (0.14, 0.35)
 
-# O que cada tipo de gestora multiplica no fator do público de renda: quanto mais ela pode
-# alavancar, menos agrada quem quer dinheiro previsível
-INCOME_APPEAL: dict[FundRiskType, float] = {
-    FundRiskType.CONSERVATIVE: 1.0,
-    FundRiskType.STOCK: 0.75,
-    FundRiskType.MULTIMARKET: 0.5,
-}
-
 # O maior fator que um público dá a uma gestora
 BEST_FACTOR = 1.5
+
+# As casas com que a soma das cotas pedidas é lida antes de arredondar para baixo
+_QUOTA_PRECISION = Decimal("0.000001")
+
+
+@dataclass(frozen=True)
+class InvestorGroup:
+    """Um grupo do dinheiro dos investidores: o público, a fração do dinheiro dele que o grupo é e os tipos de gestora que aceita."""
+
+    audience: FundAudience
+    audience_part: Decimal
+    risk_types: tuple[FundRiskType, ...]
+
+
+# Quanto mais a gestora pode alavancar, menos gente de renda aceita comprar dela
+INVESTOR_GROUPS: dict[FundInvestorGroup, InvestorGroup] = {
+    FundInvestorGroup.GROWTH: InvestorGroup(
+        FundAudience.GROWTH, Decimal(1), tuple(FundRiskType)
+    ),
+    FundInvestorGroup.INCOME_ANY: InvestorGroup(
+        FundAudience.INCOME, Decimal("0.5"), tuple(FundRiskType)
+    ),
+    FundInvestorGroup.INCOME_STOCK: InvestorGroup(
+        FundAudience.INCOME,
+        Decimal("0.25"),
+        (FundRiskType.CONSERVATIVE, FundRiskType.STOCK),
+    ),
+    FundInvestorGroup.INCOME_CONSERVATIVE: InvestorGroup(
+        FundAudience.INCOME, Decimal("0.25"), (FundRiskType.CONSERVATIVE,)
+    ),
+}
 
 
 def income_share(selic: float) -> float:
@@ -37,6 +65,39 @@ def income_share(selic: float) -> float:
     (low, most), (high, least) = LOW_SELIC, HIGH_SELIC
     position = max(0.0, min(1.0, (selic - low) / (high - low)))
     return most + (least - most) * position
+
+
+def group_weights(income: float) -> dict[FundInvestorGroup, Decimal]:
+    """A fração de todo o dinheiro que é de cada grupo, com a parte `income` do público de renda; a soma é 1."""
+    share = Decimal(str(round(income, 6)))
+    return {
+        group: profile.audience_part
+        * (share if profile.audience is FundAudience.INCOME else 1 - share)
+        for group, profile in INVESTOR_GROUPS.items()
+    }
+
+
+def reached_groups(risk_type: FundRiskType) -> list[FundInvestorGroup]:
+    """Os grupos que compram de uma gestora do tipo."""
+    return [
+        group
+        for group, profile in INVESTOR_GROUPS.items()
+        if risk_type in profile.risk_types
+    ]
+
+
+def income_reach(risk_type: FundRiskType) -> float:
+    """A fração do dinheiro de quem busca renda que o tipo alcança."""
+    return float(
+        sum(
+            (
+                INVESTOR_GROUPS[group].audience_part
+                for group in reached_groups(risk_type)
+                if INVESTOR_GROUPS[group].audience is FundAudience.INCOME
+            ),
+            Decimal(0),
+        )
+    )
 
 
 def share_of_cap(fee: Decimal, cap: Decimal) -> float:
@@ -73,7 +134,7 @@ class IncomeRecord:
 
     @property
     def factor(self) -> float:
-        """O fator do público de renda, de 0,5 a 1,5, antes do peso do tipo; 1 até haver meses para julgar."""
+        """O fator do público de renda, de 0,5 a 1,5; 1 até haver meses para julgar."""
         if not self.judged:
             return 1.0
         return 0.5 + self.yield_ratio * self.regularity
@@ -98,30 +159,21 @@ class GrowthCosts:
 
 @dataclass(frozen=True)
 class FundAudiences:
-    """Os dois públicos da sobra de uma emissão: a parte de cada um no dinheiro e o fator com que cada um vê a gestora."""
+    """Os dois públicos da sobra de uma emissão: a parte de cada um no dinheiro, o fator com que cada um vê a gestora e o tipo dela."""
 
     income_share: float
     income: IncomeRecord
     costs: GrowthCosts
-    # O `INCOME_APPEAL` do tipo da gestora
-    income_appeal: float = 1.0
-
-    def share(self, audience: FundAudience) -> float:
-        if audience is FundAudience.INCOME:
-            return self.income_share
-        return 1 - self.income_share
+    # O tipo decide quais grupos do dinheiro a gestora alcança
+    risk_type: FundRiskType = FundRiskType.CONSERVATIVE
 
     def factor(self, audience: FundAudience) -> float:
         if audience is FundAudience.INCOME:
-            return self.income.factor * self.income_appeal
+            return self.income.factor
         return self.costs.factor
 
     def drag(self, audience: FundAudience) -> FundAudienceDrag:
-        """O que mais baixa o fator de `audience`; no empate entre os custos, a administração e depois a performance.
-
-        No público de renda, o tipo da gestora pesa pelo que tira do fator, e o histórico pelo que
-        falta para o fator máximo; no empate, o histórico.
-        """
+        """O que mais baixa o fator de `audience`; no empate entre os custos, a administração e depois a performance."""
         if audience is FundAudience.GROWTH:
             costs = (
                 (self.costs.management_fee, FundAudienceDrag.MANAGEMENT_FEE),
@@ -129,8 +181,6 @@ class FundAudiences:
                 (self.costs.distribution, FundAudienceDrag.DISTRIBUTION),
             )
             return max(costs, key=lambda cost: cost[0])[1]
-        if self.income_appeal < self.income.factor / BEST_FACTOR:
-            return FundAudienceDrag.RISK_TYPE
         if not self.income.judged:
             return FundAudienceDrag.SHORT_HISTORY
         if self.income.regularity < 1 and (
@@ -180,6 +230,15 @@ class FundReference:
             return 0.0
         return self.book_price / self.nav - 1
 
+    def interest(self, audience: FundAudience) -> float:
+        """A fração, de 0 a 1, da parte dele que o público compra hoje: a atratividade vezes o fator dele, sobre `PREMIUM_LIMIT`."""
+        return min(
+            1.0,
+            maker_attractiveness(self)
+            * self.audiences.factor(audience)
+            / PREMIUM_LIMIT,
+        )
+
     @property
     def attracts(self) -> list[FundAudience]:
         """Os públicos de maior fator: um, os dois no empate, nenhum sem desempenho acima do CDI."""
@@ -210,20 +269,30 @@ def maker_attractiveness(fund: FundReference) -> float:
     return max(performance_premium(fund.performance), fund.premium)
 
 
-def maker_leftover(leftover: Decimal, fund: FundReference) -> Decimal:
-    """As cotas da sobra que o formador de mercado compra, somando os dois públicos.
+def maker_demand(
+    leftover: Decimal, fund: FundReference
+) -> dict[FundInvestorGroup, Decimal]:
+    """As cotas da sobra, com fração, que cada grupo alcançado pela gestora pede ao formador de mercado.
 
-    Cada público leva a parte dele no dinheiro vezes a fração que a atratividade, multiplicada
-    pelo fator dele, é de `PREMIUM_LIMIT`, até a parte inteira.
+    Cada um leva a parte dele no dinheiro vezes o interesse do público dele.
     """
-    attractiveness = maker_attractiveness(fund)
-    if attractiveness <= 0 or leftover <= 0:
-        return Decimal(0)
+    if leftover <= 0:
+        return {}
     audiences = fund.audiences
-    taken = sum(
-        audiences.share(audience)
-        * min(1.0, attractiveness * audiences.factor(audience) / PREMIUM_LIMIT)
-        for audience in FundAudience
-    )
-    share = Decimal(str(round(min(1.0, taken), 6)))
-    return (leftover * share).to_integral_value(rounding=ROUND_FLOOR)
+    weights = group_weights(audiences.income_share)
+    return {
+        group: leftover
+        * weights[group]
+        * Decimal(str(fund.interest(INVESTOR_GROUPS[group].audience)))
+        for group in reached_groups(audiences.risk_type)
+    }
+
+
+def whole_quotas(quotas: Decimal) -> Decimal:
+    """As cotas inteiras de um pedido com fração, para baixo."""
+    return quotas.quantize(_QUOTA_PRECISION).to_integral_value(rounding=ROUND_FLOOR)
+
+
+def maker_leftover(leftover: Decimal, fund: FundReference) -> Decimal:
+    """As cotas da sobra que o formador de mercado compra quando o dinheiro não limita."""
+    return whole_quotas(sum(maker_demand(leftover, fund).values(), Decimal(0)))

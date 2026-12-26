@@ -53,15 +53,15 @@ O ágio que vale na emissão sai da média dos fechamentos dos 20 pregões antes
 Cada público tem um **fator** de até 1,5, que diz o quanto a gestora o agrada:
 
 - **Quem busca crescimento** quer pagar pouca taxa e ver o lucro guardado na gestora. O fator é 1,5 menos a média de três frações de 0 a 1: a taxa de administração dividida pelo teto da sala, a taxa de performance dividida pelo teto da sala e a parte do lucro distribuída. Com o teto em zero, a fração daquela taxa é zero. Valem as taxas e a parte em vigor no dia: a mudança anunciada conta a partir do mês em que passa a valer.
-- **Quem busca renda** quer rendimento todo mês. O fator é 0,5 mais o produto de duas frações: o rendimento do período dividido pelo CDI do período (até 1) e os meses que pagaram divididos pelos meses do período. O período são os últimos 12 meses fechados desde a estreia da cota; com menos de 12, os que houver, a partir do terceiro. Antes disso o fator é 1. O rendimento do período é a soma do pago por cota sobre o patrimônio por cota de hoje. Com o CDI do período em zero, a primeira fração é 1 se a gestora pagou algo e 0 se não pagou. O resultado é multiplicado pelo [tipo de risco](#tipo-de-risco): 1 na Conservadora, 0,75 na Ações e 0,5 na Multimercado.
+- **Quem busca renda** quer rendimento todo mês. O fator é 0,5 mais o produto de duas frações: o rendimento do período dividido pelo CDI do período (até 1) e os meses que pagaram divididos pelos meses do período. O período são os últimos 12 meses fechados desde a estreia da cota; com menos de 12, os que houver, a partir do terceiro. Antes disso o fator é 1. O rendimento do período é a soma do pago por cota sobre o patrimônio por cota de hoje. Com o CDI do período em zero, a primeira fração é 1 se a gestora pagou algo e 0 se não pagou. Parte do dinheiro desse público só entra em gestora que alavanca pouco: é o que o [dinheiro dos investidores](#o-dinheiro-dos-investidores) divide em grupos.
 
 O dinheiro se divide pela **SELIC** (o juro básico do país) do dia. Com a SELIC em até 2% ao ano, 65% são de quem busca renda; de 14% para cima, 35%; entre as duas pontas a parte anda em linha reta, e com 8% é metade. O resto é de quem busca crescimento. A direção vem da vida real: a SELIC chegou a 2% ao ano em agosto de 2020 ([Banco Central, ata da 232ª reunião do Copom](https://www.bcb.gov.br/content/copom/atascopom/Copom232-not20200805232.pdf)), e o número de investidores com fundos imobiliários, que pagam rendimento periódico, passou de 645 mil em dezembro de 2019 para 1,17 milhão em dezembro de 2020 ([B3, Boletim Mensal de Fundos Imobiliários de dezembro de 2020](https://www.b3.com.br/data/files/F7/B1/01/2B/81707710FB5A3B67AC094EA8/Boletim%20FII%20-%20Dados%20para%20o%20Mercado%20-%20Dez20.pdf)). Os 65% e 35% são calibragem do jogo, não uma medida do mercado.
 
 #### Quanto cada público compra
 
-> cotas = sobra × parte do público no dinheiro × (atratividade × fator do público ÷ 20%, até 1)
+> cotas = sobra × parte do grupo no dinheiro × (atratividade × fator do público do grupo ÷ 20%, até 1)
 
-As cotas dos dois se somam e o total é arredondado para baixo. Com a atratividade vezes o fator em 20% ou mais nos dois, o formador de mercado leva a sobra inteira. Depois disso vale o limite do [dinheiro dos investidores](#o-dinheiro-dos-investidores); com a regra desligada, os públicos compram do mesmo jeito, sem limite.
+A conta se faz para cada [grupo](#o-dinheiro-dos-investidores) que o tipo da gestora alcança; as cotas dos grupos se somam e o total é arredondado para baixo. A Conservadora alcança todos: com a atratividade vezes o fator em 20% ou mais nos dois públicos, o formador de mercado leva a sobra inteira dela. Depois disso vale o limite do dinheiro de cada grupo; com a regra desligada, os grupos compram do mesmo jeito, sem limite.
 
 Ex.: a Aurora e a Boreal são do tipo Conservadora, renderam 5% acima do CDI e não têm ágio, então a atratividade das duas é de 10%. Cada uma tem 1.000 cotas sobrando, o teto da sala é de 2% e 20%, a SELIC está em 8% (metade do dinheiro de cada público) e o CDI do período foi de 10%.
 
@@ -80,18 +80,32 @@ Ex.: a Aurora e a Boreal são do tipo Conservadora, renderam 5% acima do CDI e n
 
 A Boreal cobra pouco e vende 337,5 cotas a quem busca crescimento, contra 129,2 da Aurora; a Aurora paga todo mês e vende 325 a quem busca renda, contra 141,7 da Boreal. A SELIC muda qual das duas leva mais: a 2% ao ano, a Aurora vende 512 cotas e a Boreal, 420; a 14%, a Aurora vende 395 e a Boreal, 537.
 
-O tipo de risco também pesa: com a SELIC em 8%, a mesma Aurora vende 372 cotas no tipo Ações (fator de quem busca renda de 0,98) e 291 no Multimercado (0,65).
+O tipo de risco também pesa: com a SELIC em 8%, a mesma Aurora vende 372 cotas no tipo Ações, que alcança 75% do dinheiro de quem busca renda, e 291 no Multimercado, que alcança metade.
 
 ### O dinheiro dos investidores
 
 O que o formador de mercado paga por cotas novas sai do **dinheiro dos investidores**: o dinheiro de quem investe de fora da sala, um só para todas as gestoras da partida. A regra vem ligada e é uma das [regras da partida](../referencia/regras-da-partida.md#dinheiro-dos-investidores).
 
+Esse dinheiro se divide em quatro grupos, conforme o que o investidor busca e o [tipo de risco](#tipo-de-risco) que ele aceita. Cada grupo compra só dos tipos que aceita, com a parte dele. Na tabela, o exemplo é a SELIC em 8% (metade para cada público) e R$ 100.000,00 ainda sem aplicar:
+
+| Grupo | Aceita | Parte do dinheiro | No exemplo |
+| --- | --- | --- | --- |
+| Busca crescimento | qualquer tipo | a parte de quem busca crescimento | R$ 50.000,00 |
+| Busca renda | qualquer tipo | metade da parte de quem busca renda | R$ 25.000,00 |
+| Busca renda, até o tipo Ações | Conservadora e Ações | um quarto da parte de quem busca renda | R$ 12.500,00 |
+| Busca renda, só Conservadora | Conservadora | um quarto da parte de quem busca renda | R$ 12.500,00 |
+
+No exemplo, a Conservadora alcança R$ 100.000,00, a Ações R$ 87.500,00 e a Multimercado R$ 75.000,00. Se gestoras Multimercado gastam os R$ 75.000,00 delas, uma Conservadora ainda tem R$ 25.000,00 livres, dos dois grupos que as Multimercado não alcançam. Um grupo sem dinheiro fica sem comprar, e o que falta nele não sai dos outros. As partes são calibragem do jogo.
+
 - **Tamanho:** R$ 2,00 para cada R$ 1,00 que as pessoas e os bots da partida aportaram: o capital inicial mais os aportes e, com profissões, o salário menos a despesa. Quem sai da partida ou é eliminado continua contando.
 - **Crescimento:** a cada virada de mês, o que já entrou cresce 1/12 da soma do PIB em 4 trimestres (com o efeito do governo, quando houver) com o IPCA em 12 meses, sempre entre 0% e 15% ao ano. Ex.: PIB de 3% e IPCA de 5% somam 8% ao ano, cerca de 0,67% no mês. O aporte do próprio mês começa a crescer no mês seguinte.
-- **Rendimentos:** o que as gestoras pagam às cotas do formador de mercado volta a ficar livre.
-- **Falta de dinheiro:** ele compra as cotas inteiras que o dinheiro livre paga; sem nenhum, não compra. A oferta ou a emissão segue, com o resto à venda para os jogadores e os bots.
-- **Mesmo dia:** emissões que fecham juntas dividem o dinheiro livre na proporção do valor que cada uma venderia a ele. Ofertas públicas entram por ordem de chegada.
-- **Fora do limite:** comprar e vender no livro de ofertas não mexe nesse dinheiro, e a oferta automática da [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil) também não.
+- **Livre de cada grupo:** a parte do grupo no total, menos o que ele tem aplicado em cotas. A divisão acompanha a SELIC do dia: o grupo cuja parte encolhe abaixo do aplicado fica sem dinheiro livre.
+- **Rendimentos:** o que as gestoras pagam às cotas do formador de mercado entra no total, que os quatro grupos dividem.
+- **Venda de cota:** quando um jogador ou um bot compra cota de gestora do formador de mercado, ou a gestora a recompra dele, o valor volta aos grupos que o tipo dela alcança. O que passa do que eles tinham aplicado, o lucro da venda, entra no total.
+- **Compra no livro:** quando o formador de mercado compra cota de gestora de um jogador ou de um bot, o valor sai dos grupos que o tipo dela alcança. A compra acontece mesmo sem dinheiro livre: o grupo fica com mais aplicado do que tem e volta a comprar cota nova quando o dinheiro volta. Ex.: ele compra 100 cotas a R$ 100,00 e depois vende as mesmas 100 a R$ 100,00: saem R$ 10.000,00 e voltam R$ 10.000,00.
+- **Falta de dinheiro:** ele compra as cotas inteiras que o dinheiro livre dos grupos alcançados paga; sem nenhum, não compra. A oferta ou a emissão segue, com o resto à venda para os jogadores e os bots.
+- **Mesmo dia:** emissões que fecham juntas dividem o dinheiro livre de cada grupo na proporção do que cada uma venderia a ele. Ofertas públicas entram por ordem de chegada.
+- **Fora da conta:** a oferta automática da [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil) não gasta esse dinheiro, e as ações de empresas estatais não o movem.
 
 Ex.: quatro participantes com R$ 10.000,00 e R$ 500,00 por mês começam com R$ 80.000,00 de dinheiro dos investidores e, só pelos aportes, chegam a R$ 320.000,00 em 5 anos.
 
@@ -154,13 +168,13 @@ O gestor principal e os co-gestores podem [vender a descoberto e comprar com mar
 
 Cada gestora tem um **tipo**, que limita quanto do dinheiro dela pode ficar preso em operações alavancadas. O tipo é escolhido na fundação, durante a partida ou na preparação do lobby, e o padrão é Conservadora.
 
-| Tipo | Dinheiro da gestora preso em operações | Fator de quem busca renda | Classe na regra dos fundos |
+| Tipo | Dinheiro da gestora preso em operações | Alcança do dinheiro de quem busca renda | Classe na regra dos fundos |
 | --- | --- | --- | --- |
-| Conservadora | até 20% do patrimônio | × 1 | Renda Fixa |
-| Ações | até 40% do patrimônio | × 0,75 | Cambial e Ações |
-| Multimercado | até 70% do patrimônio | × 0,5 | Multimercado |
+| Conservadora | até 20% do patrimônio | todo | Renda Fixa |
+| Ações | até 40% do patrimônio | 75% | Cambial e Ações |
+| Multimercado | até 70% do patrimônio | metade | Multimercado |
 
-Poder alavancar mais tem um custo: quem busca renda quer dinheiro previsível e se interessa menos pela gestora. O [formador de mercado](#os-dois-públicos) compra menos cotas na sobra das emissões, e os bots que buscam renda pagam um prêmio menor pela cota. Vale o tipo do dia, com ou sem operação aberta. As três frações são calibragem do jogo.
+Poder alavancar mais tem um custo: parte de quem busca renda quer dinheiro previsível e só compra gestora que alavanca pouco. A gestora que alcança menos [dinheiro dos investidores](#o-dinheiro-dos-investidores) vende menos cotas ao formador de mercado na sobra das emissões e tem menos dinheiro livre para ele comprar na oferta. Vale o tipo do dia, com ou sem operação aberta. As frações são calibragem do jogo.
 
 O jogo mede o **dinheiro da gestora preso em operações** pela parte própria posta em cada operação aberta, que é 50% do valor alavancado na abertura: o complemento na venda a descoberto e a metade paga pela gestora na compra com margem. A conta é sobre o patrimônio líquido de agora. A oscilação do preço não muda o valor preso, mas muda o patrimônio, e com ele o limite em reais. Na compra com margem, o que uma venda parcial abate do empréstimo sai do valor preso, e o juro que se soma ao empréstimo entra nele. As ordens alavancadas pendentes já contam.
 
@@ -223,7 +237,7 @@ Quem votou contra na incorporada pode sair, vendendo as cotas ao patrimônio por
 | Janela e faixa do preço de ranking | 20 pregões, 30% do patrimônio por cota |
 | Comissão do Banqueiro de ofertas | 1% do captado |
 | Dinheiro da gestora preso em operações | 20%, 40% ou 70% do patrimônio, conforme o tipo |
-| Fator de quem busca renda | × 1, × 0,75 ou × 0,5, conforme o tipo |
+| Dinheiro de quem busca renda que a gestora alcança | todo, 75% ou metade, conforme o tipo |
 | Cotas dos gestores para abrir operação alavancada | 10% do total |
 
 ## Referências

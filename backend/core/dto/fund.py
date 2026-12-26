@@ -17,6 +17,7 @@ from backend.core.enum import (
     FundComanagerEventKind,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
+    FundInvestorGroup,
     FundRiskType,
 )
 
@@ -888,21 +889,36 @@ type FundRole = Literal["manager", "comanager", "viewer"]
 class FundInvestorPoolDTO(BaseDTO):
     """O dinheiro dos investidores de fora da sala como o banco o guarda."""
 
-    # O que entrou no bolso, o que o formador de mercado gastou e os rendimentos que voltaram a ele
+    # O que entrou no bolso, o que cada grupo tem aplicado em cotas e o que voltou além disso
     total: Decimal
-    used: Decimal
+    used: dict[FundInvestorGroup, Decimal]
     returned: Decimal
     # O aportado já contado no total, por id de jogador
     counted: dict[int, Decimal]
 
 
+class FundInvestorGroupDTO(BaseDTO):
+    """Um grupo do dinheiro dos investidores, visto por uma gestora."""
+
+    group: FundInvestorGroup
+    audience: FundAudience
+    # Os tipos de gestora que o grupo aceita
+    risk_types: list[FundRiskType]
+    total: Decimal
+    free: Decimal
+    # Se o tipo desta gestora está entre os que o grupo aceita
+    reached: bool
+
+
 class FundInvestorMoneyDTO(BaseDTO):
     """O dinheiro dos investidores como a tela o mostra antes de emitir ou de abrir a oferta."""
 
+    # Todo o dinheiro, e o livre dos grupos que esta gestora alcança
     total: Decimal
     free: Decimal
     # A maior oferta de abertura de que o formador de mercado ainda compra a parte inteira dele; nula com a cota listada
     offer_quotas_covered: Decimal | None
+    groups: list[FundInvestorGroupDTO]
 
 
 class FundIssuanceRulesDTO(BaseDTO):
@@ -925,6 +941,11 @@ class FundAudiencesDTO(BaseDTO):
     attracts: list[FundAudience]
     # A parte do público de renda no dinheiro de hoje, pela SELIC; o resto é do de crescimento
     income_share: float
+    # A fração do dinheiro de quem busca renda que o tipo da gestora alcança
+    income_reach: float
+    # A fração, de 0 a 1, da parte dele que cada público compra hoje; zero sem desempenho acima do CDI
+    income_interest: float
+    growth_interest: float
     # O que mais afasta o outro público; nulo sem um preferido
     drag: FundAudienceDrag | None
     # A taxa que o `drag` cita, em fração do teto da sala; nulo nos outros
@@ -962,8 +983,8 @@ class FundRiskLimitDTO(BaseDTO):
 
     risk_type: FundRiskType
     limit: Decimal
-    # Quanto a gestora do tipo agrada quem busca renda, em fração do que agradaria a Conservadora
-    income_appeal: float
+    # A fração do dinheiro de quem busca renda que a gestora do tipo alcança
+    income_reach: float
 
 
 class FundLeverageRulesDTO(BaseDTO):
