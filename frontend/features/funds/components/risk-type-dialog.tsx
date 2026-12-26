@@ -66,14 +66,14 @@ function RiskTypeForm({ fund, onOpenChange }: RiskTypeFormProps) {
 
 type RiskTypeDialogProps = RiskTypeFormProps & { open: boolean };
 
-/** Mudar o tipo de risco da gestora, que diz quanto ela pode alavancar. */
+/** Mudar o tipo de risco da gestora, que diz quanto ela pode alavancar e quanto agrada quem busca renda. */
 export function RiskTypeDialog({ open, onOpenChange, fund }: RiskTypeDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-145">
         <DialogHeader variant="divided">
           <DialogTitle>Tipo de risco de {fund.name}</DialogTitle>
-          <DialogDescription>Quanto do patrimônio pode ficar preso em operações alavancadas.</DialogDescription>
+          <DialogDescription>Quanto a gestora pode alavancar e quanto ela agrada quem busca renda.</DialogDescription>
         </DialogHeader>
         <RiskTypeForm fund={fund} onOpenChange={onOpenChange} />
       </DialogContent>

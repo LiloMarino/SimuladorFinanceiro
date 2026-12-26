@@ -16,11 +16,25 @@ const audiences = (overrides: Partial<Audiences> = {}): Audiences => ({
   ...overrides,
 });
 
+const LEVERAGE: FundDetails["leverage"] = {
+  risk_type: "MULTIMARKET",
+  limit: "0.70",
+  net_worth: "1000000",
+  limit_amount: "700000",
+  used: "0",
+  pending: "0",
+  opening_share: "0.5",
+  operators_share: "1",
+  operators_min_share: "0.10",
+  blocked: null,
+};
+
 const reason = (overrides: Partial<Audiences>) =>
   audienceReason({
     management_fee: "0.02",
     performance_fee: "0.2",
     distribution_rate: "0.95",
+    leverage: LEVERAGE,
     audiences: audiences(overrides),
   })?.replace(/\s/g, " ");
 
@@ -62,6 +76,12 @@ describe("audienceReason", () => {
     );
     expect(short(2)).toBe(
       "Com 2 meses de rendimento fechados, quem busca renda ainda não julga a gestora: isso começa no terceiro.",
+    );
+  });
+
+  it("diz o tipo que afasta quem busca renda", () => {
+    expect(reason({ attracts: ["growth"], drag: "RISK_TYPE" })).toBe(
+      "O tipo Multimercado, que deixa prender até 70% do patrimônio em operações alavancadas, afasta quem busca renda, que prefere menos risco.",
     );
   });
 

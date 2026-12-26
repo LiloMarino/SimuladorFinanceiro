@@ -1974,10 +1974,11 @@ class FundAudienceDrag(Enum):
     MISSED_MONTHS = "MISSED_MONTHS"
     LOW_YIELD = "LOW_YIELD"
     SHORT_HISTORY = "SHORT_HISTORY"
+    RISK_TYPE = "RISK_TYPE"
 
 
 class FundRiskType(Enum):
-    """O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas."""
+    """O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e quanto ela agrada quem busca renda."""
 
     CONSERVATIVE = "CONSERVATIVE"
     STOCK = "STOCK"

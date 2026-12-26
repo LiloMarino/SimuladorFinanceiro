@@ -66,6 +66,7 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.fund_account import FundAccount
 from backend.core.fund_reference import (
+    INCOME_APPEAL,
     INCOME_WINDOW_MONTHS,
     FundAudiences,
     FundReference,
@@ -3287,7 +3288,7 @@ class FundBook:
         )
 
     def audiences(self, fund: Fund, nav: Decimal, today: date) -> FundAudiences:
-        """Os públicos da sobra em `today`: a parte de cada um pela SELIC do dia, e as taxas, a parte distribuída e os rendimentos da gestora em vigor."""
+        """Os públicos da sobra em `today`: a parte de cada um pela SELIC do dia, e as taxas, a parte distribuída, o tipo e os rendimentos da gestora em vigor."""
         terms = fund.terms
         return FundAudiences(
             income_share=income_share(
@@ -3303,6 +3304,7 @@ class FundBook:
                 ),
                 distribution=float(terms.distribution_rate),
             ),
+            income_appeal=INCOME_APPEAL[terms.risk_type],
         )
 
     def _income_record(self, fund: Fund, nav: Decimal) -> IncomeRecord:

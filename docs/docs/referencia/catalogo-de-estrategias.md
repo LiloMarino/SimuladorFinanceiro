@@ -143,7 +143,7 @@ Fica, em partes iguais, com as ações de maior rendimento de proventos em 12 me
 
 Opera até um quarto do teto por dia, e o resto vai para renda fixa de liquidez diária. Estima o valor da cota pelo patrimônio por cota mais ou menos um prêmio (o dobro do que a gestora rendeu acima do CDI nos últimos 126 pregões, limitado a 20%, mais uma opinião do dia de até 5%) e nunca paga mais de 1,2 vez o patrimônio por cota. Na sobra de uma emissão, o ágio que a cota tinha antes do anúncio também conta como valor.
 
-Com o **Público** em Renda ou Crescimento, o prêmio positivo e o ágio são multiplicados pelo [fator daquele público](../como-funciona/gestoras.md#os-dois-públicos), de 0,5 a 1,5, antes de virarem valor; a opinião do dia soma depois e o teto de 1,2 vez continua. Ex.: cota de R$ 100,00 que rendeu 5% acima do CDI tem prêmio de 10%; numa gestora com fator 1,3 para o público escolhido, o prêmio vira 13% e a cota vale R$ 113,00. Sem desempenho acima do CDI, esse bot não compra, e vende pela mesma regra do padrão.
+Com o **Público** em Renda ou Crescimento, o prêmio positivo e o ágio são multiplicados pelo [fator daquele público](../como-funciona/gestoras.md#os-dois-públicos), de até 1,5, antes de virarem valor; a opinião do dia soma depois e o teto de 1,2 vez continua. Ex.: cota de R$ 100,00 que rendeu 5% acima do CDI tem prêmio de 10%; numa gestora com fator 1,3 para o público escolhido, o prêmio vira 13% e a cota vale R$ 113,00. Sem desempenho acima do CDI, esse bot não compra, e vende pela mesma regra do padrão.
 
 P/VP de 1,10 quer dizer ágio de 10% sobre o patrimônio por cota. Veja [Gestoras](../como-usar/gestoras.md).
 

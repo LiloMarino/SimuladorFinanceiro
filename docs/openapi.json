@@ -30589,7 +30589,8 @@
           "DISTRIBUTION",
           "MISSED_MONTHS",
           "LOW_YIELD",
-          "SHORT_HISTORY"
+          "SHORT_HISTORY",
+          "RISK_TYPE"
         ],
         "title": "FundAudienceDrag",
         "description": "O que mais afasta um público da gestora hoje."
@@ -33378,7 +33379,7 @@
           "operators_min_share"
         ],
         "title": "FundLeverageRulesDTO",
-        "description": "As regras de alavancagem das gestoras, iguais em toda partida."
+        "description": "Os tipos de gestora e as regras de alavancagem, iguais em toda partida."
       },
       "FundMergePreviewDTO": {
         "properties": {
@@ -34374,16 +34375,21 @@
           "limit": {
             "type": "string",
             "title": "Limit"
+          },
+          "income_appeal": {
+            "type": "number",
+            "title": "Income Appeal"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "risk_type",
-          "limit"
+          "limit",
+          "income_appeal"
         ],
         "title": "FundRiskLimitDTO",
-        "description": "Um tipo de gestora e a fração do patrimônio que ele deixa prender em operações alavancadas."
+        "description": "Um tipo de gestora: a fração do patrimônio que ele deixa prender em operações alavancadas e o que ele custa."
       },
       "FundRiskType": {
         "type": "string",
@@ -34393,7 +34399,7 @@
           "MULTIMARKET"
         ],
         "title": "FundRiskType",
-        "description": "O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas."
+        "description": "O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e quanto ela agrada quem busca renda."
       },
       "FundRiskTypeRequest": {
         "properties": {

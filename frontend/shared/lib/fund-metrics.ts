@@ -206,7 +206,7 @@ export const FUND_AUDIENCES: MetricInfo = {
   label: "Público das emissões",
   description: "Quem o formador de mercado representa ao comprar a sobra",
   definition:
-    "O formador de mercado compra a sobra com o dinheiro de dois públicos. Quem busca renda quer um rendimento pago todo mês. Quem busca crescimento quer taxas baixas e o lucro guardado na gestora. Cada um compra mais da gestora que o agrada, e nenhum compra a que não rende acima do CDI.",
+    "O formador de mercado compra a sobra com o dinheiro de dois públicos. Quem busca renda quer um rendimento pago todo mês e prefere o tipo Conservadora, que alavanca menos. Quem busca crescimento quer taxas baixas e o lucro guardado na gestora. Cada um compra mais da gestora que o agrada, e nenhum compra a que não rende acima do CDI.",
   example:
     "Ex.: com o dinheiro dividido meio a meio, a gestora que agrada muito só quem busca renda vende bem para essa metade e pouco para a outra.",
   reading:

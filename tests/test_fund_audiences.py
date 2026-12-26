@@ -10,7 +10,8 @@ from decimal import Decimal
 import pytest
 
 from backend.core.dto.fund import FundDistributionDTO
-from backend.core.enum import FundAudience, FundAudienceDrag
+from backend.core.enum import FundAudience, FundAudienceDrag, FundRiskType
+from backend.core.fund_reference import IncomeRecord, maker_leftover
 from backend.features.funds import fund_book as fund_book_module
 from backend.features.funds.fund_book import FundBook, cdi_growth
 from tests.test_fund_book import MemoryFunds, _setup, isolated, memory
@@ -225,3 +226,71 @@ def test_a_fund_that_does_not_trade_yet_has_no_audiences(memory: MemoryFunds):
 
     assert setup.book.audiences_view(setup.book.get(TICKER)) is None
     assert setup.book.audiences_view(setup.book.get(TICKER), Decimal("0.5")) is None
+
+
+@pytest.mark.parametrize(
+    ("risk_type", "quotas"),
+    [
+        (FundRiskType.CONSERVATIVE, 454),
+        (FundRiskType.STOCK, 372),
+        (FundRiskType.MULTIMARKET, 291),
+    ],
+)
+def test_the_riskier_type_sells_fewer_quotas_to_who_seeks_income(
+    memory: MemoryFunds,
+    monkeypatch: pytest.MonkeyPatch,
+    risk_type: FundRiskType,
+    quotas: int,
+):
+    """A Aurora da documentação: rende 5% acima do CDI, cobra o teto e paga 8% com o CDI em 10%."""
+    monkeypatch.setattr(
+        fund_book_module, "annual_index_rate", lambda *_, **__: Decimal("0.08")
+    )
+    monkeypatch.setattr(
+        FundBook, "_income_record", lambda *_: IncomeRecord(12, 12, 0.08, 0.10)
+    )
+    _performance(monkeypatch, "0.05")
+    setup = _issuable(memory)
+    fund = setup.book.get(TICKER)
+    fund.terms = fund.terms.model_copy(
+        update={
+            "management_fee": Decimal("0.02"),
+            "performance_fee": Decimal("0.20"),
+            "distribution_rate": Decimal("0.95"),
+            "risk_type": risk_type,
+        }
+    )
+
+    reference = setup.book._reference(fund, NAV, TODAY)
+
+    assert maker_leftover(Decimal(1000), reference) == quotas
+
+
+@pytest.mark.parametrize(
+    ("risk_type", "drag"),
+    [
+        (FundRiskType.CONSERVATIVE, FundAudienceDrag.SHORT_HISTORY),
+        (FundRiskType.MULTIMARKET, FundAudienceDrag.RISK_TYPE),
+    ],
+)
+def test_the_view_blames_what_costs_most_to_who_seeks_income(
+    memory: MemoryFunds,
+    monkeypatch: pytest.MonkeyPatch,
+    risk_type: FundRiskType,
+    drag: FundAudienceDrag,
+):
+    _performance(monkeypatch, "0.05")
+    setup = _issuable(memory)
+    fund = setup.book.get(TICKER)
+    fund.terms = fund.terms.model_copy(
+        update={
+            "management_fee": Decimal(0),
+            "performance_fee": Decimal(0),
+            "risk_type": risk_type,
+        }
+    )
+
+    view = setup.book.audiences_view(fund, Decimal(0))
+
+    assert view is not None
+    assert (view.attracts, view.drag) == ([FundAudience.GROWTH], drag)

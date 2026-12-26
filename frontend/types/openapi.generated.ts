@@ -10155,7 +10155,7 @@ export interface components {
          * @description O que mais afasta um público da gestora hoje.
          * @enum {string}
          */
-        FundAudienceDrag: "MANAGEMENT_FEE" | "PERFORMANCE_FEE" | "DISTRIBUTION" | "MISSED_MONTHS" | "LOW_YIELD" | "SHORT_HISTORY";
+        FundAudienceDrag: "MANAGEMENT_FEE" | "PERFORMANCE_FEE" | "DISTRIBUTION" | "MISSED_MONTHS" | "LOW_YIELD" | "SHORT_HISTORY" | "RISK_TYPE";
         /**
          * FundAudiencesDTO
          * @description Como os dois públicos da sobra de uma emissão veem a gestora hoje.
@@ -11062,7 +11062,7 @@ export interface components {
         };
         /**
          * FundLeverageRulesDTO
-         * @description As regras de alavancagem das gestoras, iguais em toda partida.
+         * @description Os tipos de gestora e as regras de alavancagem, iguais em toda partida.
          */
         FundLeverageRulesDTO: {
             /** Types */
@@ -11428,16 +11428,18 @@ export interface components {
         };
         /**
          * FundRiskLimitDTO
-         * @description Um tipo de gestora e a fração do patrimônio que ele deixa prender em operações alavancadas.
+         * @description Um tipo de gestora: a fração do patrimônio que ele deixa prender em operações alavancadas e o que ele custa.
          */
         FundRiskLimitDTO: {
             risk_type: components["schemas"]["FundRiskType"];
             /** Limit */
             limit: string;
+            /** Income Appeal */
+            income_appeal: number;
         };
         /**
          * FundRiskType
-         * @description O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas.
+         * @description O tipo da gestora: diz quanto do patrimônio dela pode ficar preso em operações alavancadas e quanto ela agrada quem busca renda.
          * @enum {string}
          */
         FundRiskType: "CONSERVATIVE" | "STOCK" | "MULTIMARKET";

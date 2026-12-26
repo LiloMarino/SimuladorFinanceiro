@@ -955,14 +955,16 @@ class FundLeverageDTO(BaseDTO):
 
 
 class FundRiskLimitDTO(BaseDTO):
-    """Um tipo de gestora e a fração do patrimônio que ele deixa prender em operações alavancadas."""
+    """Um tipo de gestora: a fração do patrimônio que ele deixa prender em operações alavancadas e o que ele custa."""
 
     risk_type: FundRiskType
     limit: Decimal
+    # Quanto a gestora do tipo agrada quem busca renda, em fração do que agradaria a Conservadora
+    income_appeal: float
 
 
 class FundLeverageRulesDTO(BaseDTO):
-    """As regras de alavancagem das gestoras, iguais em toda partida."""
+    """Os tipos de gestora e as regras de alavancagem, iguais em toda partida."""
 
     types: list[FundRiskLimitDTO]
     operators_min_share: Decimal

@@ -3,7 +3,7 @@ from datetime import date
 from decimal import ROUND_FLOOR, Decimal
 from typing import Protocol
 
-from backend.core.enum import FundAudience, FundAudienceDrag
+from backend.core.enum import FundAudience, FundAudienceDrag, FundRiskType
 
 # O maior preço de uma compra automática de cota, em múltiplo do patrimônio por cota (P/VP)
 MAX_PREMIUM = 1.2
@@ -19,6 +19,17 @@ INCOME_MIN_MONTHS = 3
 # A parte do público de renda no dinheiro: (SELIC ao ano, parte) nas duas pontas, linear entre elas
 LOW_SELIC = (0.02, 0.65)
 HIGH_SELIC = (0.14, 0.35)
+
+# O que cada tipo de gestora multiplica no fator do público de renda: quanto mais ela pode
+# alavancar, menos agrada quem quer dinheiro previsível
+INCOME_APPEAL: dict[FundRiskType, float] = {
+    FundRiskType.CONSERVATIVE: 1.0,
+    FundRiskType.STOCK: 0.75,
+    FundRiskType.MULTIMARKET: 0.5,
+}
+
+# O maior fator que um público dá a uma gestora
+BEST_FACTOR = 1.5
 
 
 def income_share(selic: float) -> float:
@@ -62,7 +73,7 @@ class IncomeRecord:
 
     @property
     def factor(self) -> float:
-        """O fator do público de renda, de 0,5 a 1,5; 1 até haver meses para julgar."""
+        """O fator do público de renda, de 0,5 a 1,5, antes do peso do tipo; 1 até haver meses para julgar."""
         if not self.judged:
             return 1.0
         return 0.5 + self.yield_ratio * self.regularity
@@ -80,7 +91,8 @@ class GrowthCosts:
     def factor(self) -> float:
         """O fator do público de crescimento, de 0,5 a 1,5."""
         return (
-            1.5 - (self.management_fee + self.performance_fee + self.distribution) / 3
+            BEST_FACTOR
+            - (self.management_fee + self.performance_fee + self.distribution) / 3
         )
 
 
@@ -91,6 +103,8 @@ class FundAudiences:
     income_share: float
     income: IncomeRecord
     costs: GrowthCosts
+    # O `INCOME_APPEAL` do tipo da gestora
+    income_appeal: float = 1.0
 
     def share(self, audience: FundAudience) -> float:
         if audience is FundAudience.INCOME:
@@ -99,11 +113,15 @@ class FundAudiences:
 
     def factor(self, audience: FundAudience) -> float:
         if audience is FundAudience.INCOME:
-            return self.income.factor
+            return self.income.factor * self.income_appeal
         return self.costs.factor
 
     def drag(self, audience: FundAudience) -> FundAudienceDrag:
-        """O que mais baixa o fator de `audience`; no empate entre os custos, a administração e depois a performance."""
+        """O que mais baixa o fator de `audience`; no empate entre os custos, a administração e depois a performance.
+
+        No público de renda, o tipo da gestora pesa pelo que tira do fator, e o histórico pelo que
+        falta para o fator máximo; no empate, o histórico.
+        """
         if audience is FundAudience.GROWTH:
             costs = (
                 (self.costs.management_fee, FundAudienceDrag.MANAGEMENT_FEE),
@@ -111,6 +129,8 @@ class FundAudiences:
                 (self.costs.distribution, FundAudienceDrag.DISTRIBUTION),
             )
             return max(costs, key=lambda cost: cost[0])[1]
+        if self.income_appeal < self.income.factor / BEST_FACTOR:
+            return FundAudienceDrag.RISK_TYPE
         if not self.income.judged:
             return FundAudienceDrag.SHORT_HISTORY
         if self.income.regularity < 1 and (

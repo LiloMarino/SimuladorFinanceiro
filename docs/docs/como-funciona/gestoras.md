@@ -50,10 +50,10 @@ O ágio que vale na emissão sai da média dos fechamentos dos 20 pregões antes
 
 #### Os dois públicos
 
-Cada público tem um **fator** de 0,5 a 1,5, que diz o quanto a gestora o agrada:
+Cada público tem um **fator** de até 1,5, que diz o quanto a gestora o agrada:
 
 - **Quem busca crescimento** quer pagar pouca taxa e ver o lucro guardado na gestora. O fator é 1,5 menos a média de três frações de 0 a 1: a taxa de administração dividida pelo teto da sala, a taxa de performance dividida pelo teto da sala e a parte do lucro distribuída. Com o teto em zero, a fração daquela taxa é zero. Valem as taxas e a parte em vigor no dia: a mudança anunciada conta a partir do mês em que passa a valer.
-- **Quem busca renda** quer rendimento todo mês. O fator é 0,5 mais o produto de duas frações: o rendimento do período dividido pelo CDI do período (até 1) e os meses que pagaram divididos pelos meses do período. O período são os últimos 12 meses fechados desde a estreia da cota; com menos de 12, os que houver, a partir do terceiro. Antes disso o fator é 1. O rendimento do período é a soma do pago por cota sobre o patrimônio por cota de hoje. Com o CDI do período em zero, a primeira fração é 1 se a gestora pagou algo e 0 se não pagou.
+- **Quem busca renda** quer rendimento todo mês. O fator é 0,5 mais o produto de duas frações: o rendimento do período dividido pelo CDI do período (até 1) e os meses que pagaram divididos pelos meses do período. O período são os últimos 12 meses fechados desde a estreia da cota; com menos de 12, os que houver, a partir do terceiro. Antes disso o fator é 1. O rendimento do período é a soma do pago por cota sobre o patrimônio por cota de hoje. Com o CDI do período em zero, a primeira fração é 1 se a gestora pagou algo e 0 se não pagou. O resultado é multiplicado pelo [tipo de risco](#tipo-de-risco): 1 na Conservadora, 0,75 na Ações e 0,5 na Multimercado.
 
 O dinheiro se divide pela **SELIC** (o juro básico do país) do dia. Com a SELIC em até 2% ao ano, 65% são de quem busca renda; de 14% para cima, 35%; entre as duas pontas a parte anda em linha reta, e com 8% é metade. O resto é de quem busca crescimento. A direção vem da vida real: a SELIC chegou a 2% ao ano em agosto de 2020 ([Banco Central, ata da 232ª reunião do Copom](https://www.bcb.gov.br/content/copom/atascopom/Copom232-not20200805232.pdf)), e o número de investidores com fundos imobiliários, que pagam rendimento periódico, passou de 645 mil em dezembro de 2019 para 1,17 milhão em dezembro de 2020 ([B3, Boletim Mensal de Fundos Imobiliários de dezembro de 2020](https://www.b3.com.br/data/files/F7/B1/01/2B/81707710FB5A3B67AC094EA8/Boletim%20FII%20-%20Dados%20para%20o%20Mercado%20-%20Dez20.pdf)). Os 65% e 35% são calibragem do jogo, não uma medida do mercado.
 
@@ -63,7 +63,7 @@ O dinheiro se divide pela **SELIC** (o juro básico do país) do dia. Com a SELI
 
 As cotas dos dois se somam e o total é arredondado para baixo. Com a atratividade vezes o fator em 20% ou mais nos dois, o formador de mercado leva a sobra inteira. Depois disso vale o limite do [dinheiro dos investidores](#o-dinheiro-dos-investidores); com a regra desligada, os públicos compram do mesmo jeito, sem limite.
 
-Ex.: a Aurora e a Boreal renderam 5% acima do CDI e não têm ágio, então a atratividade das duas é de 10%. Cada uma tem 1.000 cotas sobrando, o teto da sala é de 2% e 20%, a SELIC está em 8% (metade do dinheiro de cada público) e o CDI do período foi de 10%.
+Ex.: a Aurora e a Boreal são do tipo Conservadora, renderam 5% acima do CDI e não têm ágio, então a atratividade das duas é de 10%. Cada uma tem 1.000 cotas sobrando, o teto da sala é de 2% e 20%, a SELIC está em 8% (metade do dinheiro de cada público) e o CDI do período foi de 10%.
 
 | | Aurora | Boreal |
 | --- | --- | --- |
@@ -79,6 +79,8 @@ Ex.: a Aurora e a Boreal renderam 5% acima do CDI e não têm ágio, então a at
 | **Total** | **454** | **479** |
 
 A Boreal cobra pouco e vende 337,5 cotas a quem busca crescimento, contra 129,2 da Aurora; a Aurora paga todo mês e vende 325 a quem busca renda, contra 141,7 da Boreal. A SELIC muda qual das duas leva mais: a 2% ao ano, a Aurora vende 512 cotas e a Boreal, 420; a 14%, a Aurora vende 395 e a Boreal, 537.
+
+O tipo de risco também pesa: com a SELIC em 8%, a mesma Aurora vende 372 cotas no tipo Ações (fator de quem busca renda de 0,98) e 291 no Multimercado (0,65).
 
 ### O dinheiro dos investidores
 
@@ -152,11 +154,13 @@ O gestor principal e os co-gestores podem [vender a descoberto e comprar com mar
 
 Cada gestora tem um **tipo**, que limita quanto do dinheiro dela pode ficar preso em operações alavancadas. O tipo é escolhido na fundação, durante a partida ou na preparação do lobby, e o padrão é Conservadora.
 
-| Tipo | Dinheiro da gestora preso em operações | Classe na regra dos fundos |
-| --- | --- | --- |
-| Conservadora | até 20% do patrimônio | Renda Fixa |
-| Ações | até 40% do patrimônio | Cambial e Ações |
-| Multimercado | até 70% do patrimônio | Multimercado |
+| Tipo | Dinheiro da gestora preso em operações | Fator de quem busca renda | Classe na regra dos fundos |
+| --- | --- | --- | --- |
+| Conservadora | até 20% do patrimônio | × 1 | Renda Fixa |
+| Ações | até 40% do patrimônio | × 0,75 | Cambial e Ações |
+| Multimercado | até 70% do patrimônio | × 0,5 | Multimercado |
+
+Poder alavancar mais tem um custo: quem busca renda quer dinheiro previsível e se interessa menos pela gestora. O [formador de mercado](#os-dois-públicos) compra menos cotas na sobra das emissões, e os bots que buscam renda pagam um prêmio menor pela cota. Vale o tipo do dia, com ou sem operação aberta. As três frações são calibragem do jogo.
 
 O jogo mede o **dinheiro da gestora preso em operações** pela parte própria posta em cada operação aberta, que é 50% do valor alavancado na abertura: o complemento na venda a descoberto e a metade paga pela gestora na compra com margem. A conta é sobre o patrimônio líquido de agora. A oscilação do preço não muda o valor preso, mas muda o patrimônio, e com ele o limite em reais. Na compra com margem, o que uma venda parcial abate do empréstimo sai do valor preso, e o juro que se soma ao empréstimo entra nele. As ordens alavancadas pendentes já contam.
 
@@ -219,6 +223,7 @@ Quem votou contra na incorporada pode sair, vendendo as cotas ao patrimônio por
 | Janela e faixa do preço de ranking | 20 pregões, 30% do patrimônio por cota |
 | Comissão do Banqueiro de ofertas | 1% do captado |
 | Dinheiro da gestora preso em operações | 20%, 40% ou 70% do patrimônio, conforme o tipo |
+| Fator de quem busca renda | × 1, × 0,75 ou × 0,5, conforme o tipo |
 | Cotas dos gestores para abrir operação alavancada | 10% do total |
 
 ## Referências

@@ -1,10 +1,11 @@
 import { displayPercent } from "@/shared/lib/utils/display";
+import { RISK_TYPE_LABEL } from "@/shared/lib/fund-risk";
 import type { FundDetails } from "@/types";
 
 type Audiences = NonNullable<FundDetails["audiences"]>;
 
 /** Os dados da gestora que as frases dos públicos leem. */
-type AudienceFund = Pick<FundDetails, "management_fee" | "performance_fee" | "distribution_rate"> & {
+type AudienceFund = Pick<FundDetails, "management_fee" | "performance_fee" | "distribution_rate" | "leverage"> & {
   audiences: Audiences;
 };
 
@@ -59,6 +60,8 @@ export function audienceReason({ audiences, ...fund }: AudienceFund) {
       return `Pagou ${percent(audiences.income_yield)} em ${months(audiences.income_months)}, contra ${percent(audiences.income_cdi)} do CDI, e quem busca renda quer um rendimento perto do CDI.`;
     case "SHORT_HISTORY":
       return shortHistoryText(audiences.income_months);
+    case "RISK_TYPE":
+      return `O tipo ${RISK_TYPE_LABEL[fund.leverage.risk_type]}, que deixa prender até ${percent(fund.leverage.limit, 0)} do patrimônio em operações alavancadas, afasta quem busca renda, que prefere menos risco.`;
     default:
       return null;
   }

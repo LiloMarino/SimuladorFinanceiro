@@ -17,6 +17,7 @@ from backend.core.dto.fund import (
     FundRiskLimitDTO,
 )
 from backend.core.enum import FundRiskType
+from backend.core.fund_reference import INCOME_APPEAL
 from backend.core.money import CENT, round_cents
 from backend.core.utils import (
     format_money,
@@ -118,10 +119,14 @@ class FundExposure:
 
 
 def leverage_rules() -> FundLeverageRulesDTO:
-    """Os tipos de gestora com o limite de cada um, para quem escolhe o tipo."""
+    """Os tipos de gestora com o limite e o custo de cada um, para quem escolhe o tipo."""
     return FundLeverageRulesDTO(
         types=[
-            FundRiskLimitDTO(risk_type=risk_type, limit=limit)
+            FundRiskLimitDTO(
+                risk_type=risk_type,
+                limit=limit,
+                income_appeal=INCOME_APPEAL[risk_type],
+            )
             for risk_type, limit in RISK_LIMITS.items()
         ],
         operators_min_share=OPERATORS_MIN_SHARE,
