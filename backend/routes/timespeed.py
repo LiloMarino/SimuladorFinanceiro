@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -14,8 +15,12 @@ from backend.routes.tags import ApiTag
 timespeed_router = APIRouter(prefix="/api", tags=[ApiTag.MATCH_PACE])
 
 
+# As velocidades dos botões da interface; 0 é a pausa
+type MatchSpeed = Literal[0, 1, 2, 4, 10, 100]
+
+
 class SetSpeedRequest(BaseModel):
-    speed: int = 0
+    speed: MatchSpeed = 0
 
 
 class SetSpeedResponse(BaseModel):
@@ -33,7 +38,7 @@ class SimulationStateResponse(BaseModel):
     "/set-speed",
     response_model=SetSpeedResponse,
     summary="Definir velocidade da simulação",
-    description="Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar). Só quem joga a partida.",
+    description="Ajusta a velocidade de execução da simulação (0 pausa; 1, 2, 4, 10 e 100 são os dias por segundo). Só quem joga a partida.",
 )
 def set_speed(
     simulation: ActiveSimulation, payload: SetSpeedRequest, _player: CurrentPlayer

@@ -14,7 +14,7 @@ O simulador não executa o seu código: o bot roda no seu computador e só manda
 
 Todas as rotas começam em `/api` e estão descritas na [referência da API](/api). O endereço é o do host: `http://localhost:8000` no próprio computador, ou, para jogar de outra máquina, o endereço da rede local, da VPN ou do link pela internet, como descrito em [Multiplayer](./multiplayer.md).
 
-O bot é um jogador comum: ele opera a própria carteira e, jogando a partida, pode mudar a velocidade (`POST /api/set-speed`). As rotas de [quem administra a sala](./lobby.md#quem-pode-o-quê) respondem 403 para ele, a menos que o host o promova. Dê a ele um apelido diferente do apelido do host, que só entra por `localhost`.
+O bot é um jogador comum: ele opera a própria carteira e, jogando a partida, pode mudar a velocidade (`POST /api/set-speed` com `{"speed": 4}`; vale 0, que pausa, 1, 2, 4, 10 ou 100). As rotas de [quem administra a sala](./lobby.md#quem-pode-o-quê) respondem 403 para ele, a menos que o host o promova. Dê a ele um apelido diferente do apelido do host, que só entra por `localhost`.
 
 ### 1. Sessão
 
@@ -32,7 +32,7 @@ O bot é um jogador comum: ele opera a própria carteira e, jogando a partida, p
 
 ### 4. O tick
 
-A partida avança um dia por vez, e cada dia é um **tick**. O bot se conecta ao Socket.IO com o mesmo cookie e assina o evento do dia:
+A partida avança um dia por vez, e cada dia é um **tick**. O bot se conecta ao Socket.IO com o mesmo cookie, depois de registrado, e assina o evento do dia:
 
 ```python
 sio.emit("subscribe", {"events": ["simulation_update"]})

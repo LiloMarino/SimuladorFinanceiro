@@ -658,8 +658,13 @@
           "Renda variável"
         ],
         "summary": "Listar ordens do livro",
-        "description": "Lista todas as ordens ativas (BUY + SELL) no livro de ordens para o ativo especificado.",
+        "description": "Lista todas as ordens ativas (BUY + SELL) no livro de ordens para o ativo especificado. Só quem joga a partida.",
         "operationId": "list_order_book_api_variable_income__asset__orders_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "asset",
@@ -801,8 +806,13 @@
           "Renda variável"
         ],
         "summary": "Execuções da sala no ativo",
-        "description": "As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro.",
+        "description": "As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro. Só quem joga a partida.",
         "operationId": "list_trades_api_variable_income__asset__trades_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "asset",
@@ -3109,7 +3119,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/indicators": {
@@ -3543,7 +3558,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/yfinance": {
@@ -3807,7 +3827,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -3873,6 +3898,11 @@
         "summary": "Sugestão de setor do yfinance",
         "description": "Setor e segmento que o yfinance sugere para o ativo, com as ações em circulação e a alavanca de preço da estatal, ou nada quando ele não sabe.",
         "operationId": "get_segment_suggestion_api_import_assets_stocks__ticker__suggestion_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -3934,6 +3964,11 @@
         "summary": "Obter a marcação de estatal",
         "description": "A fatia do governo, as ações em circulação e a alavanca de preço do ativo marcado como estatal, ou nada quando ele é uma empresa comum.",
         "operationId": "get_state_owned_api_import_assets_stocks__ticker__state_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -4154,6 +4189,11 @@
         "summary": "Sugestão de código de ativo",
         "description": "Códigos da B3 que o yfinance acha para o texto digitado, com o nome da empresa. Com menos de 2 caracteres devolve vazio sem consultar a fonte.",
         "operationId": "get_ticker_suggestions_api_import_assets_tickers_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "q",
@@ -4252,7 +4292,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -4455,7 +4500,7 @@
           "Ritmo da partida"
         ],
         "summary": "Definir velocidade da simulação",
-        "description": "Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar). Só quem joga a partida.",
+        "description": "Ajusta a velocidade de execução da simulação (0 pausa; 1, 2, 4, 10 e 100 são os dias por segundo). Só quem joga a partida.",
         "operationId": "set_speed_api_set_speed_post",
         "requestBody": {
           "content": {
@@ -4837,6 +4882,11 @@
         "summary": "Estatísticas: geral",
         "description": "Ranking dos jogadores das simulações informadas pelo retorno sobre o capital aportado, com a média da sala.",
         "operationId": "get_overview_api_statistics_overview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_ids",
@@ -4848,6 +4898,7 @@
                 "type": "integer"
               },
               "minItems": 1,
+              "maxItems": 100,
               "title": "Simulation Ids"
             }
           }
@@ -4910,6 +4961,7 @@
                 "type": "integer"
               },
               "minItems": 1,
+              "maxItems": 100,
               "title": "Simulation Ids"
             }
           }
@@ -4956,6 +5008,11 @@
         "summary": "Estatísticas: rentabilidade",
         "description": "Patrimônio e retorno acumulado de cada jogador dia a dia, com o CDI e o Ibovespa do mesmo período como referência. Numa simulação só com mais de um ano, as séries trazem o fechamento de cada semana (até cinco anos) ou de cada mês.",
         "operationId": "get_returns_api_statistics_returns_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_ids",
@@ -4967,6 +5024,7 @@
                 "type": "integer"
               },
               "minItems": 1,
+              "maxItems": 100,
               "title": "Simulation Ids"
             }
           }
@@ -5013,6 +5071,11 @@
         "summary": "Estatísticas: risco",
         "description": "Drawdown e volatilidade em janela móvel de cada jogador dia a dia, com as métricas de risco do período. Numa simulação só com mais de um ano, as séries trazem o fechamento de cada semana (até cinco anos) ou de cada mês.",
         "operationId": "get_risk_api_statistics_risk_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_ids",
@@ -5024,6 +5087,7 @@
                 "type": "integer"
               },
               "minItems": 1,
+              "maxItems": 100,
               "title": "Simulation Ids"
             }
           }
@@ -5070,6 +5134,11 @@
         "summary": "Estatísticas: nota ao longo da partida",
         "description": "A nota geral de cada jogador (e de cada equipe) no fim de cada mês, a partir do primeiro mês com nota; o último ponto é a nota de hoje.",
         "operationId": "get_score_history_api_statistics_score_history_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_ids",
@@ -5081,6 +5150,7 @@
                 "type": "integer"
               },
               "minItems": 1,
+              "maxItems": 100,
               "title": "Simulation Ids"
             }
           }
@@ -5127,6 +5197,11 @@
         "summary": "Estatísticas: composição",
         "description": "Caixa, renda variável e renda fixa de cada jogador dia a dia, e a exposição e o lucro por setor. Numa simulação só com mais de um ano, as séries trazem o fechamento de cada semana (até cinco anos) ou de cada mês.",
         "operationId": "get_composition_api_statistics_composition_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_ids",
@@ -5138,6 +5213,7 @@
                 "type": "integer"
               },
               "minItems": 1,
+              "maxItems": 100,
               "title": "Simulation Ids"
             }
           }
@@ -5184,6 +5260,11 @@
         "summary": "Estatísticas: operações",
         "description": "Negócios executados, volume por mês, giro, IR pago e custo de impacto de cada jogador.",
         "operationId": "get_operations_api_statistics_operations_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_ids",
@@ -5195,6 +5276,7 @@
                 "type": "integer"
               },
               "minItems": 1,
+              "maxItems": 100,
               "title": "Simulation Ids"
             }
           }
@@ -5241,6 +5323,11 @@
         "summary": "Estatísticas: bots",
         "description": "Os bots das simulações informadas: a estratégia em que terminaram, os parâmetros com rótulo e unidade, quem os adicionou e se o log de ordens já abriu.",
         "operationId": "get_bots_api_statistics_bots_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_ids",
@@ -5252,6 +5339,7 @@
                 "type": "integer"
               },
               "minItems": 1,
+              "maxItems": 100,
               "title": "Simulation Ids"
             }
           }
@@ -5302,6 +5390,11 @@
         "summary": "Estatísticas: log de ordens do bot",
         "description": "As ordens que o bot enviou, da mais recente para a mais antiga. Recusa com 403 enquanto a partida corre e com 404 quem não é bot dela.",
         "operationId": "get_bot_log_api_statistics_bots_log_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_id",
@@ -5418,7 +5511,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/economic-indicators": {
@@ -5460,7 +5558,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/economy": {
@@ -5502,7 +5605,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/statement": {
@@ -6044,8 +6152,13 @@
           "Jornal"
         ],
         "summary": "Jornal da partida",
-        "description": "As manchetes de um mês da partida em andamento, da mais nova para a mais antiga.",
+        "description": "As manchetes de um mês da partida em andamento, da mais nova para a mais antiga. Só quem joga a partida.",
         "operationId": "get_news_api_news_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "month",
@@ -6104,8 +6217,13 @@
           "Jornal"
         ],
         "summary": "Manchetes de um ativo",
-        "description": "As manchetes da partida em andamento que citam o ativo, da mais antiga para a mais nova. O gráfico do ativo marca nelas os dias com notícia.",
+        "description": "As manchetes da partida em andamento que citam o ativo, da mais antiga para a mais nova. O gráfico do ativo marca nelas os dias com notícia. Só quem joga a partida.",
         "operationId": "get_asset_news_api_variable_income__asset__news_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "asset",
@@ -10088,7 +10206,7 @@
           "Gestoras"
         ],
         "summary": "Listar as gestoras encerradas",
-        "description": "As gestoras da partida que quebraram ou foram incorporadas, da saída mais recente à mais antiga, para abrir a página de consulta de cada uma.",
+        "description": "As gestoras da partida que quebraram ou foram incorporadas, da saída mais recente à mais antiga, para abrir a página de consulta de cada uma. Só quem joga a partida.",
         "operationId": "get_closed_funds_api_funds_closed_get",
         "responses": {
           "200": {
@@ -10125,7 +10243,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/funds/{fund_id}": {
@@ -16900,8 +17023,13 @@
           "Backtest"
         ],
         "summary": "Backtest salvo",
-        "description": "A configuração do backtest salvo, onde parou e a série de referência (aportado, CDI e Ibovespa) para o relatório.",
+        "description": "A configuração do backtest salvo, onde parou e a série de referência (aportado, CDI e Ibovespa) para o relatório. Qualquer conta pode consultar.",
         "operationId": "get_backtest_api_backtest__simulation_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "simulation_id",
@@ -42336,6 +42464,17 @@
         "title": "MarketRegime",
         "description": "Bioma de um trecho do mercado, pelo tercil da volatilidade do Ibovespa."
       },
+      "MatchSpeed": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2,
+          4,
+          10,
+          100
+        ]
+      },
       "MeasureDTO": {
         "properties": {
           "id": {
@@ -53548,8 +53687,7 @@
       "SetSpeedRequest": {
         "properties": {
           "speed": {
-            "type": "integer",
-            "title": "Speed",
+            "$ref": "#/components/schemas/MatchSpeed",
             "default": 0
           }
         },

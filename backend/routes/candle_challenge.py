@@ -9,7 +9,7 @@ from backend.core.exceptions.http_exceptions import ConflictError, ForbiddenErro
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.candle_challenge.game import candle_game
-from backend.routes.dependencies import ClientID
+from backend.routes.dependencies import ClientID, CurrentUser
 from backend.routes.tags import ApiTag
 
 candle_challenge_router = APIRouter(
@@ -19,7 +19,8 @@ candle_challenge_router = APIRouter(
 
 def _player(client_id: ClientID) -> UserDTO:
     user = UserManager.get_user(client_id)
-    if user is None:
+    in_room = any(p.client_id == client_id for p in UserManager.list_active_players())
+    if user is None or not in_room:
         raise ForbiddenError("Só quem está na sala joga o desafio da vela.")
     return user
 
@@ -33,8 +34,9 @@ def _player(client_id: ClientID) -> UserDTO:
         "placar da rodada e a resposta de quem pergunta à pergunta aberta."
     ),
 )
-def get_candle_challenge(client_id: ClientID):
-    return candle_game.view(_player(client_id))
+def get_candle_challenge(user: CurrentUser):
+    # Na reconexão a tela lê isto junto da sessão, que é quem devolve a vaga na sala
+    return candle_game.view(user)
 
 
 @candle_challenge_router.post(

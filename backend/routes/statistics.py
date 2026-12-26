@@ -1,9 +1,10 @@
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
+from backend.core import repository
 from backend.core.dto.bot import BotReportDTO
 from backend.core.dto.economic_indicators import EconomicIndicatorsDTO
 from backend.core.dto.economy import EconomyPanelDTO
@@ -18,7 +19,7 @@ from backend.core.dto.statistics_report import (
     StatisticsNextUpdateDTO,
 )
 from backend.core.dto.strategy import StrategyLogPageDTO
-from backend.core.runtime.user_manager import UserManager
+from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.features.statistics.cache import match_cache
 from backend.features.statistics.report import (
     build_composition_report,
@@ -30,13 +31,35 @@ from backend.features.statistics.report import (
     build_score_history_report,
 )
 from backend.features.strategy.bots_report import bot_orders, build_bots_report
-from backend.routes.dependencies import ActiveSimulation, ClientID
+from backend.routes.dependencies import ActiveSimulation, CurrentUser
+from backend.routes.dependencies.auth import get_current_user
 from backend.routes.tags import ApiTag
 
-statistics_router = APIRouter(prefix="/api", tags=[ApiTag.STATISTICS])
+statistics_router = APIRouter(
+    prefix="/api",
+    tags=[ApiTag.STATISTICS],
+    dependencies=[Depends(get_current_user)],
+)
+
+# A comparação lado a lado cabe com folga; cada partida custa algumas consultas ao banco
+MAX_COMPARED = 100
 
 
-SimulationIds = Annotated[list[int], Query(min_length=1)]
+def _existing_simulations(
+    simulation_ids: Annotated[list[int], Query(min_length=1, max_length=MAX_COMPARED)],
+) -> list[int]:
+    """
+    As partidas pedidas, uma vez cada e só as que existem: a lista que sobra só com a
+    partida em andamento é reconhecida como dela e sai do relatório do mês.
+    """
+    existing = repository.simulation.existing_ids(simulation_ids)
+    known = [i for i in dict.fromkeys(simulation_ids) if i in existing]
+    if not known:
+        raise NotFoundError("Partida não encontrada.")
+    return known
+
+
+SimulationIds = Annotated[list[int], Depends(_existing_simulations)]
 
 
 def _report[T: BaseModel](
@@ -65,9 +88,8 @@ def get_overview(simulation_ids: SimulationIds):
     summary="Estatísticas: destaques",
     description="Quem teve o maior retorno, a menor queda, mais negócios e mais IR pago, e o melhor mês de quem pede.",
 )
-def get_highlights(simulation_ids: SimulationIds, client_id: ClientID):
-    user = UserManager.get_user(client_id)
-    return build_highlights(simulation_ids, user.nickname if user else None)
+def get_highlights(simulation_ids: SimulationIds, user: CurrentUser):
+    return build_highlights(simulation_ids, user.nickname)
 
 
 @statistics_router.get(

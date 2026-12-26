@@ -12,7 +12,7 @@ from backend.core.dto.backtest import (
 from backend.core.enum import Permission
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest import service
-from backend.routes.dependencies.auth import requires
+from backend.routes.dependencies.auth import get_current_user, requires
 from backend.routes.tags import ApiTag
 
 backtest_router = APIRouter(prefix="/api/backtest", tags=[ApiTag.BACKTEST])
@@ -77,7 +77,8 @@ def get_status():
     "/{simulation_id}",
     response_model=BacktestResultDTO,
     summary="Backtest salvo",
-    description="A configuração do backtest salvo, onde parou e a série de referência (aportado, CDI e Ibovespa) para o relatório.",
+    dependencies=[Depends(get_current_user)],
+    description="A configuração do backtest salvo, onde parou e a série de referência (aportado, CDI e Ibovespa) para o relatório. Qualquer conta pode consultar.",
 )
 def get_backtest(simulation_id: int):
     return service.result(simulation_id)

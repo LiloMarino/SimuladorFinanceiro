@@ -9,6 +9,8 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from pydantic import BaseModel
 from sqlalchemy import Engine
 
@@ -27,9 +29,9 @@ from backend.features.statistics.cache import ReportCache, match_cache
 from backend.features.statistics.report import build_risk_report
 from backend.features.statistics.sampling import chart_period, thin
 from backend.features.statistics.score import player_score, rebuild, score_history
-from backend.routes.statistics import get_overview
+from backend.routes.statistics import MAX_COMPARED, get_overview, statistics_router
 from tests.conftest import SetIndicator
-from tests.fakes import closes_of, points_of, simulation_settings
+from tests.fakes import as_host, closes_of, points_of, simulation_settings
 
 
 class Report(BaseModel):
@@ -237,6 +239,43 @@ def running_match(
     )
     SimulationManager.register_simulation(sim)
     yield sim
+
+
+@pytest.mark.parametrize("extra", ["repeated", "unknown"])
+def test_the_running_match_is_recognized_in_any_list_that_only_has_it(
+    running_match: Simulation, extra: str
+):
+    current = running_match.settings.id
+    app = FastAPI()
+    app.include_router(statistics_router)
+    as_host(app)
+    http = TestClient(app)
+    other = current if extra == "repeated" else current + 999
+
+    answer = http.get(
+        "/api/statistics/overview", params={"simulation_ids": [other, current]}
+    )
+
+    assert answer.status_code == 200
+    # O relatório do mês guardado na partida é o que a rota devolveu
+    assert "overview" in running_match.statistics._reports
+
+
+def test_the_compared_matches_exist_and_fit_the_limit(running_match: Simulation):
+    current = running_match.settings.id
+    app = FastAPI()
+    app.include_router(statistics_router)
+    as_host(app)
+    http = TestClient(app)
+
+    def ask(ids: list[int]) -> int:
+        return http.get(
+            "/api/statistics/overview", params={"simulation_ids": ids}
+        ).status_code
+
+    assert ask([current + 999]) == 404
+    assert ask([current] * MAX_COMPARED) == 200
+    assert ask([current] * (MAX_COMPARED + 1)) == 422
 
 
 def days_played(simulation: Simulation) -> int:

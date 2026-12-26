@@ -26,7 +26,11 @@ from backend.core.runtime.user_manager import BotConfig, UserManager
 from backend.features.simulation.simulation_loop import simulation_controller
 from backend.routes.auth import auth_router
 from backend.routes.dependencies import get_client_id
-from backend.routes.dependencies.auth import PermissionCheck, get_current_user
+from backend.routes.dependencies.auth import (
+    PermissionCheck,
+    get_current_player,
+    get_current_user,
+)
 from backend.routes.dependencies.simulation import get_active_simulation
 from backend.routes.simulation import simulation_router
 from backend.routes.timespeed import timespeed_router
@@ -74,6 +78,28 @@ PERMISSION_BY_ROUTE = {
     ("POST", "/api/settings/open-folder"): Permission.APP_FOLDERS,
 }
 
+# As leituras que não são de qualquer visitante, com a dependência que confere quem pede
+READS = {
+    "/api/news": get_current_player,
+    "/api/variable-income/{asset}/news": get_current_player,
+    "/api/variable-income/{asset}/trades": get_current_player,
+    "/api/variable-income/{asset}/orders": get_current_player,
+    "/api/funds/closed": get_current_player,
+    "/api/backtest/{simulation_id}": get_current_user,
+    "/api/candle-challenge": get_current_user,
+    "/api/economy": get_current_user,
+    "/api/economic-indicators": get_current_user,
+    "/api/import-assets/coverage": get_current_user,
+    "/api/import-assets/sectors": get_current_user,
+    "/api/import-assets/settings": get_current_user,
+    "/api/import-assets/stocks/{ticker}/state": get_current_user,
+    "/api/import-assets/stocks/{ticker}/suggestion": PermissionCheck(
+        Permission.IMPORT_DATA
+    ),
+    "/api/import-assets/tickers": PermissionCheck(Permission.IMPORT_DATA),
+    "/api/import-assets/future": PermissionCheck(Permission.IMPORT_DATA),
+}
+
 # Quem ainda não tem sessão precisa alcançar só a rota que a cria
 OPEN_ROUTES = {("POST", "/api/session/init")}
 
@@ -101,6 +127,23 @@ def mutating_routes() -> dict[tuple[str, str], list[Callable[..., Any]]]:
         for route in walk(create_api().routes)
         for method in set(route.methods or ()) - {"GET"}
     }
+
+
+def reading_routes() -> dict[str, list[Callable[..., Any]]]:
+    return {
+        route.path: list(dependencies(route.dependant))
+        for route in walk(create_api().routes)
+        if "GET" in (route.methods or ())
+    }
+
+
+def test_the_match_the_reports_and_the_data_center_are_read_by_who_belongs():
+    routes = reading_routes()
+    statistics = {p: get_current_user for p in routes if "/statistics/" in p}
+
+    assert len(statistics) >= 10
+    for path, guard in (READS | statistics).items():
+        assert guard in routes[path], path
 
 
 def expected_permission(method: str, path: str) -> Permission | None:
@@ -333,6 +376,21 @@ def test_only_who_plays_changes_the_speed(
 
     assert response.status_code == status
     assert simulation.set_speed.called is plays
+
+
+@pytest.mark.parametrize("speed", [-1, 3, 101, 100000])
+def test_the_speed_is_one_of_the_buttons(speed: int, monkeypatch: pytest.MonkeyPatch):
+    simulation = MagicMock()
+    monkeypatch.setattr(UserManager, "get_player", lambda _: MagicMock())
+    app = FastAPI()
+    app.include_router(timespeed_router)
+    app.dependency_overrides[get_active_simulation] = lambda: simulation
+    app.dependency_overrides[get_client_id] = lambda: client("Bia")
+
+    response = TestClient(app).post("/api/set-speed", json={"speed": speed})
+
+    assert response.status_code == 422
+    assert not simulation.set_speed.called
 
 
 @pytest.fixture

@@ -16,6 +16,7 @@ from backend.core.enum import AssetClass, NewsType
 from backend.core.models.models import News, NewsStocks
 from backend.features.notifications import news
 from backend.features.notifications.news import Headline
+from backend.routes.dependencies.auth import get_current_player
 from backend.routes.dependencies.simulation import get_active_simulation
 from backend.routes.news import asset_news_router, news_router
 from tests.fakes import simulation_settings
@@ -162,6 +163,7 @@ def test_the_news_route_answers_one_month_and_rejects_a_bad_month(simulation_id:
     app.dependency_overrides[get_active_simulation] = lambda: SimpleNamespace(
         settings=SimpleNamespace(id=simulation_id)
     )
+    app.dependency_overrides[get_current_player] = lambda: None
     http = TestClient(app)
 
     answer = http.get("/api/news", params={"month": "2020-02"})
@@ -206,6 +208,7 @@ def test_the_asset_route_holds_only_the_headlines_that_cite_the_ticker(
     app.dependency_overrides[get_active_simulation] = lambda: SimpleNamespace(
         settings=SimpleNamespace(id=simulation_id)
     )
+    app.dependency_overrides[get_current_player] = lambda: None
     http = TestClient(app)
 
     answer = http.get("/api/variable-income/PETR4/news")

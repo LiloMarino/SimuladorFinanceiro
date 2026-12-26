@@ -60,6 +60,7 @@ from backend.routes.dependencies import (
     ActingClient,
     ActiveSimulation,
     ClientID,
+    CurrentPlayer,
 )
 from backend.routes.tags import ApiTag
 
@@ -517,9 +518,9 @@ TRADES_LIMIT = 50
     tags=[ApiTag.VARIABLE_INCOME],
     response_model=list[TradeDTO],
     summary="Execuções da sala no ativo",
-    description="As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro.",
+    description="As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro. Só quem joga a partida.",
 )
-def list_trades(simulation: ActiveSimulation, asset: str):
+def list_trades(simulation: ActiveSimulation, _player: CurrentPlayer, asset: str):
     return repository.portfolio.get_trades(simulation.settings.id, asset, TRADES_LIMIT)
 
 
@@ -528,9 +529,9 @@ def list_trades(simulation: ActiveSimulation, asset: str):
     tags=[ApiTag.VARIABLE_INCOME],
     response_model=list[OrderDTO],
     summary="Listar ordens do livro",
-    description="Lista todas as ordens ativas (BUY + SELL) no livro de ordens para o ativo especificado.",
+    description="Lista todas as ordens ativas (BUY + SELL) no livro de ordens para o ativo especificado. Só quem joga a partida.",
 )
-def list_order_book(simulation: ActiveSimulation, asset: str):
+def list_order_book(simulation: ActiveSimulation, _player: CurrentPlayer, asset: str):
     """
     Lista todas as ordens no livro de ordens do ativo.
     """

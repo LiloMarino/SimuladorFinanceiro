@@ -173,7 +173,7 @@ export interface paths {
         };
         /**
          * Listar ordens do livro
-         * @description Lista todas as ordens ativas (BUY + SELL) no livro de ordens para o ativo especificado.
+         * @description Lista todas as ordens ativas (BUY + SELL) no livro de ordens para o ativo especificado. Só quem joga a partida.
          */
         get: operations["list_order_book_api_variable_income__asset__orders_get"];
         put?: never;
@@ -221,7 +221,7 @@ export interface paths {
         };
         /**
          * Execuções da sala no ativo
-         * @description As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro.
+         * @description As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro. Só quem joga a partida.
          */
         get: operations["list_trades_api_variable_income__asset__trades_get"];
         put?: never;
@@ -1287,7 +1287,7 @@ export interface paths {
         put?: never;
         /**
          * Definir velocidade da simulação
-         * @description Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar). Só quem joga a partida.
+         * @description Ajusta a velocidade de execução da simulação (0 pausa; 1, 2, 4, 10 e 100 são os dias por segundo). Só quem joga a partida.
          */
         post: operations["set_speed_api_set_speed_post"];
         delete?: never;
@@ -1805,7 +1805,7 @@ export interface paths {
         };
         /**
          * Jornal da partida
-         * @description As manchetes de um mês da partida em andamento, da mais nova para a mais antiga.
+         * @description As manchetes de um mês da partida em andamento, da mais nova para a mais antiga. Só quem joga a partida.
          */
         get: operations["get_news_api_news_get"];
         put?: never;
@@ -1825,7 +1825,7 @@ export interface paths {
         };
         /**
          * Manchetes de um ativo
-         * @description As manchetes da partida em andamento que citam o ativo, da mais antiga para a mais nova. O gráfico do ativo marca nelas os dias com notícia.
+         * @description As manchetes da partida em andamento que citam o ativo, da mais antiga para a mais nova. O gráfico do ativo marca nelas os dias com notícia. Só quem joga a partida.
          */
         get: operations["get_asset_news_api_variable_income__asset__news_get"];
         put?: never;
@@ -3205,7 +3205,7 @@ export interface paths {
         };
         /**
          * Listar as gestoras encerradas
-         * @description As gestoras da partida que quebraram ou foram incorporadas, da saída mais recente à mais antiga, para abrir a página de consulta de cada uma.
+         * @description As gestoras da partida que quebraram ou foram incorporadas, da saída mais recente à mais antiga, para abrir a página de consulta de cada uma. Só quem joga a partida.
          */
         get: operations["get_closed_funds_api_funds_closed_get"];
         put?: never;
@@ -5413,7 +5413,7 @@ export interface paths {
         };
         /**
          * Backtest salvo
-         * @description A configuração do backtest salvo, onde parou e a série de referência (aportado, CDI e Ibovespa) para o relatório.
+         * @description A configuração do backtest salvo, onde parou e a série de referência (aportado, CDI e Ibovespa) para o relatório. Qualquer conta pode consultar.
          */
         get: operations["get_backtest_api_backtest__simulation_id__get"];
         put?: never;
@@ -14180,6 +14180,8 @@ export interface components {
          * @enum {string}
          */
         MarketRegime: "CALM" | "NORMAL" | "AGITATED";
+        /** @enum {integer} */
+        MatchSpeed: 0 | 1 | 2 | 4 | 10 | 100;
         /** MeasureDTO */
         MeasureDTO: {
             /** Id */
@@ -17983,11 +17985,8 @@ export interface components {
         };
         /** SetSpeedRequest */
         SetSpeedRequest: {
-            /**
-             * Speed
-             * @default 0
-             */
-            speed: number;
+            /** @default 0 */
+            speed: components["schemas"]["MatchSpeed"];
         };
         /** SetSpeedResponse */
         SetSpeedResponse: {

@@ -75,6 +75,15 @@ class SimulationRepository:
         return self._to_summary(simulation)
 
     @transactional
+    def existing_ids(self, session: Session, simulation_ids: list[int]) -> set[int]:
+        """Quais das partidas pedidas existem, rascunhos inclusive."""
+        return set(
+            session.scalars(
+                select(Simulations.id).where(Simulations.id.in_(simulation_ids))
+            )
+        )
+
+    @transactional
     def list_simulations(
         self, session: Session, search: str | None = None
     ) -> list[SimulationSummaryDTO]:

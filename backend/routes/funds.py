@@ -135,9 +135,9 @@ def get_fund_leverage_rules():
     "/closed",
     response_model=list[ClosedFundSummaryDTO],
     summary="Listar as gestoras encerradas",
-    description="As gestoras da partida que quebraram ou foram incorporadas, da saída mais recente à mais antiga, para abrir a página de consulta de cada uma.",
+    description="As gestoras da partida que quebraram ou foram incorporadas, da saída mais recente à mais antiga, para abrir a página de consulta de cada uma. Só quem joga a partida.",
 )
-def get_closed_funds(simulation: ActiveSimulation):
+def get_closed_funds(simulation: ActiveSimulation, _player: CurrentPlayer):
     return simulation.get_closed_funds()
 
 

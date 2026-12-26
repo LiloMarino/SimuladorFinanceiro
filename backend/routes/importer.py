@@ -50,14 +50,14 @@ from backend.features.import_data.indicators import (
     refresh_indicators,
     refresh_series,
 )
-from backend.routes.dependencies.auth import requires
+from backend.routes.dependencies.auth import get_current_user, requires
 from backend.routes.dependencies.simulation import require_no_active_simulation
 from backend.routes.tags import ApiTag
 
 import_router = APIRouter(
     prefix="/api/import-assets",
     tags=[ApiTag.DATA_CENTER],
-    dependencies=[Depends(require_no_active_simulation)],
+    dependencies=[Depends(get_current_user), Depends(require_no_active_simulation)],
 )
 
 
@@ -367,6 +367,7 @@ def update_import_settings(request: ImportSettingsDTO):
     response_model=StockSuggestionDTO | None,
     summary="Sugestão de setor do yfinance",
     description="Setor e segmento que o yfinance sugere para o ativo, com as ações em circulação e a alavanca de preço da estatal, ou nada quando ele não sabe.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def get_segment_suggestion(ticker: str):
     return suggest_stock(fetch_profile(ticker))
@@ -426,6 +427,7 @@ def refresh_stock_profile(ticker: str):
     response_model=list[TickerSuggestionDTO],
     summary="Sugestão de código de ativo",
     description="Códigos da B3 que o yfinance acha para o texto digitado, com o nome da empresa. Com menos de 2 caracteres devolve vazio sem consultar a fonte.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def get_ticker_suggestions(q: Annotated[str, Query(max_length=30)] = ""):
     return search_tickers(q)
@@ -436,6 +438,7 @@ def get_ticker_suggestions(q: Annotated[str, Query(max_length=30)] = ""):
     response_model=GeneratedFutureDTO | None,
     summary="Futuro gerado",
     description="Os controles do futuro gravado, quando há um: semente, temperatura, nível e surtos de inflação, até quando vai, até onde o real já chegou depois dele e quantas partidas salvas jogaram dias dele.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def get_generated_future():
     return get_future()
