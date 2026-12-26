@@ -32,7 +32,6 @@
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F453](#f453), [F454](#f454), [F455](#f455) | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396) | — | — | — |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.3 | — | Médio | Bom | ⏳ |
-| [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | M27 · 5.3 | — | Baixo | Bom | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
@@ -43,10 +42,9 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | Médio | Bom | ⏳ |
-| [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | M27 · 5.3 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (33 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,6 +79,8 @@
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | [F484](#f484) | — | — | ✅ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 | — | — | — | ✅ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | — | — | — | — | 🚫 |
+| [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | M27 · 5.3 | — | — | — | ✅ |
+| [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | M27 · 5.3 | — | — | — | ✅ |
 
 </details>
 
@@ -96,13 +96,13 @@
 >
 > **Serve:** N2, N25
 >
-> **Progresso:** 1/5 concluídos
+> **Progresso:** 3/5 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | — | ✅ Concluído |
-| 2 | [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | — | ⏳ Pendente |
-| 3 | [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | — | ⏳ Pendente |
+| 2 | [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | — | ✅ Concluído |
+| 3 | [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | — | ✅ Concluído |
 | 4 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | [F5](#f5), [F484](#f484) | ⏳ Pendente |
 | 5 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ⏳ Pendente |
 
@@ -156,8 +156,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F484**](#f484) | Feature | Permissões por papel, com o jogador promovido | M27 · 5.3 · 2º | 1 | Médio | Bom | ⏳ |
-| [**F81**](#f81) | Manutenção | CORS fora das rotas HTTP | M27 · 5.3 · 3º | 0 | Baixo | Bom | ⏳ |
+| [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.3 · 4º | 0 | Médio | Bom | ⏳ |
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.4 · 1º | 0 | — | — | 🔍 |
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 · 2º | 0 | Médio | Bom | ⏳ |
@@ -175,12 +174,10 @@
 | ID | Tipo | Resumo | Serve | D# | Marco | Depende de | Esforço | Risco | Valor | Custo-benefício |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.3 | [F5](#f5), [F484](#f484) | Médio | Médio | Alto | Bom |
-| **F81** | Manutenção | CORS fora das rotas HTTP | — | — | M27 · 5.3 | — | Baixo | Baixo | Baixo | Bom |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 | — | Médio | Baixo | Médio | Bom |
-| **F484** | Feature | Permissões por papel, com o jogador promovido | N2 | D30 | M27 · 5.3 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. O host clica em gerar o link no lobby, copia e manda; o amigo entra só abrindo o endereço. Usa o Quick Tunnel da Cloudflare, escolhido no spike.
@@ -191,9 +188,6 @@
 - **O link só aparece quando abre:** o servidor espera o DNS público responder antes de mostrá-lo.
 
 **Aceite:** um amigo fora da rede local entra na partida só abrindo o link, sem instalar nada.
-
-<a id="f81"></a>
-**F81 — CORS fora das rotas HTTP.** O CORS é a lista de sites que o navegador deixa conversar com o servidor do jogo, e hoje ela libera todos, com credenciais. Nenhuma tela precisa disso: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Sai o `CORSMiddleware` do `main.py`, e outro site deixa de ler as rotas sem dono e de mandar pedidos que mudam dados. O Socket.IO fica como está: a conexão já exige o cookie `client_id`, que o navegador não manda a partir de outro site (`SameSite=Lax`), e restringir a origem ali pediria uma exceção para o Vite sem ganho de proteção.
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -252,18 +246,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 4. **Ícones das expansões na mesma passada.** Vida e profissão usa a mão com moedas (`HandCoins`), que conta o salário e não a vida nem o trabalho, e é a mesma da página Vida financeira. Gestoras (`Briefcase`) e Profissão (`BriefcaseBusiness`) são duas maletas quase iguais no menu. Escolher um ícone para cada uma que se reconheça sem ler o nome, já com o da expansão Banco, que entra no menu na mesma versão.
 
 **Aceite:** o camaleão aparece com um ícone de camaleão no estilo dos outros, e cada conquista da lista do passo 2 mostra um ícone que bate com o nome; no menu e no lobby, Vida, Profissão, Gestoras e Banco têm ícones que não se confundem.
-
-<a id="f484"></a>
-**F484 — Permissões por papel, com o jogador promovido.** Serve N2; segue a D30. O link pela internet deixa a sala ao alcance de quem tiver o endereço, e hoje 19 rotas que mudam dados ou a partida não pedem identificação (a importação de dados quase inteira e a velocidade), além de o apelido do host poder ser assumido por qualquer um com ele desconectado.
-
-- **Papéis:** host, promovido e jogador. Cada papel é um conjunto de permissões num lugar só, e a rota declara a permissão que exige. Um papel novo é uma entrada nesse conjunto.
-- **Promovido:** edita as regras e os presets, mexe nos bots e nas equipes, seleciona, cria, continua e encerra a partida, remove jogador da sala e usa a importação de dados.
-- **Só o host:** apagar partida salva, abrir o link pela internet, backtest e rodadas de futuros, ferramentas de debug, pastas do app e promover ou rebaixar alguém. Ninguém remove nem rebaixa o host, e o promovido não remove outro promovido.
-- **Promoção:** o host promove na lista de jogadores do lobby. Vale até o servidor fechar e não vai para o banco. A tela do promovido muda na hora.
-- **Velocidade e pausa:** só quem joga a partida.
-- **Host no próprio computador:** registrar ou recuperar a conta com o apelido do host só funciona de uma conexão da própria máquina. Quem vem pela rede local ou pelo túnel recebe a recusa com o motivo.
-
-**Aceite:** com o host desconectado, nenhum outro jogador vira host; um teste percorre todas as rotas e falha se uma que muda dados não declarar quem pode usá-la.
 
 ---
 
@@ -371,9 +353,26 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F5** | Spike | Spike: provider de túnel pela internet | N2 | — | M27 · 5.3 |
+| **F81** | Manutenção | CORS fora das rotas HTTP | — | — | M27 · 5.3 |
+| **F484** | Feature | Permissões por papel, com o jogador promovido | N2 | D30 | M27 · 5.3 |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Escolhido o Quick Tunnel da Cloudflare, pelo programa `cloudflared` 2026.12.2, medido em 26/12/2026 com um servidor Socket.IO de teste e a mesma configuração de uvicorn do app. (1) **Tamanho:** 53 MB no Windows; o executável do jogo não cresce, porque o programa é baixado no primeiro uso (embutido, somaria cerca de 18 MB comprimidos aos 115 MB). (2) **Conta:** não exige. (3) **Tempo real:** o WebSocket passa, com ida e volta mediana de 60 ms (p95 de 65 ms, ou seja, 95 em cada 100 trocas abaixo disso), e seguiu conectado parado por 130 s; o polling também passa, com 373 ms. Com 20 conexões trocando 20 KB por 15 s, nenhuma caiu em nenhum dos dois. O SSE não volta: esse túnel não o suporta. (4) **Origem da conexão:** o uvicorn lê o `X-Forwarded-For` que o túnel manda, e o visitante não aparece como `127.0.0.1` nem forjando o cabeçalho. (5) **Limites:** o link muda a cada abertura, são até 200 pedidos simultâneos por túnel e a Cloudflare não garante disponibilidade. (6) **Cuidado na implementação:** pedir o endereço antes de o DNS público responder deixou a máquina uns 25 s sem achar o link; esperando o DNS público (3 s), o primeiro acesso funcionou aos 4 s. **Descartados:** LocalTunnel (o visitante passa por uma página de senha), Playit (HTTPS só no plano pago), zrok (exige conta), Pinggy (reconecta a cada hora) e localhost.run (o plano grátis atrasava os pedidos no teste).
+
+<a id="f81"></a>
+**F81 — CORS fora das rotas HTTP.** O CORS é a lista de sites que o navegador deixa conversar com o servidor do jogo, e hoje ela libera todos, com credenciais. Nenhuma tela precisa disso: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Sai o `CORSMiddleware` do `main.py`, e outro site deixa de ler as rotas sem dono e de mandar pedidos que mudam dados. O Socket.IO fica como está: a conexão já exige o cookie `client_id`, que o navegador não manda a partir de outro site (`SameSite=Lax`), e restringir a origem ali pediria uma exceção para o Vite sem ganho de proteção.
+
+<a id="f484"></a>
+**F484 — Permissões por papel, com o jogador promovido.** Serve N2; segue a D30. O link pela internet deixa a sala ao alcance de quem tiver o endereço, e hoje 19 rotas que mudam dados ou a partida não pedem identificação (a importação de dados quase inteira e a velocidade), além de o apelido do host poder ser assumido por qualquer um com ele desconectado.
+
+- **Papéis:** host, promovido e jogador. Cada papel é um conjunto de permissões num lugar só, e a rota declara a permissão que exige. Um papel novo é uma entrada nesse conjunto.
+- **Promovido:** edita as regras e os presets, mexe nos bots e nas equipes, seleciona, cria, continua e encerra a partida, remove jogador da sala e usa a importação de dados.
+- **Só o host:** apagar partida salva, abrir o link pela internet, backtest e rodadas de futuros, ferramentas de debug, pastas do app e promover ou rebaixar alguém. Ninguém remove nem rebaixa o host, e o promovido não remove outro promovido.
+- **Promoção:** o host promove na lista de jogadores do lobby. Vale até o servidor fechar e não vai para o banco. A tela do promovido muda na hora.
+- **Velocidade e pausa:** só quem joga a partida.
+- **Host no próprio computador:** registrar ou recuperar a conta com o apelido do host só funciona de uma conexão da própria máquina. Quem vem pela rede local ou pelo túnel recebe a recusa com o motivo.
+
+**Aceite:** com o host desconectado, nenhum outro jogador vira host; um teste percorre todas as rotas e falha se uma que muda dados não declarar quem pode usá-la.
 
 ---
 
