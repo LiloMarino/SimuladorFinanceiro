@@ -1,13 +1,16 @@
 import { useCallback } from "react";
 import type { PropsWithChildren } from "react";
 import { NotificationSettingsContext } from "./NotificationSettingsContext";
+import { useAuth } from "@/shared/hooks/useAuth";
 import { useNotificationSettings } from "@/shared/hooks/queries/useNotificationSettings";
 import { useUpdateNotificationSettings } from "@/shared/hooks/mutations/useUpdateNotificationSettings";
 import type ApiError from "@/shared/lib/models/ApiError";
 import type { NotificationSettings, ToastType } from "@/types";
 
 export function NotificationSettingsProvider({ children }: PropsWithChildren) {
-  const { data: preferences } = useNotificationSettings();
+  const { session } = useAuth();
+  // Montado também no login: as preferências são da conta e só se leem com a sessão aberta
+  const { data: preferences } = useNotificationSettings({ enabled: session?.authenticated ?? false });
 
   const updateMutation = useUpdateNotificationSettings();
 
