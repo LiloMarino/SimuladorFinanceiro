@@ -212,7 +212,7 @@ export const FUND_AUDIENCES: MetricInfo = {
   example:
     "Ex.: com o dinheiro meio a meio, de cada R$ 100 da sobra R$ 50 são de quem busca crescimento. Se a gestora interessa 80% a esse público, ele compra R$ 40.",
   reading:
-    "A divisão muda com a SELIC, o juro básico do país: com ela baixa, mais dinheiro procura renda; com ela alta, mais procura crescimento. Agradar os dois vende mais da sobra. A rosca mostra o dinheiro que ainda está livre e, em Geral, o tamanho de cada grupo, com o que fica fora do alcance do tipo da gestora.",
+    "A divisão muda com a SELIC, o juro básico do país: com ela baixa, mais dinheiro procura renda; com ela alta, mais procura crescimento. Agradar os dois vende mais da sobra. A rosca mostra o dinheiro que ainda está livre e, em Geral, o tamanho de cada grupo, com o que fica fora do alcance do tipo da gestora. Antes de a cota ir ao mercado ainda não há desempenho para julgar, e a conta supõe que a gestora rende 5% acima do CDI, com as taxas e a parte distribuída que você já pediu.",
   format: (value) => `${value}`,
   topic: "fund-issuance",
 };

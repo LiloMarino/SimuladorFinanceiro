@@ -30607,6 +30607,29 @@
       },
       "FundAudiencesDTO": {
         "properties": {
+          "assumed_performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assumed Performance"
+          },
+          "management_fee": {
+            "type": "string",
+            "title": "Management Fee"
+          },
+          "performance_fee": {
+            "type": "string",
+            "title": "Performance Fee"
+          },
+          "distribution_rate": {
+            "type": "string",
+            "title": "Distribution Rate"
+          },
           "attracts": {
             "items": {
               "$ref": "#/components/schemas/FundAudience"
@@ -30671,6 +30694,10 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "assumed_performance",
+          "management_fee",
+          "performance_fee",
+          "distribution_rate",
           "attracts",
           "income_share",
           "income_reach",
@@ -30684,7 +30711,7 @@
           "income_cdi"
         ],
         "title": "FundAudiencesDTO",
-        "description": "Como os dois públicos da sobra de uma emissão veem a gestora hoje."
+        "description": "Como os dois públicos da sobra de uma emissão veem a gestora hoje; antes de ir ao mercado, como a veriam."
       },
       "FundAudiencesPreviewEventDTO": {
         "properties": {

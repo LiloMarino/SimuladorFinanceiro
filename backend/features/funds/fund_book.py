@@ -68,6 +68,7 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.fund_account import FundAccount
 from backend.core.fund_reference import (
+    ASSUMED_PERFORMANCE,
     INCOME_WINDOW_MONTHS,
     INVESTOR_GROUPS,
     FundAudiences,
@@ -311,6 +312,27 @@ _REALIZED_FIELDS: dict[RealizedKind, str] = {
 }
 
 
+def with_requested(terms: FundDTO) -> FundDTO:
+    """Os termos com as taxas e a parte distribuída já pedidas em vigor, e nenhum pedido pendente."""
+    return terms.model_copy(
+        update={
+            "distribution_rate": terms.pending_distribution_rate
+            if terms.pending_distribution_rate is not None
+            else terms.distribution_rate,
+            "pending_distribution_rate": None,
+            "management_fee": terms.pending_management_fee
+            if terms.pending_management_fee is not None
+            else terms.management_fee,
+            "performance_fee": terms.pending_performance_fee
+            if terms.pending_performance_fee is not None
+            else terms.performance_fee,
+            "pending_management_fee": None,
+            "pending_performance_fee": None,
+            "pending_from": None,
+        }
+    )
+
+
 def _decimal_or_none(value: float | None) -> Decimal | None:
     return None if value is None else Decimal(str(value))
 
@@ -381,6 +403,11 @@ class Fund:
     @property
     def listed(self) -> bool:
         return self.terms.listed_on is not None
+
+    @property
+    def judged_terms(self) -> FundDTO:
+        """Os termos que os públicos das emissões julgam: os em vigor e, antes de a cota ir ao mercado, com o que o gestor já pediu."""
+        return self.terms if self.listed else with_requested(self.terms)
 
     @property
     def offer_issuance_id(self) -> int:
@@ -1390,15 +1417,27 @@ class FundBook:
     def audiences_view(
         self, fund: Fund, distribution_rate: Decimal | None = None
     ) -> FundAudiencesDTO | None:
-        """Como os dois públicos da sobra veem a gestora hoje; nulo na que ainda não negocia ou sem PL por cota.
+        """Como os dois públicos da sobra veem a gestora hoje; nulo na negociada sem PL por cota.
 
-        Com `distribution_rate`, a visão é a de quem distribui essa parte do lucro, com o
-        rendimento já pago como está.
+        A gestora que ainda não foi ao mercado é vista com o desempenho suposto
+        `ASSUMED_PERFORMANCE` e com o que o gestor já pediu. Com `distribution_rate`, a visão é
+        a de quem distribui essa parte do lucro, com o rendimento já pago como está.
         """
+        today = self._engine.current_date
         nav = self._nav(fund)
-        if not fund.listed or nav is None:
+        if not fund.listed:
+            reference = FundReference(
+                nav=float(nav or 0),
+                performance=ASSUMED_PERFORMANCE,
+                fixed_price=None,
+                fixed_price_last_session=False,
+                audiences=self.audiences(fund, nav or Decimal(0), today),
+            )
+        elif nav is None:
             return None
-        reference = self._reference(fund, nav, self._engine.current_date)
+        else:
+            reference = self._reference(fund, nav, today)
+        terms = fund.judged_terms
         if distribution_rate is not None:
             costs = replace(
                 reference.audiences.costs, distribution=float(distribution_rate)
@@ -1414,6 +1453,14 @@ class FundBook:
             FundAudienceDrag.PERFORMANCE_FEE: audiences.costs.performance_fee,
         }
         return FundAudiencesDTO(
+            assumed_performance=None if fund.listed else ASSUMED_PERFORMANCE,
+            management_fee=terms.management_fee,
+            performance_fee=terms.performance_fee,
+            distribution_rate=(
+                terms.distribution_rate
+                if distribution_rate is None
+                else distribution_rate
+            ),
             attracts=attracts,
             income_share=audiences.income_share,
             income_reach=income_reach(audiences.risk_type),
@@ -2853,23 +2900,7 @@ class FundBook:
         terms = fund.terms
         if terms.pending_from is None or terms.pending_from > today:
             return
-        fund.terms = terms.model_copy(
-            update={
-                "distribution_rate": terms.pending_distribution_rate
-                if terms.pending_distribution_rate is not None
-                else terms.distribution_rate,
-                "pending_distribution_rate": None,
-                "management_fee": terms.pending_management_fee
-                if terms.pending_management_fee is not None
-                else terms.management_fee,
-                "performance_fee": terms.pending_performance_fee
-                if terms.pending_performance_fee is not None
-                else terms.performance_fee,
-                "pending_management_fee": None,
-                "pending_performance_fee": None,
-                "pending_from": None,
-            }
-        )
+        fund.terms = with_requested(terms)
         self._save(fund)
 
     def _charge_management(self, fund: Fund) -> None:
@@ -3335,8 +3366,8 @@ class FundBook:
         )
 
     def audiences(self, fund: Fund, nav: Decimal, today: date) -> FundAudiences:
-        """Os públicos da sobra em `today`: a parte de cada um pela SELIC do dia, e as taxas, a parte distribuída, o tipo e os rendimentos da gestora em vigor."""
-        terms = fund.terms
+        """Os públicos da sobra em `today`: a parte de cada um pela SELIC do dia, e as taxas, a parte distribuída, o tipo e os rendimentos da gestora."""
+        terms = fund.judged_terms
         return FundAudiences(
             income_share=selic_income_share(today),
             income=self._income_record(fund, nav),

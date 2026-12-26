@@ -4,6 +4,7 @@ import {
   audienceReasons,
   investorMoneyAccount,
   investorReach,
+  leftoverLead,
   leftoverPer100,
   refusingGroupsText,
 } from "./fund-audiences";
@@ -11,6 +12,10 @@ import {
 type Audiences = NonNullable<FundDetails["audiences"]>;
 
 const audiences = (overrides: Partial<Audiences> = {}): Audiences => ({
+  assumed_performance: null,
+  management_fee: "0.02",
+  performance_fee: "0.2",
+  distribution_rate: "0.95",
   attracts: ["income"],
   income_share: 0.5,
   income_reach: 1,
@@ -26,12 +31,7 @@ const audiences = (overrides: Partial<Audiences> = {}): Audiences => ({
 });
 
 const reasons = (overrides: Partial<Audiences>) => {
-  const { income, growth } = audienceReasons({
-    management_fee: "0.02",
-    performance_fee: "0.2",
-    distribution_rate: "0.95",
-    audiences: audiences(overrides),
-  });
+  const { income, growth } = audienceReasons(audiences(overrides));
   return { income: income.replace(/\s/g, " "), growth: growth.replace(/\s/g, " ") };
 };
 
@@ -48,6 +48,15 @@ const money: Pick<Money, "total" | "free" | "groups"> = {
     { group: "INCOME_CONSERVATIVE", audience: "income", risk_types: [], total: "30000", free: "12000", reached: false },
   ],
 };
+
+describe("leftoverLead", () => {
+  it("diz o desempenho suposto só enquanto a gestora não foi ao mercado", () => {
+    expect(leftoverLead({ assumed_performance: null })).toBe("De cada R$ 100 que sobrarem numa emissão");
+    expect(leftoverLead({ assumed_performance: 0.05 })).toBe(
+      "Se a gestora render 5% acima do CDI, de cada R$ 100 que sobrarem numa emissão",
+    );
+  });
+});
 
 describe("audienceReasons", () => {
   it("diz a taxa que afasta quem busca crescimento e onde ela está no teto da sala", () => {

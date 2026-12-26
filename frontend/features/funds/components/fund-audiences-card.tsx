@@ -13,7 +13,13 @@ import { cn } from "@/shared/lib/utils";
 import { displayMoneyWhole } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
 import { useFundAudiencesPreview } from "../hooks/queries/useFundAudiencesPreview";
-import { AUDIENCE_LABELS, INVESTOR_MONEY_COLORS, audienceReasons, leftoverPer100 } from "../lib/fund-audiences";
+import {
+  AUDIENCE_LABELS,
+  INVESTOR_MONEY_COLORS,
+  audienceReasons,
+  leftoverLead,
+  leftoverPer100,
+} from "../lib/fund-audiences";
 import { rateToPoints } from "../lib/fund-distribution";
 import { FreeMoneyDonut, InvestorReachDonut } from "./investor-money-donut";
 
@@ -92,11 +98,11 @@ function LeftoverSales({ fund, audiences, draft }: LeftoverSalesProps) {
   }
 
   const sales = leftoverPer100(audiences);
-  const reasons = audienceReasons({ ...fund, audiences });
+  const reasons = audienceReasons(audiences);
   return (
     <>
       <h3 className="text-sm font-semibold">
-        De cada R$ 100 que sobrarem numa emissão, eles compram até{" "}
+        {leftoverLead(audiences)}, eles compram até{" "}
         <span className="whitespace-nowrap">{displayMoneyWhole(sales.buys)}</span>
       </h3>
       <StackedBar
@@ -123,7 +129,9 @@ function LeftoverSales({ fund, audiences, draft }: LeftoverSalesProps) {
           value={displayMoneyWhole(sales.unsold)}
         />
       </div>
-      {draft !== undefined && <DistributionPreview fund={fund} sales={sales} draft={draft} />}
+      {draft !== undefined && (
+        <DistributionPreview fundId={fund.id} audiences={audiences} sales={sales} draft={draft} />
+      )}
     </>
   );
 }
@@ -153,17 +161,18 @@ function SalesLine({ color, label, value, note }: { color: string; label: string
 }
 
 type DistributionPreviewProps = {
-  fund: FundDetails;
+  fundId: number;
+  audiences: LeftoverSalesProps["audiences"];
   sales: ReturnType<typeof leftoverPer100>;
   draft: number;
 };
 
 /** O que muda na sobra com a parte distribuída que está na régua. */
-function DistributionPreview({ fund, sales, draft }: DistributionPreviewProps) {
+function DistributionPreview({ fundId, audiences, sales, draft }: DistributionPreviewProps) {
   // A partida guiada só responde o que o roteiro gravou: ali o card mostra hoje
   const guided = useIsGuided();
-  const points = draft !== rateToPoints(fund.distribution_rate) && !guided ? draft : null;
-  const { preview, refused, error, refetch, checking } = useFundAudiencesPreview(fund.id, points);
+  const points = draft !== rateToPoints(audiences.distribution_rate) && !guided ? draft : null;
+  const { preview, refused, error, refetch, checking } = useFundAudiencesPreview(fundId, points);
   if (points === null) return null;
 
   if (error) {

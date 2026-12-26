@@ -17,6 +17,9 @@ MAX_PREMIUM = 1.2
 PREMIUM_LEVERAGE = 2
 PREMIUM_LIMIT = 0.20
 
+# O desempenho sobre o CDI que a tela supõe para a gestora que ainda não foi ao mercado
+ASSUMED_PERFORMANCE = 0.05
+
 # Os meses fechados de rendimento que o público de renda olha, e o mínimo para ele julgar
 INCOME_WINDOW_MONTHS = 12
 INCOME_MIN_MONTHS = 3

@@ -2493,7 +2493,7 @@ class Simulation:
         view = self._ensure_funds().audiences_view(fund, distribution_rate)
         if view is None:
             raise ConflictError(
-                "O público das emissões aparece depois que a cota é negociada no mercado."
+                "O público das emissões só aparece com patrimônio na gestora."
             )
         return view
 

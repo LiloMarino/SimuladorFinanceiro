@@ -219,8 +219,8 @@ def test_distribution_rate_outside_zero_to_one_hundred_percent_is_unprocessable(
     assert response.status_code == preview.status_code == 422
 
 
-def test_the_audiences_preview_of_a_fund_that_does_not_trade_yet_is_a_conflict():
-    with pytest.raises(ConflictError, match="negociada"):
+def test_the_audiences_preview_of_a_fund_without_net_worth_is_a_conflict():
+    with pytest.raises(ConflictError, match="patrimônio"):
         _simulation(_Book()).preview_fund_audiences(ANA, 5, Decimal("0.5"))
 
 

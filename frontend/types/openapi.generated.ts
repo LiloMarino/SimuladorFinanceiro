@@ -10159,9 +10159,17 @@ export interface components {
         FundAudienceDrag: "MANAGEMENT_FEE" | "PERFORMANCE_FEE" | "DISTRIBUTION" | "MISSED_MONTHS" | "LOW_YIELD" | "SHORT_HISTORY";
         /**
          * FundAudiencesDTO
-         * @description Como os dois públicos da sobra de uma emissão veem a gestora hoje.
+         * @description Como os dois públicos da sobra de uma emissão veem a gestora hoje; antes de ir ao mercado, como a veriam.
          */
         FundAudiencesDTO: {
+            /** Assumed Performance */
+            assumed_performance: number | null;
+            /** Management Fee */
+            management_fee: string;
+            /** Performance Fee */
+            performance_fee: string;
+            /** Distribution Rate */
+            distribution_rate: string;
             /** Attracts */
             attracts: components["schemas"]["FundAudience"][];
             /** Income Share */

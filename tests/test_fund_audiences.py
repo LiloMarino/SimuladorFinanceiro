@@ -222,11 +222,72 @@ def test_the_preview_judges_the_fund_with_the_asked_distribution(
     assert fund.terms.distribution_rate == Decimal("0.95")
 
 
-def test_a_fund_that_does_not_trade_yet_has_no_audiences(memory: MemoryFunds):
-    setup = _setup(memory)
+@pytest.mark.parametrize("quotas", [0, 1000])
+def test_a_fund_not_yet_on_the_market_is_seen_with_an_assumed_performance(
+    memory: MemoryFunds, quotas: int
+):
+    """Supõe 5% acima do CDI: renda, sem meses fechados, compra metade da parte dela; crescimento, com as taxas no teto e 95% distribuído, 0,5 x (1,5 - 2,95 / 3)."""
+    setup = _setup(memory, quotas=quotas)
 
-    assert setup.book.audiences_view(setup.book.get(TICKER)) is None
-    assert setup.book.audiences_view(setup.book.get(TICKER), Decimal("0.5")) is None
+    view = setup.book.audiences_view(setup.book.get(TICKER))
+
+    assert view is not None
+    assert view.assumed_performance == 0.05
+    assert view.attracts == [FundAudience.INCOME]
+    assert (view.income_interest, view.growth_interest) == pytest.approx(
+        (0.5, 0.2583), abs=1e-4
+    )
+
+
+def test_a_fund_not_yet_on_the_market_is_judged_by_what_the_manager_already_asked(
+    memory: MemoryFunds,
+):
+    setup = _setup(memory)
+    fund = setup.book.get(TICKER)
+    fund.terms = fund.terms.model_copy(
+        update={
+            "pending_management_fee": Decimal(0),
+            "pending_performance_fee": Decimal(0),
+            "pending_distribution_rate": Decimal("0.6"),
+            "pending_from": date(2021, 7, 1),
+        }
+    )
+
+    asked = setup.book.audiences_view(fund)
+    preview = setup.book.audiences_view(fund, Decimal(0))
+
+    assert asked is not None and preview is not None
+    assert (asked.management_fee, asked.performance_fee, asked.distribution_rate) == (
+        Decimal(0),
+        Decimal(0),
+        Decimal("0.6"),
+    )
+    assert asked.growth_interest == pytest.approx(0.65)
+    assert (preview.distribution_rate, preview.growth_interest) == (
+        Decimal(0),
+        pytest.approx(0.75),
+    )
+    assert fund.terms.management_fee == Decimal("0.02")
+
+
+def test_the_requests_of_a_fund_on_the_market_only_count_when_they_take_effect(
+    memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
+):
+    _performance(monkeypatch, "0.05")
+    setup = _issuable(memory)
+    fund = setup.book.get(TICKER)
+    fund.terms = fund.terms.model_copy(
+        update={
+            "pending_distribution_rate": Decimal(0),
+            "pending_from": date(2021, 7, 1),
+        }
+    )
+
+    view = setup.book.audiences_view(fund)
+
+    assert view is not None
+    assert view.assumed_performance is None
+    assert view.distribution_rate == fund.terms.distribution_rate == Decimal("0.95")
 
 
 @pytest.mark.parametrize(

@@ -2836,6 +2836,10 @@ def forge_audiences(page: Page, **overrides: object) -> None:
             ],
         }
         body["audiences"] = {
+            "assumed_performance": None,
+            "management_fee": body["management_fee"],
+            "performance_fee": body["performance_fee"],
+            "distribution_rate": body["distribution_rate"],
             "attracts": ["growth"],
             "income_share": 0.5,
             "income_reach": 0.5,
@@ -2857,6 +2861,19 @@ def audiences_free(page: Page) -> None:
     """O Público das emissões do gestor: a rosca do dinheiro livre e o que se vende de cada R$ 100."""
     forge_audiences(page)
     fund_tab_page(page, "offer-closed", "Configurações", "Livre para esta gestora")
+    page.get_by_text("Fica sem comprador").scroll_into_view_if_needed()
+
+
+def audiences_closed(page: Page) -> None:
+    """O cartão na gestora que ainda não foi ao mercado, com o desempenho suposto; mover a régua mostra a prévia sem salvar."""
+    fund_tab_page(page, "contributed", "Configurações", "Público das emissões")
+    card = page.get_by_text("Se a gestora render 5% acima do CDI")
+    expect(card).to_be_visible()
+    slider = page.get_by_role("slider", name="Parte distribuída")
+    slider.focus()
+    for _ in range(3):
+        slider.press("PageDown")
+    page.get_by_text(re.compile(r"Distribuindo \d+% do lucro")).wait_for()
     page.get_by_text("Fica sem comprador").scroll_into_view_if_needed()
 
 
@@ -6741,6 +6758,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestora/carteira": fund_portfolio_month,
     "gestoras/aba-config": tab_settings,
     "gestoras/publico-emissoes": audiences_free,
+    "gestoras/publico-emissoes-fechada": audiences_closed,
     "gestoras/publico-emissoes-geral": audiences_reach,
     "gestoras/publico-emissoes-cotista": audiences_viewer,
     "gestoras/publico-emissoes-dialogo": audiences_issuance,

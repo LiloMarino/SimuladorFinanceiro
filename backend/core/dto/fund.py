@@ -935,8 +935,16 @@ class FundIssuanceRulesDTO(BaseDTO):
 
 
 class FundAudiencesDTO(BaseDTO):
-    """Como os dois públicos da sobra de uma emissão veem a gestora hoje."""
+    """Como os dois públicos da sobra de uma emissão veem a gestora hoje; antes de ir ao mercado, como a veriam."""
 
+    # O desempenho acima do CDI suposto para a gestora que ainda não foi ao mercado; nulo na
+    # que já foi, julgada pelo desempenho dela
+    assumed_performance: float | None
+    # As taxas e a parte distribuída que os públicos julgam: as em vigor, e antes de ir ao
+    # mercado as que o gestor já pediu
+    management_fee: Decimal
+    performance_fee: Decimal
+    distribution_rate: Decimal
     # Os públicos que ela mais atrai: um, os dois no empate, nenhum sem desempenho acima do CDI
     attracts: list[FundAudience]
     # A parte do público de renda no dinheiro de hoje, pela SELIC; o resto é do de crescimento

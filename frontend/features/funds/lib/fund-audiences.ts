@@ -7,11 +7,6 @@ type Audience = Audiences["attracts"][number];
 type InvestorMoney = NonNullable<FundDetails["investor_money"]>;
 type InvestorGroup = InvestorMoney["groups"][number];
 
-/** Os dados da gestora que as frases dos públicos leem. */
-type AudienceFund = Pick<FundDetails, "management_fee" | "performance_fee" | "distribution_rate"> & {
-  audiences: Audiences;
-};
-
 export const AUDIENCE_LABELS: Record<Audience, string> = {
   income: "Quem busca renda",
   growth: "Quem busca crescimento",
@@ -53,20 +48,20 @@ function shortHistoryText(count: number) {
 }
 
 /** O que cada público vê na gestora: o que atrai o preferido e o que mais afasta o outro. */
-export function audienceReasons(fund: AudienceFund): Record<Audience, string> {
-  const { attracts } = fund.audiences;
+export function audienceReasons(audiences: Audiences): Record<Audience, string> {
+  const { attracts } = audiences;
   return {
-    growth: attracts.includes("growth") ? growthAppeal(fund) : dragText(fund),
-    income: attracts.includes("income") ? incomeAppeal(fund) : dragText(fund),
+    growth: attracts.includes("growth") ? growthAppeal(audiences) : dragText(audiences),
+    income: attracts.includes("income") ? incomeAppeal(audiences) : dragText(audiences),
   };
 }
 
 /** O que a gestora oferece a quem busca crescimento. */
-const growthAppeal = ({ management_fee, performance_fee, distribution_rate }: AudienceFund) =>
+const growthAppeal = ({ management_fee, performance_fee, distribution_rate }: Audiences) =>
   `Guarda ${percent(1 - Number(distribution_rate), 0)} do lucro na gestora e cobra ${percent(management_fee)} de administração e ${percent(performance_fee)} de performance.`;
 
 /** O que a gestora oferece a quem busca renda. */
-function incomeAppeal({ audiences }: AudienceFund) {
+function incomeAppeal(audiences: Audiences) {
   if (audiences.income_months < INCOME_MIN_MONTHS) {
     return shortHistoryText(audiences.income_months);
   }
@@ -74,15 +69,15 @@ function incomeAppeal({ audiences }: AudienceFund) {
 }
 
 /** O que mais afasta o público que não é o preferido. */
-function dragText({ audiences, ...fund }: AudienceFund) {
+function dragText(audiences: Audiences) {
   const cap = capText(audiences.drag_cap_fraction);
   switch (audiences.drag) {
     case "MANAGEMENT_FEE":
-      return `A taxa de administração de ${percent(fund.management_fee)} ao ano, ${cap}, afasta quem busca crescimento.`;
+      return `A taxa de administração de ${percent(audiences.management_fee)} ao ano, ${cap}, afasta quem busca crescimento.`;
     case "PERFORMANCE_FEE":
-      return `A taxa de performance de ${percent(fund.performance_fee)}, ${cap}, afasta quem busca crescimento.`;
+      return `A taxa de performance de ${percent(audiences.performance_fee)}, ${cap}, afasta quem busca crescimento.`;
     case "DISTRIBUTION":
-      return `Distribuir ${percent(fund.distribution_rate, 0)} do lucro afasta quem busca crescimento, que prefere o dinheiro guardado na gestora.`;
+      return `Distribuir ${percent(audiences.distribution_rate, 0)} do lucro afasta quem busca crescimento, que prefere o dinheiro guardado na gestora.`;
     case "MISSED_MONTHS":
       if (audiences.income_paid_months === 0) {
         return `Não pagou rendimento nos últimos ${months(audiences.income_months)}, e quem busca renda quer todo mês.`;
@@ -96,6 +91,12 @@ function dragText({ audiences, ...fund }: AudienceFund) {
       return "";
   }
 }
+
+/** O começo do título da sobra: antes de a gestora ir ao mercado, com o desempenho que a conta supõe. */
+export const leftoverLead = ({ assumed_performance }: Pick<Audiences, "assumed_performance">) =>
+  assumed_performance === null
+    ? "De cada R$ 100 que sobrarem numa emissão"
+    : `Se a gestora render ${percent(assumed_performance, 0)} acima do CDI, de cada R$ 100 que sobrarem numa emissão`;
 
 /** De cada R$ 100 da sobra, o que cada público compra (`buys`) da parte que é dele (`of`), em reais inteiros. */
 export function leftoverPer100({
