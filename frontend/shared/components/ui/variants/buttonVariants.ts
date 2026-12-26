@@ -82,6 +82,8 @@ export const buttonVariants = cva(
         xl: "h-12 gap-2 px-6 text-base [&_svg:not([class*='size-'])]:size-[18px]",
         // Linha de uma lista vertical de ações, no tamanho das linhas do ToggleGroup `list`
         list: "h-9 w-full justify-start gap-2 px-3 text-[13px] font-medium",
+        // O − e o + da quantidade: largura fixa, onde cabe do ícone a "+10.000"
+        stepper: "h-10 w-16 font-mono text-[13px] tabular-nums",
         icon: "size-10",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-md": "size-9",
