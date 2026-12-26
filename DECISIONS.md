@@ -434,3 +434,20 @@ Um mesmo assunto pode ter um pedaço em cada camada, e cada pedaço fica onde o 
 - Só parte das páginas de explicação tem a seção "Referências", e o leitor não sabe se o resto é regra real ou invenção do jogo.
 
 **Consequências:** o limite de alavancagem da gestora parte dos percentuais da norma da CVM, citada na docs. As páginas de explicação sem fonte ganham a seção "Referências" junto com as páginas dos conceitos de economia. Toda feature nova que imita uma regra real já nasce com a fonte na página dela.
+
+### D30 — A rota declara a permissão, e o papel é um conjunto de permissões
+**Status:** ✅ Decidida
+
+**Decisão:** quem pode o quê se decide por permissão, e não perguntando "é o host?". A rota declara a permissão que exige numa dependência do FastAPI, cada papel (host, promovido, jogador) é um conjunto de permissões definido num lugar só, e o front recebe as permissões de quem está logado e mostra ou trava os controles por elas.
+- O papel de host pertence a quem entra com o apelido do `config.toml` a partir do próprio computador do servidor.
+- O promovido vale até o servidor fechar: mora na memória da sala, sem coluna no banco.
+- Toda rota que muda dados declara quem pode usá-la, ou entra numa lista explícita de rotas abertas. Um teste percorre as rotas e cobra isso.
+
+**Por quê:**
+- Com um terceiro papel, a pergunta "é o host?" espalhada por rotas e telas viraria "é o host ou o promovido?", e um quarto papel pediria revisar tudo de novo. Com permissões, papel novo é uma entrada no conjunto.
+- A rota esquecida é o defeito provável: 19 rotas que mudavam dados não pediam identificação nenhuma, e nada acusava. O teste acusa.
+- O link pela internet põe a sala ao alcance de quem tiver o endereço, e o que era confiança entre amigos na mesma rede vira porta aberta.
+
+**Alternativas:** um segundo verificador ao lado do de host resolvia o caso de hoje e repetia o problema no papel seguinte. O segredo gerado a cada abertura, para reconhecer o host, permitia entrar de outro aparelho, mas mexia no login, no ambiente de desenvolvimento e nos scripts, e o endereço de origem se mostrou suficiente na medição do túnel.
+
+**Consequências:** o host não entra pelo celular nem por outro computador da rede. Quem usa um proxy próprio na frente do jogo precisa que ele mande o `X-Forwarded-For`; sem o cabeçalho, todo visitante parece local.
