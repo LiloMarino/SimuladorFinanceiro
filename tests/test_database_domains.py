@@ -528,6 +528,15 @@ RULES: dict[str, Rule] = {
             lambda c: _cashflow(c, profession_action=ProfessionAction.SET_PRICE.value),
         ],
     ),
+    "event_cashflow_derivative_code_by_type_check": Rule(
+        EventCashflow,
+        lambda c: _cashflow(
+            c,
+            event_type=CashflowEventType.FUTURE_GAIN.value,
+            derivative_code="WINZ26",
+        ),
+        [lambda c: _cashflow(c, derivative_code="WINZ26")],
+    ),
     "event_cashflow_property_by_action_check": Rule(
         EventCashflow,
         lambda c: _cashflow(

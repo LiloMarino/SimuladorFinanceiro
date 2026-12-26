@@ -419,6 +419,7 @@ def _page(fund_id: int) -> FundDetailsDTO:
             current=[],
             history=[],
             options=[],
+            automatic_vote=None,
             merge_partners=[],
             convene_quotas=zero,
             my_quotas=zero,
