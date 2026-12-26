@@ -59,6 +59,7 @@ O que saber sobre o link:
 - Ele muda a cada vez que é gerado, e **quem tiver o link entra na sala**: mande só para quem vai jogar.
 - Ele vale enquanto o jogo estiver aberto. Fechar o jogo ou clicar em **Desligar** encerra o acesso.
 - Se o link cair, o host é avisado em qualquer tela, gera outro em **Configurações** (ou no lobby) e manda de novo.
+- Quem jogava pelo link antigo abre o novo, digita o mesmo nickname e clica em **Sou eu, entrar**: volta à partida com a carteira, as ordens abertas e a estratégia como estavam.
 - O link usa o [Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/), um serviço gratuito da Cloudflare que não garante disponibilidade e atende até 200 pedidos ao mesmo tempo. Com o link fora do ar, use uma VPN.
 
 ### Jogadores remotos: VPN (alternativa)

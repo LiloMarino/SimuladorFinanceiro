@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from pydantic import BaseModel, Field
 
 from backend import config
@@ -14,7 +14,7 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
 )
 from backend.core.runtime.user_manager import UserManager
-from backend.routes.dependencies import ClientID
+from backend.routes.dependencies import ClientID, get_client_id
 from backend.routes.dependencies.auth import is_local_request
 from backend.routes.tags import ApiTag
 
@@ -39,6 +39,16 @@ def _keep_host_local(nickname: str, request: Request) -> None:
         )
 
 
+def _set_client_id(response: Response, client_id: uuid.UUID) -> None:
+    """O navegador passa a ser o jogador de `client_id`."""
+    response.set_cookie(
+        key="client_id",
+        value=str(client_id),
+        httponly=True,
+        samesite="lax",
+    )
+
+
 @auth_router.post(
     "/session/init",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -55,13 +65,7 @@ def session_init(request: Request):
         return
 
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
-
-    response.set_cookie(
-        key="client_id",
-        value=str(uuid.uuid4()),
-        httponly=True,
-        samesite="lax",
-    )
+    _set_client_id(response, uuid.uuid4())
 
     return response
 
@@ -134,9 +138,10 @@ def user_register(payload: UserRegisterRequest, client_id: ClientID, request: Re
     "/user/claim",
     response_model=UserDTO,
     summary="Recuperar usuário existente",
-    description="Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo. A conta do host só se recupera no computador que roda o jogo (403 de fora).",
+    description="Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo. A resposta troca o cookie `client_id` pelo da conta, que continua a mesma na sala e na partida. A conta conectada não se recupera (409). A conta do host só se recupera no computador que roda o jogo (403 de fora).",
+    dependencies=[Depends(get_client_id)],
 )
-def user_claim(payload: UserClaimRequest, client_id: ClientID, request: Request):
+def user_claim(payload: UserClaimRequest, request: Request, response: Response):
     """
     Recupera um usuário existente pelo nickname.
     """
@@ -148,8 +153,10 @@ def user_claim(payload: UserClaimRequest, client_id: ClientID, request: Request)
     if not existing_user:
         raise NotFoundError("Não existe conta com esse nickname.")
 
-    # A troca de dono da conta recusa quem está conectado e leva a sala junto
-    return UserManager.claim(existing_user, client_id)
+    UserManager.refuse_if_connected(existing_user)
+    # O motor, as ordens e a sala guardam a pessoa pelo client_id: quem muda é o navegador
+    _set_client_id(response, existing_user.client_id)
+    return existing_user
 
 
 @auth_router.delete(

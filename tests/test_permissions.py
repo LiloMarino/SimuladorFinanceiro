@@ -291,24 +291,14 @@ def test_the_host_removes_a_promoted_player(app: FastAPI, room: Join):
     assert http.delete("/api/simulation/players/Bia").status_code == 204
 
 
-def test_the_promotion_follows_the_account(
-    app: FastAPI, room: Join, monkeypatch: pytest.MonkeyPatch
-):
+def test_the_promotion_survives_a_reconnection(app: FastAPI, room: Join):
     set_role(as_person(app, room, HOST), "Bia")
     bia = room("Bia")
 
-    # Reconexão
     UserManager.unregister(bia.client_id)
     UserManager.player_auth(bia.client_id)
-    assert UserManager.can(bia, Permission.RUN_MATCH)
 
-    # A conta recuperada em outro navegador
-    moved = bia.model_copy(update={"client_id": client("Bia no celular")})
-    monkeypatch.setattr(repository.user, "update_client_id", lambda *_: moved)
-    monkeypatch.setattr(repository.player, "forget_colors", lambda: None)
-    UserManager.unregister(bia.client_id)
-    claimed = UserManager.claim(bia, moved.client_id)
-    assert UserManager.can(claimed, Permission.RUN_MATCH)
+    assert UserManager.can(bia, Permission.RUN_MATCH)
 
 
 def test_deleting_the_account_ends_the_promotion(

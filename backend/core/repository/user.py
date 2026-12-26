@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -10,7 +10,6 @@ from backend.core.dto.user import UserDTO
 from backend.core.enum import CONTRIBUTION_TYPES, CashflowEventType
 from backend.core.models.models import (
     EventCashflow,
-    Players,
     Users,
 )
 from backend.core.repository.cashflow import cash_delta
@@ -95,21 +94,6 @@ class UserRepository:
                 )
             ).scalar_one()
         )
-
-    @transactional
-    def update_client_id(
-        self, session: Session, user_id: int, new_client_id: UUID
-    ) -> UserDTO:
-        user = session.execute(select(Users).where(Users.id == user_id)).scalar_one()
-        user.client_id = new_client_id
-        # A conta do jogador no motor segue a do usuário em todas as partidas
-        session.execute(
-            update(Players)
-            .where(Players.user_id == user_id)
-            .values(client_id=new_client_id)
-        )
-
-        return user_dto(user)
 
     @transactional
     def delete_user(self, session: Session, user_id: int) -> None:

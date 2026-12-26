@@ -1407,7 +1407,7 @@ export interface paths {
         put?: never;
         /**
          * Recuperar usuário existente
-         * @description Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo. A conta do host só se recupera no computador que roda o jogo (403 de fora).
+         * @description Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo. A resposta troca o cookie `client_id` pelo da conta, que continua a mesma na sala e na partida. A conta conectada não se recupera (409). A conta do host só se recupera no computador que roda o jogo (403 de fora).
          */
         post: operations["user_claim_api_user_claim_post"];
         delete?: never;

@@ -253,10 +253,6 @@ class PlayerRepository:
             if key != simulation_id
         }
 
-    def forget_colors(self) -> None:
-        """Descarta as cores lidas: a conta de um jogador mudou de dono e a chave delas é a conta."""
-        self._colors = {}
-
     def colors(self, simulation_id: int) -> dict[UUID, str]:
         """Cor de cada participante da partida (pessoa e bot), por `client_id`."""
         colors = self._colors.get(simulation_id)

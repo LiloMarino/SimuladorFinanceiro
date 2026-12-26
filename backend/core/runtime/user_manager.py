@@ -86,12 +86,6 @@ class ParkedBot:
     profession: Profession
 
 
-def _rekey[V](table: dict[UUID, V], previous: UUID, client_id: UUID) -> None:
-    """A entrada de `previous` passa para a chave `client_id`."""
-    if previous in table:
-        table[client_id] = table.pop(previous)
-
-
 class UserManager:
     """
     Gerenciador singleton de usuários e presença de players.
@@ -262,36 +256,17 @@ class UserManager:
         logger.info("Usuário saiu (logout): client_id=%s", client_id)
 
     @classmethod
-    def claim(cls, user: UserDTO, client_id: UUID) -> UserDTO:
-        """
-        A conta `user` passa a ser a de `client_id`: quem a recupera de outro navegador
-        leva consigo o que a sala guarda dela, cor, equipe, profissão e partido, que
-        mudam de chave sob o mesmo lock da troca no banco. Conta conectada não se recupera.
-        """
-        previous = user.client_id
+    def refuse_if_connected(cls, user: UserDTO) -> None:
+        """Só se recupera de outro navegador a conta que ninguém está usando agora."""
         with cls._lock:
-            if previous in cls._active_players:
+            if user.client_id in cls._active_players:
                 raise ConflictError(
                     "Esse jogador está conectado agora. Se é você, feche a outra aba e tente de novo."
                 )
-            claimed = repository.user.update_client_id(user.id, client_id)
-            # As cores da partida gravada são lidas por conta: o cache nasce de novo
-            repository.player.forget_colors()
-            _rekey(cls._colors, previous, client_id)
-            _rekey(cls._teams, previous, client_id)
-            _rekey(cls._professions, previous, client_id)
-            _rekey(cls._parties, previous, client_id)
-            _rekey(cls._saved_colors, previous, client_id)
-            _rekey(cls._saved_teams, previous, client_id)
-            _rekey(cls._saved_professions, previous, client_id)
-            _rekey(cls._saved_parties, previous, client_id)
-        # O client_id do jogador na partida em andamento é o novo: a lista de participantes a refaz
-        cls.refresh_match_participants()
-        return claimed
 
     @classmethod
     def refresh_match_participants(cls) -> None:
-        """A partida em andamento refaz a lista de participantes: uma conta dela trocou de client_id ou saiu."""
+        """A partida em andamento refaz a lista de participantes: uma conta dela saiu."""
         if SimulationManager.has_active_simulation():
             SimulationManager.get_active_simulation().refresh_participants()
 

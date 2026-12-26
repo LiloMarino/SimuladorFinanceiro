@@ -16,7 +16,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.user_manager import UserManager
 from backend.routes.auth import auth_router
 from backend.routes.dependencies import get_client_id
-from tests.test_fund_simulation import TICKER, empty_match, fund_match
+from tests.test_fund_simulation import empty_match
 from tests.test_simulation_loader import in_match, new_user, started  # noqa: F401
 
 # Os pregões que cada teste roda depois do ponto que muda participante
@@ -90,35 +90,6 @@ def test_a_player_joining_mid_match_enters_the_list_and_gets_the_notices(
     assert sim._nickname_of(player.id) == "Caio"
     assert ("portfolio_update", caio.client_id) in notices
     # A leitura única é a da entrada; os pregões seguintes usam a lista guardada
-    assert len(participant_reads) == 1
-
-
-def test_claiming_an_account_changes_the_client_that_receives_the_notices(
-    started,  # noqa: F811
-    participant_reads,
-    notices,
-):
-    sim, ana = fund_match()
-    old_client = sim._client_of_player(ana)
-    fund_client = sim._funds.get(TICKER).account.client_id  # type: ignore[union-attr]
-    fund_id = sim._funds.get(TICKER).terms.id  # type: ignore[union-attr]
-    assert sim._engine.audience(fund_client) == ((old_client,), fund_id)
-    user = repository.user.get_by_client_id(old_client)
-    assert user is not None
-    UserManager.unregister(old_client)
-    other_browser = uuid.uuid4()
-    participant_reads.clear()
-
-    UserManager.claim(user, other_browser)
-    UserManager.player_auth(other_browser)
-    notices.clear()
-    for _ in range(DAYS):
-        sim.next_tick()
-
-    assert sim._client_of_player(ana) == other_browser
-    assert sim._engine.audience(fund_client) == ((other_browser,), fund_id)
-    assert ("portfolio_update", other_browser) in notices
-    assert ("portfolio_update", old_client) not in notices
     assert len(participant_reads) == 1
 
 
