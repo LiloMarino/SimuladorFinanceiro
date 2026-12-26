@@ -73,3 +73,21 @@ def test_player_without_flows_has_all_return_as_appreciation():
     assert sources.dividends == Decimal(0)
     assert sources.debt_interest == Decimal(0)
     assert sources.campaign == Decimal(0)
+
+
+def test_options_and_futures_are_their_own_source():
+    """Entraram R$ 500, saíram R$ 800 e a posição aberta vale R$ 200: perdeu R$ 100."""
+    last = _last("10600").model_copy(update={"derivative_value": Decimal(200)})
+
+    sources = build_return_sources(
+        last,
+        capital_provided=Decimal(10000),
+        income_tax=Decimal(0),
+        flows=ReturnFlowsDTO(
+            derivative_received=Decimal(500), derivative_paid=Decimal(800)
+        ),
+    )
+
+    assert sources.derivatives == Decimal(-100)
+    # O retorno de R$ 600 continua sendo a soma das parcelas
+    assert sources.appreciation == Decimal(700)

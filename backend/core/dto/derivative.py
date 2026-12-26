@@ -232,6 +232,9 @@ class FutureContractPreviewDTO(BaseDTO):
     quantity_after: Decimal
     rise_result: Decimal
     fall_result: Decimal
+    # Quanto o preço anda contra a posição que fica, em fração, até o jogo ter de fechá-la;
+    # nulo sem posição ou com a ordem recusada
+    bearable_move: Decimal | None
     fund_room: FundRoomDTO | None
 
 
@@ -309,6 +312,8 @@ class ClosedDerivativeDTO(BaseDTO):
     entry_amount: Decimal
     entry_price: Decimal
     result: Decimal
+    # O jogo fechou porque o caixa não cobria a garantia
+    margin_cut: bool
 
 
 class DerivativeCallDTO(BaseDTO):

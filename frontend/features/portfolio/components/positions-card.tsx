@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
@@ -33,6 +33,7 @@ import { lendingDescription, LENDING_SCOPE } from "../lib/lending-text";
 import { PositionLendingCell } from "./position-lending";
 import { DerivativePositions } from "./derivative-positions";
 import { EmptyPositions } from "./empty-positions";
+import { PairedCell, Result } from "./position-cells";
 
 /** A base da coluna "% do investido": renda variável e renda fixa, sem o caixa. */
 const investedShareHint = (
@@ -72,24 +73,6 @@ function Mark({ position }: { position: PortfolioState["fixed_income"][number] }
     <span className={mark > 0 ? "font-mono text-success" : "font-mono text-destructive"}>
       {mark > 0 ? "+" : "−"}
       {displayMoney(Math.abs(mark))}
-    </span>
-  );
-}
-
-/** Resultado com sinal e cor: verde ganhando, vermelho perdendo. */
-function Result({ value, pct }: { value: string; pct: string }) {
-  const positive = Number(value) >= 0;
-  return (
-    <span className="grid text-right">
-      <span className={positive ? "grid text-success" : "grid text-destructive"}>
-        <span className="font-mono">
-          {positive ? "+" : ""}
-          {displayMoney(value)}
-        </span>
-        <span className="font-mono text-xs">
-          {positive ? "▲" : "▼"} {displayPercent(pct)}
-        </span>
-      </span>
     </span>
   );
 }
@@ -144,16 +127,6 @@ function DividendsCell({ position }: { position: StockPosition }) {
           </>
         )}
       </span>
-    </span>
-  );
-}
-
-/** O número principal em cima e, embaixo, o que se lê junto com ele. */
-function PairedCell({ main, detail }: { main: ReactNode; detail: ReactNode }) {
-  return (
-    <span className="grid">
-      <span>{main}</span>
-      <span className="font-sans text-xs text-muted-foreground">{detail}</span>
     </span>
   );
 }

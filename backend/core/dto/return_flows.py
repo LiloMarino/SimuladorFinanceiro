@@ -13,6 +13,9 @@ class ReturnFlowsDTO(BaseDTO):
     loan_proceeds: Decimal = Decimal(0)
     loan_payment: Decimal = Decimal(0)
     campaign: Decimal = Decimal(0)
+    # Opções e contratos futuros: prêmios, acertos e liquidações que entraram e que saíram do caixa
+    derivative_received: Decimal = Decimal(0)
+    derivative_paid: Decimal = Decimal(0)
     # Renda fixa: aplicado, resgatado (bruto) e retido de IR e IOF nos resgates
     fixed_bought: Decimal = Decimal(0)
     fixed_redeemed: Decimal = Decimal(0)

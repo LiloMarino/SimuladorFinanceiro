@@ -335,6 +335,7 @@ def returns_row(
             taxes=Decimal(0),
             debt_interest=Decimal(0),
             campaign=Decimal(0),
+            derivatives=Decimal(0),
         ),
     )
 

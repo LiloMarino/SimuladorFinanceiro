@@ -24,6 +24,7 @@ const GROUP_LABELS: Record<PlayerGroupKey, string> = {
   appreciation: "Valorização",
   dividends: "Proventos",
   fixed_income_interest: "Juro da renda fixa",
+  derivatives: "Opções e futuros",
   costs: "IR e juro de dívida",
 };
 
@@ -42,6 +43,10 @@ export function ReturnSourcesByPlayerCard({
   // O custo ganha o nome da campanha quando algum jogador gastou nela
   const hasCampaign = rows.some(({ player }) => Number(player.return_sources.campaign) !== 0);
   const labels = { ...GROUP_LABELS, costs: hasCampaign ? "IR, dívida e campanha" : GROUP_LABELS.costs };
+
+  // A origem de opções e futuros só entra na legenda quando alguém operou
+  const traded = rows.some(({ player }) => Number(player.return_sources.derivatives) !== 0);
+  const legend = PLAYER_GROUPS.filter(({ key }) => key !== "derivatives" || traded);
 
   const reach = (side: 1 | -1) =>
     Math.max(
@@ -69,7 +74,7 @@ export function ReturnSourcesByPlayerCard({
           </CardDescription>
         </div>
         <ul className="flex flex-wrap gap-3.5 text-xs text-muted-foreground">
-          {PLAYER_GROUPS.map(({ key, bar }) => (
+          {legend.map(({ key, bar }) => (
             <li key={key} className="flex items-center gap-1.5">
               <span className={cn("size-2.5 rounded-[3px]", bar)} aria-hidden="true" />
               {labels[key]}

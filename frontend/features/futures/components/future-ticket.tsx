@@ -179,8 +179,37 @@ function Summary({ quote, preview }: { quote: Quote; preview: FutureContractPrev
         {Number(preview.cash_after) >= 0 && (
           <KeyValueRow label="Caixa depois" value={displayMoney(preview.cash_after)} />
         )}
+        {preview.bearable_move !== null && (
+          <BearableMove move={Number(preview.bearable_move)} long={Number(preview.quantity_after) > 0} />
+        )}
       </div>
     </div>
+  );
+}
+
+// Acima disso a queda ou a alta já é remota demais para a casa decimal dizer algo
+const BEARABLE_CEILING = 0.5;
+const BEARABLE_WARNING = 0.05;
+
+/** Quanto o preço anda contra a posição até o caixa acabar e o jogo fechá-la. */
+function BearableMove({ move, long }: { move: number; long: boolean }) {
+  return (
+    <KeyValueRow
+      label={
+        <span className="inline-flex items-center gap-1">
+          O caixa aguenta uma {long ? "queda" : "alta"} de
+          <InfoHint label="Quanto o caixa aguenta" topic="futures-settlement">
+            Todo pregão o acerto do contrato sai do caixa e a garantia é refeita com o preço novo. Faltando caixa, o
+            jogo vende antes a renda fixa que já pode ser resgatada. A conta olha só este contrato: o acerto dos outros
+            sai do mesmo caixa.
+          </InfoHint>
+        </span>
+      }
+      value={move > BEARABLE_CEILING ? `mais de ${displayPercent(BEARABLE_CEILING, 0)}` : displayPercent(move, 1)}
+      note="Além disso falta dinheiro para o acerto do dia. Sem repor até a abertura do pregão seguinte, o jogo fecha a posição."
+      className={cn(move < BEARABLE_WARNING && "text-warning")}
+      valueClassName="whitespace-nowrap"
+    />
   );
 }
 

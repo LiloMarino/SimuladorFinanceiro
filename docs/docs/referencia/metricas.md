@@ -79,7 +79,8 @@ Parte o retorno em dinheiro (patrimônio menos capital aportado) nas peças que 
 - Valorização: a variação de preço dos ativos. É o que sobra depois das outras peças, então as barras sempre somam o retorno.
 - Proventos: dividendos e demais proventos recebidos.
 - Juro da renda fixa, antes do IR.
-- IR pago: o da renda variável e o retido nos resgates da renda fixa. Entra como valor negativo.
+- Opções e futuros, para quem operou: os prêmios, acertos e liquidações que entraram e saíram do caixa, mais o que as posições abertas valem hoje. A garantia presa continua sendo sua e não é ganho nem perda. Exemplo: você pagou R$ 400 numa put que hoje vale R$ 500: entram +R$ 100.
+- IR pago: o da renda variável, o das opções e futuros e o retido nos resgates da renda fixa. Entra como valor negativo.
 - Juro de dívida e gastos de campanha: aparecem só para quem teve.
 
 Exemplo: com R$ 10.000 aportados e R$ 3.000 de retorno, podem ser +R$ 2.200 de valorização, +R$ 500 de proventos, +R$ 400 de juro e −R$ 100 de IR. Somam R$ 3.000, ou +30% do aporte.
@@ -224,7 +225,7 @@ Como ler: mostra em quais setores você acertou e em quais perdeu, e se o ganho 
 
 ### Volume negociado
 
-A soma do valor de tudo que foi comprado e vendido. Exemplo: R$ 5.000 comprados e R$ 3.000 vendidos dão R$ 8.000. Compras e vendas contam por execução: uma ordem preenchida em partes conta várias vezes.
+A soma do valor de tudo que foi comprado e vendido em renda variável. As cotas recebidas ao integralizar numa gestora, a fusão de gestoras e o desdobramento mudam a carteira sem compra nem venda e ficam de fora. Exemplo: R$ 5.000 comprados e R$ 3.000 vendidos dão R$ 8.000. Compras e vendas contam por execução: uma ordem preenchida em partes conta várias vezes.
 
 ### Giro
 

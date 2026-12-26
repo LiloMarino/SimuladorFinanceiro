@@ -109,6 +109,7 @@ def closed_dto(closed: ClosedDerivative) -> ClosedDerivativeDTO:
         entry_amount=entry_amount,
         entry_price=closed.entry_price,
         result=closed.result,
+        margin_cut=closed.margin_cut,
     )
 
 
@@ -535,6 +536,48 @@ def futures_page(desk: DerivativesDesk, client_id: UUID) -> FutureContractsPageD
     )
 
 
+def bearable_move(
+    available: Decimal,
+    guarantee: Decimal,
+    pending: Decimal,
+    value: Decimal,
+    *,
+    long: bool,
+) -> Decimal:
+    """
+    A fração que o preço anda contra o contrato até o acerto do dia e a garantia refeita
+    passarem do dinheiro dele. Cada 1% tira 1% do valor da posição (`value`) e muda a
+    garantia pedida em MARGIN_SHARE disso: diminui na comprada, que perde na queda, e
+    aumenta na vendida, que perde na alta. O dinheiro é o `available` (caixa e renda fixa
+    que o jogo venderia), a garantia já presa e o que falta acertar (`pending`).
+    """
+    share = contracts.MARGIN_SHARE
+    slack = available + guarantee + pending - share * value
+    per_unit = value * (1 - share if long else 1 + share)
+    return max(slack / per_unit, ZERO).quantize(Decimal("0.0001"), ROUND_FLOOR)
+
+
+def _bearable_move(
+    desk: DerivativesDesk, client_id: UUID, plan: TradePlan, after: Decimal
+) -> Decimal | None:
+    """A conta olha só este contrato, ao preço de hoje; as outras posições ficam de fora."""
+    if not after or plan.mid <= 0 or plan.refusal is not None:
+        return None
+    engine = desk._engine
+    # O preço já acertado da posição que fica: o do que sobra da antiga e o do que a ordem abre
+    mark = plan.price * plan.sign * plan.opening
+    if plan.state:
+        held = abs(plan.state.quantity)
+        mark += plan.state.mark * (held - plan.closing) / held
+    return bearable_move(
+        engine.coverable_cash(client_id) - engine.get_cash(client_id) + plan.cash_after,
+        plan.guarantee_after,
+        (plan.mid * after - mark) * plan.key.multiplier,
+        plan.mid * plan.key.multiplier * abs(after),
+        long=after > 0,
+    )
+
+
 def future_preview(
     desk: DerivativesDesk, client_id: UUID, order: FutureContractOrderDTO
 ) -> FutureContractPreviewDTO:
@@ -558,6 +601,7 @@ def future_preview(
         quantity_after=after,
         rise_result=one_percent,
         fall_result=-one_percent,
+        bearable_move=_bearable_move(desk, client_id, plan, after),
         fund_room=_fund_room(desk, client_id, plan),
     )
 
@@ -574,15 +618,24 @@ def positions(desk: DerivativesDesk, client_id: UUID) -> DerivativePositionsDTO:
     options: list[OptionPositionDTO] = []
     futures: list[FutureContractPositionDTO] = []
     total_value = ZERO
-    for key, state in sorted(book.positions.items(), key=lambda item: item[0].expiry):
+    # As ações de cada ativo ainda sem proteção, repartidas entre as opções de venda
+    # compradas na ordem do vencimento e do preço combinado
+    unprotected: dict[str, Decimal] = {}
+    for key, state in sorted(
+        book.positions.items(),
+        key=lambda item: (item[0].expiry, item[0].strike or ZERO),
+    ):
         price = market.mid_price(key, desk._last_price(state))
         value = desk.position_value(state, price)
         total_value += value
         left = business_days_between(market.today, key.expiry)
         if key.contract is None:
             ticker = required(key.ticker)
-            shares, _ = desk.shares(client_id, ticker)
-            protects = key.kind is OptionKind.PUT and state.quantity > 0
+            protected = ZERO
+            if key.kind is OptionKind.PUT and state.quantity > 0:
+                bare = unprotected.get(ticker, desk.shares(client_id, ticker)[0])
+                protected = min(bare, state.quantity)
+                unprotected[ticker] = bare - protected
             options.append(
                 OptionPositionDTO(
                     code=state.code,
@@ -594,7 +647,7 @@ def positions(desk: DerivativesDesk, client_id: UUID) -> DerivativePositionsDTO:
                     quantity=state.quantity,
                     covered=state.covered,
                     naked=state.naked if state.quantity < 0 else ZERO,
-                    protected_shares=min(shares, state.quantity) if protects else ZERO,
+                    protected_shares=protected,
                     spot=market.spot(ticker) or ZERO,
                     entry_price=state.entry_price,
                     price=price,

@@ -27,6 +27,12 @@ _TRADE_TYPES = frozenset(
 _EXPIRY_TYPES = frozenset(
     {DerivativeEventType.OPTION_EXPIRY, DerivativeEventType.FUTURE_EXPIRY}
 )
+_FORCED_TYPES = frozenset(
+    {
+        DerivativeEventType.OPTION_FORCED_CLOSE,
+        DerivativeEventType.FUTURE_FORCED_CLOSE,
+    }
+)
 # Os eventos que levam a posição de uma série ou de uma conta a outra pelo mesmo valor
 _MOVE_TYPES = frozenset(
     {DerivativeEventType.OPTION_ADJUSTMENT, DerivativeEventType.TRANSFER}
@@ -122,6 +128,8 @@ class ClosedDerivative(NamedTuple):
     # O preço de saída; no vencimento, o preço à vista
     price: Decimal
     result: Decimal
+    # O jogo fechou porque o caixa não cobria a garantia pedida na chamada
+    margin_cut: bool = False
 
 
 class DerivativeBook:
@@ -169,6 +177,9 @@ class DerivativeBook:
                     entry_price=abs(event.cost) / quantity,
                     price=event.price,
                     result=event.result,
+                    # O fechamento que zera uma chamada em aberto é o corte dela
+                    margin_cut=event.event_type in _FORCED_TYPES
+                    and event.shortfall < 0,
                 )
             )
         if state.closed:

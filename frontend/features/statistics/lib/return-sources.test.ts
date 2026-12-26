@@ -9,6 +9,7 @@ const sources = (overrides: Partial<ReturnSources> = {}): ReturnSources => ({
   taxes: "-500",
   debt_interest: "0",
   campaign: "0",
+  derivatives: "0",
   ...overrides,
 });
 
@@ -30,6 +31,18 @@ describe("buildWaterfall", () => {
     expect(keys(sources({ debt_interest: "-80", campaign: "-20" }))).toEqual(
       expect.arrayContaining(["debt_interest", "campaign"]),
     );
+  });
+
+  it("opções e futuros entram só para quem operou, entre a renda fixa e o imposto", () => {
+    const keys = (s: ReturnSources) => buildWaterfall(s).rows.map((r) => r.key);
+    expect(keys(sources())).not.toContain("derivatives");
+    expect(keys(sources({ derivatives: "-300" }))).toEqual([
+      "appreciation",
+      "dividends",
+      "fixed_income_interest",
+      "derivatives",
+      "taxes",
+    ]);
   });
 
   it("a escala inclui o zero e o maior acumulado", () => {
@@ -54,6 +67,7 @@ describe("playerPoints", () => {
       ["appreciation", 0.9],
       ["dividends", 0.2],
       ["fixed_income_interest", 0.15],
+      ["derivatives", 0],
       ["costs", -0.06],
     ]);
   });

@@ -12,7 +12,7 @@ interface SourceInfo {
   optional: boolean;
 }
 
-/** As seis origens do retorno, na ordem em que a cascata soma. */
+/** As origens do retorno, na ordem em que a cascata soma. */
 const SOURCE_INFO: SourceInfo[] = [
   {
     key: "appreciation",
@@ -34,6 +34,13 @@ const SOURCE_INFO: SourceInfo[] = [
     note: "Tesouro e CDB, antes do IR",
     bar: "bg-chart-2",
     optional: false,
+  },
+  {
+    key: "derivatives",
+    label: "Opções e futuros",
+    note: "prêmios, acertos e o que as posições abertas valem hoje",
+    bar: "bg-chart-4",
+    optional: true,
   },
   {
     key: "taxes",
@@ -96,12 +103,13 @@ export function shareOfReturn(value: number, total: number): number | null {
   return total > 0 ? value / total : null;
 }
 
-export type PlayerGroupKey = "appreciation" | "dividends" | "fixed_income_interest" | "costs";
+export type PlayerGroupKey = "appreciation" | "dividends" | "fixed_income_interest" | "derivatives" | "costs";
 
 export const PLAYER_GROUPS: { key: PlayerGroupKey; bar: string }[] = [
   { key: "appreciation", bar: "bg-chart-1" },
   { key: "dividends", bar: "bg-dividend-bar" },
   { key: "fixed_income_interest", bar: "bg-chart-2" },
+  { key: "derivatives", bar: "bg-chart-4" },
   { key: "costs", bar: "bg-destructive" },
 ];
 
@@ -119,6 +127,7 @@ export function playerPoints(sources: ReturnSources, capital: number): PlayerSou
     appreciation: Number(sources.appreciation),
     dividends: Number(sources.dividends),
     fixed_income_interest: Number(sources.fixed_income_interest),
+    derivatives: Number(sources.derivatives),
     costs: Number(sources.taxes) + Number(sources.debt_interest) + Number(sources.campaign),
   };
   return PLAYER_GROUPS.map(({ key, bar }) => ({ key, bar, points: amounts[key] / capital }));

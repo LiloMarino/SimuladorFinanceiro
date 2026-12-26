@@ -505,4 +505,11 @@ _CASHFLOW_FLOW_FIELDS: dict[CashflowEventType, str] = {
     CashflowEventType.CAMPAIGN_CONTRIBUTION: "campaign",
     CashflowEventType.CAMPAIGN_DONATION: "campaign",
     CashflowEventType.CAMPAIGN_ACTION: "campaign",
+    CashflowEventType.OPTION_SELL: "derivative_received",
+    CashflowEventType.OPTION_EXPIRY_RECEIVED: "derivative_received",
+    CashflowEventType.FUTURE_GAIN: "derivative_received",
+    CashflowEventType.OPTION_BUY: "derivative_paid",
+    CashflowEventType.OPTION_BUY_FORCED: "derivative_paid",
+    CashflowEventType.OPTION_EXPIRY_PAID: "derivative_paid",
+    CashflowEventType.FUTURE_LOSS: "derivative_paid",
 }

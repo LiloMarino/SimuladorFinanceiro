@@ -105,6 +105,21 @@ A tabela lista cada título aplicado.
 
 Acima da tabela, o card diz quanto está resgatável hoje, a soma dos títulos de liquidez diária. Sem nenhuma aplicação, a aba mostra "Nenhum título na carteira". Os detalhes de cada tipo estão em [Renda fixa](./renda-fixa.md) e [Tesouro](./tesouro.md).
 
+### Opções e futuros
+
+A tabela lista o que está aberto em opções e contratos futuros. Clicar numa opção abre a aba **Opções** da ação, onde a posição fica no alto; clicar num contrato abre a página **Futuros**.
+
+| Coluna | O que mostra |
+|---|---|
+| **Ativo** | O código e, embaixo, o que ele é, como "Put de R$ 6,40 · comprada · protege 10.000 PETR4". O selo "fecha em" é o prazo de uma chamada de garantia |
+| **Qtd.** | As opções ou os contratos da posição |
+| **Vence** | O vencimento e quantos pregões faltam |
+| **Preço atual** | O preço de hoje e, embaixo, o de entrada |
+| **Valor** | O que a posição vale hoje e, embaixo, o que ela prende: a garantia em dinheiro ou as ações. A opção vendida aparece negativa, porque é o que custaria recomprá-la, e a comprada não prende nada |
+| **Resultado** | Na opção, o ganho ou a perda sobre o preço de entrada, em R$ e em %. No futuro, a soma dos acertos de cada dia, só em R$, porque nada foi pago para abrir |
+
+O botão **Fechar** negocia a posição inteira ao preço do momento. No fim da aba, **Encerradas** abre a conta de cada posição que já saiu: o preço, o que entrou ou saiu e o resultado. Sem nada aberto, a aba mostra "Nenhuma opção ou futuro aberto".
+
 ## Emprestar minhas ações
 
 Na coluna **Empréstimo**, cada posição de ações, FIIs, ETFs e BDRs tem uma chave que empresta as ações livres. Emprestadas, elas rendem aluguel a quem vende a descoberto: o padrão é **1% ao ano** sobre o valor atual das ações emprestadas, no máximo o aluguel que o vendido paga. A célula mostra quanto isso rende por mês, como "rende R$ 3,33/mês". Os proventos continuam chegando como sempre: quem empresta recebe o dividendo normal das ações que tem e ganha, por cima, o aluguel. Clicar na chave não abre a página da ação.

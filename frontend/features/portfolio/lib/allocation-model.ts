@@ -6,7 +6,7 @@ export type ClassKey = "variable" | "fixed" | "derivatives" | "cash" | "locked";
 const CLASS_META: Record<ClassKey, { label: string | undefined; color: string }> = {
   variable: { label: "Renda variável", color: "var(--chart-1)" },
   fixed: { label: "Renda fixa", color: "var(--chart-2)" },
-  derivatives: { label: "Opções e futuros", color: "var(--chart-5)" },
+  derivatives: { label: "Opções e futuros", color: "var(--chart-4)" },
   cash: { label: "Caixa", color: "var(--input)" },
   // O nome da conta travada vem dos tipos que o jogador tem (patrimônio travado da profissão)
   locked: { label: undefined, color: "var(--chart-7)" },

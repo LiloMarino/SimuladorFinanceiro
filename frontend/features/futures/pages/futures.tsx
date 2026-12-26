@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ClosedDerivatives } from "@/shared/components/closed-derivatives";
 import { DerivativeCallBanner } from "@/shared/components/derivative-call-banner";
 import { ErrorState } from "@/shared/components/error-state";
 import { Card, CardContent } from "@/shared/components/ui/card";
@@ -53,6 +54,7 @@ function FuturesBoard({ page, positions }: { page: FutureContractsPage; position
   const [code, setCode] = useState<string | null>(null);
   const [action, setAction] = useState<OrderAction>("buy");
   const [quantity, setQuantity] = useState(1);
+  const closed = positions.closed.filter((item) => item.contract !== null);
   // O contrato que venceu sai da lista, e a boleta volta ao primeiro
   const quote = page.contracts.find((item) => item.code === code) ?? page.contracts[0];
 
@@ -80,6 +82,11 @@ function FuturesBoard({ page, positions }: { page: FutureContractsPage; position
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
           <ContractsCard contracts={page.contracts} selected={quote.code} onSelect={setCode} />
           <DailySettlementCard positions={positions.futures} />
+          {closed.length > 0 && (
+            <Card size="flush">
+              <ClosedDerivatives closed={closed} />
+            </Card>
+          )}
         </div>
         {page.refusal !== null ? (
           <Card>

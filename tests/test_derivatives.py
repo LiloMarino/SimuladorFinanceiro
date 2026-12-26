@@ -345,6 +345,7 @@ def test_the_naked_call_refreshes_the_guarantee_calls_and_is_cut(match: Match):
     assert match.positions() == []
     [closed] = match.sim.get_derivative_positions(match.client, None).closed
     assert closed.reason == DerivativeEventType.OPTION_FORCED_CLOSE
+    assert closed.margin_cut
     # A recompra custa mais que a garantia: o que passa sai do caixa
     assert match.cash() == opening_guarantee + 100 - closed.price * 100 < 0
 
@@ -731,3 +732,42 @@ def test_the_position_carries_its_break_even(
 
     sign = 1 if kind is CALL else -1
     assert position.break_even == cents(40 + sign * position.entry_price)
+
+
+def test_the_shares_are_shared_among_the_bought_puts(match: Match):
+    """300 ações e duas vendas protegidas de 200: a de menor preço combinado leva primeiro."""
+    match.shares(BUY, 300)
+    match.option(BUY, 200, kind=PUT, strike="40")
+    match.option(BUY, 200, kind=PUT, strike="38")
+
+    positions = match.sim.get_derivative_positions(match.client, None).options
+
+    assert [(p.strike, p.protected_shares) for p in positions] == [(38, 200), (40, 100)]
+
+
+@pytest.mark.parametrize(("action", "sign"), [(BUY, -1), (SELL, 1)])
+def test_the_future_is_cut_only_past_the_move_the_cash_bears(
+    match: Match, action: OrderAction, sign: int
+):
+    move_cash(match.sim._engine, match.client, Decimal(1000) - match.cash())
+    preview = views.future_preview(match.desk, match.client, match.future_order(action))
+    bearable = preview.bearable_move
+    assert bearable is not None and 0 < bearable < Decimal("0.5")
+    match.future(action)
+
+    # Um pouco antes do limite o caixa paga o acerto e a garantia nova
+    match.prices["index"] = 20000 * (1 + sign * (bearable - Decimal("0.001")))
+    match.sim.next_tick()
+    assert not match.desk.calls(match.client)
+
+    match.prices["index"] = 20000 * (1 + sign * (bearable + Decimal("0.001")))
+    match.sim.next_tick()
+    assert match.desk.calls(match.client)
+
+
+def test_the_order_that_leaves_no_future_has_no_move_to_bear(match: Match):
+    match.future(BUY)
+
+    preview = views.future_preview(match.desk, match.client, match.future_order(SELL))
+
+    assert preview.bearable_move is None

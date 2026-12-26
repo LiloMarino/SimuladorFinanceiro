@@ -23936,6 +23936,10 @@
           "result": {
             "type": "string",
             "title": "Result"
+          },
+          "margin_cut": {
+            "type": "boolean",
+            "title": "Margin Cut"
           }
         },
         "additionalProperties": false,
@@ -23957,7 +23961,8 @@
           "amount",
           "entry_amount",
           "entry_price",
-          "result"
+          "result",
+          "margin_cut"
         ],
         "title": "ClosedDerivativeDTO",
         "description": "A conta de um encerramento."
@@ -35565,6 +35570,17 @@
             "type": "string",
             "title": "Fall Result"
           },
+          "bearable_move": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bearable Move"
+          },
           "fund_room": {
             "anyOf": [
               {
@@ -35594,6 +35610,7 @@
           "quantity_after",
           "rise_result",
           "fall_result",
+          "bearable_move",
           "fund_room"
         ],
         "title": "FutureContractPreviewDTO"
@@ -51478,6 +51495,10 @@
           "campaign": {
             "type": "string",
             "title": "Campaign"
+          },
+          "derivatives": {
+            "type": "string",
+            "title": "Derivatives"
           }
         },
         "additionalProperties": false,
@@ -51488,10 +51509,11 @@
           "fixed_income_interest",
           "taxes",
           "debt_interest",
-          "campaign"
+          "campaign",
+          "derivatives"
         ],
         "title": "ReturnSourcesDTO",
-        "description": "De onde veio o retorno do jogador (patrimônio menos o capital aportado).\nCada parcela entra com o sinal que teve no retorno: ganho positivo, custo\nnegativo. A valorização é o que sobra depois das demais, então as seis\nparcelas somam o retorno total."
+        "description": "De onde veio o retorno do jogador (patrimônio menos o capital aportado).\nCada parcela entra com o sinal que teve no retorno: ganho positivo, custo\nnegativo. A valorização é o que sobra depois das demais, então as sete\nparcelas somam o retorno total."
       },
       "ReturnsReportDTO": {
         "properties": {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ClosedDerivatives } from "@/shared/components/closed-derivatives";
 import { ErrorState } from "@/shared/components/error-state";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
@@ -54,6 +55,7 @@ function OptionsBoard({ page }: { page: OptionSeriesPage }) {
   const preview = useOptionPreview(ticker, blocked ? null : choice.order);
   const change = (patch: Partial<OptionDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const held = positions?.options.filter((position) => position.ticker === ticker) ?? [];
+  const closed = positions?.closed.filter((item) => item.ticker === ticker) ?? [];
 
   return (
     <div className={LAYOUT}>
@@ -86,6 +88,11 @@ function OptionsBoard({ page }: { page: OptionSeriesPage }) {
             />
             <PayoffCard ticker={ticker} goal={choice.goal} preview={preview.data} />
           </>
+        )}
+        {closed.length > 0 && (
+          <Card size="flush">
+            <ClosedDerivatives closed={closed} />
+          </Card>
         )}
       </div>
       <div className="grid gap-5 lg:sticky lg:top-[calc(var(--topbar-height)+--spacing(5))] lg:max-h-[calc(100svh-var(--topbar-height)-(--spacing(5)))] lg:overflow-y-auto">

@@ -15,7 +15,7 @@ def build_return_sources(
 ) -> ReturnSourcesDTO:
     """
     Parte o retorno (patrimônio final menos capital aportado) nas fontes que o caixa
-    e a renda fixa registram. A valorização é o resto: as seis parcelas somam o
+    e a renda fixa registram. A valorização é o resto: as sete parcelas somam o
     retorno por construção, e ela absorve a variação de preço dos ativos e o que
     nenhum evento registra.
     """
@@ -30,8 +30,14 @@ def build_return_sources(
     principal_repaid = flows.loan_proceeds - last.total_debt
     debt_interest = -(flows.loan_payment - principal_repaid + flows.overdraft_interest)
     campaign = -flows.campaign
-    appreciation = (
-        total - dividends - fixed_income_interest - taxes - debt_interest - campaign
+    # O que as opções e os contratos puseram no caixa mais o que as posições valem hoje. A
+    # garantia é dinheiro do jogador guardado: segue no patrimônio sem ser ganho nem perda
+    derivatives = (
+        flows.derivative_received - flows.derivative_paid + last.derivative_value
+    )
+    appreciation = total - sum(
+        (dividends, fixed_income_interest, taxes, debt_interest, campaign, derivatives),
+        Decimal(0),
     )
     return ReturnSourcesDTO(
         appreciation=appreciation,
@@ -40,4 +46,5 @@ def build_return_sources(
         taxes=taxes,
         debt_interest=debt_interest,
         campaign=campaign,
+        derivatives=derivatives,
     )

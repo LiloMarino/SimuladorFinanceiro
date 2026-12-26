@@ -7815,6 +7815,8 @@ export interface components {
             entry_price: string;
             /** Result */
             result: string;
+            /** Margin Cut */
+            margin_cut: boolean;
         };
         /**
          * ClosedFundDTO
@@ -11787,6 +11789,8 @@ export interface components {
             rise_result: string;
             /** Fall Result */
             fall_result: string;
+            /** Bearable Move */
+            bearable_move: string | null;
             fund_room: components["schemas"]["FundRoomDTO"] | null;
         };
         /**
@@ -17288,7 +17292,7 @@ export interface components {
          * ReturnSourcesDTO
          * @description De onde veio o retorno do jogador (patrimônio menos o capital aportado).
          *     Cada parcela entra com o sinal que teve no retorno: ganho positivo, custo
-         *     negativo. A valorização é o que sobra depois das demais, então as seis
+         *     negativo. A valorização é o que sobra depois das demais, então as sete
          *     parcelas somam o retorno total.
          */
         ReturnSourcesDTO: {
@@ -17304,6 +17308,8 @@ export interface components {
             debt_interest: string;
             /** Campaign */
             campaign: string;
+            /** Derivatives */
+            derivatives: string;
         };
         /** ReturnsReportDTO */
         ReturnsReportDTO: {

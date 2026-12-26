@@ -115,10 +115,13 @@ export function closedTitle(closed: Pick<ClosedDerivative, "ticker" | "kind" | "
 /** A conta de um encerramento em uma ou duas frases: o preço, o que entrou ou saiu e o que a posição custou. */
 export function closedSentence(closed: ClosedDerivative) {
   const forced = closed.reason === "OPTION_FORCED_CLOSE" || closed.reason === "FUTURE_FORCED_CLOSE";
+  const forcedLead = closed.margin_cut
+    ? "O jogo fechou a posição porque o caixa não cobria a garantia"
+    : "O jogo fechou a posição";
 
   if (closed.contract !== null) {
     const holding = futureHolding(closed.contract, closed.bought ? closed.quantity : `-${closed.quantity}`);
-    const lead = closed.expired ? "Venceu" : forced ? "O jogo fechou a posição" : "Fechado antes do vencimento";
+    const lead = closed.expired ? "Venceu" : forced ? forcedLead : "Fechado antes do vencimento";
     const result = Number(closed.result);
     const outcome = result < 0 ? "você perdeu" : "você ganhou";
     return `${lead}: ${holding}. Somando os acertos de cada dia, ${outcome} ${displayMoney(Math.abs(result))}.`;
@@ -140,7 +143,7 @@ export function closedSentence(closed: ClosedDerivative) {
   }
 
   const verb = closed.bought ? "vendida" : "recomprada";
-  const lead = forced ? `O jogo fechou a posição: ${verb}` : verb.charAt(0).toUpperCase() + verb.slice(1);
+  const lead = forced ? `${forcedLead}: ${verb}` : verb.charAt(0).toUpperCase() + verb.slice(1);
   const when = forced ? "" : " antes do vencimento";
   return `${lead} a ${displayMoney(closed.price)}${when}: ${quantity} = ${moved}. ${opening}`;
 }

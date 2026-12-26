@@ -43,6 +43,7 @@ const EXPIRED_CALL: ClosedDerivative = {
   entry_amount: "-118",
   entry_price: "0.59",
   result: "54",
+  margin_cut: false,
 };
 
 describe("lado e consequência da posição em opção", () => {
@@ -113,6 +114,24 @@ describe("a conta de um encerramento", () => {
       "O jogo fechou a posição: recomprada a R$ 2,00: 200 opções = R$ 400,00 pagos. Você tinha recebido R$ 118,00.",
     );
     expect(plain(closedToast(forced, null).title)).toBe("O jogo fechou a sua call de R$ 27,50 de PETR4");
+  });
+
+  it("o corte por falta de caixa diz a causa", () => {
+    const cut: ClosedDerivative = {
+      ...EXPIRED_CALL,
+      ticker: null,
+      kind: null,
+      strike: null,
+      contract: "INDEX",
+      reason: "FUTURE_FORCED_CLOSE",
+      expired: false,
+      quantity: "1",
+      result: "-250",
+      margin_cut: true,
+    };
+    expect(plain(closedSentence(cut))).toBe(
+      "O jogo fechou a posição porque o caixa não cobria a garantia: 1 mini da bolsa comprado. Somando os acertos de cada dia, você perdeu R$ 250,00.",
+    );
   });
 
   it("o aviso do vencimento na gestora leva o nome dela", () => {

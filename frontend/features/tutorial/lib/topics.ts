@@ -1822,9 +1822,10 @@ const registry = {
     kind: "concept",
     title: "De onde veio o retorno",
     minutes: 1,
-    summary: "O resultado da partida separado em proventos, renda fixa, valorização e custos.",
+    summary: "O resultado da partida separado em proventos, renda fixa, valorização, opções e futuros e custos.",
     screens: [],
-    intro: "O relatório separa o resultado pela origem do dinheiro, e as partes somam o total.",
+    intro:
+      "O relatório separa o resultado pela origem do dinheiro, e as partes somam o total. Quem opera opções ou futuros tem uma parte só deles: o que entrou e saiu do caixa mais o que as posições abertas valem hoje. A garantia presa é dinheiro seu guardado e não conta como ganho nem perda.",
     steps: [
       "Você pôs **R$ 100.000**.",
       "**Proventos** somaram R$ 2.340 e a **renda fixa**, R$ 3.100.",

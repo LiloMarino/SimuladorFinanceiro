@@ -7,8 +7,15 @@ from decimal import Decimal
 import pytest
 
 from backend.core.dto.corporate_event import CorporateEventDTO
-from backend.core.enum import CorporateEventKind, FutureContract, OptionKind
+from backend.core.dto.events.derivative import DerivativeEventDTO
+from backend.core.enum import (
+    CorporateEventKind,
+    DerivativeEventType,
+    FutureContract,
+    OptionKind,
+)
 from backend.features.derivatives import contracts, pricing, series, views
+from backend.features.derivatives.book import DerivativeBook
 from backend.features.variable_income.income_tax import ClosedResult, assess
 from tests.test_income_tax import CLASSES, _buy, _sell
 
@@ -286,3 +293,64 @@ def test_the_account_with_the_shares_closes_in_cents(quantity: int):
         both.with_option.outcomes[0].price,
         both.with_option.outcomes[-1].price,
     ]
+
+
+@pytest.mark.parametrize(
+    ("long", "available", "move"),
+    [
+        # R$ 600 de garantia e R$ 170 livres num contrato de R$ 4.000: 170 ÷ 3.400
+        (True, "170", "0.05"),
+        (False, "230", "0.05"),
+        (True, "0", "0.0000"),
+        (False, "-500", "0.0000"),
+    ],
+)
+def test_the_move_the_cash_bears_counts_the_new_guarantee(
+    long: bool, available: str, move: str
+):
+    assert views.bearable_move(
+        Decimal(available), Decimal(600), Decimal(0), Decimal(4000), long=long
+    ) == Decimal(move)
+
+
+@pytest.mark.parametrize(("shortfall", "margin_cut"), [(-50, True), (0, False)])
+def test_the_forced_close_of_an_open_call_is_a_margin_cut(
+    shortfall: int, margin_cut: bool
+):
+    def event(kind: DerivativeEventType, **amounts: int) -> DerivativeEventDTO:
+        return DerivativeEventDTO(
+            simulation_id=1,
+            player_id=1,
+            event_date=date(2004, 3, 1),
+            event_type=kind,
+            ticker=None,
+            option_kind=None,
+            contract=FutureContract.INDEX,
+            expiry=date(2004, 4, 14),
+            strike=None,
+            code="WINJ04",
+            price=Decimal(20000),
+            **{name: Decimal(value) for name, value in amounts.items()},
+        )
+
+    book = DerivativeBook(
+        [
+            event(
+                DerivativeEventType.FUTURE_TRADE,
+                quantity=1,
+                cost=20000,
+                mark=20000,
+                shortfall=-shortfall,
+            ),
+            event(
+                DerivativeEventType.FUTURE_FORCED_CLOSE,
+                quantity=-1,
+                cost=-20000,
+                mark=-20000,
+                shortfall=shortfall,
+            ),
+        ]
+    )
+
+    [closed] = book.closed
+    assert closed.margin_cut is margin_cut

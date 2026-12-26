@@ -34,7 +34,7 @@ export function allocationRows(portfolio: PortfolioState): AllocationRow[] {
             label: "Opções e futuros",
             value: portfolio.derivatives.value,
             pct: portfolio.derivatives.networth_pct,
-            color: "bg-chart-5",
+            color: "bg-chart-4",
           },
         ]
       : []),

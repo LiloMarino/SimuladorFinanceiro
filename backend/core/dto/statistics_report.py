@@ -209,7 +209,7 @@ class ReturnSourcesDTO(BaseDTO):
     """
     De onde veio o retorno do jogador (patrimônio menos o capital aportado).
     Cada parcela entra com o sinal que teve no retorno: ganho positivo, custo
-    negativo. A valorização é o que sobra depois das demais, então as seis
+    negativo. A valorização é o que sobra depois das demais, então as sete
     parcelas somam o retorno total.
     """
 
@@ -223,6 +223,8 @@ class ReturnSourcesDTO(BaseDTO):
     debt_interest: Decimal
     # Contribuições, doações e ações de campanha; zero fora do modo político
     campaign: Decimal
+    # Ganho ou perda com opções e contratos futuros; zero para quem nunca os operou
+    derivatives: Decimal
 
 
 class PlayerReturnsDTO(PlayerRefDTO):

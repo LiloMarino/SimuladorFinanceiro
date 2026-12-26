@@ -338,7 +338,7 @@ export const RETURN_SOURCES: MetricInfo = {
   label: "De onde veio o retorno",
   description: "O resultado da partida separado pela origem do dinheiro. As partes somam o retorno total.",
   definition:
-    "O retorno em reais repartido em valorização, proventos, juro da renda fixa e o que saiu em imposto, juro de dívida e campanha.",
+    "O retorno em reais repartido em valorização, proventos, juro da renda fixa, opções e futuros e o que saiu em imposto, juro de dívida e campanha.",
   example: "Ex.: R$ 2.340 de proventos em R$ 12.480 de retorno → 19% do resultado.",
   reading: "O alternador troca reais por % do aporte.",
   format: (value) => displayMoney(value),

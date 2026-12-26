@@ -58,6 +58,8 @@ Na proteção e na venda de call coberta, as ações entram na conta: a tabela g
 
 As puts que você já tem contam como proteção. A escolha **Proteger as ações** sugere a quantidade de ações ainda sem proteção e fica indisponível quando todas já estão protegidas.
 
+Com mais de uma put da mesma ação, cada ação é contada uma vez só: primeiro na put que vence antes e, no mesmo vencimento, na de menor preço combinado.
+
 ### Vender uma promessa
 
 Ao vender, o prêmio entra no caixa na hora e o compromisso fica até o vencimento. Em **O que você promete**, escolha **Que não vai subir (call)** ou **Que não vai cair (put)**.
@@ -68,6 +70,8 @@ Ao vender, o prêmio entra no caixa na hora e o compromisso fica até o vencimen
 ### Acompanhar e encerrar
 
 Enquanto há posição na ação, o card **Suas opções de** (seguido do código dela) fica no alto da aba. Cada posição mostra o resultado em reais e em percentual, quanto vale hoje e quanto custou (na vendida, quanto custa fechar hoje e quanto você recebeu), o que acontece no vencimento, a partir de que preço dá lucro ou prejuízo, quantos pregões faltam e o botão **Fechar posição**, que negocia ao preço do momento. Uma ordem no sentido contrário faz o mesmo, e o que passar da posição abre uma nova.
+
+As posições que já saíram ficam em **Encerradas**, no fim da aba, com a conta de cada uma.
 
 No vencimento o jogo acerta a diferença em dinheiro. A opção que vale alguma coisa paga ao comprador a diferença entre o preço da ação e o preço combinado, e quem vendeu paga esse valor. As ações continuam na carteira.
 
@@ -86,15 +90,23 @@ A página **Futuros** tem dois minicontratos.
 
 Quem **compra** ganha quando o preço sobe, e quem **vende** ganha quando ele cai. Para abrir, você só separa a garantia, de 15% do valor movimentado. Na bolsa do exemplo, são R$ 3.600 para movimentar R$ 24.000.
 
-O ganho e a perda não esperam o vencimento. A cada pregão vem o **acerto**: o que o preço andou a seu favor entra no caixa, e o que andou contra sai. O card **Acerto de cada dia** mostra os últimos pregões. A garantia volta quando você fecha o contrato ou quando ele vence.
+O ganho e a perda não esperam o vencimento. A cada pregão vem o **acerto**: o que o preço andou a seu favor entra no caixa, e o que andou contra sai. O card **Acerto de cada dia** mostra os últimos pregões. A garantia volta quando você fecha o contrato ou quando ele vence. Os contratos já encerrados ficam em **Encerradas**, na mesma página.
+
+### Quanto o caixa aguenta
+
+Antes de confirmar, a boleta diz quanto o preço pode andar contra você: **O caixa aguenta uma queda de** (na compra) ou **uma alta de** (na venda). A conta junta o caixa depois da ordem, a renda fixa que já pode ser resgatada e a garantia do contrato, e desconta o acerto e a garantia refeita com o preço novo.
+
+Exemplo: você compra um contrato de bolsa de R$ 24.000 e sobram R$ 1.020 no caixa. Uma queda de 5% tira R$ 1.200 no acerto, e a garantia pedida diminui R$ 180. Os R$ 1.020 pagam a diferença, então a boleta diz que o caixa aguenta uma queda de 5%.
+
+A conta olha só o contrato da boleta: o acerto das outras posições sai do mesmo caixa. Abaixo de 5% a linha fica em destaque, e acima de 50% a boleta diz "mais de 50%". Passar do limite abre a chamada de garantia.
 
 ## Chamada de garantia
 
-Quando a garantia precisa subir e o caixa e a renda fixa não cobrem, o jogo avisa com uma **chamada de garantia**: uma faixa no topo com o valor e o prazo, o pregão seguinte. Se o dinheiro aparecer no caixa até a abertura desse pregão, a garantia é completada. Senão, a posição é fechada inteira ao preço da abertura. Para se antecipar, venda algum ativo, resgate renda fixa ou feche a posição.
+Quando a garantia precisa subir e o caixa e a renda fixa não cobrem, o jogo avisa com uma **chamada de garantia**: uma faixa no topo com o valor e o prazo, o pregão seguinte. Se o dinheiro aparecer no caixa até a abertura desse pregão, a garantia é completada. Senão, a posição é fechada inteira ao preço da abertura. Para se antecipar, venda algum ativo, resgate renda fixa ou feche a posição. Na conta da posição encerrada assim, o jogo diz que fechou porque o caixa não cobria a garantia.
 
 ## Na Carteira
 
-A aba **Opções e futuros** lista as posições abertas, com o valor, a garantia e o resultado, e as que já foram encerradas. No patrimônio, a opção comprada soma, a vendida subtrai, o contrato futuro soma o que ainda falta acertar e a garantia continua sendo sua.
+A aba [**Opções e futuros**](./carteira.md#opções-e-futuros) lista as posições abertas, com o valor, o que prendem e o resultado, e as que já foram encerradas. No patrimônio, a opção comprada soma, a vendida subtrai, o contrato futuro soma o que ainda falta acertar e a garantia continua sendo sua.
 
 O lucro com opções e futuros paga imposto sem a isenção de R$ 20.000 das ações. Veja [Impostos](../referencia/impostos.md#opções-e-contratos-futuros).
 
