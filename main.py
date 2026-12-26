@@ -61,7 +61,6 @@ from threading import Thread, Timer
 import socketio  # pyright: ignore[reportMissingTypeStubs]
 import uvicorn
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 
 from backend.core.database import get_engine
 from backend.core.embedded_postgres import EmbeddedPostgresError, resolve_database_url
@@ -163,18 +162,10 @@ def create_api() -> FastAPI:
     )
     add_tag_groups(app)
 
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
     register_routes(app)
 
     # O painel de desempenho só mede com o debug ligado; fora dele nem há middleware.
-    # Por último, para ficar por fora de tudo e medir o CORS junto.
+    # Por último, para ficar por fora de tudo.
     if config.toml.debug.enabled:
         metrics.enabled = True
         profile_routes(app)
