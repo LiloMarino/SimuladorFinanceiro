@@ -223,13 +223,15 @@ STATEMENT_SIGN = {
     "TAX": -1,
     "LEVERAGE_LOAN_CAPITALIZED": 0,
     "LEVERAGE_FORCED_BUYBACK": 0,
+    "OPTION_BUY": -1,
+    "FUTURE_GAIN": 1,
 }
 
 
 def forge_statement(page: Page) -> None:
     """
     Extrato com lançamentos de todo gênero (compra, reserva devolvida, corte forçado, renda
-    fixa, provento e os de sinal zero): as três rotas do extrato respondem com esse livro, e a
+    fixa, provento, opção, contrato futuro e os de sinal zero): as três rotas do extrato respondem com esse livro, e a
     página e o resumo obedecem a direção, os tipos e os ativos da consulta. Dado forjado.
     """
     last_day = date.fromisoformat(
@@ -250,8 +252,11 @@ def forge_statement(page: Page) -> None:
         (2, "STOCK_BUY_FORCED", "3000", "VALE3", "STOCK", "40"),
         (1, "CAPITAL_INCOME", "500", None, None, None),
         (1, "TAX", "120", None, None, None),
+        (0, "OPTION_BUY", "80", "PETR4", "STOCK", None),
+        (0, "FUTURE_GAIN", "42", None, None, None),
         (0, "FIXED_INCOME_MATURITY", "10450", None, None, None),
     ]
+    codes = {"OPTION_BUY": "PETRA275", "FUTURE_GAIN": "WINZ26"}
     rows: list[dict[str, Any]] = []
     balance = Decimal(0)
     for number, (back, kind, amount, ticker, asset_class, quantity) in enumerate(
@@ -268,12 +273,16 @@ def forge_statement(page: Page) -> None:
                 "delta": str(delta),
                 "balance_after": str(balance),
                 "ticker": ticker,
+                "derivative_code": codes.get(kind),
                 "asset_class": asset_class,
                 "quantity": quantity,
                 "detail": None,
                 "sessions": None,
             }
         )
+
+    def names(row: dict[str, Any]) -> set[str]:
+        return {name for name in (row["ticker"], row["derivative_code"]) if name}
 
     def chosen(route: Route) -> list[dict[str, Any]]:
         query = parse_qs(urlparse(route.request.url).query)
@@ -291,8 +300,8 @@ def forge_statement(page: Page) -> None:
             if types and row["event_type"] not in types:
                 return False
             if tickers or without_asset:
-                return row["ticker"] in tickers or (
-                    without_asset and row["ticker"] is None
+                return bool(names(row) & set(tickers)) or (
+                    without_asset and not names(row)
                 )
             return True
 
@@ -331,8 +340,8 @@ def forge_statement(page: Page) -> None:
         by_ticker: dict[str, int] = {}
         for row in rows:
             by_type[row["event_type"]] = by_type.get(row["event_type"], 0) + 1
-            if row["ticker"]:
-                by_ticker[row["ticker"]] = by_ticker.get(row["ticker"], 0) + 1
+            for name in names(row):
+                by_ticker[name] = by_ticker.get(name, 0) + 1
         respond(
             route,
             {
@@ -340,7 +349,7 @@ def forge_statement(page: Page) -> None:
                 "assets": [
                     {"ticker": k, "count": v} for k, v in sorted(by_ticker.items())
                 ],
-                "without_asset": sum(1 for r in rows if r["ticker"] is None),
+                "without_asset": sum(1 for r in rows if not names(r)),
                 "first_date": rows[0]["date"],
                 "last_date": rows[-1]["date"],
             },
@@ -358,6 +367,8 @@ def statement(page: Page) -> None:
     sidebar(page, "Extrato").click()
     page.get_by_role("heading", name="Extrato").first.wait_for()
     expect(page.get_by_text("corte forçado").first).to_be_visible()
+    expect(page.get_by_role("cell", name="PETRA275 de PETR4")).to_be_visible()
+    expect(page.get_by_role("cell", name="WINZ26")).to_be_visible()
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
 
@@ -2793,6 +2804,83 @@ def tab_settings(page: Page) -> None:
     fund_tab_page(page, "offer-closed", "Configurações", "Taxas")
 
 
+def forge_audiences(page: Page, **overrides: object) -> None:
+    """
+    Dado forjado: a gestora Multimercado com parte do dinheiro dos investidores já em cotas de
+    gestoras e o desempenho acima do CDI. `overrides` troca campos da gestora.
+    """
+    groups = [
+        ("GROWTH", "growth", "120000", "75000", True),
+        ("INCOME_ANY", "income", "60000", "38000", True),
+        ("INCOME_STOCK", "income", "30000", "18000", False),
+        ("INCOME_CONSERVATIVE", "income", "30000", "12000", False),
+    ]
+
+    def change(body: dict | list) -> None:
+        assert isinstance(body, dict)
+        body["leverage"]["risk_type"] = "MULTIMARKET"
+        body["investor_money"] = {
+            "total": "240000",
+            "free": "113000",
+            "offer_quotas_covered": None,
+            "groups": [
+                {
+                    "group": group,
+                    "audience": audience,
+                    "risk_types": ["MULTIMARKET"] if reached else [],
+                    "total": total,
+                    "free": free,
+                    "reached": reached,
+                }
+                for group, audience, total, free, reached in groups
+            ],
+        }
+        body["audiences"] = {
+            "attracts": ["growth"],
+            "income_share": 0.5,
+            "income_reach": 0.5,
+            "income_interest": 0.36,
+            "growth_interest": 0.8,
+            "drag": "LOW_YIELD",
+            "drag_cap_fraction": None,
+            "income_months": 12,
+            "income_paid_months": 12,
+            "income_yield": 0.012,
+            "income_cdi": 0.028,
+        }
+        body.update(overrides)
+
+    patch_get(page, FUND_DETAIL_PATTERN, change)
+
+
+def audiences_free(page: Page) -> None:
+    """O Público das emissões do gestor: a rosca do dinheiro livre e o que se vende de cada R$ 100."""
+    forge_audiences(page)
+    fund_tab_page(page, "offer-closed", "Configurações", "Livre para esta gestora")
+    page.get_by_text("Fica sem comprador").scroll_into_view_if_needed()
+
+
+def audiences_reach(page: Page) -> None:
+    """A mesma rosca em Geral: o tamanho de cada grupo, com o que fica fora do alcance em listras."""
+    audiences_free(page)
+    page.get_by_role("button", name="Geral").click()
+    page.get_by_text("Fora do alcance do tipo Multimercado").wait_for()
+
+
+def audiences_viewer(page: Page) -> None:
+    """O cartão na coluna estreita da aba Resultado, para quem não é gestor."""
+    forge_audiences(page, my_role="viewer")
+    fund_tab_page(page, "offer-closed", "Resultado", "Livre para esta gestora")
+    page.get_by_text("Fica sem comprador").scroll_into_view_if_needed()
+
+
+def audiences_issuance(page: Page) -> None:
+    """O diálogo de emitir cotas com a barra do dinheiro dos investidores."""
+    forge_audiences(page)
+    dialog = fund_dialog(page, "offer-closed", "Abrir emissão")
+    dialog.get_by_text("de quem não aceita Multimercado").wait_for()
+
+
 def settings_automatic(page: Page) -> None:
     """A aba Configurações com a gestora no manual: o resumo do automático e o link para a página Estratégias."""
     fund_match(page, stage="offer-closed")
@@ -3364,7 +3452,7 @@ def funds_viewer(page: Page) -> None:
         assert isinstance(body, dict)
         body["manager_user_id"] = OTHER_MANAGER_ID
         body["manager_nickname"] = "Duda"
-        body["my_role"] = "other"
+        body["my_role"] = "viewer"
         body["my_quotas"] = "5"
         body["my_value"] = "500"
         body["my_return"] = "0.0812"
@@ -3574,6 +3662,14 @@ def dialog_contribute(page: Page) -> None:
 def dialog_fees(page: Page) -> None:
     """Taxas: as duas taxas com o teto da partida e o aviso de que a nova vale no mês seguinte."""
     fund_dialog(page, "contributed", "Conferir taxas")
+
+
+def dialog_risk_type(page: Page) -> None:
+    """Tipo de risco da gestora já listada: a troca vai à assembleia, e o quadro diz como os investidores votariam hoje."""
+    fund_tab_page(page, "offer-closed", "Configurações", "Tipo de risco")
+    page.get_by_role("button", name="Mudar o tipo").click()
+    dialog = page.get_by_role("dialog")
+    dialog.get_by_text("Quem gere não vota").wait_for()
 
 
 def fund_account_stock(page: Page) -> None:
@@ -5530,6 +5626,7 @@ def how_to_play_topic(page: Page, title: str) -> None:
 
 # Os tópicos com cena animada: o nome do estado e o título que abre cada um
 HOW_TO_PLAY_TOPICS = {
+    "opcoes-call-e-put": "Opções: call e put",
     "risco-e-retorno": "Risco e retorno",
     "inflacao": "Inflação e poder de compra",
     "juros-compostos": "Juros compostos",
@@ -6621,6 +6718,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestoras/dialogo-oferta-grande": dialog_offer_too_big,
     "gestoras/dialogo-levar": dialog_contribute,
     "gestoras/dialogo-taxas": dialog_fees,
+    "gestoras/dialogo-tipo": dialog_risk_type,
     "gestoras/conta-da-gestora": fund_account_stock,
     "gestoras/gestor-vendendo": fund_selling,
     "gestoras/gestor-governa": fund_governing,
@@ -6642,6 +6740,10 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestora/resultado": fund_result_history,
     "gestora/carteira": fund_portfolio_month,
     "gestoras/aba-config": tab_settings,
+    "gestoras/publico-emissoes": audiences_free,
+    "gestoras/publico-emissoes-geral": audiences_reach,
+    "gestoras/publico-emissoes-cotista": audiences_viewer,
+    "gestoras/publico-emissoes-dialogo": audiences_issuance,
     "gestoras/config-automatico": settings_automatic,
     "gestora/configuracoes-resumo-automatico": settings_automatic_summary,
     "estrategias/conta-gestora": strategies_fund_account,
