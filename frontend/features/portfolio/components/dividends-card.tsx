@@ -141,19 +141,19 @@ function DividendBars({ buckets, period }: { buckets: DividendBucket[]; period: 
       {/* Barras empilhadas por classe */}
       <div
         className="absolute inset-y-0 right-0 left-14 grid justify-items-center"
-        style={{ gridTemplateColumns: `repeat(${buckets.length}, 1fr)` }}
+        style={{ gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))` }}
       >
         {buckets.map((bucket, index) => (
           <button
             key={bucket.period}
             type="button"
             aria-label={`${bucketTitle(bucket, period)}: ${displayMoney(bucket.amount)}`}
-            className="flex h-full w-full cursor-default flex-col items-center justify-end gap-2 outline-none"
+            className="flex h-full w-full cursor-default flex-col items-center justify-end gap-2 px-0.5 outline-none"
             onPointerEnter={() => setActive(index)}
             onFocus={() => setActive(index)}
             onBlur={() => setActive(null)}
           >
-            <div className="flex w-[34px] max-w-full flex-col-reverse" style={{ height: `${PLOT_HEIGHT}px` }}>
+            <div className="flex w-full max-w-[34px] flex-col-reverse" style={{ height: `${PLOT_HEIGHT}px` }}>
               {bucket.by_class.map((part) => (
                 <i
                   key={part.asset_class}

@@ -12,9 +12,9 @@ const row = (label: string, exitRule?: string): AllocationRow => ({
 });
 
 describe("AllocationList", () => {
-  it("usa colunas de no mínimo 160 px, sem quantidade fixa", () => {
+  it("usa colunas de no mínimo 108 px, sem quantidade fixa", () => {
     const html = renderToStaticMarkup(<AllocationList rows={[row("A"), row("B"), row("C"), row("D"), row("E")]} />);
-    expect(html).toContain("grid-cols-[repeat(auto-fill,minmax(160px,1fr))]");
+    expect(html).toContain("grid-cols-[repeat(auto-fill,minmax(108px,1fr))]");
     expect(html).not.toMatch(/grid-cols-[34]\b/);
   });
 

@@ -6,6 +6,8 @@ const OUTER = 86 / 176;
 const INNER = 63.64 / 176;
 // A fatia sob o ponteiro cresce para fora do anel
 const GROWTH = 4 / 176;
+// O texto fica no quadrado que cabe no miolo, com quebra de linha antes do anel
+const CORE_INSET = 0.5 - INNER * 0.86;
 
 type DonutProps<Key extends string> = {
   slices: { key: Key; fraction: number; color: string }[];
@@ -41,7 +43,12 @@ export function Donut<Key extends string>({ slices, size = 176, hovered, onHover
         })}
       </svg>
       {children && (
-        <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">{children}</div>
+        <div
+          className="pointer-events-none absolute grid place-content-center text-center"
+          style={{ inset: size * CORE_INSET }}
+        >
+          {children}
+        </div>
       )}
     </div>
   );
