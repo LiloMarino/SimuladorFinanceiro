@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-26):** Todo item em aberto entrou numa versão: 5.4 Crédito privado, 5.5 Expansão Banco com os ícones revisados, 5.6 Expansão Empresas, 5.7 Bots e 5.8 Governo com ministérios.
+> **Última mudança (2026-12-26):** Crédito privado juntado à Expansão Empresas e governo com ministérios juntado aos bots. A ordem ficou 5.3 Jogo pela internet, 5.4 Expansão Banco, 5.5 Expansão Empresas e crédito privado, 5.6 Bots e governo com ministérios.
 
 ## Glossário
 
@@ -35,16 +35,16 @@
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.3 | — | Médio | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 | — | Baixo | Bom | ⏳ |
 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.3 | — | Baixo | Médio | ⏳ |
-| [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M35 · 5.8 | — | Médio | Médio | ⏳ |
-| [**F284**](#f284) | Feature | Ministério para o partido da base | M35 · 5.8 | — | Alto | Médio | ⏳ |
-| [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.7 | — | — | — | 🔍 |
+| [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
+| [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
+| [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 | — | Baixo | Bom | ⏳ |
-| [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.7 | — | — | — | 🔍 |
-| [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.7 | — | — | — | 🔍 |
-| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.5 | — | — | — | 🔍 |
-| [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.6 | — | — | — | 🔍 |
-| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M31 · 5.4 | — | — | — | 🔍 |
-| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
+| [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
+| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.4 | — | — | — | 🔍 |
+| [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
+| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
+| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
@@ -104,19 +104,7 @@
 | 4 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | — | ⏳ Pendente |
 | 5 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ⏳ Pendente |
 
-### 5.4 — Crédito privado (M31)
-
-> **Objetivo:** Dá para emprestar para uma empresa da bolsa comprando a debênture dela, que paga mais que um CDB e pode levar calote.
->
-> **Serve:** N41
->
-> **Progresso:** 0/1 concluídos
-
-| # | ID | Tipo | Resumo | Depende de | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | 🔍 Em avaliação |
-
-### 5.5 — Expansão Banco (M32)
+### 5.4 — Expansão Banco (M32)
 
 > **Objetivo:** Dá para fundar um banco, captar dos amigos e emprestar, vivendo da diferença entre as taxas; e cada expansão e cada conquista tem um ícone que se reconhece sem ler o nome.
 >
@@ -129,44 +117,34 @@
 | 1 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | 🔍 Em avaliação |
 | 2 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ⏳ Pendente |
 
-### 5.6 — Expansão Empresas (M33)
+### 5.5 — Expansão Empresas e crédito privado (M33)
 
-> **Objetivo:** Dá para criar uma empresa que produz de verdade, captar com dívida ou com sócios e levá-la à bolsa.
+> **Objetivo:** Dá para emprestar para uma empresa da bolsa comprando a debênture dela, que paga mais que um CDB e pode levar calote; e criar a própria empresa, que produz de verdade, captar com dívida ou com sócios e levá-la à bolsa.
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 0/1 concluídos
+> **Progresso:** 0/2 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | [F455](#f455) | 🔍 Em avaliação |
+| 1 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | 🔍 Em avaliação |
+| 2 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | [F455](#f455) | 🔍 Em avaliação |
 
-### 5.7 — Bots (M34)
+### 5.6 — Bots e governo com ministérios (M34)
 
-> **Objetivo:** Os bots têm o nível medido no tamanho da partida, um deles opera vendido com saída programada, e a rede neural treinada diz se vale virar oponente.
+> **Objetivo:** Os bots têm o nível medido no tamanho da partida, um deles opera vendido com saída programada, e a rede neural treinada diz se vale virar oponente; no governo, o partido aliado ganha uma pasta e propõe as medidas dela, e o voto de cada região vale no Congresso o que vale na Câmara real.
 >
-> **Serve:** N8, N4, N10, N43
+> **Serve:** N8, N4, N10, N43, N34
 >
-> **Progresso:** 0/3 concluídos
+> **Progresso:** 0/5 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | 🔍 Em avaliação |
 | 2 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | 🔍 Em avaliação |
 | 3 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 🔍 Em avaliação |
-
-### 5.8 — Governo com ministérios (M35)
-
-> **Objetivo:** O partido aliado ganha uma pasta e propõe as medidas dela, e o voto de cada região vale no Congresso o que vale na Câmara real.
->
-> **Serve:** N34
->
-> **Progresso:** 0/2 concluídos
-
-| # | ID | Tipo | Resumo | Depende de | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | ⏳ Pendente |
-| 2 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | ⏳ Pendente |
+| 4 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | ⏳ Pendente |
+| 5 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | ⏳ Pendente |
 
 ---
 
@@ -179,14 +157,14 @@
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
-| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M31 · 5.4 · 1º | 1 | — | — | 🔍 |
-| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.5 · 1º | 0 | — | — | 🔍 |
-| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.5 · 2º | 0 | Médio | Bom | ⏳ |
-| [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.7 · 1º | 0 | — | — | 🔍 |
-| [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.7 · 2º | 0 | — | — | 🔍 |
-| [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.7 · 3º | 0 | — | — | 🔍 |
-| [**F284**](#f284) | Feature | Ministério para o partido da base | M35 · 5.8 · 1º | 0 | Alto | Médio | ⏳ |
-| [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M35 · 5.8 · 2º | 0 | Médio | Médio | ⏳ |
+| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.4 · 1º | 0 | — | — | 🔍 |
+| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 · 2º | 0 | Médio | Bom | ⏳ |
+| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
+| [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
+| [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
+| [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
+| [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 · 4º | 0 | Alto | Médio | ⏳ |
+| [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
 
 ---
 
@@ -197,10 +175,10 @@
 | **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.3 | [F5](#f5) | Médio | Médio | Alto | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.3 | — | Baixo | Baixo | Baixo | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
-| **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M35 · 5.8 | — | Médio | Médio | Médio | Médio |
-| **F284** | Feature | Ministério para o partido da base | N34 | — | M35 · 5.8 | — | Alto | Médio | Médio | Médio |
+| **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
+| **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
-| **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.5 | — | Médio | Baixo | Médio | Bom |
+| **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 | — | Médio | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -277,12 +255,12 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | ID | Tipo | Resumo | Serve | D# | Marco | Depende de | Falta |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F5** | Spike | Spike: provider de túnel pela internet | N2 | — | M27 · 5.3 | — | Escolhe o provider da F6 |
-| **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | M34 · 5.7 | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
-| **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | M34 · 5.7 | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
-| **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.7 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | D29 | M32 · 5.5 | — | Escolher as decisões do mês, quem pega emprestado, como o banco começa e como os bancões do jogo entram no ranking |
-| **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | M33 · 5.6 | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
-| **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | M31 · 5.4 | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
+| **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | M34 · 5.6 | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
+| **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | M34 · 5.6 | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
+| **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.6 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
+| **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | D29 | M32 · 5.4 | — | Escolher as decisões do mês, quem pega emprestado, como o banco começa e como os bancões do jogo entram no ranking |
+| **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | M33 · 5.5 | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
+| **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | M33 · 5.5 | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
