@@ -5,8 +5,8 @@ import { Button } from "@/shared/components/ui/button";
 import { BrandMark } from "@/shared/components/brand-mark";
 import { useAchievementTally } from "@/shared/hooks/queries/useAchievementTally";
 import { LobbyTutorialButton } from "@/features/lobby/components/lobby-button";
-import { InviteBanner } from "@/shared/components/invite-banner";
 import type { SimulationSettings } from "@/types";
+import { InviteStrip } from "./invite-strip";
 import { PreparationButton } from "./preparation/preparation-button";
 
 type LobbyHeaderProps = {
@@ -65,7 +65,7 @@ export function LobbyHeader({
         </div>
       </div>
 
-      <InviteBanner />
+      <InviteStrip />
     </header>
   );
 }

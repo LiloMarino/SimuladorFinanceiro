@@ -9,7 +9,7 @@ vi.mock("@/shared/hooks/useAuth", () => ({ useAuth: () => ({ user: { nickname: "
 vi.mock("@/shared/hooks/useCan", () => ({
   useCan: (permission: Permission) => permission === "RUN_MATCH" || room.isHost,
 }));
-vi.mock("@/shared/components/invite-banner", () => ({ InviteBanner: () => "quadro-do-convite" }));
+vi.mock("../components/invite-card", () => ({ InviteCard: () => "cartao-do-convite" }));
 vi.mock("../components/app-folders-card", () => ({ AppFoldersCard: () => null }));
 vi.mock("../components/danger-zone-card", () => ({ DangerZoneCard: () => null }));
 vi.mock("../components/journal-settings-card", () => ({ JournalSettingsCard: () => null }));
@@ -19,12 +19,12 @@ vi.mock("../components/notifications-card", () => ({ NotificationsCard: () => nu
 vi.mock("../components/profile-card", () => ({ ProfileCard: () => null }));
 vi.mock("../components/tutorial-style-card", () => ({ TutorialStyleCard: () => null }));
 
-describe("quadro do convite em Configurações", () => {
+describe("cartão do convite em Configurações", () => {
   it("o host vê, e o promovido não", () => {
     room.isHost = true;
-    expect(renderToStaticMarkup(<SettingsPage />)).toContain("quadro-do-convite");
+    expect(renderToStaticMarkup(<SettingsPage />)).toContain("cartao-do-convite");
 
     room.isHost = false;
-    expect(renderToStaticMarkup(<SettingsPage />)).not.toContain("quadro-do-convite");
+    expect(renderToStaticMarkup(<SettingsPage />)).not.toContain("cartao-do-convite");
   });
 });

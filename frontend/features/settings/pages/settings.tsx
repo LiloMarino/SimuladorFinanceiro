@@ -1,8 +1,8 @@
-import { InviteBanner } from "@/shared/components/invite-banner";
 import { useAuth } from "@/shared/hooks/useAuth";
 import { useCan } from "@/shared/hooks/useCan";
 import { AppFoldersCard } from "../components/app-folders-card";
 import { DangerZoneCard } from "../components/danger-zone-card";
+import { InviteCard } from "../components/invite-card";
 import { JournalSettingsCard } from "../components/journal-settings-card";
 import { MatchCard } from "../components/match-card";
 import { NewsPositionCard } from "../components/news-position-card";
@@ -19,18 +19,13 @@ export default function SettingsPage() {
 
   return (
     <div className="grid items-start gap-5 grid-cols-2">
-      {/* Convite da sala */}
-      {canOpenTunnel && (
-        <div className="col-span-2">
-          <InviteBanner />
-        </div>
-      )}
       <div className="grid gap-5">
         <JournalSettingsCard />
         {canRunMatch && <MatchCard />}
         {canSeeFolders && <AppFoldersCard />}
       </div>
       <div className="grid gap-5">
+        {canOpenTunnel && <InviteCard />}
         <ProfileCard nickname={user.nickname} />
         <NewsPositionCard />
         <TutorialStyleCard />

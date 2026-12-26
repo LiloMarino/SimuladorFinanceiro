@@ -50,15 +50,15 @@ Se todos estão na mesma rede local, como a mesma casa ou o mesmo escritório:
 
 Para chamar quem está fora da sua rede, o host gera um link no lobby ou, durante a partida, em [Configurações](./configuracoes.md#convite-da-sala). Os amigos só abrem o endereço no navegador: não instalam nada, e o host não precisa de conta nem de mexer no roteador.
 
-1. No lobby, na faixa **Convide pelo link**, clique em **Gerar link pela internet**.
+1. No lobby, na faixa **Convide**, clique em **Gerar link pela internet**.
 2. Na primeira vez, o jogo baixa o programa que gera o link, o [`cloudflared`](https://github.com/cloudflare/cloudflared) (cerca de 55 MB no Windows), e confere se o arquivo é o original. Das vezes seguintes, ele já está no computador.
-3. Quando o link aparece, clique em **Copiar** e mande para os amigos. Todos na sala veem e copiam o link; só o host gera e desliga.
+3. Quando o link aparece, clique no ícone de copiar e mande para os amigos. Todos na sala veem e copiam o link; só o host gera e desliga.
 
 O que saber sobre o link:
 
 - Ele muda a cada vez que é gerado, e **quem tiver o link entra na sala**: mande só para quem vai jogar.
 - Ele vale enquanto o jogo estiver aberto. Fechar o jogo ou clicar em **Desligar** encerra o acesso.
-- Se o link cair, o host é avisado em qualquer tela, gera outro em **Configurações** (ou no lobby) e manda de novo.
+- Se o link cair, o host é avisado em qualquer tela, gera outro em **Configurações** (ou no lobby) e manda de novo. Para quem jogava por ele aparece **Sem conexão com a sala**, que some sozinho se a conexão voltar.
 - Quem jogava pelo link antigo abre o novo, digita o mesmo nickname e clica em **Sou eu, entrar**: volta à partida com a carteira, as ordens abertas e a estratégia como estavam.
 - O link usa o [Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/), um serviço gratuito da Cloudflare que não garante disponibilidade e atende até 200 pedidos ao mesmo tempo. Com o link fora do ar, use uma VPN.
 
@@ -91,7 +91,7 @@ Se o endereço da rede local ou da VPN abre no seu computador mas não abre no d
 - Se você negou sem querer, abra o **Firewall do Windows Defender**, vá em **Permitir um aplicativo** e marque o simulador, ou libere a porta `8000` (a de `[server] port` no `config.toml`) para conexões de entrada.
 - Confira também se vocês estão na mesma rede ou na mesma VPN: o terminal do host lista todas as interfaces detectadas, com o endereço de cada uma.
 
-O link pela internet não depende da liberação no firewall. Se a faixa mostrar que ele falhou, leia o motivo, clique em **Tentar de novo** e, persistindo, use uma VPN.
+O link pela internet não depende da liberação no firewall. Se a faixa mostrar que ele falhou, leia o motivo, clique em **Gerar outro** e, persistindo, use uma VPN.
 
 ## Escolher a VPN no `config.toml`
 
@@ -107,11 +107,11 @@ O `preferred_vpn` aceita `"radmin"`, `"hamachi"`, `"tailscale"` ou `"lan"`. Se a
 
 ## Link copiável na interface
 
-![O convite da sala, com o endereço da rede local, o botão Copiar e o botão que gera o link pela internet](/demo/screens/invite.png)
+![O convite da sala, com o endereço da rede local, o ícone de copiar e o botão que gera o link pela internet](/demo/screens/invite.png)
 
-Ao abrir a sala, a interface mostra o endereço da rede local pronto para copiar e, depois que o host o gera, o [link pela internet](#jogadores-remotos-link-pela-internet-recomendado) em outra linha.
+Ao abrir a sala, a interface mostra o endereço da rede local pronto para copiar e, depois que o host o gera, o [link pela internet](#jogadores-remotos-link-pela-internet-recomendado) ao lado dele.
 
-1. Clique em **Copiar**, ao lado do endereço da rede local em **Convide pelo link**.
+1. Clique no ícone de copiar, ao lado do endereço da **Rede local** na faixa **Convide**.
 2. O endereço completo é copiado, como `http://26.123.45.67:8000`.
 3. Mande o link por Discord, WhatsApp ou onde preferir.
 4. Os jogadores abrem o link no navegador para entrar na sala.

@@ -174,9 +174,7 @@ def lobby_screens(director: Director, page: Page) -> None:
         page.keyboard.press("Escape")
         dialog.wait_for(state="hidden")
 
-        director.shot(
-            "invite", page.locator("header").filter(has_text="Convide pelo link")
-        )
+        director.shot("invite", page.locator("header").filter(has_text="Convide"))
 
         page.get_by_role("button", name="Adicionar bot").first.click()
         dialog.get_by_role("tab", name="Em lote").click()
