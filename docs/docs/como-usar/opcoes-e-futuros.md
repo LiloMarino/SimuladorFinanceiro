@@ -50,7 +50,9 @@ Exemplo: a ação está a R$ 30,00 e você compra 100 puts com preço combinado 
 | no preço de hoje · R$ 30,00 | R$ 0,00 | −R$ 60,00 | −R$ 60,00 |
 | sobe 15% · R$ 34,50 | R$ 0,00 | −R$ 60,00 | −R$ 60,00 |
 
-A primeira e a última linha são uma queda e uma alta do mesmo tamanho, de pelo menos 10% e sempre além do preço combinado e do empate. No gráfico, a área verde é lucro e a vermelha é prejuízo, com marcas no preço de hoje, no combinado e no ponto em que o resultado vira. Passar o mouse numa linha da tabela marca o ponto no gráfico.
+A primeira e a última linha são uma queda e uma alta do mesmo tamanho, de pelo menos 10% e sempre além do preço combinado e do empate.
+
+No gráfico, o eixo deitado é o preço da ação no dia do vencimento, mais barata à esquerda e mais cara à direita, e o eixo em pé é quanto você ganha ou perde, em reais. Acima da linha do R$ 0 é lucro, em verde; abaixo, prejuízo, em vermelho. As marcas no alto são o preço de hoje e o do empate. O ponto azul é um final: mova o mouse pelo gráfico, ou por uma linha da tabela, e a frase acima dele diz quanto você ganha ou perde se a ação terminar naquele preço.
 
 Na proteção e na venda de call coberta, as ações entram na conta: a tabela ganha a coluna **As ações**, com o que elas ganham ou perdem desde hoje, e o gráfico traça em tracejado o resultado só delas.
 

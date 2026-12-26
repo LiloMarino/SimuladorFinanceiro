@@ -86,7 +86,12 @@ function OptionsBoard({ page }: { page: OptionSeriesPage }) {
               expiries={page.expiries.map((item) => item.expiry)}
               onChange={change}
             />
-            <PayoffCard ticker={ticker} goal={choice.goal} preview={preview.data} />
+            <PayoffCard
+              key={`${choice.goal}-${choice.kind}`}
+              ticker={ticker}
+              goal={choice.goal}
+              preview={preview.data}
+            />
           </>
         )}
         {closed.length > 0 && (
