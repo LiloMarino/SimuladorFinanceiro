@@ -17668,8 +17668,8 @@
         "tags": [
           "Link público"
         ],
-        "summary": "Iniciar túnel",
-        "description": "Inicia o túnel de rede para exposição da API (apenas o host pode executar).",
+        "summary": "Gerar o link pela internet",
+        "description": "Começa a gerar o link pela internet e responde na hora (apenas o host). O andamento chega por `tunnel_status_update`.",
         "operationId": "start_tunnel_api_tunnel_start_post",
         "responses": {
           "200": {
@@ -17715,8 +17715,8 @@
         "tags": [
           "Link público"
         ],
-        "summary": "Parar túnel",
-        "description": "Encerra o túnel de rede (apenas o host pode executar).",
+        "summary": "Desligar o link pela internet",
+        "description": "Desliga o link pela internet ou cancela a geração (apenas o host).",
         "operationId": "stop_tunnel_api_tunnel_stop_post",
         "responses": {
           "204": {
@@ -17755,8 +17755,8 @@
         "tags": [
           "Link público"
         ],
-        "summary": "Obter status do túnel",
-        "description": "Retorna o status atual do túnel (ativo/inativo, URL, provider configurado).",
+        "summary": "Convites da sala",
+        "description": "O endereço na rede local e o estado do link pela internet.",
         "operationId": "get_tunnel_status_api_tunnel_status_get",
         "responses": {
           "200": {
@@ -51313,6 +51313,9 @@
           },
           "candle_challenge_notice": {
             "$ref": "#/components/schemas/ChallengeNoticeEventDTO"
+          },
+          "tunnel_status_update": {
+            "$ref": "#/components/schemas/TunnelStatusDTO"
           }
         },
         "additionalProperties": false,
@@ -51430,7 +51433,8 @@
           "strategy_log_update",
           "strategy_orders",
           "candle_challenge_state",
-          "candle_challenge_notice"
+          "candle_challenge_notice",
+          "tunnel_status_update"
         ],
         "title": "RealtimeEventCatalog",
         "description": "Um campo por nome de evento realtime, tipado para o DTO do payload\ncorrespondente. Nunca é instanciado de verdade — só existe para que seu\nschema apareça em `/openapi.json` via a rota dev-only em `routes/realtime.py`."
@@ -61263,11 +61267,7 @@
       },
       "TunnelStatusDTO": {
         "properties": {
-          "active": {
-            "type": "boolean",
-            "title": "Active"
-          },
-          "url": {
+          "lan_url": {
             "anyOf": [
               {
                 "type": "string"
@@ -61276,9 +61276,20 @@
                 "type": "null"
               }
             ],
-            "title": "Url"
+            "title": "Lan Url"
           },
-          "provider": {
+          "internet_state": {
+            "type": "string",
+            "enum": [
+              "off",
+              "downloading",
+              "connecting",
+              "online",
+              "failed"
+            ],
+            "title": "Internet State"
+          },
+          "internet_url": {
             "anyOf": [
               {
                 "type": "string"
@@ -61287,15 +61298,39 @@
                 "type": "null"
               }
             ],
-            "title": "Provider"
+            "title": "Internet Url"
+          },
+          "download_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Percent"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "active",
-          "url",
-          "provider"
+          "lan_url",
+          "internet_state",
+          "internet_url",
+          "download_percent",
+          "error"
         ],
         "title": "TunnelStatusDTO"
       },

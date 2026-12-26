@@ -1,12 +1,16 @@
 ---
-description: "A tela de Configurações: jornal, avisos, perfil, estilo do Como jogar e, para quem administra a sala, encerrar a partida e abrir as pastas do app."
+description: "A tela de Configurações: jornal, avisos, perfil, estilo do Como jogar e, para quem administra a sala, o convite da sala, encerrar a partida e abrir as pastas do app."
 ---
 
 # Configurações
 
-**Configurações** fica no grupo **Ferramentas** do menu lateral e reúne o que é seu: como o jornal e os avisos chegam até você, como você aparece para a sala e como o [Como jogar](./como-jogar.md) se oferece. O host vê, além disso, os cartões **Partida** e **Pastas do app**, e o jogador promovido vê o cartão **Partida**. O menu mostra, embaixo, se você está como **Host**, **Promovido** ou **Jogador**.
+**Configurações** fica no grupo **Ferramentas** do menu lateral e reúne o que é seu: como o jornal e os avisos chegam até você, como você aparece para a sala e como o [Como jogar](./como-jogar.md) se oferece. O host vê, além disso, o quadro **Convide pelo link** e os cartões **Partida** e **Pastas do app**, e o jogador promovido vê o cartão **Partida**. O menu mostra, embaixo, se você está como **Host**, **Promovido** ou **Jogador**.
 
 Tudo se grava na hora que você muda; não há botão de salvar. Se o servidor não aceita a mudança, o campo volta ao valor anterior e um aviso diz qual.
+
+## Convite da sala
+
+Só o host vê este quadro, no alto da tela. É o mesmo **Convide pelo link** do lobby, com o endereço da rede local e o [link pela internet](./multiplayer.md#jogadores-remotos-link-pela-internet-recomendado): durante a partida, é aqui que o host gera, copia e desliga o link. Se o link cair, um aviso aparece em qualquer tela, e o botão **Gerar outro** traz para cá.
 
 ## Jornal
 

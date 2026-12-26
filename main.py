@@ -74,7 +74,7 @@ from backend.features.import_data.indicators import refresh_indicators
 from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.realtime.ws_handlers import register_ws_handlers
 from backend.features.simulation.simulation_loop import simulation_controller
-from backend.features.tunnel.tunnel_manager import TunnelManager
+from backend.features.tunnel.tunnel_manager import tunnel_manager
 from backend.routes import register_routes
 
 logger = logging.getLogger("backend.main")
@@ -110,11 +110,9 @@ async def lifespan(app: FastAPI):
     )
 
     # --------------------------------------------------
-    # 🔌 Inicialização do TunnelProvider (LAN)
+    # Convite da rede local
     # --------------------------------------------------
-    if config.toml.server.provider == "lan":
-        logger.debug("Inicializando o provider LAN no startup.")
-        await TunnelManager.start_tunnel()
+    tunnel_manager.detect_lan()
 
     # --------------------------------------------------
     # 🔌 Vincula o event loop ao broker WS
@@ -144,6 +142,7 @@ async def lifespan(app: FastAPI):
     # Shutdown
     # --------------------------------------------------
     simulation_controller.shutdown()
+    await tunnel_manager.stop()
     logger.info("Aplicação finalizada.", extra=TERMINAL)
 
 

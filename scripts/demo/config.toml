@@ -12,7 +12,6 @@ nickname = "Ana"
 
 [server]
 port = 8631
-provider = "lan"
 
 [logging]
 logs_path = "logs"

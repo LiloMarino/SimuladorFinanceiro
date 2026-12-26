@@ -69,9 +69,8 @@ SimuladorFinanceiro/
 │   │   ├── simulation/                 # Engine de simulação do mercado financeiro
 │   │   ├── statistics/                 # Nota, ranking, retorno, risco e meta da partida
 │   │   ├── strategy/                   # Algoritmos de estratégias de investimento
-│   │   ├── tunnel/                     # Link de convite para o multiplayer
-│   │   │   ├── network_utils/          # Utilitários de rede
-│   │   │   └── providers/              # Provedores do link (rede local e um de exemplo)
+│   │   ├── tunnel/                     # Convites do multiplayer: rede local e link pela internet (cloudflared)
+│   │   │   └── network_utils/          # Utilitários de rede
 │   │   └── variable_income/            # Lógica de negócio de Renda Variável
 │   │       ├── entities/               # Entidades de domínio (Ações, FIIs, etc)
 │   │       └── liquidity/              # Sistema de liquidez e book de ofertas

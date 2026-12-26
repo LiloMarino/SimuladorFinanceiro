@@ -87,3 +87,6 @@ postgres_dist/
 
 # Perfis do cProfile (modo debug)
 profiles/
+
+# Cloudflared baixado pelo app ao rodar do código-fonte
+/cloudflared/

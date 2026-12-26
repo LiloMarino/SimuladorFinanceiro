@@ -25,7 +25,7 @@ Ficam na pasta de logs (`logs_path` em `[logging]` do `config.toml`). Cada linha
 | `database.log` | Banco, migrations e, com `[debug] sql = true`, o SQL |
 | `slow.log` | Chamadas acima de 500 ms (só com o modo debug; veja [Investigando lentidão](./notas-internas/investigando-lentidao.md)) |
 
-Área nova é uma linha em `AREA_LOGGERS`, em `backend/core/logger.py`. Os logs do túnel/rede, do login e entrada de jogadores e das ordens foram avaliados para ganhar arquivo próprio e ficaram de fora: depois da limpeza somam poucas linhas, e as ordens já caem no `simulation.log`.
+Área nova é uma linha em `AREA_LOGGERS`, em `backend/core/logger.py`. Os logs do túnel/rede, do login e entrada de jogadores e das ordens foram avaliados para ganhar arquivo próprio e ficaram de fora: depois da limpeza somam poucas linhas, e as ordens já caem no `simulation.log`. A saída do `cloudflared`, o programa do link pela internet, entra no `app.log` linha a linha com o modo debug; sem ele, as últimas linhas aparecem no aviso de quando o link não conecta ou cai.
 
 ## Níveis: normal e modo debug
 

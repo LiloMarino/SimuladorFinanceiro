@@ -1,58 +1,126 @@
 import asyncio
-from typing import ClassVar
+import logging
+import threading
+from collections.abc import Callable
+from pathlib import Path
 
 from backend import config
-from backend.core.dto.tunnel_status import TunnelStatusDTO
-from backend.features.tunnel.providers import AVAILABLE_PROVIDERS
-from backend.features.tunnel.tunnel_provider import TunnelProvider
+from backend.config.paths import app_files_dir
+from backend.core.dto.tunnel_status import InternetLinkState, TunnelStatusDTO
+from backend.core.logger import TERMINAL
+from backend.core.runtime.realtime import notify
+from backend.features.tunnel.cloudflared import TunnelError, ensure_cloudflared
+from backend.features.tunnel.lan_link import LanLink
+from backend.features.tunnel.quick_tunnel import QuickTunnel
+
+logger = logging.getLogger(__name__)
+
+LINK_DROPPED = (
+    "O link caiu. Gere outro e mande de novo para quem está fora da sua rede."
+)
 
 
 class TunnelManager:
     """
-    Gerenciador singleton de túneis de rede.
-
-    Responsável por:
-    - Instanciar o provider correto baseado na configuração TOML
-    - Gerenciar lifecycle do túnel (start/stop)
-    - Emitir eventos realtime para clientes conectados
-    - Fornecer status do túnel
+    Os dois convites da sala: o da rede local, descoberto na subida do app, e o da
+    internet, que o host gera e desliga. O estado só muda no event loop, e cada mudança
+    sai inteira por `tunnel_status_update`.
     """
 
-    _config = config.toml.server
-    _provider: TunnelProvider = AVAILABLE_PROVIDERS[_config.provider]()
-    _lock: ClassVar[asyncio.Lock] = asyncio.Lock()
-    _task: asyncio.Task | None = None
+    def __init__(
+        self,
+        folder: Path,
+        install: Callable[
+            [Path, Callable[[int | None], None], threading.Event], Path
+        ] = ensure_cloudflared,
+        tunnel: Callable[[Path, Path, int], QuickTunnel] = QuickTunnel,
+    ):
+        self._folder = folder
+        self._install = install
+        self._tunnel = tunnel
+        self._lan = LanLink()
+        self._state: InternetLinkState = "off"
+        self._url: str | None = None
+        self._percent: int | None = None
+        self._error: str | None = None
+        self._task: asyncio.Task[None] | None = None
 
-    @classmethod
-    async def start_tunnel(cls) -> TunnelStatusDTO:
-        async with cls._lock:
-            if cls._provider.is_active():
-                return TunnelStatusDTO(
-                    active=True,
-                    url=cls._provider.get_public_url(),
-                    provider=cls._provider.name,
-                )
+    def detect_lan(self) -> None:
+        self._lan.detect(config.toml.server.port)
 
-            url = await cls._provider.start(cls._config.port)
-            return TunnelStatusDTO(active=True, url=url, provider=cls._provider.name)
-
-    @classmethod
-    async def stop_tunnel(cls):
-        async with cls._lock:
-            if not cls._provider.is_active():
-                raise ValueError("Nenhum túnel ativo para parar")
-
-            await cls._provider.stop()
-
-    @classmethod
-    def get_status(cls) -> TunnelStatusDTO:
+    def status(self) -> TunnelStatusDTO:
         return TunnelStatusDTO(
-            active=cls._provider.is_active(),
-            url=cls._provider.get_public_url(),
-            provider=cls._provider.name,
+            lan_url=self._lan.url,
+            internet_state=self._state,
+            internet_url=self._url,
+            download_percent=self._percent,
+            error=self._error,
         )
 
-    @classmethod
-    def get_public_url(cls) -> str | None:
-        """Retorna apenas a URL pública se túnel estiver ativo."""
-        return cls._provider.get_public_url()
+    def start(self) -> TunnelStatusDTO:
+        """Dispara o trabalho em segundo plano; com um link a caminho ou no ar, só informa."""
+        if self._state in ("off", "failed"):
+            self._publish("connecting")
+            self._task = asyncio.create_task(self._run(config.toml.server.port))
+        return self.status()
+
+    async def stop(self) -> None:
+        task, self._task = self._task, None
+        if task is not None:
+            task.cancel()
+        if self._state != "off":
+            self._publish("off")
+        if task is not None:
+            await asyncio.wait([task])
+
+    async def _run(self, port: int) -> None:
+        loop = asyncio.get_running_loop()
+        # Encerra o download, que roda numa thread e não recebe o cancelamento da tarefa
+        finished = threading.Event()
+
+        def report(percent: int | None) -> None:
+            loop.call_soon_threadsafe(self._report_download, finished, percent)
+
+        tunnel: QuickTunnel | None = None
+        try:
+            binary = await asyncio.to_thread(
+                self._install, self._folder, report, finished
+            )
+            if self._state == "downloading":
+                self._publish("connecting")
+            tunnel = self._tunnel(binary, self._folder / "config.yml", port)
+            url = await tunnel.open()
+            logger.info("Link pela internet: %s", url, extra=TERMINAL)
+            self._publish("online", url=url)
+            await tunnel.wait()
+            self._publish("failed", error=LINK_DROPPED)
+        except TunnelError as error:
+            self._publish("failed", error=str(error))
+        except Exception:
+            logger.exception("Falha inesperada no link pela internet")
+            self._publish("failed", error="Não foi possível gerar o link.")
+        finally:
+            finished.set()
+            if tunnel is not None:
+                await tunnel.close()
+
+    def _report_download(self, finished: threading.Event, percent: int | None) -> None:
+        if not finished.is_set():
+            self._publish("downloading", percent=percent)
+
+    def _publish(
+        self,
+        state: InternetLinkState,
+        *,
+        url: str | None = None,
+        percent: int | None = None,
+        error: str | None = None,
+    ) -> None:
+        self._state = state
+        self._url = url
+        self._percent = percent
+        self._error = error
+        notify("tunnel_status_update", self.status().to_json())
+
+
+tunnel_manager = TunnelManager(app_files_dir() / "cloudflared")

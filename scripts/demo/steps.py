@@ -33,8 +33,8 @@ APP_FOLDERS = {"config": r"C:\FinSim", "logs": r"C:\FinSim\logs"}
 def mask_invite(route: Route) -> None:
     response = route.fetch()
     status = response.json()
-    if status.get("url"):
-        status["url"] = INVITE_URL
+    if status.get("lan_url"):
+        status["lan_url"] = INVITE_URL
     route.fulfill(response=response, body=json.dumps(status))
 
 

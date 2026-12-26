@@ -5,12 +5,13 @@ import { useRealtime } from "@/shared/hooks/useRealtime";
 import type { SimulationSettings } from "@/types";
 
 /** Configuração da sala. As regras mudam para todos na hora, via simulation_settings_update, e o papel de quem vê, via role_update. */
-export function useSimulationSettings() {
+export function useSimulationSettings({ enabled = true }: { enabled?: boolean } = {}) {
   const queryClient = useQueryClient();
 
   const query = useQuery({
     queryKey: queryKeys.simulationSettings(),
     queryFn: ({ signal }) => apiFetch<SimulationSettings>("/api/simulation/settings", { signal }),
+    enabled,
   });
 
   useRealtime("simulation_settings_update", (simulation) => {

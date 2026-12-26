@@ -155,7 +155,7 @@ def get_portfolio(client_id: ClientID, simulation: ActiveSimulation):
     return simulation.get_portfolio(client_id)  # método síncrono
 ```
 
-`async def` fica para o que é assíncrono de verdade: os handlers do Socket.IO (`connect`, `subscribe`, `presence`), o início e a parada do link de convite e o serviço dos arquivos do frontend.
+`async def` fica para o que é assíncrono de verdade: os handlers do Socket.IO (`connect`, `subscribe`, `presence`), as rotas do link de convite (o estado dele mora no event loop, e o download e as consultas de DNS vão para uma thread) e o serviço dos arquivos do frontend.
 
 ---
 

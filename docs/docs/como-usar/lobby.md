@@ -49,7 +49,7 @@ Ninguém remove nem rebaixa o host.
 
 ## O que tem na tela
 
-No cabeçalho ficam três botões: **Minha preparação**, **Conquistas** e **Como jogar**. Abaixo deles, a faixa **Convide pelo link** mostra o endereço da sala para você mandar aos amigos (ver [Link compartilhável](#link-compartilhável)).
+No cabeçalho ficam três botões: **Minha preparação**, **Conquistas** e **Como jogar**. Abaixo deles, a faixa **Convide pelo link** mostra os endereços da sala para você mandar aos amigos (ver [Link compartilhável](#link-compartilhável)).
 
 O restante se divide em três áreas: **Jogadores**, com quem está na sala; **Nova partida**, com as regras e o botão de iniciar; e **Fora da partida**, com os atalhos que não dependem de uma simulação rodando.
 
@@ -193,4 +193,9 @@ O botão **Conquistas** do cabeçalho abre a lista de [Conquistas](./conquistas.
 
 ## Link compartilhável
 
-Em **Convide pelo link**, o cabeçalho mostra o endereço da sala. Ele usa o endereço da sua rede local (`http://seu-ip:8000`) e se copia com o botão **Copiar**. Quem está na mesma rede, ou na mesma VPN, abre o endereço no navegador e cai no lobby. Para amigos que não conseguem entrar, ver [Link copiável na interface](./multiplayer.md#link-copiável-na-interface) e [Amigos não conseguem entrar?](./multiplayer.md#amigos-não-conseguem-entrar).
+Em **Convide pelo link**, o cabeçalho mostra os dois convites da sala, cada um com o seu botão **Copiar**:
+
+- **Rede local:** o endereço do computador do host (`http://seu-ip:8000`). Quem está na mesma rede, ou na mesma VPN, abre o endereço no navegador e cai no lobby.
+- **Internet:** para quem está fora da sua rede. O host clica em **Gerar link pela internet**, e a faixa acompanha o andamento (o download na primeira vez e a geração) até o link aparecer. O host desliga o link em **Desligar**; se ele falhar ou cair, a faixa diz o motivo e oferece **Tentar de novo**. O link muda a cada vez que é gerado, e quem tiver o link entra na sala. Detalhes em [link pela internet](./multiplayer.md#jogadores-remotos-link-pela-internet-recomendado).
+
+Para amigos que não conseguem entrar, ver [Link copiável na interface](./multiplayer.md#link-copiável-na-interface) e [Amigos não conseguem entrar?](./multiplayer.md#amigos-não-conseguem-entrar).

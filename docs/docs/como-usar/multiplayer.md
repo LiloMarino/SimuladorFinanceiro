@@ -32,7 +32,7 @@ Se a partida salva não comporta a sala (jogadores da partida mais os novos pass
 
 ## Configuração de rede
 
-O multiplayer funciona por rede local (LAN) ou por VPN, conforme o lugar onde cada jogador está.
+O convite depende do lugar onde cada jogador está: a rede local (LAN) para quem está perto, o link pela internet para quem está longe e a VPN como alternativa a ele. O lobby mostra o endereço da rede local e o link pela internet ao mesmo tempo, então dá para chamar os dois grupos na mesma sala.
 
 ### Mesma rede (LAN)
 
@@ -46,9 +46,24 @@ Se todos estão na mesma rede local, como a mesma casa ou o mesmo escritório:
 É a opção mais simples e a recomendada quando todos estão fisicamente próximos.
 :::
 
-### Jogadores remotos (VPN)
+### Jogadores remotos: link pela internet (recomendado)
 
-Para jogar com quem não está na mesma rede física, use uma VPN, que cria uma rede virtual compartilhada entre os computadores.
+Para chamar quem está fora da sua rede, o host gera um link no lobby ou, durante a partida, em [Configurações](./configuracoes.md#convite-da-sala). Os amigos só abrem o endereço no navegador: não instalam nada, e o host não precisa de conta nem de mexer no roteador.
+
+1. No lobby, na faixa **Convide pelo link**, clique em **Gerar link pela internet**.
+2. Na primeira vez, o jogo baixa o programa que gera o link, o [`cloudflared`](https://github.com/cloudflare/cloudflared) (cerca de 55 MB no Windows), e confere se o arquivo é o original. Das vezes seguintes, ele já está no computador.
+3. Quando o link aparece, clique em **Copiar** e mande para os amigos. Todos na sala veem e copiam o link; só o host gera e desliga.
+
+O que saber sobre o link:
+
+- Ele muda a cada vez que é gerado, e **quem tiver o link entra na sala**: mande só para quem vai jogar.
+- Ele vale enquanto o jogo estiver aberto. Fechar o jogo ou clicar em **Desligar** encerra o acesso.
+- Se o link cair, o host é avisado em qualquer tela, gera outro em **Configurações** (ou no lobby) e manda de novo.
+- O link usa o [Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/), um serviço gratuito da Cloudflare que não garante disponibilidade e atende até 200 pedidos ao mesmo tempo. Com o link fora do ar, use uma VPN.
+
+### Jogadores remotos: VPN (alternativa)
+
+A VPN cria uma rede virtual compartilhada entre os computadores, e o convite é o endereço da rede local.
 
 #### Radmin VPN (recomendado)
 
@@ -69,11 +84,13 @@ O Hamachi é gratuito para até 5 usuários e serve a grupos pequenos. O Tailsca
 
 ## Amigos não conseguem entrar?
 
-Se o link abre no seu computador mas não abre no dos amigos, o firewall do Windows costuma ser o motivo. Ele bloqueia conexões que chegam de fora, e o simulador precisa recebê-las:
+Se o endereço da rede local ou da VPN abre no seu computador mas não abre no dos amigos, o firewall do Windows costuma ser o motivo. Ele bloqueia conexões que chegam de fora, e o simulador precisa recebê-las:
 
 - Na primeira abertura, o Windows pergunta se o app pode se comunicar na rede. Marque **Redes privadas** (e **Redes públicas** se a VPN aparecer como pública).
 - Se você negou sem querer, abra o **Firewall do Windows Defender**, vá em **Permitir um aplicativo** e marque o simulador, ou libere a porta `8000` (a de `[server] port` no `config.toml`) para conexões de entrada.
 - Confira também se vocês estão na mesma rede ou na mesma VPN: o terminal do host lista todas as interfaces detectadas, com o endereço de cada uma.
+
+O link pela internet não depende da liberação no firewall. Se a faixa mostrar que ele falhou, leia o motivo, clique em **Tentar de novo** e, persistindo, use uma VPN.
 
 ## Escolher a VPN no `config.toml`
 
@@ -81,7 +98,6 @@ O simulador detecta sozinho a rede ativa e mostra o endereço da sala no lobby d
 
 ```toml
 [server]
-provider = "lan"
 port = 8000
 preferred_vpn = "radmin"
 ```
@@ -92,9 +108,9 @@ O `preferred_vpn` aceita `"radmin"`, `"hamachi"`, `"tailscale"` ou `"lan"`. Se a
 
 ![O convite da sala, com o link e o botão Copiar](/demo/screens/invite.png)
 
-Ao abrir a sala, a interface mostra um link copiável para facilitar o convite.
+Ao abrir a sala, a interface mostra o endereço da rede local pronto para copiar e, depois que o host o gera, o [link pela internet](#jogadores-remotos-link-pela-internet-recomendado) em outra linha.
 
-1. Clique em **Copiar**, ao lado do endereço em **Convide pelo link**.
+1. Clique em **Copiar**, ao lado do endereço da rede local em **Convide pelo link**.
 2. O endereço completo é copiado, como `http://26.123.45.67:8000`.
 3. Mande o link por Discord, WhatsApp ou onde preferir.
 4. Os jogadores abrem o link no navegador para entrar na sala.

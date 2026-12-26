@@ -1,8 +1,9 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Users } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/shared/hooks/useAuth";
+import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import { useNotificationPreferences } from "@/shared/hooks/useNotificationPreferences";
 import { queryKeys } from "../lib/queryKeys";
@@ -13,12 +14,18 @@ import { ACHIEVEMENT_TOASTER_ID } from "./achievement-toaster";
 
 const ACHIEVEMENT_TOAST_MS = 10_000;
 
+// As telas que têm o quadro dos convites, onde a falha do link já aparece
+const INVITE_SCREENS = ["/lobby", "/settings"];
+
 /** Avisos do que acontece longe da tela atual, com atalho para ver. */
 export function GlobalNotifications() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const { isToastOn } = useNotificationPreferences();
-  const { logout } = useAuth();
+  const { session, logout } = useAuth();
+  // Montado também no login: a sala só se lê com a sessão aberta
+  const { data: settings } = useSimulationSettings({ enabled: session?.authenticated ?? false });
 
   useRealtime(
     "order_executed",
@@ -81,6 +88,19 @@ export function GlobalNotifications() {
     toast.warning("Tiraram você da sala", { description: "Entre de novo com o seu apelido para voltar." });
     void logout();
   });
+
+  // Quem está fora da rede perdeu o acesso: o host gera outro link em Configurações
+  useRealtime(
+    "tunnel_status_update",
+    ({ internet_state, error }) => {
+      if (internet_state !== "failed" || INVITE_SCREENS.includes(pathname)) return;
+      toast.warning("O link pela internet falhou", {
+        description: error,
+        action: { label: "Gerar outro", onClick: () => void navigate("/settings") },
+      });
+    },
+    settings?.permissions.includes("OPEN_TUNNEL") ?? false,
+  );
 
   // Conquista nova: o aviso no topo da janela (o sonner pausa a contagem com o mouse em cima) e a lista renovada
   useRealtime("achievement_unlocked", ({ achievements }) => {

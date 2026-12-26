@@ -28,6 +28,7 @@ from psycopg import sql
 
 from backend import config
 from backend.config.paths import user_data_dir
+from backend.core.child_process import end_with_this_process
 from backend.core.logger import TERMINAL
 from backend.core.utils import required, resource_path
 
@@ -65,7 +66,7 @@ def dist_dir() -> Path:
 
 
 def is_available() -> bool:
-    """Só o executável do Windows leva o servidor (D4)."""
+    """Só o executável do Windows leva o servidor embarcado."""
     dist = dist_dir()
     return (
         sys.platform == "win32"
@@ -203,7 +204,7 @@ class EmbeddedPostgres:
                 stderr=log,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
-        _end_with_this_process(self._process)
+        end_with_this_process(self._process.pid)
         self._wait_until_ready(port)
         return port
 
@@ -281,77 +282,8 @@ class EmbeddedPostgres:
         return "\n".join(text.splitlines()[-lines:])
 
 
-# Fica no módulo enquanto o processo vive: o Windows encerra o grupo quando o
-# último identificador do job fecha
-_job_handle: Any = None
-
 # Mantém o tratador de eventos do console vivo (o ctypes o libera se perder a referência)
 _console_handler: Any = None
-
-
-def _end_with_this_process(process: subprocess.Popen[bytes]) -> None:
-    """Põe o processo num Job Object que o Windows encerra junto com este processo."""
-    if sys.platform != "win32":
-        return
-
-    class BasicLimits(ctypes.Structure):
-        _fields_ = [
-            ("PerProcessUserTimeLimit", ctypes.c_int64),
-            ("PerJobUserTimeLimit", ctypes.c_int64),
-            ("LimitFlags", wintypes.DWORD),
-            ("MinimumWorkingSetSize", ctypes.c_size_t),
-            ("MaximumWorkingSetSize", ctypes.c_size_t),
-            ("ActiveProcessLimit", wintypes.DWORD),
-            ("Affinity", ctypes.c_size_t),
-            ("PriorityClass", wintypes.DWORD),
-            ("SchedulingClass", wintypes.DWORD),
-        ]
-
-    class ExtendedLimits(ctypes.Structure):
-        _fields_ = [
-            ("BasicLimitInformation", BasicLimits),
-            ("IoInfo", ctypes.c_uint64 * 6),
-            ("ProcessMemoryLimit", ctypes.c_size_t),
-            ("JobMemoryLimit", ctypes.c_size_t),
-            ("PeakProcessMemoryUsed", ctypes.c_size_t),
-            ("PeakJobMemoryUsed", ctypes.c_size_t),
-        ]
-
-    global _job_handle
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel32.CreateJobObjectW.restype = wintypes.HANDLE
-    kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
-    kernel32.SetInformationJobObject.argtypes = [
-        wintypes.HANDLE,
-        ctypes.c_int,
-        ctypes.c_void_p,
-        wintypes.DWORD,
-    ]
-
-    job_object_extended_limit_information = 9
-    kill_on_job_close = 0x2000
-    if _job_handle is None:
-        _job_handle = kernel32.CreateJobObjectW(None, None)
-        limits = ExtendedLimits()
-        limits.BasicLimitInformation.LimitFlags = kill_on_job_close
-        kernel32.SetInformationJobObject(
-            _job_handle,
-            job_object_extended_limit_information,
-            ctypes.byref(limits),
-            ctypes.sizeof(limits),
-        )
-    process_set_quota, process_terminate = 0x0100, 0x0001
-    kernel32.OpenProcess.restype = wintypes.HANDLE
-    process_handle = kernel32.OpenProcess(
-        process_set_quota | process_terminate, False, process.pid
-    )
-    assigned = process_handle and kernel32.AssignProcessToJobObject(
-        _job_handle, process_handle
-    )
-    if process_handle:
-        kernel32.CloseHandle(process_handle)
-    if not assigned:
-        logger.warning("O servidor embarcado não ficou preso a este processo")
 
 
 def _stop_on_console_events(server: EmbeddedPostgres) -> None:

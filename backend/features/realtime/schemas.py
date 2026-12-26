@@ -107,6 +107,7 @@ from backend.core.dto.treasury import (
     TreasuryHistoryPointDTO,
     TreasuryPositionDTO,
 )
+from backend.core.dto.tunnel_status import TunnelStatusDTO
 from backend.core.enum import (
     CampaignActionKind,
     CreditGrade,
@@ -849,3 +850,4 @@ class RealtimeEventCatalog(BaseDTO):
     strategy_orders: StrategyOrdersEventDTO
     candle_challenge_state: CandleChallengeStateDTO
     candle_challenge_notice: ChallengeNoticeEventDTO
+    tunnel_status_update: TunnelStatusDTO

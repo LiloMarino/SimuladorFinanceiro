@@ -2,11 +2,10 @@ import logging
 import tomllib
 
 import tomli_w
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel
 
 from backend.config.paths import app_files_dir
 from backend.features.tunnel.network_utils.network_types import NetworkType
-from backend.features.tunnel.providers import AVAILABLE_PROVIDERS
 
 logger = logging.getLogger(__name__)
 
@@ -40,18 +39,7 @@ class HostConfig(BaseModel):
 
 class ServerConfig(BaseModel):
     port: int = 8000
-    provider: str = "lan"
     preferred_vpn: NetworkType | None = None
-
-    @field_validator("provider")
-    @classmethod
-    def validate_provider(cls, v: str) -> str:
-        if v not in AVAILABLE_PROVIDERS:
-            available = ", ".join(AVAILABLE_PROVIDERS.keys())
-            raise ValueError(
-                f"Provider '{v}' não é válido. Providers disponíveis: {available}"
-            )
-        return v
 
 
 class LoggingConfig(BaseModel):

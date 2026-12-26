@@ -5646,8 +5646,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Iniciar túnel
-         * @description Inicia o túnel de rede para exposição da API (apenas o host pode executar).
+         * Gerar o link pela internet
+         * @description Começa a gerar o link pela internet e responde na hora (apenas o host). O andamento chega por `tunnel_status_update`.
          */
         post: operations["start_tunnel_api_tunnel_start_post"];
         delete?: never;
@@ -5666,8 +5666,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Parar túnel
-         * @description Encerra o túnel de rede (apenas o host pode executar).
+         * Desligar o link pela internet
+         * @description Desliga o link pela internet ou cancela a geração (apenas o host).
          */
         post: operations["stop_tunnel_api_tunnel_stop_post"];
         delete?: never;
@@ -5684,8 +5684,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Obter status do túnel
-         * @description Retorna o status atual do túnel (ativo/inativo, URL, provider configurado).
+         * Convites da sala
+         * @description O endereço na rede local e o estado do link pela internet.
          */
         get: operations["get_tunnel_status_api_tunnel_status_get"];
         put?: never;
@@ -17210,6 +17210,7 @@ export interface components {
             strategy_orders: components["schemas"]["StrategyOrdersEventDTO"];
             candle_challenge_state: components["schemas"]["CandleChallengeStateDTO"];
             candle_challenge_notice: components["schemas"]["ChallengeNoticeEventDTO"];
+            tunnel_status_update: components["schemas"]["TunnelStatusDTO"];
         };
         /**
          * RedeemBracketDTO
@@ -20719,12 +20720,19 @@ export interface components {
         TriggerDirection: "fall" | "rise";
         /** TunnelStatusDTO */
         TunnelStatusDTO: {
-            /** Active */
-            active: boolean;
-            /** Url */
-            url: string | null;
-            /** Provider */
-            provider: string | null;
+            /** Lan Url */
+            lan_url: string | null;
+            /**
+             * Internet State
+             * @enum {string}
+             */
+            internet_state: "off" | "downloading" | "connecting" | "online" | "failed";
+            /** Internet Url */
+            internet_url: string | null;
+            /** Download Percent */
+            download_percent: number | null;
+            /** Error */
+            error: string | null;
         };
         /** @enum {string} */
         TurnoverStyle: "Segura" | "Moderado" | "Ativo" | "Muito ativo";
