@@ -106,7 +106,7 @@ export function futureMovement(perPercent: string, quantity: string) {
   return `ganha ${displayMoney(Math.abs(Number(perPercent)))} a cada 1% de ${direction}`;
 }
 
-/** O nome de um encerramento: "PETR4 · Put de R$ 28,50" ou "Mini da bolsa". */
+/** O nome de um encerramento: "PETR4 · Put de R$ 28,50" ou "Mini da bolsa"; o código vai ao lado. */
 export function closedTitle(closed: Pick<ClosedDerivative, "ticker" | "kind" | "strike" | "contract">) {
   if (closed.contract !== null) return FUTURE_CONTRACT_TEXT[closed.contract].name;
   return `${closed.ticker} · ${optionName(closed.kind!, closed.strike!)}`;
@@ -153,8 +153,8 @@ export function closedToast(closed: ClosedDerivative, fund: string | null) {
   const owner = fund === null ? "" : `Na ${fund}: `;
   const subject =
     closed.contract !== null
-      ? `${fund === null ? "o seu" : "o"} ${FUTURE_CONTRACT_TEXT[closed.contract].one}`
-      : `${fund === null ? "a sua" : "a"} ${OPTION_KIND_LABELS[closed.kind!].toLowerCase()} de ${displayMoney(closed.strike!)} de ${closed.ticker}`;
+      ? `${fund === null ? "o seu" : "o"} ${FUTURE_CONTRACT_TEXT[closed.contract].one} (${closed.code})`
+      : `${fund === null ? "a sua" : "a"} ${OPTION_KIND_LABELS[closed.kind!].toLowerCase()} de ${displayMoney(closed.strike!)} de ${closed.ticker} (${closed.code})`;
   const sentence = subject.charAt(0).toUpperCase() + subject.slice(1);
   const title = closed.expired ? `${owner}${sentence} venceu` : `${owner}O jogo fechou ${subject}`;
   const result = `Resultado: ${displaySignedMoney(closed.result)}.`;

@@ -130,6 +130,7 @@ class EventRepository:
                 event_date=row.event_date,
                 life_event_key=row.life_event_key,
                 ticker=ticker,
+                derivative_code=row.derivative_code,
                 quantity=row.quantity,
                 covered_type=CashflowEventType(row.covered_type)
                 if row.covered_type
@@ -317,6 +318,7 @@ class EventRepository:
                     "stock_id": stock_ids[e.simulation_id, e.ticker]
                     if e.ticker
                     else None,
+                    "derivative_code": e.derivative_code,
                     "quantity": e.quantity,
                     "covered_type": e.covered_type.value if e.covered_type else None,
                     "property_id": e.property_detail.id if e.property_detail else None,

@@ -19369,6 +19369,8 @@ export interface components {
             balance_after: string;
             /** Ticker */
             ticker: string | null;
+            /** Derivative Code */
+            derivative_code: string | null;
             asset_class: components["schemas"]["AssetClass"] | null;
             /** Quantity */
             quantity: string | null;

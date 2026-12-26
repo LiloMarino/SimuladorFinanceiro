@@ -527,6 +527,7 @@ class SimulationEngine:
         covered_type: CashflowEventType | None = None,
         property_detail: PropertyDetailDTO | None = None,
         profession_detail: ProfessionDetailDTO | None = None,
+        derivative_code: str | None = None,
     ) -> None:
         with self._lock:
             self._cash[client_id] += delta
@@ -546,6 +547,7 @@ class SimulationEngine:
                 covered_type=covered_type,
                 property_detail=property_detail,
                 profession_detail=profession_detail,
+                derivative_code=derivative_code,
             )
         )
         audience, account = self.audience(client_id)
@@ -639,10 +641,13 @@ class SimulationEngine:
         client_id: UUID,
         delta: Decimal,
         event_type: CashflowEventType,
+        code: str,
         ticker: str | None,
     ) -> None:
-        """Movimento de caixa de uma opção (com o ativo) ou de um contrato futuro."""
-        self._move_cash(client_id, delta, event_type, ticker=ticker)
+        """Movimento de caixa de uma opção (com o ativo) ou de um contrato futuro, com o código dele."""
+        self._move_cash(
+            client_id, delta, event_type, ticker=ticker, derivative_code=code
+        )
 
     def record_leverage(
         self,

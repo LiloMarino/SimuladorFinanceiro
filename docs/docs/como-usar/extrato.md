@@ -18,7 +18,7 @@ Os lançamentos vêm do mais novo para o mais antigo, agrupados por dia ("15/03/
 |---|---|
 | **Data** | O dia do pregão em que o dinheiro mexeu |
 | **Lançamento** | O que aconteceu, como "Compra de 100 ações", "Venda de 50 cotas" ou "Salário" |
-| **Ativo** | O ticker, quando o lançamento é de um ativo |
+| **Ativo** | O ticker, quando o lançamento é de um ativo; na opção e no contrato futuro, o código dele (`PETRL275`, `WINZ26`), com a ação da opção embaixo |
 | **Tipo** | Um selo com o grupo do lançamento |
 | **Valor** | Em verde o que entrou no caixa, em vermelho o que saiu |
 | **Saldo depois** | O caixa logo depois daquele lançamento |
@@ -60,7 +60,7 @@ Acima da tabela, quatro números seguem os filtros: **Entrou** (o dinheiro que c
 
 Os filtros ficam na coluna da esquerda. Cada bloco tem o seu **limpar**, e **Limpar todos os filtros** fica no fim da coluna.
 
-O bloco **Período** aceita um mês, escolhido na lista **Escolher um mês**, ou um intervalo livre nos campos **De** e **Até**. O bloco **Entrou ou saiu** alterna entre **Tudo**, **Entradas** e **Saídas**. O bloco **Tipo** lista os grupos com os seus subtipos, como Compras, Vendas e Reservas dentro de Negociação: marcar o grupo marca todos os subtipos, marcar só alguns deixa o grupo parcialmente marcado, e sem nenhum marcado vale todos os tipos. O bloco **Ativo** tem uma busca pelo ticker e a opção **Sem ativo**, para o que não é de nenhum ativo, como salário, renda fixa e imposto. Ao lado de cada tipo e de cada ativo aparece quantos lançamentos ele tem.
+O bloco **Período** aceita um mês, escolhido na lista **Escolher um mês**, ou um intervalo livre nos campos **De** e **Até**. O bloco **Entrou ou saiu** alterna entre **Tudo**, **Entradas** e **Saídas**. O bloco **Tipo** lista os grupos com os seus subtipos, como Compras, Vendas e Reservas dentro de Negociação: marcar o grupo marca todos os subtipos, marcar só alguns deixa o grupo parcialmente marcado, e sem nenhum marcado vale todos os tipos. O bloco **Ativo** tem uma busca pelo ticker ou pelo código, em que marcar a ação traz também as opções dela, e a opção **Sem ativo**, para o que não é de nenhum ativo, como salário, renda fixa e imposto. Ao lado de cada tipo e de cada ativo aparece quantos lançamentos ele tem.
 
 Se nada passa pelos filtros, a tabela diz "Nenhum lançamento passa pelos filtros. Afrouxe um deles para ver mais."
 

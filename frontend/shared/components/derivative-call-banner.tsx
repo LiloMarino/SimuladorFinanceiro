@@ -16,8 +16,8 @@ export function DerivativeCallBanner({ calls }: { calls: DerivativeCall[] }) {
         Tenha esse dinheiro no caixa até a abertura de {displayDayMonth(call.deadline)}, ou o jogo fecha{" "}
         {call.contract !== null
           ? `o seu ${FUTURE_CONTRACT_TEXT[call.contract].one}`
-          : `a sua ${OPTION_KIND_LABELS[call.kind!].toLowerCase()} de ${call.ticker}`}
-        .
+          : `a sua ${OPTION_KIND_LABELS[call.kind!].toLowerCase()} de ${call.ticker}`}{" "}
+        ({call.code}).
       </AlertDescription>
     </Alert>
   ));

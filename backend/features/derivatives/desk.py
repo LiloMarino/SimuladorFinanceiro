@@ -503,7 +503,7 @@ class DerivativesDesk:
         left = plan.missing if shortfall else ZERO
 
         if plan.guarantee_change < 0:
-            self._release(client_id, -plan.guarantee_change)
+            self._release(client_id, plan.code, -plan.guarantee_change)
         if option:
             if plan.cash:
                 kind = (
@@ -511,20 +511,21 @@ class DerivativesDesk:
                     if plan.cash < 0
                     else CashflowEventType.OPTION_SELL
                 )
-                self._move(client_id, plan.cash, kind, ticker)
+                self._move(client_id, plan.code, plan.cash, kind, ticker)
         elif plan.cash > 0:
-            self._move(client_id, plan.cash, CashflowEventType.FUTURE_GAIN)
+            self._move(client_id, plan.code, plan.cash, CashflowEventType.FUTURE_GAIN)
         elif plan.cash < 0:
             guarantee_left = guarantee + min(plan.guarantee_change, ZERO)
             released, _ = self._charge(
                 client_id,
+                plan.code,
                 -plan.cash,
                 CashflowEventType.FUTURE_LOSS,
                 guarantee=guarantee_left,
             )
             plan = plan._replace(guarantee_change=plan.guarantee_change - released)
         if plan.guarantee_change > 0:
-            self._lock_guarantee(client_id, plan.guarantee_change)
+            self._lock_guarantee(client_id, plan.code, plan.guarantee_change)
 
         event_type = (
             DerivativeEventType.OPTION_TRADE
@@ -575,24 +576,28 @@ class DerivativesDesk:
     def _move(
         self,
         client_id: UUID,
+        code: str,
         delta: Decimal,
         kind: CashflowEventType,
         ticker: str | None = None,
     ) -> None:
-        self._engine.move_derivative_cash(client_id, delta, kind, ticker)
+        self._engine.move_derivative_cash(client_id, delta, kind, code, ticker)
 
-    def _lock_guarantee(self, client_id: UUID, amount: Decimal) -> None:
-        self._move(client_id, -amount, CashflowEventType.DERIVATIVE_GUARANTEE_LOCK)
+    def _lock_guarantee(self, client_id: UUID, code: str, amount: Decimal) -> None:
+        self._move(
+            client_id, code, -amount, CashflowEventType.DERIVATIVE_GUARANTEE_LOCK
+        )
 
-    def _release(self, client_id: UUID, amount: Decimal) -> None:
+    def _release(self, client_id: UUID, code: str, amount: Decimal) -> None:
         if amount:
             self._move(
-                client_id, amount, CashflowEventType.DERIVATIVE_GUARANTEE_RELEASE
+                client_id, code, amount, CashflowEventType.DERIVATIVE_GUARANTEE_RELEASE
             )
 
     def _charge(
         self,
         client_id: UUID,
+        code: str,
         amount: Decimal,
         kind: CashflowEventType,
         ticker: str | None = None,
@@ -607,9 +612,9 @@ class DerivativesDesk:
         self._engine.cover_before_debit(client_id, amount, kind)
         missing = amount - max(self._engine.get_cash(client_id), ZERO)
         released = max(min(guarantee, missing), ZERO)
-        self._release(client_id, released)
+        self._release(client_id, code, released)
         unpaid = max(amount - max(self._engine.get_cash(client_id), ZERO), ZERO)
-        self._move(client_id, -amount, kind, ticker)
+        self._move(client_id, code, -amount, kind, ticker)
         return released, unpaid
 
     def _record(
@@ -686,7 +691,7 @@ class DerivativesDesk:
             DerivativeEventType.OPTION_EXPIRY,
             DerivativeEventType.FUTURE_EXPIRY,
         )
-        self._release(client_id, guarantee)
+        self._release(client_id, state.code, guarantee)
         if key.contract is None:
             unit = price
             if expired:
@@ -714,9 +719,9 @@ class DerivativesDesk:
             result = cents((price * quantity - cost) * key.multiplier)
             ticker = None
         if cash > 0:
-            self._move(client_id, cash, gain_kind, ticker)
+            self._move(client_id, state.code, cash, gain_kind, ticker)
         elif cash < 0:
-            self._charge(client_id, -cash, loss_kind, ticker)
+            self._charge(client_id, state.code, -cash, loss_kind, ticker)
         self._record(
             client_id,
             key,
@@ -905,9 +910,9 @@ class DerivativesDesk:
             self.force_close(client_id, state, opening=True)
             return
         if need > 0:
-            self._lock_guarantee(client_id, need)
+            self._lock_guarantee(client_id, state.code, need)
         else:
-            self._release(client_id, -need)
+            self._release(client_id, state.code, -need)
         self._record(
             client_id,
             state.key,
@@ -963,10 +968,11 @@ class DerivativesDesk:
         cash = cents(change * state.key.multiplier)
         released = unpaid = ZERO
         if cash > 0:
-            self._move(client_id, cash, CashflowEventType.FUTURE_GAIN)
+            self._move(client_id, state.code, cash, CashflowEventType.FUTURE_GAIN)
         elif cash < 0:
             released, unpaid = self._charge(
                 client_id,
+                state.code,
                 -cash,
                 CashflowEventType.FUTURE_LOSS,
                 guarantee=state.guarantee,
@@ -1003,7 +1009,7 @@ class DerivativesDesk:
         difference = self._required_guarantee(state, price) - state.guarantee
         locked = missing = ZERO
         if difference < 0:
-            self._release(client_id, -difference)
+            self._release(client_id, state.code, -difference)
             locked = difference
         elif difference > 0:
             self._engine.cover_before_debit(
@@ -1011,7 +1017,7 @@ class DerivativesDesk:
             )
             locked = min(max(self._engine.get_cash(client_id), ZERO), difference)
             if locked:
-                self._lock_guarantee(client_id, locked)
+                self._lock_guarantee(client_id, state.code, locked)
             missing = difference - locked
         # A perda do acerto que o caixa não cobriu entra na chamada da posição
         missing += min(unpaid, max(-self._engine.get_cash(client_id), ZERO))

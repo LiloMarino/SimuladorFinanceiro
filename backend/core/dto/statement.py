@@ -18,6 +18,8 @@ class StatementRowDTO(BaseDTO):
     # O caixa da carteira depois deste lançamento, somando todos os anteriores
     balance_after: Decimal
     ticker: str | None
+    # O código da opção ou do contrato futuro; nulo nos lançamentos que não vêm de um
+    derivative_code: str | None
     asset_class: AssetClass | None
     quantity: Decimal | None
     # O nome do imprevisto, nos lançamentos que vêm de um
@@ -54,6 +56,7 @@ class StatementTypeCountDTO(BaseDTO):
 
 
 class StatementAssetCountDTO(BaseDTO):
+    # O ticker do ativo, ou o código da opção ou do contrato futuro
     ticker: str
     count: int
 

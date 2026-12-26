@@ -288,6 +288,16 @@ OPTION_CASH_TYPES = frozenset(
     }
 )
 
+# Os lançamentos de opções e de contratos futuros, que citam o código do contrato
+DERIVATIVE_CASH_TYPES = OPTION_CASH_TYPES | frozenset(
+    {
+        CashflowEventType.DERIVATIVE_GUARANTEE_LOCK,
+        CashflowEventType.DERIVATIVE_GUARANTEE_RELEASE,
+        CashflowEventType.FUTURE_GAIN,
+        CashflowEventType.FUTURE_LOSS,
+    }
+)
+
 # Os lançamentos que citam o ativo sem quantidade: o provento, a opção, o livro da operação
 # alavancada e as marcas do corte forçado
 CASHFLOW_TYPES_WITH_ASSET_ONLY = (

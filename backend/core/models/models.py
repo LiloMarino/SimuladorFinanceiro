@@ -46,6 +46,7 @@ from backend.core.enum import (
     CASHFLOW_TYPES_WITH_QUANTITY,
     CREDIT_TYPES_WITH_INSTALLMENT,
     CREDIT_TYPES_WITH_PREPAYMENT_MODE,
+    DERIVATIVE_CASH_TYPES,
     PLAYER_KINDS_WITH_COLOR,
     PLAYER_KINDS_WITH_OWN_NICKNAME,
     PLAYER_KINDS_WITH_USER,
@@ -652,6 +653,11 @@ class EventCashflow(Base):
             f"(profession_action IS NOT NULL) = ({_in('event_type', CASHFLOW_TYPES_WITH_PROFESSION_ACTION)})",
             name="event_cashflow_profession_action_by_type_check",
         ),
+        # O código do contrato vem só nos lançamentos de opções e futuros
+        CheckConstraint(
+            f"derivative_code IS NULL OR {_in('event_type', DERIVATIVE_CASH_TYPES)}",
+            name="event_cashflow_derivative_code_by_type_check",
+        ),
         # O imóvel, o aluguel e a taxa do IGP-M vêm só nas ações do Locador que os têm
         CheckConstraint(
             f"((property_id IS NOT NULL) = {_filled_in('profession_action', PROPERTY_ACTIONS)})"
@@ -697,6 +703,8 @@ class EventCashflow(Base):
     )
     # O ativo de que veio o dividendo; nulo nos eventos que não vêm de um ativo
     stock_id: Mapped[int | None] = mapped_column(Integer)
+    # O código da opção ou do contrato futuro que moveu o caixa; nulo nos outros lançamentos
+    derivative_code: Mapped[str | None] = mapped_column(Text)
     event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # Quantos papéis a compra, a venda ou a subscrição moveu; nulo nos outros lançamentos
     quantity: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 8))

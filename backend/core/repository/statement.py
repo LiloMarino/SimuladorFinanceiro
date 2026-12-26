@@ -100,6 +100,7 @@ def _ledger(
         EventCashflow.quantity,
         EventCashflow.life_event_key.label("life_event_key"),
         EventCashflow.stock_id,
+        EventCashflow.derivative_code,
         delta.label("delta"),
         _monthly().label("monthly"),
     ).where(
@@ -111,8 +112,18 @@ def _ledger(
     return query.subquery()
 
 
+def _without_asset(rows: Subquery) -> ColumnElement[bool]:
+    """A linha não cita ativo nem contrato."""
+    return and_(rows.c.stock_id.is_(None), rows.c.derivative_code.is_(None))
+
+
 def _where(chosen: StatementFilter, ledger: Subquery) -> list[ColumnElement[bool]]:
-    """O filtro sobre as colunas do livro; o ativo vem do join com `Stock`."""
+    """
+    O filtro sobre as colunas do livro; o ativo vem do join com `Stock`.
+
+    Cada nome em `tickers` alcança o ativo e o contrato que se chamam assim: a opção aparece
+    pela ação dela e pelo próprio código.
+    """
     columns = ledger.c
     conditions: list[ColumnElement[bool]] = []
     if chosen.start is not None:
@@ -128,8 +139,9 @@ def _where(chosen: StatementFilter, ledger: Subquery) -> list[ColumnElement[bool
     asset_conditions: list[ColumnElement[bool]] = []
     if chosen.tickers:
         asset_conditions.append(Stock.ticker.in_(chosen.tickers))
+        asset_conditions.append(columns.derivative_code.in_(chosen.tickers))
     if chosen.without_asset:
-        asset_conditions.append(columns.stock_id.is_(None))
+        asset_conditions.append(_without_asset(ledger))
     if asset_conditions:
         conditions.append(or_(*asset_conditions))
     return conditions
@@ -177,6 +189,7 @@ def _grouped(
         columns.quantity,
         columns.life_event_key,
         columns.stock_id,
+        columns.derivative_code,
         columns.monthly,
         group_key.label("key"),
         Stock.ticker,
@@ -300,6 +313,7 @@ class StatementRepository:
                     delta=row.delta,
                     balance_after=row.balance_after,
                     ticker=row.ticker,
+                    derivative_code=row.derivative_code,
                     asset_class=AssetClass(row.asset_class)
                     if row.asset_class
                     else None,
@@ -354,15 +368,20 @@ class StatementRepository:
         by_type = session.execute(
             select(rows.c.event_type, func.count()).group_by(rows.c.event_type)
         ).all()
-        by_asset = session.execute(
-            select(rows.c.ticker, func.count())
-            .where(rows.c.ticker.is_not(None))
-            .group_by(rows.c.ticker)
-            .order_by(rows.c.ticker)
-        ).all()
+        # Os ativos vêm antes dos contratos, cada lista em ordem alfabética
+        by_asset = [
+            pair
+            for column in (rows.c.ticker, rows.c.derivative_code)
+            for pair in session.execute(
+                select(column, func.count())
+                .where(column.is_not(None))
+                .group_by(column)
+                .order_by(column)
+            ).all()
+        ]
         without_asset, first, last = session.execute(
             select(
-                func.count().filter(rows.c.stock_id.is_(None)),
+                func.count().filter(_without_asset(rows)),
                 func.min(rows.c.event_date),
                 func.max(rows.c.event_date),
             ).select_from(rows)

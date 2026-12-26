@@ -27,6 +27,8 @@ class CashflowEventDTO(PortfolioEventDTO):
     life_event_key: str | None = None
     # O ativo de que veio o dividendo; nulo nos eventos que não vêm de um ativo
     ticker: str | None = None
+    # O código da opção ou do contrato futuro que moveu o caixa; nulo nos outros lançamentos
+    derivative_code: str | None = None
     # Quantos papéis a compra, a venda ou a subscrição moveu; nulo nos outros lançamentos
     quantity: Decimal | None = None
     # No resgate automático, o tipo do débito que ele cobriu (aluguel, juro, imposto...); nulo nos outros lançamentos

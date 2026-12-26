@@ -113,7 +113,7 @@ describe("a conta de um encerramento", () => {
     expect(plain(closedSentence(forced))).toBe(
       "O jogo fechou a posição: recomprada a R$ 2,00: 200 opções = R$ 400,00 pagos. Você tinha recebido R$ 118,00.",
     );
-    expect(plain(closedToast(forced, null).title)).toBe("O jogo fechou a sua call de R$ 27,50 de PETR4");
+    expect(plain(closedToast(forced, null).title)).toBe("O jogo fechou a sua call de R$ 27,50 de PETR4 (PETRL275)");
   });
 
   it("o corte por falta de caixa diz a causa", () => {
@@ -136,7 +136,7 @@ describe("a conta de um encerramento", () => {
 
   it("o aviso do vencimento na gestora leva o nome dela", () => {
     const { title, description } = closedToast(EXPIRED_CALL, "Alpha");
-    expect(plain(title)).toBe("Na Alpha: A call de R$ 27,50 de PETR4 venceu");
+    expect(plain(title)).toBe("Na Alpha: A call de R$ 27,50 de PETR4 (PETRL275) venceu");
     expect(plain(description)).toContain("Resultado: R$ 54,00.");
   });
 });

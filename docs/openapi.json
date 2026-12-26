@@ -56789,6 +56789,17 @@
             ],
             "title": "Ticker"
           },
+          "derivative_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derivative Code"
+          },
           "asset_class": {
             "anyOf": [
               {
@@ -56843,6 +56854,7 @@
           "delta",
           "balance_after",
           "ticker",
+          "derivative_code",
           "asset_class",
           "quantity",
           "detail",

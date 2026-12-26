@@ -40,6 +40,20 @@ function Amount({ row }: { row: StatementRow }) {
   );
 }
 
+/** O ativo da linha; na opção e no contrato futuro, o código dele, com a ação da opção embaixo. */
+function AssetName({ row }: { row: StatementRow }) {
+  const name = row.derivative_code ?? row.ticker;
+  if (name === null) return <span className="text-muted-foreground">—</span>;
+  return (
+    <>
+      <span className="font-semibold">{name}</span>
+      {row.derivative_code !== null && row.ticker !== null && (
+        <span className="block text-xs text-muted-foreground">de {row.ticker}</span>
+      )}
+    </>
+  );
+}
+
 function StatementLine({ row }: { row: StatementRow }) {
   const note = noCashNote(row);
   return (
@@ -53,11 +67,7 @@ function StatementLine({ row }: { row: StatementRow }) {
         {note && <span className="block text-xs text-muted-foreground">{note}</span>}
       </TableCell>
       <TableCell>
-        {row.ticker ? (
-          <span className="font-semibold">{row.ticker}</span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )}
+        <AssetName row={row} />
       </TableCell>
       <TableCell>
         <Badge variant="secondary">{STATEMENT_GROUP_LABELS[typeGroup(row.event_type)]}</Badge>

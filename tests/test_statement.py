@@ -39,6 +39,7 @@ def _entry(
     ticker: str | None = None,
     quantity: str | None = None,
     covered_type: CashflowEventType | None = None,
+    derivative_code: str | None = None,
 ) -> CashflowEventDTO:
     return CashflowEventDTO(
         simulation_id=simulation_id,
@@ -49,6 +50,7 @@ def _entry(
         ticker=ticker,
         quantity=Decimal(quantity) if quantity else None,
         covered_type=covered_type,
+        derivative_code=derivative_code,
     )
 
 
@@ -288,6 +290,49 @@ def test_cash_row_without_an_asset_has_no_ticker_or_quantity(match: Match):
     row = next(r for r in _page(match).items if r.event_type is Kind.CAPITAL_INCOME)
 
     assert (row.ticker, row.quantity, row.delta) == (None, None, Decimal("200"))
+
+
+def test_the_option_answers_by_its_stock_and_by_its_code_and_the_future_by_its_code(
+    match: Match,
+):
+    simulation_id, mine, _ = match
+    repository.event.insert_many(
+        [
+            _entry(
+                simulation_id,
+                mine,
+                THURSDAY,
+                Kind.OPTION_BUY,
+                "80",
+                "ABCD",
+                derivative_code="ABCDA275",
+            ),
+            _entry(
+                simulation_id,
+                mine,
+                THURSDAY,
+                Kind.FUTURE_GAIN,
+                "40",
+                derivative_code="WINZ26",
+            ),
+        ]
+    )
+
+    option = _page(match, StatementFilter(tickers=["ABCDA275"])).items
+    future = _page(match, StatementFilter(tickers=["WINZ26"])).items
+    facets = repository.statement.facets(simulation_id, mine)
+
+    assert [(r.ticker, r.derivative_code) for r in option] == [("ABCD", "ABCDA275")]
+    assert [(r.ticker, r.derivative_code) for r in future] == [(None, "WINZ26")]
+    assert Kind.OPTION_BUY in _types(match, StatementFilter(tickers=["ABCD"]))
+    assert _page(match, StatementFilter(without_asset=True)).total == 3
+    assert [(a.ticker, a.count) for a in facets.assets] == [
+        ("ABCD", 4),
+        ("WXYZ", 1),
+        ("ABCDA275", 1),
+        ("WINZ26", 1),
+    ]
+    assert facets.without_asset == 3
 
 
 def test_trade_keeps_its_quantity(match: Match):

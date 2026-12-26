@@ -18,6 +18,7 @@ function row(overrides: Partial<StatementRow>): StatementRow {
     quantity: "100",
     detail: null,
     sessions: null,
+    derivative_code: null,
     ...overrides,
   };
 }

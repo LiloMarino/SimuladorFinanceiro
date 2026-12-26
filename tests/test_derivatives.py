@@ -173,9 +173,9 @@ def _control(sim: Simulation, ana: PlayerDTO, monkeypatch: pytest.MonkeyPatch) -
     moves: list[tuple[UUID, Decimal, CashflowEventType]] = []
     original = sim._engine.move_derivative_cash
 
-    def record(client_id, delta, kind, ticker):
+    def record(client_id, delta, kind, code, ticker):
         moves.append((client_id, delta, kind))
-        original(client_id, delta, kind, ticker)
+        original(client_id, delta, kind, code, ticker)
 
     monkeypatch.setattr(sim._engine, "move_derivative_cash", record)
     return Match(sim, ana, prices, moves)

@@ -30,7 +30,10 @@ export function ClosedDerivatives({ closed }: { closed: DerivativePositions["clo
               <TableRow key={`${item.code}-${item.closed_on}-${index}`}>
                 <TableCell wrap>
                   <span className="grid">
-                    <span className="font-semibold">{closedTitle(item)}</span>
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-semibold">{closedTitle(item)}</span>
+                      <span className="font-mono text-xs text-muted-foreground">{item.code}</span>
+                    </span>
                     <span className="text-xs text-muted-foreground">{closedSentence(item)}</span>
                   </span>
                 </TableCell>

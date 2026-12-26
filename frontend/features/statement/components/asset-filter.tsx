@@ -54,7 +54,7 @@ export function AssetFilter({ tickers, withoutAsset, facets, onChange }: AssetFi
       <Input
         fieldSize="sm"
         value={query}
-        placeholder="Buscar ticker…"
+        placeholder="Buscar ticker ou código…"
         aria-label="Buscar ativo"
         onChange={(event) => setQuery(event.target.value)}
       />

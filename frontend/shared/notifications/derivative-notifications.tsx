@@ -37,7 +37,7 @@ export function DerivativeNotifications() {
         ? FUTURE_CONTRACT_TEXT[call.contract].one
         : `${OPTION_KIND_LABELS[call.kind!].toLowerCase()} de ${call.ticker}`;
     toast.warning(`${fund === null ? "" : `Na ${fund}: `}Faltam ${displayMoney(call.amount)} no caixa`, {
-      description: `Sem esse dinheiro até a abertura de ${displayDayMonth(call.deadline)}, o jogo fecha a posição: ${subject}.`,
+      description: `Sem esse dinheiro até a abertura de ${displayDayMonth(call.deadline)}, o jogo fecha a posição: ${subject} (${call.code}).`,
       action: portfolioAction(account),
     });
   });
