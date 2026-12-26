@@ -12,7 +12,10 @@ from backend.core.enum import EquityEventType
 
 
 def traded_volume(trades: list[EquityEventDTO]) -> Decimal:
-    return sum((t.quantity * t.price for t in trades), Decimal(0))
+    """O volume é o do que se comprou e vendeu: integralização na gestora, fusão e desdobramento ficam de fora."""
+    return sum(
+        (t.quantity * t.price for t in trades if t.event_type.is_trade), Decimal(0)
+    )
 
 
 def turnover(

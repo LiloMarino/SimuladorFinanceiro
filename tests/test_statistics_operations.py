@@ -177,6 +177,17 @@ def test_turnover_and_monthly_volume():
     ]
 
 
+def test_the_traded_volume_counts_only_what_was_bought_and_sold():
+    """As cotas recebidas na integralização mudam de carteira sem negócio."""
+    trades = [
+        trade(JAN, EquityEventType.TRANSFER_IN, 1000, "100"),
+        trade(JAN, BUY, 100, "10"),
+        trade(FEB, SELL, 50, "20"),
+    ]
+
+    assert operations.traded_volume(trades) == Decimal("2000")
+
+
 def test_monthly_volume_covers_months_without_trades():
     """Março sem negócio entra zerado: o mapa de calor mostra o período inteiro."""
     march = date(2020, 3, 2)
