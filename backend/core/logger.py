@@ -38,11 +38,14 @@ EXPECTED_FAILURE_LOGGERS = ("yfinance",)
 TERMINAL = {"terminal": True}
 
 # Bibliotecas ficam em WARNING: o que elas dizem em INFO e DEBUG (consulta, pacote,
-# requisição) não é do app. Quem quiser ver uma delas sobe o nível aqui.
+# requisição) não é do app. Quem quiser ver uma delas sobe o nível aqui. O tempo real põe em
+# ERROR o logger `.server` que ainda não tem nível próprio, e por isso ele também está aqui.
 LIBRARY_LEVELS = {
     "sqlalchemy": logging.WARNING,
     "engineio": logging.WARNING,
+    "engineio.server": logging.WARNING,
     "socketio": logging.WARNING,
+    "socketio.server": logging.WARNING,
     "urllib3": logging.WARNING,
     "asyncio": logging.WARNING,
 }
