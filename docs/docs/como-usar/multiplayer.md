@@ -107,7 +107,7 @@ O `preferred_vpn` aceita `"radmin"`, `"hamachi"`, `"tailscale"` ou `"lan"`. Se a
 
 ## Link copiável na interface
 
-![O convite da sala, com o link e o botão Copiar](/demo/screens/invite.png)
+![O convite da sala, com o endereço da rede local, o botão Copiar e o botão que gera o link pela internet](/demo/screens/invite.png)
 
 Ao abrir a sala, a interface mostra o endereço da rede local pronto para copiar e, depois que o host o gera, o [link pela internet](#jogadores-remotos-link-pela-internet-recomendado) em outra linha.
 

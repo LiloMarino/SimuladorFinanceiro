@@ -16,7 +16,7 @@
 
 </div>
 
-O Simulador Financeiro é um jogo de investimentos inspirado em jogos de estratégia como Capitalism Lab e Victoria 3. Você recebe um capital, escolhe onde aplicar e acompanha o resultado enquanto o tempo da simulação passa, dia a dia, sobre os preços históricos da bolsa brasileira. Pode jogar sozinho, contra bots ou numa sala com amigos.
+O Simulador Financeiro é um jogo de investimentos inspirado em jogos de estratégia como Capitalism Lab e Victoria 3. Você recebe um capital, escolhe onde aplicar e acompanha o resultado enquanto o tempo da simulação passa, dia a dia, sobre os preços históricos da bolsa brasileira. Pode jogar sozinho, contra bots ou numa sala com amigos, de perto ou pela internet.
 
 Para começar, escolha um preset (Iniciante, Clássico ou Realista) ou monte as suas regras: o período, o saldo, o aporte e o [tipo de partida](https://lilomarino.github.io/SimuladorFinanceiro/referencia/tipos-de-partida). A partida pode ser clássica, até a data final; uma corrida até uma meta de patrimônio; viver de renda, com salário e despesas; uma disputa política entre partidos; ou uma guerra pelo controle das gestoras.
 
@@ -50,7 +50,7 @@ O backtest põe várias estratégias para jogar o mesmo mercado sem esperar o re
 
 ### E também
 
-- **[Multiplayer](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/multiplayer)**: um jogador abre a sala, os amigos entram pelo endereço dele, e todos jogam no mesmo tempo simulado.
+- **[Multiplayer](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/multiplayer)**: um jogador abre a sala e manda o link, da rede local ou da internet; os amigos entram pelo navegador, sem instalar nada, e todos jogam no mesmo tempo simulado.
 - **[Renda fixa](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/renda-fixa) e [Tesouro](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/tesouro)**: CDB, LCI, LCA e títulos públicos que rendem sobre CDI, Selic e IPCA.
 - **[Crédito](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/credito)**: empréstimos com juros conforme a sua nota de risco.
 - **[Gestoras](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/gestoras)**: funde a sua, venda cotas aos outros jogadores e defenda o controle na assembleia.

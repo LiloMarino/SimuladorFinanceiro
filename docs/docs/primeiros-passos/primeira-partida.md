@@ -75,7 +75,7 @@ Com os gestos na mão, é hora de uma partida de verdade. As seis cenas abaixo m
 
 ![Entrando no lobby, escolhendo um preset com o período na linha do tempo e iniciando a simulação](/demo/gifs/lobby.gif)
 
-Você entra com um apelido, configura as regras e inicia a simulação. Um preset aplica um conjunto de regras de uma vez, e a linha do tempo mostra o período que a partida percorre. Quem joga em grupo convida os amigos pelo link da sala.
+Você entra com um apelido, configura as regras e inicia a simulação. Um preset aplica um conjunto de regras de uma vez, e a linha do tempo mostra o período que a partida percorre. Quem joga em grupo convida os amigos pelo [link da sala](../como-usar/lobby.md#link-compartilhável), da rede local ou da internet.
 
 Detalhes em [Lobby](../como-usar/lobby.md) e [Multiplayer](../como-usar/multiplayer.md).
 
