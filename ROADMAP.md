@@ -90,9 +90,9 @@
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
-> **Objetivo:** Amigos de longe entram na sala por um link de convite, o servidor roda sem tela e com CORS certo, o app conta o que há de novo, e o README e a docs mostram o jogo pela internet.
+> **Objetivo:** Amigos de longe entram na sala por um link de convite, o servidor roda sem tela e com CORS certo, e o README e a docs mostram o jogo pela internet.
 >
-> **Serve:** N2, N14
+> **Serve:** N2, N25
 >
 > **Progresso:** 0/5 concluídos
 
