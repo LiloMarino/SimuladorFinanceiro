@@ -11,6 +11,7 @@ from uuid import UUID
 import pytest
 from socketio import AsyncServer
 
+from backend.core.dto.user import UserDTO
 from backend.core.enum import PlayerActivity
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.user_manager import UserManager
@@ -88,8 +89,13 @@ def socket(monkeypatch: pytest.MonkeyPatch) -> _Socket:
 
     fake = _Socket(server, broker)
     monkeypatch.setattr(UserManager, "unregister", fake.unregistered.append)
-    # As abas são de visitantes: nenhum client_id tem usuário cadastrado
-    monkeypatch.setattr(UserManager, "get_user", lambda client_id: None)
+    # Só a Ana tem conta; ninguém mais do teste chega a conectar
+    ana = UserDTO(id=1, client_id=ANA, nickname="Ana")
+    monkeypatch.setattr(
+        UserManager,
+        "get_user",
+        lambda client_id: ana if client_id == ANA else None,
+    )
     return fake
 
 
@@ -107,6 +113,14 @@ def test_client_id_that_is_not_a_uuid_is_refused(socket, caplog, cookie):
         assert socket.connect("tab-1", cookie) is False
 
     assert "client_id inválido" in caplog.text
+    assert socket.broker.get_client_id_by_sid("tab-1") is None
+
+
+def test_a_client_without_an_account_is_refused(socket, caplog):
+    with caplog.at_level(logging.WARNING):
+        assert socket.connect("tab-1", f"client_id={client('visitante')}") is False
+
+    assert "sem conta" in caplog.text
     assert socket.broker.get_client_id_by_sid("tab-1") is None
 
 

@@ -91,6 +91,8 @@ Se o endereço da rede local ou da VPN abre no seu computador mas não abre no d
 - Se você negou sem querer, abra o **Firewall do Windows Defender**, vá em **Permitir um aplicativo** e marque o simulador, ou libere a porta `8000` (a de `[server] port` no `config.toml`) para conexões de entrada.
 - Confira também se vocês estão na mesma rede ou na mesma VPN: o terminal do host lista todas as interfaces detectadas, com o endereço de cada uma.
 
+O jogo atende por `localhost`, por endereço IP, pelo nome do computador e pelo link pela internet. Quem chega por outro nome, como um domínio próprio, vê "Endereço não reconhecido".
+
 O link pela internet não depende da liberação no firewall. Se a faixa mostrar que ele falhou, leia o motivo, clique em **Gerar outro** e, persistindo, use uma VPN.
 
 ## Escolher a VPN no `config.toml`

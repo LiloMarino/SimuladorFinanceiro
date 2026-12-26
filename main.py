@@ -64,6 +64,7 @@ from fastapi import FastAPI
 
 from backend.core.database import get_engine
 from backend.core.embedded_postgres import EmbeddedPostgresError, resolve_database_url
+from backend.core.known_hosts import KnownHostMiddleware
 from backend.core.metrics import MetricsMiddleware, metrics
 from backend.core.migration import MigrationError, migrate
 from backend.core.profiling import profile_routes
@@ -179,18 +180,13 @@ def create_app():
     # ------------------------------------------------------------
     # 🔌 WebSocket (Socket.IO)
     # ------------------------------------------------------------
-    sio = socketio.AsyncServer(
-        async_mode="asgi",
-        cors_allowed_origins="*",
-    )
+    # Sem origens extras, o Socket.IO só aceita a página servida pelo mesmo endereço
+    sio = socketio.AsyncServer(async_mode="asgi")
 
     register_ws_handlers(sio)
     RealtimeBrokerManager.set_broker(SocketBroker(sio))
 
-    return socketio.ASGIApp(
-        sio,
-        other_asgi_app=app,
-    )
+    return KnownHostMiddleware(socketio.ASGIApp(sio, other_asgi_app=app))
 
 
 # ---------------------------------------------------------------------

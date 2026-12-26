@@ -62,7 +62,8 @@ export default defineConfig({
       "/socket.io": {
         target: backendUrl,
         ws: true,
-        changeOrigin: true,
+        // O Socket.IO compara a origem da página com o Host: os dois chegam com o endereço do Vite
+        changeOrigin: false,
       },
     },
   },

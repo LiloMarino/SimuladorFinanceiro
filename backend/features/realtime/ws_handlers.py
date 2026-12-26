@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from http.cookies import SimpleCookie
 from uuid import UUID
@@ -32,6 +33,10 @@ def register_ws_handlers(sio: AsyncServer):
         broker = get_socket_broker()
         client_id = await _extract_client_id(environ)
         if not client_id:
+            return False
+        # A primeira leitura de uma conta vai ao banco: fica fora do event loop
+        if await asyncio.to_thread(UserManager.get_user, client_id) is None:
+            logger.warning("Conexão WS recusada: client_id sem conta")
             return False
 
         broker.register_client(client_id, sid)
