@@ -4,6 +4,32 @@ Mudanças de cada versão do Simulador Financeiro, da mais nova para a mais anti
 O número segue o [SemVer](https://semver.org/lang/pt-BR/): a versão maior avisa quando algo
 deixa de funcionar para quem atualiza, a menor traz novidade e a de correção conserta bug.
 
+## 5.3.0 Jogo pela internet (26/12/2026)
+
+O host chama amigos de fora de casa por um link: um clique no lobby gera o endereço, e quem o recebe abre a sala no navegador, sem instalar nada e sem mexer no roteador. O endereço da rede local e o link da internet ficam lado a lado na faixa Convide, e o mesmo convite aparece em Configurações. Se o link cair, o host recebe o aviso e gera outro, e o amigo que perde a conexão vê na tela que saiu da sala. Quem volta pelo link novo recupera o próprio lugar, com a carteira, as ordens e a estratégia. O host também pode promover um jogador, que passa a editar as regras, iniciar e encerrar a partida, cuidar da sala e importar dados até o jogo ser fechado; o jogador vê na hora o que passou a poder fazer. O host só entra como host pelo próprio computador. O programa que cria o link, o cloudflared, é baixado no primeiro uso. Com a sala aberta para a internet, o servidor passa a responder só pelos endereços do jogo, e a partida, as estatísticas e a Central de dados só aparecem para quem entrou com um nickname.
+
+Suas partidas salvas e o `config.toml` continuam valendo.
+
+
+### Novidades
+
+- Adicionadas as permissões por papel, com o host promovendo jogadores na sala
+- Adicionado o link pela internet para jogar com amigos de fora da rede
+- Adicionado o aviso de promoção na tela do jogador, com o que ele passa a poder fazer
+- Simplificado o convite da sala, numa linha no lobby e num cartão em Configurações
+- Adicionado o aviso de sem conexão com a sala
+
+### Correções
+
+- Corrigida a tela de Configurações, que ficava sem carregar depois do login
+- Mantida a identidade do jogador que recupera a conta em outro navegador, com as ordens e a estratégia
+- Corrigida a importação de dados dos scripts da demonstração e das telas, que agora entram como host
+- Corrigida a edição das regras por duas pessoas ao mesmo tempo, que regravava sem parar
+- Restringido o servidor aos endereços conhecidos do jogo e o tempo real à própria página
+- Bloqueadas as ações de profissão de quem foi eliminado
+- Restringidas a quem joga ou tem conta as leituras da partida, das estatísticas e da Central de dados, e a velocidade às opções da tela
+- Incluídos no registro do servidor os avisos da biblioteca do tempo real
+
 ## 5.2.0 Vida e Carreira (26/12/2026)
 
 A vida e a profissão deixam de ser só do Viver de renda: a expansão Vida e profissão liga salário, despesas, imprevistos e 13º em qualquer tipo de partida, e sala nova já abre com uma profissão por jogador. Chegam as opções e os contratos futuros, numa regra da sala que começa desligada, com compra de call e put, venda coberta e descoberta e minicontratos de índice e de dólar com ajuste diário. A aba Opções mostra a conta de cada final do vencimento, com um gráfico que diz por extenso o resultado em cada preço, o Extrato traz o código de cada opção e contrato, e o Como jogar ganha quatro tópicos com a mesma conta à vista. A gestora passa a operar com margem e vendida, conforme o tipo de risco dela, pode quebrar, capta de investidores com dinheiro limitado e ganha as abas de resultado e carteira, com o retorno contra o CDI. O Público das emissões mostra, antes mesmo de abrir a oferta, quanto desse dinheiro ela alcança e o que atrai ou afasta cada público: quanto mais o tipo deixa alavancar, menos gente que busca renda compra dela. Antes de uma votação, a gestora diz como os bots e o formador de mercado votariam hoje. Três partidas guiadas novas ensinam jogando: fundar um partido e vencer a eleição, governar o país até a reeleição e abrir uma gestora. O catálogo de padrões de vela sobe para 32, e o gráfico mostra só os principais, com a confiabilidade dos livros e a comparação com um dia qualquer da mesma ação. O resultado da eleição e o do impeachment saem numa edição extra do jornal, o menu separa as páginas de cada expansão e o lobby mostra as novidades de cada versão.
