@@ -16,11 +16,11 @@ type BacktestHeaderProps = {
   simulationId: number;
   result: BacktestResult;
   /** Só o host roda de novo */
-  isHost: boolean;
+  canRerun: boolean;
 };
 
 /** Cabeçalho do resultado: o nome, se concluiu ou parou, o período e as regras, com os atalhos para comparar e repetir. */
-export function BacktestHeader({ simulationId, result, isHost }: BacktestHeaderProps) {
+export function BacktestHeader({ simulationId, result, canRerun }: BacktestHeaderProps) {
   const { config, finished, stopped_on: stoppedOn, total_days: total, done_days: done } = result;
   const pregoes = `${done.toLocaleString("pt-BR")} ${done === 1 ? "pregão" : "pregões"}`;
   const period = finished
@@ -60,7 +60,7 @@ export function BacktestHeader({ simulationId, result, isHost }: BacktestHeaderP
             <Scale />
             Comparar com outras
           </Button>
-          {isHost && (
+          {canRerun && (
             <Button nativeButton={false} render={<Link to={`/backtest/new?from=${simulationId}`} />}>
               <RotateCcw />
               Rodar de novo

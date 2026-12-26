@@ -20,7 +20,7 @@ from backend.core.dto.sector import SectorDTO, StockSegmentDTO, StockSuggestionD
 from backend.core.dto.series_coverage import SeriesCoverageDTO
 from backend.core.dto.state_company import StateOwnedStockDTO, StateOwnedStockRequest
 from backend.core.dto.ticker_profile import TickerSuggestionDTO
-from backend.core.enum import AssetClass, AssetOrigin, IndicatorSeries
+from backend.core.enum import AssetClass, AssetOrigin, IndicatorSeries, Permission
 from backend.core.exceptions.http_exceptions import (
     BadGatewayError,
     ConflictError,
@@ -50,6 +50,7 @@ from backend.features.import_data.indicators import (
     refresh_indicators,
     refresh_series,
 )
+from backend.routes.dependencies.auth import requires
 from backend.routes.dependencies.simulation import require_no_active_simulation
 from backend.routes.tags import ApiTag
 
@@ -82,6 +83,7 @@ def fetch_failed(series: list[IndicatorSeries]) -> BadGatewayError:
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Atualizar todos os indicadores",
     description="Busca CDI, Selic, IPCA, PTAX e o Focus no Banco Central e o Ibovespa no yfinance, a partir do último valor guardado.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def refresh_all_indicators():
     # Série que falhou não desfaz as que já chegaram: o aviso sai de qualquer jeito
@@ -98,6 +100,7 @@ def refresh_all_indicators():
     response_model=ReplacedGeneratedDTO | None,
     summary="Atualizar um indicador",
     description="Busca um indicador a partir do último valor real guardado e devolve os dias gerados que o real que chegou ocupou.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def refresh_one_indicator(series: IndicatorSeries):
     result = refresh_series(series, datetime.now(UTC))
@@ -116,6 +119,7 @@ class AssetClassRequest(BaseModel):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Alterar a classe de um ativo",
     description="Define se o ativo é ação, FII, ETF ou BDR, o que decide a alíquota e a isenção do IR na venda.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def update_asset_class(ticker: str, request: AssetClassRequest):
     if repository.stock.set_asset_class(ticker, request.asset_class) is None:
@@ -132,6 +136,7 @@ class AssetOriginRequest(BaseModel):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Alterar a origem de um ativo",
     description="Define se o ativo é nacional ou internacional: o internacional anda com o dólar da partida, o nacional com a bolsa daqui.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def update_asset_origin(ticker: str, request: AssetOriginRequest):
     if repository.stock.set_origin(ticker, request.origin) is None:
@@ -149,6 +154,7 @@ class StockSegmentRequest(BaseModel):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Classificar um ativo por setor e segmento",
     description="Põe o ativo no setor e segmento informados, criando-os pelo nome quando ainda não existem.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def update_segment(ticker: str, request: StockSegmentRequest):
     segment = StockSegmentDTO(
@@ -164,6 +170,7 @@ def update_segment(ticker: str, request: StockSegmentRequest):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Remover a classificação de um ativo",
     description="Tira o ativo do setor e do segmento; ele passa a aparecer como sem setor.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def delete_segment(ticker: str):
     if repository.stock.classify(ticker, None) is None:
@@ -176,6 +183,7 @@ def delete_segment(ticker: str):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Apagar um ativo",
     description="Apaga o ativo com o histórico de preços, o perfil e a classificação. A exclusão só é bloqueada pelo ativo citado em uma partida salva, por ordem, desenho, recomendação ou manchete.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def delete_stock(ticker: str):
     if repository.stock.get_by_ticker(ticker) is None:
@@ -230,6 +238,7 @@ def imported_series(ticker: str) -> SeriesCoverageDTO:
     response_model=ImportResultDTO,
     summary="Importar dados de yfinance",
     description="Importa dados de ativos do yfinance para um ticker especificado e devolve a série como ficou na base e os dias gerados que o real ocupou.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def import_assets_json(request: ImportYFinanceRequest):
     """
@@ -253,6 +262,7 @@ class ImportYFinanceBatchRequest(BaseModel):
     response_model=list[BatchImportItemDTO],
     summary="Importar dados de múltiplos ativos via yfinance",
     description="Baixa dados de vários ativos em uma única chamada ao yfinance e devolve o resultado de cada código: importado (com a série como ficou na base), não encontrado ou com falha.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def import_assets_batch(request: ImportYFinanceBatchRequest):
     results = update_from_yfinance_batch(request.tickers, request.overwrite)
@@ -300,6 +310,7 @@ def import_assets_batch(request: ImportYFinanceBatchRequest):
     response_model=ImportResultDTO,
     summary="Importar dados de CSV",
     description="Importa dados de ativos a partir de um arquivo CSV enviado via multipart/form-data e devolve a série como ficou na base e os dias gerados que o real ocupou.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def import_assets_csv(
     ticker: Annotated[ImportedTicker, Form(...)],
@@ -320,6 +331,7 @@ def import_assets_csv(
     response_model=PriceCorrectionResultDTO,
     summary="Corrigir erros de dado do yfinance",
     description="Procura nos pregões reais já guardados os dias em que o preço foi a quase zero ou disparou e voltou em poucos pregões, e troca o fechamento deles pela interpolação dos vizinhos. Cripto fica de fora. Devolve quantos dias foram trocados e em quantos ativos.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def correct_price_errors():
     result = correct_stored_prices()
@@ -331,7 +343,7 @@ def correct_price_errors():
     "/settings",
     response_model=ImportSettingsDTO,
     summary="Configurações da importação",
-    description="Retorna como o host quer a importação, como corrigir ou não os erros de dado do yfinance.",
+    description="Retorna como a importação está configurada, como corrigir ou não os erros de dado do yfinance.",
 )
 def get_import_settings():
     return repository.import_settings.get()
@@ -342,6 +354,7 @@ def get_import_settings():
     response_model=ImportSettingsDTO,
     summary="Atualizar as configurações da importação",
     description="Grava como a importação trata os erros de dado do yfinance. Vale para as próximas importações; o que já está na base fica como está.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def update_import_settings(request: ImportSettingsDTO):
     repository.import_settings.save(request)
@@ -374,6 +387,7 @@ def get_state_owned(ticker: str):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Marcar um ativo como estatal",
     description="Marca o ativo como estatal com a fatia do governo, as ações em circulação e a alavanca de preço. Vale para as partidas criadas depois; a partida em andamento não muda.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def mark_state_owned(ticker: str, request: StateOwnedStockRequest):
     if repository.state_company.mark(ticker, request) is None:
@@ -386,6 +400,7 @@ def mark_state_owned(ticker: str, request: StateOwnedStockRequest):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Tirar a marcação de estatal",
     description="Tira a marcação de estatal do ativo; ele volta a ser uma empresa comum nas próximas partidas.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def unmark_state_owned(ticker: str):
     if repository.stock.get_by_ticker(ticker) is None:
@@ -399,6 +414,7 @@ def unmark_state_owned(ticker: str):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Atualizar o perfil do ativo",
     description="Refaz a consulta do perfil (nome, tipo, setor e indústria) ao yfinance e troca o que estava guardado.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def refresh_stock_profile(ticker: str):
     refresh_profile(ticker)
@@ -430,6 +446,7 @@ def get_generated_future():
     response_model=FuturePreviewDTO,
     summary="Prévia do futuro",
     description="Gera sem gravar o Ibovespa, os indicadores e o ativo pedido com os controles informados, e devolve as curvas e os números da prévia. A primeira chamada lê o histórico; as seguintes só geram.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def preview_future(request: FuturePreviewRequest):
     return preview(request)
@@ -440,6 +457,7 @@ def preview_future(request: FuturePreviewRequest):
     response_model=GeneratedFutureDTO,
     summary="Gravar o futuro",
     description="Gera todas as séries e troca o futuro gravado pelo novo. As partidas salvas que jogaram dias do futuro anterior guardam a própria cópia. O progresso sai no evento future_recording_progress; cancelar ou falhar não muda nada na base.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def record_future(request: FutureParamsDTO):
     generated = record(request)
@@ -452,6 +470,7 @@ def record_future(request: FutureParamsDTO):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Cancelar a gravação do futuro",
     description="Interrompe a gravação em andamento antes da próxima série; a gravação responde 409 e a base fica como estava.",
+    dependencies=[Depends(requires(Permission.IMPORT_DATA))],
 )
 def cancel_future_recording():
     cancel_recording()

@@ -115,6 +115,6 @@ Detalhes em [Estatísticas](../como-usar/estatisticas.md).
 
 ![Encerrando a partida e vendo o resultado](/demo/gifs/closing.gif)
 
-Em **Configurações** o host encerra a partida, e a tela de resultado mostra como cada jogador terminou.
+Em **Configurações** o host ou um jogador promovido encerra a partida, e a tela de resultado mostra como cada jogador terminou.
 
 O que fazer depois do resultado está em [Lobby](../como-usar/lobby.md). Durante a partida, o **Como jogar** explica cada tela sem sair dela: veja [Como jogar](../como-usar/como-jogar.md).

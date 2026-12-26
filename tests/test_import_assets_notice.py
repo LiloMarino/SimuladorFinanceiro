@@ -20,6 +20,7 @@ from backend.features.import_data import announcement, importer_service
 from backend.features.import_data.indicators import SeriesRefresh
 from backend.routes import importer
 from backend.routes.dependencies.simulation import require_no_active_simulation
+from tests.fakes import as_host
 
 BASE = "/api/import-assets"
 NOTICE = ("import_assets_update", {})
@@ -49,6 +50,7 @@ def api(database: Engine) -> TestClient:
     app = FastAPI()
     app.include_router(importer.import_router)
     app.dependency_overrides[require_no_active_simulation] = lambda: None
+    as_host(app)
     return TestClient(app, raise_server_exceptions=False)
 
 

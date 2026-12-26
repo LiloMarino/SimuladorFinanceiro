@@ -529,6 +529,7 @@ def offline_yfinance_profile(monkeypatch: pytest.MonkeyPatch) -> None:
 def team_room(monkeypatch: pytest.MonkeyPatch) -> Join:
     """Sala vazia, em equipes e sem partida; `join("Ana")` conecta um jogador."""
     monkeypatch.setattr(UserManager, "_active_players", {})
+    monkeypatch.setattr(UserManager, "_roles", {})
     monkeypatch.setattr(UserManager, "_colors", {})
     monkeypatch.setattr(UserManager, "_saved_colors", {})
     monkeypatch.setattr(UserManager, "_teams", {})

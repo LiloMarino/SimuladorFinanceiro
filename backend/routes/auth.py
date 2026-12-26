@@ -3,13 +3,19 @@ import uuid
 from fastapi import APIRouter, Request, Response, status
 from pydantic import BaseModel, Field
 
+from backend import config
 from backend.core import repository
 from backend.core.dto.base import NAME_MAX_LENGTH
 from backend.core.dto.session import SessionDTO
 from backend.core.dto.user import UserDTO
-from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
+from backend.core.exceptions.http_exceptions import (
+    ConflictError,
+    ForbiddenError,
+    NotFoundError,
+)
 from backend.core.runtime.user_manager import UserManager
 from backend.routes.dependencies import ClientID
+from backend.routes.dependencies.auth import is_local_request
 from backend.routes.tags import ApiTag
 
 auth_router = APIRouter(prefix="/api", tags=[ApiTag.PLAYER])
@@ -22,6 +28,15 @@ class UserRegisterRequest(BaseModel):
 
 class UserClaimRequest(BaseModel):
     nickname: str
+
+
+def _keep_host_local(nickname: str, request: Request) -> None:
+    """O apelido do host dá o controle do jogo: só o próprio computador entra com ele."""
+    if nickname == config.toml.host.nickname and not is_local_request(request):
+        raise ForbiddenError(
+            "Esse é o apelido do host: só dá para entrar com ele no computador que "
+            f"roda o jogo, abrindo http://localhost:{config.toml.server.port} nele."
+        )
 
 
 @auth_router.post(
@@ -98,13 +113,14 @@ def session_logout(client_id: ClientID):
     "/user/register",
     response_model=UserDTO,
     summary="Registrar novo usuário",
-    description="Cria um novo usuário com o nickname fornecido para o client_id atual. Com a partida em andamento, o depósito inicial só vem ao entrar nela.",
+    description="Cria um novo usuário com o nickname fornecido para o client_id atual. Com a partida em andamento, o depósito inicial só vem ao entrar nela. O apelido do host só é aceito no computador que roda o jogo (403 de fora).",
 )
-def user_register(payload: UserRegisterRequest, client_id: ClientID):
+def user_register(payload: UserRegisterRequest, client_id: ClientID, request: Request):
     """
     Registra um novo usuário.
     """
     nickname = payload.nickname
+    _keep_host_local(nickname, request)
 
     # Verificar se já existe usuário com esse nickname
     existing_user = repository.user.get_by_nickname(nickname)
@@ -118,13 +134,14 @@ def user_register(payload: UserRegisterRequest, client_id: ClientID):
     "/user/claim",
     response_model=UserDTO,
     summary="Recuperar usuário existente",
-    description="Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo.",
+    description="Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo. A conta do host só se recupera no computador que roda o jogo (403 de fora).",
 )
-def user_claim(payload: UserClaimRequest, client_id: ClientID):
+def user_claim(payload: UserClaimRequest, client_id: ClientID, request: Request):
     """
     Recupera um usuário existente pelo nickname.
     """
     nickname = payload.nickname
+    _keep_host_local(nickname, request)
 
     # Verificar se nickname existe
     existing_user = repository.user.get_by_nickname(nickname)
@@ -152,6 +169,7 @@ def user_delete(client_id: ClientID):
 
     # Deleta usuário do banco de dados
     repository.user.delete_user(user.id)
+    UserManager.forget_role(user.id)
     # A linha do jogador some junto da conta: a partida em andamento refaz os participantes
     UserManager.refresh_match_participants()
 

@@ -12,6 +12,7 @@ import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { useSeriesCoverage } from "@/shared/hooks/queries/useSeriesCoverage";
 import { useSimulationList } from "@/shared/hooks/queries/useSimulationList";
 import { useRealtime } from "@/shared/hooks/useRealtime";
+import { useCan } from "@/shared/hooks/useCan";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { isIsoDate } from "@/shared/lib/utils/date-field";
 import { displayDate, parseLocalDate } from "@/shared/lib/utils/display";
@@ -57,9 +58,8 @@ type LobbyMatchProps = {
   simulationData: SimulationSettingsData;
   /** O preset de onde vieram as regras da nova partida; nulo quando foram montadas à mão */
   appliedPreset: SimulationSettings["applied_preset"];
-  isHost: boolean;
   hostNickname: string;
-  /** Partida salva que o host selecionou para continuar; nula quando a partida é nova */
+  /** Partida salva selecionada para continuar; nula quando a partida é nova */
   selectedSimulationId: number | null;
   /** Quem jogou a partida selecionada, com a cor guardada */
   savedPlayers: RoomPlayer[];
@@ -70,13 +70,15 @@ type LobbyMatchProps = {
 export function LobbyMatch({
   simulationData,
   appliedPreset,
-  isHost,
   hostNickname,
   selectedSimulationId,
   savedPlayers,
   onOpenSaved,
 }: LobbyMatchProps) {
   const [rulesOpen, setRulesOpen] = useState(false);
+  const canEditRules = useCan("EDIT_RULES");
+  const canRunMatch = useCan("RUN_MATCH");
+  const canManageRoom = useCan("MANAGE_ROOM");
 
   // O schema nasce com o Herdeiro da sala: a meta passa do capital inicial dele
   const heir = useRoomHeir();
@@ -94,7 +96,7 @@ export function LobbyMatch({
   const saveStatus = useRealtimeSyncSimulationForm({
     form,
     initial: simulationData,
-    isHost,
+    canEdit: canEditRules,
     locked: selectedSimulationId !== null,
     debounceMs: 400,
   });
@@ -144,7 +146,7 @@ export function LobbyMatch({
   );
   const teams = checkTeams(roomPlayers ?? [], savedPlayers, selectedSimulation?.team_naming ?? values.teamNaming);
   const teamsBlock = inTeams && !teams.ready;
-  // Iniciar a partida encerra o desafio da vela que estiver rolando; o host é avisado antes
+  // Iniciar a partida encerra o desafio da vela que estiver rolando; quem inicia é avisado antes
   const challengeQuestion = useRunningChallenge();
   const { data: preparations } = usePreparations();
   const pendingInvites = preparations?.pending_invites ?? 0;
@@ -197,7 +199,7 @@ export function LobbyMatch({
         {!loadingSelection && (
           <CardAction>
             <Button variant="outline" size="sm" onClick={() => setRulesOpen(true)}>
-              {isHost && !selectedSimulation ? "Editar regras" : "Ver regras"}
+              {canEditRules && !selectedSimulation ? "Editar regras" : "Ver regras"}
             </Button>
           </CardAction>
         )}
@@ -215,7 +217,7 @@ export function LobbyMatch({
                 </div>
               ))}
             </div>
-            {isHost && (
+            {canRunMatch && (
               <Button size="xl" disabled>
                 <Spinner />
                 Selecionando…
@@ -238,7 +240,7 @@ export function LobbyMatch({
               <CoverageAlerts
                 check={coverageCheck}
                 startDate={values.startDate}
-                onChangeDate={isHost ? () => setRulesOpen(true) : undefined}
+                onChangeDate={canEditRules ? () => setRulesOpen(true) : undefined}
               />
             )}
 
@@ -251,22 +253,22 @@ export function LobbyMatch({
             )}
 
             {/* Preparação da sala */}
-            {isHost && rules.governmentEnabled && !selectedSimulation && preparations && (
+            {canRunMatch && rules.governmentEnabled && !selectedSimulation && preparations && (
               <RoomPreparationSummary preparations={preparations} />
             )}
 
-            {/* Equipes: o que falta para iniciar e o atalho do host */}
+            {/* Equipes: o que falta para iniciar e o atalho de quem monta a sala */}
             {inTeams && teamsBlock && (
               <TeamsBlock
                 teams={teams}
-                isHost={isHost}
+                canDistribute={canManageRoom}
                 distributing={distributing}
                 onDistribute={() => distributeTeams()}
               />
             )}
 
             {/* Início da partida */}
-            {isHost ? (
+            {canRunMatch ? (
               selectedSimulation ? (
                 <ContinueActions
                   simulationName={selectedSimulation.name}
@@ -300,7 +302,7 @@ export function LobbyMatch({
         open={rulesOpen && !selectedSimulation}
         onOpenChange={setRulesOpen}
         form={form}
-        isHost={isHost}
+        canEdit={canEditRules}
         hostNickname={hostNickname}
         coverageCheck={coverageCheck}
         exampleTicker={exampleTicker}
@@ -314,7 +316,7 @@ export function LobbyMatch({
         open={rulesOpen && !!selectedSimulation}
         onOpenChange={setRulesOpen}
         form={savedRulesForm}
-        isHost={isHost}
+        canEdit={canEditRules}
         locked
         hostNickname={hostNickname}
         coverageCheck={NO_COVERAGE_ISSUES}

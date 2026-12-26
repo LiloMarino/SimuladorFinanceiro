@@ -4,7 +4,7 @@ import { queryKeys } from "@/shared/lib/queryKeys";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import type { RoomPlayer } from "@/types";
 
-/** Jogadores conectados à sala com a cor, a equipe e a profissão de cada um, mantido vivo via player_join/player_exit/player_color/player_team/player_profession/player_activity/player_bot. */
+/** Jogadores conectados à sala com a cor, a equipe, a profissão e o papel de cada um, mantido vivo via player_join/player_exit/player_color/player_team/player_profession/player_activity/player_role/player_bot. */
 export function useRoomPlayers() {
   const queryClient = useQueryClient();
 
@@ -51,6 +51,12 @@ export function useRoomPlayers() {
   });
 
   useRealtime("player_activity", (player) => {
+    queryClient.setQueryData(queryKeys.simulationPlayers(), (prev: RoomPlayer[] | undefined) =>
+      prev?.map((p) => (p.nickname === player.nickname ? player : p)),
+    );
+  });
+
+  useRealtime("player_role", (player) => {
     queryClient.setQueryData(queryKeys.simulationPlayers(), (prev: RoomPlayer[] | undefined) =>
       prev?.map((p) => (p.nickname === player.nickname ? player : p)),
     );

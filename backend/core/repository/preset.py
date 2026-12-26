@@ -9,7 +9,7 @@ from backend.core.models.models import Preset
 
 
 class PresetRepository:
-    """Os presets de partida: os prontos do app e os que o host salvou."""
+    """Os presets de partida: os prontos do app e os salvos neste servidor."""
 
     @transactional
     def list(self, session: Session) -> list[PresetDTO]:

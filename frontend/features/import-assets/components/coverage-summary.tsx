@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { useCan } from "@/shared/hooks/useCan";
 import { isOutdatedStock } from "@/shared/lib/series-coverage";
 import { cn } from "@/shared/lib/utils";
 import { displayDecimal, displayIsoDate } from "@/shared/lib/utils/display";
@@ -24,6 +25,7 @@ type CoverageSummaryProps = {
 
 /** Os números do topo: o período que vale pra todos, o que há na base, o futuro gerado e o que pede atenção. */
 export function CoverageSummary({ series, future, onGenerate }: CoverageSummaryProps) {
+  const canImport = useCan("IMPORT_DATA");
   // O PIB e o desemprego só informam: o período comum é o do mercado
   const withData = series.filter((s) => s.kind !== "MACRO" && s.start && s.real_end);
   // O período comum começa no início mais tardio e acaba no fim real mais cedo
@@ -51,7 +53,7 @@ export function CoverageSummary({ series, future, onGenerate }: CoverageSummaryP
           <>
             {" "}
             ·{" "}
-            <Button variant="link" size="xs" onClick={onGenerate}>
+            <Button variant="link" size="xs" disabled={!canImport} onClick={onGenerate}>
               Gerar o futuro
             </Button>
           </>
@@ -101,11 +103,11 @@ export function CoverageSummary({ series, future, onGenerate }: CoverageSummaryP
                 <br />
                 Gravado {displayRecordedAt(future.generated_at)} ·{" "}
                 {future.real_advanced_until ? (
-                  <Button variant="warning" size="xs" onClick={onGenerate}>
+                  <Button variant="warning" size="xs" disabled={!canImport} onClick={onGenerate}>
                     Gerar de novo
                   </Button>
                 ) : (
-                  <Button variant="link" size="xs" onClick={onGenerate}>
+                  <Button variant="link" size="xs" disabled={!canImport} onClick={onGenerate}>
                     Gerar de novo
                   </Button>
                 )}

@@ -10,7 +10,7 @@ A janela tem duas abas, **Regras** e **Expansões**. Na aba Regras, as seções 
 
 ## Quem edita e quando trava
 
-- Só o host muda as regras. Os outros jogadores abrem a janela com o botão **Ver regras** e leem os mesmos campos, com o aviso "Só o host muda as regras".
+- O host e os [jogadores promovidos](../como-usar/lobby.md#quem-pode-o-quê) mudam as regras. Os outros abrem a janela com o botão **Ver regras** e leem os mesmos campos, com o aviso "Só o host ou um jogador promovido muda as regras".
 - Cada mudança salva sozinha e aparece na hora para todos da sala ("Mudanças salvam sozinhas e aparecem pra todos").
 - Com uma partida salva escolhida, as regras dela não mudam. A janela mostra "Regras da partida salva não mudam" e todos os campos ficam travados.
 - As **Expansões** travam quando a partida começa: a gestora e o governo guardam histórico desde o primeiro dia, então a janela mostra "A partida já começou: as expansões ficam como estão até o fim", com as expansões ligadas em destaque ou "Nenhuma expansão ligada".
@@ -18,7 +18,7 @@ A janela tem duas abas, **Regras** e **Expansões**. Na aba Regras, as seções 
 
 ## Presets de partida
 
-Um preset guarda as regras com um nome, para carregar de novo com um clique em vez de remontar tudo. O seletor **Preset** fica no topo da janela. Só o host escolhe e salva presets; os outros jogadores veem o nome do preset da sala, com o selo **modificado** quando o host mexeu depois de carregar.
+Um preset guarda as regras com um nome, para carregar de novo com um clique em vez de remontar tudo. O seletor **Preset** fica no topo da janela. O host e os promovidos escolhem e salvam presets; os outros jogadores veem o nome do preset da sala, com o selo **modificado** quando as regras mudaram depois de carregar.
 
 Três presets vêm prontos com o app. Eles não se renomeiam nem se apagam.
 
@@ -73,11 +73,11 @@ O valor que entra no saldo de cada jogador todo mês simulado, igual para todos.
 
 ### Modo de jogo
 
-Como a sala compete. A escolha é do host e fica gravada na simulação.
+Como a sala compete. A escolha é do host ou de um promovido e fica gravada na simulação.
 
 Em **Todos contra todos** (o padrão), cada um joga por si. Em **Em equipes**, cada um opera a própria carteira, mas o placar é da equipe e vence a equipe com a melhor média dos membros. A partida precisa de pelo menos duas equipes, e a sala comporta no máximo 10.
 
-Ao ligar o modo, todos começam sem equipe e o botão **Iniciar** fica travado até todos escolherem. O host tem o botão **Distribuir quem falta**, que põe cada um sem equipe na equipe com menos gente. Equipes desiguais valem, com um aviso: a equipe maior não ganha por somar mais, porque o que conta é a média. Voltar para Todos contra todos apaga as equipes. Numa partida salva, quem já jogou não troca de equipe; quem é novo escolhe a sua antes de entrar.
+Ao ligar o modo, todos começam sem equipe e o botão **Iniciar** fica travado até todos escolherem. O host e os promovidos têm o botão **Distribuir quem falta**, que põe cada um sem equipe na equipe com menos gente. Equipes desiguais valem, com um aviso: a equipe maior não ganha por somar mais, porque o que conta é a média. Voltar para Todos contra todos apaga as equipes. Numa partida salva, quem já jogou não troca de equipe; quem é novo escolhe a sua antes de entrar.
 
 O valor da equipe em cada critério é a média simples dos membros. Quem ainda não tem o valor (a nota antes de 63 pregões, por exemplo) fica fora daquela média, e a equipe mostra "2 de 3". Duas equipes empatadas se decidem pelo maior patrimônio médio, e uma equipe de uma pessoa vale o valor dela. A Política não aceita equipes, porque lá a equipe é o partido. A Aquisição hostil aceita, e então a equipe é a gestora (veja [Aquisição hostil](./tipos-de-partida.md#aquisição-hostil)).
 
@@ -119,7 +119,7 @@ Aparece só na Clássica. As quatro opções (Nota geral, Rentabilidade, Patrim�
 
 ## Assistências (Modo Especialista)
 
-Ajudas da interface que já dão a resposta. Ligar o **Modo Especialista** esconde todas e obriga o jogador a fazer as próprias contas. Só o host muda, o valor vale para todos da sala, e a pausa e a visão dos outros jogadores seguem como no modo normal. Os campos ficam em **Editar regras**, na seção Assistências.
+Ajudas da interface que já dão a resposta. Ligar o **Modo Especialista** esconde todas e obriga o jogador a fazer as próprias contas. Só o host e os promovidos mudam, o valor vale para todos da sala, e a pausa e a visão dos outros jogadores seguem como no modo normal. Os campos ficam em **Editar regras**, na seção Assistências.
 
 O interruptor **Modo Especialista** esconde todas as ajudas de uma vez. Em **Ajustar uma a uma**, cada ajuda tem o próprio interruptor; com só parte delas escondida, o modo aparece como **Personalizado**. Por padrão nenhuma ajuda está escondida.
 
@@ -242,7 +242,7 @@ O que sai no primeiro pregão de cada mês. O padrão é R$ 5.000, e precisa ser
 
 Define quem ganha o quê. **Uma profissão por jogador** (o padrão) deixa cada um escolher a sua: ela muda o que entra por mês e o que o governo e a economia fazem com a renda. **Salário igual** faz todos ganharem o salário acima, como CLT. A despesa continua a do host, e a meta, quando o tipo tem uma, é a mesma para todos. Só com uma profissão por jogador existe o [13º salário](../como-funciona/profissoes.md#13º-salário). A mecânica de cada profissão está em [Profissões](../como-funciona/profissoes.md), e a escolha da sua, em [Minha preparação](../como-usar/lobby.md#minha-preparação).
 
-Ao adicionar um bot, o host escolhe a profissão dele ou deixa em **Sortear**. Num lote de bots, a profissão escolhida vale para todos, e **Sortear para cada bot** dá uma a cada um.
+Ao adicionar um bot, o host ou um promovido escolhe a profissão dele ou deixa em **Sortear**. Num lote de bots, a profissão escolhida vale para todos, e **Sortear para cada bot** dá uma a cada um.
 
 #### Imprevistos
 

@@ -40,7 +40,7 @@ from backend.routes.dependencies.simulation import (
 )
 from backend.routes.importer import import_router
 from backend.routes.state_companies import state_companies_router
-from tests.fakes import bare_simulation, client, open_players
+from tests.fakes import as_host, bare_simulation, client, open_players
 from tests.test_government_book import (
     ALICE,
     BOB,
@@ -580,6 +580,7 @@ def importing(database: Engine) -> TestClient:
     app = FastAPI()
     app.include_router(import_router)
     app.dependency_overrides[require_no_active_simulation] = lambda: None
+    as_host(app)
     return TestClient(app)
 
 

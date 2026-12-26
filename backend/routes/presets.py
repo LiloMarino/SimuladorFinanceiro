@@ -1,6 +1,6 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, StringConstraints, ValidationError
 
 from backend.core import repository
@@ -9,6 +9,7 @@ from backend.core.dto.preset import (
     PresetDTO,
     PresetLoadResponse,
 )
+from backend.core.enum import Permission
 from backend.core.exceptions.http_exceptions import (
     BadRequestError,
     ConflictError,
@@ -17,7 +18,7 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import required
-from backend.routes.dependencies import HostVerified
+from backend.routes.dependencies.auth import requires
 from backend.routes.simulation import (
     SimulationRulesRequest,
     notify_preset_changed,
@@ -71,9 +72,10 @@ def _ensure_name_free(name: str, except_id: int | None = None) -> None:
     "",
     response_model=list[PresetDTO],
     summary="Listar os presets",
-    description="Os prontos do app primeiro, depois os que o host salvou, do mais antigo ao mais novo. Apenas o host pode executar.",
+    description="Os prontos do app primeiro, depois os que o host salvou, do mais antigo ao mais novo. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.EDIT_RULES))],
 )
-def list_presets(_: HostVerified):
+def list_presets():
     """Lista os presets de partida."""
     return repository.preset.list()
 
@@ -83,9 +85,10 @@ def list_presets(_: HostVerified):
     status_code=status.HTTP_201_CREATED,
     response_model=PresetDTO,
     summary="Salvar as regras como preset",
-    description="Guarda as regras enviadas com um nome de até 60 letras. Recusa com 409 o nome repetido, sem diferenciar maiúsculas. Sem partida salva selecionada, o novo preset passa a ser o aplicado. Apenas o host pode executar.",
+    description="Guarda as regras enviadas com um nome de até 60 letras. Recusa com 409 o nome repetido, sem diferenciar maiúsculas. Sem partida salva selecionada, o novo preset passa a ser o aplicado. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.EDIT_RULES))],
 )
-def save_preset(payload: SavePresetRequest, _: HostVerified):
+def save_preset(payload: SavePresetRequest):
     """Salva as regras como um preset do host."""
     _ensure_name_free(payload.name)
     preset = repository.preset.create(payload.name, _config_of(payload.rules))
@@ -99,9 +102,10 @@ def save_preset(payload: SavePresetRequest, _: HostVerified):
     "/{preset_id}",
     response_model=PresetDTO,
     summary="Renomear um preset",
-    description="Troca o nome de um preset do host. Recusa com 409 o preset pronto e o nome repetido. Apenas o host pode executar.",
+    description="Troca o nome de um preset do host. Recusa com 409 o preset pronto e o nome repetido. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.EDIT_RULES))],
 )
-def rename_preset(preset_id: int, payload: RenamePresetRequest, _: HostVerified):
+def rename_preset(preset_id: int, payload: RenamePresetRequest):
     """Renomeia um preset do host."""
     _editable_preset(preset_id)
     _ensure_name_free(payload.name, preset_id)
@@ -114,11 +118,10 @@ def rename_preset(preset_id: int, payload: RenamePresetRequest, _: HostVerified)
     "/{preset_id}/rules",
     response_model=PresetDTO,
     summary="Gravar as regras por cima de um preset",
-    description="Troca as regras guardadas num preset do host pelas enviadas. Recusa com 409 o preset pronto. Sem partida salva selecionada, o preset passa a ser o aplicado. Apenas o host pode executar.",
+    description="Troca as regras guardadas num preset do host pelas enviadas. Recusa com 409 o preset pronto. Sem partida salva selecionada, o preset passa a ser o aplicado. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.EDIT_RULES))],
 )
-def update_preset_rules(
-    preset_id: int, payload: UpdatePresetRulesRequest, _: HostVerified
-):
+def update_preset_rules(preset_id: int, payload: UpdatePresetRulesRequest):
     """Grava as regras de agora por cima de um preset do host."""
     _editable_preset(preset_id)
     repository.preset.update_config(preset_id, _config_of(payload.rules))
@@ -132,9 +135,10 @@ def update_preset_rules(
     "/{preset_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Apagar um preset",
-    description="Apaga um preset do host; as partidas já criadas não mudam. Se era o aplicado, as regras de agora seguem como estão, sem preset. Recusa com 409 o preset pronto. Apenas o host pode executar.",
+    description="Apaga um preset do host; as partidas já criadas não mudam. Se era o aplicado, as regras de agora seguem como estão, sem preset. Recusa com 409 o preset pronto. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.EDIT_RULES))],
 )
-def delete_preset(preset_id: int, _: HostVerified):
+def delete_preset(preset_id: int):
     """Apaga um preset do host."""
     _editable_preset(preset_id)
     repository.preset.delete(preset_id)
@@ -147,9 +151,10 @@ def delete_preset(preset_id: int, _: HostVerified):
     "/{preset_id}/load",
     response_model=PresetLoadResponse,
     summary="Carregar um preset",
-    description="Troca as regras da nova partida pelas do preset, mantendo o nome da partida; o que o preset não traz vem do padrão. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.",
+    description="Troca as regras da nova partida pelas do preset, mantendo o nome da partida; o que o preset não traz vem do padrão. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.EDIT_RULES))],
 )
-def load_preset(preset_id: int, _: HostVerified):
+def load_preset(preset_id: int):
     """Aplica um preset às regras da nova partida."""
     if SettingsManager.get_selected_simulation_id() is not None:
         raise ConflictError(

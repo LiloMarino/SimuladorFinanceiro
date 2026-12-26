@@ -1,17 +1,20 @@
 import { Fragment } from "react";
 import { Info, RefreshCw } from "lucide-react";
+import { DisabledHint } from "@/shared/components/disabled-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { GROWTH, UNEMPLOYMENT } from "@/shared/lib/budget-metrics";
+import { useCan } from "@/shared/hooks/useCan";
 import type { MetricInfo } from "@/shared/lib/metric-info";
 import type { SeriesCoverage } from "@/types";
 import { useDownloadIndicators } from "../hooks/mutations/useDownloadIndicators";
 import { useRefreshSeries } from "../hooks/mutations/useRefreshSeries";
 import { FED_FUNDS_HINT } from "../lib/fed-metrics";
 import { FOCUS_HINTS, FOCUS_IMPORT_NOTE } from "../lib/focus-metrics";
+import { IMPORT_LOCKED_REASON } from "../lib/locked-reason";
 import { SERIES_DESCRIPTIONS } from "../lib/series-descriptions";
 import type { TimelineRange } from "../lib/timeline";
 import { CoverageBar, CoverageDates } from "./coverage-bar";
@@ -70,7 +73,9 @@ export function IndicatorsTable({ series, range }: IndicatorsTableProps) {
   const refreshOne = useRefreshSeries();
   const downloadAll = useDownloadIndicators();
 
-  const busy = refreshOne.isPending || downloadAll.isPending;
+  const canImport = useCan("IMPORT_DATA");
+  const lockedReason = canImport ? null : IMPORT_LOCKED_REASON;
+  const busy = !canImport || refreshOne.isPending || downloadAll.isPending;
   const updatingThis = (item: SeriesCoverage) => refreshOne.isPending && refreshOne.variables.key === item.key;
 
   return (
@@ -79,10 +84,12 @@ export function IndicatorsTable({ series, range }: IndicatorsTableProps) {
         <CardTitle>Indicadores e expectativas</CardTitle>
         <CardDescription>{series.length} séries · baixadas do Banco Central, do IBGE, da FGV e da B3</CardDescription>
         <CardAction>
-          <Button size="sm" disabled={busy} onClick={() => downloadAll.mutate()}>
-            {downloadAll.isPending ? <Spinner /> : <RefreshCw />}
-            Atualizar todas
-          </Button>
+          <DisabledHint reason={lockedReason}>
+            <Button size="sm" disabled={busy} onClick={() => downloadAll.mutate()}>
+              {downloadAll.isPending ? <Spinner /> : <RefreshCw />}
+              Atualizar todas
+            </Button>
+          </DisabledHint>
         </CardAction>
       </CardHeader>
 
@@ -173,16 +180,18 @@ export function IndicatorsTable({ series, range }: IndicatorsTableProps) {
                         <SeriesStatus series={item} updating={updatingThis(item)} />
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          aria-label={`Atualizar ${item.name}`}
-                          disabled={busy}
-                          onClick={() => refreshOne.mutate(item)}
-                        >
-                          {updatingThis(item) ? <Spinner /> : <RefreshCw />}
-                          Atualizar
-                        </Button>
+                        <DisabledHint reason={lockedReason}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            aria-label={`Atualizar ${item.name}`}
+                            disabled={busy}
+                            onClick={() => refreshOne.mutate(item)}
+                          >
+                            {updatingThis(item) ? <Spinner /> : <RefreshCw />}
+                            Atualizar
+                          </Button>
+                        </DisabledHint>
                       </TableCell>
                     </TableRow>
                   );

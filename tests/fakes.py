@@ -9,12 +9,16 @@ from itertools import groupby
 from types import SimpleNamespace
 from typing import Any
 
+from fastapi import FastAPI
+
+from backend import config
 from backend.core import repository
 from backend.core.daily_stats import Balance, DailyPoint, DailyStats, MonthClose
 from backend.core.dto.simulation import SimulationSettingsDTO
 from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.dto.sovereign_fund import SovereignFundDTO
 from backend.core.dto.stock import StockDTO
+from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     AssetClass,
     CashflowEventType,
@@ -43,6 +47,7 @@ from backend.features.variable_income.corporate_event_log import CorporateEventL
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import LeverageDesk, LeveredBook
 from backend.features.variable_income.price_catalog import PriceCatalog
+from backend.routes.dependencies.auth import get_current_user
 
 USER_ID = 1
 # O jogador que o resolvedor devolve para todo cliente dos testes sem banco
@@ -214,6 +219,13 @@ def closes_of(rows: list[DailyStats]) -> list[MonthClose]:
 def client(name: str) -> uuid.UUID:
     """client_id estável a partir de um apelido legível."""
     return uuid.uuid5(uuid.NAMESPACE_DNS, name)
+
+
+def as_host(app: FastAPI) -> None:
+    """Quem pede é o host: o apelido do config.toml, sem conta no banco."""
+    nickname = config.toml.host.nickname
+    user = UserDTO(id=0, client_id=client(nickname), nickname=nickname)
+    app.dependency_overrides[get_current_user] = lambda: user
 
 
 class NoFixedIncome:

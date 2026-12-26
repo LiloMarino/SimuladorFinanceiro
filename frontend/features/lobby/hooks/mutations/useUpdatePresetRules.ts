@@ -4,7 +4,7 @@ import { queryKeys } from "@/shared/lib/queryKeys";
 import { toastApiError } from "@/shared/notifications/toast-api-error";
 import type { Preset, SavePresetRequest } from "@/types";
 
-/** Grava as regras de agora por cima de um preset do host. */
+/** Grava as regras de agora por cima de um preset salvo. */
 export function useUpdatePresetRules() {
   const queryClient = useQueryClient();
 

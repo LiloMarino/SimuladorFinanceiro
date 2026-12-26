@@ -2336,3 +2336,32 @@ STRATEGY_ACTIONS_ON_LOAN = frozenset(
 )
 # Compra e venda sempre trazem a quantidade; o cancelamento traz quando achou a ordem
 STRATEGY_ACTIONS_WITH_QUANTITY = frozenset({StrategyAction.BUY, StrategyAction.SELL})
+
+
+class Role(StrEnum):
+    """O papel de quem está na sala; o que cada um pode está em `ROLE_PERMISSIONS`."""
+
+    HOST = "HOST"
+    # O jogador que o host promoveu
+    MODERATOR = "MODERATOR"
+    PLAYER = "PLAYER"
+
+
+class Permission(StrEnum):
+    """O que um papel pode, uma por área do produto."""
+
+    # Regras da nova partida e presets
+    EDIT_RULES = "EDIT_RULES"
+    # Bots, equipes e remoção de jogador
+    MANAGE_ROOM = "MANAGE_ROOM"
+    # Selecionar, criar, continuar e encerrar a partida
+    RUN_MATCH = "RUN_MATCH"
+    IMPORT_DATA = "IMPORT_DATA"
+    DELETE_MATCH = "DELETE_MATCH"
+    OPEN_TUNNEL = "OPEN_TUNNEL"
+    # Backtest e rodada de muitos futuros
+    BACKTEST = "BACKTEST"
+    DEBUG = "DEBUG"
+    APP_FOLDERS = "APP_FOLDERS"
+    # Promover, rebaixar e remover quem foi promovido
+    PROMOTE = "PROMOTE"

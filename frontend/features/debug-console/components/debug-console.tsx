@@ -4,7 +4,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Kbd } from "@/shared/components/ui/kbd";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import { useDebugMode } from "@/shared/hooks/queries/useDebugMode";
-import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
+import { useCan } from "@/shared/hooks/useCan";
 import { cn } from "@/shared/lib/utils";
 import { useRunDebugCommand } from "../hooks/mutations/useRunDebugCommand";
 import { useDebugCommands } from "../hooks/queries/useDebugCommands";
@@ -32,8 +32,8 @@ export function DebugConsole() {
 }
 
 function HostConsole() {
-  const { data: settings } = useSimulationSettings();
-  return settings?.is_host ? <ConsolePanel /> : null;
+  const canDebug = useCan("DEBUG");
+  return canDebug ? <ConsolePanel /> : null;
 }
 
 function ConsolePanel() {

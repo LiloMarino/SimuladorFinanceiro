@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import { ChevronDown, CircleCheck, Eraser, RefreshCw, Search } from "lucide-react";
+import { DisabledHint } from "@/shared/components/disabled-hint";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -15,6 +16,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { useCan } from "@/shared/hooks/useCan";
 import { useTableSort } from "@/shared/hooks/useTableSort";
 import { isOutdatedStock } from "@/shared/lib/series-coverage";
 import { displayIsoDate } from "@/shared/lib/utils/display";
@@ -24,6 +26,7 @@ import { useRefreshOutdatedStocks } from "../hooks/mutations/useRefreshOutdatedS
 import { useRefreshSeries } from "../hooks/mutations/useRefreshSeries";
 import { afterEnd } from "../lib/after-end";
 import { needsAttention } from "../lib/attention";
+import { IMPORT_LOCKED_REASON } from "../lib/locked-reason";
 import { searchSeries } from "../lib/search-series";
 import type { TimelineRange } from "../lib/timeline";
 import { AssetClassBadge, AssetOriginBadge } from "./asset-badges";
@@ -61,6 +64,8 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
   const refreshOne = useRefreshSeries();
   const refreshOutdated = useRefreshOutdatedStocks();
   const correctErrors = useCorrectPriceErrors();
+  const canImport = useCan("IMPORT_DATA");
+  const lockedReason = canImport ? null : IMPORT_LOCKED_REASON;
 
   const outdated = series.filter(isOutdatedStock);
   // A busca e o filtro de atenção valem juntos; o contador do filtro conta dentro da busca
@@ -77,7 +82,7 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
   // O mesmo gatilho que abriu a linha de classificação a fecha
   const toggleClassify = (key: string) => onClassify(classifying === key ? null : key);
 
-  const busy = refreshOne.isPending || refreshOutdated.isPending || correctErrors.isPending;
+  const busy = !canImport || refreshOne.isPending || refreshOutdated.isPending || correctErrors.isPending;
   const updatingThis = (item: SeriesCoverage) => refreshOne.isPending && refreshOne.variables.key === item.key;
 
   return (
@@ -111,18 +116,22 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
           <ToggleGroupItem value="ALL">Todas</ToggleGroupItem>
           <ToggleGroupItem value="ATTENTION">Precisam de atenção · {attention.length}</ToggleGroupItem>
         </ToggleGroup>
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => correctErrors.mutate()}>
-          {correctErrors.isPending ? <Spinner /> : <Eraser />}
-          Corrigir erros de dado
-        </Button>
-        <Button
-          size="sm"
-          disabled={busy || outdated.length === 0}
-          onClick={() => refreshOutdated.mutate(outdated.map((s) => s.key))}
-        >
-          {refreshOutdated.isPending ? <Spinner /> : <RefreshCw />}
-          Atualizar desatualizadas ({outdated.length})
-        </Button>
+        <DisabledHint reason={lockedReason}>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => correctErrors.mutate()}>
+            {correctErrors.isPending ? <Spinner /> : <Eraser />}
+            Corrigir erros de dado
+          </Button>
+        </DisabledHint>
+        <DisabledHint reason={lockedReason}>
+          <Button
+            size="sm"
+            disabled={busy || outdated.length === 0}
+            onClick={() => refreshOutdated.mutate(outdated.map((s) => s.key))}
+          >
+            {refreshOutdated.isPending ? <Spinner /> : <RefreshCw />}
+            Atualizar desatualizadas ({outdated.length})
+          </Button>
+        </DisabledHint>
       </div>
 
       <Table className="table-fixed">
@@ -184,6 +193,8 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
                     {item.segment ? (
                       <button
                         type="button"
+                        disabled={!canImport}
+                        title={lockedReason ?? undefined}
                         onClick={() => toggleClassify(item.key)}
                         className="flex max-w-full items-start gap-1.5 text-left"
                         aria-label={`Trocar o setor de ${item.key}`}
@@ -195,9 +206,16 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
                         <ChevronDown className="mt-0.5 size-3.5 shrink-0 text-faint-foreground" />
                       </button>
                     ) : (
-                      <Button variant="outline" size="sm" onClick={() => toggleClassify(item.key)}>
-                        Classificar
-                      </Button>
+                      <DisabledHint reason={lockedReason}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={!canImport}
+                          onClick={() => toggleClassify(item.key)}
+                        >
+                          Classificar
+                        </Button>
+                      </DisabledHint>
                     )}
                   </TableCell>
 
@@ -217,19 +235,21 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
 
                   {/* Ações: toda linha atualiza e exclui */}
                   <TableCell>
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Atualizar ${item.key}`}
-                        title={`Atualizar ${item.key}`}
-                        disabled={busy}
-                        onClick={() => refreshOne.mutate(item)}
-                      >
-                        {updating ? <Spinner /> : <RefreshCw />}
-                      </Button>
-                      <DeleteStockButton stock={item} disabled={busy} />
-                    </div>
+                    <DisabledHint reason={lockedReason} className="w-full">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Atualizar ${item.key}`}
+                          title={`Atualizar ${item.key}`}
+                          disabled={busy}
+                          onClick={() => refreshOne.mutate(item)}
+                        >
+                          {updating ? <Spinner /> : <RefreshCw />}
+                        </Button>
+                        <DeleteStockButton stock={item} disabled={busy} />
+                      </div>
+                    </DisabledHint>
                   </TableCell>
                 </TableRow>
 

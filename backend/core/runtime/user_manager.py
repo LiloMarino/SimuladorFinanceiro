@@ -12,17 +12,30 @@ from backend.core import repository
 from backend.core.dto.base import NAME_MAX_LENGTH
 from backend.core.dto.bot import RoomBotDTO
 from backend.core.dto.player import PlayerDTO, RoomPlayerDTO
-from backend.core.dto.presence import PlayerPresenceEventDTO, PlayerRemovedEventDTO
+from backend.core.dto.presence import (
+    PlayerPresenceEventDTO,
+    PlayerRemovedEventDTO,
+    RoleEventDTO,
+)
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.dto.user import UserDTO
-from backend.core.enum import PlayerActivity, PlayerGrouping, PlayerKind, Profession
+from backend.core.enum import (
+    Permission,
+    PlayerActivity,
+    PlayerGrouping,
+    PlayerKind,
+    Profession,
+    Role,
+)
 from backend.core.exceptions import NoActiveSimulationError
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
+    ForbiddenError,
     LockedError,
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.permissions import ROLE_PERMISSIONS
 from backend.core.player_colors import MAX_PLAYERS, PLAYER_COLORS, first_free_color
 from backend.core.professions import (
     available_bot_professions,
@@ -95,12 +108,17 @@ class UserManager:
     - Guardar o que cada player está fazendo, aba por aba, e avisar a sala quando muda
     - Manter os bots da sala: jogadores sem conta, que moram só na memória, em
       `_active_players` como os demais, e viram jogador da partida na largada
+    - Guardar o papel de cada conta: host, promovido ou jogador
 
     Cada vaga da sala tem por chave o `client_id` do jogador, pessoa ou bot.
     """
 
     # 🔹 Apenas players autenticados (presença)
     _active_players: ClassVar[dict[UUID, RoomPlayerDTO]] = {}
+
+    # 🔹 Quem o host promoveu (id da conta -> papel). A chave é a conta: a promoção passa por
+    # reconexão e troca de navegador e vale até o servidor fechar
+    _roles: ClassVar[dict[int, Role]] = {}
 
     # 🔹 Cor de cada player da sala (client_id -> chave da paleta); a sala não repete cor
     _colors: ClassVar[dict[UUID, str]] = {}
@@ -278,11 +296,70 @@ class UserManager:
             SimulationManager.get_active_simulation().refresh_participants()
 
     @classmethod
-    def remove_player(cls, nickname: str) -> None:
+    def role_of(cls, nickname: str, user_id: int | None) -> Role:
+        """O host é quem tem o apelido do config.toml; o bot, sem conta, é jogador."""
+        if user_id is None:
+            return Role.PLAYER
+        if nickname == app_toml.host.nickname:
+            return Role.HOST
+        return cls._roles.get(user_id, Role.PLAYER)
+
+    @classmethod
+    def can(cls, user: UserDTO, permission: Permission) -> bool:
+        return permission in ROLE_PERMISSIONS[cls.role_of(user.nickname, user.id)]
+
+    @classmethod
+    def set_role(cls, nickname: str, role: Role) -> None:
+        """Promove ou rebaixa uma pessoa da sala; a sala vê o selo e a pessoa, a tela dela."""
+        if role is Role.HOST or nickname == app_toml.host.nickname:
+            raise ConflictError("O papel de host não se dá nem se tira.")
+        person = cls._room_person(nickname)
+        if person.user_id is None:
+            raise NotFoundError("Esse jogador não está na sala.")
+
+        with cls._lock:
+            if role is Role.PLAYER:
+                cls._roles.pop(person.user_id, None)
+            else:
+                cls._roles[person.user_id] = role
+        logger.info("Papel na sala: %s agora é %s", nickname, role.value)
+        cls._emit_player_role(person)
+        notify(
+            "role_update",
+            RoleEventDTO(
+                role=role, permissions=sorted(ROLE_PERMISSIONS[role])
+            ).to_json(),
+            to=person.client_id,
+        )
+
+    @classmethod
+    def forget_role(cls, user_id: int) -> None:
+        """A promoção é da conta e some com ela."""
+        cls._roles.pop(user_id, None)
+
+    @classmethod
+    def _room_person(cls, nickname: str) -> RoomPlayerDTO:
+        """A pessoa da sala com esse apelido; bot não conta."""
+        with cls._lock:
+            person = next(
+                (
+                    p
+                    for p in cls._active_players.values()
+                    if p.kind is PlayerKind.HUMAN and p.nickname == nickname
+                ),
+                None,
+            )
+        if person is None:
+            raise NotFoundError("Esse jogador não está na sala.")
+        return person
+
+    @classmethod
+    def remove_player(cls, nickname: str, *, removes_promoted: bool = False) -> None:
         """
-        O host tira uma pessoa da sala, no lobby. Sai pelo caminho do logout (a vaga e a
+        Tira uma pessoa da sala, no lobby. Sai pelo caminho do logout (a vaga e a
         cor ficam livres na hora) e o próprio jogador é avisado para encerrar a sessão.
         O usuário e o histórico dele ficam: só a presença na sala acaba.
+        Quem foi promovido só sai por quem pode promover (`removes_promoted`).
         """
         if SimulationManager.has_active_simulation():
             raise ConflictError(
@@ -291,20 +368,13 @@ class UserManager:
         if nickname == app_toml.host.nickname:
             raise ConflictError("O host não se remove da sala.")
 
-        with cls._lock:
-            client_id = next(
-                (
-                    cid
-                    for cid, p in cls._active_players.items()
-                    if p.kind is PlayerKind.HUMAN and p.nickname == nickname
-                ),
-                None,
-            )
-        if client_id is None:
-            raise NotFoundError("Esse jogador não está na sala.")
+        person = cls._room_person(nickname)
+        role = cls.role_of(person.nickname, person.user_id)
+        if role is not Role.PLAYER and not removes_promoted:
+            raise ForbiddenError("Só o host remove um jogador promovido.")
 
-        cls.player_logout(client_id)
-        cls._emit_player_removed(nickname, client_id)
+        cls.player_logout(person.client_id)
+        cls._emit_player_removed(nickname, person.client_id)
 
     @classmethod
     def is_pending_join(cls, user: UserDTO) -> bool:
@@ -1459,6 +1529,7 @@ class UserManager:
                 party=cls.get_party(user.client_id),
                 activity=activities.get(user.client_id),
                 bot=cls.room_bot(user),
+                role=cls.role_of(user.nickname, user.user_id),
             ).to_json(),
         )
 
@@ -1476,11 +1547,30 @@ class UserManager:
 
     @classmethod
     def _emit_player_removed(cls, nickname: str, client_id: UUID):
-        logger.info("Jogador removido da sala pelo host: %s", nickname)
+        logger.info("Jogador removido da sala: %s", nickname)
         notify(
             "player_removed",
             PlayerRemovedEventDTO(nickname=nickname).to_json(),
             to=client_id,
+        )
+
+    @classmethod
+    def _emit_player_role(cls, user: RoomPlayerDTO):
+        color = cls.get_color(user.client_id)
+        if color is None:
+            return
+        notify(
+            "player_role",
+            PlayerPresenceEventDTO(
+                nickname=user.nickname,
+                color=color,
+                team=cls.get_team(user.client_id),
+                profession=cls.get_profession(user.client_id),
+                party=cls.get_party(user.client_id),
+                activity=cls.room_activities().get(user.client_id),
+                bot=cls.room_bot(user),
+                role=cls.role_of(user.nickname, user.user_id),
+            ).to_json(),
         )
 
     @classmethod
@@ -1495,6 +1585,7 @@ class UserManager:
                 party=cls.get_party(user.client_id),
                 activity=cls.room_activities().get(user.client_id),
                 bot=cls.room_bot(user),
+                role=cls.role_of(user.nickname, user.user_id),
             ).to_json(),
         )
 
@@ -1513,6 +1604,7 @@ class UserManager:
                 party=cls.get_party(user.client_id),
                 activity=cls.room_activities().get(user.client_id),
                 bot=cls.room_bot(user),
+                role=cls.role_of(user.nickname, user.user_id),
             ).to_json(),
         )
 
@@ -1531,6 +1623,7 @@ class UserManager:
                 party=cls.get_party(user.client_id),
                 activity=cls.room_activities().get(user.client_id),
                 bot=cls.room_bot(user),
+                role=cls.role_of(user.nickname, user.user_id),
             ).to_json(),
         )
 
@@ -1551,6 +1644,7 @@ class UserManager:
                 party=cls.get_party(user.client_id),
                 activity=activity,
                 bot=cls.room_bot(user),
+                role=cls.role_of(user.nickname, user.user_id),
             ).to_json(),
         )
 
@@ -1569,5 +1663,6 @@ class UserManager:
                 party=cls.get_party(user.client_id),
                 activity=cls.room_activities().get(user.client_id),
                 bot=cls.room_bot(user),
+                role=cls.role_of(user.nickname, user.user_id),
             ).to_json(),
         )

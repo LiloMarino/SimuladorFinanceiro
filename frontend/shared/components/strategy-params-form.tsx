@@ -347,7 +347,7 @@ function TickersField({ param, tickers, error, options, held, onChange }: Ticker
       {error && <FieldError>{error}</FieldError>}
       <FieldDescription>
         {options.length === 0
-          ? "O host importa ações na Central de dados."
+          ? "O host ou um jogador promovido importa ações na Central de dados."
           : `Padrão: as ${standard.length} ações mais negociadas.`}
       </FieldDescription>
     </Field>

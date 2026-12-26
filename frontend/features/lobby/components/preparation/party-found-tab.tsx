@@ -274,7 +274,7 @@ export function PartyFoundTab({
         {preparations.conflicts.length > 0 && (
           <Alert variant="destructive">
             <TriangleAlert />
-            <AlertTitle>Há partidos em conflito: o host não consegue iniciar</AlertTitle>
+            <AlertTitle>Há partidos em conflito: a partida não inicia</AlertTitle>
             <AlertDescription>
               <ul className="list-disc pl-4">
                 {preparations.conflicts.map((conflict) => (

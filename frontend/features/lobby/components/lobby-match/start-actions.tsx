@@ -31,7 +31,7 @@ type ContinueActionsProps = {
   onOpenSaved: () => void;
 };
 
-/** O host com uma partida salva selecionada: continuar ou trocar de partida. */
+/** Partida salva selecionada, para quem toca a partida: continuar ou trocar de partida. */
 export function ContinueActions({
   simulationName,
   challengeQuestion,
@@ -80,7 +80,7 @@ type NewGameActionsProps = {
   onOpenSaved: () => void;
 };
 
-/** O host de uma partida nova: iniciar, com o aviso que pede confirmação, ou escolher uma salva. */
+/** Partida nova, para quem toca a partida: iniciar, com o aviso que pede confirmação, ou escolher uma salva. */
 export function NewGameActions({
   challengeQuestion,
   creating,
@@ -127,7 +127,7 @@ type WaitingForHostProps = {
   simulationName: string | undefined;
 };
 
-/** Quem não é host espera o início ou a continuação. */
+/** Quem não toca a partida espera o início ou a continuação. */
 export function WaitingForHost({ hostNickname, simulationName }: WaitingForHostProps) {
   return (
     <div className="flex items-center justify-center gap-2 rounded-[10px] bg-background px-4 py-3.5 text-muted-foreground">

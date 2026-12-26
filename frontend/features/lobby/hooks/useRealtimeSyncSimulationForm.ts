@@ -6,7 +6,7 @@ import type { CreateSimulationRequest, SimulationSettingsData } from "@/types";
 import type { SimulationFormValues } from "../lib/simulation-form";
 import { useAsyncLock } from "@/features/lobby/hooks/useAsyncLock";
 import { ASSISTANCES, type AssistanceField } from "@/shared/lib/assistance";
-import { toFormValues, toSettingsBody } from "../lib/simulation-form";
+import { isSameRules, toFormValues, toSettingsBody } from "../lib/simulation-form";
 import { useRestoreSimulationSettings } from "./mutations/useRestoreSimulationSettings";
 import { useUpdateSimulationSettings } from "./mutations/useUpdateSimulationSettings";
 
@@ -18,13 +18,13 @@ const assistancesOf = (values: SimulationFormValues): AssistanceChoice =>
 export function useRealtimeSyncSimulationForm({
   form,
   initial,
-  isHost,
+  canEdit,
   locked,
   debounceMs,
 }: {
   form: UseFormReturn<SimulationFormValues>;
   initial: SimulationSettingsData;
-  isHost: boolean;
+  canEdit: boolean;
   /** Com partida salva selecionada as regras são as gravadas nela: o servidor recusa a edição */
   locked: boolean;
   debounceMs: number;
@@ -79,22 +79,21 @@ export function useRealtimeSyncSimulationForm({
   };
 
   /** 🔹 Realtime → Form */
-  useRealtime(
-    "simulation_settings_update",
-    (data) => {
-      void lock.runExclusive(async () => {
-        applySettings(data);
-      });
-    },
-    !isHost,
-  );
+  // Quem edita também recebe, porque mais de uma pessoa muda as mesmas regras. O aviso igual ao último
+  // corpo enviado é o eco do próprio salvamento, e o formulário pode já estar à frente dele.
+  useRealtime("simulation_settings_update", (data) => {
+    void lock.runExclusive(async () => {
+      if (lastSentRef.current && isSameRules(data, lastSentRef.current)) return;
+      applySettings(data);
+    });
+  });
 
   /** 🔹 Form → API */
   const values = useWatch({ control: form.control }) as SimulationFormValues;
   const [debouncedValues] = useDebounce(values, debounceMs);
 
   useEffect(() => {
-    if (!isHost || locked) return;
+    if (!canEdit || locked) return;
     if (!form.formState.isValid) return;
     if (lock.isLocked()) return;
 
@@ -116,7 +115,7 @@ export function useRealtimeSyncSimulationForm({
         },
       }).catch(() => rejectAssistances(debouncedValues));
     });
-  }, [debouncedValues, isHost, locked, updateSettings, form.formState.isValid, lock, rejectAssistances]);
+  }, [debouncedValues, canEdit, locked, updateSettings, form.formState.isValid, lock, rejectAssistances]);
 
   const restoreDefaults = () =>
     lock.runExclusive(async () => {

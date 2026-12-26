@@ -1,8 +1,9 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
 from backend.core.dto.tunnel_status import TunnelStatusDTO
+from backend.core.enum import Permission
 from backend.features.tunnel.tunnel_manager import TunnelManager
-from backend.routes.dependencies import HostVerified
+from backend.routes.dependencies.auth import requires
 from backend.routes.tags import ApiTag
 
 tunnel_router = APIRouter(prefix="/api/tunnel", tags=[ApiTag.PUBLIC_LINK])
@@ -13,8 +14,9 @@ tunnel_router = APIRouter(prefix="/api/tunnel", tags=[ApiTag.PUBLIC_LINK])
     response_model=TunnelStatusDTO,
     summary="Iniciar túnel",
     description="Inicia o túnel de rede para exposição da API (apenas o host pode executar).",
+    dependencies=[Depends(requires(Permission.OPEN_TUNNEL))],
 )
-async def start_tunnel(_: HostVerified):
+async def start_tunnel():
     """
     Inicia o túnel de rede.
     """
@@ -27,8 +29,9 @@ async def start_tunnel(_: HostVerified):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Parar túnel",
     description="Encerra o túnel de rede (apenas o host pode executar).",
+    dependencies=[Depends(requires(Permission.OPEN_TUNNEL))],
 )
-async def stop_tunnel(_: HostVerified):
+async def stop_tunnel():
     """
     Encerra o túnel de rede.
     """

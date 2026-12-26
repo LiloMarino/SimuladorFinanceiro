@@ -10,7 +10,7 @@ O lobby é a sala de espera da partida. Nele você vê quem entrou, convida os a
 
 ## Configurar o host
 
-Antes de qualquer simulação, sozinho ou com amigos, o jogo precisa saber quem é o host. O host é o administrador da sala: só ele inicia a simulação, edita as regras, adiciona bots, remove jogadores e escolhe a partida salva. Sem um host reconhecido, a simulação não inicia, mesmo jogando sozinho.
+Antes de qualquer simulação, sozinho ou com amigos, o jogo precisa saber quem é o host. O host é o administrador da sala: ele inicia a simulação, edita as regras, adiciona bots, remove jogadores, escolhe a partida salva e pode [promover](#quem-pode-o-quê) outras pessoas para ajudar. Sem um host reconhecido, a simulação não inicia, mesmo jogando sozinho.
 
 :::warning[Atenção]
 O host não é definido automaticamente e não é necessariamente quem roda o servidor. É um papel que você declara no `config.toml`.
@@ -23,7 +23,29 @@ No `config.toml`, informe o nickname do host:
 nickname = "host"
 ```
 
-O jogador que entra no lobby com exatamente esse nickname vira o host. Com qualquer outro nickname, as ações de administrador ficam bloqueadas: iniciar, controlar a simulação e alterar as regras. O título da tela, "Sala de \{host\}", mostra quem é o host.
+O jogador que entra no lobby com exatamente esse nickname vira o host. O título da tela, "Sala de \{host\}", mostra quem é o host.
+
+O apelido do host só entra pelo próprio computador que roda o jogo, pelo endereço `http://localhost:8000` (ou a porta de `[server] port`). Pelo IP da rede, da VPN ou por um link, o jogo recusa esse apelido e diz por quê, inclusive quando quem tenta está no computador do host.
+
+## Quem pode o quê
+
+No menu **⋯** de cada pessoa, o host escolhe **Promover**. O jogador promovido ajuda a tocar a sala: a tela dele destrava na hora, a lista mostra a etiqueta **Promovido** e o **Rebaixar**, no mesmo menu, desfaz. A promoção é da conta, vale mesmo que a pessoa saia e volte, e dura até o servidor fechar. Bots não são promovidos.
+
+| O que | Host | Promovido | Jogador |
+|---|---|---|---|
+| Editar as regras e os presets | Sim | Sim | Só lê as regras |
+| Adicionar, configurar e remover bots; distribuir equipes | Sim | Sim | Não |
+| Remover uma pessoa da sala | Sim | Só quem não é promovido | Não |
+| Escolher partida salva, iniciar, continuar e encerrar | Sim | Sim | Não |
+| Importar e mudar dados na Central de dados | Sim | Sim | Só consulta |
+| Mudar a velocidade e pausar a partida | Se joga a partida | Se joga a partida | Se joga a partida |
+| Apagar uma partida salva | Sim | Não | Não |
+| Abrir o link pela internet | Sim | Não | Não |
+| Backtest e simulação de futuros | Sim | Não | Não |
+| Modo debug e pastas do app | Sim | Não | Não |
+| Promover e rebaixar | Sim | Não | Não |
+
+Ninguém remove nem rebaixa o host.
 
 ## O que tem na tela
 
@@ -33,9 +55,9 @@ O restante se divide em três áreas: **Jogadores**, com quem está na sala; **N
 
 ### Jogadores
 
-O cartão **Jogadores** lista quem está na sala, até 12 pessoas. Ao lado de cada nome aparece uma etiqueta: **Host** para o administrador, **Novo** para quem não jogou a partida salva que está escolhida e **(você)** para o seu próprio nome.
+O cartão **Jogadores** lista quem está na sala, até 12 pessoas. Ao lado de cada nome aparece uma etiqueta: **Host** para o administrador, **Promovido** para quem ele promoveu, **Novo** para quem não jogou a partida salva que está escolhida e **(você)** para o seu próprio nome.
 
-Em partida nova, o host tem o botão **Adicionar bot**. No menu **⋯** de cada jogador humano, o host escolhe **Remover da sala**, e o jogo pede confirmação antes. Cada bot tem os botões **Configurar** e **Remover da sala**.
+Em partida nova, o host e os promovidos têm o botão **Adicionar bot**, e cada bot tem os botões **Configurar** e **Remover da sala**. No menu **⋯** de cada jogador humano ficam **Remover da sala**, que pede confirmação antes, e, para o host, **Promover** ou **Rebaixar**.
 
 ![Adicionando quatro bots de uma vez, que aparecem no cartão Jogadores](/demo/gifs/bots.gif)
 
@@ -50,17 +72,17 @@ As estratégias disponíveis estão no [catálogo de estratégias](../referencia
 
 ### Nova partida
 
-O cartão **Nova partida** é onde o host decide como a simulação será. As regras que ele muda aparecem para todos na sala.
+O cartão **Nova partida** é onde o host ou um promovido decide como a simulação será. As regras mudadas aparecem para todos na sala.
 
 ![A aba Regras das regras da partida, com nome, período, saldo inicial e aporte](/demo/screens/match-rules.png)
 
-- **Editar regras** (para o host numa partida nova) ou **Ver regras** (para os demais e para partidas salvas) abre a janela com todos os campos. Cada um está explicado em [Regras da partida](../referencia/regras-da-partida.md), que também traz os três presets prontos (Iniciante, Clássico e Realista) para começar sem preencher nada. Entre elas está **Opções e futuros**, desligada por padrão, que libera [opções e contratos futuros](./opcoes-e-futuros.md) na partida.
+- **Editar regras** (para o host e os promovidos numa partida nova) ou **Ver regras** (para os demais e para partidas salvas) abre a janela com todos os campos. Cada um está explicado em [Regras da partida](../referencia/regras-da-partida.md), que também traz os três presets prontos (Iniciante, Clássico e Realista) para começar sem preencher nada. Entre elas está **Opções e futuros**, desligada por padrão, que libera [opções e contratos futuros](./opcoes-e-futuros.md) na partida.
 - **Iniciar nova simulação** começa a partida com as regras da tela.
 - **Escolher partida salva** troca a partida nova por uma que você já jogou (ver [Simulações salvas](#simulações-salvas)). Com uma partida escolhida, o botão de iniciar vira **Continuar \{nome\}**, e ao lado fica **Trocar partida**.
 
 ![A escolha do tipo de partida, com quem vence em cada um e os tipos de expansão bloqueados](/demo/screens/match-types.png)
 
-Nas partidas em equipes, todo jogador precisa estar numa equipe para a partida iniciar. Cada um escolhe a sua no próprio cartão, e o host tem o botão **Distribuir quem falta**, que põe cada um que ainda não escolheu na equipe com menos gente, bots incluídos.
+Nas partidas em equipes, todo jogador precisa estar numa equipe para a partida iniciar. Cada um escolhe a sua no próprio cartão, e o host e os promovidos têm o botão **Distribuir quem falta**, que põe cada um que ainda não escolheu na equipe com menos gente, bots incluídos.
 
 Quando o host roda um backtest, uma faixa avisa "\{host\} está rodando um backtest", com o andamento em %. Ninguém inicia partida até ele terminar, mas dá para entrar e sair da sala, e o resultado aparece em **Simulações salvas**.
 
@@ -111,7 +133,7 @@ O fundador também pode propor uma [federação](./eleicao-e-mapa.md#federaçõe
 
 Os partidos e as filiações valem no primeiro dia da partida, com contribuição zero (dá para ajustar depois). A chapa e o vice entram quando a campanha abre. Quem não estiver na sala quando a partida começa fica sem a preparação aplicada, e bots não têm preparação.
 
-Se dois partidos preparados repetem sigla, nome ou cor, ou usam a sigla ou o nome de um partido do computador, a janela avisa na hora e o botão de iniciar do host fica bloqueado até alguém trocar. Com uma partida salva escolhida, ou com a expansão desligada, a aba fica travada e mostra o motivo.
+Se dois partidos preparados repetem sigla, nome ou cor, ou usam a sigla ou o nome de um partido do computador, a janela avisa na hora e o botão de iniciar fica bloqueado até alguém trocar. Com uma partida salva escolhida, ou com a expansão desligada, a aba fica travada e mostra o motivo.
 
 ### Estratégias
 
@@ -119,16 +141,16 @@ A aba **Estratégias** guarda os parâmetros de cada estratégia que o piloto au
 
 ### Gestora
 
-A aba **Gestora** serve para fundar a sua gestora no primeiro dia da partida ou ficar sem. O nome, as taxas e o [tipo de risco](./gestoras.md#alavancar-pela-gestora) ficam salvos no seu perfil. Ela só funciona com a expansão Gestoras ligada nas regras; desligada, a aba avisa e a sua gestora salva volta quando o host ligar a expansão. Como a gestora funciona está em [Gestoras](./gestoras.md).
+A aba **Gestora** serve para fundar a sua gestora no primeiro dia da partida ou ficar sem. O nome, as taxas e o [tipo de risco](./gestoras.md#alavancar-pela-gestora) ficam salvos no seu perfil. Ela só funciona com a expansão Gestoras ligada nas regras; desligada, a aba avisa e a sua gestora salva volta quando a expansão for ligada. Como a gestora funciona está em [Gestoras](./gestoras.md).
 
 ## Simulações salvas
 
 O cartão **Simulações salvas** lista as partidas que você já jogou. Em cada uma:
 
 - **Resultado** abre a tela de fechamento daquela partida, com o pódio e as estatísticas. Qualquer jogador pode abrir.
-- **Selecionar** escolhe a partida para continuar, e depois **Continuar** retoma de onde parou. Só o host faz isso. Se a sala não tem vaga para todos os jogadores da partida, o botão vira **Indisponível**.
+- **Selecionar** escolhe a partida para continuar, e depois **Continuar** retoma de onde parou. O host e os promovidos fazem isso. Se a sala não tem vaga para todos os jogadores da partida, o botão vira **Indisponível**.
 
-Dentro da sala, o host também tem **Escolher partida salva** e, depois de escolher, **Trocar partida**. Como entrar numa partida salva com amigos está em [Multiplayer](./multiplayer.md#entrar-com-a-partida-em-andamento).
+Dentro da sala, eles também têm **Escolher partida salva** e, depois de escolher, **Trocar partida**. Como entrar numa partida salva com amigos está em [Multiplayer](./multiplayer.md#entrar-com-a-partida-em-andamento).
 
 ## Correlação entre ativos
 
@@ -161,9 +183,9 @@ Cada acerto vale 1 ponto. Se o preço termina igual ao do padrão, a pergunta é
 ### Detalhes de uso
 
 - Quem entra com a pergunta aberta assiste e joga a partir da próxima.
-- A janela pode ser minimizada num cartão no canto, onde ainda dá para responder. O host precisa minimizá-la para mexer nas regras.
+- A janela pode ser minimizada num cartão no canto, onde ainda dá para responder. Quem vai mexer nas regras precisa minimizá-la antes.
 - Sozinho na sala, o desafio vira treino, com a sequência de acertos e o recorde.
-- Com um desafio rolando, o host vê um aviso ao lado do botão de iniciar. **Iniciar mesmo assim** encerra a rodada sem vencedor, e os acertos já feitos contam para as conquistas.
+- Com um desafio rolando, quem pode iniciar vê um aviso ao lado do botão. **Iniciar mesmo assim** encerra a rodada sem vencedor, e os acertos já feitos contam para as conquistas.
 
 ## Conquistas
 

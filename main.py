@@ -223,4 +223,8 @@ if __name__ == "__main__":
         port=config.toml.server.port,
         reload=False,
         log_config=None,
+        # Atrás de um túnel ou proxy deste computador, `request.client` é o endereço que ele
+        # manda no X-Forwarded-For: é por ele que o apelido do host se recusa a quem vem de fora
+        proxy_headers=True,
+        forwarded_allow_ips="127.0.0.1",
     )

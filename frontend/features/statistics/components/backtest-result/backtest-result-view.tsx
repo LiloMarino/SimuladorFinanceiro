@@ -4,7 +4,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useBacktestResult } from "@/features/statistics/hooks/queries/useBacktestResult";
-import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
+import { useCan } from "@/shared/hooks/useCan";
 import { StatisticsReport } from "../statistics-report";
 import { BacktestHeader } from "./backtest-header";
 import { BacktestOverviewTab } from "./backtest-overview";
@@ -12,7 +12,7 @@ import { BacktestOverviewTab } from "./backtest-overview";
 /** O fechamento de um backtest: o cabeçalho com o período e as regras, e o relatório com o Geral próprio. */
 export function BacktestResultView({ simulationId }: { simulationId: number }) {
   const { data: result, error, refetch } = useBacktestResult(simulationId);
-  const { data: settings } = useSimulationSettings();
+  const canBacktest = useCan("BACKTEST");
 
   if (error && !result) {
     return (
@@ -36,7 +36,7 @@ export function BacktestResultView({ simulationId }: { simulationId: number }) {
   return (
     <div className="grid gap-5">
       {result ? (
-        <BacktestHeader simulationId={simulationId} result={result} isHost={settings?.is_host ?? false} />
+        <BacktestHeader simulationId={simulationId} result={result} canRerun={canBacktest} />
       ) : (
         <Skeleton className="h-20" />
       )}

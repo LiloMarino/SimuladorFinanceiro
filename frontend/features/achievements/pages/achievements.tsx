@@ -21,7 +21,7 @@ export default function AchievementsPage() {
   const highlightCodes = (location.state as AchievementsLocationState | null)?.highlightCodes;
 
   // Convidado lê as conquistas guardadas no computador do host
-  const guestOf = settings && !settings.is_host ? settings.host_nickname : undefined;
+  const guestOf = settings && settings.role !== "HOST" ? settings.host_nickname : undefined;
 
   return (
     <section className="grid gap-5">

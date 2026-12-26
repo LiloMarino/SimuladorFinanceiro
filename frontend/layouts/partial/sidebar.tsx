@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { Calculator } from "lucide-react";
-import type { NavItem } from "@/types";
+import type { NavItem, Role } from "@/types";
 import { isNavItemVisible } from "./nav-visibility";
 import { Badge } from "@/shared/components/ui/badge";
 import { summarizeAssistances } from "@/shared/lib/assistance";
@@ -29,6 +29,7 @@ import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useGoalProgress } from "@/shared/hooks/queries/useGoalProgress";
 import { displayGoalPercent, ownStanding } from "@/shared/lib/goal";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
+import { useCan } from "@/shared/hooks/useCan";
 import { TutorialMenuItem } from "@/features/tutorial/components/menu-item";
 import { PendingMenuItem } from "@/features/pending/components/pending-menu-item";
 import { PendingDot } from "@/features/pending/components/pending-dot";
@@ -41,6 +42,8 @@ interface SidebarProps {
   navItems: NavItem[];
   activePage: string;
 }
+
+const ROLE_LABELS: Record<Role, string> = { HOST: "Host", MODERATOR: "Promovido", PLAYER: "Jogador" };
 
 const NAV_GROUPS: NavItem["group"][] = [
   "Mercado",
@@ -65,11 +68,12 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
 
   const guided = useGuidedSession();
   const debug = useDebugMode();
+  const canDebug = useCan("DEBUG");
 
   // As ferramentas de diagnóstico medem o servidor do host: só ele as vê
-  const showDebugTools = debug && !!settings?.is_host;
+  const showDebugTools = debug && canDebug;
   const nickname = user?.nickname ?? "";
-  const role = settings?.is_host ? "Host" : "Jogador";
+  const role = ROLE_LABELS[settings?.role ?? "PLAYER"];
   const playerCount = players?.length ?? 0;
   const match = simulation?.simulation;
   const isVisible = (item: NavItem) => isNavItemVisible(item, match, showDebugTools);

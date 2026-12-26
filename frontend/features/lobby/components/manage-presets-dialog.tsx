@@ -20,11 +20,11 @@ import { NAME_TAKEN_MESSAGE, NAME_TAKEN_STATUS, PRESET_NAME_MAX } from "../lib/p
 type ManagePresetsDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Os presets do host: os prontos não se renomeiam nem se apagam */
+  /** Os presets salvos: os prontos não se renomeiam nem se apagam */
   presets: Preset[];
 };
 
-/** Renomear e apagar os presets do host, fora da lista de escolha. */
+/** Renomear e apagar os presets salvos, fora da lista de escolha. */
 export function ManagePresetsDialog({ open, onOpenChange, presets }: ManagePresetsDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -34,7 +34,7 @@ export function ManagePresetsDialog({ open, onOpenChange, presets }: ManagePrese
           <DialogDescription>Renomeie ou apague. Apagar não muda nenhuma partida já criada.</DialogDescription>
         </DialogHeader>
 
-        {/* Listagem dos presets do host */}
+        {/* Listagem dos presets salvos */}
         <div>
           {presets.map((preset) => (
             <ManagePresetRow key={preset.id} preset={preset} />

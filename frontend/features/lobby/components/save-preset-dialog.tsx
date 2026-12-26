@@ -98,7 +98,9 @@ function SavePresetForm({ values, rules, onClose }: SavePresetFormProps) {
               placeholder="Ex.: Sexta com a turma"
               aria-invalid={fieldState.invalid}
             />
-            <FieldDescription>Até {PRESET_NAME_MAX} letras. Só você, o host, vê os seus presets.</FieldDescription>
+            <FieldDescription>
+              Até {PRESET_NAME_MAX} letras. Só o host e os promovidos veem os presets.
+            </FieldDescription>
             <FieldError errors={[fieldState.error]} />
           </Field>
         )}

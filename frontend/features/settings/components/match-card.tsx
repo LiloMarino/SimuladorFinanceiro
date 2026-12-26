@@ -16,7 +16,7 @@ import { useSimulation } from "@/shared/hooks/useSimulation";
 import { winRuleLabel } from "@/shared/lib/game-types";
 import { useStopSimulation } from "../hooks/mutations/useStopSimulation";
 
-/** Só para o host: encerra a partida e leva todos ao resultado, que chega pelo evento de fim. */
+/** Para quem toca a partida: encerra a partida e leva todos ao resultado, que chega pelo evento de fim. */
 export function MatchCard() {
   const [confirming, setConfirming] = useState(false);
   const { simulation } = useSimulation();
@@ -32,7 +32,7 @@ export function MatchCard() {
     <Card>
       <CardHeader>
         <CardTitle>Partida</CardTitle>
-        <CardDescription>Só o host vê esta seção.</CardDescription>
+        <CardDescription>Só o host e os promovidos veem esta seção.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center justify-between gap-3">

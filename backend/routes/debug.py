@@ -1,6 +1,6 @@
 import os
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -11,12 +11,14 @@ from backend.core.dto.debug_console import (
     DebugCommandResultDTO,
     DebugCommandsDTO,
 )
+from backend.core.enum import Permission
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.metrics import metrics
 from backend.core.profiling import profiler
 from backend.core.runtime.user_manager import UserManager
 from backend.features.debug_console import service as console
-from backend.routes.dependencies import ActiveSimulation, CurrentUser, HostVerified
+from backend.routes.dependencies import ActiveSimulation, CurrentUser
+from backend.routes.dependencies.auth import requires
 from backend.routes.tags import ApiTag
 
 
@@ -25,8 +27,6 @@ def require_debug() -> None:
     if not config.toml.debug.enabled:
         raise NotFoundError("O modo debug está desligado.")
 
-
-DebugOnly = Annotated[None, Depends(require_debug)]
 
 debug_router = APIRouter(prefix="/api/debug", tags=[ApiTag.DEBUG])
 
@@ -91,8 +91,9 @@ def _round(value: float | None, digits: int) -> float | None:
         "navegador: a taxa recente e a contagem acumulada desde o último reset. Só com "
         "o modo debug ligado e só para o host."
     ),
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
-def get_metrics(_debug: DebugOnly, _host: HostVerified) -> MetricsResponse:
+def get_metrics() -> MetricsResponse:
     snapshot = metrics.snapshot()
     speed = snapshot.engine_speed
     items = [
@@ -145,8 +146,9 @@ def get_metrics(_debug: DebugOnly, _host: HostVerified) -> MetricsResponse:
     status_code=204,
     summary="Zerar as medições",
     description="Apaga as medições guardadas, para medir só um trecho da partida.",
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
-def reset_metrics(_debug: DebugOnly, _host: HostVerified) -> None:
+def reset_metrics() -> None:
     metrics.reset()
 
 
@@ -181,8 +183,9 @@ class RouteProfilesToggle(BaseModel):
         "Diz se o perfil das rotas está ligado e lista, por rota da API, os perfis das "
         "3 requisições mais lentas (as rotas do modo debug ficam de fora)."
     ),
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
-def get_route_profiles(_debug: DebugOnly, _host: HostVerified) -> RouteProfilesResponse:
+def get_route_profiles() -> RouteProfilesResponse:
     return RouteProfilesResponse(
         enabled=profiler.routes_enabled,
         routes=[
@@ -212,10 +215,9 @@ def get_route_profiles(_debug: DebugOnly, _host: HostVerified) -> RouteProfilesR
         "cada uma executou, na pasta `profiles/`; cada rota guarda as 3 mais lentas. "
         "Enquanto ligado, o servidor fica mais lento."
     ),
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
-def set_route_profiles(
-    payload: RouteProfilesToggle, _debug: DebugOnly, _host: HostVerified
-) -> None:
+def set_route_profiles(payload: RouteProfilesToggle) -> None:
     profiler.set_routes_enabled(payload.enabled)
 
 
@@ -233,8 +235,9 @@ class EngineProfileSaved(BaseModel):
     "/profile/engine",
     summary="Estado da gravação do perfil do motor",
     description="Diz se o perfil do motor está sendo gravado agora.",
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
-def get_engine_profile(_debug: DebugOnly, _host: HostVerified) -> EngineProfileStatus:
+def get_engine_profile() -> EngineProfileStatus:
     return EngineProfileStatus(recording=profiler.engine_recording)
 
 
@@ -246,8 +249,9 @@ def get_engine_profile(_debug: DebugOnly, _host: HostVerified) -> EngineProfileS
         "Liga o yappi para a thread do motor: ele conta o tempo de cada função do dia "
         "até a gravação parar, sem as rotas nem o event loop."
     ),
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
-def start_engine_profile(_debug: DebugOnly, _host: HostVerified) -> None:
+def start_engine_profile() -> None:
     if not profiler.start_engine():
         raise ConflictError("O perfil do motor já está sendo gravado.")
 
@@ -259,8 +263,9 @@ def start_engine_profile(_debug: DebugOnly, _host: HostVerified) -> None:
         "Para a gravação e grava o arquivo `.prof` na pasta `profiles/`. Sem arquivo "
         "quando nenhum dia rodou durante a gravação (a partida pausada)."
     ),
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
-def stop_engine_profile(_debug: DebugOnly, _host: HostVerified) -> EngineProfileSaved:
+def stop_engine_profile() -> EngineProfileSaved:
     if not profiler.engine_recording:
         raise ConflictError("O perfil do motor não está sendo gravado.")
     path = profiler.stop_engine()
@@ -275,10 +280,9 @@ def stop_engine_profile(_debug: DebugOnly, _host: HostVerified) -> EngineProfile
         "cada argumento (jogadores, ativos, títulos em oferta, imprevistos, partidos). "
         "Só com o modo debug ligado e só para o host."
     ),
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
 def get_debug_commands(
-    _debug: DebugOnly,
-    _host: HostVerified,
     simulation: ActiveSimulation,
     user: CurrentUser,
 ) -> DebugCommandsDTO:
@@ -293,11 +297,10 @@ def get_debug_commands(
         "em andamento, sob o lock dela. Devolve a mensagem do comando; a recusa volta "
         "como erro em português. Só com o modo debug ligado e só para o host."
     ),
+    dependencies=[Depends(require_debug), Depends(requires(Permission.DEBUG))],
 )
 def run_debug_command(
     payload: DebugCommandRequest,
-    _debug: DebugOnly,
-    _host: HostVerified,
     simulation: ActiveSimulation,
     user: CurrentUser,
 ) -> DebugCommandResultDTO:

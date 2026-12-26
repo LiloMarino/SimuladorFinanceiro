@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict
 
 from backend import config
@@ -20,6 +20,7 @@ from backend.core.enum import (
     NewsPosition,
     NewsSection,
     NewsType,
+    Permission,
     ToastType,
 )
 from backend.core.exceptions.http_exceptions import (
@@ -35,7 +36,8 @@ from backend.features.government import voters
 from backend.features.notifications import registry
 from backend.features.strategy import catalog
 from backend.features.strategy.registry import get_strategy
-from backend.routes.dependencies import ClientID, HostVerified
+from backend.routes.dependencies import ClientID
+from backend.routes.dependencies.auth import is_local_request, requires
 from backend.routes.tags import ApiTag
 
 settings_router = APIRouter(prefix="/api/settings", tags=[ApiTag.SETTINGS])
@@ -347,9 +349,6 @@ def get_notification_types():
     )
 
 
-LOCAL_HOSTS = {"127.0.0.1", "::1"}
-
-
 class AppFoldersResponse(BaseModel):
     config: str
     logs: str
@@ -368,8 +367,9 @@ def _app_folders() -> dict[Literal["config", "logs"], Path]:
     response_model=AppFoldersResponse,
     summary="Caminho das pastas do app",
     description="Onde ficam o config.toml e os logs no computador do host.",
+    dependencies=[Depends(requires(Permission.APP_FOLDERS))],
 )
-def get_app_folders(_: HostVerified):
+def get_app_folders():
     return AppFoldersResponse.model_validate(
         {name: str(path) for name, path in _app_folders().items()}
     )
@@ -384,12 +384,11 @@ def get_app_folders(_: HostVerified):
         "gerenciador de arquivos. Só atende o próprio computador do host; sem interface "
         "gráfica responde 409 com o caminho."
     ),
+    dependencies=[Depends(requires(Permission.APP_FOLDERS))],
 )
-def open_app_folder(
-    _: HostVerified, request: Request, target: Literal["config", "logs"] = "config"
-):
+def open_app_folder(request: Request, target: Literal["config", "logs"] = "config"):
     # A janela abre na máquina do servidor: só quem está nela pode pedir
-    if request.client is None or request.client.host not in LOCAL_HOSTS:
+    if not is_local_request(request):
         raise ForbiddenError("A pasta só abre no computador do host.")
 
     folder = _app_folders()[target]

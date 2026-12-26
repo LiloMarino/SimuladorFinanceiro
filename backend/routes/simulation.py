@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend import config
@@ -66,11 +66,13 @@ from backend.core.enum import (
     InitialAccount,
     LifeHistoryCategory,
     LifeHistorySort,
+    Permission,
     PlayerActivity,
     PlayerGrouping,
     PreparationKind,
     Profession,
     PropertySize,
+    Role,
     SalaryMode,
     SelicControl,
     TeamNaming,
@@ -79,6 +81,7 @@ from backend.core.enum import (
 from backend.core.exceptions import NoActiveSimulationError
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.life_budget import LifeBudget
+from backend.core.permissions import ROLE_PERMISSIONS
 from backend.core.player_colors import MAX_PLAYERS
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.settings_manager import SettingsManager
@@ -103,7 +106,8 @@ from backend.features.variable_income.price_impact import (
     PREVIEW_VOLUME_SHARE,
     preview_curve,
 )
-from backend.routes.dependencies import ClientID, HostVerified
+from backend.routes.dependencies import ClientID, CurrentUser
+from backend.routes.dependencies.auth import requires
 from backend.routes.tags import ApiTag
 
 simulation_router = APIRouter(prefix="/api/simulation", tags=[ApiTag.MATCH])
@@ -362,6 +366,12 @@ class PlayerNickname(BaseModel):
     activity: PlayerActivity | None = None
     # Presente quando o jogador é um bot: a estratégia que ele joga
     bot: RoomBotDTO | None = None
+    # O papel na sala; o bot é jogador
+    role: Role = Role.PLAYER
+
+
+class SetRoleRequest(BaseModel):
+    role: Role
 
 
 class RoomBotRequest(BaseModel):
@@ -384,7 +394,9 @@ class RoomBotsRequest(BaseModel):
 
 
 class SimulationSettingsResponse(BaseModel):
-    is_host: bool
+    # O papel de quem pergunta e o que ele pode
+    role: Role
+    permissions: list[Permission]
     host_nickname: str
     simulation: SimulationSettingsDTO
     # O catálogo de fábrica dos tipos de imprevisto: a tela marca o que o host mudou dele
@@ -425,8 +437,9 @@ def simulation_status():
     response_model=SimulationStatusResponse,
     summary="Criar nova simulação",
     description="Cria e inicia uma nova simulação com os parâmetros fornecidos (datas, capital inicial, contribuição mensal).",
+    dependencies=[Depends(requires(Permission.RUN_MATCH))],
 )
-def create_simulation(payload: CreateSimulationRequest, _: HostVerified):
+def create_simulation(payload: CreateSimulationRequest):
     """
     Cria uma nova simulação financeira.
     """
@@ -441,8 +454,9 @@ def create_simulation(payload: CreateSimulationRequest, _: HostVerified):
     response_model=SimulationStatusResponse,
     summary="Continuar a simulação selecionada",
     description="Retoma a simulação salva que o host selecionou, a partir do dia seguinte ao último evento registrado.",
+    dependencies=[Depends(requires(Permission.RUN_MATCH))],
 )
-def continue_simulation(_: HostVerified):
+def continue_simulation():
     """
     Continua a simulação selecionada no lobby.
     """
@@ -462,9 +476,10 @@ def continue_simulation(_: HostVerified):
     "/selection",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Selecionar simulação salva",
-    description="Escolhe a simulação salva a continuar. As cores e as equipes da sala passam a ser as guardadas nela. Apenas o host pode executar.",
+    description="Escolhe a simulação salva a continuar. As cores e as equipes da sala passam a ser as guardadas nela. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.RUN_MATCH))],
 )
-def select_simulation(payload: SelectSimulationRequest, _: HostVerified):
+def select_simulation(payload: SelectSimulationRequest):
     """
     Seleciona a simulação salva que o host vai continuar.
     """
@@ -498,9 +513,10 @@ def select_simulation(payload: SelectSimulationRequest, _: HostVerified):
     "/selection",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Remover a seleção da simulação salva",
-    description="Volta ao lobby de partida nova; as cores da sala ficam como estão e podem ser trocadas. Apenas o host pode executar.",
+    description="Volta ao lobby de partida nova; as cores da sala ficam como estão e podem ser trocadas. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.RUN_MATCH))],
 )
-def clear_selection(_: HostVerified):
+def clear_selection():
     """
     Remove a seleção da simulação salva.
     """
@@ -516,9 +532,10 @@ def clear_selection(_: HostVerified):
     "/settings",
     response_model=SimulationSettingsDTO,
     summary="Restaurar configurações da simulação",
-    description="Apaga as regras lembradas da próxima partida e volta aos padrões do config.toml. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.",
+    description="Apaga as regras lembradas da próxima partida e volta aos padrões do config.toml. Recusa com 409 enquanto uma partida salva está selecionada. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.EDIT_RULES))],
 )
-def restore_simulation_settings(_: HostVerified):
+def restore_simulation_settings():
     """Volta a sala para as regras de fábrica da próxima partida."""
     if SettingsManager.get_selected_simulation_id() is not None:
         raise ConflictError(
@@ -535,8 +552,9 @@ def restore_simulation_settings(_: HostVerified):
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Excluir simulação salva",
     description="Apaga a partida salva e tudo o que ela guarda; não dá para desfazer. Recusa a partida em andamento e a selecionada no lobby. Apenas o host pode executar.",
+    dependencies=[Depends(requires(Permission.DELETE_MATCH))],
 )
-def delete_simulation(simulation_id: int, _: HostVerified):
+def delete_simulation(simulation_id: int):
     """
     Exclui uma simulação salva e avisa a sala para atualizar a lista.
     """
@@ -621,8 +639,9 @@ def price_impact_preview(
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Parar simulação",
     description="Encerra a simulação atual manualmente.",
+    dependencies=[Depends(requires(Permission.RUN_MATCH))],
 )
-def stop_simulation(_: HostVerified):
+def stop_simulation():
     """
     Encerra a simulação atual.
     """
@@ -661,6 +680,7 @@ def get_active_players():
             party=parties.get(p.client_id),
             activity=activities.get(p.client_id),
             bot=UserManager.room_bot(p),
+            role=UserManager.role_of(p.nickname, p.user_id),
         )
         for p in UserManager.list_active_players()
         if p.client_id in colors
@@ -671,20 +691,34 @@ def get_active_players():
     "/players/{nickname}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Remover um jogador da sala",
-    description="Tira a pessoa da sala no lobby: a vaga e a cor ficam livres e a página dela encerra a sessão com o aviso de que o host a removeu. Recusa com 409 o host e a partida em andamento; com 404, quem não está na sala (para bots, use a rota de bots). Apenas o host pode executar.",
+    description="Tira a pessoa da sala no lobby: a vaga e a cor ficam livres e a página dela encerra a sessão com o aviso de que foi removida. Recusa com 409 o host e a partida em andamento; com 403, o jogador promovido, que só o host remove; com 404, quem não está na sala (para bots, use a rota de bots). O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.MANAGE_ROOM))],
 )
-def remove_player(nickname: str, _: HostVerified):
+def remove_player(nickname: str, user: CurrentUser):
     """
     Remove uma pessoa da sala.
     """
     removed = next(
         (p for p in UserManager.list_active_players() if p.nickname == nickname), None
     )
-    UserManager.remove_player(nickname)
+    UserManager.remove_player(
+        nickname, removes_promoted=UserManager.can(user, Permission.PROMOTE)
+    )
     if removed is not None and removed.user_id is not None:
         RoomPreparation.drop(removed.user_id)
         RoomFundPreparation.drop(removed.user_id)
         _notify_preparations()
+
+
+@simulation_router.put(
+    "/players/{nickname}/role",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Promover ou rebaixar um jogador",
+    description="Dá ou tira o papel de promovido de uma pessoa da sala; vale até o servidor fechar. Recusa com 409 o host e o papel de host; com 404, quem não está na sala. Apenas o host pode executar.",
+    dependencies=[Depends(requires(Permission.PROMOTE))],
+)
+def set_player_role(nickname: str, payload: SetRoleRequest):
+    UserManager.set_role(nickname, payload.role)
 
 
 @simulation_router.put(
@@ -990,9 +1024,10 @@ def answer_preparation_federation(
     "/teams/distribute",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Distribuir quem falta nas equipes",
-    description="Põe cada jogador sem equipe na equipe com menos gente. Apenas o host pode executar.",
+    description="Põe cada jogador sem equipe na equipe com menos gente. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.MANAGE_ROOM))],
 )
-def distribute_teams(_: HostVerified):
+def distribute_teams():
     """
     Distribui os jogadores sem equipe.
     """
@@ -1028,6 +1063,7 @@ def get_match_players():
             profession=professions[p.client_id] if uses_professions else None,
             party=parties.get(p.client_id),
             bot=bots.get(p.client_id),
+            role=UserManager.role_of(p.nickname, p.user_id),
         )
         for p in repository.player.participants(simulation_id)
     ]
@@ -1096,9 +1132,10 @@ def list_bot_tickers():
     status_code=status.HTTP_201_CREATED,
     response_model=PlayerNickname,
     summary="Adicionar um bot à sala",
-    description="Cria um jogador sem pessoa por trás, com a estratégia, a cor e a equipe escolhidas, e o põe na primeira vaga livre. Recusa com 409 o nome repetido na sala, a cor com dono e a partida salva selecionada; com 423, a sala cheia. Apenas o host pode executar.",
+    description="Cria um jogador sem pessoa por trás, com a estratégia, a cor e a equipe escolhidas, e o põe na primeira vaga livre. Recusa com 409 o nome repetido na sala, a cor com dono e a partida salva selecionada; com 423, a sala cheia. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.MANAGE_ROOM))],
 )
-def add_bot(payload: RoomBotRequest, _: HostVerified):
+def add_bot(payload: RoomBotRequest):
     """
     Adiciona um bot à sala.
     """
@@ -1118,9 +1155,10 @@ def add_bot(payload: RoomBotRequest, _: HostVerified):
     status_code=status.HTTP_201_CREATED,
     response_model=list[PlayerNickname],
     summary="Adicionar vários bots à sala",
-    description="Cria de uma vez um bot por item, cada um com a próxima cor livre e sem equipe. Ou entram todos ou nenhum: recusa com 409 o nome repetido na sala ou no próprio lote e a partida salva selecionada; com 423, o lote que passa das vagas livres. Apenas o host pode executar.",
+    description="Cria de uma vez um bot por item, cada um com a próxima cor livre e sem equipe. Ou entram todos ou nenhum: recusa com 409 o nome repetido na sala ou no próprio lote e a partida salva selecionada; com 423, o lote que passa das vagas livres. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.MANAGE_ROOM))],
 )
-def add_bots(payload: RoomBotsRequest, _: HostVerified):
+def add_bots(payload: RoomBotsRequest):
     """
     Adiciona vários bots à sala.
     """
@@ -1140,9 +1178,10 @@ def add_bots(payload: RoomBotsRequest, _: HostVerified):
     "/bots/{nickname}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Configurar um bot da sala",
-    description="Troca a estratégia, os parâmetros, o nome, a cor e a equipe do bot. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. Apenas o host pode executar.",
+    description="Troca a estratégia, os parâmetros, o nome, a cor e a equipe do bot. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.MANAGE_ROOM))],
 )
-def update_bot(nickname: str, payload: RoomBotRequest, _: HostVerified):
+def update_bot(nickname: str, payload: RoomBotRequest):
     """
     Configura um bot da sala.
     """
@@ -1161,9 +1200,10 @@ def update_bot(nickname: str, payload: RoomBotRequest, _: HostVerified):
     "/bots/{nickname}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Remover um bot da sala",
-    description="Tira o bot da sala: a vaga e a cor ficam livres. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. Apenas o host pode executar.",
+    description="Tira o bot da sala: a vaga e a cor ficam livres. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.MANAGE_ROOM))],
 )
-def remove_bot(nickname: str, _: HostVerified):
+def remove_bot(nickname: str):
     """
     Remove um bot da sala.
     """
@@ -1180,6 +1220,7 @@ def _room_player(player: RoomPlayerDTO) -> PlayerNickname:
         party=UserManager.room_parties().get(player.client_id),
         activity=UserManager.room_activities().get(player.client_id),
         bot=UserManager.room_bot(player),
+        role=UserManager.role_of(player.nickname, player.user_id),
     )
 
 
@@ -1610,7 +1651,7 @@ def join_match(payload: JoinMatchRequest, client_id: ClientID):
     "/settings",
     response_model=SimulationSettingsResponse,
     summary="Obter configurações da simulação",
-    description="Retorna as configurações da simulação atual e indica se o usuário é o host.",
+    description="Retorna as configurações da simulação atual, o papel de quem pergunta e as permissões dele.",
 )
 def get_simulation_settings(client_id: ClientID):
     """
@@ -1619,7 +1660,7 @@ def get_simulation_settings(client_id: ClientID):
     user = UserManager.get_user(client_id)
     if user is None:
         raise NotFoundError("Usuário não encontrado.")
-    host_nickname = config.toml.host.nickname
+    role = UserManager.role_of(user.nickname, user.id)
 
     settings = SettingsManager.get()
     selected_id = SettingsManager.get_selected_simulation_id()
@@ -1634,12 +1675,14 @@ def get_simulation_settings(client_id: ClientID):
                 color=colors[p.client_id],
                 team=teams.get(p.client_id),
                 bot=bots.get(p.client_id),
+                role=UserManager.role_of(p.nickname, p.user_id),
             )
             for p in repository.player.participants(selected_id)
         ]
     return SimulationSettingsResponse(
-        is_host=user.nickname == host_nickname,
-        host_nickname=host_nickname,
+        role=role,
+        permissions=sorted(ROLE_PERMISSIONS[role]),
+        host_nickname=config.toml.host.nickname,
         simulation=settings,
         factory_life_events=default_life_events(),
         selected_simulation_id=selected_id,
@@ -1652,9 +1695,10 @@ def get_simulation_settings(client_id: ClientID):
     "/settings",
     response_model=SimulationSettingsDTO,
     summary="Atualizar configurações da simulação",
-    description="Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Apenas o host pode executar.",
+    description="Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. O host e o jogador promovido podem executar.",
+    dependencies=[Depends(requires(Permission.EDIT_RULES))],
 )
-def update_simulation_settings(payload: UpdateSettingsRequest, _: HostVerified):
+def update_simulation_settings(payload: UpdateSettingsRequest):
     """
     Atualiza as configurações da simulação.
     """

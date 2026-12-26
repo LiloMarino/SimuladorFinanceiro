@@ -1,10 +1,10 @@
 ---
-description: "A tela de Configurações: jornal, avisos, perfil, estilo do Como jogar e, para o host, encerrar a partida e abrir as pastas do app."
+description: "A tela de Configurações: jornal, avisos, perfil, estilo do Como jogar e, para quem administra a sala, encerrar a partida e abrir as pastas do app."
 ---
 
 # Configurações
 
-**Configurações** fica no grupo **Ferramentas** do menu lateral e reúne o que é seu: como o jornal e os avisos chegam até você, como você aparece para a sala e como o [Como jogar](./como-jogar.md) se oferece. Quem é o host vê, além disso, os cartões **Partida** e **Pastas do app**. O menu mostra, embaixo, se você está como **Host** ou **Jogador**.
+**Configurações** fica no grupo **Ferramentas** do menu lateral e reúne o que é seu: como o jornal e os avisos chegam até você, como você aparece para a sala e como o [Como jogar](./como-jogar.md) se oferece. O host vê, além disso, os cartões **Partida** e **Pastas do app**, e o jogador promovido vê o cartão **Partida**. O menu mostra, embaixo, se você está como **Host**, **Promovido** ou **Jogador**.
 
 Tudo se grava na hora que você muda; não há botão de salvar. Se o servidor não aceita a mudança, o campo volta ao valor anterior e um aviso diz qual.
 
@@ -44,7 +44,7 @@ Escolhe como o [Como jogar](./como-jogar.md) se oferece durante a partida. A esc
 
 ## Partida
 
-Só o host vê este cartão. **Encerrar partida** leva todos para a tela de resultado, com o pódio, depois de uma confirmação. A partida fica salva.
+Só o host e os [promovidos](./lobby.md#quem-pode-o-quê) veem este cartão. **Encerrar partida** leva todos para a tela de resultado, com o pódio, depois de uma confirmação. A partida fica salva.
 
 ## Pastas do app
 

@@ -65,8 +65,8 @@ export function PartyTab(props: PartyTabProps) {
             </EmptyMedia>
             <EmptyTitle>Partido só com Governo & Política</EmptyTitle>
             <EmptyDescription>
-              A expansão está desligada nesta sala. Seu partido salvo continua no perfil e volta quando o host ligar a
-              expansão. As estratégias seguem valendo.
+              A expansão está desligada nesta sala. Seu partido salvo continua no perfil e volta quando a expansão for
+              ligada. As estratégias seguem valendo.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -75,7 +75,7 @@ export function PartyTab(props: PartyTabProps) {
             </Button>
           </EmptyContent>
         </Empty>
-        <PreparationFooter note="O host liga a expansão em Editar regras." onClose={onClose} />
+        <PreparationFooter note="O host ou um promovido liga a expansão em Editar regras." onClose={onClose} />
       </div>
     );
   }

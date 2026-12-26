@@ -18,10 +18,12 @@ import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { useCan } from "@/shared/hooks/useCan";
 import { displayIsoDate } from "@/shared/lib/utils/display";
 import { useImportAsset, type ImportRequest, type Source } from "../hooks/mutations/useImportAsset";
 import { useImportAssetBatch } from "../hooks/mutations/useImportAssetBatch";
 import { tickerFromFileName, type CsvInspection } from "../lib/csv-file";
+import { IMPORT_LOCKED_REASON } from "../lib/locked-reason";
 import { parseTickers } from "../lib/parse-tickers";
 import { BatchImportResult } from "./batch-import-result";
 import { CorrectOnImportSwitch } from "./correct-on-import-switch";
@@ -46,6 +48,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
 
   const importAsset = useImportAsset();
   const importBatch = useImportAssetBatch();
+  const canImport = useCan("IMPORT_DATA");
 
   const file = picked && !picked.problem ? picked.file : null;
   // Vários códigos no yFinance vão numa chamada só; um código, ou o CSV, importa um ativo
@@ -94,14 +97,18 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
     ? `Não deu pra importar as ${importBatch.variables.tickers.length} ações`
     : `Não deu pra importar ${importAsset.variables?.ticker}`;
 
+  // Os campos travam enquanto importa e para quem só consulta a base
+  const locked = pending || !canImport;
   // O motivo do botão apagado: o que falta para importar
-  const blockedReason = pending
-    ? null
-    : source === "CSV" && !file
-      ? "Escolha o arquivo CSV."
-      : !request.ticker
-        ? "Digite o código do ativo."
-        : null;
+  const blockedReason = !canImport
+    ? IMPORT_LOCKED_REASON
+    : pending
+      ? null
+      : source === "CSV" && !file
+        ? "Escolha o arquivo CSV."
+        : !request.ticker
+          ? "Digite o código do ativo."
+          : null;
 
   return (
     <Card>
@@ -159,7 +166,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
               {source === "CSV" && (
                 <Field>
                   <FieldLabel htmlFor={ADD_ASSET_FILE_ID}>Arquivo</FieldLabel>
-                  <CsvDropzone id={ADD_ASSET_FILE_ID} picked={picked} disabled={pending} onPick={pickFile} />
+                  <CsvDropzone id={ADD_ASSET_FILE_ID} picked={picked} disabled={locked} onPick={pickFile} />
                   <FieldDescription>
                     Colunas do Investing.com: <span className="font-mono">Data</span>,{" "}
                     <span className="font-mono">Último</span>, <span className="font-mono">Abertura</span>,{" "}
@@ -182,7 +189,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
                     suggest={false}
                     placeholder="Ex.: ITSA4"
                     invalid={!!error}
-                    disabled={pending}
+                    disabled={locked}
                   />
                 ) : (
                   <TickerPillsField
@@ -195,7 +202,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
                     }}
                     placeholder="PETR4, VALE3, BTC-USD"
                     invalid={!!error}
-                    disabled={pending}
+                    disabled={locked}
                   />
                 )}
                 {source === "CSV" && tickerFromFile && (
@@ -208,7 +215,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
                   id="add-asset-overwrite"
                   checked={overwrite}
                   onCheckedChange={(checked) => setOverwrite(checked)}
-                  disabled={pending}
+                  disabled={locked}
                 />
                 <FieldContent>
                   <FieldLabel htmlFor="add-asset-overwrite">Substituir o que já existe</FieldLabel>
@@ -248,7 +255,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
               )}
 
               <DisabledHint reason={blockedReason}>
-                <Button disabled={!ready || pending} onClick={submit}>
+                <Button disabled={!ready || locked} onClick={submit}>
                   {pending && <Spinner />}
                   {pending ? "Importando…" : error ? "Tentar de novo" : "Importar"}
                 </Button>

@@ -389,3 +389,12 @@ export function toSettingsBody(values: SimulationFormValues): CreateSimulationRe
     government_intensity: values.governmentEnabled ? values.governmentIntensity : "REAL",
   };
 }
+
+/** Se o servidor gravou as regras enviadas, ainda que devolva um número escrito de outra forma ("1" e "1.0"). */
+export function isSameRules(saved: SimulationSettingsData, sent: CreateSimulationRequest): boolean {
+  const canonical = (rules: SimulationSettingsData | CreateSimulationRequest) =>
+    JSON.stringify(rules, (_key, value: unknown) =>
+      typeof value === "string" && value !== "" && !Number.isNaN(Number(value)) ? Number(value) : value,
+    );
+  return canonical(saved) === canonical(sent);
+}

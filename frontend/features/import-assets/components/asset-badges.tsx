@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { useCan } from "@/shared/hooks/useCan";
 import { ASSET_ORIGIN_LABELS, ASSET_ORIGINS } from "@/shared/lib/asset-origin";
 import type { AssetClass, AssetOrigin } from "@/types";
 import { useChangeAssetClass } from "../hooks/mutations/useChangeAssetClass";
@@ -24,6 +25,7 @@ const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
 /** A classe do ativo: o selo abre o menu e a troca vale na hora. */
 export function AssetClassBadge({ ticker, value }: { ticker: string; value: AssetClass }) {
   const change = useChangeAssetClass();
+  const canImport = useCan("IMPORT_DATA");
 
   return (
     <DropdownMenu>
@@ -32,7 +34,7 @@ export function AssetClassBadge({ ticker, value }: { ticker: string; value: Asse
         render={
           <button
             type="button"
-            disabled={change.isPending}
+            disabled={!canImport || change.isPending}
             aria-label={`Classe de ${ticker}: ${ASSET_CLASS_LABELS[value]}. Trocar`}
           />
         }
@@ -58,6 +60,7 @@ export function AssetClassBadge({ ticker, value }: { ticker: string; value: Asse
 /** A origem do ativo: o selo abre o menu e a troca vale na hora. */
 export function AssetOriginBadge({ ticker, value }: { ticker: string; value: AssetOrigin }) {
   const change = useChangeAssetOrigin();
+  const canImport = useCan("IMPORT_DATA");
 
   return (
     <DropdownMenu>
@@ -66,7 +69,7 @@ export function AssetOriginBadge({ ticker, value }: { ticker: string; value: Ass
         render={
           <button
             type="button"
-            disabled={change.isPending}
+            disabled={!canImport || change.isPending}
             aria-label={`Origem de ${ticker}: ${ASSET_ORIGIN_LABELS[value]}. Trocar`}
           />
         }

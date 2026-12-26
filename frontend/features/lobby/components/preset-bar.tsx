@@ -24,7 +24,7 @@ import { SavePresetDialog } from "./save-preset-dialog";
 
 type PresetBarProps = {
   form: UseFormReturn<SimulationFormValues>;
-  isHost: boolean;
+  canEdit: boolean;
   /** Regras de uma partida salva: carregar fica desligado, salvar como preset continua */
   locked: boolean;
   /** O preset de onde vieram as regras da nova partida, com o que mudou desde que foi carregado */
@@ -34,9 +34,11 @@ type PresetBarProps = {
 };
 
 /** Faixa do painel de regras: de qual preset vêm as regras, a troca de preset e o salvar. */
-export function PresetBar({ form, isHost, locked, applied, onApplyLoaded }: PresetBarProps) {
-  if (!isHost) return locked || !applied ? null : <GuestPresetBar applied={applied} />;
-  return <HostPresetBar form={form} locked={locked} applied={locked ? null : applied} onApplyLoaded={onApplyLoaded} />;
+export function PresetBar({ form, canEdit, locked, applied, onApplyLoaded }: PresetBarProps) {
+  if (!canEdit) return locked || !applied ? null : <GuestPresetBar applied={applied} />;
+  return (
+    <EditorPresetBar form={form} locked={locked} applied={locked ? null : applied} onApplyLoaded={onApplyLoaded} />
+  );
 }
 
 const STRIP = "flex flex-col gap-2 border-b bg-subtle px-6 py-3";
@@ -56,15 +58,17 @@ function GuestPresetBar({ applied }: { applied: AppliedPreset }) {
             </Badge>
           )}
         </span>
-        <span className="ml-auto shrink-0 text-xs text-muted-foreground">O host escolhe as regras</span>
+        <span className="ml-auto shrink-0 text-xs text-muted-foreground">Quem escolhe é o host ou um promovido</span>
       </div>
     </div>
   );
 }
 
-type HostPresetBarProps = Pick<PresetBarProps, "form" | "locked" | "onApplyLoaded"> & { applied: AppliedPreset | null };
+type EditorPresetBarProps = Pick<PresetBarProps, "form" | "locked" | "onApplyLoaded"> & {
+  applied: AppliedPreset | null;
+};
 
-function HostPresetBar({ form, locked, applied, onApplyLoaded }: HostPresetBarProps) {
+function EditorPresetBar({ form, locked, applied, onApplyLoaded }: EditorPresetBarProps) {
   const values = useWatch({ control: form.control }) as SimulationFormValues;
   const [saveOpen, setSaveOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
@@ -213,7 +217,7 @@ function HostPresetBar({ form, locked, applied, onApplyLoaded }: HostPresetBarPr
       )}
 
       <SavePresetDialog open={saveOpen} onOpenChange={setSaveOpen} values={values} rules={toSettingsBody(values)} />
-      {/* Sem presets do host não há o que gerenciar: apagar o último fecha o diálogo */}
+      {/* Sem preset salvo não há o que gerenciar: apagar o último fecha o diálogo */}
       <ManagePresetsDialog open={manageOpen && mine.length > 0} onOpenChange={setManageOpen} presets={mine} />
     </div>
   );

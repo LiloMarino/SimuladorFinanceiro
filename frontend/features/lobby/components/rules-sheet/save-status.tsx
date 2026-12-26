@@ -14,7 +14,7 @@ export type RulesSaveStatus = {
 };
 
 type SaveStatusProps = RulesSaveStatus & {
-  isHost: boolean;
+  canEdit: boolean;
   locked: boolean;
   hostNickname: string;
   invalidFields: number;
@@ -22,7 +22,7 @@ type SaveStatusProps = RulesSaveStatus & {
 
 /** Rodapé do painel: o que aconteceu com a última mudança, no lugar do toast repetido. */
 export function SaveStatus({
-  isHost,
+  canEdit,
   locked,
   hostNickname,
   invalidFields,
@@ -36,10 +36,10 @@ export function SaveStatus({
     return <span className="text-[13px] text-muted-foreground">Regras de uma partida salva não mudam.</span>;
   }
 
-  if (!isHost) {
+  if (!canEdit) {
     return (
       <span className="text-[13px] text-muted-foreground">
-        Só {hostNickname} (host) edita. Você vê as mudanças na hora.
+        Só {hostNickname} (host) e os promovidos editam. Você vê as mudanças na hora.
       </span>
     );
   }

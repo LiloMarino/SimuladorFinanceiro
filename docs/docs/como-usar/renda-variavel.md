@@ -25,7 +25,7 @@ Cada ativo é **Nacional** ou **Internacional**, e a lista mostra a bandeira dos
 
 Na partida com a expansão Governo, a origem pesa no preço. O ativo nacional anda com a bolsa daqui, que sofre com a Selic, o prêmio de risco, o PIB e os impostos. O internacional anda só com o dólar da partida: quando um governo irresponsável faz o prêmio de risco subir, o dólar sobe, o ativo de fora se valoriza em reais e a bolsa daqui cai. Com o dólar 20% acima da história, um ativo internacional vale 20% mais em reais do que valeria sem o governo. Sem a expansão Governo, o preço é o da história e a origem serve só de rótulo.
 
-O encadeamento entre governo, dólar e bolsa está em [Medidas e economia](../como-funciona/governo-medidas-e-economia.md). O host troca a origem de um ativo na [Central de dados](./central-de-dados.md#origem-do-ativo).
+O encadeamento entre governo, dólar e bolsa está em [Medidas e economia](../como-funciona/governo-medidas-e-economia.md). O host ou um promovido troca a origem de um ativo na [Central de dados](./central-de-dados.md#origem-do-ativo).
 
 ## Enviar uma ordem
 

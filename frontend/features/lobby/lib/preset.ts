@@ -68,7 +68,7 @@ function tagOf(rules: PresetRules) {
     : (GAME_TYPES[gameType]?.label.toLowerCase() ?? gameType);
 }
 
-/** Os prontos descrevem o jogo ("15 anos · R$ 100 mil + R$ 1.000/mês · Nota geral"); os do host dizem quando foram salvos. */
+/** Os prontos descrevem o jogo ("15 anos · R$ 100 mil + R$ 1.000/mês · Nota geral"); os salvos dizem quando foram gravados. */
 export function presetSummary(preset: Preset) {
   const rules = rulesOf(preset);
 

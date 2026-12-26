@@ -17,10 +17,10 @@ from backend.core.life_budget import LifeBudget
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
-from backend.routes.dependencies import get_client_id, verify_host
+from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import simulation_router
 from tests.conftest import Join
-from tests.fakes import client, simulation_settings
+from tests.fakes import as_host, client, simulation_settings
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def api(team_room: Join) -> Iterator[tuple[TestClient, Join]]:
     app = FastAPI()
     app.include_router(simulation_router)
     app.dependency_overrides[get_client_id] = lambda: client("Ana")
-    app.dependency_overrides[verify_host] = lambda: None
+    as_host(app)
     yield TestClient(app), team_room
 
 
@@ -63,6 +63,7 @@ def test_player_picks_a_team_and_the_room_list_shows_it(
             "party": None,
             "activity": None,
             "bot": None,
+            "role": "PLAYER",
         }
     ]
     assert UserManager.get_team(ana.client_id) == 4

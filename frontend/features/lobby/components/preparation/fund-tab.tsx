@@ -53,12 +53,12 @@ export function FundTab(props: FundTabProps) {
             </EmptyMedia>
             <EmptyTitle>Gestora só com a expansão Gestoras</EmptyTitle>
             <EmptyDescription>
-              A expansão está desligada nesta sala. A sua gestora salva continua no perfil e volta quando o host ligar a
-              expansão. A profissão, o partido e as estratégias seguem valendo.
+              A expansão está desligada nesta sala. A sua gestora salva continua no perfil e volta quando a expansão for
+              ligada. A profissão, o partido e as estratégias seguem valendo.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
-        <PreparationFooter note="O host liga a expansão em Editar regras." onClose={onClose} />
+        <PreparationFooter note="O host ou um promovido liga a expansão em Editar regras." onClose={onClose} />
       </div>
     );
   }

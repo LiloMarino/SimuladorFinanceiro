@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NAME_MAX_LENGTH } from "@/shared/lib/name-limit";
 import { settings } from "./settings.fixture";
-import { createSimulationFormSchema, toFormValues, toSettingsBody } from "./simulation-form";
+import { createSimulationFormSchema, isSameRules, toFormValues, toSettingsBody } from "./simulation-form";
 
 const simulationFormSchema = createSimulationFormSchema(null);
 
@@ -46,6 +46,20 @@ describe("regras da partida ↔ formulário do lobby", () => {
       effect: "CASH_IN",
       expense_multiple: "0.5",
     });
+  });
+
+  it("o que o servidor devolve de um valor com zero no fim são as mesmas regras", () => {
+    const typed = (expenseMultiple: string) => {
+      const values = toFormValues(settings);
+      const lifeEvents = values.lifeEvents.map((event, i) => (i === 0 ? { ...event, expenseMultiple } : event));
+      return toSettingsBody({ ...values, lifeEvents });
+    };
+    const [first, ...rest] = settings.life_events;
+    if (!first) throw new Error("sem tipos");
+    const saved = { ...settings, life_events: [{ ...first, expense_multiple: "1.0" }, ...rest] };
+    expect(isSameRules(saved, typed("1,0"))).toBe(true);
+    expect(isSameRules(saved, typed("1"))).toBe(true);
+    expect(isSameRules(saved, typed("1,05"))).toBe(false);
   });
 
   it("o corte de salário vai sem valor no corpo", () => {

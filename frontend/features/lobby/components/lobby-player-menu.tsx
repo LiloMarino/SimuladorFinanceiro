@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ellipsis, UserMinus } from "lucide-react";
+import { Ellipsis, ShieldCheck, ShieldMinus, UserMinus } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,17 +17,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { useCan } from "@/shared/hooks/useCan";
 import type { RoomPlayer } from "@/types";
 import { useRemovePlayer } from "../hooks/mutations/useRemovePlayer";
+import { useSetPlayerRole } from "../hooks/mutations/useSetPlayerRole";
 
 type LobbyPlayerMenuProps = {
   player: RoomPlayer;
 };
 
-/** O ⋯ do cartão de outra pessoa, só para o host: Remover da sala pede confirmação. */
+/** O ⋯ do cartão de outra pessoa: promover ou rebaixar e remover da sala, que pede confirmação. */
 export function LobbyPlayerMenu({ player }: LobbyPlayerMenuProps) {
   const [confirming, setConfirming] = useState(false);
   const remove = useRemovePlayer();
+  const setRole = useSetPlayerRole();
+  const canPromote = useCan("PROMOTE");
+  const promoted = player.role === "MODERATOR";
 
   return (
     <>
@@ -40,6 +45,14 @@ export function LobbyPlayerMenu({ player }: LobbyPlayerMenuProps) {
           <Ellipsis className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
+          {canPromote && (
+            <DropdownMenuItem
+              onClick={() => setRole.mutate({ nickname: player.nickname, role: promoted ? "PLAYER" : "MODERATOR" })}
+            >
+              {promoted ? <ShieldMinus /> : <ShieldCheck />}
+              {promoted ? "Rebaixar" : "Promover"}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>
             <UserMinus />
             Remover da sala
@@ -54,8 +67,8 @@ export function LobbyPlayerMenu({ player }: LobbyPlayerMenuProps) {
               Remover <TruncatedText inline>{player.nickname}</TruncatedText> da sala?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Sai da sala agora, com o aviso de que o host a removeu, e a vaga e a cor ficam livres. A conta continua:
-              quem entrar de novo com o apelido ocupa uma vaga outra vez.
+              Sai da sala agora, com o aviso da remoção, e a vaga e a cor ficam livres. A conta continua: quem entrar de
+              novo com o apelido ocupa uma vaga outra vez.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

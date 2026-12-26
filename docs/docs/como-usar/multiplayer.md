@@ -4,7 +4,7 @@ No multiplayer você compete com amigos em tempo real, testando suas estratégia
 
 ## Como funciona
 
-1. Um jogador atua como host e controla a sessão: é ele quem edita as regras e inicia a simulação.
+1. Um jogador atua como host e controla a sessão: edita as regras, inicia a simulação e pode [promover](./lobby.md#quem-pode-o-quê) outros jogadores para ajudar.
 2. Os outros jogadores entram na sala pelo endereço ou link compartilhado.
 3. Todos começam com o mesmo capital, sem vantagem inicial.
 4. A simulação acontece em tempo real, e as mesmas variações de mercado valem para todos.
@@ -40,6 +40,7 @@ Se todos estão na mesma rede local, como a mesma casa ou o mesmo escritório:
 
 1. O host inicia o simulador e compartilha o IP local dele, por exemplo `192.168.1.100`.
 2. Os outros jogadores abrem `http://<IP_DO_HOST>:8000` no navegador.
+3. O próprio host abre `http://localhost:8000`: o apelido dele só entra por esse endereço.
 
 :::tip
 É a opção mais simples e a recomendada quando todos estão fisicamente próximos.

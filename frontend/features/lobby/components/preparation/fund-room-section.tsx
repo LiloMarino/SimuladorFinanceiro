@@ -72,7 +72,7 @@ export function FundConflictsAlert({ conflicts }: { conflicts: string[] }) {
   return (
     <Alert variant="destructive">
       <TriangleAlert />
-      <AlertTitle>Há gestoras em conflito: o host não consegue iniciar</AlertTitle>
+      <AlertTitle>Há gestoras em conflito: a partida não inicia</AlertTitle>
       <AlertDescription>
         <ul className="list-disc pl-4">
           {conflicts.map((conflict) => (

@@ -88,7 +88,7 @@ export function LobbyBotDialog({
               onSelect={(next) => form.setValue("team", next)}
             />
             <FieldDescription>
-              No modo em equipes, o host escolhe a equipe do bot. “Distribuir quem falta” também distribui os bots.
+              No modo em equipes, você escolhe a equipe do bot. “Distribuir quem falta” também distribui os bots.
             </FieldDescription>
           </Field>
         )

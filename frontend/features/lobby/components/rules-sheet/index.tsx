@@ -67,7 +67,7 @@ type RulesSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   form: UseFormReturn<SimulationFormValues>;
-  isHost: boolean;
+  canEdit: boolean;
   hostNickname: string;
   coverageCheck: CoverageCheck;
   /** Ativo citado no exemplo do impacto; vazio quando a base não tem ação */
@@ -87,7 +87,7 @@ export function RulesSheet({
   open,
   onOpenChange,
   form,
-  isHost,
+  canEdit,
   hostNickname,
   coverageCheck,
   exampleTicker,
@@ -132,7 +132,7 @@ export function RulesSheet({
   const [customOpen, setCustomOpen] = useState(false);
   const derivedMode = priceImpactModeOf(impactEnabled, impactK, impactT);
   const impactMode: PriceImpactMode = customOpen && impactEnabled ? "CUSTOM" : derivedMode;
-  const readOnly = !isHost || locked;
+  const readOnly = !canEdit || locked;
   // A eleição que a mudança de período levou para dentro da partida; o aviso vale enquanto o campo guarda essa data
   const [electionMove, setElectionMove] = useState<ElectionMove | null>(null);
   const electionNotice =
@@ -207,14 +207,20 @@ export function RulesSheet({
           <SheetDescription>
             {locked
               ? "São as regras gravadas na partida salva: não mudam."
-              : isHost
+              : canEdit
                 ? "Mudanças salvam sozinhas e aparecem pra todos."
                 : "Modo visualização."}
           </SheetDescription>
         </SheetHeader>
 
         {/* Preset */}
-        <PresetBar form={form} isHost={isHost} locked={locked} applied={appliedPreset} onApplyLoaded={onPresetLoaded} />
+        <PresetBar
+          form={form}
+          canEdit={canEdit}
+          locked={locked}
+          applied={appliedPreset}
+          onApplyLoaded={onPresetLoaded}
+        />
 
         {/* Regras e expansões */}
         <div className="px-6">
@@ -293,7 +299,13 @@ export function RulesSheet({
               loading={saveStatus.restoring}
               rejected={saveStatus.rejectedAssistances}
               onRetry={saveStatus.retryAssistances}
-              lockNote={locked ? "Regras da partida salva não mudam" : isHost ? null : "Só o host muda as regras"}
+              lockNote={
+                locked
+                  ? "Regras da partida salva não mudam"
+                  : canEdit
+                    ? null
+                    : "Só o host ou um jogador promovido muda as regras"
+              }
             />
 
             {/* Mercado */}
@@ -328,13 +340,13 @@ export function RulesSheet({
 
         <SheetFooter>
           <SaveStatus
-            isHost={isHost}
+            canEdit={canEdit}
             locked={locked}
             hostNickname={hostNickname}
             invalidFields={Object.keys(form.formState.errors).length}
             {...saveStatus}
           />
-          {isHost && !locked && onRestoreDefaults && (
+          {canEdit && !locked && onRestoreDefaults && (
             <Button variant="outline" disabled={saveStatus.saving} onClick={onRestoreDefaults}>
               <RefreshCw />
               Restaurar padrões

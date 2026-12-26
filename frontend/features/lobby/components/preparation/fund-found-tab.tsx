@@ -194,8 +194,8 @@ export function FundFoundTab({
                       <b className="block">Taxa de administração</b>
                       Uma parte do patrimônio da gestora que vai para você todo mês, ganhe ou perca. Com R$ 100.000,00
                       de patrimônio e 1,5% ao ano, saem R$ 125,00 por mês (100.000 × 1,5% ÷ 12). Taxa baixa atrai
-                      cotista; o teto desta sala é {displayRatePercent(rules.fund_max_management_fee)} ao ano, escolhido
-                      pelo host nas regras.
+                      cotista; o teto desta sala é {displayRatePercent(rules.fund_max_management_fee)} ao ano, definido
+                      nas regras.
                     </InfoHint>
                   </Badge>
                   <Badge variant="secondary" size="tag">

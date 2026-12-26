@@ -4,7 +4,7 @@ import { queryKeys } from "@/shared/lib/queryKeys";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import type { SimulationSettings } from "@/types";
 
-/** Configuração da sala. As regras mudam para todos na hora, via simulation_settings_update. */
+/** Configuração da sala. As regras mudam para todos na hora, via simulation_settings_update, e o papel de quem vê, via role_update. */
 export function useSimulationSettings() {
   const queryClient = useQueryClient();
 
@@ -24,6 +24,13 @@ export function useSimulationSettings() {
     queryClient.setQueryData<SimulationSettings>(
       queryKeys.simulationSettings(),
       (prev) => prev && { ...prev, applied_preset: applied },
+    );
+  });
+
+  useRealtime("role_update", ({ role, permissions }) => {
+    queryClient.setQueryData<SimulationSettings>(
+      queryKeys.simulationSettings(),
+      (prev) => prev && { ...prev, role, permissions },
     );
   });
 

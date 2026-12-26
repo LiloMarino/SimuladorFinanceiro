@@ -13,6 +13,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { ErrorState } from "@/shared/components/error-state";
 import { useRealtime } from "@/shared/hooks/useRealtime";
+import { useCan } from "@/shared/hooks/useCan";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { useSimulationList } from "@/shared/hooks/queries/useSimulationList";
 import { cn } from "@/shared/lib/utils";
@@ -50,24 +51,14 @@ const FILTERS: Record<SavedKind, { value: StatusFilter; label: string }[]> = {
 type SavedSimulationsDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  isHost: boolean;
   selectedSimulationId: number | null;
 };
 
-export function SavedSimulationsDialog({
-  open,
-  onOpenChange,
-  isHost,
-  selectedSimulationId,
-}: SavedSimulationsDialogProps) {
+export function SavedSimulationsDialog({ open, onOpenChange, selectedSimulationId }: SavedSimulationsDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100vh-4rem)] overflow-y-auto sm:max-w-[640px]">
-        <SavedSimulationsContent
-          isHost={isHost}
-          selectedSimulationId={selectedSimulationId}
-          onSelected={() => onOpenChange(false)}
-        />
+        <SavedSimulationsContent selectedSimulationId={selectedSimulationId} onSelected={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
@@ -76,15 +67,16 @@ export function SavedSimulationsDialog({
 // O conteúdo desmonta quando o diálogo fecha: cada abertura nasce com busca e
 // filtro limpos e busca a lista de novo, trazendo as partidas recém-salvas.
 function SavedSimulationsContent({
-  isHost,
   selectedSimulationId,
   onSelected,
 }: {
-  isHost: boolean;
   selectedSimulationId: number | null;
   onSelected: () => void;
 }) {
   const navigate = useNavigate();
+  const canRunMatch = useCan("RUN_MATCH");
+  const canDelete = useCan("DELETE_MATCH");
+  const canBacktest = useCan("BACKTEST");
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<StatusFilter>("ALL");
@@ -113,8 +105,8 @@ function SavedSimulationsContent({
   // A lista vem da mais recente para a mais antiga: a primeira partida é a que o atalho do lobby seleciona
   const lastSimulation = matches[0];
   const empty = !isLoading && !error && data?.length === 0;
-  // Com o que escolher (ou ainda carregando) o host também começa uma partida nova daqui
-  const choosing = isHost && !empty;
+  // Com o que escolher (ou ainda carregando) quem toca a partida também começa uma nova daqui
+  const choosing = canRunMatch && !empty;
   const items = inKind.filter(
     (s) => (filter === "ALL" || s.status === filter) && (!term || s.name.toLowerCase().includes(term)),
   );
@@ -199,7 +191,7 @@ function SavedSimulationsContent({
                 ? `${s.players_count} ${s.players_count === 1 ? "estratégia" : "estratégias"}${backtestLeaderText(s)}`
                 : `${s.players_count <= 1 ? "Solo" : `${s.players_count} jogadores`} · ${winRuleLabel(s.game_type, s.victory_criterion)}`}
             </span>
-            {isHost && !s.is_backtest && s.status === "PAUSED" && s.room_overflow.length > 0 && (
+            {canRunMatch && !s.is_backtest && s.status === "PAUSED" && s.room_overflow.length > 0 && (
               <RoomOverflowAlert names={s.room_overflow} />
             )}
             {isLast && (
@@ -213,13 +205,13 @@ function SavedSimulationsContent({
             <Trophy />
             Resultado
           </Button>
-          {isHost && s.is_backtest && (
+          {canBacktest && s.is_backtest && (
             <Button variant="outline" size="sm" onClick={() => void navigate(`/backtest/new?from=${s.id}`)}>
               <RotateCcw />
               Rodar de novo
             </Button>
           )}
-          {isHost && !s.is_backtest && s.status === "PAUSED" && (
+          {canRunMatch && !s.is_backtest && s.status === "PAUSED" && (
             <Button
               size="sm"
               variant={s.room_overflow.length > 0 ? "secondary" : "default"}
@@ -235,7 +227,7 @@ function SavedSimulationsContent({
                     : "Selecionar"}
             </Button>
           )}
-          {isHost && <DeleteSimulationButton simulation={s} disabled={selected} />}
+          {canDelete && <DeleteSimulationButton simulation={s} disabled={selected} />}
         </div>
       );
     });
@@ -246,8 +238,8 @@ function SavedSimulationsContent({
       <DialogHeader variant="divided">
         <DialogTitle>{choosing ? "Escolher partida" : "Simulações salvas"}</DialogTitle>
         <DialogDescription>
-          {!isHost
-            ? "Só o host continua uma partida; você pode ver os resultados."
+          {!canRunMatch
+            ? "Só o host ou um jogador promovido continua uma partida; você pode ver os resultados."
             : empty
               ? "Aqui você continua partidas antigas e vê quem venceu."
               : "Comece uma nova partida ou continue uma salva de onde parou."}
@@ -281,7 +273,7 @@ function SavedSimulationsContent({
       </div>
 
       {/* Novo backtest: ação do host, em faixa própria acima da lista */}
-      {isHost && kind === "backtests" && !isLoading && !error && (
+      {canBacktest && kind === "backtests" && !isLoading && !error && (
         <div className="-mx-6 -mt-4 flex items-center gap-3 border-b border-info-border bg-info-soft px-6 py-4">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-primary text-primary-foreground">
             <FlaskConical className="size-[18px]" />
@@ -296,7 +288,7 @@ function SavedSimulationsContent({
         </div>
       )}
 
-      {/* Nova partida: ação do host, em faixa própria acima da lista de salvas */}
+      {/* Nova partida: ação de quem toca a partida, em faixa própria acima da lista de salvas */}
       {choosing && kind === "matches" && (
         <div className="-mx-6 -mt-4 flex items-center gap-3 border-b border-info-border bg-info-soft px-6 py-4">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-primary text-primary-foreground">

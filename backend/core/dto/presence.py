@@ -1,6 +1,6 @@
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.bot import RoomBotDTO
-from backend.core.enum import PlayerActivity, Profession
+from backend.core.enum import Permission, PlayerActivity, Profession, Role
 
 
 class PlayerPresenceEventDTO(BaseDTO):
@@ -20,9 +20,18 @@ class PlayerPresenceEventDTO(BaseDTO):
     bot: RoomBotDTO | None = None
     # Só no evento de configurar o bot, que pode renomeá-lo: o nome de antes
     previous_nickname: str | None = None
+    # O papel na sala; o bot é jogador
+    role: Role = Role.PLAYER
 
 
 class PlayerRemovedEventDTO(BaseDTO):
-    """Só para quem o host tirou da sala: a página encerra a sessão e conta o motivo."""
+    """Só para quem foi tirado da sala: a página encerra a sessão e conta o motivo."""
 
     nickname: str
+
+
+class RoleEventDTO(BaseDTO):
+    """Só para quem o host promoveu ou rebaixou: o papel novo e o que ele pode."""
+
+    role: Role
+    permissions: list[Permission]

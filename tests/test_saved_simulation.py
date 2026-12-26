@@ -69,7 +69,7 @@ def test_settings_update_is_refused_while_a_saved_simulation_is_selected(
     monkeypatch.setattr(SettingsManager, "_settings", None)
 
     with pytest.raises(ConflictError):
-        update_simulation_settings(_settings_payload(), None)
+        update_simulation_settings(_settings_payload())
 
     assert SettingsManager._settings is None
 
@@ -82,7 +82,7 @@ def test_settings_update_is_accepted_without_a_selection(
     monkeypatch.setattr(SettingsManager, "_settings", None)
     monkeypatch.setattr(simulation_routes, "notify", lambda *_args, **_kwargs: None)
 
-    settings = update_simulation_settings(_settings_payload(), None)
+    settings = update_simulation_settings(_settings_payload())
 
     assert settings.name == "Teste"
 
@@ -113,7 +113,7 @@ def test_delete_removes_the_match_and_notifies_the_room(
         lambda event, payload: sent.append((event, payload)),
     )
 
-    delete_simulation(5, None)
+    delete_simulation(5)
 
     assert deleted == [5]
     assert sent == [("simulation_deleted", {"simulation_id": 5})]
@@ -125,7 +125,7 @@ def test_delete_is_refused_for_the_selected_match(
     monkeypatch.setattr(SettingsManager, "_selected_simulation_id", 5)
 
     with pytest.raises(ConflictError):
-        delete_simulation(5, None)
+        delete_simulation(5)
 
     assert deleted == []
 
@@ -137,7 +137,7 @@ def test_delete_is_refused_for_the_active_match(
     monkeypatch.setattr(SimulationManager, "_simulation_id", 5)
 
     with pytest.raises(ConflictError):
-        delete_simulation(5, None)
+        delete_simulation(5)
 
     assert deleted == []
 
@@ -149,7 +149,7 @@ def test_delete_is_accepted_for_a_saved_match_while_another_is_active(
     monkeypatch.setattr(SimulationManager, "_simulation_id", 9)
     monkeypatch.setattr(simulation_routes, "notify", lambda *_args, **_kwargs: None)
 
-    delete_simulation(5, None)
+    delete_simulation(5)
 
     assert deleted == [5]
 
@@ -160,7 +160,7 @@ def test_delete_of_a_missing_match_is_not_found(
     monkeypatch.setattr(simulation_routes, "notify", lambda *_args, **_kwargs: None)
 
     with pytest.raises(NotFoundError):
-        delete_simulation(404, None)
+        delete_simulation(404)
 
 
 DAY = date(2023, 3, 14)

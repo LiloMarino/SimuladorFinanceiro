@@ -11,6 +11,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Status } from "@/shared/components/ui/status";
 import { PlayerActivityStatus } from "@/shared/components/player-activity-status";
 import { useAuth } from "@/shared/hooks/useAuth";
+import { useCan } from "@/shared/hooks/useCan";
 import { useBotStrategies } from "@/shared/hooks/queries/useBotStrategies";
 import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { MAX_PLAYERS } from "@/shared/lib/player-colors";
@@ -33,7 +34,6 @@ import { LobbyPlayerMenu } from "./lobby-player-menu";
 import { LobbyTeamPicker } from "./lobby-team-picker";
 
 type LobbyPlayersListProps = {
-  isHost: boolean;
   hostNickname: string;
   /** Quem jogou a partida salva selecionada, com a cor guardada */
   savedPlayers: RoomPlayer[];
@@ -54,7 +54,6 @@ type LobbyPlayersListProps = {
 
 /** Jogadores da sala em cartões, com as vagas livres à vista. */
 export function LobbyPlayersList({
-  isHost,
   hostNickname,
   savedPlayers,
   selectedSimulationId,
@@ -66,6 +65,8 @@ export function LobbyPlayersList({
   governmentEnabled,
 }: LobbyPlayersListProps) {
   const { user } = useAuth();
+  const canManageRoom = useCan("MANAGE_ROOM");
+  const canPromote = useCan("PROMOTE");
   const { data: players } = useRoomPlayers();
   const { data: preparations } = usePreparations();
   // A mesma lista do diálogo de bot: dela sai a configuração pronta que cada bot joga
@@ -94,7 +95,7 @@ export function LobbyPlayersList({
   const freeSlots = Math.max(MAX_PLAYERS - occupied, 0);
   const full = occupied >= MAX_PLAYERS;
   // A partida salva traz os bots dela; a sala só ganha bots novos numa partida nova
-  const canAddBot = isHost && selectedSimulationId === null && !full;
+  const canAddBot = canManageRoom && selectedSimulationId === null && !full;
   const teams = checkTeams(sorted, savedPlayers, naming);
 
   const me = sorted.find((p) => p.nickname === user?.nickname);
@@ -156,6 +157,11 @@ export function LobbyPlayersList({
                         Host
                       </Badge>
                     )}
+                    {player.role === "MODERATOR" && (
+                      <Badge variant="info" size="sm" className="shrink-0">
+                        Promovido
+                      </Badge>
+                    )}
                     {isNew && (
                       <Badge variant="info" size="sm" className="shrink-0">
                         Novo
@@ -206,10 +212,13 @@ export function LobbyPlayersList({
                 ) : (
                   <div className="flex items-center gap-1.5">
                     {inTeams && <TeamBadge team={player.team} naming={naming} />}
-                    {bot && isHost && !bot.locked && (
+                    {bot && canManageRoom && !bot.locked && (
                       <LobbyBotMenu player={player} onConfigure={() => setBotDialog({ bot: player })} />
                     )}
-                    {!bot && isHost && !isRoomHost && <LobbyPlayerMenu player={player} />}
+                    {/* Quem promove alcança todos; os demais, só o jogador comum */}
+                    {!bot && !isRoomHost && (canPromote || (canManageRoom && player.role === "PLAYER")) && (
+                      <LobbyPlayerMenu player={player} />
+                    )}
                   </div>
                 )}
               </div>
@@ -268,15 +277,15 @@ export function LobbyPlayersList({
             <Info />
             <AlertTitle>Só você por aqui</AlertTitle>
             <AlertDescription>
-              {isHost
+              {canManageRoom
                 ? "Convide pelo link ou jogue contra bots: cada bot é uma estratégia do app."
                 : "Mande o link acima pra quem vai jogar. Também dá pra jogar sozinho."}
             </AlertDescription>
           </Alert>
         )}
 
-        {/* Sala cheia: o host só põe outro bot se abrir uma vaga */}
-        {full && isHost && selectedSimulationId === null && (
+        {/* Sala cheia: outro bot pede uma vaga aberta */}
+        {full && canManageRoom && selectedSimulationId === null && (
           <p className="mt-3.5 flex items-center gap-2 rounded-lg bg-subtle px-2.5 py-2 text-xs text-muted-foreground">
             <Info className="size-3.5 shrink-0" />
             Sala cheia: para pôr outro bot, remova um jogador ou um bot (⋯ no cartão).
@@ -302,8 +311,8 @@ export function LobbyPlayersList({
             <TriangleAlert />
             <AlertTitle>Todos estão na {teams.singleName}</AlertTitle>
             <AlertDescription>
-              Em equipes, a partida precisa de pelo menos duas. Alguém troca de equipe, ou o host volta para “Todos
-              contra todos” nas regras.
+              Em equipes, a partida precisa de pelo menos duas. Alguém troca de equipe, ou o host (ou um jogador
+              promovido) volta para “Todos contra todos” nas regras.
             </AlertDescription>
           </Alert>
         )}

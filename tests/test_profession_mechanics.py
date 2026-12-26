@@ -48,9 +48,9 @@ from backend.features.simulation.life_history import HistoryPeriod, build_histor
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.strategy.bots import resolve_bot
-from backend.routes.dependencies import get_client_id, verify_host
+from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import simulation_router
-from tests.fakes import client, macro_month, simulation_settings
+from tests.fakes import as_host, client, macro_month, simulation_settings
 from tests.test_bots import (  # noqa: F401
     in_match,
     person,
@@ -567,7 +567,7 @@ def test_the_saved_match_lists_and_selects_the_profession_of_the_latest_period(
     app = FastAPI()
     app.include_router(simulation_router)
     app.dependency_overrides[get_client_id] = lambda: ana.client_id
-    app.dependency_overrides[verify_host] = lambda: None
+    as_host(app)
     http = TestClient(app)
 
     listed = http.get("/api/simulation/match-players")

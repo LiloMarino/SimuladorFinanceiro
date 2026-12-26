@@ -1,8 +1,10 @@
 import { useCallback, useEffect } from "react";
 import { Pause, Play } from "lucide-react";
+import { DisabledHint } from "@/shared/components/disabled-hint";
 import { Button } from "@/shared/components/ui/button";
 import { useSetSimulationSpeed } from "@/shared/hooks/mutations/useSetSimulationSpeed";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
+import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import { useResumeSpeed } from "@/shared/hooks/useResumeSpeed";
 import { displayShortDate } from "@/shared/lib/utils/display";
 import type { SimulationState } from "@/types";
@@ -25,6 +27,9 @@ export function TopbarTime() {
   const { data: simData } = useSimulationState();
   const guidedPause = useGuidedSnapshot()?.pausedByObjective ?? false;
   const { mutate: setSpeedApi, isPending: loading } = useSetSimulationSpeed();
+  // O tempo é de quem joga a partida: o servidor recusa os demais
+  const playing = usePlayerId() !== null;
+  const disabled = loading || !playing;
 
   // Velocidade 0 é a pausa; o play retoma na última velocidade em que a partida correu
   const resumeSpeed = useResumeSpeed();
@@ -53,34 +58,36 @@ export function TopbarTime() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const shortcut = shortcutFor(event);
-      if (!shortcut || loading) return;
+      if (!shortcut || disabled) return;
       event.preventDefault();
       changeSpeed(speedForShortcut(shortcut, speed, resumeSpeed));
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [changeSpeed, loading, speed, resumeSpeed]);
+  }, [changeSpeed, disabled, speed, resumeSpeed]);
 
   return (
-    <div className="flex items-center gap-1.5 rounded-lg bg-subtle p-1">
-      <Button
-        variant="dark"
-        size="icon-sm"
-        disabled={loading}
-        aria-label={paused ? "Retomar simulação" : "Pausar simulação"}
-        data-guided-target="play"
-        onClick={() => changeSpeed(paused ? resumeSpeed : 0)}
-      >
-        {paused ? <Play className="fill-current stroke-none" /> : <Pause className="fill-current stroke-none" />}
-      </Button>
-      <TopbarDate
-        date={simData?.current_date ? displayShortDate(simData.current_date) : undefined}
-        paused={paused}
-        maxSpeed={speed === MAX_SPEED}
-        pauseHint={pauseHint}
-        pausedNote={guidedPause ? "objetivo cumprido" : undefined}
-      />
-      <SpeedPips speed={speed} resumeSpeed={resumeSpeed} disabled={loading} onChange={changeSpeed} />
-    </div>
+    <DisabledHint reason={playing ? null : "Só quem joga a partida pausa e muda a velocidade"}>
+      <div className="flex items-center gap-1.5 rounded-lg bg-subtle p-1">
+        <Button
+          variant="dark"
+          size="icon-sm"
+          disabled={disabled}
+          aria-label={paused ? "Retomar simulação" : "Pausar simulação"}
+          data-guided-target="play"
+          onClick={() => changeSpeed(paused ? resumeSpeed : 0)}
+        >
+          {paused ? <Play className="fill-current stroke-none" /> : <Pause className="fill-current stroke-none" />}
+        </Button>
+        <TopbarDate
+          date={simData?.current_date ? displayShortDate(simData.current_date) : undefined}
+          paused={paused}
+          maxSpeed={speed === MAX_SPEED}
+          pauseHint={pauseHint}
+          pausedNote={guidedPause ? "objetivo cumprido" : undefined}
+        />
+        <SpeedPips speed={speed} resumeSpeed={resumeSpeed} disabled={disabled} onChange={changeSpeed} />
+      </div>
+    </DisabledHint>
   );
 }

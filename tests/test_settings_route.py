@@ -22,8 +22,9 @@ from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.strategy import catalog
 from backend.routes import settings as settings_route
-from backend.routes.dependencies import get_client_id, get_current_user, verify_host
+from backend.routes.dependencies import get_client_id, get_current_user
 from backend.routes.settings import settings_router
+from tests.fakes import as_host
 
 PREFERENCES = {
     "notifications": {
@@ -352,7 +353,7 @@ def _folder_client(host: str, *, is_host: bool = True) -> TestClient:
     app.include_router(settings_router)
     app.dependency_overrides[get_client_id] = uuid4
     if is_host:
-        app.dependency_overrides[verify_host] = lambda: None
+        as_host(app)
     else:
         app.dependency_overrides[get_current_user] = lambda: UserDTO(
             id=1, client_id=uuid4(), nickname="convidado"

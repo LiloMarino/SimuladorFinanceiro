@@ -8,7 +8,7 @@ interface ChallengeStartWarningProps {
   onConfirm: () => void;
 }
 
-/** No lugar do botão de iniciar, para o host: iniciar a partida encerra o desafio que está rolando. */
+/** No lugar do botão de iniciar, para quem inicia: iniciar a partida encerra o desafio que está rolando. */
 export function ChallengeStartWarning({ question, pending, disabled, onConfirm }: ChallengeStartWarningProps) {
   return (
     <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3.5">

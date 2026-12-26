@@ -14,6 +14,7 @@ import { openTutorialsList } from "@/shared/lib/tutorials-list";
 import { Badge } from "@/shared/components/ui/badge";
 import { isOutdatedStock } from "@/shared/lib/series-coverage";
 import { useSeriesCoverage } from "@/shared/hooks/queries/useSeriesCoverage";
+import { useCan } from "@/shared/hooks/useCan";
 import { useBacktestStatus } from "@/shared/hooks/queries/useBacktestStatus";
 import { usePatternCatalog } from "@/shared/hooks/usePatternCatalog";
 import { useSimulation } from "@/shared/hooks/useSimulation";
@@ -31,16 +32,9 @@ type Tool = {
 };
 
 /** Ferramentas de fora da partida, com contadores do que pede atenção. */
-export function OfflineTools({
-  onOpenSaved,
-  onOpenNews,
-  isHost,
-}: {
-  onOpenSaved: () => void;
-  onOpenNews: () => void;
-  isHost: boolean;
-}) {
+export function OfflineTools({ onOpenSaved, onOpenNews }: { onOpenSaved: () => void; onOpenNews: () => void }) {
   const navigate = useNavigate();
+  const canBacktest = useCan("BACKTEST");
   const catalog = usePatternCatalog();
   const { simulation } = useSimulation();
   const { data: backtest } = useBacktestStatus();
@@ -74,7 +68,7 @@ export function OfflineTools({
       description: "Rode estratégias em anos de mercado",
       onClick: () => void navigate("/backtest/new"),
       badge: { text: "Backtest", variant: "info" },
-      lockedBecause: !isHost
+      lockedBecause: !canBacktest
         ? "Só o host roda backtest"
         : simulation?.active
           ? "Há uma partida em andamento"

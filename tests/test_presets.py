@@ -13,9 +13,9 @@ from backend.core.enum import GameType, PlayerGrouping, PresetRuleGroup
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.user_manager import UserManager
 from backend.routes import simulation as simulation_routes
-from backend.routes.dependencies import get_client_id, verify_host
+from backend.routes.dependencies import get_client_id
 from backend.routes.presets import presets_router
-from tests.fakes import client, simulation_settings
+from tests.fakes import as_host, client, simulation_settings
 
 pytestmark = pytest.mark.usefixtures("database")
 
@@ -33,7 +33,7 @@ def api(monkeypatch: pytest.MonkeyPatch) -> TestClient:
     app = FastAPI()
     app.include_router(presets_router)
     app.dependency_overrides[get_client_id] = lambda: client("host")
-    app.dependency_overrides[verify_host] = lambda: None
+    as_host(app)
     return TestClient(app)
 
 

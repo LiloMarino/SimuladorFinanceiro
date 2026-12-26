@@ -248,6 +248,8 @@ export type UpdateSettingsRequest = components["schemas"]["UpdateSettingsRequest
 export type SimulationSettings = components["schemas"]["SimulationSettingsResponse"];
 // Jogador da sala com a cor (chave da paleta) que o servidor deu a ele
 export type RoomPlayer = components["schemas"]["PlayerNickname"];
+export type Role = components["schemas"]["Role"];
+export type Permission = components["schemas"]["Permission"];
 // Bots: a estratégia que o jogador-robô joga, como a sala e o ranking o mostram
 export type RoomBotRequest = components["schemas"]["RoomBotRequest"];
 export type RoomBotsRequest = components["schemas"]["RoomBotsRequest"];

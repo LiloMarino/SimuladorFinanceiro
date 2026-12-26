@@ -1,5 +1,6 @@
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Switch } from "@/shared/components/ui/switch";
+import { useCan } from "@/shared/hooks/useCan";
 import { useSaveImportSettings } from "../hooks/mutations/useSaveImportSettings";
 import { useImportSettings } from "../hooks/queries/useImportSettings";
 
@@ -7,13 +8,14 @@ import { useImportSettings } from "../hooks/queries/useImportSettings";
 export function CorrectOnImportSwitch() {
   const { data: settings } = useImportSettings();
   const save = useSaveImportSettings();
+  const canImport = useCan("IMPORT_DATA");
 
   return (
     <Field orientation="horizontal">
       <Switch
         id="correct-on-import"
         checked={settings?.correct_price_errors ?? true}
-        disabled={!settings || save.isPending}
+        disabled={!canImport || !settings || save.isPending}
         onCheckedChange={(checked) => save.mutate({ correct_price_errors: checked })}
       />
       <FieldContent>

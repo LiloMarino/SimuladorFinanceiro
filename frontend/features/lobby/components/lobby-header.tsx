@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { Copy, Medal, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { useCan } from "@/shared/hooks/useCan";
 import { Button } from "@/shared/components/ui/button";
 import { BrandMark } from "@/shared/components/brand-mark";
 import { docsUrl } from "@/shared/lib/docs-url";
@@ -37,6 +38,7 @@ export function LobbyHeader({
   const { mutate: startTunnel, isPending: tunnelLoading } = useStartTunnel();
   const [copyFailed, setCopyFailed] = useState(false);
   const tally = useAchievementTally();
+  const canOpenTunnel = useCan("OPEN_TUNNEL");
 
   // O provider "lan" também responde como ativo, mas o link dele só vale na rede local
   const publicLink = tunnelStatus?.active && tunnelStatus.provider !== "lan" ? tunnelStatus.url : null;
@@ -120,7 +122,7 @@ export function LobbyHeader({
             </AlertDescription>
           </Alert>
         )}
-        {isHost && tunnelStatus && !tunnelStatus.active && (
+        {canOpenTunnel && tunnelStatus && !tunnelStatus.active && (
           <Button
             variant="link"
             size="sm"

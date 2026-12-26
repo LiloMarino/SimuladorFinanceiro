@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Lock } from "lucide-react";
+import { DisabledHint } from "@/shared/components/disabled-hint";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
@@ -16,6 +18,8 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { ErrorState } from "@/shared/components/error-state";
 import { useSeriesCoverage } from "@/shared/hooks/queries/useSeriesCoverage";
+import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
+import { useCan } from "@/shared/hooks/useCan";
 import { useDownloadIndicators } from "../hooks/mutations/useDownloadIndicators";
 import { useGeneratedFuture } from "../hooks/queries/useGeneratedFuture";
 import { ADD_ASSET_INPUT_ID, AddAssetPanel } from "../components/add-asset-panel";
@@ -26,6 +30,7 @@ import { GenerateFutureDialog } from "../components/generate-future-dialog";
 import { HowToRead } from "../components/how-to-read";
 import { IndicatorsTable } from "../components/indicators-table";
 import { needsAttention } from "../lib/attention";
+import { IMPORT_LOCKED_REASON } from "../lib/locked-reason";
 import { timelineRange } from "../lib/timeline";
 
 type Tab = "indicators" | "assets";
@@ -43,6 +48,10 @@ export default function ImportAssetsPage() {
   const { data: future } = useGeneratedFuture();
 
   const downloadIndicators = useDownloadIndicators();
+  const canImport = useCan("IMPORT_DATA");
+  const lockedReason = canImport ? null : IMPORT_LOCKED_REASON;
+  // O aviso espera o papel chegar: quem pode importar nunca o vê
+  const { data: settings } = useSimulationSettings();
 
   const all = series ?? [];
   const hasData = all.some((s) => s.start);
@@ -108,13 +117,24 @@ export default function ImportAssetsPage() {
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent className="flex-row justify-center">
-                <Button disabled={downloadIndicators.isPending} onClick={() => downloadIndicators.mutate()}>
-                  {downloadIndicators.isPending && <Spinner />}
-                  Baixar indicadores
-                </Button>
-                <Button variant="outline" onClick={() => document.getElementById(ADD_ASSET_INPUT_ID)?.focus()}>
-                  Adicionar ativo
-                </Button>
+                <DisabledHint reason={lockedReason}>
+                  <Button
+                    disabled={!canImport || downloadIndicators.isPending}
+                    onClick={() => downloadIndicators.mutate()}
+                  >
+                    {downloadIndicators.isPending && <Spinner />}
+                    Baixar indicadores
+                  </Button>
+                </DisabledHint>
+                <DisabledHint reason={lockedReason}>
+                  <Button
+                    variant="outline"
+                    disabled={!canImport}
+                    onClick={() => document.getElementById(ADD_ASSET_INPUT_ID)?.focus()}
+                  >
+                    Adicionar ativo
+                  </Button>
+                </DisabledHint>
               </EmptyContent>
             </Empty>
           </CardContent>
@@ -138,6 +158,13 @@ export default function ImportAssetsPage() {
         </div>
         <GenerateFutureButton onClick={() => setGenerating({ redrawSeed: true })} />
       </header>
+
+      {settings && !canImport && (
+        <Alert variant="muted">
+          <Lock />
+          <AlertDescription>{IMPORT_LOCKED_REASON}. Você pode consultar a base.</AlertDescription>
+        </Alert>
+      )}
 
       {hasData && !isLoading && (
         <CoverageSummary series={all} future={future} onGenerate={() => setGenerating({ redrawSeed: false })} />

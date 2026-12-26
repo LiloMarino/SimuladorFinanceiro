@@ -14,7 +14,12 @@ from backend.core.dto.strategy import (
     StrategyViewRequestDTO,
 )
 from backend.core.repository.strategy import LogFilter
-from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
+from backend.routes.dependencies import (
+    ActiveSimulation,
+    ClientID,
+    CurrentPlayer,
+    CurrentUser,
+)
 from backend.routes.tags import ApiTag
 
 strategy_router = APIRouter(prefix="/api/strategies", tags=[ApiTag.STRATEGIES])
@@ -75,7 +80,12 @@ def mark_error_seen(simulation: ActiveSimulation, player: CurrentPlayer):
     summary="Calcular o sinal de uma estratégia",
     description="Valida os parâmetros e devolve as linhas e os marcadores que a estratégia desenha no ativo, sem salvar nada.",
 )
-def get_signal(simulation: ActiveSimulation, key: str, payload: SignalRequestDTO):
+def get_signal(
+    simulation: ActiveSimulation,
+    key: str,
+    payload: SignalRequestDTO,
+    _client_id: ClientID,
+):
     return simulation.get_strategy_signal(key, payload.params, payload.ticker)
 
 

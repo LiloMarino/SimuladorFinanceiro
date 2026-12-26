@@ -8,7 +8,7 @@ from backend.core.enum import PauseReason
 from backend.core.runtime.realtime import notify
 from backend.features.realtime.schemas import SpeedUpdateEventDTO
 from backend.features.simulation.simulation_loop import simulation_controller
-from backend.routes.dependencies import ActiveSimulation, ClientID
+from backend.routes.dependencies import ActiveSimulation, ClientID, CurrentPlayer
 from backend.routes.tags import ApiTag
 
 timespeed_router = APIRouter(prefix="/api", tags=[ApiTag.MATCH_PACE])
@@ -33,9 +33,11 @@ class SimulationStateResponse(BaseModel):
     "/set-speed",
     response_model=SetSpeedResponse,
     summary="Definir velocidade da simulação",
-    description="Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar).",
+    description="Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar). Só quem joga a partida.",
 )
-def set_speed(simulation: ActiveSimulation, payload: SetSpeedRequest):
+def set_speed(
+    simulation: ActiveSimulation, payload: SetSpeedRequest, _player: CurrentPlayer
+):
     """
     Define a velocidade de simulação.
     """

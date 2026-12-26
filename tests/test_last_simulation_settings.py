@@ -15,10 +15,10 @@ from backend.core.enum import GameType, SalaryMode
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.routes import simulation as simulation_routes
-from backend.routes.dependencies import get_client_id, verify_host
+from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import restore_simulation_settings, simulation_router
 from tests.conftest import Join
-from tests.fakes import client, simulation_settings
+from tests.fakes import as_host, client, simulation_settings
 
 
 @pytest.fixture
@@ -126,7 +126,7 @@ def test_restore_settings_deletes_the_saved_rules_and_notifies_the_room(
         lambda event, payload: events.append((event, payload)),
     )
 
-    restored = restore_simulation_settings(None)
+    restored = restore_simulation_settings()
 
     assert restored.name == "Nova"
     assert restored.start_date == date.fromisoformat(config.toml.simulation.start_date)
@@ -143,7 +143,7 @@ def test_restore_settings_is_refused_while_a_saved_match_is_selected(
     monkeypatch.setattr(SettingsManager, "_selected_simulation_id", 7)
 
     with pytest.raises(ConflictError):
-        restore_simulation_settings(None)
+        restore_simulation_settings()
 
 
 def test_restore_settings_route_requires_a_host() -> None:
@@ -161,7 +161,7 @@ def test_restore_settings_route_returns_defaults_for_the_host(
     app = FastAPI()
     app.include_router(simulation_router)
     app.dependency_overrides[get_client_id] = lambda: client("host")
-    app.dependency_overrides[verify_host] = lambda: None
+    as_host(app)
     SettingsManager.update(
         simulation_settings().model_copy(update={"start_date": date(2012, 1, 2)})
     )
@@ -206,7 +206,7 @@ def host_api(
     app = FastAPI()
     app.include_router(simulation_router)
     app.dependency_overrides[get_client_id] = lambda: client("Ana")
-    app.dependency_overrides[verify_host] = lambda: None
+    as_host(app)
     monkeypatch.setattr(simulation_routes, "notify", lambda *_args, **_kwargs: None)
     return TestClient(app)
 

@@ -78,7 +78,11 @@ from backend.core.dto.pending import PendingDTO
 from backend.core.dto.portfolio import PortfolioDTO
 from backend.core.dto.position import PositionDTO
 from backend.core.dto.preparation import PreparationsDTO
-from backend.core.dto.presence import PlayerPresenceEventDTO, PlayerRemovedEventDTO
+from backend.core.dto.presence import (
+    PlayerPresenceEventDTO,
+    PlayerRemovedEventDTO,
+    RoleEventDTO,
+)
 from backend.core.dto.preset import PresetAppliedEventDTO
 from backend.core.dto.promises import BalanceDTO
 from backend.core.dto.simulation import SimulationSettingsDTO, SimulationStatusResponse
@@ -805,6 +809,8 @@ class RealtimeEventCatalog(BaseDTO):
     player_profession: PlayerPresenceEventDTO
     player_activity: PlayerPresenceEventDTO
     player_bot: PlayerPresenceEventDTO
+    player_role: PlayerPresenceEventDTO
+    role_update: RoleEventDTO
     preparations_update: PreparationsDTO
     simulation_selected: SimulationSelectedEventDTO
     simulation_deleted: SimulationDeletedEventDTO

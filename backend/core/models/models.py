@@ -316,7 +316,7 @@ class ImportSettings(Base):
 
 
 class Preset(Base):
-    """Regras de partida com nome: os prontos do app e os que o host salvou."""
+    """Regras de partida com nome: os prontos do app e os salvos neste servidor."""
 
     __tablename__ = "presets"
     __table_args__ = (

@@ -12,6 +12,7 @@ from backend.core.enum import Currency
 from backend.features.import_data import importer_service
 from backend.routes import importer
 from backend.routes.dependencies.simulation import require_no_active_simulation
+from tests.fakes import as_host
 
 URL = "/api/import-assets/yfinance/batch"
 DAYS = pd.to_datetime(["2024-01-02", "2024-01-03"])
@@ -27,6 +28,7 @@ def api(database: Engine) -> TestClient:
     app = FastAPI()
     app.include_router(importer.import_router)
     app.dependency_overrides[require_no_active_simulation] = lambda: None
+    as_host(app)
     return TestClient(app, raise_server_exceptions=False)
 
 

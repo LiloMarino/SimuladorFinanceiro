@@ -3144,7 +3144,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/indicators/{series}": {
@@ -3155,6 +3160,11 @@
         "summary": "Atualizar um indicador",
         "description": "Busca um indicador a partir do último valor real guardado e devolve os dias gerados que o real que chegou ocupou.",
         "operationId": "refresh_one_indicator_api_import_assets_indicators__series__post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "series",
@@ -3215,6 +3225,11 @@
         "summary": "Alterar a classe de um ativo",
         "description": "Define se o ativo é ação, FII, ETF ou BDR, o que decide a alíquota e a isenção do IR na venda.",
         "operationId": "update_asset_class_api_import_assets_stocks__ticker__asset_class_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -3271,6 +3286,11 @@
         "summary": "Alterar a origem de um ativo",
         "description": "Define se o ativo é nacional ou internacional: o internacional anda com o dólar da partida, o nacional com a bolsa daqui.",
         "operationId": "update_asset_origin_api_import_assets_stocks__ticker__origin_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -3327,6 +3347,11 @@
         "summary": "Classificar um ativo por setor e segmento",
         "description": "Põe o ativo no setor e segmento informados, criando-os pelo nome quando ainda não existem.",
         "operationId": "update_segment_api_import_assets_stocks__ticker__segment_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -3381,6 +3406,11 @@
         "summary": "Remover a classificação de um ativo",
         "description": "Tira o ativo do setor e do segmento; ele passa a aparecer como sem setor.",
         "operationId": "delete_segment_api_import_assets_stocks__ticker__segment_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -3427,6 +3457,11 @@
         "summary": "Apagar um ativo",
         "description": "Apaga o ativo com o histórico de preços, o perfil e a classificação. A exclusão só é bloqueada pelo ativo citado em uma partida salva, por ordem, desenho, recomendação ou manchete.",
         "operationId": "delete_stock_api_import_assets_stocks__ticker__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -3560,7 +3595,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/yfinance/batch": {
@@ -3616,7 +3656,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/csv": {
@@ -3668,7 +3713,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/correct-price-errors": {
@@ -3710,7 +3760,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/settings": {
@@ -3719,7 +3774,7 @@
           "Central de dados"
         ],
         "summary": "Configurações da importação",
-        "description": "Retorna como o host quer a importação, como corrigir ou não os erros de dado do yfinance.",
+        "description": "Retorna como a importação está configurada, como corrigir ou não os erros de dado do yfinance.",
         "operationId": "get_import_settings_api_import_assets_settings_get",
         "responses": {
           "200": {
@@ -3802,7 +3857,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/stocks/{ticker}/suggestion": {
@@ -3933,6 +3993,11 @@
         "summary": "Marcar um ativo como estatal",
         "description": "Marca o ativo como estatal com a fatia do governo, as ações em circulação e a alavanca de preço. Vale para as partidas criadas depois; a partida em andamento não muda.",
         "operationId": "mark_state_owned_api_import_assets_stocks__ticker__state_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -3987,6 +4052,11 @@
         "summary": "Tirar a marcação de estatal",
         "description": "Tira a marcação de estatal do ativo; ele volta a ser uma empresa comum nas próximas partidas.",
         "operationId": "unmark_state_owned_api_import_assets_stocks__ticker__state_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -4033,6 +4103,11 @@
         "summary": "Atualizar o perfil do ativo",
         "description": "Refaz a consulta do perfil (nome, tipo, setor e indústria) ao yfinance e troca o que estava guardado.",
         "operationId": "refresh_stock_profile_api_import_assets_stocks__ticker__profile_refresh_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticker",
@@ -4227,7 +4302,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/future/preview": {
@@ -4279,7 +4359,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/import-assets/future/cancel": {
@@ -4314,7 +4399,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/internal/realtime-events-schema": {
@@ -4365,7 +4455,7 @@
           "Ritmo da partida"
         ],
         "summary": "Definir velocidade da simulação",
-        "description": "Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar).",
+        "description": "Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar). Só quem joga a partida.",
         "operationId": "set_speed_api_set_speed_post",
         "requestBody": {
           "content": {
@@ -4408,7 +4498,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
       }
     },
     "/api/get-simulation-state": {
@@ -4586,7 +4681,7 @@
           "Sessão e jogador"
         ],
         "summary": "Registrar novo usuário",
-        "description": "Cria um novo usuário com o nickname fornecido para o client_id atual. Com a partida em andamento, o depósito inicial só vem ao entrar nela.",
+        "description": "Cria um novo usuário com o nickname fornecido para o client_id atual. Com a partida em andamento, o depósito inicial só vem ao entrar nela. O apelido do host só é aceito no computador que roda o jogo (403 de fora).",
         "operationId": "user_register_api_user_register_post",
         "requestBody": {
           "content": {
@@ -4643,7 +4738,7 @@
           "Sessão e jogador"
         ],
         "summary": "Recuperar usuário existente",
-        "description": "Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo.",
+        "description": "Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo. A conta do host só se recupera no computador que roda o jogo (403 de fora).",
         "operationId": "user_claim_api_user_claim_post",
         "requestBody": {
           "content": {
@@ -12895,6 +12990,11 @@
         "summary": "Calcular o sinal de uma estratégia",
         "description": "Valida os parâmetros e devolve as linhas e os marcadores que a estratégia desenha no ativo, sem salvar nada.",
         "operationId": "get_signal_api_strategies__key__signal_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "key",
@@ -13257,7 +13357,7 @@
           "Partida"
         ],
         "summary": "Selecionar simulação salva",
-        "description": "Escolhe a simulação salva a continuar. As cores e as equipes da sala passam a ser as guardadas nela. Apenas o host pode executar.",
+        "description": "Escolhe a simulação salva a continuar. As cores e as equipes da sala passam a ser as guardadas nela. O host e o jogador promovido podem executar.",
         "operationId": "select_simulation_api_simulation_selection_put",
         "requestBody": {
           "content": {
@@ -13305,7 +13405,7 @@
           "Partida"
         ],
         "summary": "Remover a seleção da simulação salva",
-        "description": "Volta ao lobby de partida nova; as cores da sala ficam como estão e podem ser trocadas. Apenas o host pode executar.",
+        "description": "Volta ao lobby de partida nova; as cores da sala ficam como estão e podem ser trocadas. O host e o jogador promovido podem executar.",
         "operationId": "clear_selection_api_simulation_selection_delete",
         "responses": {
           "204": {
@@ -13345,7 +13445,7 @@
           "Partida"
         ],
         "summary": "Obter configurações da simulação",
-        "description": "Retorna as configurações da simulação atual e indica se o usuário é o host.",
+        "description": "Retorna as configurações da simulação atual, o papel de quem pergunta e as permissões dele.",
         "operationId": "get_simulation_settings_api_simulation_settings_get",
         "responses": {
           "200": {
@@ -13390,7 +13490,7 @@
           "Partida"
         ],
         "summary": "Atualizar configurações da simulação",
-        "description": "Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Apenas o host pode executar.",
+        "description": "Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. O host e o jogador promovido podem executar.",
         "operationId": "update_simulation_settings_api_simulation_settings_put",
         "requestBody": {
           "content": {
@@ -13445,7 +13545,7 @@
           "Partida"
         ],
         "summary": "Restaurar configurações da simulação",
-        "description": "Apaga as regras lembradas da próxima partida e volta aos padrões do config.toml. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.",
+        "description": "Apaga as regras lembradas da próxima partida e volta aos padrões do config.toml. Recusa com 409 enquanto uma partida salva está selecionada. O host e o jogador promovido podem executar.",
         "operationId": "restore_simulation_settings_api_simulation_settings_delete",
         "responses": {
           "200": {
@@ -13819,7 +13919,7 @@
           "Partida"
         ],
         "summary": "Remover um jogador da sala",
-        "description": "Tira a pessoa da sala no lobby: a vaga e a cor ficam livres e a página dela encerra a sessão com o aviso de que o host a removeu. Recusa com 409 o host e a partida em andamento; com 404, quem não está na sala (para bots, use a rota de bots). Apenas o host pode executar.",
+        "description": "Tira a pessoa da sala no lobby: a vaga e a cor ficam livres e a página dela encerra a sessão com o aviso de que foi removida. Recusa com 409 o host e a partida em andamento; com 403, o jogador promovido, que só o host remove; com 404, quem não está na sala (para bots, use a rota de bots). O host e o jogador promovido podem executar.",
         "operationId": "remove_player_api_simulation_players__nickname__delete",
         "security": [
           {
@@ -13837,6 +13937,67 @@
             }
           }
         ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/simulation/players/{nickname}/role": {
+      "put": {
+        "tags": [
+          "Partida"
+        ],
+        "summary": "Promover ou rebaixar um jogador",
+        "description": "Dá ou tira o papel de promovido de uma pessoa da sala; vale até o servidor fechar. Recusa com 409 o host e o papel de host; com 404, quem não está na sala. Apenas o host pode executar.",
+        "operationId": "set_player_role_api_simulation_players__nickname__role_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nickname",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Nickname"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRoleRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -14548,7 +14709,7 @@
           "Partida"
         ],
         "summary": "Distribuir quem falta nas equipes",
-        "description": "Põe cada jogador sem equipe na equipe com menos gente. Apenas o host pode executar.",
+        "description": "Põe cada jogador sem equipe na equipe com menos gente. O host e o jogador promovido podem executar.",
         "operationId": "distribute_teams_api_simulation_teams_distribute_post",
         "responses": {
           "204": {
@@ -14823,7 +14984,7 @@
           "Partida"
         ],
         "summary": "Adicionar um bot à sala",
-        "description": "Cria um jogador sem pessoa por trás, com a estratégia, a cor e a equipe escolhidas, e o põe na primeira vaga livre. Recusa com 409 o nome repetido na sala, a cor com dono e a partida salva selecionada; com 423, a sala cheia. Apenas o host pode executar.",
+        "description": "Cria um jogador sem pessoa por trás, com a estratégia, a cor e a equipe escolhidas, e o põe na primeira vaga livre. Recusa com 409 o nome repetido na sala, a cor com dono e a partida salva selecionada; com 423, a sala cheia. O host e o jogador promovido podem executar.",
         "operationId": "add_bot_api_simulation_bots_post",
         "requestBody": {
           "content": {
@@ -14880,7 +15041,7 @@
           "Partida"
         ],
         "summary": "Adicionar vários bots à sala",
-        "description": "Cria de uma vez um bot por item, cada um com a próxima cor livre e sem equipe. Ou entram todos ou nenhum: recusa com 409 o nome repetido na sala ou no próprio lote e a partida salva selecionada; com 423, o lote que passa das vagas livres. Apenas o host pode executar.",
+        "description": "Cria de uma vez um bot por item, cada um com a próxima cor livre e sem equipe. Ou entram todos ou nenhum: recusa com 409 o nome repetido na sala ou no próprio lote e a partida salva selecionada; com 423, o lote que passa das vagas livres. O host e o jogador promovido podem executar.",
         "operationId": "add_bots_api_simulation_bots_batch_post",
         "requestBody": {
           "content": {
@@ -14941,7 +15102,7 @@
           "Partida"
         ],
         "summary": "Configurar um bot da sala",
-        "description": "Troca a estratégia, os parâmetros, o nome, a cor e a equipe do bot. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. Apenas o host pode executar.",
+        "description": "Troca a estratégia, os parâmetros, o nome, a cor e a equipe do bot. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. O host e o jogador promovido podem executar.",
         "operationId": "update_bot_api_simulation_bots__nickname__put",
         "security": [
           {
@@ -15000,7 +15161,7 @@
           "Partida"
         ],
         "summary": "Remover um bot da sala",
-        "description": "Tira o bot da sala: a vaga e a cor ficam livres. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. Apenas o host pode executar.",
+        "description": "Tira o bot da sala: a vaga e a cor ficam livres. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. O host e o jogador promovido podem executar.",
         "operationId": "remove_bot_api_simulation_bots__nickname__delete",
         "security": [
           {
@@ -17159,7 +17320,7 @@
           "Tipos de partida salvos"
         ],
         "summary": "Listar os presets",
-        "description": "Os prontos do app primeiro, depois os que o host salvou, do mais antigo ao mais novo. Apenas o host pode executar.",
+        "description": "Os prontos do app primeiro, depois os que o host salvou, do mais antigo ao mais novo. O host e o jogador promovido podem executar.",
         "operationId": "list_presets_api_presets_get",
         "responses": {
           "200": {
@@ -17208,7 +17369,7 @@
           "Tipos de partida salvos"
         ],
         "summary": "Salvar as regras como preset",
-        "description": "Guarda as regras enviadas com um nome de até 60 letras. Recusa com 409 o nome repetido, sem diferenciar maiúsculas. Sem partida salva selecionada, o novo preset passa a ser o aplicado. Apenas o host pode executar.",
+        "description": "Guarda as regras enviadas com um nome de até 60 letras. Recusa com 409 o nome repetido, sem diferenciar maiúsculas. Sem partida salva selecionada, o novo preset passa a ser o aplicado. O host e o jogador promovido podem executar.",
         "operationId": "save_preset_api_presets_post",
         "requestBody": {
           "content": {
@@ -17265,7 +17426,7 @@
           "Tipos de partida salvos"
         ],
         "summary": "Renomear um preset",
-        "description": "Troca o nome de um preset do host. Recusa com 409 o preset pronto e o nome repetido. Apenas o host pode executar.",
+        "description": "Troca o nome de um preset do host. Recusa com 409 o preset pronto e o nome repetido. O host e o jogador promovido podem executar.",
         "operationId": "rename_preset_api_presets__preset_id__patch",
         "security": [
           {
@@ -17331,7 +17492,7 @@
           "Tipos de partida salvos"
         ],
         "summary": "Apagar um preset",
-        "description": "Apaga um preset do host; as partidas já criadas não mudam. Se era o aplicado, as regras de agora seguem como estão, sem preset. Recusa com 409 o preset pronto. Apenas o host pode executar.",
+        "description": "Apaga um preset do host; as partidas já criadas não mudam. Se era o aplicado, as regras de agora seguem como estão, sem preset. Recusa com 409 o preset pronto. O host e o jogador promovido podem executar.",
         "operationId": "delete_preset_api_presets__preset_id__delete",
         "security": [
           {
@@ -17382,7 +17543,7 @@
           "Tipos de partida salvos"
         ],
         "summary": "Gravar as regras por cima de um preset",
-        "description": "Troca as regras guardadas num preset do host pelas enviadas. Recusa com 409 o preset pronto. Sem partida salva selecionada, o preset passa a ser o aplicado. Apenas o host pode executar.",
+        "description": "Troca as regras guardadas num preset do host pelas enviadas. Recusa com 409 o preset pronto. Sem partida salva selecionada, o preset passa a ser o aplicado. O host e o jogador promovido podem executar.",
         "operationId": "update_preset_rules_api_presets__preset_id__rules_put",
         "security": [
           {
@@ -17450,7 +17611,7 @@
           "Tipos de partida salvos"
         ],
         "summary": "Carregar um preset",
-        "description": "Troca as regras da nova partida pelas do preset, mantendo o nome da partida; o que o preset não traz vem do padrão. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.",
+        "description": "Troca as regras da nova partida pelas do preset, mantendo o nome da partida; o que o preset não traz vem do padrão. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. O host e o jogador promovido podem executar.",
         "operationId": "load_preset_api_presets__preset_id__load_post",
         "security": [
           {
@@ -46819,6 +46980,23 @@
         ],
         "title": "PensionAmountRequest"
       },
+      "Permission": {
+        "type": "string",
+        "enum": [
+          "EDIT_RULES",
+          "MANAGE_ROOM",
+          "RUN_MATCH",
+          "IMPORT_DATA",
+          "DELETE_MATCH",
+          "OPEN_TUNNEL",
+          "BACKTEST",
+          "DEBUG",
+          "APP_FOLDERS",
+          "PROMOTE"
+        ],
+        "title": "Permission",
+        "description": "O que um papel pode, uma por área do produto."
+      },
       "PlaceKind": {
         "type": "string",
         "enum": [
@@ -47036,6 +47214,10 @@
                 "type": "null"
               }
             ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "default": "PLAYER"
           }
         },
         "type": "object",
@@ -47046,7 +47228,8 @@
           "profession",
           "party",
           "activity",
-          "bot"
+          "bot",
+          "role"
         ],
         "title": "PlayerNickname"
       },
@@ -47313,6 +47496,10 @@
               }
             ],
             "title": "Previous Nickname"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "default": "PLAYER"
           }
         },
         "additionalProperties": false,
@@ -47325,7 +47512,8 @@
           "party",
           "activity",
           "bot",
-          "previous_nickname"
+          "previous_nickname",
+          "role"
         ],
         "title": "PlayerPresenceEventDTO",
         "description": "Entrada, saída e troca de cor, equipe ou atividade de um jogador: a cor é a chave da paleta."
@@ -47528,7 +47716,7 @@
           "nickname"
         ],
         "title": "PlayerRemovedEventDTO",
-        "description": "Só para quem o host tirou da sala: a página encerra a sessão e conta o motivo."
+        "description": "Só para quem foi tirado da sala: a página encerra a sessão e conta o motivo."
       },
       "PlayerReturnsDTO": {
         "properties": {
@@ -51006,6 +51194,12 @@
           "player_bot": {
             "$ref": "#/components/schemas/PlayerPresenceEventDTO"
           },
+          "player_role": {
+            "$ref": "#/components/schemas/PlayerPresenceEventDTO"
+          },
+          "role_update": {
+            "$ref": "#/components/schemas/RoleEventDTO"
+          },
           "preparations_update": {
             "$ref": "#/components/schemas/PreparationsDTO"
           },
@@ -51197,6 +51391,8 @@
           "player_profession",
           "player_activity",
           "player_bot",
+          "player_role",
+          "role_update",
           "preparations_update",
           "simulation_selected",
           "simulation_deleted",
@@ -51711,6 +51907,38 @@
           "rolling_window"
         ],
         "title": "RiskReportDTO"
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "HOST",
+          "MODERATOR",
+          "PLAYER"
+        ],
+        "title": "Role",
+        "description": "O papel de quem está na sala; o que cada um pode está em `ROLE_PERMISSIONS`."
+      },
+      "RoleEventDTO": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "permissions": {
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            },
+            "type": "array",
+            "title": "Permissions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "permissions"
+        ],
+        "title": "RoleEventDTO",
+        "description": "Só para quem o host promoveu ou rebaixou: o papel novo e o que ele pode."
       },
       "RoomBotDTO": {
         "properties": {
@@ -53301,6 +53529,18 @@
         ],
         "title": "SessionDTO"
       },
+      "SetRoleRequest": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "SetRoleRequest"
+      },
       "SetSpeedRequest": {
         "properties": {
           "speed": {
@@ -54578,9 +54818,15 @@
       },
       "SimulationSettingsResponse": {
         "properties": {
-          "is_host": {
-            "type": "boolean",
-            "title": "Is Host"
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "permissions": {
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            },
+            "type": "array",
+            "title": "Permissions"
           },
           "host_nickname": {
             "type": "string",
@@ -54627,7 +54873,8 @@
         },
         "type": "object",
         "required": [
-          "is_host",
+          "role",
+          "permissions",
           "host_nickname",
           "simulation",
           "factory_life_events",

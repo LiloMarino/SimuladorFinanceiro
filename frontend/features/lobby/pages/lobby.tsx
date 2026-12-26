@@ -34,7 +34,7 @@ export function LobbyPage() {
     }
   });
 
-  // A partida selecionada pelo host muda as cores e as equipes da sala e quem está travado
+  // A partida selecionada muda as cores e as equipes da sala e quem está travado
   useRealtime("simulation_selected", () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.simulationSettings() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.simulationPlayers() });
@@ -76,7 +76,7 @@ function LobbyContent({ settings }: { settings: SimulationSettings }) {
   return (
     <div className="mx-auto flex max-w-280 flex-col gap-5 px-7 py-10">
       <LobbyHeader
-        isHost={settings.is_host}
+        isHost={settings.role === "HOST"}
         hostNickname={settings.host_nickname}
         rules={settings.simulation}
         selectedSimulationId={settings.selected_simulation_id}
@@ -94,7 +94,6 @@ function LobbyContent({ settings }: { settings: SimulationSettings }) {
 
       <div className="grid items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
         <LobbyPlayersList
-          isHost={settings.is_host}
           hostNickname={settings.host_nickname}
           savedPlayers={settings.selected_players}
           selectedSimulationId={settings.selected_simulation_id}
@@ -108,7 +107,6 @@ function LobbyContent({ settings }: { settings: SimulationSettings }) {
         <LobbyMatch
           simulationData={settings.simulation}
           appliedPreset={settings.applied_preset}
-          isHost={settings.is_host}
           hostNickname={settings.host_nickname}
           selectedSimulationId={settings.selected_simulation_id}
           savedPlayers={settings.selected_players}
@@ -116,18 +114,13 @@ function LobbyContent({ settings }: { settings: SimulationSettings }) {
         />
       </div>
 
-      <OfflineTools
-        onOpenSaved={() => setSavedOpen(true)}
-        onOpenNews={() => news.onOpenChange(true)}
-        isHost={settings.is_host}
-      />
+      <OfflineTools onOpenSaved={() => setSavedOpen(true)} onOpenNews={() => news.onOpenChange(true)} />
 
       <NewsDialog open={news.open} onOpenChange={news.onOpenChange} />
 
       <SavedSimulationsDialog
         open={savedOpen}
         onOpenChange={setSavedOpen}
-        isHost={settings.is_host}
         selectedSimulationId={settings.selected_simulation_id}
       />
     </div>

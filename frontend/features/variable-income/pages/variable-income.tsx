@@ -40,7 +40,9 @@ export default function VariableIncomePage() {
     <Empty>
       <EmptyHeader>
         <EmptyTitle>Nenhum ativo na base</EmptyTitle>
-        <EmptyDescription>O host importa ações na Central de dados, fora da partida.</EmptyDescription>
+        <EmptyDescription>
+          O host ou um jogador promovido importa ações na Central de dados, fora da partida.
+        </EmptyDescription>
       </EmptyHeader>
     </Empty>
   ) : visible.length === 0 ? (

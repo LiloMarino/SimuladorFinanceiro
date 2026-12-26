@@ -8,7 +8,7 @@ import { seriesEnd, type CoverageCheck } from "../lib/coverage";
 type CoverageAlertsProps = {
   check: CoverageCheck;
   startDate: string;
-  /** Abre as regras para trocar a data; só o host tem essa saída */
+  /** Abre as regras para trocar a data; só quem edita as regras tem essa saída */
   onChangeDate?: (() => void) | undefined;
 };
 

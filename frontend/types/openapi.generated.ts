@@ -1089,7 +1089,7 @@ export interface paths {
         };
         /**
          * Configurações da importação
-         * @description Retorna como o host quer a importação, como corrigir ou não os erros de dado do yfinance.
+         * @description Retorna como a importação está configurada, como corrigir ou não os erros de dado do yfinance.
          */
         get: operations["get_import_settings_api_import_assets_settings_get"];
         /**
@@ -1287,7 +1287,7 @@ export interface paths {
         put?: never;
         /**
          * Definir velocidade da simulação
-         * @description Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar).
+         * @description Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar). Só quem joga a partida.
          */
         post: operations["set_speed_api_set_speed_post"];
         delete?: never;
@@ -1387,7 +1387,7 @@ export interface paths {
         put?: never;
         /**
          * Registrar novo usuário
-         * @description Cria um novo usuário com o nickname fornecido para o client_id atual. Com a partida em andamento, o depósito inicial só vem ao entrar nela.
+         * @description Cria um novo usuário com o nickname fornecido para o client_id atual. Com a partida em andamento, o depósito inicial só vem ao entrar nela. O apelido do host só é aceito no computador que roda o jogo (403 de fora).
          */
         post: operations["user_register_api_user_register_post"];
         delete?: never;
@@ -1407,7 +1407,7 @@ export interface paths {
         put?: never;
         /**
          * Recuperar usuário existente
-         * @description Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo.
+         * @description Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo. A conta do host só se recupera no computador que roda o jogo (403 de fora).
          */
         post: operations["user_claim_api_user_claim_post"];
         delete?: never;
@@ -4170,13 +4170,13 @@ export interface paths {
         get?: never;
         /**
          * Selecionar simulação salva
-         * @description Escolhe a simulação salva a continuar. As cores e as equipes da sala passam a ser as guardadas nela. Apenas o host pode executar.
+         * @description Escolhe a simulação salva a continuar. As cores e as equipes da sala passam a ser as guardadas nela. O host e o jogador promovido podem executar.
          */
         put: operations["select_simulation_api_simulation_selection_put"];
         post?: never;
         /**
          * Remover a seleção da simulação salva
-         * @description Volta ao lobby de partida nova; as cores da sala ficam como estão e podem ser trocadas. Apenas o host pode executar.
+         * @description Volta ao lobby de partida nova; as cores da sala ficam como estão e podem ser trocadas. O host e o jogador promovido podem executar.
          */
         delete: operations["clear_selection_api_simulation_selection_delete"];
         options?: never;
@@ -4193,18 +4193,18 @@ export interface paths {
         };
         /**
          * Obter configurações da simulação
-         * @description Retorna as configurações da simulação atual e indica se o usuário é o host.
+         * @description Retorna as configurações da simulação atual, o papel de quem pergunta e as permissões dele.
          */
         get: operations["get_simulation_settings_api_simulation_settings_get"];
         /**
          * Atualizar configurações da simulação
-         * @description Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Apenas o host pode executar.
+         * @description Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. O host e o jogador promovido podem executar.
          */
         put: operations["update_simulation_settings_api_simulation_settings_put"];
         post?: never;
         /**
          * Restaurar configurações da simulação
-         * @description Apaga as regras lembradas da próxima partida e volta aos padrões do config.toml. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.
+         * @description Apaga as regras lembradas da próxima partida e volta aos padrões do config.toml. Recusa com 409 enquanto uma partida salva está selecionada. O host e o jogador promovido podem executar.
          */
         delete: operations["restore_simulation_settings_api_simulation_settings_delete"];
         options?: never;
@@ -4328,9 +4328,29 @@ export interface paths {
         post?: never;
         /**
          * Remover um jogador da sala
-         * @description Tira a pessoa da sala no lobby: a vaga e a cor ficam livres e a página dela encerra a sessão com o aviso de que o host a removeu. Recusa com 409 o host e a partida em andamento; com 404, quem não está na sala (para bots, use a rota de bots). Apenas o host pode executar.
+         * @description Tira a pessoa da sala no lobby: a vaga e a cor ficam livres e a página dela encerra a sessão com o aviso de que foi removida. Recusa com 409 o host e a partida em andamento; com 403, o jogador promovido, que só o host remove; com 404, quem não está na sala (para bots, use a rota de bots). O host e o jogador promovido podem executar.
          */
         delete: operations["remove_player_api_simulation_players__nickname__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/simulation/players/{nickname}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Promover ou rebaixar um jogador
+         * @description Dá ou tira o papel de promovido de uma pessoa da sala; vale até o servidor fechar. Recusa com 409 o host e o papel de host; com 404, quem não está na sala. Apenas o host pode executar.
+         */
+        put: operations["set_player_role_api_simulation_players__nickname__role_put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4591,7 +4611,7 @@ export interface paths {
         put?: never;
         /**
          * Distribuir quem falta nas equipes
-         * @description Põe cada jogador sem equipe na equipe com menos gente. Apenas o host pode executar.
+         * @description Põe cada jogador sem equipe na equipe com menos gente. O host e o jogador promovido podem executar.
          */
         post: operations["distribute_teams_api_simulation_teams_distribute_post"];
         delete?: never;
@@ -4691,7 +4711,7 @@ export interface paths {
         put?: never;
         /**
          * Adicionar um bot à sala
-         * @description Cria um jogador sem pessoa por trás, com a estratégia, a cor e a equipe escolhidas, e o põe na primeira vaga livre. Recusa com 409 o nome repetido na sala, a cor com dono e a partida salva selecionada; com 423, a sala cheia. Apenas o host pode executar.
+         * @description Cria um jogador sem pessoa por trás, com a estratégia, a cor e a equipe escolhidas, e o põe na primeira vaga livre. Recusa com 409 o nome repetido na sala, a cor com dono e a partida salva selecionada; com 423, a sala cheia. O host e o jogador promovido podem executar.
          */
         post: operations["add_bot_api_simulation_bots_post"];
         delete?: never;
@@ -4711,7 +4731,7 @@ export interface paths {
         put?: never;
         /**
          * Adicionar vários bots à sala
-         * @description Cria de uma vez um bot por item, cada um com a próxima cor livre e sem equipe. Ou entram todos ou nenhum: recusa com 409 o nome repetido na sala ou no próprio lote e a partida salva selecionada; com 423, o lote que passa das vagas livres. Apenas o host pode executar.
+         * @description Cria de uma vez um bot por item, cada um com a próxima cor livre e sem equipe. Ou entram todos ou nenhum: recusa com 409 o nome repetido na sala ou no próprio lote e a partida salva selecionada; com 423, o lote que passa das vagas livres. O host e o jogador promovido podem executar.
          */
         post: operations["add_bots_api_simulation_bots_batch_post"];
         delete?: never;
@@ -4730,13 +4750,13 @@ export interface paths {
         get?: never;
         /**
          * Configurar um bot da sala
-         * @description Troca a estratégia, os parâmetros, o nome, a cor e a equipe do bot. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. Apenas o host pode executar.
+         * @description Troca a estratégia, os parâmetros, o nome, a cor e a equipe do bot. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. O host e o jogador promovido podem executar.
          */
         put: operations["update_bot_api_simulation_bots__nickname__put"];
         post?: never;
         /**
          * Remover um bot da sala
-         * @description Tira o bot da sala: a vaga e a cor ficam livres. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. Apenas o host pode executar.
+         * @description Tira o bot da sala: a vaga e a cor ficam livres. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. O host e o jogador promovido podem executar.
          */
         delete: operations["remove_bot_api_simulation_bots__nickname__delete"];
         options?: never;
@@ -5537,13 +5557,13 @@ export interface paths {
         };
         /**
          * Listar os presets
-         * @description Os prontos do app primeiro, depois os que o host salvou, do mais antigo ao mais novo. Apenas o host pode executar.
+         * @description Os prontos do app primeiro, depois os que o host salvou, do mais antigo ao mais novo. O host e o jogador promovido podem executar.
          */
         get: operations["list_presets_api_presets_get"];
         put?: never;
         /**
          * Salvar as regras como preset
-         * @description Guarda as regras enviadas com um nome de até 60 letras. Recusa com 409 o nome repetido, sem diferenciar maiúsculas. Sem partida salva selecionada, o novo preset passa a ser o aplicado. Apenas o host pode executar.
+         * @description Guarda as regras enviadas com um nome de até 60 letras. Recusa com 409 o nome repetido, sem diferenciar maiúsculas. Sem partida salva selecionada, o novo preset passa a ser o aplicado. O host e o jogador promovido podem executar.
          */
         post: operations["save_preset_api_presets_post"];
         delete?: never;
@@ -5564,14 +5584,14 @@ export interface paths {
         post?: never;
         /**
          * Apagar um preset
-         * @description Apaga um preset do host; as partidas já criadas não mudam. Se era o aplicado, as regras de agora seguem como estão, sem preset. Recusa com 409 o preset pronto. Apenas o host pode executar.
+         * @description Apaga um preset do host; as partidas já criadas não mudam. Se era o aplicado, as regras de agora seguem como estão, sem preset. Recusa com 409 o preset pronto. O host e o jogador promovido podem executar.
          */
         delete: operations["delete_preset_api_presets__preset_id__delete"];
         options?: never;
         head?: never;
         /**
          * Renomear um preset
-         * @description Troca o nome de um preset do host. Recusa com 409 o preset pronto e o nome repetido. Apenas o host pode executar.
+         * @description Troca o nome de um preset do host. Recusa com 409 o preset pronto e o nome repetido. O host e o jogador promovido podem executar.
          */
         patch: operations["rename_preset_api_presets__preset_id__patch"];
         trace?: never;
@@ -5586,7 +5606,7 @@ export interface paths {
         get?: never;
         /**
          * Gravar as regras por cima de um preset
-         * @description Troca as regras guardadas num preset do host pelas enviadas. Recusa com 409 o preset pronto. Sem partida salva selecionada, o preset passa a ser o aplicado. Apenas o host pode executar.
+         * @description Troca as regras guardadas num preset do host pelas enviadas. Recusa com 409 o preset pronto. Sem partida salva selecionada, o preset passa a ser o aplicado. O host e o jogador promovido podem executar.
          */
         put: operations["update_preset_rules_api_presets__preset_id__rules_put"];
         post?: never;
@@ -5607,7 +5627,7 @@ export interface paths {
         put?: never;
         /**
          * Carregar um preset
-         * @description Troca as regras da nova partida pelas do preset, mantendo o nome da partida; o que o preset não traz vem do padrão. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.
+         * @description Troca as regras da nova partida pelas do preset, mantendo o nome da partida; o que o preset não traz vem do padrão. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. O host e o jogador promovido podem executar.
          */
         post: operations["load_preset_api_presets__preset_id__load_post"];
         delete?: never;
@@ -15756,6 +15776,12 @@ export interface components {
             amount: number | string;
         };
         /**
+         * Permission
+         * @description O que um papel pode, uma por área do produto.
+         * @enum {string}
+         */
+        Permission: "EDIT_RULES" | "MANAGE_ROOM" | "RUN_MATCH" | "IMPORT_DATA" | "DELETE_MATCH" | "OPEN_TUNNEL" | "BACKTEST" | "DEBUG" | "APP_FOLDERS" | "PROMOTE";
+        /**
          * PlaceKind
          * @description Um lugar do mapa é um estado ou uma região.
          * @enum {string}
@@ -15825,6 +15851,8 @@ export interface components {
             party: string | null;
             activity: components["schemas"]["PlayerActivity"] | null;
             bot: components["schemas"]["RoomBotDTO"] | null;
+            /** @default PLAYER */
+            role: components["schemas"]["Role"];
         };
         /** PlayerOperationsDTO */
         PlayerOperationsDTO: {
@@ -15893,6 +15921,8 @@ export interface components {
             bot: components["schemas"]["RoomBotDTO"] | null;
             /** Previous Nickname */
             previous_nickname: string | null;
+            /** @default PLAYER */
+            role: components["schemas"]["Role"];
         };
         /** PlayerProfessionRequest */
         PlayerProfessionRequest: {
@@ -15948,7 +15978,7 @@ export interface components {
         };
         /**
          * PlayerRemovedEventDTO
-         * @description Só para quem o host tirou da sala: a página encerra a sessão e conta o motivo.
+         * @description Só para quem foi tirado da sala: a página encerra a sessão e conta o motivo.
          */
         PlayerRemovedEventDTO: {
             /** Nickname */
@@ -17140,6 +17170,8 @@ export interface components {
             player_profession: components["schemas"]["PlayerPresenceEventDTO"];
             player_activity: components["schemas"]["PlayerPresenceEventDTO"];
             player_bot: components["schemas"]["PlayerPresenceEventDTO"];
+            player_role: components["schemas"]["PlayerPresenceEventDTO"];
+            role_update: components["schemas"]["RoleEventDTO"];
             preparations_update: components["schemas"]["PreparationsDTO"];
             simulation_selected: components["schemas"]["SimulationSelectedEventDTO"];
             simulation_deleted: components["schemas"]["SimulationDeletedEventDTO"];
@@ -17373,6 +17405,21 @@ export interface components {
             teams: components["schemas"]["TeamRiskDTO"][];
             /** Rolling Window */
             rolling_window: number;
+        };
+        /**
+         * Role
+         * @description O papel de quem está na sala; o que cada um pode está em `ROLE_PERMISSIONS`.
+         * @enum {string}
+         */
+        Role: "HOST" | "MODERATOR" | "PLAYER";
+        /**
+         * RoleEventDTO
+         * @description Só para quem o host promoveu ou rebaixou: o papel novo e o que ele pode.
+         */
+        RoleEventDTO: {
+            role: components["schemas"]["Role"];
+            /** Permissions */
+            permissions: components["schemas"]["Permission"][];
         };
         /**
          * RoomBotDTO
@@ -17928,6 +17975,10 @@ export interface components {
             pending_join: boolean;
             /** Player Id */
             player_id: number | null;
+        };
+        /** SetRoleRequest */
+        SetRoleRequest: {
+            role: components["schemas"]["Role"];
         };
         /** SetSpeedRequest */
         SetSpeedRequest: {
@@ -18590,8 +18641,9 @@ export interface components {
         };
         /** SimulationSettingsResponse */
         SimulationSettingsResponse: {
-            /** Is Host */
-            is_host: boolean;
+            role: components["schemas"]["Role"];
+            /** Permissions */
+            permissions: components["schemas"]["Permission"][];
             /** Host Nickname */
             host_nickname: string;
             simulation: components["schemas"]["SimulationSettingsDTO"];
@@ -30783,6 +30835,48 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_player_role_api_simulation_players__nickname__role_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nickname: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRoleRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

@@ -66,6 +66,8 @@ export type SimulationEvents = {
   player_profession: RealtimeEventCatalog["player_profession"];
   player_activity: RealtimeEventCatalog["player_activity"];
   player_bot: RealtimeEventCatalog["player_bot"];
+  player_role: RealtimeEventCatalog["player_role"];
+  role_update: RealtimeEventCatalog["role_update"];
   preparations_update: RealtimeEventCatalog["preparations_update"];
   simulation_selected: RealtimeEventCatalog["simulation_selected"];
   simulation_deleted: RealtimeEventCatalog["simulation_deleted"];

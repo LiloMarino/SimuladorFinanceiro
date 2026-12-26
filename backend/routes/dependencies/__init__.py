@@ -11,7 +11,6 @@ from backend.routes.dependencies.auth import (
     get_client_id,
     get_current_player,
     get_current_user,
-    verify_host,
 )
 from backend.routes.dependencies.simulation import get_active_simulation
 
@@ -23,5 +22,4 @@ AccountId = Annotated[int | None, Depends(get_account_id)]
 CurrentUser = Annotated[UserDTO, Depends(get_current_user)]
 # O jogador da conta na partida em andamento: o que a partida guarda de "quem" é o id dele
 CurrentPlayer = Annotated[PlayerDTO, Depends(get_current_player)]
-HostVerified = Annotated[None, Depends(verify_host)]
 ActiveSimulation = Annotated[Simulation, Depends(get_active_simulation)]

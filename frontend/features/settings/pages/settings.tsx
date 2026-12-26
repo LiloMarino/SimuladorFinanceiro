@@ -1,5 +1,5 @@
 import { useAuth } from "@/shared/hooks/useAuth";
-import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
+import { useCan } from "@/shared/hooks/useCan";
 import { AppFoldersCard } from "../components/app-folders-card";
 import { DangerZoneCard } from "../components/danger-zone-card";
 import { JournalSettingsCard } from "../components/journal-settings-card";
@@ -11,15 +11,16 @@ import { TutorialStyleCard } from "../components/tutorial-style-card";
 
 export default function SettingsPage() {
   const { user } = useAuth();
-  const { data: settings } = useSimulationSettings();
+  const canRunMatch = useCan("RUN_MATCH");
+  const canSeeFolders = useCan("APP_FOLDERS");
   if (!user) return null;
 
   return (
     <div className="grid items-start gap-5 grid-cols-2">
       <div className="grid gap-5">
         <JournalSettingsCard />
-        {settings?.is_host && <MatchCard />}
-        {settings?.is_host && <AppFoldersCard />}
+        {canRunMatch && <MatchCard />}
+        {canSeeFolders && <AppFoldersCard />}
       </div>
       <div className="grid gap-5">
         <ProfileCard nickname={user.nickname} />

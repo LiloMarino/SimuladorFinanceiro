@@ -76,9 +76,9 @@ export function GlobalNotifications() {
     isToastOn("PLAYER_PRESENCE"),
   );
 
-  // O host tirou este jogador da sala: o aviso conta o motivo e a sessão encerra, como no botão Sair
+  // Tiraram este jogador da sala: o aviso conta o motivo e a sessão encerra, como no botão Sair
   useRealtime("player_removed", () => {
-    toast.warning("O host te removeu da sala", { description: "Entre de novo com o seu apelido para voltar." });
+    toast.warning("Tiraram você da sala", { description: "Entre de novo com o seu apelido para voltar." });
     void logout();
   });
 

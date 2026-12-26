@@ -14,6 +14,8 @@ O simulador não executa o seu código: o bot roda no seu computador e só manda
 
 Todas as rotas começam em `/api` e estão descritas na [referência da API](/api). O endereço é o do host: `http://localhost:8000` no próprio computador, ou o IP da rede local ou da VPN, como descrito em [Multiplayer](./multiplayer.md), para jogar de outra máquina.
 
+O bot é um jogador comum: ele opera a própria carteira e, jogando a partida, pode mudar a velocidade (`POST /api/set-speed`). As rotas de [quem administra a sala](./lobby.md#quem-pode-o-quê) respondem 403 para ele, a menos que o host o promova. Dê a ele um apelido diferente do apelido do host, que só entra por `localhost`.
+
 ### 1. Sessão
 
 `POST /api/session/init` devolve o cookie `client_id`, que identifica o seu jogador. Guarde-o (em Python, uma `requests.Session` faz isso sozinha) e mande-o em toda chamada. O Socket.IO também precisa dele.

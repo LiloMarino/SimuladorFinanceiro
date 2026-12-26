@@ -6543,7 +6543,8 @@ def lobby_outside_match_guest(page: Page) -> None:
 
     def guest(body: dict | list) -> None:
         assert isinstance(body, dict)
-        body["is_host"] = False
+        body["role"] = "PLAYER"
+        body["permissions"] = []
 
     patch_get(page, "**/api/simulation/settings", guest)
     page.reload()
