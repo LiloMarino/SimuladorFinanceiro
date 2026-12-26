@@ -49,6 +49,7 @@ export default defineConfig({
     // Os arquivos de teste dividem o worker: quem troca um global ou espiona um
     // módulo desfaz a troca no próprio arquivo.
     isolate: false,
+    setupFiles: ["./test/setup.ts"],
   },
   build: {
     outDir: path.resolve(import.meta.dirname, "../backend/static"),
