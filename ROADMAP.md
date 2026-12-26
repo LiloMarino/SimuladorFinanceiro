@@ -212,8 +212,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 1. **O camaleão primeiro, como teste.** Desenhar o camaleão em SVG no padrão do Lucide: `viewBox` 24×24, traço `currentColor` de 2 px, pontas e cantos arredondados, sem preenchimento. Vira um componente com as mesmas props de um `LucideIcon` (tamanho, `strokeWidth`, `className`), e o `CHAMELEON` passa a apontar para ele em `achievement-icons.ts` e no `AchievementIcon` do catálogo. Conferir no aviso de conquista desbloqueada e na lista de conquistas, ao lado dos ícones do Lucide. Se ficar bom, segue para o passo 2; se não ficar, o card volta para avaliação com o motivo.
 2. **Revisão do catálogo.** Passar pelas 84 conquistas e listar neste card as que têm ícone que não combina com o nome, com o desenho que cada uma pede: ícone do Lucide melhor, quando existe, ou SVG próprio.
 3. **Refazer os da lista**, no molde do camaleão.
+4. **Ícones das expansões na mesma passada.** Vida e profissão usa a mão com moedas (`HandCoins`), que conta o salário e não a vida nem o trabalho, e é a mesma da página Vida financeira. Gestoras (`Briefcase`) e Profissão (`BriefcaseBusiness`) são duas maletas quase iguais no menu. Escolher um ícone para cada uma que se reconheça sem ler o nome.
 
-**Aceite:** o camaleão aparece com um ícone de camaleão no estilo dos outros, e cada conquista da lista do passo 2 mostra um ícone que bate com o nome.
+**Aceite:** o camaleão aparece com um ícone de camaleão no estilo dos outros, e cada conquista da lista do passo 2 mostra um ícone que bate com o nome; no menu e no lobby, Vida, Profissão e Gestoras têm ícones que não se confundem.
 
 ---
 
@@ -272,6 +273,8 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - Como o banco começa: capital do próprio jogador, sócios ou cotas.
 - O nome dos bancões, se seguem com os nomes reais ou ganham nomes do jogo.
 
+**Cor da expansão, decidida.** Grafite azulado (`#334155`), no molde das outras em `frontend/shared/lib/expansions.ts` e `frontend/index.css`. Fica longe do azul do app e das três expansões de hoje (Governo ferrugem, Gestoras verde-petróleo, Vida ameixa), inclusive para quem confunde vermelho com verde.
+
 <a id="f454"></a>
 **F454 — Expansão Empresas: criar uma empresa que produz de verdade.** Serve N23 e N41. Depende do crédito privado (F455), que entrega a debênture, a nota de risco e o calote de que a empresa do jogador precisa para captar com dívida. Ideia do playtest de 23/12, inspirada no Capitalism Lab: o jogador abre uma empresa com produção, preço e funcionários, e ela pode chegar à bolsa.
 
@@ -291,6 +294,8 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **O equilíbrio com investir:** a empresa não pode render sempre mais que a bolsa, nem sempre menos.
 
 **Aceite:** a pergunta fecha com um protótipo jogável de um setor, ou com o descarte e o motivo.
+
+**Cor da expansão, decidida.** Oliva (`#4d6b0f`), no molde das outras em `frontend/shared/lib/expansions.ts` e `frontend/index.css`. Para quem confunde vermelho com verde, ela se aproxima da ferrugem do Governo, então o emblema sai sempre com o ícone e o nome.
 
 <a id="f455"></a>
 **F455 — Crédito privado: debêntures das empresas da bolsa.** Serve N41. Ideia do playtest de 23/12: a renda fixa do jogo tem só bancos e o Tesouro, e falta emprestar para uma empresa.
