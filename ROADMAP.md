@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-27):** Decidida a Expansão Banco, dividida em sete cards na 5.4, e registrada a parte comum de gestora, banco e empresa.
+> **Última mudança (2026-12-27):** Concluída a Expansão Banco e registrado o que ficou de fora dela: o desenho da tela, o capítulo no Como jogar e o período das votações.
 
 ## Glossário
 
@@ -23,13 +23,13 @@
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397), [F490](#f490) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F483](#f483), [F488](#f488), [F491](#f491) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489), [F490](#f490) | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | — | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F483](#f483), [F488](#f488), [F491](#f491), [F492](#f492), [F494](#f494) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489), [F490](#f490), [F492](#f492) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F493](#f493) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284) | — | — | — |
-| **N41** | — | Aprender como a economia real funciona, jogando | — | [F453](#f453), [F454](#f454), [F455](#f455), [F486](#f486) | — | — | — |
+| **N41** | — | Aprender como a economia real funciona, jogando | — | [F453](#f453), [F454](#f454), [F455](#f455), [F486](#f486), [F493](#f493) | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396) | — | — | — |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
@@ -38,6 +38,9 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
+| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | — | — | — | 🔍 |
+| [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
+| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
@@ -69,8 +72,8 @@
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
-| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | — | — | — | ✅ |
-| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | — | — | — | ✅ |
+| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F493](#f493) | — | — | ✅ |
+| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F493](#f493) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F453](#f453), [F455](#f455), [F486](#f486) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F489](#f489) | — | — | ✅ |
@@ -141,6 +144,16 @@
 | 4 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | ⏳ Pendente |
 | 5 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | ⏳ Pendente |
 
+### Sem versão
+
+> Os itens ⏳ e 🔍 que ainda não entraram em nenhuma versão, do que mais destrava trabalho para o que menos ("Destrava" é quantos itens em aberto esperam por aquele). É daqui que sai a próxima versão; os 💤 ficam só no kanban.
+
+| ID | Tipo | Resumo | Serve | Depende de | Destrava | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | N15, N23 | — | 0 | 🔍 Em avaliação |
+| [**F493**](#f493) | Feature | O Banco no Como jogar | N25, N41 | — | 0 | 🔍 Em avaliação |
+| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | N15 | — | 0 | ⏳ Pendente |
+
 ---
 
 ## 🚦 Livre pra pegar
@@ -155,6 +168,9 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 · 4º | 0 | Alto | Médio | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
+| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | 0 | — | — | 🔍 |
+| [**F493**](#f493) | Feature | O Banco no Como jogar | — | 0 | — | — | 🔍 |
+| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | 0 | Baixo | Alto | ⏳ |
 
 ---
 
@@ -164,6 +180,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
+| **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -204,6 +221,13 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
+<a id="f494"></a>
+**F494 — Período das votações anteriores num formato só.** Serve N15. A tabela "Votações anteriores", da gestora e do banco, escreve o começo por extenso e o fim em números: "22 mar a 28/03/2018".
+
+**Como.** Em `frontend/features/ventures/components/assembly-history-card.tsx`, o começo usa `displayDayMonth` ("22 mar") e o fim, `displayIsoDate` ("28/03/2018"). O período passa a "22/03 a 28/03/2018", e leva o ano nas duas pontas quando a votação atravessa a virada: "28/12/2017 a 03/01/2018". A gestora e o banco usam o mesmo cartão, então a correção vale para os dois.
+
+**Aceite:** teste do cartão com um período dentro do ano e outro que atravessa a virada.
+
 ---
 
 ## 🔍 Em avaliação
@@ -215,6 +239,8 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.6 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | D31 | M33 · 5.5 | [F455](#f455), [F485](#f485) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | M33 · 5.5 | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
+| **F492** | Melhoria | Tela Banco redesenhada | N15, N23 | — | — | — | Escolher entre as variantes de desenho |
+| **F493** | Feature | O Banco no Como jogar | N25, N41 | D27, D28 | — | — | Aprovar a lista de cenas e se elas esperam a tela redesenhada |
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
@@ -274,6 +300,28 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Vender antes do vencimento:** a marcação a mercado do Tesouro serve de base.
 - **Debênture incentivada**, isenta de IR, na primeira entrega ou depois.
 - **Backtest:** com o histórico real, o calote sorteado criaria perda que não houve.
+
+<a id="f492"></a>
+**F492 — Tela Banco redesenhada.** Serve N15 e N23. A Expansão Banco saiu com as telas montadas com os componentes que o jogo já tinha, sem uma passada de desenho. São a lista e o ranking de bancos, a fundação e as cinco abas do banco: Visão geral, Crédito, Captação, Resultado e Ações.
+
+**Como.** Uma sessão de desenho com a impeccable, em HTML local: a crítica da tela de hoje e duas variantes com o "Hoje" ao lado, em 1920 e sem passar da borda em 1366×768. O estado de cada foto vem do app de teste: banco saudável, Basileia perto de 10,5%, corrida para sacar e banco na bolsa visto por quem não é dono. A variante escolhida vira a implementação em `frontend/features/banks/components/`, com o mesmo dado que a API já entrega.
+
+**O que a tela precisa responder de relance:** quanto o banco lucra, quanta folga de Basileia resta, o que está travando o crédito (capital, caixa ou procura) e o que fazer a respeito.
+
+<a id="f493"></a>
+**F493 — O Banco no Como jogar.** Serve N25 e N41; condicionado por D27 e D28. Quem abre um banco pela primeira vez decide taxa, nota de crédito e retirada de lucro sem ter visto a conta por trás. O Como jogar tem trilhas de gestoras e de crédito, e nenhuma de banco.
+
+**Como.** Uma área nova, "Bancos", em `frontend/features/tutorial/lib/topics.ts`, com cenas animadas no molde das de opções e futuros: a conta montada na frente do jogador, o caso que dá certo, o caso que dá errado e os dois lados juntos no fim. Os números de cada cena saem de um arquivo de exemplos com teste, como `derivative-examples.ts`.
+
+**Cenas propostas:**
+- **De onde vem o lucro do banco:** capta a uma taxa, empresta a outra, e o calote e o custo saem da diferença.
+- **Basileia:** quanto do crédito é dinheiro do dono, e o que acontece abaixo de 10,5% e de 8%.
+- **Notas boas e notas ruins:** o juro maior da nota ruim na bonança e o calote dela na recessão.
+- **Corrida para sacar e FGC:** um banco com crédito demais e caixa de menos, e quem recebe o quê quando ele quebra.
+
+**Ligações.** Os ⓘ das telas do Banco abrem o tópico do conceito que explicam, e o "Saiba mais" leva à docs de bancos.
+
+**Aceite:** os números de cada cena têm teste, e cada resultado em reais que o texto cita aparece na figura.
 
 ---
 
