@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { ErrorState } from "@/shared/components/error-state";
 import { OptionSelect, type SelectOption } from "@/shared/components/option-select";
@@ -32,6 +33,13 @@ import { isDollarAccount, isPermanentCdb } from "../lib/daily-liquidity";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { useTableSort } from "@/shared/hooks/useTableSort";
 import { sortNumber } from "@/shared/lib/table-sort";
+import { DebentureClaimCard } from "@/features/debentures/components/debenture-claim-card";
+import { DebenturesPanel } from "@/features/debentures/components/debentures-panel";
+import { useDebentureMarket } from "@/features/debentures/hooks/queries/useDebentureMarket";
+
+// O parâmetro da URL que abre a área das debêntures
+const TAB_PARAM = "tab";
+const DEBENTURES_TAB = "debentures";
 
 // Com a taxa equivalente escondida a tabela perde a coluna "Equivale hoje"
 const COLUMNS = 7;
@@ -58,7 +66,9 @@ const matchesType = (o: FixedIncomeOffer, filter: TypeFilter) =>
   (filter === "LCI_LCA" ? o.investment_type === "LCI" || o.investment_type === "LCA" : o.investment_type === filter);
 
 export default function FixedIncomePage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get(TAB_PARAM) === DEBENTURES_TAB ? DEBENTURES_TAB : "banks";
+  const debentures = useDebentureMarket();
   const { data: offers, isLoading, error, refetch } = useFixedIncomeAssets();
   const { data: portfolio } = usePortfolio({ activeAccount: true });
   const { data: simulation } = useSimulationState();
@@ -252,6 +262,37 @@ export default function FixedIncomePage() {
       {/* Títulos de banco quebrado à espera do pagamento */}
       {portfolio?.bank_claims && <BankClaimsCard claims={portfolio.bank_claims} />}
 
+      {/* Calotes de debênture: a escolha tem prazo, então fica no topo em qualquer aba */}
+      {debentures.data?.claims.map((claim) => (
+        <DebentureClaimCard key={claim.claim_id} claim={claim} />
+      ))}
+
+      <Tabs
+        value={tab}
+        onValueChange={(value) =>
+          setSearchParams(value === DEBENTURES_TAB ? { [TAB_PARAM]: DEBENTURES_TAB } : {}, { replace: true })
+        }
+      >
+        <TabsList variant="line">
+          <TabsTrigger value="banks">Bancos</TabsTrigger>
+          <TabsTrigger value={DEBENTURES_TAB}>
+            Debêntures
+            {debentures.data && debentures.data.offers.length > 0 && (
+              <span className="text-xs font-normal text-muted-foreground">· {debentures.data.offers.length}</span>
+            )}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value={DEBENTURES_TAB} className="mt-3">
+          <DebenturesPanel
+            market={debentures.data}
+            isLoading={debentures.isLoading}
+            error={debentures.error}
+            onRetry={() => void debentures.refetch()}
+            cash={portfolio?.cash}
+            today={today}
+          />
+        </TabsContent>
+        <TabsContent value="banks" className="mt-3">
       <Card className="overflow-hidden">
         {/* Filtros */}
         <CardHeader>
@@ -317,6 +358,8 @@ export default function FixedIncomePage() {
           </div>
         </CardFooter>
       </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
