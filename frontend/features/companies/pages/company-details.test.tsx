@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { displayResult } from "@/shared/lib/utils/display";
+import { formatMoney } from "@/shared/lib/utils/format";
 import type { CompanyPanel } from "@/types";
 import { CompanyVisitor } from "../components/company-visitor";
 import { panel, room } from "../lib/company.fixture";
@@ -33,7 +35,7 @@ describe("painel da empresa do dono", () => {
 
     expect(html).toContain("Lucro do último mês");
     expect(html).toContain("9.900,00");
-    expect(html).toContain("+R$ 8.400,00 no último mês");
+    expect(html).toContain(`${displayResult(8400)} no último mês`);
     expect(html).toContain("A procura.");
     expect(buttonTag(html, "Aportar dinheiro")).not.toContain("disabled=");
   });
@@ -41,7 +43,7 @@ describe("painel da empresa do dono", () => {
   it("a operação leva o plano gravado e só salva quando ele muda", () => {
     const html = render(panel, "operation");
 
-    expect(html).toContain('value="100,00"');
+    expect(html).toContain(`value="${formatMoney("10000")}"`);
     expect(html).toContain("Vale a partir do mês seguinte.");
     expect(buttonTag(html, "Salvar plano")).toContain("disabled");
     expect(buttonTag(html, "Abrir uma fábrica")).not.toContain("disabled=");
@@ -51,7 +53,7 @@ describe("painel da empresa do dono", () => {
     const html = render({ ...panel, next_plan: { ...panel.plan, price: "92.00" } }, "operation");
 
     expect(html).toContain("Mudança marcada para o mês seguinte.");
-    expect(html).toContain('value="92,00"');
+    expect(html).toContain(`value="${formatMoney("9200")}"`);
   });
 
   it("o resultado traz a conta do mês linha a linha", () => {

@@ -1,7 +1,7 @@
 import type { CompanyMonth, CompanyPanel, CompanyRoom, CompanySectorInfo } from "@/types";
 
 /** O mercado do varejo num mês de procura um pouco abaixo da normal. */
-export const retail: CompanySectorInfo = {
+const retail: CompanySectorInfo = {
   sector: "RETAIL",
   driver_value: "0.104",
   demand_factor: "0.958",
@@ -60,9 +60,7 @@ export const panel: CompanyPanel = {
     debt: "0.00",
     equity: "108233.33",
   },
-  factories: [
-    { factory_id: 11, opened_on: "2015-01-02", ready_on: "2015-01-02", book_value: "39333.33", ready: true },
-  ],
+  factories: [{ factory_id: 11, opened_on: "2015-01-02", ready_on: "2015-01-02", book_value: "39333.33", ready: true }],
   last_month: closedMonth,
   months_of_cash: null,
   sector_info: retail,

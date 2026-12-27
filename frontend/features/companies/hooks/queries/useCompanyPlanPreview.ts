@@ -11,10 +11,10 @@ export function useCompanyPlanPreview(companyId: number, plan: CompanyPlanReques
     plan === null
       ? ""
       : new URLSearchParams({
-          price: plan.price,
+          price: String(plan.price),
           production: String(plan.production),
-          quality_budget: plan.quality_budget,
-          payout: plan.payout,
+          quality_budget: String(plan.quality_budget),
+          payout: String(plan.payout),
         }).toString();
 
   return useQuery({

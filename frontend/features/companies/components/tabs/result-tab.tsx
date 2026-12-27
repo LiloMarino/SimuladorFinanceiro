@@ -18,7 +18,6 @@ import {
   displayMonthSlashYear,
   displayNumber,
   displayResult,
-  displaySignedMoney,
 } from "@/shared/lib/utils/display";
 import type { CompanyMonth, CompanyPanel } from "@/types";
 import { useCompanyMonths } from "../../hooks/queries/useCompanyMonths";
@@ -41,7 +40,7 @@ function MonthStatement({ month }: { month: CompanyMonth }) {
         ))}
         <KeyValueRow label="Lucro do mês" value={displayResult(month.profit)} total />
         <div className="mt-3">
-          <KeyValueRow label="O caixa mudou" value={displaySignedMoney(month.cash_change)} />
+          <KeyValueRow label="O caixa mudou" value={displayResult(month.cash_change)} />
           {gap && <p className="pt-1 text-xs text-muted-foreground">{gap}</p>}
         </div>
       </CardContent>
@@ -70,7 +69,7 @@ function MonthUnits({ month }: { month: CompanyMonth }) {
               {SALES_LIMIT_SHORT[month.limit]}
             </Badge>
           }
-          valueClassName=""
+          valueClassName="font-sans"
         />
       </CardContent>
     </Card>
@@ -144,7 +143,7 @@ export function ResultTab({ panel }: { panel: CompanyPanel }) {
                     <TableCell numeric tone={Number(month.profit) < 0 ? "destructive" : undefined}>
                       {displayResult(month.profit)}
                     </TableCell>
-                    <TableCell numeric>{displaySignedMoney(month.cash_change)}</TableCell>
+                    <TableCell numeric>{displayResult(month.cash_change)}</TableCell>
                     <TableCell numeric>{displayMoney(month.equity)}</TableCell>
                     <TableCell numeric>{MARKET_SHARE.format(month.market_share)}</TableCell>
                     <TableCell>{SALES_LIMIT_SHORT[month.limit]}</TableCell>

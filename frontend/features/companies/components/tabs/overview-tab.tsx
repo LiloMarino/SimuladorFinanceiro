@@ -5,7 +5,7 @@ import { Kpi } from "@/shared/components/kpi";
 import { MetricLabel } from "@/shared/components/metric-hint";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { displayMoney, displayNumber, displayResult, displaySignedMoney } from "@/shared/lib/utils/display";
+import { displayMoney, displayNumber, displayResult } from "@/shared/lib/utils/display";
 import type { CompanyPanel } from "@/types";
 import { SALES_LIMIT } from "../../lib/company-labels";
 import { MARKET_SHARE, MONTHS_OF_CASH, QUALITY } from "../../lib/company-metrics";
@@ -32,10 +32,13 @@ function ProfitCashHint() {
           caixa, mas ainda não entrou no custo.
         </p>
         <p>
-          O desgaste da fábrica é o contrário: entra no custo todo mês sem tirar dinheiro do caixa, porque a fábrica
-          já foi paga quando abriu.
+          O desgaste da fábrica é o contrário: entra no custo todo mês sem tirar dinheiro do caixa, porque a fábrica já
+          foi paga quando abriu.
         </p>
-        <p>Ex.: lucro de R$ 9.900 com 100 unidades a R$ 65 indo para o estoque e R$ 5.000 de desgaste: o caixa sobe R$ 8.400.</p>
+        <p>
+          Ex.: lucro de R$ 9.900 com 100 unidades a R$ 65 indo para o estoque e R$ 5.000 de desgaste: o caixa sobe R$
+          8.400.
+        </p>
       </div>
     </InfoHint>
   );
@@ -72,7 +75,7 @@ export function OverviewTab({ panel, lockReason }: OverviewTabProps) {
             note={
               month === null
                 ? "o que a empresa tem para comprar material e pagar a folha"
-                : `${displaySignedMoney(month.cash_change)} no último mês`
+                : `${displayResult(month.cash_change)} no último mês`
             }
           />
           <Kpi

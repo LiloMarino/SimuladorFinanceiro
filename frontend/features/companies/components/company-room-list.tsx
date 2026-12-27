@@ -104,7 +104,9 @@ export function CompanyRoomList({ room }: { room: CompanyRoom }) {
                         </span>
                       </span>
                     </TableCell>
-                    <TableCell>{company.is_mine ? `${company.owner_nickname} (você)` : company.owner_nickname}</TableCell>
+                    <TableCell>
+                      {company.is_mine ? `${company.owner_nickname} (você)` : company.owner_nickname}
+                    </TableCell>
                     <TableCell>{SECTORS[company.sector].label}</TableCell>
                     <TableCell numeric>{broken ? "—" : MARKET_SHARE.format(company.market_share)}</TableCell>
                     <TableCell>

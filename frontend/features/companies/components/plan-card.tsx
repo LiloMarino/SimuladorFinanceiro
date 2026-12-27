@@ -9,7 +9,7 @@ import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/fiel
 import { Input } from "@/shared/components/ui/input";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
-import { displayMoney, displayNumber, displayResult, displaySignedMoney } from "@/shared/lib/utils/display";
+import { displayMoney, displayNumber, displayResult } from "@/shared/lib/utils/display";
 import { formatMoney, formatPositiveInteger } from "@/shared/lib/utils/format";
 import type { CompanyPanel } from "@/types";
 import { useChangeCompanyPlan } from "../hooks/mutations/useChangeCompanyPlan";
@@ -53,8 +53,12 @@ function PlanPreview({ panel, fields }: { panel: CompanyPanel; fields: PlanField
           <KeyValueRow label="Vende" value={`${displayNumber(preview.sold, 0)} un.`} />
           <KeyValueRow label="Sobra no estoque" value={`${displayNumber(preview.stock_units, 0)} un.`} />
           <KeyValueRow label="Receita" value={displayMoney(preview.revenue)} />
-          <KeyValueRow label="Caixa" value={displaySignedMoney(preview.cash_change)} />
-          <KeyValueRow label="O que seguraria a venda" value={SALES_LIMIT_SHORT[preview.limit]} valueClassName="" />
+          <KeyValueRow label="Caixa" value={displayResult(preview.cash_change)} />
+          <KeyValueRow
+            label="O que seguraria a venda"
+            value={SALES_LIMIT_SHORT[preview.limit]}
+            valueClassName="font-sans"
+          />
           <KeyValueRow label="Lucro" value={displayResult(preview.profit)} total />
         </>
       )}
@@ -73,7 +77,8 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
   const update = (patch: Partial<PlanFields>) => setEdit({ ...fields, ...patch });
   const warning = request === null ? null : productionWarning(panel, request.production);
   const changed = planChanged(fields, upcoming);
-  const reason = lockReason ?? (request === null ? "Dê um preço ao produto." : !changed ? "Nada mudou no plano." : null);
+  const reason =
+    lockReason ?? (request === null ? "Dê um preço ao produto." : !changed ? "Nada mudou no plano." : null);
 
   return (
     <Card>
@@ -112,8 +117,7 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
                   onChange={(event) => update({ production: formatPositiveInteger(event.target.value) })}
                 />
                 <FieldDescription>
-                  {warning ??
-                    `As fábricas prontas fazem até ${displayNumber(capacityOf(panel), 0)} unidades por mês.`}
+                  {warning ?? `As fábricas prontas fazem até ${displayNumber(capacityOf(panel), 0)} unidades por mês.`}
                 </FieldDescription>
               </Field>
 

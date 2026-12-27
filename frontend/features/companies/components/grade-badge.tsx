@@ -5,7 +5,7 @@ import type { CompanySummary } from "@/types";
 export function GradeBadge({ grade }: { grade: CompanySummary["grade"] }) {
   if (grade === null) return <span className="text-muted-foreground">—</span>;
   return (
-    <Badge variant="outline" size="sm" className="font-mono">
+    <Badge variant="outline" size="sm" numeric>
       {grade}
     </Badge>
   );

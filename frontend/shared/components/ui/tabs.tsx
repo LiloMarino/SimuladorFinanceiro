@@ -19,7 +19,8 @@ function TabsList({
   variant = "default",
   accent = "primary",
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants> & { accent?: "primary" | "fund" | "bank" | "company" }) {
+}: TabsPrimitive.List.Props &
+  VariantProps<typeof tabsListVariants> & { accent?: "primary" | "fund" | "bank" | "company" }) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
