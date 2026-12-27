@@ -43,7 +43,9 @@ describe("mudar o plano", () => {
 
   it("avisa quando a produção passa do que as fábricas prontas fazem", () => {
     expect(productionWarning(panel, 1200)).toBeNull();
-    expect(productionWarning(panel, 1500)).toBe("As fábricas prontas fazem 1.200 unidades por mês: a produção para aí.");
+    expect(productionWarning(panel, 1500)).toBe(
+      "As fábricas prontas fazem 1.200 unidades por mês: a produção para aí.",
+    );
   });
 });
 

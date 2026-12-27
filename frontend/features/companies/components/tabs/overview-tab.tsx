@@ -32,10 +32,13 @@ function ProfitCashHint() {
           caixa, mas ainda não entrou no custo.
         </p>
         <p>
-          O desgaste da fábrica é o contrário: entra no custo todo mês sem tirar dinheiro do caixa, porque a fábrica
-          já foi paga quando abriu.
+          O desgaste da fábrica é o contrário: entra no custo todo mês sem tirar dinheiro do caixa, porque a fábrica já
+          foi paga quando abriu.
         </p>
-        <p>Ex.: lucro de R$ 9.900 com 100 unidades a R$ 65 indo para o estoque e R$ 5.000 de desgaste: o caixa sobe R$ 8.400.</p>
+        <p>
+          Ex.: lucro de R$ 9.900 com 100 unidades a R$ 65 indo para o estoque e R$ 5.000 de desgaste: o caixa sobe R$
+          8.400.
+        </p>
       </div>
     </InfoHint>
   );

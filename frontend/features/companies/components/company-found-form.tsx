@@ -75,8 +75,7 @@ export function CompanyFoundForm({ cash, room }: CompanyFoundFormProps) {
     cash,
     minCapital: room.min_capital,
   });
-  const short =
-    block?.field === "capital" && capitalText ? block.reason : null;
+  const short = block?.field === "capital" && capitalText ? block.reason : null;
 
   const submit = () =>
     sector &&
@@ -146,8 +145,8 @@ export function CompanyFoundForm({ cash, room }: CompanyFoundFormProps) {
 
           <p className="rounded-lg bg-subtle px-3 py-2.5 text-[13px] text-muted-foreground">
             O capital sai do seu caixa e vira o caixa da empresa. A primeira fábrica vem com a fundação e já produz; o
-            dinheiro paga o material, a folha e o que mais você decidir. Você fica com as ações e recebe a parte do lucro
-            que escolher retirar. Se a empresa quebrar, o que você colocou se perde.
+            dinheiro paga o material, a folha e o que mais você decidir. Você fica com as ações e recebe a parte do
+            lucro que escolher retirar. Se a empresa quebrar, o que você colocou se perde.
           </p>
 
           <div>

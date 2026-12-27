@@ -138,11 +138,7 @@ export function FactoriesCard({ panel, lockReason }: FactoriesCardProps) {
               {displayMoney(sector.factory_wages)} por mês, produza ela ou não.
             </p>
             <DisabledHint reason={block}>
-              <Button
-                variant="company"
-                disabled={block !== null || open.isPending}
-                onClick={() => open.mutate()}
-              >
+              <Button variant="company" disabled={block !== null || open.isPending} onClick={() => open.mutate()}>
                 {open.isPending && <Spinner />}
                 Abrir uma fábrica
               </Button>

@@ -61,7 +61,9 @@ export function CompanyVisitor({ company, sector }: CompanyVisitorProps) {
             className={CELL}
             label="Nota de risco"
             value={company.grade ?? "—"}
-            note={company.grade === null ? "ainda sem histórico para dar nota" : "quanto mais perto de AAA, mais segura"}
+            note={
+              company.grade === null ? "ainda sem histórico para dar nota" : "quanto mais perto de AAA, mais segura"
+            }
           />
           <Kpi className={CELL} label="Fundada em" value={displayIsoDate(company.founded_on)} />
           <Kpi
