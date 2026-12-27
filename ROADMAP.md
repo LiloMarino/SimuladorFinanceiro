@@ -41,7 +41,6 @@
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | — | — | — | 🔍 |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
-| [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | Alto | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 | — | Baixo | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
@@ -55,7 +54,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -91,6 +90,7 @@
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508) | — | — | ✅ |
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
+| [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | — | — | ✅ |
 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | — | — | ✅ |
 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 | — | — | — | ✅ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 | — | — | — | ✅ |
@@ -110,13 +110,13 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 5/18 concluídos
+> **Progresso:** 6/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | — | ✅ Concluído |
 | 2 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | — | ✅ Concluído |
-| 3 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | [F495](#f495) | ⏳ Pendente |
+| 3 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | — | ✅ Concluído |
 | 4 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | — | ✅ Concluído |
 | 5 | [**F498**](#f498) | Docs | Debêntures na documentação | — | ⏳ Pendente |
 | 6 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | [F505](#f505), [F497](#f497) | ⏳ Pendente |
@@ -168,11 +168,13 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 · 3º | 8 | Alto | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 6º | 3 | Alto | Alto | ⏳ |
+| [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 · 9º | 5 | Alto | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 · 12º | 0 | Médio | Alto | ⏳ |
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 · 15º | 0 | Médio | Alto | ⏳ |
+| [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 · 16º | 0 | Médio | Médio | ⏳ |
+| [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 · 17º | 1 | Médio | Alto | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -193,7 +195,6 @@
 | **F454** | Feature | Expansão Empresas: fundar e operar uma empresa | N23, N41 | D31 | M33 · 5.5 | [F505](#f505), [F496](#f496) | Alto | Alto | Alto | Alto |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29, D32 | M33 · 5.5 | [F505](#f505), [F497](#f497) | Alto | Médio | Alto | Alto |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
-| **F496** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 | [F495](#f495) | Alto | Alto | Alto | Alto |
 | **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 | — | Baixo | Baixo | Médio | Alto |
 | **F501** | Feature | Telas dos contratos entre empresas | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
 | **F502** | Feature | Ações, dívida e quebra na tela da empresa | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
@@ -283,42 +284,6 @@ Uma empresa da bolsa emite uma debênture, que é um título de dívida: quem co
 **Como.** Em `frontend/features/ventures/components/assembly-history-card.tsx`, o começo usa `displayDayMonth` ("22 mar") e o fim, `displayIsoDate` ("28/03/2018"). O período passa a "22/03 a 28/03/2018", e leva o ano nas duas pontas quando a votação atravessa a virada: "28/12/2017 a 03/01/2018". A gestora e o banco usam o mesmo cartão, então a correção vale para os dois.
 
 **Aceite:** teste do cartão com um período dentro do ano e outro que atravessa a virada.
-
-<a id="f496"></a>
-**F496 — Conta da empresa: produção, mercado e estoque.** Serve N23 e N41.
-
-O lucro da empresa é a conta do mês, e não um retorno sorteado. Este card entrega essa conta em funções puras, sem banco de dados, em `backend/features/companies/`: `rules.py` (a tabela dos setores), `market.py` (quem vende quanto), `month.py` (o fechamento) e `supply.py` (o contrato). O molde é `backend/features/banks/day.py`.
-
-**A ordem do mês:** compra o material, do contrato e depois do fornecedor do computador; produz até o plano, a capacidade e o caixa; soma ao estoque pelo custo; vende a parte do mercado que lhe cabe, até onde o estoque alcança; paga os custos; fecha o lucro, o imposto de 34% e a retirada do dono. Prejuízo acumulado abate o imposto dos lucros seguintes, como no banco.
-
-**O custo da unidade** é o material mais os salários da fábrica divididos pelo que ela produziu, então fábrica parada encarece cada unidade. O estoque sai pelo custo médio.
-
-**Exemplo que vira teste.** Compra 1.000 unidades de material a R$ 40; a folha é R$ 25.000; vende 900 a R$ 100. Receita R$ 90.000; custo do que vendeu 900 × 65 = R$ 58.500; qualidade R$ 8.000; desgaste R$ 5.000; juros R$ 3.500. Lucro antes do imposto R$ 15.000, imposto R$ 5.100, **lucro R$ 9.900**. Sobram 100 unidades, R$ 6.500 de estoque, e o caixa sobe R$ 8.400.
-
-**Quem vende quanto.** Cada empresa pesa `qualidade^q × (preço médio ÷ preço)^e`, e os concorrentes do computador entram como um peso fixo ao preço médio. A fatia é o peso sobre a soma. A procura que uma empresa não atende, por falta de estoque, vai para as outras. A qualidade anda um décimo por mês até o nível que o gasto sustenta, então cortar o gasto só aparece meses depois.
-
-**Setores, com os números de partida:**
-
-| | Varejo | Construtora | Exportadora | Indústria |
-|---|---|---|---|---|
-| Indicador | desemprego | juro real (SELIC menos IPCA) | dólar | PIB de 12 meses |
-| Preço médio, em reais | 100 | 1.000 | 20 dólares | 40 |
-| Material no preço | 65% | 45% | 40% | 45% |
-| Folha no preço, fábrica cheia | 12% | 22% | 20% | 22% |
-| Peso do preço (`e`) | 4 | 2 | 6 | 5 |
-| Peso da qualidade (`q`) | 0,5 | 1 | 0,3 | 0,4 |
-
-Procura: varejo perde 3% a cada ponto de desemprego acima de 9%; construtora perde 6% a cada ponto de juro real acima de 5%; indústria ganha 4% a cada ponto de PIB acima de 2%; os três ficam entre 40% e 160% do normal. A exportadora vende sempre o mesmo volume, em dólar, e gasta em real. Preços e custos acompanham o IPCA. O tamanho do mercado acompanha o que a sala aportou e o PIB nominal, no molde do mercado do banco.
-
-**Fábrica:** fica pronta em 6 meses, custa por volta de 40% do capital mínimo, desgasta em 10 anos. Fechar devolve metade do valor contábil e paga 3 folhas de rescisão. A primeira fábrica vem com a fundação e já funciona.
-
-**Contrato:** preço e quantidade fixos por 6 meses, entre a indústria e o varejo ou a construtora, com o preço a até 30% do de mercado. Entrega faltando paga multa de 20% do que faltou; romper paga 20% de tudo o que falta entregar. Exemplo: 500 unidades a R$ 40 com 4 meses pela frente dão R$ 16.000 de multa. O fornecedor do computador cobra 8% a mais que o preço médio e nunca falta.
-
-**Calibração** em `scripts/calibrate_companies.py`: 200 futuros de 10 anos por setor, em processos paralelos, com os futuros de ajuste separados dos de conferência.
-
-**Aceite:** o exemplo fecha ao centavo; em todo mês, o lucro menos a retirada é a variação do patrimônio; a empresa bem cuidada rende de 15% a 25% ao ano sobre o capital em economia normal e tem prejuízo na recessão do setor dela; nenhum plano fixo (preço no chão, preço no teto, qualidade zero, só fábrica) vence o cuidadoso em mais da metade dos futuros; dois amigos combinando contrato não ganham mais que comprando do computador além da margem do fornecedor; o resultado da calibração, com o tamanho da amostra, vai no PR.
-
-**Frente:** nuvem. Branch `web/company-engine`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f498"></a>
 **F498 — Debêntures na documentação.** Serve N41.
@@ -545,6 +510,7 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 |
+| **F496** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 |
 | **F497** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 |
 | **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 |
 | **F500** | Feature | Telas da empresa e a expansão no lobby | N23, N41, N15 | D31 | M33 · 5.5 |
@@ -604,6 +570,42 @@ Os enums que já moram no Postgres (`PlayerKind`, `AssetClass`, `FixedIncomeType
 **Aceite:** `pnpm openapi` gerado e `tests/test_openapi.py` verde; o teste de permissão das rotas passa; partida salva sem `company_enabled` abre com a expansão desligada; nenhum enum do banco mudou.
 
 **Frente:** nuvem. Branch `web/api-types`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f496"></a>
+**F496 — Conta da empresa: produção, mercado e estoque.** Serve N23 e N41.
+
+O lucro da empresa é a conta do mês, e não um retorno sorteado. Este card entrega essa conta em funções puras, sem banco de dados, em `backend/features/companies/`: `rules.py` (a tabela dos setores), `market.py` (quem vende quanto), `month.py` (o fechamento) e `supply.py` (o contrato). O molde é `backend/features/banks/day.py`.
+
+**A ordem do mês:** compra o material, do contrato e depois do fornecedor do computador; produz até o plano, a capacidade e o caixa; soma ao estoque pelo custo; vende a parte do mercado que lhe cabe, até onde o estoque alcança; paga os custos; fecha o lucro, o imposto de 34% e a retirada do dono. Prejuízo acumulado abate o imposto dos lucros seguintes, como no banco.
+
+**O custo da unidade** é o material mais os salários da fábrica divididos pelo que ela produziu, então fábrica parada encarece cada unidade. O estoque sai pelo custo médio.
+
+**Exemplo que vira teste.** Compra 1.000 unidades de material a R$ 40; a folha é R$ 25.000; vende 900 a R$ 100. Receita R$ 90.000; custo do que vendeu 900 × 65 = R$ 58.500; qualidade R$ 8.000; desgaste R$ 5.000; juros R$ 3.500. Lucro antes do imposto R$ 15.000, imposto R$ 5.100, **lucro R$ 9.900**. Sobram 100 unidades, R$ 6.500 de estoque, e o caixa sobe R$ 8.400.
+
+**Quem vende quanto.** Cada empresa pesa `qualidade^q × (preço médio ÷ preço)^e`, e os concorrentes do computador entram como um peso fixo ao preço médio. A fatia é o peso sobre a soma. A procura que uma empresa não atende, por falta de estoque, vai para as outras. A qualidade anda um décimo por mês até o nível que o gasto sustenta, então cortar o gasto só aparece meses depois.
+
+**Setores, com os números de partida:**
+
+| | Varejo | Construtora | Exportadora | Indústria |
+|---|---|---|---|---|
+| Indicador | desemprego | juro real (SELIC menos IPCA) | dólar | PIB de 12 meses |
+| Preço médio, em reais | 100 | 1.000 | 20 dólares | 40 |
+| Material no preço | 65% | 45% | 40% | 45% |
+| Folha no preço, fábrica cheia | 12% | 22% | 20% | 22% |
+| Peso do preço (`e`) | 4 | 2 | 6 | 5 |
+| Peso da qualidade (`q`) | 0,5 | 1 | 0,3 | 0,4 |
+
+Procura: varejo perde 3% a cada ponto de desemprego acima de 9%; construtora perde 6% a cada ponto de juro real acima de 5%; indústria ganha 4% a cada ponto de PIB acima de 2%; os três ficam entre 40% e 160% do normal. A exportadora vende sempre o mesmo volume, em dólar, e gasta em real. Preços e custos acompanham o IPCA. O tamanho do mercado acompanha o que a sala aportou e o PIB nominal, no molde do mercado do banco.
+
+**Fábrica:** fica pronta em 6 meses, custa por volta de 40% do capital mínimo, desgasta em 10 anos. Fechar devolve metade do valor contábil e paga 3 folhas de rescisão. A primeira fábrica vem com a fundação e já funciona.
+
+**Contrato:** preço e quantidade fixos por 6 meses, entre a indústria e o varejo ou a construtora, com o preço a até 30% do de mercado. Entrega faltando paga multa de 20% do que faltou; romper paga 20% de tudo o que falta entregar. Exemplo: 500 unidades a R$ 40 com 4 meses pela frente dão R$ 16.000 de multa. O fornecedor do computador cobra 8% a mais que o preço médio e nunca falta.
+
+**Calibração** em `scripts/calibrate_companies.py`: 200 futuros de 10 anos por setor, em processos paralelos, com os futuros de ajuste separados dos de conferência.
+
+**Aceite:** o exemplo fecha ao centavo; em todo mês, o lucro menos a retirada é a variação do patrimônio; a empresa bem cuidada rende de 15% a 25% ao ano sobre o capital em economia normal e tem prejuízo na recessão do setor dela; nenhum plano fixo (preço no chão, preço no teto, qualidade zero, só fábrica) vence o cuidadoso em mais da metade dos futuros; dois amigos combinando contrato não ganham mais que comprando do computador além da margem do fornecedor; o resultado da calibração, com o tamanho da amostra, vai no PR.
+
+**Frente:** nuvem. Branch `web/company-engine`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f497"></a>
 **F497 — Nota de risco e preço do dia da debênture.** Serve N41.
