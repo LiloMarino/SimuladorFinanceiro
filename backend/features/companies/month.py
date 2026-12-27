@@ -28,6 +28,7 @@ from backend.features.companies.market import step_quality
 from backend.features.companies.rules import (
     FACTORY_CLOSE_REFUND,
     FACTORY_LIFE_MONTHS,
+    LIQUIDATION_SHARE,
     LOSS_OFFSET_LIMIT,
     SEVERANCE_WAGES,
     TAX_RATE,
@@ -302,6 +303,38 @@ def close_factory(
     factories = tuple(f for f in state.factories if f.factory_id != factory_id)
     state = replace(state, cash=state.cash + refund - severance, factories=factories)
     return state, FactoryClosing(refund, factory.book_value - refund, severance)
+
+
+@dataclass(frozen=True)
+class Liquidation:
+    """O que a venda forçada de uma empresa quebrada põe no caixa."""
+
+    factories: Decimal
+    # O produto em estoque e o material que sobrou de contrato
+    stock: Decimal
+
+
+def liquidate(state: CompanyState) -> tuple[CompanyState, Liquidation]:
+    """Vende o estoque e as fábricas por uma fração do valor contábil. O caixa que sobra,
+    descontada a dívida, é dos donos das ações; negativo, não há o que repartir."""
+    proceeds = Liquidation(
+        factories=(state.factories_value * LIQUIDATION_SHARE).quantize(
+            STORED, ROUND_DOWN
+        ),
+        stock=((state.stock_value + state.material_value) * LIQUIDATION_SHARE).quantize(
+            STORED, ROUND_DOWN
+        ),
+    )
+    state = replace(
+        state,
+        cash=state.cash + proceeds.factories + proceeds.stock,
+        stock_units=0,
+        stock_value=Decimal(0),
+        material_units=Decimal(0),
+        material_value=Decimal(0),
+        factories=(),
+    )
+    return state, proceeds
 
 
 def payout_amount(profit: Decimal, share: Decimal, cash: Decimal) -> Decimal:

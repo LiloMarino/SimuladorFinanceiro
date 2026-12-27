@@ -10,7 +10,7 @@ import pytest
 
 from backend.core import repository
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import FundAssemblyStatus, OrderAction
+from backend.core.enum import CompanySector, FundAssemblyStatus, OrderAction
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import next_business_day, required
@@ -69,6 +69,32 @@ class BankKit(VentureKit):
         return required(sim._banks).found(
             ticker=self.ticker, name="Aura", founder=founder, capital=capital
         )
+
+
+class CompanyKit(VentureKit):
+    name = "company"
+    match_rules: ClassVar = {"company_enabled": True}
+    deposed_waits_to_found = False
+    ticker = "AURA3"
+
+    def market(self, sim: Simulation) -> VentureMarket[Any]:
+        return required(sim._companies).market
+
+    def found(
+        self, sim: Simulation, founder: PlayerDTO, capital: Decimal
+    ) -> Venture[Any, Any]:
+        return required(sim._companies).found(
+            ticker=self.ticker,
+            name="Aura",
+            sector=CompanySector.RETAIL,
+            founder=founder,
+            capital=capital,
+        )
+
+    def assets_bought_at_founding(self, venture: Venture[Any, Any]) -> Decimal:
+        # A primeira fábrica
+        factories = repository.company.factories(venture.terms.id)
+        return sum((factory.cost for factory in factories), Decimal(0))
 
 
 @dataclass
@@ -148,13 +174,7 @@ class Room:
         self.sim = SimulationManager.get_active_simulation()
 
 
-@pytest.fixture(params=[FundKit(), BankKit()], ids=lambda kit: kit.name)
-def room(
-    request: pytest.FixtureRequest,
-    monkeypatch: pytest.MonkeyPatch,
-    started,  # noqa: F811
-) -> Room:
-    kit: VentureKit = request.param
+def open_room(kit: VentureKit, monkeypatch: pytest.MonkeyPatch) -> Room:
     kit.stop_business(monkeypatch)
     sim, ana = empty_match("Beto", rules=kit.match_rules)
     beto = next(
@@ -168,13 +188,35 @@ def room(
     return room
 
 
-def test_founding_and_contributing_turn_the_cash_into_quotas(room: Room):
+@pytest.fixture(params=[FundKit(), BankKit(), CompanyKit()], ids=lambda kit: kit.name)
+def founded_room(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    started,  # noqa: F811
+) -> Room:
+    """A entidade recém-fundada de cada tipo."""
+    return open_room(request.param, monkeypatch)
+
+
+@pytest.fixture(params=[FundKit(), BankKit()], ids=lambda kit: kit.name)
+def room(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    started,  # noqa: F811
+) -> Room:
+    """A entidade dos tipos que vendem cotas: oferta, emissão, recompra e assembleia."""
+    return open_room(request.param, monkeypatch)
+
+
+def test_founding_and_contributing_turn_the_cash_into_quotas(founded_room: Room):
+    room = founded_room
     venture = room.venture
 
     assert venture.account.quotas == room.held(room.ana) == 100
     assert room.market.nav(venture) == 100
     assert room.cash(room.ana) == 0
-    assert room.venture_money() == 10000
+    bought = room.kit.assets_bought_at_founding(venture)
+    assert room.venture_money() + bought == 10000
 
 
 def test_the_opening_offer_sells_and_closes(room: Room):

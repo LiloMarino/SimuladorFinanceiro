@@ -57,6 +57,20 @@ from backend.core.dto.campaign import (
     CampaignRollDTO,
 )
 from backend.core.dto.candle import CandleDTO, MarketQuoteDTO
+from backend.core.dto.company import (
+    COMPANY_TICKER_PATTERN,
+    CompanyContributionRequest,
+    CompanyContributionResponse,
+    CompanyDTO,
+    CompanyFoundRequest,
+    CompanyHistoryDTO,
+    CompanyPanelDTO,
+    CompanyPlanDTO,
+    CompanyPlanPreviewDTO,
+    CompanyPlanRequest,
+    CompanyRoomDTO,
+    CompanySummaryDTO,
+)
 from backend.core.dto.credit import (
     CreditOverviewDTO,
     LoanQuoteDTO,
@@ -265,6 +279,7 @@ from backend.core.enum import (
     AssetClass,
     BankProduct,
     CashflowEventType,
+    CompanySector,
     FixedIncomeType,
     FundAssemblyAgenda,
     FundComanagerStatus,
@@ -323,6 +338,7 @@ from backend.core.metrics import (
     ENGINE_BACKTEST_DAY,
     ENGINE_BANKS,
     ENGINE_BOTS,
+    ENGINE_COMPANIES,
     ENGINE_CONTRIBUTION,
     ENGINE_FIXED_INCOME,
     ENGINE_FUNDS,
@@ -393,6 +409,8 @@ from backend.features.banks import share_views as bank_share_views
 from backend.features.banks import views as bank_views
 from backend.features.banks.book import Bank, BankBook
 from backend.features.banks.ranking import credit_ranking
+from backend.features.companies import views as company_views
+from backend.features.companies.book import Company, CompanyBook
 from backend.features.credit.overview import (
     build_overview,
     build_payroll_loan,
@@ -590,6 +608,7 @@ from backend.features.realtime.schemas import (
 from backend.features.simulation.asset_page_feed import AssetPageFeed
 from backend.features.simulation.banks_feed import BanksFeed
 from backend.features.simulation.cash_feed import CashFeed
+from backend.features.simulation.companies_feed import CompaniesFeed
 from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.derivative_feed import DerivativeFeed
 from backend.features.simulation.fund_preview_feed import (
@@ -805,6 +824,7 @@ class Simulation:
         self._cash_feed = CashFeed(self)
         self._funds_feed = FundsFeed(self)
         self._banks_feed = BanksFeed(self)
+        self._companies_feed = CompaniesFeed(self)
         self._government_feed = GovernmentFeed(self)
         self._fund_preview_feed = FundPreviewFeed(self)
         self._engine = SimulationEngine(
@@ -962,6 +982,23 @@ class Simulation:
                 changed=self._banks_feed.mark,
             )
             if banking
+            else None
+        )
+        # Expansão Empresas: as empresas e as fábricas delas voltam dos registros gravados;
+        # o backtest roda sem empresa
+        self._companies = (
+            CompanyBook(
+                settings.id,
+                self._engine,
+                starting_cash=settings.starting_cash,
+                start_date=settings.start_date,
+                participants=self._participants,
+                invested=self._invested_by_player,
+                macro=self._macro,
+                fund_accounts=lambda: self._funds.client_ids if self._funds else [],
+                publish=lambda day, headline: news.publish(settings.id, day, headline),
+            )
+            if settings.company_enabled and backtest is None
             else None
         )
         if self._banks is not None:
@@ -1131,6 +1168,8 @@ class Simulation:
             raise ConflictError(f"A gestora {what} e a cota deixou o mercado.")
         if self._banks is not None and self._banks.closed(order.ticker):
             raise ConflictError("O banco quebrou e a ação deixou o mercado.")
+        if self._companies is not None and self._companies.closed(order.ticker):
+            raise ConflictError("A empresa quebrou e a ação deixou o mercado.")
         if (
             order.action is OrderAction.BUY
             and self._funds is not None
@@ -2015,10 +2054,16 @@ class Simulation:
         return government.sovereign_fund().client_id
 
     def _account_route(self, client_id: UUID) -> tuple[tuple[UUID, ...], int] | None:
-        """Quem recebe o tempo real de uma conta de gestora, de banco ou do Fundo Soberano; nulo
-        nas demais."""
+        """Quem recebe o tempo real de uma conta de gestora, de banco, de empresa ou do Fundo
+        Soberano; nulo nas demais."""
         banks = self._banks
         if banks is not None and (route := banks.audience_of(client_id)) is not None:
+            return route
+        companies = self._companies
+        if (
+            companies is not None
+            and (route := companies.audience_of(client_id)) is not None
+        ):
             return route
         government = self._government
         if government is not None and (
@@ -2646,6 +2691,132 @@ class Simulation:
         )
 
     @synchronized
+    def get_companies(self, player: PlayerDTO) -> CompanyRoomDTO:
+        book = self._ensure_companies()
+        economy = book.economy(self._current_date)
+        base = book.market_base(economy)
+        live = [company.terms for company in book.market.ventures.values()]
+        return CompanyRoomDTO(
+            companies=[
+                self._company_summary(book, terms, player)
+                for terms in [*live, *book.broken]
+            ],
+            sectors=[
+                company_views.sector_info(book, sector, economy, base)
+                for sector in CompanySector
+            ],
+            min_capital=book.minimum_capital,
+            blocked_until=book.founding_blocked_until(player.id),
+        )
+
+    @synchronized
+    def get_company(self, player: PlayerDTO, company_id: int) -> CompanyPanelDTO:
+        return self._company_panel(player, self._owned_company(player, company_id))
+
+    @synchronized
+    def get_company_months(
+        self, player: PlayerDTO, company_id: int
+    ) -> CompanyHistoryDTO:
+        company = self._owned_company(player, company_id)
+        return company_views.history(repository.company.months(company.terms.id))
+
+    @synchronized
+    def check_company_ticker(
+        self, player: PlayerDTO, ticker: str
+    ) -> FundTickerCheckDTO:
+        """Confere a sigla de uma empresa sem alterar nada: formato, ativo (as quatro letras)
+        ou livre."""
+        self._ensure_companies()
+        status = self._ticker_status(ticker, COMPANY_TICKER_PATTERN, AssetClass.COMPANY)
+        return FundTickerCheckDTO(ticker=ticker, status=status, owner_name=None)
+
+    @synchronized
+    def found_company(
+        self, player: PlayerDTO, request: CompanyFoundRequest
+    ) -> CompanyPanelDTO:
+        self._ensure_not_eliminated(player)
+        book = self._ensure_companies()
+        if self._government is not None and self._government.founding_reserves(
+            request.ticker
+        ):
+            raise ConflictError("As quatro letras deste ticker já são de um ativo")
+        company = book.found(
+            ticker=request.ticker,
+            name=request.name,
+            sector=request.sector,
+            founder=player,
+            capital=request.capital,
+        )
+        EventManager.flush()
+        self._notify_companies_update()
+        return self._company_panel(player, company)
+
+    @synchronized
+    def contribute_to_company(
+        self, player: PlayerDTO, company_id: int, request: CompanyContributionRequest
+    ) -> CompanyContributionResponse:
+        company = self._managed_company(player, company_id)
+        quotas = self._ensure_companies().contribute(
+            company, player.client_id, request.amount
+        )
+        EventManager.flush()
+        self._notify_companies_update()
+        return CompanyContributionResponse(quotas=quotas)
+
+    @synchronized
+    def change_company_plan(
+        self, player: PlayerDTO, company_id: int, request: CompanyPlanRequest
+    ) -> CompanyPanelDTO:
+        company = self._managed_company(player, company_id)
+        self._ensure_companies().change_plan(
+            company, CompanyPlanDTO(**request.model_dump())
+        )
+        self._notify_companies_update()
+        return self._company_panel(player, company)
+
+    @synchronized
+    def preview_company_plan(
+        self, player: PlayerDTO, company_id: int, plan: CompanyPlanDTO
+    ) -> CompanyPlanPreviewDTO:
+        company = self._owned_company(player, company_id)
+        return self._ensure_companies().preview(company, plan)
+
+    @synchronized
+    def open_company_factory(
+        self, player: PlayerDTO, company_id: int
+    ) -> CompanyPanelDTO:
+        company = self._managed_company(player, company_id)
+        self._ensure_companies().open_factory(company)
+        EventManager.flush()
+        self._notify_companies_update()
+        return self._company_panel(player, company)
+
+    @synchronized
+    def close_company_factory(
+        self, player: PlayerDTO, company_id: int, factory_id: int
+    ) -> CompanyPanelDTO:
+        company = self._managed_company(player, company_id)
+        self._ensure_companies().close_factory(company, factory_id)
+        EventManager.flush()
+        self._notify_companies_update()
+        return self._company_panel(player, company)
+
+    def _company_summary(
+        self, book: CompanyBook, terms: CompanyDTO, player: PlayerDTO
+    ) -> CompanySummaryDTO:
+        owner = self._nickname_of(terms.manager_player_id) or ""
+        return company_views.summary(book, terms, owner, player.id)
+
+    def _company_panel(self, player: PlayerDTO, company: Company) -> CompanyPanelDTO:
+        book = self._ensure_companies()
+        return company_views.panel(
+            book,
+            company,
+            self._company_summary(book, company.terms, player),
+            self._current_date,
+        )
+
+    @synchronized
     def found_fund(
         self, player: PlayerDTO, request: FundFoundRequest
     ) -> FundSummaryDTO:
@@ -3128,6 +3299,15 @@ class Simulation:
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
+    def _notify_companies_update(self) -> None:
+        """Marca que as empresas mudaram pela ação de um dono; a publicação sai como a das
+        gestoras."""
+        with self.lock:
+            self._companies_feed.mark()
+            self._fund_preview_feed.funds_changed()
+            if self._sync_depth == 0:
+                self._publish_changed_screens()
+
     def _notify_funds_update(self) -> None:
         """Marca que as páginas das gestoras mudaram: toda mudança de gestora (pregão, negócio
         da cota, oferta, taxas, congelamento) passa por aqui. A publicação sai ao fechar a
@@ -3192,6 +3372,7 @@ class Simulation:
         try:
             self._funds_feed.flush()
             self._banks_feed.flush()
+            self._companies_feed.flush()
             self._cash_feed.flush()
             self._fund_preview_feed.flush()
         finally:
@@ -3247,6 +3428,31 @@ class Simulation:
         if bank.terms.manager_player_id != player.id:
             raise ForbiddenError("Só o dono vê e opera este banco.")
         return bank
+
+    def _ensure_companies(self) -> CompanyBook:
+        if self._companies is None:
+            raise ConflictError("Esta partida não usa a expansão Empresas.")
+        return self._companies
+
+    def _managed_company(self, player: PlayerDTO, company_id: int) -> Company:
+        """A empresa de `company_id` para o dono operar. Durante o mandato dele a empresa
+        segue no automático, com o último plano, e as decisões e o aporte voltam depois."""
+        company = self._owned_company(player, company_id)
+        until = self._manager_frozen_until(player.id)
+        if until is not None:
+            raise ConflictError(
+                "A empresa segue no automático enquanto o dono governa: você volta a operar "
+                f"nela em {short_date(until + timedelta(days=1))}."
+            )
+        return company
+
+    def _owned_company(self, player: PlayerDTO, company_id: int) -> Company:
+        """A empresa de `company_id`, que só o dono vê por dentro e opera."""
+        self._ensure_not_eliminated(player)
+        company = self._ensure_companies().market.by_id(company_id)
+        if company.terms.manager_player_id != player.id:
+            raise ForbiddenError("Só o dono vê e opera esta empresa.")
+        return company
 
     def _ensure_not_eliminated(self, player: PlayerDTO) -> None:
         """Quem perdeu a assembleia da própria gestora no modo aquisição hostil só assiste."""
@@ -3337,6 +3543,8 @@ class Simulation:
             self._notify_funds_update()
         if self._banks is not None:
             self._notify_banks_update()
+        if self._companies is not None:
+            self._notify_companies_update()
         self._strategies.set_mode(
             StrategyAccount.of_player(president),
             None,
@@ -3356,6 +3564,8 @@ class Simulation:
             self._notify_funds_update()
         if self._banks is not None:
             self._notify_banks_update()
+        if self._companies is not None:
+            self._notify_companies_update()
 
     def _presidential_pay(
         self, player: PlayerDTO, multiple: Decimal, day: date
@@ -3557,10 +3767,14 @@ class Simulation:
 
     @synchronized
     def debug_unban_fund(self, player: PlayerDTO) -> None:
-        """Encerra a quarentena de 6 meses de quem perdeu a gestora ou o banco."""
-        books = [book for book in (self._funds, self._banks) if book is not None]
+        """Encerra a quarentena de 6 meses de quem perdeu a gestora, o banco ou a empresa."""
+        books = [
+            book
+            for book in (self._funds, self._banks, self._companies)
+            if book is not None
+        ]
         if not books:
-            raise ConflictError("Esta partida não usa gestoras nem bancos.")
+            raise ConflictError("Esta partida não usa gestoras, bancos nem empresas.")
         if all(book.founding_blocked_until(player.id) is None for book in books):
             raise ConflictError(
                 f"{player.nickname} não está em quarentena para fundar."
@@ -4289,6 +4503,9 @@ class Simulation:
         if self._banks is not None:
             with metrics.measure("engine", ENGINE_BANKS):
                 self._banks.on_open(self._current_date)
+        if self._companies is not None:
+            with metrics.measure("engine", ENGINE_COMPANIES):
+                self._companies.on_open(self._current_date)
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 self._government.open_state_market(self._current_date)
@@ -4397,6 +4614,8 @@ class Simulation:
                 self._funds_feed.mark()
             if self._banks is not None:
                 self._banks_feed.mark()
+            if self._companies is not None:
+                self._companies_feed.mark()
             self._fund_preview_feed.day_passed()
             self._cash_feed.day_passed()
             self._day_feed.publish(month_changed=month_changed)
@@ -4525,6 +4744,10 @@ class Simulation:
             bank = self._banks.of_client(client_id)
             if bank is not None:
                 return frozenset({bank.terms.manager_player_id})
+        if self._companies is not None:
+            company = self._companies.of_client(client_id)
+            if company is not None:
+                return frozenset({company.terms.manager_player_id})
         player = UserManager.get_player(client_id)
         return frozenset({player.id}) if player is not None else None
 
@@ -6776,6 +6999,11 @@ class Simulation:
             return None
         bank = self._banks.market.find(ticker) if self._banks is not None else None
         if bank is not None and not bank.listed:
+            return None
+        company = (
+            self._companies.market.find(ticker) if self._companies is not None else None
+        )
+        if company is not None and not company.listed:
             return None
         # A cota da gestora encerrada leva à página de consulta dela
         closed = self._funds.closed(ticker) if self._funds is not None else None

@@ -110,6 +110,8 @@ FACTORY_BUILD_MONTHS = 6
 FACTORY_LIFE_MONTHS = 120
 FACTORY_CLOSE_REFUND = Decimal("0.5")
 SEVERANCE_WAGES = 3
+# Na quebra, o estoque e as fábricas se liquidam por esta fração do valor contábil
+LIQUIDATION_SHARE = Decimal("0.5")
 
 # Qualidade: 1 é a média do setor. O gasto de referência, que sustenta 1, é uma fração do
 # que as fábricas cheias faturam ao preço médio. Sem gasto, a qualidade cai até o piso; o

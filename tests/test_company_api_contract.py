@@ -67,6 +67,19 @@ SAMPLE_BODIES = {
         "in_favor": True,
     },
 }
+# As rotas que já têm servidor, cada uma com o próprio teste
+IMPLEMENTED = {
+    "GET /api/companies",
+    "POST /api/companies",
+    "GET /api/companies/ticker-check",
+    "GET /api/companies/{company_id}",
+    "GET /api/companies/{company_id}/months",
+    "POST /api/companies/{company_id}/contributions",
+    "PUT /api/companies/{company_id}/plan",
+    "GET /api/companies/{company_id}/plan-preview",
+    "POST /api/companies/{company_id}/factories",
+    "DELETE /api/companies/{company_id}/factories/{factory_id}",
+}
 
 
 def test_saved_match_without_the_expansion_opens_with_it_off():
@@ -91,6 +104,7 @@ def test_every_declared_route_answers_not_implemented():
         for route in router.routes
         if isinstance(route, APIRoute)
         for method in route.methods or ()
+        if f"{method} {route.path}" not in IMPLEMENTED
     ]
 
     answered = {}
@@ -100,5 +114,5 @@ def test_every_declared_route_answers_not_implemented():
         response = http.request(method, url, params=SAMPLE_QUERY, json=body)
         answered[f"{method} {route.path}"] = response.status_code
 
-    assert len(routes) > 40
+    assert len(routes) > 30
     assert {k: v for k, v in answered.items() if v != 501} == {}

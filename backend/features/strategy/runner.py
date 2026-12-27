@@ -1112,12 +1112,12 @@ class StrategyRunner:
     # =========================
 
     def _universe(self) -> list[str]:
-        """Os papéis que as estratégias enxergam, na ordem do catálogo: a ação de banco fica de
-        fora delas e é comprada à mão."""
+        """Os papéis que as estratégias enxergam, na ordem do catálogo: a ação de banco e a de
+        empresa de jogador ficam de fora delas e são compradas à mão."""
         return [
             ticker
             for ticker, stock in self._engine.stocks.items()
-            if stock.asset_class is not AssetClass.BANK
+            if stock.asset_class not in (AssetClass.BANK, AssetClass.COMPANY)
         ]
 
     def _account_market(self, market: _Market, account: StrategyAccount) -> _Market:
