@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
-| [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | Médio | Bom | ⏳ |
@@ -46,7 +45,7 @@
 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (33 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (34 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -83,6 +82,7 @@
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | M32 · 5.4 | — | — | — | ✅ |
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | — | — | ✅ |
 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 | — | — | — | ✅ |
+| [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 | — | — | — | ✅ |
 
 </details>
 
@@ -98,13 +98,13 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 3/9 concluídos
+> **Progresso:** 4/9 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | — | ✅ Concluído |
 | 2 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | — | ✅ Concluído |
-| 3 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | [F453](#f453) | ⏳ Pendente |
+| 3 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | — | ✅ Concluído |
 | 4 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | [F453](#f453) | ⏳ Pendente |
 | 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | [F453](#f453) | ⏳ Pendente |
 | 6 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | [F488](#f488) | ⏳ Pendente |
@@ -149,9 +149,9 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 · 3º | 2 | Médio | Bom | ⏳ |
 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 · 4º | 1 | Médio | Bom | ⏳ |
 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 · 5º | 2 | Médio | Bom | ⏳ |
+| [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 · 7º | 1 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -167,7 +167,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F486** | Feature | Quebra de banco, corrida para sacar e FGC | N23, N41 | D29, D31 | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
 | **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
 | **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 | [F453](#f453) | Médio | Baixo | Médio | Bom |
 | **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 | [F485](#f485), [F453](#f453), [F486](#f486) | Médio | Médio | Alto | Bom |
@@ -212,19 +211,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f486"></a>
-**F486 — Quebra de banco, corrida para sacar e FGC.** Serve N23 e N41.
-
-**Decidido.**
-- **Dois degraus da Basileia.** Abaixo de 10,5%, o público e os bots sacam 1% por dia do CDB de liquidez diária. Abaixo de 8%, 5% por dia, e o dono tem 3 meses para recompor o capital, senão o Banco Central liquida o banco. Sem caixa para pagar um saque, o banco quebra na hora. Na medição, com 2% e 10% o banco quebrava em 1 a 3 meses; com 1% e 5%, leva de 2 a 5, e o dono tem tempo de aportar.
-- **FGC:** devolve até R$ 250 mil por pessoa em cada banco, 2 meses depois da quebra e sem juros no período. O que passa disso entra no rateio do que sobrou. Exemplo: R$ 400 mil no banco e sobra de 40% dão 250 + 60 = R$ 310 mil. Os títulos do dono não têm cobertura.
-- **Quem deve ao banco continua devendo,** e o que for pago vai para o rateio.
-- **O dono** perde o capital e fica 6 meses sem fundar outro banco, como na gestora.
-
-**Plano.** O saque diário e o prazo no fechamento do pregão; a liquidação pela parte comum das entidades de jogador; o pagamento do FGC gravado com a data; o aviso na tela de quem tem título do banco e na manchete do jornal; a docs com a Lei 6.024/1974 e o regulamento do FGC.
-
-**Aceite:** os dois degraus disparam nos limites exatos; o exemplo de R$ 400 mil paga R$ 310 mil; fechar e abrir a partida no meio da corrida ou da espera do FGC dá o mesmo resultado.
 
 <a id="f487"></a>
 **F487 — Empréstimo do banco de um jogador aos amigos.** Serve N23.
@@ -378,6 +364,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | N23, N41 | D29, D31 | M32 · 5.4 |
 | **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 |
 | **F485** | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | N23 | D31 | M32 · 5.4 |
+| **F486** | Feature | Quebra de banco, corrida para sacar e FGC | N23, N41 | D29, D31 | M32 · 5.4 |
 
 <a id="f453"></a>
 **F453 — Expansão Banco: fundar um banco, captar e emprestar ao público.** Serve N23 e N41. Ideia do playtest de 23/12, inspirada na expansão de bancos do Capitalism Lab, com o índice de Basileia, que lá não existe.
@@ -449,6 +436,19 @@ Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%,
 Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `ranking_price.py`. O jogador não vê diferença.
 
 **Aceite:** os testes de gestora passam sem mudar o que verificam; uma partida salva da 5.3 abre com as gestoras iguais; o tempo do pregão com gestoras não piora.
+
+<a id="f486"></a>
+**F486 — Quebra de banco, corrida para sacar e FGC.** Serve N23 e N41.
+
+**Decidido.**
+- **Dois degraus da Basileia.** Abaixo de 10,5%, o público e os bots sacam 1% por dia do CDB de liquidez diária. Abaixo de 8%, 5% por dia, e o dono tem 3 meses para recompor o capital, senão o Banco Central liquida o banco. Sem caixa para pagar um saque, o banco quebra na hora. Na medição, com 2% e 10% o banco quebrava em 1 a 3 meses; com 1% e 5%, leva de 2 a 5, e o dono tem tempo de aportar.
+- **FGC:** devolve até R$ 250 mil por pessoa em cada banco, 2 meses depois da quebra e sem juros no período. O que passa disso entra no rateio do que sobrou. Exemplo: R$ 400 mil no banco e sobra de 40% dão 250 + 60 = R$ 310 mil. Os títulos do dono não têm cobertura.
+- **Quem deve ao banco continua devendo,** e o que for pago vai para o rateio.
+- **O dono** perde o capital e fica 6 meses sem fundar outro banco, como na gestora.
+
+**Plano.** O saque diário e o prazo no fechamento do pregão; a liquidação pela parte comum das entidades de jogador; o pagamento do FGC gravado com a data; o aviso na tela de quem tem título do banco e na manchete do jornal; a docs com a Lei 6.024/1974 e o regulamento do FGC.
+
+**Aceite:** os dois degraus disparam nos limites exatos; o exemplo de R$ 400 mil paga R$ 310 mil; fechar e abrir a partida no meio da corrida ou da espera do FGC dá o mesmo resultado.
 
 ---
 
