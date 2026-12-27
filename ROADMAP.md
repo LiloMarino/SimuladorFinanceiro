@@ -43,7 +43,6 @@
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | Alto | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 | — | Baixo | Alto | ⏳ |
-| [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 | — | Alto | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
@@ -57,7 +56,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (34 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (35 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -94,6 +93,7 @@
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508) | — | — | ✅ |
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | — | — | ✅ |
+| [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 | — | — | — | ✅ |
 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
@@ -110,7 +110,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 3/18 concluídos
+> **Progresso:** 4/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -120,7 +120,7 @@
 | 4 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | — | ✅ Concluído |
 | 5 | [**F498**](#f498) | Docs | Debêntures na documentação | — | ⏳ Pendente |
 | 6 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | [F505](#f505), [F497](#f497) | ⏳ Pendente |
-| 7 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | [F495](#f495) | ⏳ Pendente |
+| 7 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | — | ✅ Concluído |
 | 8 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | [F455](#f455) | ⏳ Pendente |
 | 9 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | [F505](#f505), [F496](#f496) | ⏳ Pendente |
 | 10 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | [F495](#f495) | ⏳ Pendente |
@@ -171,7 +171,6 @@
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 · 3º | 8 | Alto | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 6º | 3 | Alto | Alto | ⏳ |
-| [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 · 7º | 0 | Médio | Alto | ⏳ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 · 10º | 2 | Alto | Alto | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -195,7 +194,6 @@
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 | **F496** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 | [F495](#f495) | Alto | Alto | Alto | Alto |
 | **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 | — | Baixo | Baixo | Médio | Alto |
-| **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 | [F495](#f495) | Médio | Médio | Alto | Alto |
 | **F500** | Feature | Telas da empresa e a expansão no lobby | N23, N41, N15 | D31 | M33 · 5.5 | [F495](#f495) | Alto | Médio | Alto | Alto |
 | **F501** | Feature | Telas dos contratos entre empresas | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
 | **F502** | Feature | Ações, dívida e quebra na tela da empresa | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
@@ -338,23 +336,6 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 **Aceite:** `pnpm --dir docs build` passa; toda regra real tem fonte com link e data-base; os exemplos batem com as contas.
 
 **Frente:** nuvem. Branch `web/debenture-docs`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
-
-<a id="f499"></a>
-**F499 — Telas das debêntures e a nota na página da ação.** Serve N41 e N15.
-
-**O que o jogador vê.**
-- **Renda fixa:** uma área "Debêntures" com as ofertas (empresa, nota, taxa, prazo, isenta ou não, quanto resta) e o aviso de que não há FGC; a compra com a prévia até o vencimento.
-- **Em carteira:** cada título com a nota da compra e a de hoje, quanto rende se levado ao fim e quanto vale se vendido hoje; a venda com a prévia.
-- **Calote:** um cartão com quanto a empresa devia e a escolha, com os dois lados em reais: "Receber R$ 2.000 agora" ou "Esperar até 12/03/2021: entre R$ 1.000 e R$ 7.000". Não escolher é esperar, e a tela diz até quando a oferta vale.
-- **Página da ação:** a nota da empresa, com a dica ⓘ que explica como se lê ("a ação oscila 30% ao ano e está 15% abaixo do pico: nota A") e o histórico mensal.
-
-**Como.** `frontend/features/debentures/`, no molde de `features/fixed-income` e `features/treasury`. Dado em tempo real pelo aviso `debentures_update`, com `setQueryData`. A nota é um componente só, para as telas da empresa usarem depois. Nota e preço do dia ganham descrição curta e dica, para quem nunca viu os termos.
-
-**Em aberto:** só a disposição na tela. Vale a sugestão de quem implementar, com foto em 1920 e em 1366×768 no PR.
-
-**Aceite:** testes com ofertas, título desvalorizado, calote com e sem oferta à vista e lista vazia; nada passa da borda em 1366×768.
-
-**Frente:** nuvem. Branch `web/debenture-screens`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f500"></a>
 **F500 — Telas da empresa e a expansão no lobby.** Serve N23, N41 e N15.
@@ -584,6 +565,7 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | --- | --- | --- | --- | --- | --- |
 | **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 |
 | **F497** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 |
+| **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 |
 | **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 |
 
 <a id="f495"></a>
@@ -663,6 +645,23 @@ As contas da debênture em funções puras, sem banco de dados, em `backend/feat
 **Aceite:** os exemplos fecham ao centavo; cada limite de nota tem teste dos dois lados; empresa fora de CCC nunca dá calote; em economia normal, a carteira de nota B rende mais que a AAA, e na recessão, menos; o resultado da calibração, com o tamanho da amostra, vai no PR.
 
 **Frente:** nuvem. Branch `web/debenture-engine`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f499"></a>
+**F499 — Telas das debêntures e a nota na página da ação.** Serve N41 e N15.
+
+**O que o jogador vê.**
+- **Renda fixa:** uma área "Debêntures" com as ofertas (empresa, nota, taxa, prazo, isenta ou não, quanto resta) e o aviso de que não há FGC; a compra com a prévia até o vencimento.
+- **Em carteira:** cada título com a nota da compra e a de hoje, quanto rende se levado ao fim e quanto vale se vendido hoje; a venda com a prévia.
+- **Calote:** um cartão com quanto a empresa devia e a escolha, com os dois lados em reais: "Receber R$ 2.000 agora" ou "Esperar até 12/03/2021: entre R$ 1.000 e R$ 7.000". Não escolher é esperar, e a tela diz até quando a oferta vale.
+- **Página da ação:** a nota da empresa, com a dica ⓘ que explica como se lê ("a ação oscila 30% ao ano e está 15% abaixo do pico: nota A") e o histórico mensal.
+
+**Como.** `frontend/features/debentures/`, no molde de `features/fixed-income` e `features/treasury`. Dado em tempo real pelo aviso `debentures_update`, com `setQueryData`. A nota é um componente só, para as telas da empresa usarem depois. Nota e preço do dia ganham descrição curta e dica, para quem nunca viu os termos.
+
+**Em aberto:** só a disposição na tela. Vale a sugestão de quem implementar, com foto em 1920 e em 1366×768 no PR.
+
+**Aceite:** testes com ofertas, título desvalorizado, calote com e sem oferta à vista e lista vazia; nada passa da borda em 1366×768.
+
+**Frente:** nuvem. Branch `web/debenture-screens`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f505"></a>
 **F505 — Base da 5.5: tabelas e migration.** Serve N23 e N41.
