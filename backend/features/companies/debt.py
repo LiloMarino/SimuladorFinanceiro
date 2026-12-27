@@ -10,7 +10,7 @@ from collections import defaultdict
 from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import ROUND_DOWN, Decimal
+from decimal import ROUND_DOWN, ROUND_UP, Decimal
 from functools import partial
 from typing import TYPE_CHECKING, Protocol
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -21,6 +21,7 @@ from backend.core.decorators.transactional_method import unit_of_work
 from backend.core.dto.company import (
     CompanyDebentureIssuanceDTO,
     CompanyDebtDTO,
+    CompanyDebtMaturityDTO,
     CompanyDebtPreviewDTO,
 )
 from backend.core.dto.debenture import DebentureIssuanceDTO
@@ -39,12 +40,21 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.money import CENT
 from backend.core.periods import MONTHS_PER_YEAR
 from backend.core.rates import compose, period_rate
-from backend.core.utils import format_money, next_business_day, required
+from backend.core.utils import (
+    format_money,
+    next_business_day,
+    required,
+    subtract_business_days,
+)
 from backend.features.companies.rules import DEBT_LIMIT
 from backend.features.debentures.grade import company_grade
 from backend.features.debentures.price import spread_of
 from backend.features.debentures.rules import GRADES, MIN_AMOUNT
-from backend.features.fixed_income.accrual import index_rate_on, redemption_date
+from backend.features.fixed_income.accrual import (
+    index_rate_on,
+    project,
+    redemption_date,
+)
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
 )
@@ -241,6 +251,67 @@ class CompanyDebt:
             Decimal(0),
         ).quantize(STORED)
 
+    def _owed_at_redemption(self, line: _Line, today: date) -> Decimal:
+        """O que a emissão vai dever no dia do resgate: o que deve hoje mais o juro até lá,
+        com o CDI de hoje."""
+        position = line.position
+        if position is None or line.value <= 0:
+            return Decimal(0)
+        return project(position.asset, line.value, today).gross_amount
+
+    def due_by(self, company_id: int, day: date) -> Decimal:
+        """O que a empresa paga nos vencimentos até `day`, cada um com o juro até ele, em
+        centavos para cima: é o caixa que ela precisa guardar."""
+        today = self._engine.current_date
+        return sum(
+            (
+                self._owed_at_redemption(line, today)
+                for line in self._open_lines(company_id)
+                if self._due(line, day)
+            ),
+            Decimal(0),
+        ).quantize(CENT, ROUND_UP)
+
+    def next_maturity(self, company: Company) -> CompanyDebtMaturityDTO | None:
+        """O próximo vencimento com dinheiro a pagar, o valor e quanto falta no caixa de
+        hoje; nulo sem debênture vendida em aberto."""
+        company_id = company.terms.id
+        days = [
+            redemption_date(self._issuance(line).asset.maturity_date)
+            for line in self._open_lines(company_id)
+            if line.value > 0
+        ]
+        if not days:
+            return None
+        day = min(days)
+        amount = self.due_by(company_id, day)
+        cash = self._engine.get_cash(company.account.client_id).quantize(
+            CENT, ROUND_DOWN
+        )
+        return CompanyDebtMaturityDTO(
+            on=day,
+            amount=amount,
+            cash=cash,
+            shortfall=max(Decimal(0), amount - cash),
+            # Na virada do mês o vencimento sai antes do faturamento do mês que fechou
+            before_revenue=subtract_business_days(day, 1).month != day.month,
+        )
+
+    def sold_issuances(
+        self, company_id: int
+    ) -> list[tuple[DebentureIssuanceDTO, date | None]]:
+        """As emissões que a empresa vendeu, cada uma com o dia em que ela pagou tudo no
+        vencimento; nulo na que ela ainda deve ou não pagou porque quebrou."""
+        return [
+            (
+                issuance,
+                redemption_date(issuance.asset.maturity_date) if line.settled else None,
+            )
+            for line in self._lines.values()
+            if line.company_id == company_id
+            and (issuance := self._issuance(line)).sold > 0
+        ]
+
     # =========================
     # A nota
     # =========================
@@ -335,6 +406,7 @@ class CompanyDebt:
             limit=limit,
             available=available,
             spread=spread_of(DebentureKind.COMMON, grade),
+            next_maturity=self.next_maturity(company),
             issuances=[
                 CompanyDebentureIssuanceDTO(
                     asset_uuid=issuance.asset.asset_uuid,

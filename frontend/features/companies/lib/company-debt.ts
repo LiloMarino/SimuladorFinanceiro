@@ -1,6 +1,6 @@
 import type { MetricInfo } from "@/shared/lib/metric-info";
 import { displayIsoDate, displayMoney, displayPercent } from "@/shared/lib/utils/display";
-import type { CompanyDebt, CreditGrade, DebentureClaim } from "@/types";
+import type { CompanyDebt, CompanyDebtMaturity, CreditGrade, DebentureClaim } from "@/types";
 
 /** Os prazos que a emissão oferece, em meses: de 2 a 5 anos. */
 export const DEBT_TERMS = [24, 36, 48, 60] as const;
@@ -16,6 +16,15 @@ export function issueRefusal(volume: number, debt: Pick<CompanyDebt, "available"
   if (available <= 0) return "A empresa já deve o máximo que o mercado aceita hoje.";
   if (volume > available) return `Passa do limite: a empresa ainda pode emitir até ${displayMoney(available)}.`;
   return null;
+}
+
+/** O que o dono lê sobre o próximo vencimento: se o caixa de hoje cobre e quando o pagamento sai. */
+export function maturityStory(maturity: CompanyDebtMaturity): string {
+  const when = maturity.before_revenue
+    ? "Vence no primeiro pregão do mês: a empresa paga antes de entrar o faturamento do mês que fechou."
+    : "A empresa paga no pregão do vencimento, com o caixa que tiver no dia.";
+  if (Number(maturity.shortfall) <= 0) return `${when} O caixa de hoje cobre o pagamento.`;
+  return `${when} Faltam ${displayMoney(maturity.shortfall)} no caixa de hoje: sem eles no dia, a empresa quebra e os credores repartem o que a liquidação render.`;
 }
 
 /** As notas da melhor para a pior; a posição diz se a emissão piora a nota. */
