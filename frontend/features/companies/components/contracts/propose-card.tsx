@@ -21,7 +21,7 @@ import {
   type ContractRole,
   type ProposalFields,
 } from "../../lib/company-contracts";
-import { capacityOf, upcomingPlan } from "../../lib/company-plan";
+import { capacityOf } from "../../lib/company-plan";
 
 type ProposeCardProps = {
   panel: CompanyPanel;
@@ -169,7 +169,7 @@ export function ProposeCard({ panel, range, side: role, lockReason }: ProposeCar
               />
               <FieldDescription>
                 {role === "buyer"
-                  ? `O seu plano produz ${displayNumber(upcomingPlan(panel).production, 0)} por mês.`
+                  ? "Em unidades do que a indústria vende. O que o contrato não cobre vem do computador."
                   : `As suas fábricas prontas fazem ${displayNumber(capacityOf(panel), 0)} por mês.`}
               </FieldDescription>
             </Field>
