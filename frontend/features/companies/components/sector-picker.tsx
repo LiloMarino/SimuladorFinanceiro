@@ -41,9 +41,9 @@ export function SectorPicker({ sectors, value, onChange }: SectorPickerProps) {
                 </FieldTitle>
                 <FieldDescription>{info.moves}</FieldDescription>
                 {today && (
-                  <span className="mt-1 grid gap-0.5 text-xs text-muted-foreground">
+                  <span className="mt-1 grid gap-0.5 text-xs font-normal text-muted-foreground">
                     <span>
-                      Hoje: {info.driver.toLowerCase()} em {info.formatDriver(today.driver_value)},{" "}
+                      Hoje: {info.driverInline} em {info.formatDriver(today.driver_value)},{" "}
                       {demandNote(today.demand_factor)}.
                     </span>
                     <span>
