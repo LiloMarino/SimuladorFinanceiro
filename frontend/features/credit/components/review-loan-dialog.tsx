@@ -36,7 +36,12 @@ export function ReviewLoanDialog({ open, onOpenChange, quote, rating, container 
   const tradeLock = useTradeLock();
 
   const sign = () =>
-    contract.mutate({ amount: quote.amount, term_months: quote.term_months }, { onSuccess: () => onOpenChange(false) });
+    contract.mutate(
+      { amount: quote.amount, term_months: quote.term_months, bank_id: quote.bank_id },
+      { onSuccess: () => onOpenChange(false) },
+    );
+  // O banco de jogador que empresta; nulo no crédito comum
+  const lender = quote.bank_id === null ? null : quote.offers.find((offer) => offer.bank_id === quote.bank_id)?.lender;
 
   // A gestora devolve primeiro a taxa a pagar: o quote traz os campos só nessa conta
   const fundQuote =
@@ -62,6 +67,7 @@ export function ReviewLoanDialog({ open, onOpenChange, quote, rating, container 
           <div className="grid gap-4">
             {/* Condições */}
             <div>
+              {lender && <KeyValueRow label="Quem empresta" value={lender} valueClassName="font-sans" />}
               <KeyValueRow label="Entra no caixa hoje" value={displayMoney(quote.amount)} />
               <KeyValueRow label="Parcela fixa" value={`${quote.term_months} × ${displayMoney(quote.installment)}`} />
               <KeyValueRow label="Juro travado" value={`${displayPercent(quote.annual_rate)} ao ano`} />

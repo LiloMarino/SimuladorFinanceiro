@@ -24,6 +24,7 @@ from backend.features.banks.day import (
     credit_rate,
     default_rate,
     deposits_of,
+    player_reserve_status,
     reserved_cash,
 )
 from backend.features.banks.market import credit_cap
@@ -34,6 +35,9 @@ from backend.features.banks.rules import (
     GRADES,
     LINES,
     MATURITY_WINDOW,
+    MAX_PLAYER_DISCOUNT,
+    MAX_PLAYER_RESERVE,
+    PLAYER_RESERVE_STEP,
     PRODUCTS,
     ROE_MONTHS,
 )
@@ -59,8 +63,10 @@ def summary(
         owner_player_id=bank.terms.manager_player_id,
         owner=owner,
         basel=_ratio(balance.basel),
-        credit=balance.total_current + balance.total_overdue,
+        credit=balance.receivables,
         capture=bank.terms.plan.capture,
+        lends_to_players=bank.terms.plan.lend_to_players,
+        player_discount=bank.terms.plan.player_discount,
         frozen_until=frozen_until,
     )
 
@@ -122,6 +128,19 @@ def panel(
         ).quantize(CENT),
         credit_current=balance.total_current,
         credit_overdue=balance.total_overdue,
+        player_loans=balance.player_loans,
+        debtors=book.lending.debtors(bank, today),
+        player_loan_limit=book.lending.person_limit(bank),
+        player_loan_room=book.lending.room(bank),
+        max_player_discount=MAX_PLAYER_DISCOUNT,
+        player_reserve_status=player_reserve_status(
+            balance,
+            terms.plan,
+            book.outstanding(bank, BankProduct.DAILY_CDB),
+            book.maturing(bank),
+        ),
+        max_player_reserve=MAX_PLAYER_RESERVE,
+        player_reserve_step=PLAYER_RESERVE_STEP,
         public_deposits={
             product: deposits[product].balance if product in deposits else Decimal(0)
             for product in PRODUCTS

@@ -129,6 +129,7 @@ def loan(
         overdue_charges=Decimal(0),
         next_due=TODAY + timedelta(days=20),
         overdue=late,
+        lender=None,
     )
 
 

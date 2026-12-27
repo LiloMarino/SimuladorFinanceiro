@@ -47,6 +47,21 @@ O bloco **Se você assinar** mostra, de hoje para depois do empréstimo, a **dí
 
 As parcelas seguem a **Tabela Price**: o valor é sempre o mesmo, mas no começo a maior parte é juro e, a cada mês, o juro cai e a parte que abate a dívida cresce. Ex.: R$ 50.000 em 24 parcelas a 9,25% ao ano dá parcela de **R$ 2.281,48** e **R$ 4.755,40** de juro no total.
 
+### Pegar no banco de um amigo
+
+Numa sala em que algum [banco](./bancos.md#emprestar-a-quem-joga) empresta a jogadores, a tela mostra as ofertas lado a lado: o **Crédito comum** e a de cada banco. Cada uma diz o juro ao ano, quanto você devolve no total para o valor e o prazo escolhidos e até quanto empresta. A que custa menos leva o selo **Mais barata**, e você escolhe qual assinar.
+
+Ex.: nota A com a SELIC a 12% ao ano, R$ 2.000 em 12 parcelas:
+
+| Quem empresta | Juro ao ano | Parcela | Você devolve |
+| --- | --- | --- | --- |
+| Crédito comum | 17% | R$ 181,28 | R$ 2.175,31 |
+| Banco com 3 pontos de desconto | 14% | R$ 178,80 | R$ 2.145,58 |
+
+Uma oferta que não dá para pegar diz o motivo: o banco é seu, ele está sem caixa livre, ficaria abaixo da Basileia mínima ou o valor passa do que ele empresta a uma pessoa só.
+
+A nota de risco e o limite de dívida são os mesmos em qualquer credor, e as dívidas somam. Parcela, amortização, quitação e atraso funcionam igual, e **Seus empréstimos** mostra o **Credor** de cada um. O consignado e o crédito automático das estratégias são sempre do crédito comum.
+
 ### Consignado do Servidor
 
 Quem tem a profissão Servidor ganha, ao lado do empréstimo **Comum**, a opção **Consignado**, exclusiva da conta pessoal. O consignado paga a Selic mais 2 pontos ao ano, sem depender da nota, e a parcela sai junto com o salário, na virada do mês, então nunca atrasa. A primeira parcela vem na primeira virada de mês depois de 30 dias da assinatura.

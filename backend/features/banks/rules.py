@@ -19,7 +19,7 @@ from backend.core.enum import (
     FixedIncomeType,
 )
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR, MONTHS_PER_YEAR
-from backend.features.credit.rules import LADDER
+from backend.features.credit.rules import FIXED_INCOME_MARGIN, LADDER
 
 SESSIONS_PER_MONTH = BUSINESS_DAYS_PER_YEAR // MONTHS_PER_YEAR
 
@@ -93,8 +93,9 @@ LINES: dict[BankCreditLine, LineRule] = {
     ),
 }
 
-# O crédito dado a jogadores pesa como o crédito pessoal
+# O crédito dado a jogadores pesa e se recupera como o crédito pessoal
 PLAYER_LOAN_WEIGHT = LINES[BankCreditLine.PERSONAL].risk_weight
+PLAYER_LOAN_RECOVERY = LINES[BankCreditLine.PERSONAL].recovery
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,30 @@ GRADES: dict[CreditGrade, GradeRule] = {
 GRADE_SPREAD: dict[CreditGrade, Decimal] = {
     tier.grade: tier.spread for tier in LADDER if tier.spread is not None
 }
+
+# Empréstimo aos jogadores: o juro começa na SELIC mais este spread, cada pessoa deve ao
+# banco no máximo esta fração do patrimônio dele, e a parcela vencida há mais dias que o
+# prazo faz o saldo do contrato virar perda
+PLAYER_LOAN_MIN_SPREAD = Decimal("0.02")
+PLAYER_LOAN_SHARE = Decimal("0.25")
+PLAYER_LOAN_WRITE_OFF_DAYS = 90
+# O caixa reservado só para quem joga, em fração do patrimônio do banco: o maior que o dono
+# escolhe e o passo entre as escolhas
+MAX_PLAYER_RESERVE = Decimal("0.5")
+PLAYER_RESERVE_STEP = Decimal("0.05")
+# Acima disso o desconto nenhum muda na taxa: a nota mais cara já chega ao mínimo
+MAX_PLAYER_DISCOUNT = max(GRADE_SPREAD.values()) - PLAYER_LOAN_MIN_SPREAD
+
+
+def player_loan_floor(
+    selic: Decimal, best_fixed_income_rate: Decimal | None
+) -> Decimal:
+    """O juro mínimo do empréstimo de um banco a um jogador: a SELIC mais o spread mínimo, e
+    nunca abaixo da renda fixa mais cara do dia mais a margem do crédito comum."""
+    floor = selic + PLAYER_LOAN_MIN_SPREAD
+    if best_fixed_income_rate is None:
+        return floor
+    return max(floor, best_fixed_income_rate + FIXED_INCOME_MARGIN)
 
 
 @dataclass(frozen=True)

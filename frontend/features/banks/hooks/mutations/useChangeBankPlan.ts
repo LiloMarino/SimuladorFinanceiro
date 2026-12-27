@@ -2,11 +2,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
 import { bankKeys } from "@/shared/hooks/bank-keys";
 import { toastApiError } from "@/shared/notifications/toast-api-error";
-import type { BankCaptureRequest, BankCreditRequest, BankPanel, BankPayoutRequest } from "@/types";
+import type { BankCaptureRequest, BankCreditRequest, BankLendingRequest, BankPanel, BankPayoutRequest } from "@/types";
 
-type PlanRequests = { capture: BankCaptureRequest; credit: BankCreditRequest; payout: BankPayoutRequest };
+type PlanRequests = {
+  capture: BankCaptureRequest;
+  credit: BankCreditRequest;
+  lending: BankLendingRequest;
+  payout: BankPayoutRequest;
+};
 
-/** Grava uma das três alavancas do dono; o servidor devolve o painel com o plano novo. */
+/** Grava uma das alavancas do dono; o servidor devolve o painel com o plano novo. */
 export function useChangeBankPlan<Lever extends keyof PlanRequests>(bankId: number, lever: Lever) {
   const queryClient = useQueryClient();
 

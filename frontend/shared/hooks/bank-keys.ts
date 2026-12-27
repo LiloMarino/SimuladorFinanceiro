@@ -8,4 +8,7 @@ export const bankKeys = {
   tickerCheck: (ticker: string) => ["banks", "ticker-check", ticker] as const,
   capturePreview: (bankId: number, product: string, rate: number) =>
     ["banks", "capture-preview", bankId, product, rate] as const,
+  // O juro de cada nota e o caixa do banco são os do dia: a data da partida entra na chave
+  lendingPreview: (bankId: number, params: string, currentDate: string) =>
+    ["banks", "lending-preview", bankId, params, currentDate] as const,
 };

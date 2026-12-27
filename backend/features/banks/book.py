@@ -4,7 +4,7 @@ formador de mercado, a oferta, a emissão, a recompra e a vela da ação."""
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Generator, Mapping, Sequence
+from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import replace
 from datetime import date
@@ -73,6 +73,7 @@ from backend.features.banks.day import (
     payout_amount,
 )
 from backend.features.banks.estate import Estates, Settlement
+from backend.features.banks.lending import PlayerLending, ensure_player_reserve
 from backend.features.banks.market import (
     DepositOffer,
     deposit_flows,
@@ -93,6 +94,7 @@ from backend.features.banks.rules import (
     FGC_LIMIT,
     GRADES,
     MATURITY_WINDOW,
+    MAX_PLAYER_DISCOUNT,
     MIN_CAPITAL_SHARE,
     PAYDAY_MONTHS,
     PRODUCTS,
@@ -195,6 +197,9 @@ class BankBook:
         nominal_growth: Callable[[date], Decimal],
         fund_accounts: Callable[[], list[UUID]],
         fund_operators: Callable[[UUID], list[int]],
+        fund_of: Callable[[UUID], tuple[int, str] | None],
+        eliminated: Callable[[], Collection[int]],
+        teams: Callable[[], dict[int, int]] | None = None,
         publish: Callable[[date, Headline], None] | None = None,
         changed: Callable[[], None] | None = None,
     ) -> None:
@@ -221,6 +226,20 @@ class BankBook:
         self._unsaved_banks: dict[int, Bank] | None = None
         # As massas dos quebrados que o fechamento mudou, gravadas junto
         self._unsaved_estates: dict[int, BankDTO] = {}
+        # Entre a abertura e o fechamento, o fechamento é que grava os bancos
+        self._in_session = False
+        # O crédito dos bancos a quem joga: o contrato é do crédito, o vínculo é do banco
+        self.lending = PlayerLending(
+            self,
+            engine,
+            participants=participants,
+            fund_accounts=fund_accounts,
+            fund_operators=fund_operators,
+            fund_of=fund_of,
+            eliminated=eliminated,
+            teams=teams,
+        )
+        engine.credit_book.lender = self.lending
         engine.fixed_broker.issuer = self
         self.market: VentureMarket[Bank] = VentureMarket(
             simulation_id, engine, self, participants, publish
@@ -356,9 +375,7 @@ class BankBook:
         credits = {}
         for bank in self.market.ventures.values():
             balance = self.balance(bank)
-            credits[bank.terms.manager_player_id] = (
-                balance.total_current + balance.total_overdue
-            )
+            credits[bank.terms.manager_player_id] = balance.receivables
         return tops_ranking(self.market_base(), credits, player_id)
 
     def passed_stress_test(self, player_id: int, months: Sequence[MacroMonth]) -> bool:
@@ -536,7 +553,7 @@ class BankBook:
                 bank.account.client_id, value, CashflowEventType.BANK_DEPOSIT_RECEIVED
             )
             self._recognize(bank, value)
-        self._notify_change()
+        self.notify_change()
 
     def on_repayment(self, asset: FixedIncomeAssetDTO, gross: Decimal) -> bool:
         issuance = self._issuances.get(str(asset.asset_uuid))
@@ -549,7 +566,7 @@ class BankBook:
         if not self._pay(bank, gross, CashflowEventType.BANK_DEPOSIT_PAID):
             return False
         self._recognize(bank, -gross)
-        self._notify_change()
+        self.notify_change()
         return True
 
     def on_transfer(self, source: UUID, target: UUID) -> None:
@@ -585,7 +602,7 @@ class BankBook:
         bank.terms = bank.terms.model_copy(update={"state": state})
         with unit_of_work():
             self.market.bankruptcy.fail(bank, self._engine.current_date)
-        self._notify_change()
+        self.notify_change()
 
     def _claim_leftover(self, bank_id: int) -> None:
         """O título que ainda está em carteira de um banco já quebrado sem massa vira valor a
@@ -601,7 +618,7 @@ class BankBook:
             self._estates.claim_titles(terms, self._asset_uuids(bank_id))
             self.market.closed[bank_id] = terms
             repository.bank.save([terms])
-        self._notify_change()
+        self.notify_change()
 
     def _asset_uuids(self, bank_id: int) -> set[str]:
         return {
@@ -659,7 +676,14 @@ class BankBook:
             for recipient in audience:
                 notify("bank_claim_paid", payload, to=recipient)
 
-    def _notify_change(self) -> None:
+    def record(self, bank: Bank, state: BankStateDTO) -> None:
+        """O balanço novo de um banco. Fora do pregão ele é gravado na hora; dentro dele, com
+        os demais no fechamento."""
+        self._set_state(bank, state)
+        if not self._in_session:
+            self.market.save(bank)
+
+    def notify_change(self) -> None:
         if self._changed is not None:
             self._changed()
 
@@ -803,6 +827,28 @@ class BankBook:
             },
         )
 
+    def change_lending(
+        self,
+        bank: Bank,
+        *,
+        lend_to_players: bool,
+        player_discount: Decimal,
+        player_reserve: Decimal,
+    ) -> None:
+        ensure_player_reserve(player_reserve)
+        if player_discount > MAX_PLAYER_DISCOUNT:
+            raise UnprocessableEntityError(
+                f"O desconto vai até {format_quantity(MAX_PLAYER_DISCOUNT * 100)} pontos"
+            )
+        self._change_plan(
+            bank,
+            {
+                "lend_to_players": lend_to_players,
+                "player_discount": player_discount,
+                "player_reserve": player_reserve,
+            },
+        )
+
     def change_payout(self, bank: Bank, payout: Decimal) -> None:
         self._change_plan(bank, {"payout": payout})
 
@@ -827,6 +873,7 @@ class BankBook:
     def on_open(self, today: date) -> None:
         """A virada do mês fecha o anterior, o FGC e o rateio que venceram saem, e a captação
         nova entra à venda antes de o PL do dia ser calculado."""
+        self._in_session = True
         turned = subtract_business_days(today, 1).month != today.month
         if turned:
             total = grow_for_month(self.public.total, self._nominal_growth(today))
@@ -867,6 +914,7 @@ class BankBook:
                     self.market.end_day(bank, today)
                 self.market.save(bank)
         repository.bank.save_market(self._simulation_id, self.public)
+        self._in_session = False
         return candles
 
     @contextmanager
@@ -909,6 +957,7 @@ class BankBook:
         multipliers = self.multipliers(today)
         for terms in self._estates.accrue(estates, rates, multipliers):
             self._unsaved_estates[terms.id] = terms
+        self.lending.accrue(banks, today)
         for bank in banks:
             if not self._alive(bank):
                 continue
@@ -1039,7 +1088,7 @@ class BankBook:
                 tax=close.tax,
                 profit=close.profit - close.tax,
                 payout=paid,
-                credit=after.total_current + after.total_overdue,
+                credit=after.receivables,
                 deposits=after.total_deposits,
                 securities=after.securities,
                 equity=after.equity,
@@ -1203,8 +1252,10 @@ class BankBook:
         pass
 
     def settle_debts(self, venture: Bank) -> None:
-        """O banco vira massa: os títulos em carteira passam a valores a receber, e o crédito,
-        o caixa e o que se deve ao público esperam o rateio."""
+        """O banco vira massa: o crédito a jogadores é vendido na hora, os títulos em carteira
+        passam a valores a receber, e o crédito ao público, o caixa e o que se deve ao público
+        esperam o rateio."""
+        self.lending.sell_all(venture)
         state = venture.terms.state
         claimed = self._estates.claim_titles(
             venture.terms, self._asset_uuids(venture.terms.id)

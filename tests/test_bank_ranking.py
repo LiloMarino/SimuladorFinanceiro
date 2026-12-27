@@ -46,6 +46,8 @@ def bank(number: int, credit: Decimal) -> BankSummaryDTO:
         basel=None,
         credit=credit,
         capture={},
+        lends_to_players=False,
+        player_discount=Decimal(0),
     )
 
 

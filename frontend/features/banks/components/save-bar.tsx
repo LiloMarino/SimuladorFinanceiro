@@ -8,10 +8,12 @@ type SaveBarProps = {
   reason: string | null;
   pending: boolean;
   onSave: () => void;
+  /** A partir de quando a mudança vale */
+  effect?: string;
 };
 
 /** O botão que grava uma alavanca, com o motivo quando está travado. */
-export function SaveBar({ label, reason, pending, onSave }: SaveBarProps) {
+export function SaveBar({ label, reason, pending, onSave, effect = "Vale a partir do próximo pregão." }: SaveBarProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <DisabledHint reason={reason}>
@@ -20,7 +22,7 @@ export function SaveBar({ label, reason, pending, onSave }: SaveBarProps) {
           {label}
         </Button>
       </DisabledHint>
-      <span className="text-xs text-muted-foreground">Vale a partir do próximo pregão.</span>
+      <span className="text-xs text-muted-foreground">{effect}</span>
       {reason !== null && (
         <span role="status" className="text-xs font-medium text-destructive">
           {reason}

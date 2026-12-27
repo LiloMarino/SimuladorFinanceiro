@@ -22,6 +22,8 @@ const panel: BankPanel = {
   credit: "8000",
   capture: {},
   frozen_until: null,
+  lends_to_players: false,
+  player_discount: "0",
   plan: {
     capture: {},
     grades: { AAA: "1.0000" },
@@ -29,6 +31,9 @@ const panel: BankPanel = {
     target_basel: "0.1500",
     cash_reserve: "0.2000",
     payout: "0.5000",
+    lend_to_players: false,
+    player_discount: "0",
+    player_reserve: "0.2500",
   },
   cash: "3000",
   free_cash: "1000",
@@ -66,6 +71,14 @@ const panel: BankPanel = {
   deadline: null,
   maturing_securities: "0",
   maturity_window_days: 30,
+  player_loans: "0",
+  debtors: [],
+  player_loan_limit: "625",
+  player_loan_room: "625",
+  max_player_discount: "0.11",
+  player_reserve_status: { cash: "0", missing: "0" },
+  max_player_reserve: "0.5",
+  player_reserve_step: "0.05",
 };
 
 const render = (data: BankPanel, tab: string) =>

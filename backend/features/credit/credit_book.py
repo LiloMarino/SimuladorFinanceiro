@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID, uuid4
 
 from backend.core import repository
@@ -360,6 +360,32 @@ def replay(history: CreditHistoryDTO) -> ClientCredit:
     return client
 
 
+NO_NEW_CREDIT = "Com a nota D não há crédito novo. Veja como voltar a ter crédito."
+
+
+def checked_amount(amount: Decimal, term_months: int) -> Decimal:
+    """O valor de um empréstimo novo, em centavos, com o prazo dentro da faixa."""
+    if not MIN_TERM_MONTHS <= term_months <= MAX_TERM_MONTHS:
+        raise UnprocessableEntityError(
+            f"O prazo vai de {MIN_TERM_MONTHS} a {MAX_TERM_MONTHS} meses."
+        )
+    if amount <= 0:
+        raise UnprocessableEntityError("O valor do empréstimo deve ser maior que zero.")
+    return round_cents(amount, ROUND_HALF_EVEN)
+
+
+class Lender(Protocol):
+    """O credor de fora da casa: o banco de um jogador."""
+
+    def lender_of(self, loan_id: UUID) -> str | None:
+        """O nome do banco credor; nulo no crédito comum."""
+        ...
+
+    def repaid(self, loan: Loan, amount: Decimal) -> None:
+        """Um pagamento de quem deve, com o contrato já atualizado."""
+        ...
+
+
 class CreditBook:
     """
     Empréstimos dos jogadores: contratação, parcelas no vencimento, amortização,
@@ -383,6 +409,8 @@ class CreditBook:
         self._clients: LazyDict[UUID, ClientCredit] = LazyDict(self._load)
         # Chamado com a conta cujo crédito mudou: o dono do livro leva o panorama novo à tela
         self.on_changed: Callable[[UUID], None] | None = None
+        # Quem recebe os pagamentos dos empréstimos que têm dono; nulo sem a expansão Banco
+        self.lender: Lender | None = None
 
     def _stored_history(
         self, client_id: UUID, before: date | None, last: int | None
@@ -406,13 +434,13 @@ class CreditBook:
         """A memória do histórico recebe os snapshots no instante em que o motor os grava."""
         self._stored.record(snapshots)
 
-    def _changed(self, client_id: UUID) -> None:
+    def changed(self, client_id: UUID) -> None:
         if self.on_changed is not None:
             self.on_changed(client_id)
 
     def _notify(self, event: Event, payload: BaseDTO, client_id: UUID) -> None:
         """O aviso vai a quem vê a conta: o dono da conta pessoal ou o gestor principal da gestora."""
-        self._changed(client_id)
+        self.changed(client_id)
         audience, account = self._engine.audience(client_id)
         json = payload.model_copy(update={"account": account}).to_json()
         for recipient in audience[:1]:
@@ -473,8 +501,8 @@ class CreditBook:
             reloaded.previous = to_client.previous
             reloaded.warned = to_client.warned
             self._clients[target] = reloaded
-            self._changed(source)
-            self._changed(target)
+            self.changed(source)
+            self.changed(target)
             return [
                 reloaded.loans[loan_id]
                 for loan_id in moved_ids
@@ -482,6 +510,13 @@ class CreditBook:
             ]
 
     # ------------------------------------------------------------------ leitura
+
+    def lender_of(self, loan_id: UUID) -> str | None:
+        return None if self.lender is None else self.lender.lender_of(loan_id)
+
+    def _repaid(self, loan: LoanContract, amount: Decimal) -> None:
+        if self.lender is not None and isinstance(loan, Loan):
+            self.lender.repaid(loan, amount)
 
     def loan_debt(self, client_id: UUID, day: date) -> Decimal:
         """Saldo devedor dos empréstimos e do consignado da conta no dia, com multa e mora."""
@@ -698,7 +733,7 @@ class CreditBook:
                 client = self._clients[client_id]
                 client.rating = self.closing(client_id, day)
                 client.previous = None
-                self._changed(client_id)
+                self.changed(client_id)
                 self._announce_grade(client_id, client, day)
 
     def _announce_grade(self, client_id: UUID, client: ClientCredit, day: date) -> None:
@@ -764,6 +799,7 @@ class CreditBook:
                 )
                 total = loan.total_installments
                 loan.state = loan.state.advance()
+                self._repaid(loan, amount)
                 if speed <= PER_INSTALLMENT_NOTICE_MAX_SPEED:
                     self._notify(
                         "credit_installment_paid",
@@ -863,24 +899,30 @@ class CreditBook:
     # ------------------------------------------------------------------ operações
 
     def contract(self, client_id: UUID, amount: Decimal, term_months: int) -> Loan:
-        if not MIN_TERM_MONTHS <= term_months <= MAX_TERM_MONTHS:
-            raise UnprocessableEntityError(
-                f"O prazo vai de {MIN_TERM_MONTHS} a {MAX_TERM_MONTHS} meses."
-            )
-        if amount <= 0:
-            raise UnprocessableEntityError(
-                "O valor do empréstimo deve ser maior que zero."
-            )
-        amount = round_cents(amount, ROUND_HALF_EVEN)
+        """O empréstimo do crédito comum, ao juro e no limite da nota de hoje."""
+        amount = checked_amount(amount, term_months)
         with self._lock:
-            day = self._engine.current_date
-            offer = self.offer(client_id, day)
+            offer = self.offer(client_id, self._engine.current_date)
             if offer.annual_rate is None:
-                raise ConflictError(
-                    "Com a nota D não há crédito novo. Veja como voltar a ter crédito."
-                )
+                raise ConflictError(NO_NEW_CREDIT)
             if amount > offer.max_amount:
                 raise ConflictError("O valor passa do seu limite de dívida.")
+            return self.sign(
+                client_id, amount, term_months, offer.annual_rate, offer.tier.grade
+            )
+
+    def sign(
+        self,
+        client_id: UUID,
+        amount: Decimal,
+        term_months: int,
+        annual_rate: Decimal,
+        grade: CreditGrade,
+    ) -> Loan:
+        """Assina o contrato e põe o valor no caixa de quem pede; o juro e o limite já foram
+        conferidos por quem empresta."""
+        with self._lock:
+            day = self._engine.current_date
             client = self._clients[client_id]
             client.contracts += 1
             loan = Loan(
@@ -888,8 +930,8 @@ class CreditBook:
                 number=client.contracts,
                 principal=amount,
                 term_months=term_months,
-                grade=offer.tier.grade,
-                state=LoanState.sign(day, amount, offer.annual_rate, term_months),
+                grade=grade,
+                state=LoanState.sign(day, amount, annual_rate, term_months),
             )
             client.loans[loan.loan_id] = loan
             self._engine.receive_loan(client_id, amount)
@@ -991,6 +1033,7 @@ class CreditBook:
                 amount,
                 prepayment_mode=mode,
             )
+            self._repaid(loan, amount)
             return loan
 
     def payoff(self, client_id: UUID, loan_id: UUID) -> Decimal:
@@ -1004,7 +1047,10 @@ class CreditBook:
             client = self._clients[client_id]
             self._engine.pay_loan(client_id, amount)
             self._record(client, client_id, loan, CreditEventType.PAYOFF, amount)
+            loan.state = loan.state.close()
             if isinstance(loan, Loan):
+                loan.overdue = []
+                self._repaid(loan, amount)
                 del client.loans[loan_id]
                 self._notify(
                     "credit_loan_paid_off",
@@ -1039,6 +1085,7 @@ class CreditBook:
                     overdue.number,
                 )
             loan.overdue = []
+            self._repaid(loan, total)
             if loan.is_settled:
                 del client.loans[loan.loan_id]
             return total
@@ -1103,4 +1150,4 @@ class CreditBook:
         )
         client.events.append(event)
         EventManager.push_event(event)
-        self._changed(client_id)
+        self.changed(client_id)

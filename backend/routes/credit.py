@@ -35,7 +35,7 @@ def get_credit(
     "/quote",
     response_model=LoanQuoteDTO,
     summary="Simular um empréstimo",
-    description="Calcula parcela, juro no prazo, cronograma completo, alavancagem antes e depois, a nota projetada e quanto passa do limite.",
+    description="Calcula parcela, juro no prazo, cronograma completo, alavancagem antes e depois, a nota projetada e quanto passa do limite. Traz também a oferta de cada banco de jogador que empresta, com o motivo da que não atende; `bank_id` detalha a de um deles.",
 )
 def quote_loan(
     simulation: ActiveSimulation,
@@ -43,15 +43,18 @@ def quote_loan(
     acting: ActingClient,
     amount: Annotated[Decimal, Query(gt=0)],
     term_months: Annotated[int, Query()],
+    bank_id: Annotated[
+        int | None, Query(description="Banco de jogador a simular")
+    ] = None,
 ):
-    return simulation.quote_loan(player, acting, amount, term_months)
+    return simulation.quote_loan(player, acting, amount, term_months, bank_id)
 
 
 @credit_router.post(
     "/loans",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Contratar um empréstimo",
-    description="Assina o empréstimo com o juro da nota de hoje, travado até o fim, e credita o valor no caixa.",
+    description="Assina o empréstimo com o juro de hoje, travado até o fim, e credita o valor no caixa. Com `bank_id`, o credor é o banco do jogador: o dinheiro sai do caixa dele e as parcelas voltam para ele.",
 )
 def contract_loan(
     simulation: ActiveSimulation,
@@ -59,7 +62,9 @@ def contract_loan(
     acting: ActingClient,
     payload: ContractLoanRequestDTO,
 ):
-    simulation.contract_loan(player, acting, payload.amount, payload.term_months)
+    simulation.contract_loan(
+        player, acting, payload.amount, payload.term_months, payload.bank_id
+    )
 
 
 @credit_router.get(

@@ -28,7 +28,8 @@ function Debts({ title, balances }: { title: string; balances: BankPanel["public
 
 /** O balanço em dois lados, fechando no patrimônio. */
 export function BalanceSheet({ panel }: { panel: BankPanel }) {
-  const assets = Number(panel.cash) + Number(panel.credit_current) + Number(panel.credit_overdue);
+  const assets =
+    Number(panel.cash) + Number(panel.credit_current) + Number(panel.credit_overdue) + Number(panel.player_loans);
   const equity = Number(panel.equity);
 
   return (
@@ -44,6 +45,7 @@ export function BalanceSheet({ panel }: { panel: BankPanel }) {
               <KeyValueRow label="Caixa" value={displayMoney(panel.cash)} />
               <KeyValueRow label="Crédito em dia" value={displayMoney(panel.credit_current)} />
               <KeyValueRow label="Crédito em atraso" value={displayMoney(panel.credit_overdue)} />
+              <KeyValueRow label="Empréstimos a jogadores" value={displayMoney(panel.player_loans)} />
               <KeyValueRow label="Total" value={displayMoney(assets)} total />
             </div>
           </section>

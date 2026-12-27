@@ -7,7 +7,8 @@ export function lendingStatus({
   basel,
   minimum_basel: minimum,
   limit,
-}: Pick<BankPanel, "basel" | "minimum_basel" | "limit">): LendingStatus {
+  plan,
+}: Pick<BankPanel, "basel" | "minimum_basel" | "limit" | "plan">): LendingStatus {
   // Abaixo do mínimo o banco para de emprestar, de pagar lucro e de captar do público
   if (basel !== null && Number(basel) < Number(minimum)) {
     return {
@@ -26,7 +27,9 @@ export function lendingStatus({
     case "cash":
       return {
         title: "O caixa segura o crédito: não sobra dinheiro livre para emprestar.",
-        action: "Capte mais na aba Captação, com taxa ou volume maiores.",
+        action: plan.lend_to_players
+          ? "Capte mais na aba Captação ou reserve menos caixa a quem joga na aba Crédito."
+          : "Capte mais na aba Captação, com taxa ou volume maiores.",
         blocked: false,
       };
     case "demand":

@@ -27,6 +27,8 @@ export type BankContributionRequest = components["schemas"]["BankContributionReq
 export type BankContributionResponse = components["schemas"]["BankContributionResponse"];
 export type BankCaptureRequest = components["schemas"]["BankCaptureRequest"];
 export type BankCreditRequest = components["schemas"]["BankCreditRequest"];
+export type BankLendingRequest = components["schemas"]["BankLendingRequest"];
+export type BankLendingPreview = components["schemas"]["BankLendingPreviewDTO"];
 export type BankPayoutRequest = components["schemas"]["BankPayoutRequest"];
 
 // Gestoras

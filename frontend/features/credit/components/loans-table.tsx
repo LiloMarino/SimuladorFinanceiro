@@ -62,6 +62,7 @@ export function LoansTable({ loans, payrollLoans, onPrepay, onPayOverdue }: Loan
                     <span className="text-xs text-muted-foreground">
                       {displayMoney(loan.principal)} em {loan.term_months} parcelas
                     </span>
+                    {loan.lender && <span className="text-xs text-muted-foreground">Credor: {loan.lender}</span>}
                   </div>
                 </TableCell>
                 <TableCell>

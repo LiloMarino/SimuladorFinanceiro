@@ -3,6 +3,8 @@ from decimal import Decimal
 from enum import Enum
 from uuid import UUID
 
+from pydantic import Field
+
 from backend.core.dto.base import BaseDTO
 from backend.core.enum import CreditGrade, PrepaymentMode
 
@@ -66,6 +68,24 @@ class CreditOfferDTO(BaseDTO):
     debt_limit_amount: Decimal
 
 
+class LoanOfferDTO(BaseDTO):
+    """O que um credor cobra pelo valor e prazo pedidos."""
+
+    # Nulos no crédito comum
+    bank_id: int | None
+    lender: str | None
+    annual_rate: Decimal
+    # O maior valor que este credor empresta a quem pede
+    max_amount: Decimal
+    installment: Decimal
+    total_interest: Decimal
+    total_paid: Decimal
+    # Por que este credor não atende o pedido; nulo quando atende
+    unavailable: str | None
+    # O menor total entre os que atendem
+    cheapest: bool
+
+
 class OverdueDTO(BaseDTO):
     installment_number: int
     due_date: date
@@ -94,6 +114,8 @@ class LoanDTO(BaseDTO):
     overdue_charges: Decimal
     next_due: date | None
     overdue: list[OverdueDTO]
+    # O banco de jogador credor; nulo no crédito comum
+    lender: str | None
 
 
 class UpcomingInstallmentDTO(BaseDTO):
@@ -214,6 +236,10 @@ class LoanQuoteDTO(BaseDTO):
     debt_after: Decimal | None = None
     networth_before: Decimal | None = None
     networth_after: Decimal | None = None
+    # O banco de jogador da simulação; nulo no crédito comum
+    bank_id: int | None = None
+    # O crédito comum e o de cada banco que empresta, para este pedido; vazio quando nenhum empresta
+    offers: list[LoanOfferDTO] = Field(default_factory=list)
 
 
 class PayrollTermMaxDTO(BaseDTO):
@@ -282,6 +308,8 @@ class PrepaymentPreviewDTO(BaseDTO):
 class ContractLoanRequestDTO(BaseDTO):
     amount: Decimal
     term_months: int
+    # O banco de jogador que empresta; nulo no crédito comum. O consignado é sempre da casa
+    bank_id: int | None = None
 
 
 class PrepayLoanRequestDTO(BaseDTO):

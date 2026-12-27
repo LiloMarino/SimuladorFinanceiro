@@ -1,5 +1,5 @@
 ---
-description: Fundar um banco, captar com CDB, LCI e LCA, emprestar ao público, acompanhar a Basileia, retirar lucro e aplicar no banco de um amigo.
+description: Fundar um banco, captar com CDB, LCI e LCA, emprestar ao público e a quem joga, acompanhar a Basileia, retirar lucro e aplicar no banco de um amigo.
 ---
 
 # Bancos
@@ -155,7 +155,7 @@ A aba **Resultado** mostra o mês até agora, linha por linha, e a tabela dos me
 
 O **ROE** é quanto o banco lucra para cada R$ 100 do dono. A tela soma o lucro, já sem imposto, dos últimos meses fechados (até 12), divide pelo patrimônio médio deles e diz quantos meses entraram na conta. Ex.: R$ 1.700 de lucro em 12 meses sobre um patrimônio médio de R$ 10.000 dá 17%. Um número de 3 meses não se compara com um de 12. Um bom ano fica perto de 17%, o de um banco grande; abaixo do CDI, o dinheiro renderia mais parado numa aplicação.
 
-Você também escolhe **quanto do lucro retirar**, de 0% a 100%. A retirada sai na virada do mês, como dividendo. O banco paga menos, ou nada, quando falta caixa acima do guardado ou quando pagar levaria a Basileia abaixo de 10,5%. Mês de prejuízo não paga. O que fica no banco vira patrimônio, e patrimônio deixa emprestar mais.
+Você também escolhe **quanto do lucro retirar**, de 0% a 100%. A retirada sai na virada do mês, como dividendo. O banco paga menos, ou nada, quando falta caixa acima do guardado para saques e do reservado a quem joga, ou quando pagar levaria a Basileia abaixo de 10,5%. Mês de prejuízo não paga. O que fica no banco vira patrimônio, e patrimônio deixa emprestar mais.
 
 ## Comprar título do banco de um amigo
 
@@ -187,6 +187,37 @@ O primeiro fechamento abaixo de 8% abre um prazo de **3 meses**. Voltando a 8% o
 
 A página do banco mostra no topo quanto sai por dia, quanto aportar para voltar a 10,5% e, abaixo de 8%, até que dia. Ex.: um banco com crédito pesado de R$ 45.600 precisa de R$ 4.788 de patrimônio para ficar em 10,5%. Com R$ 4.000, o aporte que falta é de R$ 788.
 
+## Emprestar a quem joga
+
+O banco também pode emprestar aos jogadores e às gestoras da sala. Começa desligado. Na aba **Crédito**, o cartão **Empréstimo aos jogadores** tem:
+
+- **Emprestar a quem joga:** liga e desliga. Desligar vale para os pedidos novos; o que já foi emprestado segue até o fim.
+- **Desconto sobre a taxa da nota:** quantos pontos ao ano você tira do juro que a pessoa pagaria no crédito comum, de 0 a 11.
+- **Caixa reservado a quem joga:** a parte do patrimônio que fica em caixa só para esses pedidos, de 0% a 50%, de 5 em 5 pontos. Começa em 25%.
+
+A tabela **O juro que cada nota paga hoje** mostra o efeito do desconto. O juro do seu banco para num mínimo, a **SELIC mais 2 pontos**, ou mais quando há renda fixa à venda pagando perto disso. Ex.: com a SELIC a 12% ao ano, quem tem nota A paga 17% no crédito comum. Com 2 pontos de desconto, paga 15% no seu banco, e com 5 pontos paga 14%, o mínimo.
+
+O dinheiro sai do caixa do banco na hora, e as parcelas, a multa, a mora e a quitação voltam para ele. Os juros entram no resultado dia a dia.
+
+O banco empresta até o menor destes limites:
+
+- o limite de dívida de quem pede, que soma o que ele deve a qualquer credor;
+- **25% do patrimônio do banco** por pessoa, somando o que ela e as gestoras que ela gere já devem ali. Ex.: com patrimônio de R$ 10.000, cada pessoa deve no máximo R$ 2.500;
+- o caixa acima do guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias. É a reserva mais o que sobrar fora dela;
+- o que cabe sem a Basileia ficar abaixo de 10,5%. Cada R$ 100 emprestados a um jogador contam como R$ 75, como no crédito pessoal.
+
+**A reserva.** O crédito ao público sai do mesmo caixa, a cada pregão, e deixa a reserva de lado. Ex.: com patrimônio de R$ 10.000 e reserva de 25%, R$ 2.500 ficam no caixa. Depois que um amigo pega R$ 2.000, faltam R$ 500 para completar a reserva, porque o que os jogadores já devem conta dentro dela. O cartão mostra quanto **já está reservado** e quanto **falta reservar**.
+
+Reservar tem custo: o dinheiro parado rende só a SELIC, no lugar do juro que o público pagaria, que é mais alto. Ex.: com a SELIC a 12% ao ano, R$ 2.500 reservados rendem perto de R$ 300 no ano. A retirada do lucro também não gasta a reserva. Saque, resgate e título vencido continuam saindo do caixa inteiro, reserva incluída.
+
+Se o público já tomou o caixa quando você liga o empréstimo ou aumenta a reserva, ela se forma aos poucos, com as parcelas que voltam: o banco empresta menos ao público até completar, e nenhum crédito é vendido para isso. Com 0% de reserva, o público leva o que há de livre, e quem joga só acha dinheiro enquanto a procura do público não o absorve.
+
+O banco não empresta ao próprio dono, à gestora que o dono gere ou co-gere, a quem é da equipe dele numa partida de equipes, nem a bots.
+
+A tabela **Quem deve ao banco** mostra o nome, o saldo, o juro, a próxima parcela e o atraso de cada empréstimo.
+
+**Se a pessoa não paga.** Parcela vencida há mais de 90 dias faz o saldo daquele empréstimo virar **perda** no resultado do banco, e o mesmo vale para o que falta de quem é eliminado. Para quem deve, a dívida continua igual, com multa e mora. O que for pago depois entra como resultado do banco.
+
 ## Quebra
 
 O banco quebra por um de três motivos:
@@ -195,7 +226,7 @@ O banco quebra por um de três motivos:
 - **O prazo venceu** sem a Basileia voltar a 8%.
 - **O patrimônio ficou negativo**, ou seja, o que ele deve passou do que ele tem. É conferido no fechamento do pregão.
 
-Na quebra, a ação passa a valer R$ 0,00 e o banco fecha. O dono perde o que pôs no banco e nada além disso, e a perda entra no imposto de renda dele como uma venda a zero. Uma manchete conta o motivo à sala. O dono só funda outro banco depois de 6 meses.
+Na quebra, a ação passa a valer R$ 0,00 e o banco fecha. Quem pegou dinheiro emprestado nele continua devendo, com o mesmo juro e as mesmas parcelas, agora no crédito comum, que compra esses empréstimos na hora por 80% do saldo em dia e 30% do atrasado. O dono perde o que pôs no banco e nada além disso, e a perda entra no imposto de renda dele como uma venda a zero. Uma manchete conta o motivo à sala. O dono só funda outro banco depois de 6 meses.
 
 ## O FGC cobre
 
@@ -222,4 +253,4 @@ Duas coisas são regra do jogo. Na vida real o FGC costuma pagar em poucos dias,
 
 ## Dono que vira presidente
 
-Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. As três alavancas (captação, crédito e retirada do lucro) e o aporte ficam travados. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.
+Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. A captação, o crédito, o empréstimo aos jogadores, a retirada do lucro e o aporte ficam travados. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.

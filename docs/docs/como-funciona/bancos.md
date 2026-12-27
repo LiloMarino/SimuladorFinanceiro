@@ -17,7 +17,7 @@ $$
 **No fim de cada pregão**, nesta ordem:
 
 1. O banco com patrimônio negativo [quebra](../como-usar/bancos.md#quebra).
-2. O crédito em dia paga juros e custa para operar. Uma parte dele atrasa e outra volta como amortização.
+2. Os juros do dia dos empréstimos a jogadores entram no resultado. O crédito ao público paga juros e custa para operar, uma parte dele atrasa e outra volta como amortização.
 3. O dinheiro aplicado no banco rende, e o caixa dele rende a SELIC.
 4. O público aplica ou saca, e o banco abaixo da Basileia mínima paga a [corrida](../como-usar/bancos.md#corrida-para-sacar).
 5. O banco empresta o que couber.
@@ -142,10 +142,60 @@ O banco empresta até o primeiro destes limites:
 2. **O caixa.** O caixa livre menos o que fica guardado:
    - a parte do CDB de liquidez diária que o plano guarda para saques;
    - a conta da próxima virada do mês: o imposto do mês até agora e os títulos do público que vencem nela;
-   - os títulos de jogadores que vencem nos próximos 30 dias.
+   - os títulos de jogadores que vencem nos próximos 30 dias;
+   - com o empréstimo a jogadores ligado, a [reserva de quem joga](#a-reserva-de-quem-joga).
 3. **A procura** do público.
 
 O valor é repartido pelas notas e linhas do plano. O banco com a Basileia abaixo de 10,5% não empresta.
+
+## Empréstimo a quem joga
+
+O contrato é o do [crédito comum](../como-usar/credito.md): parcelas pela Tabela Price, juro travado na assinatura, multa de 2% e mora de 1% ao mês. O que muda é o credor: o dinheiro sai do caixa do banco e volta para ele.
+
+### O juro
+
+$$
+\text{juro} = \max\big(\text{juro da nota} - \text{desconto},\ \text{SELIC} + 2,\ \text{renda fixa mais cara do dia} + 0{,}5\big)
+$$
+
+O **juro da nota** é a SELIC mais o spread da nota e, com o governo na partida, o prêmio de risco do dia. A renda fixa mais cara é a do mercado comum: os títulos de banco da sala ficam fora, e a taxa que um banco paga neles não muda o juro de nenhum empréstimo a jogador. O desconto vai de 0 a 11 pontos, que leva a nota CCC ao mínimo.
+
+### Os limites
+
+| Limite | Regra |
+| --- | --- |
+| Nota e patrimônio de quem pede | o do crédito comum, somando a dívida com qualquer credor |
+| Por pessoa | 25% do patrimônio do banco, somando a conta pessoal e as gestoras de que ela é o gestor principal |
+| Caixa | o caixa livre menos o guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias; a reserva entra no que pode ser emprestado |
+| Basileia | o patrimônio acima do mínimo, dividido por 10,5% × 75% |
+
+No banco do [exemplo](../como-usar/bancos.md#um-exemplo-do-começo-ao-fim), o patrimônio é R$ 10.000, então cada pessoa deve no máximo R$ 2.500. O caixa livre é 10.000 − 35% de 25.000 = R$ 1.250, e é ele que segura o próximo empréstimo. Pela Basileia caberiam R$ 66.184.
+
+### A reserva de quem joga
+
+O caixa é o mesmo do crédito ao público, que o usa no fim de cada pregão. Com o empréstimo a jogadores ligado, o banco separa antes uma parte para eles:
+
+$$
+\text{reserva} = \max\big(\text{parte do plano} \times \text{patrimônio} - \text{o que os jogadores devem},\ 0\big)
+$$
+
+A parte do plano vai de 0% a 50%, de 5 em 5 pontos. A reserva vem depois do caixa guardado para saques, e cada real entra numa conta só. O crédito ao público e a retirada do lucro usam o que sobra das duas. O pedido de quem joga usa a reserva e a sobra, e os saques, os resgates e os títulos vencidos usam o caixa inteiro.
+
+No mesmo exemplo, a parte do plano de 25% pede R$ 2.500. Depois dos R$ 8.750 guardados para saques restam R$ 1.250 do caixa: eles ficam reservados, faltam R$ 1.250, e o público não recebe crédito novo até a reserva se completar com as parcelas que voltam. O banco não vende crédito para formá-la.
+
+A reserva custa a diferença de rendimento: o caixa parado rende a SELIC, menor que o juro do crédito ao público.
+
+### No balanço
+
+Cada empréstimo vale o que falta pagar, com os juros corridos até o dia. A alta desse valor é juro recebido no resultado do mês, e o banco paga [imposto](#imposto-e-prejuízo-acumulado) sobre ele como sobre o resto. No ativo ponderado, pesa 75%.
+
+Com uma parcela vencida há mais de 90 dias, ou com o devedor eliminado, o empréstimo passa a valer zero no banco, e a diferença é perda do mês. A dívida segue igual para quem deve, e cada pagamento que chegar depois entra inteiro como resultado. Se o banco quebra, o empréstimo é vendido na hora ao crédito comum e segue nas mesmas condições para quem deve: o que está em dia, por 80% do saldo, e o atrasado, por 30%. O dinheiro entra na [massa](#a-massa-e-o-rateio) e no rateio.
+
+### Pegar emprestado para aplicar
+
+O mínimo do juro impede o ganho certo no mercado comum: nenhuma renda fixa à venda rende, depois do imposto, o que o empréstimo custa.
+
+O título de banco da sala fica fora desse mínimo, e com a SELIC alta um título no teto pode render mais do que o empréstimo custa. Ex.: com a SELIC a 20% ao ano, o CDB de 24 meses a 130% do CDI rende, já sem o IR, perto de 1 ponto ao ano acima do juro mínimo; com a SELIC a 30%, perto de 3 pontos, ou R$ 30 por ano a cada R$ 1.000. Quem paga essa diferença é o dono do banco que escolheu a taxa, e o título só se paga se esse banco continuar de pé.
 
 ## O mercado do público
 
@@ -241,7 +291,7 @@ Cada título ligado tem uma emissão por mês, com o volume que o dono escolheu.
 | CDB | 130% do CDI |
 | LCI e LCA | 110% do CDI |
 
-Os tetos impedem que um banco pague qualquer taxa para atrair dinheiro. Pelo mesmo motivo, a taxa de um banco da sala não muda o juro dos empréstimos dos jogadores, o banco não compra ações nem títulos de outro banco, e o caixa parado rende só a SELIC.
+Os tetos impedem que um banco pague qualquer taxa para atrair dinheiro. Pelo mesmo motivo, a taxa que um banco paga não muda o juro dos empréstimos dos jogadores, o banco não compra ações nem títulos de outro banco, e o caixa parado rende só a SELIC.
 
 ## Basileia, passo a passo
 
@@ -249,8 +299,8 @@ $$
 \text{Basileia} = \frac{\text{patrimônio}}{\text{ativo ponderado}}
 $$
 
-1. **Patrimônio**: o caixa mais o crédito (em dia e atrasado), menos os depósitos do público, os títulos em mãos de jogadores e o imposto do mês até agora.
-2. **Ativo ponderado**: cada real emprestado vezes o peso da linha. O caixa pesa zero.
+1. **Patrimônio**: o caixa mais o crédito (em dia e atrasado) e os empréstimos a jogadores, menos os depósitos do público, os títulos em mãos de jogadores e o imposto do mês até agora.
+2. **Ativo ponderado**: cada real emprestado vezes o peso da linha, e o emprestado a jogadores vezes 75%. O caixa pesa zero.
 3. **Basileia**: um dividido pelo outro. A tela arredonda para baixo.
 
 No exemplo de [Bancos](../como-usar/bancos.md#um-exemplo-do-começo-ao-fim), o patrimônio é R$ 10.000 e o ativo ponderado R$ 45.600:
@@ -289,7 +339,7 @@ Ex.: o banco perdeu R$ 1.000 em um mês e lucrou R$ 600 no seguinte. O abatiment
 O dono escolhe a parte do lucro depois do imposto que quer retirar. O banco paga o menor destes três valores:
 
 - a parte escolhida do lucro;
-- o caixa acima do que o plano manda guardar e dos títulos de jogadores que vencem nos próximos 30 dias;
+- o caixa acima do que o plano manda guardar, dos títulos de jogadores que vencem nos próximos 30 dias e da reserva de quem joga;
 - o patrimônio acima de 10,5% do ativo ponderado.
 
 A retirada é um dividendo, pago por ação e sem imposto.
@@ -335,6 +385,10 @@ Cada conta recebe do FGC até R$ 250 mil e, do rateio, a fração do que passar 
 | Imposto sobre o lucro | 45% |
 | Abatimento do prejuízo | até 30% do lucro do mês |
 | Procura de crédito e bolso dos depósitos | 10 e 5 vezes a base da sala |
+| Juro mínimo do empréstimo a quem joga | SELIC + 2 pontos, ou a renda fixa mais cara do mercado comum + 0,5 |
+| Empréstimo a uma pessoa só | até 25% do patrimônio do banco |
+| Caixa reservado a quem joga | 25% do patrimônio; de 0% a 50%, de 5 em 5 pontos |
+| Empréstimo que vira perda | parcela vencida há mais de 90 dias, ou devedor eliminado |
 
 ## Na vida real e no jogo
 
@@ -354,7 +408,9 @@ Cada conta recebe do FGC até R$ 250 mil e, do rateio, a fração do que passar 
 | Participação no crédito | Os 14 bancos do ranking têm cerca de 85% do crédito do país | Eles ficam com tudo o que os bancos da sala não emprestaram |
 | Depósito compulsório | Parte dos depósitos fica presa no Banco Central | Não existe |
 | Agências e marketing | Custam dinheiro e atraem clientes | Não existem: só o custo de 1,5% sobre o crédito |
-| Crédito | Um contrato por cliente, com limite para cada um | Um saldo por linha e nota |
+| Crédito | Um contrato por cliente, com limite para cada um | Um saldo por linha e nota; só o dado a quem joga tem contrato |
+| Limite por cliente | 25% do capital de Nível I | 25% do patrimônio por pessoa, no empréstimo a quem joga |
+| Crédito ao dono | A lei veda crédito a parte relacionada, com exceções em condições de mercado e dentro de limites | O dono não pega no próprio banco |
 
 ## Referências
 
@@ -362,6 +418,8 @@ Conferidas em 26/12/2026. O banco do jogo é uma versão simplificada, com os n�
 
 - Conselho Monetário Nacional. *Resolução CMN 4.958/2021*, arts. 4º, 8º e 9º. [Banco Central](https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=Resolu%C3%A7%C3%A3o%20CMN&p2=4958). O mínimo de 8%, o adicional de 2,5% e as restrições a dividendos de quem fica abaixo dele.
 - Banco Central do Brasil. *Resolução BCB 229/2022*, arts. 23, 46, 48 e 50. [Banco Central](https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=Resolu%C3%A7%C3%A3o%20BCB&p2=229). Os pesos de risco. O jogo usa o do varejo no crédito pessoal e no rural, e zero no caixa.
+- Conselho Monetário Nacional. *Resolução CMN 4.677/2018*, art. 3º. [Banco Central](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50629/Res_4677_v9_L.pdf). O limite de exposição a um mesmo cliente.
+- Brasil. *Lei 4.595/1964*, art. 34, com a redação da *Lei 13.506/2017*. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l4595.htm). O crédito a parte relacionada.
 - Conselho Monetário Nacional. *Resolução CMN 4.222/2013*, Anexo II, art. 2º. [FGC](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/48942/Res_4222_v19_L.pdf). A cobertura do Fundo Garantidor de Créditos (§§ 1º a 3º e 11), com o prazo de pagamento no § 12 e no art. 9º, § 2º.
 - Fundo Garantidor de Créditos. *Material de apoio ao atendimento*. [FGC](https://www.fgc.org.br/documents/d/guest/fgc_material-de-apoio-ao-atendimento). O prazo que o fundo informa para pagar.
 - Conselho Monetário Nacional. *Resolução CMN 4.410/2015*, art. 4º (LCI). [Texto](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/48547/Res_4410_v7_P.pdf).

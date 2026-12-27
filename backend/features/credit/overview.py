@@ -15,6 +15,7 @@ from backend.core.dto.credit import (
     InstallmentRowDTO,
     LadderTierDTO,
     LoanDTO,
+    LoanOfferDTO,
     LoanQuoteDTO,
     MonthPaymentsDTO,
     OverdueDTO,
@@ -85,7 +86,7 @@ def _month_end(day: date) -> date:
     return add_months(day.replace(day=1), 1) - timedelta(days=1)
 
 
-def loan_dto(loan: Loan, day: date) -> LoanDTO:
+def loan_dto(loan: Loan, day: date, lender: str | None = None) -> LoanDTO:
     state = loan.state
     return LoanDTO(
         id=loan.loan_id,
@@ -113,6 +114,7 @@ def loan_dto(loan: Loan, day: date) -> LoanDTO:
             )
             for o in loan.overdue
         ],
+        lender=lender,
     )
 
 
@@ -366,7 +368,7 @@ def build_overview(book: CreditBook, client_id: UUID, day: date) -> CreditOvervi
         cash_covers_next=cash >= month_total,
         rating=rating_dto(book, client_id, day),
         offer=offer_dto(offer),
-        loans=[loan_dto(loan, day) for loan in loans],
+        loans=[loan_dto(loan, day, book.lender_of(loan.loan_id)) for loan in loans],
         payroll_loans=[build_payroll_loan(loan, day) for loan in payroll],
         upcoming=_upcoming(loans, payroll, day),
         history=_history(client, day),
@@ -409,8 +411,11 @@ def build_quote(
     amount: Decimal,
     term_months: int,
     fund_quotas: Decimal | None = None,
+    offers: list[LoanOfferDTO] | None = None,
+    bank_id: int | None = None,
 ) -> LoanQuoteDTO:
-    """A simulação do empréstimo; `fund_quotas` marca a conta de uma gestora e traz as cotas dela."""
+    """A simulação do empréstimo; `fund_quotas` marca a conta de uma gestora e traz as cotas dela.
+    `offers` são os credores da sala, e `bank_id` escolhe o deles que a simulação detalha."""
     if not MIN_TERM_MONTHS <= term_months <= MAX_TERM_MONTHS:
         raise UnprocessableEntityError(
             f"O prazo vai de {MIN_TERM_MONTHS} a {MAX_TERM_MONTHS} meses."
@@ -422,8 +427,20 @@ def build_quote(
         raise ConflictError(
             "Com a nota D não há crédito novo. Veja como voltar a ter crédito."
         )
+    rate, max_amount = offer.annual_rate, offer.max_amount
+    offers = offers or []
+    chosen = next(
+        (
+            item
+            for item in offers
+            if item.bank_id is not None and item.bank_id == bank_id
+        ),
+        None,
+    )
+    if chosen is not None:
+        rate, max_amount = chosen.annual_rate, chosen.max_amount
 
-    state = LoanState.sign(day, amount, offer.annual_rate, term_months)
+    state = LoanState.sign(day, amount, rate, term_months)
     rows = state.schedule()
     interest = total_interest(rows, amount)
     debt = book.debt(client_id, day)
@@ -445,8 +462,10 @@ def build_quote(
     return LoanQuoteDTO(
         amount=amount,
         term_months=term_months,
-        annual_rate=offer.annual_rate,
-        monthly_rate=monthly_rate(offer.annual_rate),
+        annual_rate=rate,
+        monthly_rate=monthly_rate(rate),
+        bank_id=None if chosen is None else chosen.bank_id,
+        offers=offers,
         installment=state.installment,
         total_interest=interest,
         total_paid=amount + interest,
@@ -457,7 +476,7 @@ def build_quote(
         projected_grade=projected.grade,
         projected_points=projected.points,
         current_debt=debt,
-        excess=max(amount - offer.max_amount, ZERO),
+        excess=max(amount - max_amount, ZERO),
         cash_after=cash + amount - settled,
         first_month_interest_per_quota=(
             rows[0].interest / fund_quotas if fund_quotas else None

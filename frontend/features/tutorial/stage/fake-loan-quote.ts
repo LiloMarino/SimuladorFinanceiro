@@ -92,5 +92,7 @@ export function fakeLoanQuote(amount: number, termMonths: number): LoanQuote {
     debt_after: null,
     networth_before: null,
     networth_after: null,
+    bank_id: null,
+    offers: [],
   };
 }

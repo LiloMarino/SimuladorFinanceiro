@@ -1925,7 +1925,7 @@ export interface paths {
         };
         /**
          * Simular um empréstimo
-         * @description Calcula parcela, juro no prazo, cronograma completo, alavancagem antes e depois, a nota projetada e quanto passa do limite.
+         * @description Calcula parcela, juro no prazo, cronograma completo, alavancagem antes e depois, a nota projetada e quanto passa do limite. Traz também a oferta de cada banco de jogador que empresta, com o motivo da que não atende; `bank_id` detalha a de um deles.
          */
         get: operations["quote_loan_api_credit_quote_get"];
         put?: never;
@@ -1947,7 +1947,7 @@ export interface paths {
         put?: never;
         /**
          * Contratar um empréstimo
-         * @description Assina o empréstimo com o juro da nota de hoje, travado até o fim, e credita o valor no caixa.
+         * @description Assina o empréstimo com o juro de hoje, travado até o fim, e credita o valor no caixa. Com `bank_id`, o credor é o banco do jogador: o dinheiro sai do caixa dele e as parcelas voltam para ele.
          */
         post: operations["contract_loan_api_credit_loans_post"];
         delete?: never;
@@ -4133,6 +4133,46 @@ export interface paths {
          * @description A divisão do crédito novo por nota e por linha (cada uma soma 1), a Basileia mirada (a partir de 0,105) e o caixa guardado em fração do CDB diário. Recusado enquanto o dono governa.
          */
         put: operations["change_bank_credit_api_banks__bank_id__credit_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/lending-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simular o empréstimo aos jogadores
+         * @description O juro de hoje de cada nota no crédito comum e num banco com este desconto, o mínimo do dia e o caixa que a reserva separa. Não altera nada. Só o dono.
+         */
+        get: operations["preview_bank_lending_api_banks__bank_id__lending_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/lending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mudar o empréstimo aos jogadores
+         * @description Se o banco empresta a quem joga, o desconto, em pontos ao ano, sobre o juro da nota de quem pede e a parte do patrimônio reservada em caixa a esses pedidos. O juro vale para os pedidos feitos dali em diante, e a reserva, a partir do próximo pregão. Recusado enquanto o dono governa.
+         */
+        put: operations["change_bank_lending_api_banks__bank_id__lending_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -7175,6 +7215,31 @@ export interface components {
             /** Cash Reserve */
             cash_reserve: number | string;
         };
+        /**
+         * BankDebtorDTO
+         * @description Quem deve ao banco, um contrato por linha.
+         */
+        BankDebtorDTO: {
+            /**
+             * Loan Id
+             * Format: uuid
+             */
+            loan_id: string;
+            /** Name */
+            name: string;
+            /** Balance */
+            balance: string;
+            /** Annual Rate */
+            annual_rate: string;
+            /** Next Due */
+            next_due: string | null;
+            /** Installment */
+            installment: string | null;
+            /** Days Late */
+            days_late: number;
+            /** Written Off */
+            written_off: boolean;
+        };
         /** BankFoundRequest */
         BankFoundRequest: {
             /** Ticker */
@@ -7232,6 +7297,37 @@ export interface components {
         };
         /** @enum {string} */
         BankLendingLimit: "basel" | "cash" | "demand";
+        /**
+         * BankLendingPreviewDTO
+         * @description O efeito de um desconto no juro de cada nota e de uma reserva no caixa.
+         */
+        BankLendingPreviewDTO: {
+            /** Rates */
+            rates: components["schemas"]["BankLendingRateDTO"][];
+            /** Minimum Rate */
+            minimum_rate: string;
+            reserve: components["schemas"]["BankPlayerReserveDTO"];
+        };
+        /**
+         * BankLendingRateDTO
+         * @description O juro de uma nota no crédito comum e neste banco, hoje.
+         */
+        BankLendingRateDTO: {
+            grade: components["schemas"]["CreditGrade"];
+            /** Common Rate */
+            common_rate: string;
+            /** Bank Rate */
+            bank_rate: string;
+        };
+        /** BankLendingRequest */
+        BankLendingRequest: {
+            /** Lend To Players */
+            lend_to_players: boolean;
+            /** Player Discount */
+            player_discount: number | string;
+            /** Player Reserve */
+            player_reserve: number | string;
+        };
         /**
          * BankMonthDTO
          * @description O fechamento de um mês de um banco.
@@ -7385,6 +7481,10 @@ export interface components {
             capture: {
                 [key: string]: components["schemas"]["BankCaptureDTO-Output"];
             };
+            /** Lends To Players */
+            lends_to_players: boolean;
+            /** Player Discount */
+            player_discount: string;
             /** Frozen Until */
             frozen_until: string | null;
             plan: components["schemas"]["BankPlanDTO"];
@@ -7398,6 +7498,21 @@ export interface components {
             credit_current: string;
             /** Credit Overdue */
             credit_overdue: string;
+            /** Player Loans */
+            player_loans: string;
+            /** Debtors */
+            debtors: components["schemas"]["BankDebtorDTO"][];
+            /** Player Loan Limit */
+            player_loan_limit: string;
+            /** Player Loan Room */
+            player_loan_room: string;
+            /** Max Player Discount */
+            max_player_discount: string;
+            player_reserve_status: components["schemas"]["BankPlayerReserveDTO"];
+            /** Max Player Reserve */
+            max_player_reserve: string;
+            /** Player Reserve Step */
+            player_reserve_step: string;
             /** Public Deposits */
             public_deposits: {
                 [key: string]: string;
@@ -7471,6 +7586,31 @@ export interface components {
             cash_reserve: string;
             /** Payout */
             payout: string;
+            /**
+             * Lend To Players
+             * @default false
+             */
+            lend_to_players: boolean;
+            /**
+             * Player Discount
+             * @default 0
+             */
+            player_discount: string;
+            /**
+             * Player Reserve
+             * @default 0.25
+             */
+            player_reserve: string;
+        };
+        /**
+         * BankPlayerReserveDTO
+         * @description O caixa reservado a quem joga: o que já está separado e o que falta formar.
+         */
+        BankPlayerReserveDTO: {
+            /** Cash */
+            cash: string;
+            /** Missing */
+            missing: string;
         };
         /**
          * BankProduct
@@ -7549,6 +7689,10 @@ export interface components {
             capture: {
                 [key: string]: components["schemas"]["BankCaptureDTO-Output"];
             };
+            /** Lends To Players */
+            lends_to_players: boolean;
+            /** Player Discount */
+            player_discount: string;
             /** Frozen Until */
             frozen_until: string | null;
         };
@@ -8789,6 +8933,8 @@ export interface components {
             amount: number | string;
             /** Term Months */
             term_months: number;
+            /** Bank Id */
+            bank_id?: number | null;
         };
         /** ContributionRequest */
         ContributionRequest: {
@@ -14509,6 +14655,32 @@ export interface components {
             next_due: string | null;
             /** Overdue */
             overdue: components["schemas"]["OverdueDTO"][];
+            /** Lender */
+            lender: string | null;
+        };
+        /**
+         * LoanOfferDTO
+         * @description O que um credor cobra pelo valor e prazo pedidos.
+         */
+        LoanOfferDTO: {
+            /** Bank Id */
+            bank_id: number | null;
+            /** Lender */
+            lender: string | null;
+            /** Annual Rate */
+            annual_rate: string;
+            /** Max Amount */
+            max_amount: string;
+            /** Installment */
+            installment: string;
+            /** Total Interest */
+            total_interest: string;
+            /** Total Paid */
+            total_paid: string;
+            /** Unavailable */
+            unavailable: string | null;
+            /** Cheapest */
+            cheapest: boolean;
         };
         /** LoanQuoteDTO */
         LoanQuoteDTO: {
@@ -14553,6 +14725,10 @@ export interface components {
             networth_before: string | null;
             /** Networth After */
             networth_after: string | null;
+            /** Bank Id */
+            bank_id: number | null;
+            /** Offers */
+            offers: components["schemas"]["LoanOfferDTO"][];
         };
         /**
          * LockedAssetDTO
@@ -26317,6 +26493,8 @@ export interface operations {
             query: {
                 amount: number | string;
                 term_months: number;
+                /** @description Banco de jogador a simular */
+                bank_id?: number | null;
             };
             header?: {
                 /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
@@ -31144,6 +31322,97 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["BankCreditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_bank_lending_api_banks__bank_id__lending_preview_get: {
+        parameters: {
+            query: {
+                /** @description Pontos ao ano em fração: 0.02 é 2 pontos */
+                discount: number | string;
+                /** @description Fração do patrimônio: 0.25 é um quarto */
+                reserve: number | string;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankLendingPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_bank_lending_api_banks__bank_id__lending_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankLendingRequest"];
             };
         };
         responses: {

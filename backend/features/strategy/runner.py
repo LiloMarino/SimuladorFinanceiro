@@ -1142,7 +1142,10 @@ class StrategyRunner:
             stream_source=partial(self._history.track, today=today),
             debt=debt,
             grade=book.score(client_id, today).grade,
-            loans=[loan_dto(loan, today) for loan in book.loans(client_id)],
+            loans=[
+                loan_dto(loan, today, book.lender_of(loan.loan_id))
+                for loan in book.loans(client_id)
+            ],
             offer_source=lambda: offer_dto(book.offer(client_id, today)),
             networth_source=lambda: engine.networth(client_id, debt),
             ranking=self._ranking,

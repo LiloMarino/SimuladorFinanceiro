@@ -55,6 +55,11 @@ class BankPlanDTO(BaseDTO):
     cash_reserve: Share
     # A parte do lucro do mês que o dono tira
     payout: Share
+    # O banco empresta a quem joga, com este desconto, em pontos ao ano, sobre o juro da nota
+    lend_to_players: bool = False
+    player_discount: Share = Decimal(0)
+    # Com o empréstimo ligado, a parte do patrimônio que fica em caixa só para quem joga
+    player_reserve: Share = Decimal("0.25")
 
 
 class BankCellDTO(BaseDTO):
@@ -74,6 +79,16 @@ class BankDepositDTO(BaseDTO):
     balance: Decimal = Decimal(0)
     # Fração do CDI
     rate: Decimal = Decimal(0)
+
+
+class BankPlayerLoanDTO(BaseDTO):
+    """Um empréstimo do banco a um jogador ou a uma gestora; o contrato mora no crédito."""
+
+    loan_id: UUID
+    # O que o contrato vale no balanço do banco
+    carried: Decimal
+    # O saldo já virou perda: a dívida segue, e o que entrar é resultado
+    written_off: bool = False
 
 
 class BankMonthTotalsDTO(BaseDTO):
@@ -110,6 +125,7 @@ class BankStateDTO(BaseDTO):
     # Por que quebrou, e o dia do FGC e do rateio enquanto ele não sai
     break_reason: BankBreakReason | None = None
     payday: date | None = None
+    player_loans: list[BankPlayerLoanDTO] = Field(default_factory=list)
 
 
 class BankDTO(VentureDTO):
@@ -203,6 +219,14 @@ class BankPayoutRequest(BaseDTO):
     payout: Share
 
 
+class BankLendingRequest(BaseDTO):
+    lend_to_players: bool
+    # Pontos ao ano em fração: 0,02 é 2 pontos abaixo do juro da nota
+    player_discount: Share
+    # Fração do patrimônio: 0,25 é um quarto
+    player_reserve: Share
+
+
 class BankSummaryDTO(BaseDTO):
     """O que a sala vê de um banco."""
 
@@ -216,6 +240,8 @@ class BankSummaryDTO(BaseDTO):
     # O crédito dado, atrasado incluído
     credit: Decimal
     capture: dict[BankProduct, BankCaptureDTO]
+    lends_to_players: bool
+    player_discount: Decimal
     # O último dia do mandato do dono, quando ele governa: o banco segue no automático e as
     # alavancas e o aporte voltam no dia seguinte; nulo fora do mandato
     frozen_until: date | None = None
@@ -345,6 +371,48 @@ class BankProductViewDTO(BaseDTO):
     backing_line: BankCreditLine | None
 
 
+class BankDebtorDTO(BaseDTO):
+    """Quem deve ao banco, um contrato por linha."""
+
+    loan_id: UUID
+    # O jogador ou a gestora
+    name: str
+    # O saldo de hoje, com as parcelas em atraso dentro dele
+    balance: Decimal
+    annual_rate: Decimal
+    # A próxima parcela; nulas depois da última
+    next_due: date | None
+    installment: Decimal | None
+    # Dias da parcela vencida há mais tempo; zero em dia
+    days_late: int
+    # O saldo já virou perda no resultado do banco
+    written_off: bool
+
+
+class BankLendingRateDTO(BaseDTO):
+    """O juro de uma nota no crédito comum e neste banco, hoje."""
+
+    grade: CreditGrade
+    common_rate: Decimal
+    bank_rate: Decimal
+
+
+class BankPlayerReserveDTO(BaseDTO):
+    """O caixa reservado a quem joga: o que já está separado e o que falta formar."""
+
+    cash: Decimal
+    missing: Decimal
+
+
+class BankLendingPreviewDTO(BaseDTO):
+    """O efeito de um desconto no juro de cada nota e de uma reserva no caixa."""
+
+    rates: list[BankLendingRateDTO]
+    # O juro mínimo de hoje
+    minimum_rate: Decimal
+    reserve: BankPlayerReserveDTO
+
+
 class BankPanelDTO(BankSummaryDTO):
     """O painel do dono: o balanço de agora, o crédito, a captação e o mês corrente."""
 
@@ -356,6 +424,16 @@ class BankPanelDTO(BankSummaryDTO):
     reserved_cash: Decimal
     credit_current: Decimal
     credit_overdue: Decimal
+    # O que os jogadores e as gestoras devem, pelo valor do balanço
+    player_loans: Decimal
+    debtors: list[BankDebtorDTO]
+    # O quanto cada pessoa pode dever ao banco e o que o caixa e a Basileia deixam emprestar hoje
+    player_loan_limit: Decimal
+    player_loan_room: Decimal
+    max_player_discount: Decimal
+    player_reserve_status: BankPlayerReserveDTO
+    max_player_reserve: Decimal
+    player_reserve_step: Decimal
     # O que o público de fora tem aplicado e o que os jogadores e as gestoras têm, por título
     public_deposits: dict[BankProduct, Decimal]
     player_securities: dict[BankProduct, Decimal]

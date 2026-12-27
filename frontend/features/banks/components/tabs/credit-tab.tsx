@@ -8,6 +8,7 @@ import { CASH_RESERVE, TARGET_BASEL } from "../../lib/bank-metrics";
 import { creditBody, creditDraft, creditReason, type CreditDraft } from "../../lib/bank-credit";
 import { CreditTable } from "../credit-table";
 import { PercentField } from "../percent-field";
+import { PlayerLendingCard } from "../player-lending-card";
 import { SaveBar } from "../save-bar";
 import { SplitFields } from "../split-fields";
 
@@ -90,6 +91,8 @@ export function CreditTab({ panel, frozenReason }: CreditTabProps) {
           </div>
         </CardContent>
       </Card>
+
+      <PlayerLendingCard panel={panel} frozenReason={frozenReason} />
 
       <CreditTable panel={panel} />
     </div>

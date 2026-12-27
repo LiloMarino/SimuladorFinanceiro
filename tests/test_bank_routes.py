@@ -24,7 +24,8 @@ from backend.features.banks.rules import BACKING_LINE, PRODUCTS
 from backend.features.simulation.simulation import Simulation
 from backend.features.ventures.room_money import STORED
 from backend.routes.banks import banks_router
-from backend.routes.dependencies import get_current_player
+from backend.routes.credit import credit_router
+from backend.routes.dependencies import get_acting_client_id, get_current_player
 from backend.routes.dependencies.simulation import get_active_simulation
 from tests.fakes import move_cash
 from tests.test_bank_book import book
@@ -43,6 +44,7 @@ CAPTURE = {
         )
     }
 }
+LENDING = {"lend_to_players": True, "player_discount": "0.01", "player_reserve": "0.25"}
 CREDIT = {
     "grades": {"AAA": "0.5", "BBB": "0.5"},
     "lines": {"PERSONAL": "1"},
@@ -70,8 +72,10 @@ def client_of(sim: Simulation) -> As:
     def build(player: PlayerDTO) -> TestClient:
         app = FastAPI()
         app.include_router(banks_router)
+        app.include_router(credit_router)
         app.dependency_overrides[get_active_simulation] = lambda: sim
         app.dependency_overrides[get_current_player] = lambda: player
+        app.dependency_overrides[get_acting_client_id] = lambda: player.client_id
         return TestClient(app)
 
     return build
@@ -137,6 +141,8 @@ def test_the_room_sees_the_public_side_and_only_the_owner_the_panel(room):
         "basel",
         "credit",
         "capture",
+        "lends_to_players",
+        "player_discount",
         "frozen_until",
     }
     bank = f"/api/banks/{panel['id']}"
@@ -153,6 +159,8 @@ def test_the_room_sees_the_public_side_and_only_the_owner_the_panel(room):
         api(beto).put(f"{bank}/capture", json=CAPTURE),
         api(beto).put(f"{bank}/credit", json=CREDIT),
         api(beto).put(f"{bank}/payout", json={"payout": "1"}),
+        api(beto).put(f"{bank}/lending", json=LENDING),
+        api(beto).get(f"{bank}/lending-preview?discount=0.01&reserve=0.25"),
     ):
         assert response.status_code == 403
     assert api(ana).get("/api/banks/999999").status_code == 404
@@ -477,3 +485,35 @@ def test_taking_and_leaving_office_reach_the_owner_screen(room, monkeypatch):
 
     [(panel, to)] = radio.received(f"bank_update:{bank_id}")
     assert panel["frozen_until"] is None
+
+
+def test_the_room_borrows_from_the_bank_the_owner_opens(room):
+    sim, ana, beto = room
+    api = client_of(sim)
+    bank = api(ana).post("/api/banks", json=FOUND).json()
+    path = f"/api/banks/{bank['id']}"
+
+    opened = api(ana).put(f"{path}/lending", json=LENDING)
+    preview = api(ana).get(f"{path}/lending-preview?discount=0.01&reserve=0.25").json()
+
+    assert opened.status_code == 200
+    assert opened.json()["plan"]["lend_to_players"] is True
+    assert preview["rates"][0]["grade"] == "AAA"
+    assert Decimal(preview["reserve"]["missing"]) == 0
+    assert opened.json()["plan"]["player_reserve"] == "0.25"
+
+    query = f"amount=1000&term_months=12&bank_id={bank['id']}"
+    quote = api(beto).get(f"/api/credit/quote?{query}").json()
+    assert [offer["lender"] for offer in quote["offers"]] == [None, "Aura"]
+    assert quote["bank_id"] == bank["id"]
+
+    signed = api(beto).post(
+        "/api/credit/loans",
+        json={"amount": "1000", "term_months": 12, "bank_id": bank["id"]},
+    )
+
+    assert signed.status_code == 204
+    [loan] = api(beto).get("/api/credit").json()["loans"]
+    assert loan["lender"] == "Aura"
+    [debtor] = api(ana).get(path).json()["debtors"]
+    assert (debtor["name"], Decimal(debtor["balance"])) == ("Beto", Decimal(1000))

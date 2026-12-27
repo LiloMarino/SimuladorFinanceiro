@@ -37,6 +37,8 @@ from backend.core.dto.bank import (
     BankCreditRequest,
     BankFoundRequest,
     BankHistoryDTO,
+    BankLendingPreviewDTO,
+    BankLendingRequest,
     BankPanelDTO,
     BankPayoutRequest,
     BankRoomDTO,
@@ -390,7 +392,11 @@ from backend.features.credit.overview import (
     build_prepayment_preview,
 )
 from backend.features.credit.overview import build_quote as build_loan_quote
-from backend.features.credit.rules import PAYROLL_MARGIN
+from backend.features.credit.rules import (
+    MAX_TERM_MONTHS,
+    MIN_TERM_MONTHS,
+    PAYROLL_MARGIN,
+)
 from backend.features.derivatives import views as derivative_views
 from backend.features.economy.growth import (
     NEUTRAL_UNEMPLOYMENT,
@@ -926,6 +932,11 @@ class Simulation:
                 nominal_growth=self._nominal_growth,
                 fund_accounts=lambda: self._funds.client_ids if self._funds else [],
                 fund_operators=self._fund_operators,
+                fund_of=self._fund_of,
+                eliminated=lambda: self._funds.eliminated if self._funds else (),
+                teams=(lambda: repository.player.player_teams(settings.id))
+                if settings.is_takeover_teams
+                else None,
                 publish=lambda day, headline: news.publish(settings.id, day, headline),
                 changed=self._banks_feed.mark,
             )
@@ -2247,6 +2258,28 @@ class Simulation:
         return self._bank_changed(bank)
 
     @synchronized
+    def preview_bank_lending(
+        self, player: PlayerDTO, bank_id: int, discount: Decimal, reserve: Decimal
+    ) -> BankLendingPreviewDTO:
+        bank = self._owned_bank(player, bank_id)
+        return self._ensure_banks().lending.preview(
+            bank, discount, reserve, self._current_date
+        )
+
+    @synchronized
+    def change_bank_lending(
+        self, player: PlayerDTO, bank_id: int, request: BankLendingRequest
+    ) -> BankPanelDTO:
+        bank = self._managed_bank(player, bank_id)
+        self._ensure_banks().change_lending(
+            bank,
+            lend_to_players=request.lend_to_players,
+            player_discount=request.player_discount,
+            player_reserve=request.player_reserve,
+        )
+        return self._bank_changed(bank)
+
+    @synchronized
     def change_bank_payout(
         self, player: PlayerDTO, bank_id: int, request: BankPayoutRequest
     ) -> BankPanelDTO:
@@ -3408,11 +3441,23 @@ class Simulation:
 
     @synchronized
     def quote_loan(
-        self, player: PlayerDTO, acting: UUID, amount: Decimal, term_months: int
+        self,
+        player: PlayerDTO,
+        acting: UUID,
+        amount: Decimal,
+        term_months: int,
+        bank_id: int | None = None,
     ) -> LoanQuoteDTO:
         account, fund = self._credit_account(player, acting)
         if fund is not None:
             self._ensure_fund_borrows(fund)
+        offers = (
+            self._banks.lending.offers(account, self._current_date, amount, term_months)
+            if self._banks is not None
+            and amount > 0
+            and MIN_TERM_MONTHS <= term_months <= MAX_TERM_MONTHS
+            else []
+        )
         return build_loan_quote(
             self._engine.credit_book,
             account,
@@ -3420,6 +3465,8 @@ class Simulation:
             amount,
             term_months,
             fund.account.quotas if fund is not None else None,
+            offers,
+            bank_id,
         )
 
     @synchronized
@@ -3433,14 +3480,22 @@ class Simulation:
 
     @synchronized
     def contract_loan(
-        self, player: PlayerDTO, acting: UUID, amount: Decimal, term_months: int
+        self,
+        player: PlayerDTO,
+        acting: UUID,
+        amount: Decimal,
+        term_months: int,
+        bank_id: int | None = None,
     ) -> None:
         account, fund = self._credit_account(player, acting)
         if fund is not None:
             self._ensure_fund_borrows(fund)
             self._ensure_fund_active(fund)
         try:
-            self._engine.credit_book.contract(account, amount, term_months)
+            if bank_id is None:
+                self._engine.credit_book.contract(account, amount, term_months)
+            else:
+                self._ensure_banks().lending.lend(account, bank_id, amount, term_months)
             if fund is not None:
                 # A taxa a pagar sai do dinheiro novo logo na contratação
                 self._ensure_funds().settle_payable(fund)
@@ -4103,6 +4158,11 @@ class Simulation:
         """Quem opera a gestora dona da conta; vazio quando a conta não é de gestora."""
         fund = self._funds.of_client(client_id) if self._funds else None
         return self._funds.operators(fund) if self._funds and fund else []
+
+    def _fund_of(self, client_id: UUID) -> tuple[int, str] | None:
+        """O gestor principal e o nome da gestora dona da conta; nulo na conta que não é de gestora."""
+        fund = self._funds.of_client(client_id) if self._funds else None
+        return None if fund is None else (fund.terms.manager_player_id, fund.terms.name)
 
     def _account_owners(self, client_id: UUID) -> frozenset[int] | None:
         """Os user_ids donos da conta `client_id`: quem opera a gestora para a conta de uma gestora, o próprio jogador para a pessoal."""

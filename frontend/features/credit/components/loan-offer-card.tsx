@@ -18,6 +18,7 @@ import { displayMoney, displayPercent, toCentsString } from "@/shared/lib/utils/
 import type { CreditOverview } from "@/types";
 import { useLoanQuote } from "../hooks/queries/useLoanQuote";
 import { InstallmentsDialog } from "./installments-dialog";
+import { LenderOptions } from "./lender-options";
 import { PayrollOffer } from "./payroll-offer";
 import { ReviewLoanDialog } from "./review-loan-dialog";
 import { SignImpact } from "./sign-impact";
@@ -53,10 +54,11 @@ export function LoanOfferCard({
   payroll,
 }: LoanOfferCardProps) {
   const { offer } = overview;
-  const maxAmount = Number(offer.max_amount);
   const [amountText, setAmountText] = useState(() =>
-    formatMoney(toCentsString(String(Math.min(DEFAULT_AMOUNT, Math.floor(maxAmount))))),
+    formatMoney(toCentsString(String(Math.min(DEFAULT_AMOUNT, Math.floor(Number(offer.max_amount)))))),
   );
+  // O banco escolhido para emprestar; nulo no crédito comum
+  const [lender, setLender] = useState<number | null>(null);
   const [termMonths, setTermMonths] = useState(DEFAULT_TERM);
   const [touched, setTouched] = useState(false);
   const [reviewing, setReviewing] = useState(false);
@@ -64,18 +66,28 @@ export function LoanOfferCard({
   const [mode, setMode] = useState<OfferMode>("common");
 
   const amount = Number(normalizeNumberString(amountText)) || 0;
-  const excess = Math.max(amount - maxAmount, 0);
-  const overLimit = excess > 0;
-  const invalid = touched && (amount <= 0 || overLimit);
 
   // O cálculo acompanha a digitação sem disparar uma consulta por tecla
   const deferredAmount = useDeferredValue(amount);
   const { data: quote } = useLoanQuote(String(deferredAmount), termMonths, currentDate, {
     enabled: deferredAmount > 0,
+    bankId: lender,
   });
-  const quoteReady = quote !== undefined && deferredAmount === amount && quote.term_months === termMonths;
+  const offers = quote?.offers ?? [];
+  // O banco que deixa de emprestar sai da lista, e a escolha volta ao crédito comum
+  const chosen = lender === null ? undefined : offers.find((item) => item.bank_id === lender);
+  const selected = chosen?.bank_id ?? null;
+  const quoteReady =
+    quote !== undefined && deferredAmount === amount && quote.term_months === termMonths && quote.bank_id === selected;
 
-  const annualRate = Number(annualRateText);
+  const maxAmount = Number((chosen ?? offer).max_amount);
+  const excess = Math.max(amount - maxAmount, 0);
+  const overLimit = excess > 0;
+  // O banco que não empresta a esta conta, ou não tem com o que emprestar, diz por quê
+  const closed = chosen !== undefined && maxAmount <= 0;
+  const invalid = closed || (touched && (amount <= 0 || overLimit));
+
+  const annualRate = Number(chosen?.annual_rate ?? annualRateText);
   const portfolioReturn = overview.portfolio_return_12m;
   const returnAlert =
     portfolioReturn === null
@@ -120,6 +132,9 @@ export function LoanOfferCard({
           <PayrollOffer overview={overview} currentDate={currentDate} />
         ) : (
           <div className="grid gap-4">
+            {/* Quem empresta */}
+            {offers.length > 1 && <LenderOptions offers={offers} selected={selected} onSelect={setLender} />}
+
             {/* Valor e prazo */}
             <div className="grid items-start gap-5 sm:grid-cols-2">
               <Field data-invalid={invalid}>
@@ -134,9 +149,15 @@ export function LoanOfferCard({
                   aria-invalid={invalid}
                   onChange={(event) => setAmount(event.target.value)}
                 />
-                {overLimit ? (
+                {closed ? (
+                  <FieldError>{chosen.unavailable}.</FieldError>
+                ) : overLimit ? (
                   <>
-                    <FieldError>Passa do seu limite em {displayMoney(excess)}.</FieldError>
+                    <FieldError>
+                      {chosen?.unavailable
+                        ? `${chosen.unavailable}.`
+                        : `Passa do seu limite em ${displayMoney(excess)}.`}
+                    </FieldError>
                     <Button
                       variant="link"
                       size="sm"

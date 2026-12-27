@@ -14,6 +14,8 @@ from backend.core.dto.bank import (
     BankCreditRequest,
     BankFoundRequest,
     BankHistoryDTO,
+    BankLendingPreviewDTO,
+    BankLendingRequest,
     BankPanelDTO,
     BankPayoutRequest,
     BankRoomDTO,
@@ -142,6 +144,42 @@ def change_bank_credit(
     payload: BankCreditRequest,
 ):
     return simulation.change_bank_credit(player, bank_id, payload)
+
+
+@banks_router.get(
+    "/{bank_id}/lending-preview",
+    response_model=BankLendingPreviewDTO,
+    summary="Simular o empréstimo aos jogadores",
+    description="O juro de hoje de cada nota no crédito comum e num banco com este desconto, o mínimo do dia e o caixa que a reserva separa. Não altera nada. Só o dono.",
+)
+def preview_bank_lending(
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    bank_id: BankId,
+    discount: Annotated[
+        Decimal, Query(ge=0, description="Pontos ao ano em fração: 0.02 é 2 pontos")
+    ],
+    reserve: Annotated[
+        Decimal,
+        Query(ge=0, le=1, description="Fração do patrimônio: 0.25 é um quarto"),
+    ],
+):
+    return simulation.preview_bank_lending(player, bank_id, discount, reserve)
+
+
+@banks_router.put(
+    "/{bank_id}/lending",
+    response_model=BankPanelDTO,
+    summary="Mudar o empréstimo aos jogadores",
+    description="Se o banco empresta a quem joga, o desconto, em pontos ao ano, sobre o juro da nota de quem pede e a parte do patrimônio reservada em caixa a esses pedidos. O juro vale para os pedidos feitos dali em diante, e a reserva, a partir do próximo pregão. Recusado enquanto o dono governa.",
+)
+def change_bank_lending(
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    bank_id: BankId,
+    payload: BankLendingRequest,
+):
+    return simulation.change_bank_lending(player, bank_id, payload)
 
 
 @banks_router.put(

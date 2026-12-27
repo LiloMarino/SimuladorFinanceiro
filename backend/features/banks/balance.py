@@ -85,6 +85,7 @@ class BankBalance:
             },
             deposits={d.product: d.balance for d in state.deposits},
             securities=state.securities,
+            player_loans=sum((loan.carried for loan in state.player_loans), Decimal(0)),
             tax=month_tax(month_result(state.month), state.tax_loss)[0],
         )
 

@@ -13,6 +13,7 @@ from backend.core.dto.bank import (
     BankLendingLimit,
     BankMonthTotalsDTO,
     BankPlanDTO,
+    BankPlayerReserveDTO,
     BankStateDTO,
 )
 from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
@@ -246,6 +247,25 @@ def close_month(state: BankStateDTO) -> MonthClose:
     return MonthClose(closed, totals, recovered, matured, profit, tax)
 
 
+def player_reserve_target(balance: BankBalance, plan: BankPlanDTO) -> Decimal:
+    """O caixa que o plano reserva a quem joga: a parte do patrimônio menos o que eles já
+    devem, porque o saldo emprestado consome a reserva. Sem o empréstimo ligado, nada."""
+    if not plan.lend_to_players:
+        return Decimal(0)
+    wanted = plan.player_reserve * balance.equity - balance.player_loans
+    return max(Decimal(0), wanted)
+
+
+def player_reserve_status(
+    balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal, maturing: Decimal
+) -> BankPlayerReserveDTO:
+    """Quanto da reserva o caixa já cobre, depois do que tem outro destino, e quanto falta."""
+    target = player_reserve_target(balance, plan).quantize(CENT, ROUND_DOWN)
+    above = max(Decimal(0), unreserved_cash(balance, plan, daily_cdb, maturing))
+    cash = min(target, above.quantize(CENT, ROUND_DOWN))
+    return BankPlayerReserveDTO(cash=cash, missing=target - cash)
+
+
 def payout_amount(
     close: MonthClose,
     balance: BankBalance,
@@ -257,7 +277,12 @@ def payout_amount(
     guardado e a Basileia mínima deixam. O guardado é o do plano mais o dos títulos de jogador
     que vencem em breve (`maturing`). `balance` é o de depois do imposto."""
     wanted = (close.profit - close.tax) * plan.payout
-    spare_cash = balance.free_cash - plan.cash_reserve * daily_cdb - maturing
+    spare_cash = (
+        balance.free_cash
+        - plan.cash_reserve * daily_cdb
+        - maturing
+        - player_reserve_target(balance, plan)
+    )
     paid = max(Decimal(0), min(wanted, spare_cash, balance.spare_equity))
     return paid.quantize(CENT, ROUND_DOWN)
 
@@ -270,12 +295,20 @@ def reserved_cash(
     return plan.cash_reserve * daily_cdb + balance.turn_bill
 
 
+def unreserved_cash(
+    balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal, maturing: Decimal
+) -> Decimal:
+    """O caixa que sobra para emprestar, ao público ou a quem joga, depois de `reserved_cash` e
+    dos títulos de jogador que vencem em breve (`maturing`); negativo quando falta."""
+    return balance.free_cash - reserved_cash(balance, plan, daily_cdb) - maturing
+
+
 def credit_wish(
     balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal, maturing: Decimal
 ) -> CreditWish:
     """O crédito novo que cabe na Basileia mirada e no caixa livre, repartido pelas notas e
-    linhas do plano. O banco abaixo do mínimo não empresta, e o caixa dos títulos de jogador
-    que vencem em breve (`maturing`) fica guardado, somado ao de `reserved_cash`."""
+    linhas do plano. O banco abaixo do mínimo não empresta, e a reserva de quem joga sai antes
+    do que resta no caixa."""
     weight = sum(
         (share * LINES[line].risk_weight for line, share in plan.lines.items()),
         Decimal(0),
@@ -286,7 +319,8 @@ def credit_wish(
     )
     by_cash = max(
         Decimal(0),
-        balance.free_cash - reserved_cash(balance, plan, daily_cdb) - maturing,
+        unreserved_cash(balance, plan, daily_cdb, maturing)
+        - player_reserve_target(balance, plan),
     )
     amount = min(by_capital, by_cash)
     cells = {

@@ -6542,7 +6542,7 @@
           "Crédito"
         ],
         "summary": "Simular um empréstimo",
-        "description": "Calcula parcela, juro no prazo, cronograma completo, alavancagem antes e depois, a nota projetada e quanto passa do limite.",
+        "description": "Calcula parcela, juro no prazo, cronograma completo, alavancagem antes e depois, a nota projetada e quanto passa do limite. Traz também a oferta de cada banco de jogador que empresta, com o motivo da que não atende; `bank_id` detalha a de um deles.",
         "operationId": "quote_loan_api_credit_quote_get",
         "security": [
           {
@@ -6575,6 +6575,24 @@
               "type": "integer",
               "title": "Term Months"
             }
+          },
+          {
+            "name": "bank_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Banco de jogador a simular",
+              "title": "Bank Id"
+            },
+            "description": "Banco de jogador a simular"
           },
           {
             "name": "x-account",
@@ -6635,7 +6653,7 @@
           "Crédito"
         ],
         "summary": "Contratar um empréstimo",
-        "description": "Assina o empréstimo com o juro da nota de hoje, travado até o fim, e credita o valor no caixa.",
+        "description": "Assina o empréstimo com o juro de hoje, travado até o fim, e credita o valor no caixa. Com `bank_id`, o credor é o banco do jogador: o dinheiro sai do caixa dele e as parcelas voltam para ele.",
         "operationId": "contract_loan_api_credit_loans_post",
         "security": [
           {
@@ -13458,6 +13476,175 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BankCreditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/lending-preview": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Simular o empréstimo aos jogadores",
+        "description": "O juro de hoje de cada nota no crédito comum e num banco com este desconto, o mínimo do dia e o caixa que a reserva separa. Não altera nada. Só o dono.",
+        "operationId": "preview_bank_lending_api_banks__bank_id__lending_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          },
+          {
+            "name": "discount",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "Pontos ao ano em fração: 0.02 é 2 pontos",
+              "title": "Discount"
+            },
+            "description": "Pontos ao ano em fração: 0.02 é 2 pontos"
+          },
+          {
+            "name": "reserve",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "Fração do patrimônio: 0.25 é um quarto",
+              "title": "Reserve"
+            },
+            "description": "Fração do patrimônio: 0.25 é um quarto"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankLendingPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/lending": {
+      "put": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Mudar o empréstimo aos jogadores",
+        "description": "Se o banco empresta a quem joga, o desconto, em pontos ao ano, sobre o juro da nota de quem pede e a parte do patrimônio reservada em caixa a esses pedidos. O juro vale para os pedidos feitos dali em diante, e a reserva, a partir do próximo pregão. Recusado enquanto o dono governa.",
+        "operationId": "change_bank_lending_api_banks__bank_id__lending_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankLendingRequest"
               }
             }
           }
@@ -22286,6 +22473,72 @@
         ],
         "title": "BankCreditRequest"
       },
+      "BankDebtorDTO": {
+        "properties": {
+          "loan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Loan Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "balance": {
+            "type": "string",
+            "title": "Balance"
+          },
+          "annual_rate": {
+            "type": "string",
+            "title": "Annual Rate"
+          },
+          "next_due": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due"
+          },
+          "installment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installment"
+          },
+          "days_late": {
+            "type": "integer",
+            "title": "Days Late"
+          },
+          "written_off": {
+            "type": "boolean",
+            "title": "Written Off"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "loan_id",
+          "name",
+          "balance",
+          "annual_rate",
+          "next_due",
+          "installment",
+          "days_late",
+          "written_off"
+        ],
+        "title": "BankDebtorDTO",
+        "description": "Quem deve ao banco, um contrato por linha."
+      },
       "BankFoundRequest": {
         "properties": {
           "ticker": {
@@ -22433,6 +22686,99 @@
           "cash",
           "demand"
         ]
+      },
+      "BankLendingPreviewDTO": {
+        "properties": {
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/BankLendingRateDTO"
+            },
+            "type": "array",
+            "title": "Rates"
+          },
+          "minimum_rate": {
+            "type": "string",
+            "title": "Minimum Rate"
+          },
+          "reserve": {
+            "$ref": "#/components/schemas/BankPlayerReserveDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rates",
+          "minimum_rate",
+          "reserve"
+        ],
+        "title": "BankLendingPreviewDTO",
+        "description": "O efeito de um desconto no juro de cada nota e de uma reserva no caixa."
+      },
+      "BankLendingRateDTO": {
+        "properties": {
+          "grade": {
+            "$ref": "#/components/schemas/CreditGrade"
+          },
+          "common_rate": {
+            "type": "string",
+            "title": "Common Rate"
+          },
+          "bank_rate": {
+            "type": "string",
+            "title": "Bank Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grade",
+          "common_rate",
+          "bank_rate"
+        ],
+        "title": "BankLendingRateDTO",
+        "description": "O juro de uma nota no crédito comum e neste banco, hoje."
+      },
+      "BankLendingRequest": {
+        "properties": {
+          "lend_to_players": {
+            "type": "boolean",
+            "title": "Lend To Players"
+          },
+          "player_discount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Player Discount"
+          },
+          "player_reserve": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Player Reserve"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lend_to_players",
+          "player_discount",
+          "player_reserve"
+        ],
+        "title": "BankLendingRequest"
       },
       "BankMonthDTO": {
         "properties": {
@@ -22673,6 +23019,14 @@
             "type": "object",
             "title": "Capture"
           },
+          "lends_to_players": {
+            "type": "boolean",
+            "title": "Lends To Players"
+          },
+          "player_discount": {
+            "type": "string",
+            "title": "Player Discount"
+          },
           "frozen_until": {
             "anyOf": [
               {
@@ -22707,6 +23061,40 @@
           "credit_overdue": {
             "type": "string",
             "title": "Credit Overdue"
+          },
+          "player_loans": {
+            "type": "string",
+            "title": "Player Loans"
+          },
+          "debtors": {
+            "items": {
+              "$ref": "#/components/schemas/BankDebtorDTO"
+            },
+            "type": "array",
+            "title": "Debtors"
+          },
+          "player_loan_limit": {
+            "type": "string",
+            "title": "Player Loan Limit"
+          },
+          "player_loan_room": {
+            "type": "string",
+            "title": "Player Loan Room"
+          },
+          "max_player_discount": {
+            "type": "string",
+            "title": "Max Player Discount"
+          },
+          "player_reserve_status": {
+            "$ref": "#/components/schemas/BankPlayerReserveDTO"
+          },
+          "max_player_reserve": {
+            "type": "string",
+            "title": "Max Player Reserve"
+          },
+          "player_reserve_step": {
+            "type": "string",
+            "title": "Player Reserve Step"
           },
           "public_deposits": {
             "additionalProperties": {
@@ -22838,6 +23226,8 @@
           "basel",
           "credit",
           "capture",
+          "lends_to_players",
+          "player_discount",
           "frozen_until",
           "plan",
           "cash",
@@ -22845,6 +23235,14 @@
           "reserved_cash",
           "credit_current",
           "credit_overdue",
+          "player_loans",
+          "debtors",
+          "player_loan_limit",
+          "player_loan_room",
+          "max_player_discount",
+          "player_reserve_status",
+          "max_player_reserve",
+          "player_reserve_step",
           "public_deposits",
           "player_securities",
           "securities",
@@ -22936,6 +23334,21 @@
           "payout": {
             "type": "string",
             "title": "Payout"
+          },
+          "lend_to_players": {
+            "type": "boolean",
+            "title": "Lend To Players",
+            "default": false
+          },
+          "player_discount": {
+            "type": "string",
+            "title": "Player Discount",
+            "default": "0"
+          },
+          "player_reserve": {
+            "type": "string",
+            "title": "Player Reserve",
+            "default": "0.25"
           }
         },
         "additionalProperties": false,
@@ -22946,10 +23359,33 @@
           "lines",
           "target_basel",
           "cash_reserve",
-          "payout"
+          "payout",
+          "lend_to_players",
+          "player_discount",
+          "player_reserve"
         ],
         "title": "BankPlanDTO",
         "description": "As três alavancas do dono: a captação, o crédito e a retirada do lucro."
+      },
+      "BankPlayerReserveDTO": {
+        "properties": {
+          "cash": {
+            "type": "string",
+            "title": "Cash"
+          },
+          "missing": {
+            "type": "string",
+            "title": "Missing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cash",
+          "missing"
+        ],
+        "title": "BankPlayerReserveDTO",
+        "description": "O caixa reservado a quem joga: o que já está separado e o que falta formar."
       },
       "BankProduct": {
         "type": "string",
@@ -23169,6 +23605,14 @@
             "type": "object",
             "title": "Capture"
           },
+          "lends_to_players": {
+            "type": "boolean",
+            "title": "Lends To Players"
+          },
+          "player_discount": {
+            "type": "string",
+            "title": "Player Discount"
+          },
           "frozen_until": {
             "anyOf": [
               {
@@ -23193,6 +23637,8 @@
           "basel",
           "credit",
           "capture",
+          "lends_to_players",
+          "player_discount",
           "frozen_until"
         ],
         "title": "BankSummaryDTO",
@@ -26922,6 +27368,17 @@
           "term_months": {
             "type": "integer",
             "title": "Term Months"
+          },
+          "bank_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Id"
           }
         },
         "additionalProperties": false,
@@ -43319,6 +43776,17 @@
             },
             "type": "array",
             "title": "Overdue"
+          },
+          "lender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lender"
           }
         },
         "additionalProperties": false,
@@ -43337,9 +43805,86 @@
           "balance",
           "overdue_charges",
           "next_due",
-          "overdue"
+          "overdue",
+          "lender"
         ],
         "title": "LoanDTO"
+      },
+      "LoanOfferDTO": {
+        "properties": {
+          "bank_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Id"
+          },
+          "lender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lender"
+          },
+          "annual_rate": {
+            "type": "string",
+            "title": "Annual Rate"
+          },
+          "max_amount": {
+            "type": "string",
+            "title": "Max Amount"
+          },
+          "installment": {
+            "type": "string",
+            "title": "Installment"
+          },
+          "total_interest": {
+            "type": "string",
+            "title": "Total Interest"
+          },
+          "total_paid": {
+            "type": "string",
+            "title": "Total Paid"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable"
+          },
+          "cheapest": {
+            "type": "boolean",
+            "title": "Cheapest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bank_id",
+          "lender",
+          "annual_rate",
+          "max_amount",
+          "installment",
+          "total_interest",
+          "total_paid",
+          "unavailable",
+          "cheapest"
+        ],
+        "title": "LoanOfferDTO",
+        "description": "O que um credor cobra pelo valor e prazo pedidos."
       },
       "LoanQuoteDTO": {
         "properties": {
@@ -43477,6 +44022,24 @@
               }
             ],
             "title": "Networth After"
+          },
+          "bank_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Id"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/LoanOfferDTO"
+            },
+            "type": "array",
+            "title": "Offers"
           }
         },
         "additionalProperties": false,
@@ -43502,7 +44065,9 @@
           "fee_payable_settled",
           "debt_after",
           "networth_before",
-          "networth_after"
+          "networth_after",
+          "bank_id",
+          "offers"
         ],
         "title": "LoanQuoteDTO"
       },
