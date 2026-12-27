@@ -18,6 +18,7 @@ const CLASS_LABELS: Record<StockDetails["asset_class"], string> = {
   CRYPTO: "Cripto",
   FUND: "Cota",
   BANK: "Ação de banco",
+  COMPANY: "Ação de empresa",
 };
 
 type StockHeaderProps = {

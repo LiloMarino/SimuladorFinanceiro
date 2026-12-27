@@ -65,11 +65,14 @@ from backend.core.enum import (
     AssetOrigin,
     BankProduct,
     CashflowEventType,
+    CompanySalesLimit,
+    CompanySector,
     CorporateEventKind,
     CreditEventType,
     CreditGrade,
     Currency,
     DataOrigin,
+    DebentureKind,
     DerivativeEventType,
     DrawingKind,
     EquityEventType,
@@ -109,6 +112,7 @@ from backend.core.enum import (
     StrategyLogKind,
     StrategyOrderStatus,
     SummaryKind,
+    SupplyContractStatus,
     VentureIssuanceKind,
 )
 from backend.core.player_colors import PLAYER_COLORS
@@ -1372,6 +1376,9 @@ class Snapshots(Base):
     equity_bank: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
+    equity_company: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False, server_default=text("0")
+    )
     # O valor das posições vendidas a descoberto, negativo
     short_value: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
@@ -1920,7 +1927,8 @@ class Ventures(Base):
         ),
         # Os tipos de jogador que são entidade, cada um com a sua tabela de subtipo
         CheckConstraint(
-            _in("kind", (PlayerKind.FUND, PlayerKind.BANK)), name="ventures_kind_check"
+            _in("kind", (PlayerKind.FUND, PlayerKind.BANK, PlayerKind.COMPANY)),
+            name="ventures_kind_check",
         ),
         UniqueConstraint(
             "simulation_id", "stock_id", name="ventures_simulation_stock_key"
@@ -2878,6 +2886,351 @@ class BankMarkets(Base):
     total: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # O aportado já contado no total, `{id do jogador: valor}`, com o valor em texto
     counted: Mapped[dict[str, str]] = mapped_column(JSONB, nullable=False)
+
+
+class Companies(Base):
+    """O que é só da empresa, subtipo da entidade em `ventures`: o setor, o plano do dono e o balanço."""
+
+    __tablename__ = "companies"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "id"],
+            ["ventures.simulation_id", "ventures.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="companies_venture_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["id", "kind"],
+            ["players.id", "players.kind"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="companies_player_kind_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="companies_pkey"),
+        CheckConstraint(
+            f"kind = '{PlayerKind.COMPANY.value}'", name="companies_kind_check"
+        ),
+        # Alvo das chaves compostas das tabelas da empresa
+        UniqueConstraint("simulation_id", "id", name="companies_simulation_id_id_key"),
+    )
+
+    # O id do jogador da empresa
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    kind: Mapped[str] = mapped_column(
+        Enum(*(kind.value for kind in PlayerKind), name="player_kind"),
+        nullable=False,
+        default=PlayerKind.COMPANY.value,
+    )
+    sector: Mapped[str] = mapped_column(
+        _native_enum(CompanySector, "company_sector"), nullable=False
+    )
+    # O plano em vigor e o que o dono pediu para o mês seguinte
+    plan: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    next_plan: Mapped[dict | None] = mapped_column(JSONB)
+    # O estoque, a qualidade, o prejuízo a compensar e o mês corrente
+    state: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class CompanyFactories(Base):
+    """Uma fábrica de uma empresa, da obra ao fechamento."""
+
+    __tablename__ = "company_factories"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "company_id"],
+            ["companies.simulation_id", "companies.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="company_factories_company_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="company_factories_pkey"),
+        Index("company_factories_company_idx", "simulation_id", "company_id"),
+    )
+
+    id: Mapped[int] = _identity_key(BigInteger)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    company_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    opened_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # O dia em que a obra termina e a fábrica começa a produzir
+    ready_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # O que ela custou; o valor contábil é o custo menos o desgaste até o dia
+    cost: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    closed_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
+class CompanyMonths(Base):
+    """O fechamento de um mês de uma empresa: a conta do lucro e como o balanço ficou."""
+
+    __tablename__ = "company_months"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "company_id"],
+            ["companies.simulation_id", "companies.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="company_months_company_fkey",
+        ),
+        PrimaryKeyConstraint("company_id", "month", name="company_months_pkey"),
+    )
+
+    company_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    # O primeiro dia do mês fechado
+    month: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # O pregão do fechamento, o primeiro do mês seguinte
+    closed_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # Em unidades
+    produced: Mapped[decimal.Decimal] = _money_column()
+    sold: Mapped[decimal.Decimal] = _money_column()
+    stock_units: Mapped[decimal.Decimal] = _money_column()
+    # Por unidade
+    price: Mapped[decimal.Decimal] = _money_column()
+    material_cost_per_unit: Mapped[decimal.Decimal] = _money_column()
+    # O resultado do mês, parcela por parcela
+    revenue: Mapped[decimal.Decimal] = _money_column()
+    cost_of_goods: Mapped[decimal.Decimal] = _money_column()
+    quality_cost: Mapped[decimal.Decimal] = _money_column()
+    depreciation: Mapped[decimal.Decimal] = _money_column()
+    interest: Mapped[decimal.Decimal] = _money_column()
+    fines: Mapped[decimal.Decimal] = _money_column()
+    severance: Mapped[decimal.Decimal] = _money_column()
+    tax: Mapped[decimal.Decimal] = _money_column()
+    profit: Mapped[decimal.Decimal] = _money_column()
+    payout: Mapped[decimal.Decimal] = _money_column()
+    # O balanço depois do fechamento
+    cash_change: Mapped[decimal.Decimal] = _money_column()
+    cash: Mapped[decimal.Decimal] = _money_column()
+    stock_value: Mapped[decimal.Decimal] = _money_column()
+    factories_value: Mapped[decimal.Decimal] = _money_column()
+    debt: Mapped[decimal.Decimal] = _money_column()
+    equity: Mapped[decimal.Decimal] = _money_column()
+    # Fração do mercado do setor: 0,30 é 30%
+    market_share: Mapped[decimal.Decimal] = mapped_column(Numeric(7, 6), nullable=False)
+    sales_limit: Mapped[str] = mapped_column(
+        _native_enum(CompanySalesLimit, "company_sales_limit"), nullable=False
+    )
+
+
+class CompanyMarkets(Base):
+    """O tamanho do mercado que as empresas da partida disputam."""
+
+    __tablename__ = "company_markets"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="company_markets_simulation_id_fkey",
+        ),
+        PrimaryKeyConstraint("simulation_id", name="company_markets_pkey"),
+    )
+
+    simulation_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=False
+    )
+    total: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    # O aportado já contado no total, `{id do jogador: valor}`, com o valor em texto
+    counted: Mapped[dict[str, str]] = mapped_column(JSONB, nullable=False)
+
+
+class SupplyContracts(Base):
+    """O contrato em que uma indústria entrega material a outra empresa da sala."""
+
+    __tablename__ = "supply_contracts"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "supplier_id"],
+            ["companies.simulation_id", "companies.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="supply_contracts_supplier_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "buyer_id"],
+            ["companies.simulation_id", "companies.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="supply_contracts_buyer_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="supply_contracts_pkey"),
+        CheckConstraint("supplier_id <> buyer_id", name="supply_contracts_sides_check"),
+        CheckConstraint(
+            "proposed_by_id IN (supplier_id, buyer_id)",
+            name="supply_contracts_proposer_check",
+        ),
+        CheckConstraint(
+            "price > 0 AND units_per_month > 0", name="supply_contracts_terms_check"
+        ),
+        # O prazo nasce no aceite
+        CheckConstraint(
+            "(starts_on IS NULL) = (ends_on IS NULL) AND (starts_on IS NULL) ="
+            f" ({_in('status', (SupplyContractStatus.PROPOSED, SupplyContractStatus.REFUSED))})",
+            name="supply_contracts_term_by_status_check",
+        ),
+        Index("supply_contracts_simulation_idx", "simulation_id", "status"),
+    )
+
+    id: Mapped[int] = _identity_key(BigInteger)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    supplier_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    buyer_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # A empresa que fez a proposta
+    proposed_by_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    units_per_month: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False
+    )
+    status: Mapped[str] = mapped_column(
+        _native_enum(SupplyContractStatus, "supply_contract_status"), nullable=False
+    )
+    proposed_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    starts_on: Mapped[datetime.date | None] = mapped_column(Date)
+    ends_on: Mapped[datetime.date | None] = mapped_column(Date)
+    # O dia da recusa, do rompimento ou do fim
+    closed_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
+class Debentures(Base):
+    """A emissão de uma debênture, de uma empresa da bolsa ou da empresa de um jogador."""
+
+    __tablename__ = "debentures"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "asset_id"],
+            ["fixed_income_assets.simulation_id", "fixed_income_assets.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="debentures_asset_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["stock_id"],
+            ["stocks.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="debentures_stock_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "company_id"],
+            ["companies.simulation_id", "companies.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="debentures_company_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="debentures_pkey"),
+        UniqueConstraint("simulation_id", "asset_id", name="debentures_asset_key"),
+        # Alvo da chave composta dos valores a receber
+        UniqueConstraint("simulation_id", "id", name="debentures_simulation_id_id_key"),
+        CheckConstraint(
+            "num_nonnulls(stock_id, company_id) = 1", name="debentures_issuer_check"
+        ),
+        CheckConstraint("sold >= 0 AND sold <= volume", name="debentures_sold_check"),
+    )
+
+    id: Mapped[int] = _identity_key(BigInteger)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    asset_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # O emissor: a ação da empresa da bolsa ou a empresa do jogador
+    stock_id: Mapped[int | None] = mapped_column(Integer)
+    company_id: Mapped[int | None] = mapped_column(BigInteger)
+    kind: Mapped[str] = mapped_column(
+        _native_enum(DebentureKind, "debenture_kind"), nullable=False
+    )
+    # A nota do emissor na emissão
+    grade: Mapped[str] = mapped_column(
+        _native_enum(CreditGrade, "credit_grade"), nullable=False
+    )
+    volume: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    sold: Mapped[decimal.Decimal] = _money_column()
+    issued_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # O pregão em que a emissão saiu da venda; nulo na que está à venda
+    closed_on: Mapped[datetime.date | None] = mapped_column(Date)
+    defaulted_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
+class DebentureClaims(Base):
+    """A debênture em calote, virada valor a receber de quem a tinha."""
+
+    __tablename__ = "debenture_claims"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "debenture_id"],
+            ["debentures.simulation_id", "debentures.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="debenture_claims_debenture_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="debenture_claims_player_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="debenture_claims_pkey"),
+        CheckConstraint(
+            "(cash_offer IS NULL) = (cash_offer_until IS NULL)",
+            name="debenture_claims_offer_check",
+        ),
+        Index("debenture_claims_simulation_idx", "simulation_id", "paid_on"),
+    )
+
+    id: Mapped[int] = _identity_key(BigInteger)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    debenture_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # O valor do título no dia do calote, o aplicado e o dia da primeira aplicação
+    owed: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    applied: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    applied_since: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    defaulted_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # A oferta à vista; nula no calote da empresa de um jogador, que paga o que a liquidação render
+    cash_offer: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    cash_offer_until: Mapped[datetime.date | None] = mapped_column(Date)
+    # O pregão previsto para o acordo é o primeiro a partir deste dia
+    settles_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # O que foi pago de fato e quando; nulos até o pagamento
+    received: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    tax: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    paid_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
+class StockGrades(Base):
+    """A nota de risco de uma empresa da bolsa num mês da partida, lida do preço da ação."""
+
+    __tablename__ = "stock_grades"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="stock_grades_simulation_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["stock_id"],
+            ["stocks.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="stock_grades_stock_id_fkey",
+        ),
+        PrimaryKeyConstraint(
+            "simulation_id", "stock_id", "month", name="stock_grades_pkey"
+        ),
+    )
+
+    simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    stock_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # O primeiro dia do mês em que a nota vale
+    month: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    grade: Mapped[str] = mapped_column(
+        _native_enum(CreditGrade, "credit_grade"), nullable=False
+    )
+    # Frações: 0,30 é uma oscilação de 30% ao ano, e 0,15 é 15% abaixo do pico de 12 meses
+    volatility: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    drawdown: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
 
 
 class FundInvestorPools(Base):

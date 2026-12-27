@@ -21,6 +21,7 @@ const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
   CRYPTO: "Cripto",
   FUND: "Cota",
   BANK: "Ação de banco",
+  COMPANY: "Ação de empresa de jogador",
 };
 
 /** A classe do ativo: o selo abre o menu e a troca vale na hora. */

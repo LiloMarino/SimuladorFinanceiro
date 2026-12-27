@@ -868,3 +868,99 @@ def test_the_bank_goes_down_and_leaves_the_cash_and_the_wealth_of_the_other_play
 
     # A partida que voltou à versão antiga sobe de novo
     command.upgrade(config, "head")
+
+
+# A empresa da Ana, com a ação e a debênture dela na carteira do Beto, e um contrato
+_COMPANY_MATCH: tuple[str, ...] = (
+    "UPDATE simulations SET rules ="
+    ' \'{"company_enabled": true, "bot_companies": 2}\'::jsonb',
+    "INSERT INTO players (simulation_id, kind, client_id, starting_cash)"
+    " SELECT id, 'COMPANY', gen_random_uuid(), 0 FROM simulations",
+    "INSERT INTO stocks (ticker, name, asset_class, currency, origin, simulation_id)"
+    " SELECT 'EEEE3', 'EEEE3', 'COMPANY', 'BRL', 'DOMESTIC', id FROM simulations",
+    "INSERT INTO ventures (id, simulation_id, kind, stock_id, founder_player_id,"
+    " manager_player_id, quotas)"
+    " SELECT c.id, c.simulation_id, 'COMPANY', k.id, h.id, h.id, 1000"
+    " FROM players c, stocks k, players h"
+    " WHERE c.kind = 'COMPANY' AND k.ticker = 'EEEE3' AND h.color = 'chart-1'",
+    "INSERT INTO companies (id, simulation_id, kind, sector, plan, state)"
+    " SELECT id, simulation_id, 'COMPANY', 'RETAIL', '{}'::jsonb, '{}'::jsonb"
+    " FROM ventures WHERE kind = 'COMPANY'",
+    "INSERT INTO fixed_income_assets (simulation_id, asset_uuid, name, issuer,"
+    " investment_type, rate_type, maturity_date, interest_rate)"
+    " SELECT id, gen_random_uuid(), kind, 'EEEE3', kind::investment_type, 'CDI',"
+    " DATE '2028-03-02', 0.015 FROM simulations,"
+    " unnest(ARRAY['DEBENTURE', 'INCENTIVIZED_DEBENTURE']) AS kind",
+    "INSERT INTO debentures (simulation_id, asset_id, company_id, kind, grade, volume,"
+    " issued_on)"
+    " SELECT a.simulation_id, a.id, c.id, 'COMMON', 'A', 1000, DATE '2026-03-02'"
+    " FROM fixed_income_assets a, companies c WHERE a.investment_type = 'DEBENTURE'",
+    "INSERT INTO event_cashflow (simulation_id, player_id, event_type, amount, event_date,"
+    " stock_id, quantity)"
+    " SELECT p.simulation_id, p.id, 'COMPANY_SUBSCRIPTION', 500, DATE '2026-03-02', k.id,"
+    " 50 FROM players p, stocks k WHERE p.color = 'chart-2' AND k.ticker = 'EEEE3'",
+    "INSERT INTO event_cashflow (simulation_id, player_id, event_type, amount, event_date)"
+    " SELECT simulation_id, id, 'DEBENTURE_CLAIM_PAYMENT', 300, DATE '2026-03-03'"
+    " FROM players WHERE color = 'chart-2'",
+    "INSERT INTO news (simulation_id, news_date, news_type, headline, party_abbrs)"
+    " SELECT id, DATE '2026-03-03', 'DEBENTURE_GRADE', 'Nota rebaixada', '{}'"
+    " FROM simulations",
+    "INSERT INTO snapshots (simulation_id, player_id, snapshot_date, total_cash,"
+    " total_contribution, total_debt, total_fixed, equity_stock, equity_company)"
+    " SELECT simulation_id, id, DATE '2026-03-03', 100, 0, 0, 0, 200, 500"
+    " FROM players WHERE color = 'chart-2'",
+)
+
+
+def test_the_company_goes_down_and_leaves_the_cash_and_the_wealth_of_the_other_players(
+    scratch_url: URL,
+) -> None:
+    """A conta da empresa sai com o que é dela; a ação vira ação comum, a debênture vira o
+    título antigo de mesmo imposto, e o caixa e o patrimônio de quem comprou seguem iguais."""
+    config = alembic_config(scratch_url.render_as_string(hide_password=False))
+    command.upgrade(config, "c3a9f1d72b84")
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        for statement in _FUND_MATCH:
+            connection.execute(text(statement))
+    command.upgrade(config, "head")
+    with engine.begin() as connection:
+        for statement in _COMPANY_MATCH:
+            connection.execute(text(statement))
+    engine.dispose()
+
+    command.downgrade(config, "d5a9c3e71b48")
+
+    assert (
+        _scalar(scratch_url, "SELECT string_agg(DISTINCT kind::text, ',') FROM players")
+        == "FUND,HUMAN"
+    )
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT string_agg(concat_ws(':', event_type, amount::int, stock_id, quantity),"
+            " ',' ORDER BY id) FROM event_cashflow",
+        )
+        == "DEBUG_WITHDRAW:500,DEBUG_DEPOSIT:300"
+    )
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT string_agg(name || ':' || investment_type, ',' ORDER BY name)"
+            " FROM fixed_income_assets WHERE issuer = 'EEEE3'",
+        )
+        == "DEBENTURE:CDB,INCENTIVIZED_DEBENTURE:LCI"
+    )
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT asset_class::text FROM stocks WHERE ticker = 'EEEE3'",
+        )
+        == "STOCK"
+    )
+    assert _scalar(scratch_url, "SELECT total_networth::int FROM snapshots") == 800
+    assert _scalar(scratch_url, "SELECT rules::text FROM simulations") == "{}"
+    assert _scalar(scratch_url, "SELECT count(*) FROM news") == 0
+
+    # A partida que voltou à versão antiga sobe de novo
+    command.upgrade(config, "head")

@@ -22039,7 +22039,8 @@
           "BDR",
           "CRYPTO",
           "FUND",
-          "BANK"
+          "BANK",
+          "COMPANY"
         ],
         "title": "AssetClass"
       },
@@ -27869,6 +27870,10 @@
           "BANK_MAKER_SUBSCRIPTION",
           "BANK_SUBSCRIPTION",
           "BANK_BUYBACK",
+          "COMPANY_OFFER_PROCEEDS",
+          "COMPANY_MAKER_SUBSCRIPTION",
+          "COMPANY_SUBSCRIPTION",
+          "COMPANY_BUYBACK",
           "DEBUG_DEPOSIT",
           "DEBUG_WITHDRAW",
           "SOVEREIGN_FUND_CONTRIBUTION",
@@ -27886,7 +27891,23 @@
           "BANK_CAPITAL_OUT",
           "BANK_CAPITAL_IN",
           "BANK_FGC_PAYMENT",
-          "BANK_LIQUIDATION_PAYMENT"
+          "BANK_LIQUIDATION_PAYMENT",
+          "COMPANY_REVENUE",
+          "COMPANY_MATERIAL",
+          "COMPANY_PAYROLL",
+          "COMPANY_QUALITY",
+          "COMPANY_FACTORY_BUILT",
+          "COMPANY_FACTORY_CLOSED",
+          "COMPANY_SEVERANCE",
+          "COMPANY_FINE_PAID",
+          "COMPANY_FINE_RECEIVED",
+          "COMPANY_TAX",
+          "COMPANY_DIVIDEND",
+          "COMPANY_DEBT_RAISED",
+          "COMPANY_DEBT_PAID",
+          "COMPANY_CAPITAL_OUT",
+          "COMPANY_CAPITAL_IN",
+          "DEBENTURE_CLAIM_PAYMENT"
         ],
         "title": "CashflowEventType"
       },
@@ -34039,7 +34060,9 @@
           "LCI",
           "LCA",
           "Tesouro Direto",
-          "Conta em dólar"
+          "Conta em dólar",
+          "Debênture",
+          "Debênture incentivada"
         ],
         "title": "FixedIncomeType"
       },
@@ -48622,6 +48645,10 @@
           "BANK_STOCK",
           "BANK_BROKE",
           "BANK_RISK",
+          "COMPANY_STOCK",
+          "COMPANY_BROKE",
+          "DEBENTURE_GRADE",
+          "DEBENTURE_DEFAULT",
           "STATE_COMPANY_FOUNDED",
           "STATE_PRIVATIZATION_OPENED",
           "STATE_PRIVATIZATION_CLOSED",

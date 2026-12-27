@@ -10,6 +10,8 @@ class FixedIncomeType(Enum):
     LCA = "LCA"
     TESOURO_DIRETO = "Tesouro Direto"
     DOLLAR_ACCOUNT = "Conta em dólar"
+    DEBENTURE = "Debênture"
+    INCENTIVIZED_DEBENTURE = "Debênture incentivada"
 
 
 class RateIndexType(Enum):
@@ -128,6 +130,11 @@ class CashflowEventType(Enum):
     BANK_MAKER_SUBSCRIPTION = "BANK_MAKER_SUBSCRIPTION"
     BANK_SUBSCRIPTION = "BANK_SUBSCRIPTION"
     BANK_BUYBACK = "BANK_BUYBACK"
+    # Ações da empresa de um jogador, com as mesmas quatro pernas das do banco
+    COMPANY_OFFER_PROCEEDS = "COMPANY_OFFER_PROCEEDS"
+    COMPANY_MAKER_SUBSCRIPTION = "COMPANY_MAKER_SUBSCRIPTION"
+    COMPANY_SUBSCRIPTION = "COMPANY_SUBSCRIPTION"
+    COMPANY_BUYBACK = "COMPANY_BUYBACK"
     # Ajustes do console do modo debug
     DEBUG_DEPOSIT = "DEBUG_DEPOSIT"
     DEBUG_WITHDRAW = "DEBUG_WITHDRAW"
@@ -154,6 +161,26 @@ class CashflowEventType(Enum):
     # O que quem aplicou num banco quebrado recebe: a garantia do FGC e a parte no rateio
     BANK_FGC_PAYMENT = "BANK_FGC_PAYMENT"
     BANK_LIQUIDATION_PAYMENT = "BANK_LIQUIDATION_PAYMENT"
+    # O mês da empresa de um jogador: a venda, os custos, as fábricas, as multas dos
+    # contratos, o imposto, o lucro pago aos sócios e a dívida captada e paga
+    COMPANY_REVENUE = "COMPANY_REVENUE"
+    COMPANY_MATERIAL = "COMPANY_MATERIAL"
+    COMPANY_PAYROLL = "COMPANY_PAYROLL"
+    COMPANY_QUALITY = "COMPANY_QUALITY"
+    COMPANY_FACTORY_BUILT = "COMPANY_FACTORY_BUILT"
+    COMPANY_FACTORY_CLOSED = "COMPANY_FACTORY_CLOSED"
+    COMPANY_SEVERANCE = "COMPANY_SEVERANCE"
+    COMPANY_FINE_PAID = "COMPANY_FINE_PAID"
+    COMPANY_FINE_RECEIVED = "COMPANY_FINE_RECEIVED"
+    COMPANY_TAX = "COMPANY_TAX"
+    COMPANY_DIVIDEND = "COMPANY_DIVIDEND"
+    COMPANY_DEBT_RAISED = "COMPANY_DEBT_RAISED"
+    COMPANY_DEBT_PAID = "COMPANY_DEBT_PAID"
+    # O aporte do dono na empresa: sai do caixa pessoal e entra no dela
+    COMPANY_CAPITAL_OUT = "COMPANY_CAPITAL_OUT"
+    COMPANY_CAPITAL_IN = "COMPANY_CAPITAL_IN"
+    # O que o credor recebe de uma debênture em calote
+    DEBENTURE_CLAIM_PAYMENT = "DEBENTURE_CLAIM_PAYMENT"
 
     @property
     def sign(self) -> int:
@@ -244,6 +271,10 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.BANK_MAKER_SUBSCRIPTION: 1,
     CashflowEventType.BANK_SUBSCRIPTION: -1,
     CashflowEventType.BANK_BUYBACK: -1,
+    CashflowEventType.COMPANY_OFFER_PROCEEDS: 1,
+    CashflowEventType.COMPANY_MAKER_SUBSCRIPTION: 1,
+    CashflowEventType.COMPANY_SUBSCRIPTION: -1,
+    CashflowEventType.COMPANY_BUYBACK: -1,
     CashflowEventType.DEBUG_DEPOSIT: 1,
     CashflowEventType.DEBUG_WITHDRAW: -1,
     CashflowEventType.SOVEREIGN_FUND_CONTRIBUTION: 1,
@@ -262,6 +293,22 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.BANK_CAPITAL_IN: 1,
     CashflowEventType.BANK_FGC_PAYMENT: 1,
     CashflowEventType.BANK_LIQUIDATION_PAYMENT: 1,
+    CashflowEventType.COMPANY_REVENUE: 1,
+    CashflowEventType.COMPANY_MATERIAL: -1,
+    CashflowEventType.COMPANY_PAYROLL: -1,
+    CashflowEventType.COMPANY_QUALITY: -1,
+    CashflowEventType.COMPANY_FACTORY_BUILT: -1,
+    CashflowEventType.COMPANY_FACTORY_CLOSED: 1,
+    CashflowEventType.COMPANY_SEVERANCE: -1,
+    CashflowEventType.COMPANY_FINE_PAID: -1,
+    CashflowEventType.COMPANY_FINE_RECEIVED: 1,
+    CashflowEventType.COMPANY_TAX: -1,
+    CashflowEventType.COMPANY_DIVIDEND: -1,
+    CashflowEventType.COMPANY_DEBT_RAISED: 1,
+    CashflowEventType.COMPANY_DEBT_PAID: -1,
+    CashflowEventType.COMPANY_CAPITAL_OUT: -1,
+    CashflowEventType.COMPANY_CAPITAL_IN: 1,
+    CashflowEventType.DEBENTURE_CLAIM_PAYMENT: 1,
 }
 
 # Os lançamentos que a operação alavancada de um ativo grava; o livro dela se refaz deles
@@ -314,6 +361,8 @@ CASHFLOW_TYPES_WITH_QUANTITY = frozenset(
         CashflowEventType.FUND_BUYBACK,
         CashflowEventType.BANK_SUBSCRIPTION,
         CashflowEventType.BANK_BUYBACK,
+        CashflowEventType.COMPANY_SUBSCRIPTION,
+        CashflowEventType.COMPANY_BUYBACK,
     }
 )
 
@@ -576,11 +625,15 @@ class AssetClass(Enum):
     FUND = "FUND"
     # Ação do banco de um jogador
     BANK = "BANK"
+    # Ação da empresa de um jogador
+    COMPANY = "COMPANY"
 
     @property
     def tax_class(self) -> "AssetClass":
-        """A classe cujas regras de imposto o papel segue: a ação de banco é ação."""
-        return AssetClass.STOCK if self is AssetClass.BANK else self
+        """A classe cujas regras de imposto o papel segue: a ação de banco e a de empresa de jogador são ações."""
+        if self in (AssetClass.BANK, AssetClass.COMPANY):
+            return AssetClass.STOCK
+        return self
 
     @property
     def fractional(self) -> bool:
@@ -599,7 +652,9 @@ class AssetClass(Enum):
 
 
 # As classes do papel das entidades de jogador: nascem na partida, sem série no mercado real
-VENTURE_ASSET_CLASSES = frozenset({AssetClass.FUND, AssetClass.BANK})
+VENTURE_ASSET_CLASSES = frozenset(
+    {AssetClass.FUND, AssetClass.BANK, AssetClass.COMPANY}
+)
 
 
 class SimulationStatus(Enum):
@@ -905,13 +960,14 @@ class PlayerGrouping(Enum):
 
 
 class PlayerKind(Enum):
-    """Quem está por trás de um jogador da partida: uma pessoa, um bot, uma gestora, um banco ou o Fundo Soberano."""
+    """Quem está por trás de um jogador da partida: uma pessoa, um bot, uma gestora, um banco, uma empresa ou o Fundo Soberano."""
 
     HUMAN = "HUMAN"
     BOT = "BOT"
     FUND = "FUND"
     SOVEREIGN_FUND = "SOVEREIGN_FUND"
     BANK = "BANK"
+    COMPANY = "COMPANY"
 
 
 # A pessoa é o único jogador com usuário (conta)
@@ -920,7 +976,7 @@ PLAYER_KINDS_WITH_USER = frozenset({PlayerKind.HUMAN})
 # O bot é o único jogador com apelido próprio; o da pessoa mora no usuário
 PLAYER_KINDS_WITH_OWN_NICKNAME = frozenset({PlayerKind.BOT})
 
-# Os jogadores que têm cor, equipe e partido; a gestora, o banco e o Fundo Soberano não têm
+# Os jogadores que têm cor, equipe e partido; a gestora, o banco, a empresa e o Fundo Soberano não têm
 PLAYER_KINDS_WITH_COLOR = frozenset({PlayerKind.HUMAN, PlayerKind.BOT})
 
 
@@ -967,6 +1023,40 @@ class BigBank(StrEnum):
     XP = "XP"
     PAN = "Banco Pan"
     PICPAY = "PicPay"
+
+
+class DebentureKind(Enum):
+    """A debênture comum, que paga IR, e a incentivada, isenta, só de infraestrutura."""
+
+    COMMON = "COMMON"
+    INCENTIVIZED = "INCENTIVIZED"
+
+
+class CompanySector(Enum):
+    """O setor em que a empresa de um jogador opera."""
+
+    RETAIL = "RETAIL"
+    BUILDER = "BUILDER"
+    EXPORTER = "EXPORTER"
+    INDUSTRY = "INDUSTRY"
+
+
+class CompanySalesLimit(Enum):
+    """O que segurou a venda da empresa no mês: a procura, a fábrica ou o caixa."""
+
+    DEMAND = "DEMAND"
+    CAPACITY = "CAPACITY"
+    CASH = "CASH"
+
+
+class SupplyContractStatus(Enum):
+    """Em que pé está o contrato de fornecimento entre duas empresas."""
+
+    PROPOSED = "PROPOSED"
+    ACTIVE = "ACTIVE"
+    REFUSED = "REFUSED"
+    FINISHED = "FINISHED"
+    BROKEN = "BROKEN"
 
 
 class PreparationKind(Enum):
@@ -1951,6 +2041,11 @@ class NewsType(Enum):
     BANK_STOCK = "BANK_STOCK"
     BANK_BROKE = "BANK_BROKE"
     BANK_RISK = "BANK_RISK"
+    # A bolsa e a quebra da empresa de um jogador; a nota e o calote de uma debênture
+    COMPANY_STOCK = "COMPANY_STOCK"
+    COMPANY_BROKE = "COMPANY_BROKE"
+    DEBENTURE_GRADE = "DEBENTURE_GRADE"
+    DEBENTURE_DEFAULT = "DEBENTURE_DEFAULT"
     STATE_COMPANY_FOUNDED = "STATE_COMPANY_FOUNDED"
     STATE_PRIVATIZATION_OPENED = "STATE_PRIVATIZATION_OPENED"
     STATE_PRIVATIZATION_CLOSED = "STATE_PRIVATIZATION_CLOSED"

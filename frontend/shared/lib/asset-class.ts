@@ -9,6 +9,7 @@ export const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
   CRYPTO: "Cripto",
   FUND: "Cotas de gestoras",
   BANK: "Ações de banco",
+  COMPANY: "Ações de empresa de jogador",
 };
 
 /** Os tipos de renda variável na ordem em que as telas os listam. */
