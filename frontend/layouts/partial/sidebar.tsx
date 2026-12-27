@@ -51,6 +51,7 @@ const NAV_GROUPS: NavItem["group"][] = [
   "Governo & Política",
   "Gestoras",
   "Banco",
+  "Empresas",
   "Vida e profissão",
   "Ferramentas",
 ];
