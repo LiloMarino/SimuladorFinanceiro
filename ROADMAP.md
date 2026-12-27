@@ -44,14 +44,13 @@
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F506**](#f506) | Feature | Calote da debênture e bots na compra | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (41 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -94,6 +93,7 @@
 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 | — | — | — | ✅ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 | — | — | — | ✅ |
 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 | — | — | — | ✅ |
+| [**F506**](#f506) | Feature | Calote da debênture e bots na compra | M33 · 5.5 | — | — | — | ✅ |
 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
@@ -110,7 +110,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 9/18 concluídos
+> **Progresso:** 10/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -121,7 +121,7 @@
 | 5 | [**F498**](#f498) | Docs | Debêntures na documentação | — | ⏳ Pendente |
 | 6 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | ✅ Concluído |
 | 7 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | — | ✅ Concluído |
-| 8 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | [F455](#f455) | ⏳ Pendente |
+| 8 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | — | ✅ Concluído |
 | 9 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | — | ✅ Concluído |
 | 10 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | — | ✅ Concluído |
 | 11 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | — | ✅ Concluído |
@@ -169,9 +169,9 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
-| [**F506**](#f506) | Feature | Calote da debênture e bots na compra | M33 · 5.5 · 8º | 2 | Médio | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 · 12º | 0 | Médio | Alto | ⏳ |
 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 · 13º | 1 | Médio | Alto | ⏳ |
+| [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 · 14º | 1 | Médio | Alto | ⏳ |
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 · 15º | 0 | Médio | Alto | ⏳ |
 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 · 16º | 0 | Médio | Médio | ⏳ |
 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 · 17º | 1 | Médio | Alto | ⏳ |
@@ -199,7 +199,6 @@
 | **F502** | Feature | Ações, dívida e quebra na tela da empresa | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
 | **F503** | Feature | Ranking por setor e conquistas das empresas | N23, N15 | D31 | M33 · 5.5 | [F496](#f496) | Médio | Baixo | Médio | Médio |
 | **F504** | Feature | Decisão do bot empresário e docs das empresas | N8, N23, N41 | D29, D31 | M33 · 5.5 | [F496](#f496) | Médio | Médio | Alto | Alto |
-| **F506** | Feature | Calote da debênture e bots na compra | N41 | D29, D32 | M33 · 5.5 | [F455](#f455) | Médio | Médio | Alto | Alto |
 | **F508** | Feature | Empresa emite debênture e pode quebrar devendo | N23, N41 | D31, D32 | M33 · 5.5 | [F454](#f454), [F506](#f506) | Médio | Médio | Alto | Alto |
 | **F509** | Feature | Ações da empresa na bolsa e assembleia | N23, N41 | D31 | M33 · 5.5 | [F507](#f507) | Médio | Médio | Alto | Alto |
 | **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504) | Médio | Baixo | Alto | Alto |
@@ -334,18 +333,6 @@ A aba Contratos da empresa, para a indústria, o varejo e a construtora. A expor
 
 **Frente:** nuvem. Branch `web/company-manager`, a partir de `web/company-engine`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
-<a id="f506"></a>
-**F506 — Calote da debênture, escolha do credor e bots na compra.** Serve N41.
-
-**Decidido.**
-- **O calote avisa antes:** só empresa em CCC pode dar calote, com chance mensal que cresce na recessão. A nota cai antes, o título desvaloriza, e o jogador decide vender com perda ou segurar.
-- **Depois do calote, o credor escolhe:** 20% do valor na hora, numa oferta que vale 1 mês, ou esperar 12 meses pelo acordo, que paga de 10% a 70%, com média de 40%. Exemplo: R$ 10 mil viram R$ 2 mil hoje ou algo entre R$ 1 mil e R$ 7 mil em um ano. Sem FGC.
-- Os bots compram até 20% de cada emissão, só de nota BBB para cima, e vendem quando a nota passa disso. A gestora entra no calote como qualquer credor.
-
-**Plano.** O sorteio na virada do mês, com a semente da partida; o crédito no molde de `banks/estate.py`; a mesa dos bots no molde de `BotDesk`; manchetes de nota rebaixada e de calote no jornal, deixando claro que é um acontecimento da partida; aviso a quem tem o título.
-
-**Aceite:** a oferta à vista paga 20% exatos e some depois do prazo; o acordo sai no dia certo; fechar e abrir a partida no meio da espera dá o mesmo resultado; a soma do dinheiro fecha; o bot não passa de 20%.
-
 <a id="f508"></a>
 **F508 — Empresa emite debênture e pode quebrar devendo.** Serve N23 e N41.
 
@@ -465,6 +452,7 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 |
 | **F500** | Feature | Telas da empresa e a expansão no lobby | N23, N41, N15 | D31 | M33 · 5.5 |
 | **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 |
+| **F506** | Feature | Calote da debênture e bots na compra | N41 | D29, D32 | M33 · 5.5 |
 | **F507** | Feature | Contratos de fornecimento entre empresas | N23, N41 | D31 | M33 · 5.5 |
 
 <a id="f454"></a>
@@ -660,6 +648,18 @@ Reúne num card só o que toca o banco de dados, para as frentes seguintes acres
 **Enums do Postgres:** `player_kind` e classe de ativo da empresa, o tipo de renda fixa da debênture, os lançamentos de caixa das duas partes e as conquistas novas (primeira empresa, líder do setor, ano de recessão sem prejuízo e debênture quitada).
 
 **Aceite:** a migration sobe sobre o banco da 5.4 e sobre um banco vazio, e os dois terminam com o mesmo schema; a partida salva da 5.4 abre igual.
+
+<a id="f506"></a>
+**F506 — Calote da debênture, escolha do credor e bots na compra.** Serve N41.
+
+**Decidido.**
+- **O calote avisa antes:** só empresa em CCC pode dar calote, com chance mensal que cresce na recessão. A nota cai antes, o título desvaloriza, e o jogador decide vender com perda ou segurar.
+- **Depois do calote, o credor escolhe:** 20% do valor na hora, numa oferta que vale 1 mês, ou esperar 12 meses pelo acordo, que paga de 10% a 70%, com média de 40%. Exemplo: R$ 10 mil viram R$ 2 mil hoje ou algo entre R$ 1 mil e R$ 7 mil em um ano. Sem FGC.
+- Os bots compram até 20% de cada emissão, só de nota BBB para cima, e vendem quando a nota passa disso. A gestora entra no calote como qualquer credor.
+
+**Plano.** O sorteio na virada do mês, com a semente da partida; o crédito no molde de `banks/estate.py`; a mesa dos bots no molde de `BotDesk`; manchetes de nota rebaixada e de calote no jornal, deixando claro que é um acontecimento da partida; aviso a quem tem o título.
+
+**Aceite:** a oferta à vista paga 20% exatos e some depois do prazo; o acordo sai no dia certo; fechar e abrir a partida no meio da espera dá o mesmo resultado; a soma do dinheiro fecha; o bot não passa de 20%.
 
 <a id="f507"></a>
 **F507 — Contratos de fornecimento entre empresas.** Serve N23 e N41.
