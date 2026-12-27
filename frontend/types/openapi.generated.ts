@@ -3682,7 +3682,7 @@ export interface paths {
         get?: never;
         /**
          * Votar na assembleia
-         * @description O cotista vota a favor ou contra a pauta, e muda o voto até o fim da votação. O peso é o das cotas dele no fechamento do último pregão. Na troca de gestor o gestor não vota e as cotas dele contam contra; no aumento de taxa o gestor e os co-gestores não votam e não pesam, e os bots e o formador de mercado votam pelo desempenho. Cada pauta tem a sua votação.
+         * @description O cotista vota a favor ou contra a pauta, e muda o voto até o fim da votação. O peso é o das cotas dele no fechamento do último pregão. Na troca de gestor o gestor não vota e as cotas dele contam contra, e os co-gestores votam como qualquer cotista; no aumento de taxa o gestor e os co-gestores não votam e não pesam, e os bots e o formador de mercado votam pelo desempenho. Cada pauta tem a sua votação.
          */
         put: operations["vote_fund_assembly_api_funds__fund_id__assembly_vote_put"];
         post?: never;

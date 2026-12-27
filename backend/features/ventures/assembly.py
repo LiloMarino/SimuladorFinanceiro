@@ -196,12 +196,12 @@ class ReplaceManager[V: Venture, A: VentureAssemblyDTO](AgendaRules[V, A]):
         return player_id != venture.terms.manager_player_id
 
     def refusal(self, venture: V, player_id: int) -> str | None:
-        rules = self._assemblies.market.rules
-        if player_id not in rules.operators(venture):
+        if self.can_vote(venture, player_id):
             return None
-        manager = rules.words.manager
+        words = self._assemblies.market.rules.words
+        manager = words.manager
         return (
-            f"{manager.the.capitalize()} não vota: as {rules.words.quotas} "
+            f"{manager.the.capitalize()} não vota: as {words.quotas} "
             f"del{'a' if manager.feminine else 'e'} contam contra"
         )
 

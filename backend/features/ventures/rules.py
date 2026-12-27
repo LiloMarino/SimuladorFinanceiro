@@ -280,10 +280,6 @@ class VentureRules[V: Venture](Protocol):
         """O motivo do tipo para não recomprar agora; nulo sem impedimento."""
         ...
 
-    def operators(self, venture: V, /) -> Sequence[int]:
-        """Os ids de quem opera a carteira da entidade: o principal e os auxiliares."""
-        ...
-
     def agendas(self) -> Mapping[FundAssemblyAgenda, AgendaRules[V, Any]]:
         """As pautas do tipo, além da troca de comando."""
         ...

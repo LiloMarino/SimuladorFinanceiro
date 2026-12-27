@@ -378,6 +378,22 @@ def test_only_shareholders_vote_and_the_manager_never_does(memory: MemoryFunds):
     assert setup.book.get(TICKER).assembly_votes[SWAP][BETO.id] is False
 
 
+def test_the_comanager_votes_the_swap_as_any_shareholder(memory: MemoryFunds):
+    setup = _assemblable(memory)
+    _comanage(setup, BETO)
+    setup.book.convene_assembly(TICKER, ANA, None)
+    fund = setup.book.get(TICKER)
+    assemblies = setup.book.market.assemblies
+    before = assemblies.score(fund, SWAP)
+    quotas = assemblies.holdings(fund)[BETO.id]
+
+    setup.book.cast_assembly_vote(TICKER, SWAP, BETO, True)
+    assert assemblies.score(fund, SWAP).in_favor == before.in_favor + quotas
+
+    setup.book.cast_assembly_vote(TICKER, SWAP, BETO, False)
+    assert assemblies.score(fund, SWAP).against == before.against + quotas
+
+
 def test_voting_needs_an_open_vote(memory: MemoryFunds):
     setup = _assemblable(memory)
 

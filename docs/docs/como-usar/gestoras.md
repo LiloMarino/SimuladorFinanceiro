@@ -92,7 +92,7 @@ A aba **Assembleia** reúne as votações e o cartão **Convocar uma votação**
 
 ### Troca de gestor pela assembleia
 
-Quem tem 10% das cotas ou mais convoca pelo botão **Convocar**, indicando quem assume: ele mesmo ou um aliado jogador (bots não entram). Se for um aliado, ele tem 5 pregões para aceitar o convite. O gestor não vota, e as cotas dele contam contra. O gestor afastado vira cotista comum, perde a operação e as taxas futuras, e só pode fundar outra gestora depois de 6 meses. Cada gestora tem no máximo uma assembleia de troca a cada 3 meses. Do convite ao resultado a gestora não emite cotas, e a recompra segue liberada: é a defesa do gestor, porque as cotas recompradas saem do total e do placar.
+Quem tem 10% das cotas ou mais convoca pelo botão **Convocar**, indicando quem assume: ele mesmo ou um aliado jogador (bots não entram). Se for um aliado, ele tem 5 pregões para aceitar o convite. O gestor não vota, e as cotas dele contam contra; o co-gestor com cotas vota como qualquer cotista. O gestor afastado vira cotista comum, perde a operação e as taxas futuras, e só pode fundar outra gestora depois de 6 meses. Cada gestora tem no máximo uma assembleia de troca a cada 3 meses. Do convite ao resultado a gestora não emite cotas, e a recompra segue liberada: é a defesa do gestor, porque as cotas recompradas saem do total e do placar.
 
 ### Aumento de taxa
 
