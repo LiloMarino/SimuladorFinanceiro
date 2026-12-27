@@ -57,6 +57,12 @@ describe("pendingTarget", () => {
     expect(pendingTarget(item)).toEqual({ label: "Votar", to: "/funds/7?tab=assembly" });
   });
 
+  it("leva a proposta de contrato à aba Contratos da empresa que recebeu", () => {
+    const item = pending({ type: "SUPPLY_CONTRACT_PROPOSAL", key: "SUPPLY_CONTRACT_PROPOSAL:3" });
+
+    expect(pendingTarget(item)).toEqual({ label: "Responder", to: "/companies/3?tab=contracts" });
+  });
+
   it("leva o convite de co-gestor à página da gestora", () => {
     const item = pending({ type: "COMANAGER_INVITE", key: "COMANAGER_INVITE:4" });
 

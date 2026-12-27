@@ -45,6 +45,11 @@ const TARGETS: Record<PendingType, (item: Pending) => PendingTarget> = {
   DIRECTED_ISSUANCE_OFFER: (item) => ({ label: "Responder", to: fundLink(item, "/funds") }),
   // A chave do aviso é "FUND_DISTRIBUTION_SHORT_CASH:<id da gestora>"
   FUND_DISTRIBUTION_SHORT_CASH: (item) => ({ label: "Ver rendimento", to: `/funds/${item.key.split(":")[1]}` }),
+  // A chave da proposta é "SUPPLY_CONTRACT_PROPOSAL:<id da empresa que recebeu>"
+  SUPPLY_CONTRACT_PROPOSAL: (item) => ({
+    label: "Responder",
+    to: `/companies/${item.key.split(":")[1]}?tab=contracts`,
+  }),
 };
 
 export function pendingTarget(item: Pending): PendingTarget {
