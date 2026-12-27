@@ -18,7 +18,7 @@ type CashFieldProps = {
   disabled?: boolean;
 };
 
-/** Dinheiro da carteira pessoal que vai para o banco. */
+/** Dinheiro da carteira pessoal que vai para o banco ou a empresa. */
 export function CashField({ id, label, value, onChange, cash, error, note, disabled }: CashFieldProps) {
   const refusal = amountOf(value) > Number(cash) ? "Passa do seu caixa." : error;
 
