@@ -39,9 +39,9 @@ from backend.features.banks.rules import (
     MAX_PLAYER_RESERVE,
     PLAYER_RESERVE_STEP,
     PRODUCTS,
-    ROE_MONTHS,
 )
 from backend.features.ventures.room_money import STORED
+from backend.features.ventures.shares import ROE_MONTHS
 
 if TYPE_CHECKING:
     from backend.features.banks.book import Bank, BankBook

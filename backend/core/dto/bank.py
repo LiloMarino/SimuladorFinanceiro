@@ -13,14 +13,11 @@ from backend.core.dto.base import BaseDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.fund import (
     FundBuybackPreviewDTO,
-    FundHolderDTO,
-    FundInvestorMoneyDTO,
-    FundIssuanceStatusDTO,
-    FundOfferBuyerDTO,
-    VentureAssemblyPanelDTO,
+    VentureOfferPreviewDTO,
+    VentureShareRulesDTO,
+    VentureSharesDTO,
 )
 from backend.core.dto.venture import (
-    FundBuybackDTO,
     VentureDTO,
     VentureIssuancePreviewDTO,
 )
@@ -507,84 +504,20 @@ class BankHistoryDTO(BaseDTO):
 # ==================
 
 
-class BankShareRulesDTO(BaseDTO):
+class BankShareRulesDTO(VentureShareRulesDTO):
     """Os prazos da venda de ações e os números da conta do preço, que a tela explica."""
 
-    offer_sessions: int
-    preference_sessions: int
-    leftover_sessions: int
-    # Prêmio = fator x (retorno sobre o patrimônio - SELIC), até o limite para cima ou para baixo
-    premium_factor: Decimal
-    premium_limit: Decimal
-    # Com menos meses fechados que isto, o prêmio é zero
-    premium_min_months: int
 
-
-class BankSharesDTO(BaseDTO):
+class BankSharesDTO(VentureSharesDTO):
     """As ações de um banco como quem consulta as vê."""
 
-    id: int
-    ticker: str
-    name: str
-    owner_player_id: int
-    owner: str
-    # Até quando o banco segue no automático porque o dono governa; nulo fora disso
-    frozen_until: date | None
     basel: Decimal | None
-    # As ações em circulação e o patrimônio por ação
-    quotas: Decimal
-    nav: Decimal | None
-    # O último preço da bolsa e o preço de referência do dia; nulos com a ação fora da bolsa
-    price: Decimal | None
-    reference_price: Decimal | None
-    # Quanto cada ação nova custa ao dono que aporta hoje (nulo sem patrimônio por ação) e
-    # quanto cada real aportado soma a esse preço
-    contribution_price: Decimal | None
-    contribution_step: Decimal
-    # A conta do prêmio: o retorno anualizado sobre o patrimônio (nulo com poucos meses
-    # fechados), os meses que entram nele, a SELIC do ano e o prêmio sobre o patrimônio
-    roe: Decimal | None
-    roe_months: int
-    selic: Decimal
-    premium: Decimal
     rules: BankShareRulesDTO
-    holders: list[FundHolderDTO]
-    my_quotas: Decimal
-    # A oferta de abertura; tudo nulo antes de o banco abrir o capital
-    listed_on: date | None
-    offer_quotas: Decimal | None
-    offer_sold: Decimal | None
-    offer_price: Decimal | None
-    offer_raised: Decimal | None
-    offer_session: int | None
-    offer_ends_on: date | None
-    offer_closed_on: date | None
-    # Quem comprou na oferta em andamento
-    offer_buyers: list[FundOfferBuyerDTO] | None
-    issuance: FundIssuanceStatusDTO | None
-    buyback: FundBuybackDTO | None
-    # Até quanto uma recompra gasta hoje
-    buyback_room: Decimal
-    investor_money: FundInvestorMoneyDTO
-    assembly: VentureAssemblyPanelDTO
 
 
-class BankOfferPreviewDTO(BaseDTO):
+class BankOfferPreviewDTO(VentureOfferPreviewDTO):
     """O que abrir o capital com `quotas` ações novas faz."""
 
-    quotas: Decimal
-    # O patrimônio por ação de hoje: o preço fixo da oferta
-    price: Decimal
-    # Se a sala comprar tudo, o que entra pelas ações dela, já sem a comissão
-    raised: Decimal
-    commission: Decimal
-    # O que o formador de mercado subscreve no dia da abertura
-    maker_quotas: Decimal
-    maker_raised: Decimal
-    total_after: Decimal
-    share_now: Decimal
-    share_after: Decimal
-    keeps_control_after: bool
     # A Basileia de hoje, a do dia da abertura e a com a oferta toda vendida
     basel: Decimal | None
     basel_on_opening: Decimal | None

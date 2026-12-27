@@ -59,17 +59,21 @@ from backend.core.dto.campaign import (
 from backend.core.dto.candle import CandleDTO, MarketQuoteDTO
 from backend.core.dto.company import (
     COMPANY_TICKER_PATTERN,
+    CompanyBuybackPreviewDTO,
     CompanyContractsDTO,
     CompanyContributionRequest,
     CompanyContributionResponse,
     CompanyDTO,
     CompanyFoundRequest,
     CompanyHistoryDTO,
+    CompanyIssuancePreviewDTO,
+    CompanyOfferPreviewDTO,
     CompanyPanelDTO,
     CompanyPlanDTO,
     CompanyPlanPreviewDTO,
     CompanyPlanRequest,
     CompanyRoomDTO,
+    CompanySharesDTO,
     CompanySummaryDTO,
     SupplyContractRequest,
 )
@@ -421,6 +425,7 @@ from backend.features.banks import views as bank_views
 from backend.features.banks.book import Bank, BankBook
 from backend.features.banks.ranking import credit_ranking
 from backend.features.companies import contracts as supply_ledger
+from backend.features.companies import share_views as company_share_views
 from backend.features.companies import views as company_views
 from backend.features.companies.book import Company, CompanyBook
 from backend.features.companies.rules import CONTRACT_MONTHS
@@ -925,8 +930,10 @@ class Simulation:
             else None
         )
 
-        # O dinheiro dos investidores de fora da sala é um só na partida, para gestoras e bancos
+        # O dinheiro dos investidores de fora da sala é um só na partida, para gestoras, bancos
+        # e empresas
         banking = settings.bank_enabled and backtest is None
+        companying = settings.company_enabled and backtest is None
         funds_pooled = settings.funds_enabled and settings.fund_investor_pool_enabled
         investor_pool = (
             InvestorPool(
@@ -934,9 +941,16 @@ class Simulation:
                 self._invested_by_player,
                 self._nominal_growth,
                 lambda: selic_income_share(self._engine.current_date),
-                lambda: self._banks is not None and self._banks.has_listed_bank(),
+                lambda: (
+                    self._banks.market.listed_count if self._banks is not None else 0
+                ),
+                lambda: (
+                    self._companies.market.listed_count
+                    if self._companies is not None
+                    else 0
+                ),
             )
-            if funds_pooled or banking
+            if funds_pooled or banking or companying
             else None
         )
 
@@ -1031,9 +1045,11 @@ class Simulation:
                 invested=self._invested_by_player,
                 macro=self._macro,
                 fund_accounts=lambda: self._funds.client_ids if self._funds else [],
+                investor_pool=required(investor_pool),
+                grows_investor_pool=not funds_pooled and not banking,
                 publish=lambda day, headline: news.publish(settings.id, day, headline),
             )
-            if settings.company_enabled and backtest is None
+            if companying
             else None
         )
         if self._banks is not None:
@@ -1190,6 +1206,11 @@ class Simulation:
             and self._engine.asset_class(order.ticker) is AssetClass.BANK
         ):
             self._notify_banks_update()
+        if (
+            self._companies is not None
+            and self._engine.asset_class(order.ticker) is AssetClass.COMPANY
+        ):
+            self._notify_companies_update()
 
     def _ensure_can_submit(self, order: Order, by_policy: bool) -> None:
         """Quem pode pôr a ordem no ativo: o jogador com a boleta liberada, no papel que ainda negocia."""
@@ -2525,32 +2546,46 @@ class Simulation:
         EventManager.flush()
         self._notify_banks_update()
 
-    def _bank_assembly_pending(self, player: PlayerDTO) -> list[PendingDTO]:
-        """O convite para comandar um banco e as votações de troca de dono que esperam
-        o jogador."""
-        if self._banks is None:
-            return []
-        assemblies = self._banks.market.assemblies
-        names = assemblies.nicknames()
-        invites = [
-            registry.pending(
+    def _share_assembly_pending(self, player: PlayerDTO) -> list[PendingDTO]:
+        """O convite para comandar um banco ou uma empresa e as votações de troca de dono que
+        esperam o jogador."""
+        books = (
+            (
+                self._banks,
                 PendingType.BANK_ASSEMBLY_INVITE,
-                f"{names.get(invite.convener_player_id, '?')} convoca a assembleia da {bank.ticker} e indica você para o comando · responda até {invite.ends_on:%d/%m}",
-                ref=str(bank.terms.id),
-                title=f"Convite para comandar a {bank.ticker}",
-            )
-            for bank, invite in assemblies.invites_for(player)
-        ]
-        votes = [
-            registry.pending(
                 PendingType.BANK_ASSEMBLY_VOTE,
-                f"Troca de dono na {bank.ticker} · vote até {assembly.ends_on:%d/%m}",
-                ref=str(bank.terms.id),
-                title=f"Votação na {bank.ticker}",
-            )
-            for bank, assembly in assemblies.open_votes_for(player)
-        ]
-        return invites + votes
+            ),
+            (
+                self._companies,
+                PendingType.COMPANY_ASSEMBLY_INVITE,
+                PendingType.COMPANY_ASSEMBLY_VOTE,
+            ),
+        )
+        items: list[PendingDTO] = []
+        for book, invite_type, vote_type in books:
+            if book is None:
+                continue
+            assemblies = book.market.assemblies
+            names = assemblies.nicknames()
+            items += [
+                registry.pending(
+                    invite_type,
+                    f"{names.get(invite.convener_player_id, '?')} convoca a assembleia da {venture.ticker} e indica você para o comando · responda até {invite.ends_on:%d/%m}",
+                    ref=str(venture.terms.id),
+                    title=f"Convite para comandar a {venture.ticker}",
+                )
+                for venture, invite in assemblies.invites_for(player)
+            ]
+            items += [
+                registry.pending(
+                    vote_type,
+                    f"Troca de dono na {venture.ticker} · vote até {assembly.ends_on:%d/%m}",
+                    ref=str(venture.terms.id),
+                    title=f"Votação na {venture.ticker}",
+                )
+                for venture, assembly in assemblies.open_votes_for(player)
+            ]
+        return items
 
     @synchronized
     def preview_bank_offer(
@@ -2939,6 +2974,185 @@ class Simulation:
             company,
             self._company_summary(book, company.terms, player),
             self._current_date,
+        )
+
+    @synchronized
+    def get_company_shares(
+        self, player: PlayerDTO, company_id: int
+    ) -> CompanySharesDTO:
+        """As ações de uma empresa, que qualquer jogador da sala consulta."""
+        book = self._ensure_companies()
+        company = book.market.by_id(company_id)
+        owner_id = company.terms.manager_player_id
+        return company_share_views.shares(
+            book,
+            company,
+            player,
+            self._participants(),
+            repository.player.player_colors(self.settings.id),
+            self._current_date,
+            owner=self._nickname_of(owner_id) or "",
+            frozen_until=self._manager_frozen_until(owner_id),
+        )
+
+    @synchronized
+    def open_company_offer(
+        self, player: PlayerDTO, company_id: int, request: FundOfferRequest
+    ) -> CompanySharesDTO:
+        company = self._managed_company(player, company_id)
+        if company.listed:
+            raise ConflictError("A oferta pública abre uma vez só.")
+        self._ensure_companies().market.offer.open(company, Decimal(request.quotas))
+        EventManager.flush()
+        self._notify_companies_update()
+        return self.get_company_shares(player, company_id)
+
+    @synchronized
+    def close_company_offer(self, player: PlayerDTO, company_id: int) -> None:
+        company = self._managed_company(player, company_id)
+        if company.account.offer_remaining is None:
+            raise ConflictError("A empresa não tem oferta aberta.")
+        self._ensure_companies().market.offer.end(company)
+        EventManager.flush()
+        self._notify_companies_update()
+
+    @synchronized
+    def announce_company_issuance(
+        self, player: PlayerDTO, company_id: int, request: FundIssuanceRequest
+    ) -> FundIssuanceDTO:
+        company = self._managed_company(player, company_id)
+        issuance = self._ensure_companies().market.issuance.announce(
+            company, Decimal(request.quotas)
+        )
+        EventManager.flush()
+        self._notify_companies_update()
+        return issuance
+
+    @synchronized
+    def subscribe_company_issuance(
+        self,
+        player: PlayerDTO,
+        company_id: int,
+        request: FundIssuanceSubscriptionRequest,
+    ) -> None:
+        market = self._ensure_companies().market
+        company = market.by_id(company_id)
+        self._ensure_can_operate(player.client_id)
+        market.issuance.subscribe(company, player, Decimal(request.quotas))
+        EventManager.flush()
+        self._notify_companies_update()
+
+    @synchronized
+    def open_company_buyback(
+        self, player: PlayerDTO, company_id: int, request: FundBuybackRequest
+    ) -> FundBuybackDTO:
+        company = self._managed_company(player, company_id)
+        buyback = self._ensure_companies().market.buyback.open(
+            company, Decimal(request.quantity), request.max_price
+        )
+        EventManager.flush()
+        self._notify_companies_update()
+        return buyback
+
+    @synchronized
+    def cancel_company_buyback(self, player: PlayerDTO, company_id: int) -> None:
+        company = self._managed_company(player, company_id)
+        self._ensure_companies().market.buyback.cancel(company)
+        EventManager.flush()
+        self._notify_companies_update()
+
+    @synchronized
+    def convene_company_assembly(
+        self, player: PlayerDTO, company_id: int, request: FundAssemblyConveneRequest
+    ) -> None:
+        self._ensure_not_eliminated(player)
+        assemblies = self._ensure_companies().market.assemblies
+        company = assemblies.market.by_id(company_id)
+        assemblies.convene(
+            company, player, request.candidate_nickname, self._current_date
+        )
+        self._company_assembly_changed()
+
+    @synchronized
+    def cancel_company_assembly(self, player: PlayerDTO, company_id: int) -> None:
+        assemblies = self._ensure_companies().market.assemblies
+        assemblies.cancel(
+            assemblies.market.by_id(company_id), player, self._current_date
+        )
+        self._company_assembly_changed()
+
+    @synchronized
+    def answer_company_assembly_invite(
+        self, player: PlayerDTO, company_id: int, accept: bool
+    ) -> None:
+        self._ensure_not_eliminated(player)
+        assemblies = self._ensure_companies().market.assemblies
+        assemblies.answer(
+            assemblies.market.by_id(company_id), player, accept, self._current_date
+        )
+        self._company_assembly_changed()
+
+    @synchronized
+    def vote_company_assembly(
+        self, player: PlayerDTO, company_id: int, request: FundAssemblyVoteRequest
+    ) -> None:
+        self._ensure_not_eliminated(player)
+        assemblies = self._ensure_companies().market.assemblies
+        assemblies.vote(
+            assemblies.market.by_id(company_id),
+            request.agenda,
+            player,
+            request.in_favor,
+            self._current_date,
+        )
+        self._company_assembly_changed()
+
+    def _company_assembly_changed(self) -> None:
+        """A assembleia mudou pela ação de um jogador: os convites e as votações que esperam
+        cada um mudam junto."""
+        EventManager.flush()
+        with self.lock:
+            self._cash_feed.pending_changed(
+                [player.client_id for player in self._participants()]
+            )
+        self._notify_companies_update()
+
+    @synchronized
+    def preview_company_offer(
+        self, player: PlayerDTO, company_id: int, quotas: int
+    ) -> CompanyOfferPreviewDTO:
+        company = self._managed_company(player, company_id)
+        return company_share_views.offer_preview(
+            self._ensure_companies(), company, player, Decimal(quotas)
+        )
+
+    @synchronized
+    def preview_company_issuance(
+        self, player: PlayerDTO, company_id: int, quotas: int
+    ) -> CompanyIssuancePreviewDTO:
+        company = self._managed_company(player, company_id)
+        return company_share_views.issuance_preview(
+            self._ensure_companies(), company, player, Decimal(quotas)
+        )
+
+    @synchronized
+    def preview_company_subscription(
+        self, player: PlayerDTO, company_id: int, quotas: int
+    ) -> FundIssuanceSubscriptionPreviewDTO:
+        company = self._ensure_companies().market.by_id(company_id)
+        if company.issuance is None:
+            raise ConflictError("A empresa não tem emissão aberta")
+        return venture_views.subscription_preview(
+            self._engine, company, player, Decimal(quotas)
+        )
+
+    @synchronized
+    def preview_company_buyback(
+        self, player: PlayerDTO, company_id: int, quantity: int, max_price: Decimal
+    ) -> CompanyBuybackPreviewDTO:
+        company = self._managed_company(player, company_id)
+        return company_share_views.buyback_preview(
+            self._ensure_companies(), company, player, Decimal(quantity), max_price
         )
 
     @synchronized
@@ -4033,7 +4247,7 @@ class Simulation:
                         fund.account.client_id, fund=owner
                     )
         items += self._strategies.pending(player)
-        items += self._bank_assembly_pending(player)
+        items += self._share_assembly_pending(player)
         items += self._supply_proposal_pending(player)
         if self._funds is not None:
             items += [
@@ -4818,7 +5032,12 @@ class Simulation:
         if self._banks is not None:
             with metrics.measure("engine", ENGINE_BANKS):
                 bank_candles = self._banks.on_close(self._current_date)
-        created_candles = [*fund_candles, *bank_candles]
+        company_candles: list[CandleDTO] = []
+        if self._companies is not None:
+            with metrics.measure("engine", ENGINE_COMPANIES):
+                company_candles = self._companies.on_close(self._current_date)
+        share_candles = [*bank_candles, *company_candles]
+        created_candles = [*fund_candles, *share_candles]
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 created_candles += self._government.close_state_market(
@@ -4855,11 +5074,11 @@ class Simulation:
                 "simulation_update",
                 SimulationTickUpdateEventDTO(current_date=self._current_date).to_json(),
             )
-            # As cotas e as ações de banco listadas andam junto das ações; as estatais seguem só no evento do ativo
+            # As cotas e as ações de banco e de empresa listadas andam junto das ações; as estatais seguem só no evento do ativo
             notify(
                 "stocks_update",
                 StocksUpdateEventDTO(
-                    stocks=[*stocks, *fund_candles, *bank_candles]
+                    stocks=[*stocks, *fund_candles, *share_candles]
                 ).to_json(),
             )
             if self._funds is not None:
@@ -7229,7 +7448,7 @@ class Simulation:
             quote_of(candle, fund=True) for candle in self._listed_fund_candles()
         )
         quotes.extend(
-            quote_of(candle, fund=False) for candle in self._listed_bank_candles()
+            quote_of(candle, fund=False) for candle in self._listed_share_candles()
         )
         return quotes
 
@@ -7239,11 +7458,14 @@ class Simulation:
             return []
         return self._funds.listed_candles(self._current_date)
 
-    def _listed_bank_candles(self) -> list[CandleDTO]:
-        """A última vela de cada ação de banco listada."""
-        if self._banks is None:
-            return []
-        return self._banks.listed_candles(self._current_date)
+    def _listed_share_candles(self) -> list[CandleDTO]:
+        """A última vela de cada ação de banco e de empresa listada."""
+        candles: list[CandleDTO] = []
+        if self._banks is not None:
+            candles += self._banks.listed_candles(self._current_date)
+        if self._companies is not None:
+            candles += self._companies.market.listed_candles(self._current_date)
+        return candles
 
     @synchronized
     def get_stock_details(self, ticker: str) -> StockDetailsDTO | None:
@@ -7268,13 +7490,14 @@ class Simulation:
         if details is None:
             return None
         # A cota no pregão da estreia ainda não tem vela salva: o preço é o da vela plana do motor
-        if (fund is not None or bank is not None) and not details.history:
+        venture = fund or bank or company
+        if venture is not None and not details.history:
             listed = next(
                 (
                     c
                     for c in [
                         *self._listed_fund_candles(),
-                        *self._listed_bank_candles(),
+                        *self._listed_share_candles(),
                     ]
                     if c.ticker == ticker
                 ),

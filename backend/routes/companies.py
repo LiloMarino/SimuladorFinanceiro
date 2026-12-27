@@ -2,7 +2,7 @@
 setores e as ações dela; só o dono vê o painel, muda o plano, abre e fecha fábricas, fecha
 contratos, emite debêntures e opera as ações.
 
-O ranking, a dívida e as ações respondem 501 enquanto o servidor deles não existe."""
+O ranking e a dívida respondem 501 enquanto o servidor deles não existe."""
 
 from decimal import Decimal
 from typing import Annotated
@@ -353,7 +353,7 @@ def issue_company_debentures(
 def get_company_shares(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    return simulation.get_company_shares(player, company_id)
 
 
 @companies_router.post(
@@ -368,7 +368,7 @@ def open_company_offer(
     company_id: CompanyId,
     payload: FundOfferRequest,
 ):
-    raise NotImplementedYetError
+    return simulation.open_company_offer(player, company_id, payload)
 
 
 @companies_router.delete(
@@ -380,7 +380,7 @@ def open_company_offer(
 def close_company_offer(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    simulation.close_company_offer(player, company_id)
 
 
 @companies_router.get(
@@ -395,7 +395,7 @@ def preview_company_offer(
     company_id: CompanyId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    raise NotImplementedYetError
+    return simulation.preview_company_offer(player, company_id, quotas)
 
 
 @companies_router.post(
@@ -411,7 +411,7 @@ def announce_company_issuance(
     company_id: CompanyId,
     payload: FundIssuanceRequest,
 ):
-    raise NotImplementedYetError
+    return simulation.announce_company_issuance(player, company_id, payload)
 
 
 @companies_router.get(
@@ -426,7 +426,7 @@ def preview_company_issuance(
     company_id: CompanyId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    raise NotImplementedYetError
+    return simulation.preview_company_issuance(player, company_id, quotas)
 
 
 @companies_router.post(
@@ -441,7 +441,7 @@ def subscribe_company_issuance(
     company_id: CompanyId,
     payload: FundIssuanceSubscriptionRequest,
 ):
-    raise NotImplementedYetError
+    simulation.subscribe_company_issuance(player, company_id, payload)
 
 
 @companies_router.get(
@@ -456,7 +456,7 @@ def preview_company_subscription(
     company_id: CompanyId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    raise NotImplementedYetError
+    return simulation.preview_company_subscription(player, company_id, quotas)
 
 
 @companies_router.post(
@@ -472,7 +472,7 @@ def open_company_buyback(
     company_id: CompanyId,
     payload: FundBuybackRequest,
 ):
-    raise NotImplementedYetError
+    return simulation.open_company_buyback(player, company_id, payload)
 
 
 @companies_router.delete(
@@ -484,7 +484,7 @@ def open_company_buyback(
 def cancel_company_buyback(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    simulation.cancel_company_buyback(player, company_id)
 
 
 @companies_router.get(
@@ -500,7 +500,7 @@ def preview_company_buyback(
     quantity: Annotated[int, Query(gt=0)],
     max_price: Annotated[Decimal, Query(gt=0, decimal_places=2)],
 ):
-    raise NotImplementedYetError
+    return simulation.preview_company_buyback(player, company_id, quantity, max_price)
 
 
 @companies_router.post(
@@ -515,7 +515,7 @@ def convene_company_assembly(
     company_id: CompanyId,
     payload: FundAssemblyConveneRequest,
 ):
-    raise NotImplementedYetError
+    simulation.convene_company_assembly(player, company_id, payload)
 
 
 @companies_router.delete(
@@ -527,7 +527,7 @@ def convene_company_assembly(
 def cancel_company_assembly(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    simulation.cancel_company_assembly(player, company_id)
 
 
 @companies_router.post(
@@ -539,7 +539,7 @@ def cancel_company_assembly(
 def accept_company_assembly_invite(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    simulation.answer_company_assembly_invite(player, company_id, True)
 
 
 @companies_router.post(
@@ -551,7 +551,7 @@ def accept_company_assembly_invite(
 def refuse_company_assembly_invite(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    simulation.answer_company_assembly_invite(player, company_id, False)
 
 
 @companies_router.put(
@@ -566,4 +566,4 @@ def vote_company_assembly(
     company_id: CompanyId,
     payload: FundAssemblyVoteRequest,
 ):
-    raise NotImplementedYetError
+    simulation.vote_company_assembly(player, company_id, payload)
