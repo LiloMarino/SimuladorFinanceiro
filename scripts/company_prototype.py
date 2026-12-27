@@ -71,30 +71,47 @@ class Future:
     dollar: list[float]
 
 
+# O normal da economia sintética são os pontos neutros dos setores: o desemprego do varejo,
+# o juro real da construtora e o PIB da indústria. No normal, a procura de cada setor é a
+# normal
+NORMAL_UNEMPLOYMENT = float(SECTORS[CompanySector.RETAIL].driver_neutral or 0)
+NORMAL_REAL_RATE = float(SECTORS[CompanySector.BUILDER].driver_neutral or 0)
+NORMAL_GDP = float(SECTORS[CompanySector.INDUSTRY].driver_neutral or 0)
+NORMAL_IPCA = 0.045
+
+
 def synthetic_future(seed: int, group: str) -> Future:
-    """Um ciclo sorteado: a SELIC e o IPCA voltam ao normal devagar, o PIB anda até um alvo
-    que o juro real e os choques movem, com uma recessão a cada cinco anos em média, o
-    desemprego segue o PIB pela lei de Okun e o dólar anda ao acaso com a inflação."""
+    """Um ciclo sorteado em volta dos pontos neutros dos setores: a SELIC e o IPCA voltam
+    ao normal devagar, o PIB anda até um alvo que o juro real e os choques movem, com uma
+    recessão a cada cinco anos em média, o desemprego segue o PIB pela lei de Okun e o dólar
+    anda ao acaso com a inflação."""
     rng = np.random.default_rng(seed)
-    selic, ipca, gdp, unemployment, dollar = 0.105, 0.045, 0.02, 0.08, 5.0
+    ipca, gdp, unemployment, dollar = NORMAL_IPCA, NORMAL_GDP, NORMAL_UNEMPLOYMENT, 5.0
+    selic = NORMAL_REAL_RATE + ipca
     shock = 0
     rows: list[tuple[float, ...]] = []
     for _ in range(MONTHS):
         rows.append((selic, ipca, gdp, unemployment, dollar))
         if shock == 0 and rng.random() < 1 / 60:
             shock = int(rng.integers(9, 21))
-        aim = 0.02 - 0.4 * (selic - ipca - 0.05) + rng.normal(0, 0.01)
+        aim = NORMAL_GDP - 0.4 * (selic - ipca - NORMAL_REAL_RATE) + rng.normal(0, 0.01)
         if shock:
             aim -= 0.07
             shock -= 1
         gdp = min(0.08, max(-0.06, gdp + 0.25 * (aim - gdp)))
-        unemployment += -0.5 * (gdp - 0.02) / 12 + 0.02 * (0.09 - unemployment)
-        unemployment = min(0.18, max(0.04, unemployment))
-        ipca += 0.06 * (0.045 - ipca) + 0.004 * (gdp - 0.02) + rng.normal(0, 0.003)
-        ipca = max(0.0, ipca)
-        selic += 0.06 * (0.05 + ipca + 0.5 * (ipca - 0.045) - selic) + rng.normal(
-            0, 0.004
+        unemployment += -0.5 * (gdp - NORMAL_GDP) / 12 + 0.02 * (
+            NORMAL_UNEMPLOYMENT - unemployment
         )
+        unemployment = min(0.18, max(0.04, unemployment))
+        ipca += (
+            0.06 * (NORMAL_IPCA - ipca)
+            + 0.004 * (gdp - NORMAL_GDP)
+            + rng.normal(0, 0.003)
+        )
+        ipca = max(0.0, ipca)
+        selic += 0.06 * (
+            NORMAL_REAL_RATE + ipca + 0.5 * (ipca - NORMAL_IPCA) - selic
+        ) + rng.normal(0, 0.004)
         selic = max(0.02, selic)
         dollar *= math.exp(rng.normal((ipca - 0.025) / 12, 0.15 / math.sqrt(12)))
     columns = [list(column) for column in zip(*rows, strict=True)]
