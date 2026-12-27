@@ -42,7 +42,6 @@
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | Alto | Alto | ⏳ |
-| [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 | — | Baixo | Alto | ⏳ |
 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 | — | Alto | Alto | ⏳ |
@@ -58,7 +57,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (33 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (34 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -94,6 +93,7 @@
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508) | — | — | ✅ |
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
+| [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | — | — | ✅ |
 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
@@ -110,14 +110,14 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 2/18 concluídos
+> **Progresso:** 3/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | — | ✅ Concluído |
 | 2 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | — | ✅ Concluído |
 | 3 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | [F495](#f495) | ⏳ Pendente |
-| 4 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | [F495](#f495) | ⏳ Pendente |
+| 4 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | — | ✅ Concluído |
 | 5 | [**F498**](#f498) | Docs | Debêntures na documentação | — | ⏳ Pendente |
 | 6 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | [F505](#f505), [F497](#f497) | ⏳ Pendente |
 | 7 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | [F495](#f495) | ⏳ Pendente |
@@ -169,8 +169,8 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 · 3º | 8 | Alto | Alto | ⏳ |
-| [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 · 4º | 4 | Médio | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
+| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 6º | 3 | Alto | Alto | ⏳ |
 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 · 7º | 0 | Médio | Alto | ⏳ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 · 10º | 2 | Alto | Alto | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
@@ -194,7 +194,6 @@
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29, D32 | M33 · 5.5 | [F505](#f505), [F497](#f497) | Alto | Médio | Alto | Alto |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 | **F496** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 | [F495](#f495) | Alto | Alto | Alto | Alto |
-| **F497** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 | [F495](#f495) | Médio | Médio | Alto | Alto |
 | **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 | — | Baixo | Baixo | Médio | Alto |
 | **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 | [F495](#f495) | Médio | Médio | Alto | Alto |
 | **F500** | Feature | Telas da empresa e a expansão no lobby | N23, N41, N15 | D31 | M33 · 5.5 | [F495](#f495) | Alto | Médio | Alto | Alto |
@@ -322,29 +321,6 @@ Procura: varejo perde 3% a cada ponto de desemprego acima de 9%; construtora per
 **Aceite:** o exemplo fecha ao centavo; em todo mês, o lucro menos a retirada é a variação do patrimônio; a empresa bem cuidada rende de 15% a 25% ao ano sobre o capital em economia normal e tem prejuízo na recessão do setor dela; nenhum plano fixo (preço no chão, preço no teto, qualidade zero, só fábrica) vence o cuidadoso em mais da metade dos futuros; dois amigos combinando contrato não ganham mais que comprando do computador além da margem do fornecedor; o resultado da calibração, com o tamanho da amostra, vai no PR.
 
 **Frente:** nuvem. Branch `web/company-engine`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
-
-<a id="f497"></a>
-**F497 — Nota de risco e preço do dia da debênture.** Serve N41.
-
-As contas da debênture em funções puras, sem banco de dados, em `backend/features/debentures/`: `rules.py`, `grade.py`, `price.py` e `default.py`.
-
-**Nota da empresa da bolsa.** O jogo não tem o balanço das empresas reais, então a nota lê o preço da ação, na linha do modelo de Merton: a oscilação anual dos últimos 12 meses mais a queda desde o pico de 12 meses. Até 30, AAA; 40, AA; 55, A; 75, BBB; 100, BB; 125, B; acima, CCC. Exemplo: oscilação de 30% e ação 15% abaixo do pico somam 45, nota A; oscilação de 70% e queda de 60% somam 130, nota CCC. A oscilação sai de `core/volatility.py`, e a nota se refaz na virada do mês. Ação com menos de 6 meses de preço não tem nota nem emite.
-
-**Nota da empresa de jogador**, pelo balanço: quantas vezes o lucro operacional de 12 meses paga os juros. A partir de 8, AAA; 6, AA; 4, A; 2,5, BBB; 1,5, BB; 1, B; abaixo, CCC. Com menos de 12 meses de vida, dívida sobre patrimônio: até 0,25, A; 0,5, BBB; 1, BB; acima, B. Sem dívida, usa a dívida que ela está para emitir.
-
-**Taxas.** Adicional ao ano sobre o CDI: AAA 0,5%, AA 0,9%, A 1,5%, BBB 2,5%, BB 3,5%, B 4,8%, CCC 6%. A incentivada paga IPCA mais a taxa do Tesouro IPCA de prazo parecido mais 60% do adicional da nota. O adicional do CDI se compõe com ele: `(1 + CDI) × (1 + adicional) − 1`.
-
-**Preço do dia:** valor na curva vezes `((1 + taxa da compra) ÷ (1 + taxa de hoje))^(dias úteis ÷ 252)`, a mesma conta de `mark_factor` em `fixed_income/treasury.py`. Exemplo: R$ 10.000 a CDI + 1,5%, com 504 dias úteis pela frente e a nota caindo de A para CCC, valem R$ 9.168,96.
-
-**Calote:** só nota CCC, com chance de 2% ao mês na economia normal e até 5% na recessão, pela mesma força de recessão de `banks/day.py`. O acordo paga de 10% a 70%, com média de 40%. O sorteio recebe a semente da partida, o emissor e o mês, então refazer o mês dá o mesmo resultado.
-
-**Emissões do mês:** 3, entre as ações da partida com nota de AAA a B, sem repetir emissor com título em aberto nos últimos 12 meses; prazo de 2 a 5 anos; volume entre 5% e 15% do que a sala aportou, dividido entre elas. Incentivada só em energia, saneamento e transporte, pelos setores que a base já guarda.
-
-**Calibração** em `scripts/calibrate_debentures.py`, em futuros gerados: quantas empresas ficam em cada nota, quanto tempo entre a primeira queda de nota e o calote, e quanto rende uma carteira de cada nota já com os calotes.
-
-**Aceite:** os exemplos fecham ao centavo; cada limite de nota tem teste dos dois lados; empresa fora de CCC nunca dá calote; em economia normal, a carteira de nota B rende mais que a AAA, e na recessão, menos; o resultado da calibração, com o tamanho da amostra, vai no PR.
-
-**Frente:** nuvem. Branch `web/debenture-engine`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f498"></a>
 **F498 — Debêntures na documentação.** Serve N41.
@@ -607,6 +583,7 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 |
+| **F497** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 |
 | **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 |
 
 <a id="f495"></a>
@@ -663,6 +640,29 @@ Os enums que já moram no Postgres (`PlayerKind`, `AssetClass`, `FixedIncomeType
 **Aceite:** `pnpm openapi` gerado e `tests/test_openapi.py` verde; o teste de permissão das rotas passa; partida salva sem `company_enabled` abre com a expansão desligada; nenhum enum do banco mudou.
 
 **Frente:** nuvem. Branch `web/api-types`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f497"></a>
+**F497 — Nota de risco e preço do dia da debênture.** Serve N41.
+
+As contas da debênture em funções puras, sem banco de dados, em `backend/features/debentures/`: `rules.py`, `grade.py`, `price.py` e `default.py`.
+
+**Nota da empresa da bolsa.** O jogo não tem o balanço das empresas reais, então a nota lê o preço da ação, na linha do modelo de Merton: a oscilação anual dos últimos 12 meses mais a queda desde o pico de 12 meses. Até 30, AAA; 40, AA; 55, A; 75, BBB; 100, BB; 125, B; acima, CCC. Exemplo: oscilação de 30% e ação 15% abaixo do pico somam 45, nota A; oscilação de 70% e queda de 60% somam 130, nota CCC. A oscilação sai de `core/volatility.py`, e a nota se refaz na virada do mês. Ação com menos de 6 meses de preço não tem nota nem emite.
+
+**Nota da empresa de jogador**, pelo balanço: quantas vezes o lucro operacional de 12 meses paga os juros. A partir de 8, AAA; 6, AA; 4, A; 2,5, BBB; 1,5, BB; 1, B; abaixo, CCC. Com menos de 12 meses de vida, dívida sobre patrimônio: até 0,25, A; 0,5, BBB; 1, BB; acima, B. Sem dívida, usa a dívida que ela está para emitir.
+
+**Taxas.** Adicional ao ano sobre o CDI: AAA 0,5%, AA 0,9%, A 1,5%, BBB 2,5%, BB 3,5%, B 4,8%, CCC 6%. A incentivada paga IPCA mais a taxa do Tesouro IPCA de prazo parecido mais 60% do adicional da nota. O adicional do CDI se compõe com ele: `(1 + CDI) × (1 + adicional) − 1`.
+
+**Preço do dia:** valor na curva vezes `((1 + taxa da compra) ÷ (1 + taxa de hoje))^(dias úteis ÷ 252)`, a mesma conta de `mark_factor` em `fixed_income/treasury.py`. Exemplo: R$ 10.000 a CDI + 1,5%, com 504 dias úteis pela frente e a nota caindo de A para CCC, valem R$ 9.168,96.
+
+**Calote:** só nota CCC, com chance de 2% ao mês na economia normal e até 5% na recessão, pela mesma força de recessão de `banks/day.py`. O acordo paga de 10% a 70%, com média de 40%. O sorteio recebe a semente da partida, o emissor e o mês, então refazer o mês dá o mesmo resultado.
+
+**Emissões do mês:** 3, entre as ações da partida com nota de AAA a B, sem repetir emissor com título em aberto nos últimos 12 meses; prazo de 2 a 5 anos; volume entre 5% e 15% do que a sala aportou, dividido entre elas. Incentivada só em energia, saneamento e transporte, pelos setores que a base já guarda.
+
+**Calibração** em `scripts/calibrate_debentures.py`, em futuros gerados: quantas empresas ficam em cada nota, quanto tempo entre a primeira queda de nota e o calote, e quanto rende uma carteira de cada nota já com os calotes.
+
+**Aceite:** os exemplos fecham ao centavo; cada limite de nota tem teste dos dois lados; empresa fora de CCC nunca dá calote; em economia normal, a carteira de nota B rende mais que a AAA, e na recessão, menos; o resultado da calibração, com o tamanho da amostra, vai no PR.
+
+**Frente:** nuvem. Branch `web/debenture-engine`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f505"></a>
 **F505 — Base da 5.5: tabelas e migration.** Serve N23 e N41.
