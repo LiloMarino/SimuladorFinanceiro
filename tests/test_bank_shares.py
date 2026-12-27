@@ -21,14 +21,14 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.utils import required
 from backend.features.banks.book import Bank, BankBook
-from backend.features.banks.shares import (
+from backend.features.simulation.simulation import Simulation
+from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
+from backend.features.ventures.shares import (
     annual_roe,
     contribution_price,
     share_premium,
     share_price,
 )
-from backend.features.simulation.simulation import Simulation
-from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
 from tests.fakes import move_cash
 from tests.test_bank_book import book, found
 from tests.test_bank_estate import at_basel, fail, player, reload, run_until, set_state
@@ -110,7 +110,7 @@ def record_months(sim: Simulation, bank: Bank, roe: str, count: int = 12) -> Non
     for index in range(count):
         closed = month(date(1999, index + 1, 1), "120000", 10000 * Decimal(roe))
         repository.bank.add_month(bank.terms.id, closed)
-    book(sim)._roes.clear()
+    book(sim).shares.forget(bank)
 
 
 # =========================

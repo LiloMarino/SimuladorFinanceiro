@@ -1,5 +1,6 @@
 """
-Os avisos das empresas: a lista da sala chega a todos, e o painel e os contratos, ao dono.
+Os avisos das empresas: a lista da sala chega a todos, o painel e os contratos ao dono, e as
+ações a quem as tem abertas.
 
 Uma operação muda vários desses dados: cada mudança só marca, e a publicação sai uma vez,
 ao fechar a operação mais externa, com o estado final.
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
 
 COMPANY_PANEL_EVENT = "company_update"
 COMPANY_CONTRACTS_EVENT = "company_contracts_update"
+COMPANY_SHARES_EVENT = "company_shares_update"
 
 
 class CompaniesFeed:
@@ -61,6 +63,17 @@ class CompaniesFeed:
             ):
                 self._publish_to_owner(
                     f"{channel}:{company_id}", company_id, owner, read, label
+                )
+            shares_event = f"{COMPANY_SHARES_EVENT}:{company_id}"
+            if subscribed_clients(shares_event):
+                guarded(
+                    lambda event=shares_event, company_id=company_id: publish_each(
+                        event,
+                        lambda player: [
+                            simulation.get_company_shares(player, company_id)
+                        ],
+                    ),
+                    "as ações da empresa",
                 )
 
     def _publish_to_owner(

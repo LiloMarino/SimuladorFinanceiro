@@ -28267,17 +28267,6 @@
             ],
             "title": "Frozen Until"
           },
-          "basel": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Basel"
-          },
           "quotas": {
             "type": "string",
             "title": "Quotas"
@@ -28352,9 +28341,6 @@
           "premium": {
             "type": "string",
             "title": "Premium"
-          },
-          "rules": {
-            "$ref": "#/components/schemas/BankShareRulesDTO"
           },
           "holders": {
             "items": {
@@ -28501,6 +28487,20 @@
           },
           "assembly": {
             "$ref": "#/components/schemas/VentureAssemblyPanelDTO"
+          },
+          "basel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/BankShareRulesDTO"
           }
         },
         "additionalProperties": false,
@@ -28512,7 +28512,6 @@
           "owner_player_id",
           "owner",
           "frozen_until",
-          "basel",
           "quotas",
           "nav",
           "price",
@@ -28523,7 +28522,6 @@
           "roe_months",
           "selic",
           "premium",
-          "rules",
           "holders",
           "my_quotas",
           "listed_on",
@@ -28539,7 +28537,9 @@
           "buyback",
           "buyback_room",
           "investor_money",
-          "assembly"
+          "assembly",
+          "basel",
+          "rules"
         ],
         "title": "BankSharesDTO",
         "description": "As ações de um banco como quem consulta as vê."
@@ -33409,9 +33409,6 @@
             "type": "string",
             "title": "Premium"
           },
-          "rules": {
-            "$ref": "#/components/schemas/CompanyShareRulesDTO"
-          },
           "holders": {
             "items": {
               "$ref": "#/components/schemas/FundHolderDTO"
@@ -33557,6 +33554,9 @@
           },
           "assembly": {
             "$ref": "#/components/schemas/VentureAssemblyPanelDTO"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/CompanyShareRulesDTO"
           }
         },
         "additionalProperties": false,
@@ -33578,7 +33578,6 @@
           "roe_months",
           "selic",
           "premium",
-          "rules",
           "holders",
           "my_quotas",
           "listed_on",
@@ -33594,7 +33593,8 @@
           "buyback",
           "buyback_room",
           "investor_money",
-          "assembly"
+          "assembly",
+          "rules"
         ],
         "title": "CompanySharesDTO",
         "description": "As ações de uma empresa como quem consulta as vê."
@@ -42950,6 +42950,10 @@
           "bank_shares": {
             "type": "boolean",
             "title": "Bank Shares"
+          },
+          "company_shares": {
+            "type": "boolean",
+            "title": "Company Shares"
           }
         },
         "additionalProperties": false,
@@ -42959,7 +42963,8 @@
           "free",
           "offer_quotas_covered",
           "groups",
-          "bank_shares"
+          "bank_shares",
+          "company_shares"
         ],
         "title": "FundInvestorMoneyDTO",
         "description": "O dinheiro dos investidores como a tela o mostra antes de emitir ou de abrir a oferta."
@@ -56943,6 +56948,8 @@
           "FUND_ASSEMBLY_VOTE",
           "BANK_ASSEMBLY_INVITE",
           "BANK_ASSEMBLY_VOTE",
+          "COMPANY_ASSEMBLY_INVITE",
+          "COMPANY_ASSEMBLY_VOTE",
           "SUPPLY_PROPOSAL",
           "COMANAGER_INVITE",
           "DIRECTED_ISSUANCE_OFFER",

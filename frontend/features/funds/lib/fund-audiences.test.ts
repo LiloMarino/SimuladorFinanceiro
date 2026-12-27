@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { FundDetails } from "@/types";
 import {
   audienceReasons,
+  investedPlaces,
   investorMoneyAccount,
   investorReach,
   leftoverLead,
@@ -124,6 +125,27 @@ describe("investorMoneyAccount", () => {
 
   it("diz de quem é o dinheiro que não aceita o tipo", () => {
     expect(refusingGroupsText(money.groups)).toBe("Quem aceita só até Ações e quem aceita só Conservadora");
+  });
+});
+
+describe("investedPlaces", () => {
+  it("sem ação na bolsa, o aplicado está em cotas de gestoras", () => {
+    expect(investedPlaces({ bank_shares: false, company_shares: false })).toEqual({
+      shares: false,
+      names: "gestoras",
+      holdings: "cotas de gestoras",
+    });
+  });
+
+  it("cita bancos e empresas conforme quem tem ação na bolsa", () => {
+    expect(investedPlaces({ bank_shares: true, company_shares: false }).names).toBe("gestoras e bancos");
+    expect(investedPlaces({ bank_shares: false, company_shares: true }).holdings).toBe(
+      "cotas de gestoras e ações de empresas",
+    );
+    expect(investedPlaces({ bank_shares: true, company_shares: true })).toMatchObject({
+      names: "gestoras, bancos e empresas",
+      holdings: "cotas de gestoras e ações de bancos e empresas",
+    });
   });
 });
 

@@ -17,6 +17,7 @@ import {
   AUDIENCE_LABELS,
   INVESTOR_MONEY_COLORS,
   audienceReasons,
+  investedPlaces,
   leftoverLead,
   leftoverPer100,
 } from "../lib/fund-audiences";
@@ -89,12 +90,12 @@ function LeftoverSales({ fund, audiences, draft }: LeftoverSalesProps) {
     );
   }
   if (fund.investor_money && Number(fund.investor_money.free) <= 0) {
+    const places = investedPlaces(fund.investor_money);
     return (
       <NobodyBuys>
         O dinheiro de quem aceita {RISK_TYPE_LABEL[fund.leverage.risk_type]} já está todo{" "}
-        {fund.investor_money.bank_shares ? "aplicado em gestoras e bancos" : "em cotas"}. Ele volta a ficar livre quando
-        os investidores vendem {fund.investor_money.bank_shares ? "cotas e ações" : "cotas"} e quando as gestoras pagam
-        rendimentos.
+        {places.shares ? `aplicado em ${places.names}` : "em cotas"}. Ele volta a ficar livre quando os investidores
+        vendem {places.shares ? "cotas e ações" : "cotas"} e quando as gestoras pagam rendimentos.
       </NobodyBuys>
     );
   }

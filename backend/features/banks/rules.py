@@ -18,7 +18,6 @@ from backend.core.enum import (
     BigBank,
     CreditGrade,
     FixedIncomeType,
-    FundRiskType,
 )
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR, MONTHS_PER_YEAR
 from backend.features.credit.rules import FIXED_INCOME_MARGIN, LADDER
@@ -27,18 +26,6 @@ SESSIONS_PER_MONTH = BUSINESS_DAYS_PER_YEAR // MONTHS_PER_YEAR
 
 # Capital mínimo para fundar: fração do caixa inicial da sala
 MIN_CAPITAL_SHARE = Decimal("0.5")
-# Os meses fechados que entram no retorno sobre o patrimônio
-ROE_MONTHS = 12
-
-# O preço de referência da ação passa do patrimônio por ação este múltiplo do que o ROE dos
-# meses fechados passa da SELIC, até o teto para cada lado; com menos meses que o mínimo, o
-# preço é o patrimônio por ação
-SHARE_PREMIUM_LEVERAGE = Decimal(2)
-SHARE_PREMIUM_LIMIT = Decimal("0.20")
-SHARE_PREMIUM_MIN_MONTHS = 3
-# Os investidores de fora da sala compram ação de banco como compram o tipo de gestora de
-# risco mais alto: os que buscam crescimento e os de renda que aceitam qualquer risco
-SHARE_INVESTOR_RISK = FundRiskType.MULTIMARKET
 
 # Basileia: o patrimônio sobre o crédito pesado pelo risco. Abaixo do mínimo o banco não
 # empresta, não distribui e não recebe dinheiro novo do público

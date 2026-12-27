@@ -82,6 +82,22 @@ IMPLEMENTED = {
     "POST /api/companies/{company_id}/contracts/{contract_id}/accept",
     "POST /api/companies/{company_id}/contracts/{contract_id}/refuse",
     "POST /api/companies/{company_id}/contracts/{contract_id}/break",
+    "GET /api/companies/{company_id}/shares",
+    "POST /api/companies/{company_id}/offer",
+    "DELETE /api/companies/{company_id}/offer",
+    "GET /api/companies/{company_id}/offer/preview",
+    "POST /api/companies/{company_id}/issuance",
+    "GET /api/companies/{company_id}/issuance/preview",
+    "POST /api/companies/{company_id}/issuance/subscriptions",
+    "GET /api/companies/{company_id}/issuance/subscription-preview",
+    "POST /api/companies/{company_id}/buyback",
+    "DELETE /api/companies/{company_id}/buyback",
+    "GET /api/companies/{company_id}/buyback/preview",
+    "POST /api/companies/{company_id}/assembly",
+    "DELETE /api/companies/{company_id}/assembly",
+    "POST /api/companies/{company_id}/assembly/acceptance",
+    "POST /api/companies/{company_id}/assembly/refusal",
+    "PUT /api/companies/{company_id}/assembly/vote",
 }
 
 

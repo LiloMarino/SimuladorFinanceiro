@@ -1,5 +1,5 @@
-"""O dinheiro dos investidores de fora da sala: o bolso, comum a todas as gestoras e bancos da
-partida, que paga o que o formador de mercado compra deles e recebe de volta o que ele vende.
+"""O dinheiro dos investidores de fora da sala: o bolso, comum a todas as gestoras, bancos e
+empresas da partida, que paga o que o formador de mercado compra deles e recebe de volta o que ele vende.
 
 O dinheiro se divide em grupos (`INVESTOR_GROUPS`), cada um com o próprio aplicado em papéis, e o
 tipo de risco de quem vende decide quais deles o alcançam."""
@@ -101,7 +101,8 @@ class InvestorPool:
         invested: Callable[[], Mapping[int, Decimal]],
         economy: Callable[[date], Decimal],
         income_share: Callable[[], float],
-        bank_shares: Callable[[], bool] = lambda: False,
+        listed_banks: Callable[[], int] = lambda: 0,
+        listed_companies: Callable[[], int] = lambda: 0,
     ) -> None:
         self._simulation_id = simulation_id
         # O aportado de cada pessoa e bot (capital inicial mais o que recebeu), por id de jogador
@@ -110,8 +111,9 @@ class InvestorPool:
         self._economy = economy
         # A parte do público de renda no dinheiro de hoje
         self._income_share = income_share
-        # Há ação de banco na bolsa, e o aplicado do bolso pode estar nela
-        self._bank_shares = bank_shares
+        # Os bancos e as empresas com ação na bolsa, onde o aplicado do bolso pode estar
+        self._listed_banks = listed_banks
+        self._listed_companies = listed_companies
         self._state = repository.fund.investor_pool(
             simulation_id
         ) or FundInvestorPoolDTO(
@@ -128,6 +130,11 @@ class InvestorPool:
         """O que há no bolso, o aplicado incluído."""
         state = self._current()
         return max(Decimal(0), state.total + state.returned)
+
+    @property
+    def listed_shares(self) -> int:
+        """Quantos bancos e empresas têm ação na bolsa: o dinheiro livre se divide entre eles."""
+        return self._listed_banks() + self._listed_companies()
 
     def groups(self) -> dict[FundInvestorGroup, GroupMoney]:
         """A fatia de cada grupo hoje."""
@@ -161,7 +168,8 @@ class InvestorPool:
             total=self.total,
             free=free,
             offer_quotas_covered=covered,
-            bank_shares=self._bank_shares(),
+            bank_shares=self._listed_banks() > 0,
+            company_shares=self._listed_companies() > 0,
             groups=[
                 FundInvestorGroupDTO(
                     group=group,
