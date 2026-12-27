@@ -32,6 +32,10 @@ from backend.core.freelancer import at_max_price
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.volatility import DailyReturns, daily_returns
 from backend.core.welfare import course_concluded
+from backend.features.achievements.company_facts import (
+    NO_COMPANY_FACTS,
+    CompanyFacts,
+)
 from backend.features.achievements.derivative_facts import (
     NO_FACTS,
     DerivativeFacts,
@@ -131,6 +135,10 @@ def no_derivative_facts(_player_id: int) -> DerivativeFacts:
     return NO_FACTS
 
 
+def no_company_facts(_player_id: int) -> CompanyFacts:
+    return NO_COMPANY_FACTS
+
+
 def read_government_facts(simulation_id: int, _day: date) -> dict[int, GovernmentFacts]:
     return government_facts(simulation_id)
 
@@ -155,6 +163,8 @@ class Sources:
     passed_stress_test: Callable[[int], bool] = never
     # Os marcos do jogador com opções e contratos futuros
     derivative_facts: Callable[[int], DerivativeFacts] = no_derivative_facts
+    # Os marcos do jogador com as empresas que fundou
+    company_facts: Callable[[int], CompanyFacts] = no_company_facts
 
 
 NO_SOURCES = Sources()
@@ -768,6 +778,34 @@ def tops_bank_ranking(ctx: Context) -> Decimal:
 @metric("bank_stress_test", Trigger.MONTH)
 def bank_stress_test(ctx: Context) -> Decimal:
     return _flag(ctx.sources.passed_stress_test(ctx.player_id))
+
+
+def _company_facts(ctx: Context) -> CompanyFacts:
+    """Os marcos das empresas do jogador, só numa partida com a expansão ligada."""
+    if not ctx.settings.company_enabled:
+        return NO_COMPANY_FACTS
+    return ctx.sources.company_facts(ctx.player_id)
+
+
+@metric("founded_company", Trigger.MONTH)
+def founded_company(ctx: Context) -> Decimal:
+    return _flag(_company_facts(ctx).founded)
+
+
+@metric("company_lead_streak", Trigger.MONTH)
+def company_lead_streak(ctx: Context) -> Decimal:
+    """A maior sequência de meses fechados com a empresa em 1º no ranking do setor."""
+    return Decimal(_company_facts(ctx).lead_streak)
+
+
+@metric("company_recession_profit", Trigger.MONTH)
+def company_recession_profit(ctx: Context) -> Decimal:
+    return _flag(_company_facts(ctx).profitable_recession_year)
+
+
+@metric("company_debenture_paid", Trigger.MONTH)
+def company_debenture_paid(ctx: Context) -> Decimal:
+    return _flag(_company_facts(ctx).paid_debenture_at_maturity)
 
 
 # O vencimento encerra posição sem ordem do jogador: as medidas olham todo pregão

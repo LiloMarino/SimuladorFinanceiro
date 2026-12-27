@@ -15,6 +15,7 @@ from backend.core.enum import AchievementCode, GameType, GovernmentIntensity
 from backend.core.money import to_decimal
 from backend.core.runtime.event_manager import EventManager
 from backend.features.achievements.catalog import CATALOG, Achievement
+from backend.features.achievements.company_facts import CompanyFacts
 from backend.features.achievements.derivative_facts import DerivativeFactsCache
 from backend.features.achievements.government_facts import GovernmentFactsCache
 from backend.features.achievements.metrics import (
@@ -24,6 +25,7 @@ from backend.features.achievements.metrics import (
     Sources,
     Trigger,
     never,
+    no_company_facts,
     no_income_tax,
     no_starting_cash,
 )
@@ -65,6 +67,7 @@ class AchievementEvaluator:
         tops_bank_ranking: Callable[[int], bool] = never,
         passed_stress_test: Callable[[int], bool] = never,
         derivative_book: Callable[[int], DerivativeBook] = no_derivative_book,
+        company_facts: Callable[[int], CompanyFacts] = no_company_facts,
     ):
         self._settings = settings
         self._counts = settings.government_intensity is GovernmentIntensity.REAL
@@ -85,6 +88,7 @@ class AchievementEvaluator:
                     settings.id, player_id, ticker, day
                 ),
             ),
+            company_facts=company_facts,
         )
         # Conquistas já desbloqueadas de cada jogador, lidas do banco uma vez por partida
         self._unlocked: dict[int, set[AchievementCode]] = {}
