@@ -425,6 +425,30 @@ def test_a_bankruptcy_with_money_left_pays_the_creditors_in_full(
     assert company_cash(sim, company) == 0
 
 
+def test_a_company_below_zero_breaks_at_the_close_and_pays_the_creditors(room: Room):
+    sim, ana, beto, _ = room
+    company = found(sim, ana, CAPITAL)
+    mid_month(sim)
+    issue(sim, company, D(100_000))
+    buy(sim, beto, company, D(100_000))
+    # A liquidação junta menos do que a empresa deve
+    set_cash_after_liquidation(sim, company, D(40_000))
+    book(sim).market.publish_balances(company)
+    before = cash(sim, ana), cash(sim, beto)
+    month = sim._current_date.month
+
+    sim.next_tick()
+
+    assert sim._current_date.month == month
+    assert book(sim).of_client(ana.client_id) is None
+    [claim] = sim.get_debentures(beto.client_id).claims
+    assert claim.owed > D(100_000)
+    assert claim.paid == D(40_000)
+    assert cash(sim, beto) - before[1] == D(40_000)
+    assert cash(sim, ana) == before[0]
+    assert company_cash(sim, company) == 0
+
+
 # =========================
 # Retomada
 # =========================
