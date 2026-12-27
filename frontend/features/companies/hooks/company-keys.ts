@@ -9,4 +9,17 @@ export const companyKeys = {
   // A prévia é a do mês de hoje: a data da partida entra na chave
   planPreview: (companyId: number, params: string, currentDate: string) =>
     ["companies", "plan-preview", companyId, params, currentDate] as const,
+  shares: (companyId: number) => ["companies", "shares", companyId] as const,
+  offerPreview: (companyId: number, quotas: number) => ["companies", "offer-preview", companyId, quotas] as const,
+  issuancePreview: (companyId: number, quotas: number) => ["companies", "issuance-preview", companyId, quotas] as const,
+  subscriptionPreview: (companyId: number, quotas: number) =>
+    ["companies", "subscription-preview", companyId, quotas] as const,
+  buybackPreview: (companyId: number, quantity: number, maxPrice: string) =>
+    ["companies", "buyback-preview", companyId, quantity, maxPrice] as const,
+  debt: (companyId: number) => ["companies", "debt", companyId] as const,
+  // A taxa e a nota saem do dia: a data da partida entra na chave
+  debtPreview: (companyId: number, volume: string, termMonths: number, currentDate: string) =>
+    ["companies", "debt-preview", companyId, volume, termMonths, currentDate] as const,
+  // O que o jogador tem a receber das empresas que deram calote
+  claims: () => ["companies", "claims"] as const,
 };

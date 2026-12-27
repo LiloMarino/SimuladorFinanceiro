@@ -1,7 +1,7 @@
 /** As palavras com que a gestora e o banco falam da mesma coisa: a venda de partes, a recompra e a troca de comando. */
 export type VentureWords = {
   /** A cor dos botões e das escolhas */
-  tone: "fund" | "bank";
+  tone: "fund" | "bank" | "company";
   unit: string;
   units: string;
   holder: string;

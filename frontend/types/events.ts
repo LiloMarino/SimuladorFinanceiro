@@ -145,6 +145,8 @@ export type SimulationEvents = {
 } & {
   [K in `company_update:${string}`]: RealtimeEventCatalog["company_update"];
 } & {
+  [K in `company_shares_update:${string}`]: RealtimeEventCatalog["company_shares_update"];
+} & {
   [K in `bank_shares_update:${string}`]: RealtimeEventCatalog["bank_shares_update"];
 } & {
   [K in `bank_offer_preview:${string}`]: RealtimeEventCatalog["bank_offer_preview"];

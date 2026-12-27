@@ -51,6 +51,15 @@ export type CompanyPlanRequest = components["schemas"]["CompanyPlanRequest"];
 export type CompanyFoundRequest = components["schemas"]["CompanyFoundRequest"];
 export type CompanyContributionRequest = components["schemas"]["CompanyContributionRequest"];
 export type CompanyContributionResponse = components["schemas"]["CompanyContributionResponse"];
+export type CompanyShares = components["schemas"]["CompanySharesDTO"];
+export type CompanyOfferPreview = components["schemas"]["CompanyOfferPreviewDTO"];
+export type CompanyIssuancePreview = components["schemas"]["CompanyIssuancePreviewDTO"];
+export type CompanyBuybackPreview = components["schemas"]["CompanyBuybackPreviewDTO"];
+export type CompanyDebt = components["schemas"]["CompanyDebtDTO"];
+export type CompanyDebtPreview = components["schemas"]["CompanyDebtPreviewDTO"];
+export type CompanyDebentureRequest = components["schemas"]["CompanyDebentureRequest"];
+export type DebentureMarket = components["schemas"]["DebentureMarketDTO"];
+export type DebentureClaim = components["schemas"]["DebentureClaimDTO"];
 
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];
