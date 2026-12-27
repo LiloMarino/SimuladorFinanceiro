@@ -1,6 +1,6 @@
-import { ChartPie, IdCardLanyard, Landmark, Vault, type LucideIcon } from "lucide-react";
+import { ChartPie, Factory, IdCardLanyard, Landmark, Vault, type LucideIcon } from "lucide-react";
 
-export type ExpansionKey = "government" | "funds" | "life" | "bank";
+export type ExpansionKey = "government" | "funds" | "life" | "bank" | "company";
 
 type ExpansionInfo = {
   label: string;
@@ -9,7 +9,7 @@ type ExpansionInfo = {
   highlights: string[];
   icon: LucideIcon;
   /** A variante das peças do design system na cor da expansão */
-  variant: "government" | "fund" | "life" | "bank";
+  variant: "government" | "fund" | "life" | "bank" | "company";
   /** Classe do fundo do emblema; literal para o Tailwind enxergar */
   emblemClass: string;
   /** Classe do fundo da faixa do cartão: a cor da expansão escurecendo para o fim */
@@ -75,5 +75,19 @@ export const EXPANSIONS: Record<ExpansionKey, ExpansionInfo> = {
     emblemClass: "bg-expansion-bank",
     bannerClass:
       "bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_2px,transparent_2px_14px),linear-gradient(120deg,var(--expansion-bank),var(--expansion-bank-strong))]",
+  },
+  company: {
+    label: "Empresas",
+    description: "Cada jogador pode fundar uma empresa, produzir, vender e disputar a fatia do setor com os outros.",
+    highlights: [
+      "Quatro setores, cada um puxado por um indicador da economia: desemprego, juro, dólar ou PIB",
+      "Decidir o preço, quanto produzir, quanto gastar com qualidade e quantas fábricas ter",
+      "Contratos de fornecimento entre empresas, dívida em debêntures e ações na bolsa",
+    ],
+    icon: Factory,
+    variant: "company",
+    emblemClass: "bg-expansion-company",
+    bannerClass:
+      "bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_2px,transparent_2px_14px),linear-gradient(120deg,var(--expansion-company),var(--expansion-company-strong))]",
   },
 };

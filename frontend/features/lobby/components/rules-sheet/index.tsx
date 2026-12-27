@@ -110,6 +110,7 @@ export function RulesSheet({
     fundsEnabled,
     lifeEnabled,
     bankEnabled,
+    companyEnabled,
     firstElection,
   ] = useWatch({
     control: form.control,
@@ -126,6 +127,7 @@ export function RulesSheet({
       "fundsEnabled",
       "lifeEnabled",
       "bankEnabled",
+      "companyEnabled",
       "firstElection",
     ],
   });
@@ -144,6 +146,7 @@ export function RulesSheet({
     funds: fundsEnabled,
     life: lifeEnabled,
     bank: bankEnabled,
+    company: companyEnabled,
   };
   const enabledExpansions = Object.values(expansions).filter(Boolean).length;
   const startingCashAmount = Number(normalizeNumberString(startingCash));
