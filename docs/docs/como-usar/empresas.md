@@ -1,0 +1,90 @@
+---
+description: Fundar uma empresa num dos quatro setores, decidir o preço, a produção, a qualidade e as fábricas, fechar contratos de fornecimento, captar com dívida ou sócios e entender a quebra.
+---
+
+# Empresas
+
+Uma **empresa** compra material, produz, guarda em estoque e vende. O lucro é a conta do mês: o que ela vendeu menos o que custou o que foi vendido, os gastos do mês e o imposto. Ex.: vender 900 unidades a R$ 100 que custaram R$ 65 cada, gastando R$ 16.500 no mês, dá R$ 15.000 antes do imposto e R$ 9.900 depois dele.
+
+As empresas existem na partida com a expansão **Empresas**, ligada pelo host no [lobby](./lobby.md). As contas, as tabelas e os números estão em [Empresas, por dentro](../como-funciona/empresas.md).
+
+O menu **Empresas** lista as empresas da sala, com o setor, o dono e a **fatia**: quanto do mercado do setor cada uma vendeu no último mês. A sua vem primeiro. Quem não é o dono abre a página e vê o resumo, sem as decisões.
+
+## Fundar uma empresa
+
+Cada jogador tem uma empresa por vez. Quem tem gestora ou banco também pode ter. Para fundar, escolha:
+
+- o **setor**, que decide o que mexe com a sua venda;
+- o **nome**, de 3 a 40 letras;
+- o **ticker** da ação, com quatro letras e o 3 (ex.: TECA3);
+- o **capital**, que sai do seu caixa pessoal. O mínimo é metade do caixa inicial da sala. Ex.: numa sala que começa com R$ 100.000, o mínimo é R$ 50.000.
+
+A primeira fábrica vem com a fundação e já produz no primeiro mês. Ela custa 40% do capital mínimo, R$ 20.000 no exemplo, que saem do capital: a empresa começa com a fábrica e R$ 30.000 de caixa.
+
+| Setor | Vende menos quando | Compra o material de | Preço médio na data-base |
+| --- | --- | --- | --- |
+| Varejo | o desemprego sobe | a indústria | R$ 100 |
+| Construtora | o juro real (SELIC menos IPCA) sobe | a indústria | R$ 1.000 |
+| Exportadora | o dólar cai | fornecedor próprio | 20 dólares |
+| Indústria | o PIB cresce pouco | fornecedor próprio | R$ 40 |
+
+A exportadora vende sempre o mesmo volume, em dólar, e gasta em real. A indústria vende para o mercado e, por [contrato](#contratos-de-fornecimento), para o varejo e a construtora.
+
+Quem perde a empresa numa [quebra](#quebra) só funda outra depois de 6 meses.
+
+## Operar
+
+A aba **Operação** tem as quatro decisões. Cada uma mostra a prévia do mês antes de salvar, e a mudança vale a partir do mês seguinte.
+
+- **Preço:** quanto cobrar por unidade. Mais barato que o preço médio do setor, a empresa vende mais; mais caro, vende menos. O preço pesa mais na exportadora e na indústria, e menos na construtora.
+- **Produção:** quantas unidades fazer por mês, até o que as fábricas prontas produzem e o que o caixa paga. Produzir mais do que vende enche o estoque, que já foi pago e só vira custo quando vender.
+- **Qualidade:** quanto gastar por mês. Mais qualidade atrai quem compra pelo mesmo preço, ou deixa cobrar mais. Ela muda devagar: um décimo do caminho por mês, então cortar o gasto só aparece meses depois.
+- **Fábricas:** abrir uma nova, que fica pronta em 6 meses, ou fechar uma, que devolve metade do valor dela e paga 3 meses de folha de rescisão. A fábrica paga a folha todo mês, produzindo ou não.
+
+O dono escolhe também quanto do lucro do mês retirar para o caixa pessoal.
+
+## Acompanhar
+
+A aba **Visão geral** mostra o lucro do mês, o caixa, o estoque, a fatia do mercado e o que está segurando a venda:
+
+- **Procura:** o mercado levou menos do que havia no estoque. Baixar o preço ou subir a qualidade traz mais gente.
+- **Fábrica:** vendeu tudo o que as fábricas fizeram. Dá para subir o preço ou pensar em outra fábrica.
+- **Caixa:** faltou dinheiro para o material. O caixa precisa de folga.
+
+O lucro e o caixa andam diferente: o estoque parado já saiu do caixa e ainda não é custo, e o desgaste da fábrica é custo que não sai do caixa. A tela avisa quando o caixa paga menos de 3 meses no ritmo do último mês, e quando uma fábrica fica parada.
+
+A aba **Resultado** traz a conta do mês linha a linha, da receita ao lucro, e o histórico.
+
+## Contratos de fornecimento
+
+A indústria pode fornecer ao varejo ou à construtora de outro jogador. A exportadora não tem contratos.
+
+- Um lado propõe o **preço** e a **quantidade por mês**, e o outro aceita ou recusa. O contrato prende os dois por 6 meses.
+- O preço fica a até 30% do preço de mercado da indústria. Na data-base, entre R$ 28 e R$ 52.
+- O preço é fixo: se o mercado sobe de R$ 40 para R$ 46, o comprador ganhou a aposta.
+- **Entrega faltando:** a indústria paga 20% do que faltou, e o comprador completa no fornecedor do computador.
+- **Romper:** quem rompe paga 20% de tudo o que falta entregar. Ex.: 500 unidades por mês a R$ 40 com 4 meses pela frente dão R$ 16.000.
+
+Sem contrato, o varejo e a construtora compram do **fornecedor do computador**, que cobra o preço médio da indústria mais 8% e nunca falta. Um contrato a R$ 40 economiza R$ 3,20 por unidade contra ele.
+
+## Captar: dívida ou sócios
+
+Para crescer além do caixa, há três caminhos:
+
+- **Aportar:** pôr mais dinheiro do seu bolso, a qualquer hora.
+- **Dívida:** emitir uma debênture, que paga o CDI mais um adicional e devolve o dinheiro no vencimento, de 2 a 5 anos. O adicional sai da nota da empresa, que vem do balanço: quanto mais o lucro cobre os juros, menor ele é. A dívida vai até 2 vezes o patrimônio, e empresa com a nota CCC não emite. A aba **Dívida** mostra a nota, quanto ainda dá para dever e a prévia do juro antes de emitir.
+- **Sócios:** abrir o capital na bolsa e vender ações novas. O dinheiro não vence, mas os sócios ficam com parte do lucro e do voto, e numa assembleia os votos podem trocar quem comanda.
+
+A dívida custa um juro fixo e precisa ser paga mesmo no ano ruim. Os sócios não cobram juro, mas levam parte de todo lucro que vier.
+
+## Quebra
+
+A empresa que fecha o mês **sem caixa para pagar as contas** quebra, inclusive quando falta caixa para o juro ou o vencimento da debênture. As fábricas e o estoque são vendidos, e o que render vai para os credores na proporção do que cada um tem a receber. Ex.: com R$ 100.000 devidos e R$ 40.000 de liquidação, quem tem R$ 10.000 a receber leva R$ 4.000.
+
+O dono perde o capital e espera 6 meses para fundar outra.
+
+## Empresas de bot
+
+No lobby, o host escolhe em **Bots fundam empresas** quantos bots da sala viram empresários, de nenhum a 3, em setores diferentes entre si. A empresa de um bot é como a sua: disputa o mercado do setor, aceita contratos, emite dívida, abre o capital e pode quebrar.
+
+Cada bot empresário tem um estilo: o que **briga por preço**, cobrando abaixo do médio e crescendo com dívida; o que **aposta em qualidade**, cobrando mais e crescendo com sócios; e o **cauteloso**, que guarda mais caixa e só cresce com o que tem. Todos seguram o lucro quando o setor piora e produzem menos quando o estoque sobe. Como cada um decide está em [Empresas, por dentro](../como-funciona/empresas.md#empresas-de-bot).
