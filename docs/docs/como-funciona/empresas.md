@@ -185,7 +185,7 @@ Um **mês de custo** é a folha e o material das fábricas cheias. Todos têm um
 | Sobrou mais de dois quintos do que vendeu | Baixa o preço um passo |
 | Na exportadora, a fábrica sobrou e o estoque acabou | Baixa o preço um passo para encher a fábrica |
 | Nenhum dos casos acima | Mantém o preço e produz o que vendeu mais a folga, menos o estoque |
-| O setor piora: a procura caiu 5 pontos no ano ou está abaixo de 90% (3 pontos e 95% no cauteloso) | Não retira lucro, não abre fábrica e produz só o que vendeu, menos o estoque |
+| O setor piora: a procura caiu 5 pontos no ano ou está abaixo de 90% (3 pontos e 95% no cauteloso) | Não retira lucro, não abre fábrica e produz só o que vendeu, menos o estoque; se vendeu tudo, produz o que vendeu mais a folga, para a venda não ficar presa no estoque |
 | Mais de uma fábrica e, em 6 meses, a venda média coube em quatro quintos das outras | Fecha uma |
 | Uma debênture vence nos próximos 3 meses e o caixa, guardada a reserva, não paga | Emite outra para pagar, se couber na dívida |
 | Proposta de contrato como comprador | Aceita se sai mais barata que o fornecedor do computador, até o material das fábricas cheias |
@@ -194,19 +194,6 @@ Um **mês de custo** é a folha e o material das fábricas cheias. Todos têm um
 **Abrir fábrica** pede, além da fábrica cheia e do preço do estilo, procura que encha a nova: o que a empresa venderia ao preço médio, pela força do preço no setor, precisa encher 90% das fábricas com a nova. Ex.: no varejo, vendendo as 460 unidades da fábrica a 120% do preço médio, a procura ao preço médio seria de 460 × 1,2⁴, cerca de 954 unidades, mais que as 828 que são 90% de duas fábricas: ela abre. Na construtora, com o preço pesando 2,5, vender tudo a 120% dá só 1,2 elevado a 2,5, que é 1,58 vez a venda, e ela espera.
 
 Na exportadora, que vende sempre o mesmo volume, a procura dessas contas é o dólar descontado o IPCA desde a data-base, porque é ele que dá a receita em reais.
-
-### Como os estilos se saem
-
-Na calibração, cada estilo tocou uma empresa sozinho no setor por 10 anos, e os três juntos no mesmo setor, em 200 futuros de uma economia sorteada. Retorno é o lucro de um ano sobre o patrimônio no começo dele.
-
-| Setor | Retorno no ano normal, os três juntos | Recessões atravessadas sem quebrar | Quem termina com mais dinheiro: preço, qualidade, cauteloso |
-| --- | --- | --- | --- |
-| Varejo | 20% a 26% | todas | 52%, 12%, 35% dos futuros |
-| Construtora | 18% a 24% | todas | 19%, 43%, 38% |
-| Exportadora | 18% a 20% | de 85% a 91% | 46%, 8%, 46% |
-| Indústria | 17% a 22% | todas | 56%, 44%, 0% |
-
-O cauteloso rende menos no ano normal, porque guarda caixa parado, e quebra menos na exportadora, onde a queda do dólar leva as outras a ficar sem caixa.
 
 ## Regras que existem para equilibrar o jogo
 
