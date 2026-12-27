@@ -53,6 +53,16 @@ def _rng(seed: int, issuer: str, month: date) -> random.Random:
     return random.Random(f"{seed}:debenture-default:{issuer}:{month:%Y-%m}")
 
 
+def recovery_share(seed: int, issuer: str, month: date) -> Decimal:
+    """A fração da dívida que o acordo do calote de `issuer` em `month` paga: de 10% a 70%,
+    sorteada por igual, com média de 40%."""
+    rng = _rng(seed, issuer, month)
+    # O primeiro número do gerador decide se há calote; o segundo, quanto o acordo paga
+    rng.random()
+    recovery = RECOVERY_MIN + (RECOVERY_MAX - RECOVERY_MIN) * Decimal(rng.random())
+    return recovery.quantize(Decimal("0.0001"))
+
+
 def draw_default(
     *,
     seed: int,
@@ -64,14 +74,11 @@ def draw_default(
 ) -> DefaultDraw:
     """
     O sorteio do calote de um emissor num mês. `issuer` é o ticker da empresa da bolsa ou o
-    código da empresa de jogador; `month` vale pelo ano e mês. O acordo paga de 10% a 70% da
-    dívida, sorteado por igual, com média de 40%.
+    código da empresa de jogador; `month` vale pelo ano e mês.
     """
     chance = monthly_default_chance(grade, unemployment, gdp)
     if chance <= 0:
         return DefaultDraw(defaulted=False, recovery=None)
-    rng = _rng(seed, issuer, month)
-    if Decimal(rng.random()) >= chance:
+    if Decimal(_rng(seed, issuer, month).random()) >= chance:
         return DefaultDraw(defaulted=False, recovery=None)
-    recovery = RECOVERY_MIN + (RECOVERY_MAX - RECOVERY_MIN) * Decimal(rng.random())
-    return DefaultDraw(defaulted=True, recovery=recovery.quantize(Decimal("0.0001")))
+    return DefaultDraw(defaulted=True, recovery=recovery_share(seed, issuer, month))

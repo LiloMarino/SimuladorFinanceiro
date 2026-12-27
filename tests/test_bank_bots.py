@@ -33,8 +33,10 @@ from backend.features.banks import bots as bot_banks
 from backend.features.banks.balance import BankBalance
 from backend.features.banks.book import Bank, BankBook, default_plan
 from backend.features.banks.rules import BANKER_STYLES, BOT_ISSUANCE_SHARE, FGC_LIMIT
+from backend.features.debentures.bots import DebentureShelf
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
+from backend.features.strategy.bot_desk import BotDesk
 from backend.features.strategy.bots import resolve_bot
 from backend.features.variable_income.entities.order import MarketOrder
 from backend.features.ventures.issuance import LEFTOVER_SESSIONS, PREFERENCE_SESSIONS
@@ -107,9 +109,9 @@ def market_asset(sim: Simulation):
     )
 
 
-def desk_of(sim: Simulation) -> bot_banks.BotDesk:
-    desk = sim._strategies.bank_desk
-    assert isinstance(desk, bot_banks.BotDesk)
+def desk_of(sim: Simulation) -> BotDesk:
+    desk = sim._strategies.bot_desk
+    assert desk is not None
     return desk
 
 
@@ -240,7 +242,10 @@ def test_the_broken_bot_bank_waits_before_the_next(started):  # noqa: F811
 
 def test_the_bots_stop_at_the_insured_limit_and_at_their_share_of_the_issuance(
     started,  # noqa: F811
+    monkeypatch,
 ):
+    # A conta aqui é das travas dos bancos: a mesa fica sem as debêntures
+    monkeypatch.setattr(DebentureShelf, "titles", lambda _: [])
     sim, ana, [bia, caio] = bot_match("Bia", "Caio", rule=0)
     bank = found(sim, ana, Decimal(10000))
     volume = Decimal(2_000_000)
@@ -299,6 +304,8 @@ def test_the_bot_invests_in_the_bank_and_leaves_it_when_it_weakens(
     started,  # noqa: F811
     monkeypatch,
 ):
+    # A conta aqui é do banco: a mesa fica sem as debêntures
+    monkeypatch.setattr(DebentureShelf, "titles", lambda _: [])
     sim, ana, [bia] = bot_match("Bia", rule=0)
     bank = found(sim, ana, Decimal(10000))
     set_up_offer(sim, bank, Decimal(10**6))

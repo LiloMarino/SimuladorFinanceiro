@@ -434,6 +434,8 @@ from backend.features.credit.rules import (
 )
 from backend.features.debentures import panel as debenture_panel
 from backend.features.debentures.book import DebentureBook
+from backend.features.debentures.bots import DebentureShelf
+from backend.features.debentures.issuance import can_issue
 from backend.features.derivatives import views as derivative_views
 from backend.features.economy.growth import (
     NEUTRAL_UNEMPLOYMENT,
@@ -652,6 +654,7 @@ from backend.features.statistics.cache import ReportCache
 from backend.features.statistics.goal import goal_on, goal_reached
 from backend.features.statistics.score import day_stats, market_on
 from backend.features.statistics.standing import MatchStanding
+from backend.features.strategy.bot_desk import BotDesk, Shelf
 from backend.features.strategy.runner import (
     CreditActions,
     StrategyAccount,
@@ -948,6 +951,7 @@ class Simulation:
                     self._invested_by_player().values(), Decimal(0)
                 ),
                 accounts=self._debenture_holders,
+                macro=self._macro.latest,
                 publish=lambda day, headline: news.publish(settings.id, day, headline),
                 changed=self._debenture_feed.mark,
             )
@@ -1032,10 +1036,21 @@ class Simulation:
             if settings.company_enabled and backtest is None
             else None
         )
+        # A mesa de renda fixa dos bots, com o que a partida tem de título que as contas
+        # automáticas não compram
+        shelves: list[Shelf] = []
         if self._banks is not None:
             self._strategies.held_cash = self._bot_bank_capital
-            self._strategies.bank_desk = bot_banks.BotDesk(
-                self._banks, self._engine, self._participants
+            shelves.append(
+                bot_banks.BankShelf(self._banks, self._engine, self._participants)
+            )
+        if self._debentures is not None:
+            shelves.append(
+                DebentureShelf(self._debentures, self._engine, self._participants)
+            )
+        if shelves:
+            self._strategies.bot_desk = BotDesk(
+                self._engine, self._participants, shelves
             )
         # A estratégia de cada gestora volta com a carteira dela, antes do primeiro tick
         if self._funds is not None:
@@ -4450,8 +4465,20 @@ class Simulation:
                 for asset_uuid, position in self.get_fixed_positions(client_id).items()
                 if (issuance := book.find(asset_uuid)) is not None
             ],
-            claims=[],
+            claims=book.claims_of(client_id),
         )
+
+    @synchronized
+    def sell_debenture_claim(self, client_id: UUID, claim_id: int) -> None:
+        """Aceita a oferta à vista pelo crédito de um calote."""
+        self._ensure_can_operate(client_id)
+        self._ensure_not_sovereign(client_id)
+        book = self._debentures
+        if book is None:
+            raise NotFoundError("Crédito não encontrado")
+        with unit_of_work():
+            book.sell_claim(client_id, claim_id)
+            EventManager.flush()
 
     @synchronized
     def get_stock_grade(self, ticker: str) -> StockGradeDTO:
@@ -4463,6 +4490,7 @@ class Simulation:
         history = [] if book is None else book.grade_history(stock.id)
         return StockGradeDTO(
             ticker=ticker,
+            can_issue=can_issue(stock),
             grade=record.grade if record else None,
             volatility=record.volatility if record else None,
             drawdown=record.drawdown if record else None,

@@ -112,7 +112,9 @@ describe("nota na página da ação", () => {
 
   it("ação nova fica sem nota e diz por quê", () => {
     const html = render(
-      <StockGradeCard grade={{ ticker: "NOVA3", grade: null, volatility: null, drawdown: null, history: [] }} />,
+      <StockGradeCard
+        grade={{ ticker: "NOVA3", can_issue: true, grade: null, volatility: null, drawdown: null, history: [] }}
+      />,
     );
     expect(html).toContain("menos de 6 meses de preço");
   });

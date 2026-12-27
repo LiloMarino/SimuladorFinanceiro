@@ -8,10 +8,20 @@ from sqlalchemy import case, delete, select, update
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
-from backend.core.dto.debenture import DebentureIssuanceDTO, StockGradeRecordDTO
+from backend.core.dto.debenture import (
+    DebentureClaimRecordDTO,
+    DebentureIssuanceDTO,
+    StockGradeRecordDTO,
+)
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.enum import CreditGrade, DebentureKind
-from backend.core.models.models import Debentures, FixedIncomeAsset, StockGrades
+from backend.core.models.models import (
+    DebentureClaims,
+    Debentures,
+    FixedIncomeAsset,
+    Players,
+    StockGrades,
+)
 from backend.core.repository.fixed_income import FixedIncomeRepository, to_asset_dto
 from backend.core.utils import required
 
@@ -79,6 +89,7 @@ class DebentureRepository:
                 sold=row.sold,
                 issued_on=row.issued_on,
                 closed_on=row.closed_on,
+                defaulted_on=row.defaulted_on,
             )
             for row, asset in rows
         ]
@@ -128,9 +139,140 @@ class DebentureRepository:
         )
 
     @transactional
+    def mark_defaulted(
+        self, session: Session, debenture_ids: Sequence[int], day: date
+    ) -> None:
+        session.execute(
+            update(Debentures)
+            .where(Debentures.id.in_(debenture_ids))
+            .values(defaulted_on=day)
+        )
+
+    @transactional
+    def add_claims(
+        self,
+        session: Session,
+        simulation_id: int,
+        claims: Sequence[DebentureClaimRecordDTO],
+    ) -> list[DebentureClaimRecordDTO]:
+        """Grava os créditos de um calote e os devolve com o id."""
+        rows = [
+            DebentureClaims(
+                simulation_id=simulation_id,
+                **claim.model_dump(
+                    exclude={
+                        "id",
+                        "client_id",
+                        "asset_uuid",
+                        "asset_id",
+                        "investment_type",
+                    }
+                ),
+            )
+            for claim in claims
+        ]
+        session.add_all(rows)
+        session.flush()
+        return [
+            claim.model_copy(update={"id": row.id})
+            for claim, row in zip(claims, rows, strict=True)
+        ]
+
+    @transactional
+    def claims(
+        self, session: Session, simulation_id: int
+    ) -> list[DebentureClaimRecordDTO]:
+        """Os créditos de calote da partida, pagos ou não, do mais antigo ao mais novo."""
+        rows = session.execute(
+            select(DebentureClaims, Players.client_id, FixedIncomeAsset)
+            .join(Players, Players.id == DebentureClaims.player_id)
+            .join(Debentures, Debentures.id == DebentureClaims.debenture_id)
+            .join(FixedIncomeAsset, FixedIncomeAsset.id == Debentures.asset_id)
+            .where(DebentureClaims.simulation_id == simulation_id)
+            .order_by(DebentureClaims.id)
+        ).all()
+        return [
+            DebentureClaimRecordDTO(
+                id=row.id,
+                debenture_id=row.debenture_id,
+                player_id=row.player_id,
+                client_id=client_id,
+                asset_uuid=to_asset_dto(asset).asset_uuid,
+                asset_id=asset.id,
+                investment_type=to_asset_dto(asset).investment_type,
+                owed=row.owed,
+                applied=row.applied,
+                applied_since=row.applied_since,
+                defaulted_on=row.defaulted_on,
+                cash_offer=row.cash_offer,
+                cash_offer_until=row.cash_offer_until,
+                settles_on=row.settles_on,
+                received=row.received,
+                tax=row.tax,
+                paid_on=row.paid_on,
+            )
+            for row, client_id, asset in rows
+        ]
+
+    @transactional
+    def pay_claim(
+        self,
+        session: Session,
+        claim_id: int,
+        *,
+        paid_on: date,
+        received: Decimal,
+        tax: Decimal,
+    ) -> bool:
+        """Dá o crédito por pago numa escrita só; falso quando já estava."""
+        paid = session.execute(
+            update(DebentureClaims)
+            .where(DebentureClaims.id == claim_id, DebentureClaims.paid_on.is_(None))
+            .values(paid_on=paid_on, received=received, tax=tax)
+            .returning(DebentureClaims.id)
+        )
+        return paid.first() is not None
+
+    @transactional
+    def move_claims(
+        self, session: Session, source_player_id: int, target_player_id: int
+    ) -> None:
+        """Leva os créditos abertos de uma conta para outra, na incorporação de gestora."""
+        session.execute(
+            update(DebentureClaims)
+            .where(
+                DebentureClaims.player_id == source_player_id,
+                DebentureClaims.paid_on.is_(None),
+            )
+            .values(player_id=target_player_id)
+        )
+
+    @transactional
     def drop_from(self, session: Session, simulation_id: int, day: date) -> None:
-        """Desfaz as emissões, os encerramentos e as notas de `day` em diante: o pregão
-        refeito pela retomada os grava de novo."""
+        """Desfaz as emissões, os encerramentos, as notas, os calotes e os pagamentos de
+        crédito de `day` em diante: o pregão refeito pela retomada os grava de novo."""
+        session.execute(
+            delete(DebentureClaims).where(
+                DebentureClaims.simulation_id == simulation_id,
+                DebentureClaims.defaulted_on >= day,
+            )
+        )
+        session.execute(
+            update(DebentureClaims)
+            .where(
+                DebentureClaims.simulation_id == simulation_id,
+                DebentureClaims.paid_on >= day,
+            )
+            .values(paid_on=None, received=None, tax=None)
+        )
+        session.execute(
+            update(Debentures)
+            .where(
+                Debentures.simulation_id == simulation_id,
+                Debentures.defaulted_on >= day,
+            )
+            .values(defaulted_on=None)
+        )
         session.execute(
             delete(Debentures).where(
                 Debentures.simulation_id == simulation_id,

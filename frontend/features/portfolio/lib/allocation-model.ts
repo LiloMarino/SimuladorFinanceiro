@@ -1,12 +1,13 @@
 import type { PortfolioState } from "@/types";
 import { lockedLabels } from "@/shared/lib/locked-assets";
 
-export type ClassKey = "variable" | "fixed" | "claims" | "derivatives" | "cash" | "locked";
+export type ClassKey = "variable" | "fixed" | "claims" | "defaults" | "derivatives" | "cash" | "locked";
 
 const CLASS_META: Record<ClassKey, { label: string | undefined; color: string }> = {
   variable: { label: "Renda variável", color: "var(--chart-1)" },
   fixed: { label: "Renda fixa", color: "var(--chart-2)" },
   claims: { label: "A receber de banco", color: "var(--chart-5)" },
+  defaults: { label: "Créditos de calote", color: "var(--chart-6)" },
   derivatives: { label: "Opções e futuros", color: "var(--chart-4)" },
   cash: { label: "Caixa", color: "var(--input)" },
   // O nome da conta travada vem dos tipos que o jogador tem (patrimônio travado da profissão)
@@ -36,13 +37,14 @@ export type AssetRow = {
 
 const fractionOf = (value: number, total: number) => (total > 0 ? value / total : 0);
 
-/** As classes com dinheiro, na ordem renda variável, renda fixa, a receber de banco, opções e futuros, caixa e conta travada (o FGTS ou o capital da empresa). */
+/** As classes com dinheiro, na ordem renda variável, renda fixa, a receber de banco, créditos de calote, opções e futuros, caixa e conta travada (o FGTS ou o capital da empresa). */
 export function classSlices(portfolio: PortfolioState): ClassSlice[] {
   const total = Number(portfolio.assets_value);
   const values: Record<ClassKey, number> = {
     variable: Number(portfolio.variable_income_value),
     fixed: Number(portfolio.fixed_income_value),
     claims: Number(portfolio.bank_claims?.value ?? 0),
+    defaults: Number(portfolio.debenture_claims?.value ?? 0),
     derivatives: Number(portfolio.derivatives?.value ?? 0),
     cash: Number(portfolio.cash),
     locked: Number(portfolio.locked_value),

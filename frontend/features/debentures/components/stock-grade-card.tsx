@@ -65,8 +65,8 @@ export function StockGradeCard({ grade }: StockGradeCardProps) {
   );
 }
 
-/** Busca a nota da ação e mostra o cartão; sem a nota (leitura falhou ou ainda carrega), a página segue sem ele. */
+/** Busca a nota da ação e mostra o cartão; na empresa de fora do Brasil e sem a leitura, a página segue sem ele. */
 export function StockGradeSection({ ticker }: { ticker: string }) {
   const { data } = useStockGrade(ticker);
-  return data ? <StockGradeCard grade={data} /> : null;
+  return data?.can_issue ? <StockGradeCard grade={data} /> : null;
 }

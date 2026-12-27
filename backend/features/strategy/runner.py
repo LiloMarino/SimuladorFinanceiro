@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import logging
 import traceback
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 from functools import partial
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -15,7 +15,6 @@ from fastapi import HTTPException
 from backend.core import repository
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.fixed_income_asset import (
-    FixedIncomeAssetDTO,
     FixedIncomeOfferDTO,
 )
 from backend.core.dto.pending import PendingDTO
@@ -69,7 +68,7 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.utils import required
 from backend.features.credit.overview import loan_dto, offer_dto
-from backend.features.fixed_income.accrual import offer
+from backend.features.fixed_income.accrual import DEBENTURE_TYPES, offer
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
 )
@@ -89,6 +88,7 @@ from backend.features.strategy.base_strategy import (
     BaseStrategy,
     param_bool,
 )
+from backend.features.strategy.bot_desk import BotDesk
 from backend.features.strategy.context import (
     INSTALLMENT_RESERVE_DAYS,
     FixedHolding,
@@ -188,22 +188,6 @@ class ActiveStrategy:
     account: StrategyAccount
 
 
-class BankDesk(Protocol):
-    """O que o runner pede à mesa dos bots nos bancos."""
-
-    def serves(self, client_id: UUID) -> bool: ...
-
-    def weak_titles(self, client_id: UUID) -> Mapping[str, str]: ...
-
-    def split(
-        self,
-        client_id: UUID,
-        asset: FixedIncomeAssetDTO,
-        value: Decimal,
-        offers: Sequence[FixedIncomeOfferDTO],
-    ) -> Sequence[tuple[FixedIncomeAssetDTO, Decimal]]: ...
-
-
 class StrategyRunner:
     """
     Estratégias ligadas dos jogadores e das gestoras e a fase do dia em que elas operam.
@@ -240,9 +224,9 @@ class StrategyRunner:
         self.credit_actions: CreditActions | None = None
         # O caixa da conta pessoal que a estratégia não enxerga, por client_id
         self.held_cash: Callable[[UUID], Decimal] | None = None
-        # Leva as aplicações dos bots aos títulos de banco, que as demais contas não compram
-        # no automático
-        self.bank_desk: BankDesk | None = None
+        # Leva as aplicações dos bots aos títulos de banco e às debêntures, que as demais
+        # contas não compram no automático
+        self.bot_desk: BotDesk | None = None
         # Os jogadores da partida, por id: de quem a conta age
         self._players: dict[int, PlayerDTO] = {}
         # As contas que mudaram desde a última entrega, por client_id
@@ -604,17 +588,21 @@ class StrategyRunner:
         account_market = self._account_market(market, account)
         lines: list[StrategyOrderLineDTO] = []
         desk = self._desk_of(account)
-        # O banco fraco devolve o que tem liquidez diária antes de o bot contar o caixa
-        if desk is not None and (weak := desk.weak_titles(account.client_id)):
+        # O banco fraco devolve o que tem liquidez diária, e a debênture rebaixada é vendida,
+        # antes de o bot contar o caixa
+        if desk is not None and (exits := desk.exits(account.client_id)):
             exit_ctx = self._context(account, account_market, today, active.since)
             for holding in exit_ctx.fixed_holdings:
-                bank = weak.get(str(holding.asset_uuid))
-                if bank is not None and holding.redeemable:
-                    redeem_liquid(
-                        exit_ctx,
-                        holding.redeemable,
-                        f"O {bank} ficou abaixo da Basileia mínima",
-                        [holding],
+                why = exits.get(str(holding.asset_uuid))
+                if why is None:
+                    continue
+                if holding.redeemable:
+                    redeem_liquid(exit_ctx, holding.redeemable, why, [holding])
+                elif holding.investment_type in DEBENTURE_TYPES:
+                    exit_ctx.redeem(
+                        holding.asset_uuid,
+                        holding.current_value,
+                        f"{why}: vendeu {holding.name} pelo preço do dia",
                     )
             lines += [
                 self._execute(account, active, intent, today)
@@ -655,22 +643,22 @@ class StrategyRunner:
                     to=client_id,
                 )
 
-    def _desk_of(self, account: StrategyAccount) -> BankDesk | None:
-        """A mesa de banco da conta: só a pessoal de um bot tem."""
-        desk = self.bank_desk
+    def _desk_of(self, account: StrategyAccount) -> BotDesk | None:
+        """A mesa de renda fixa da conta: só a pessoal de um bot tem."""
+        desk = self.bot_desk
         if desk is None or account.fund_id is not None:
             return None
         return desk if desk.serves(account.client_id) else None
 
     def _through_desk(
         self,
-        desk: BankDesk,
+        desk: BotDesk,
         account: StrategyAccount,
         intent: Intent,
         ctx: StrategyContext,
     ) -> list[Intent]:
-        """A aplicação repartida entre os títulos de banco que a mesa indica e o título que a
-        estratégia escolheu, que fica com o resto."""
+        """A aplicação repartida entre os títulos que a mesa indica e o título que a estratégia
+        escolheu, que fica com o resto."""
         if (
             intent.action is not StrategyAction.INVEST
             or intent.asset_uuid is None
@@ -974,6 +962,10 @@ class StrategyRunner:
                 amount = round_cents(intent.value, ROUND_HALF_EVEN)
                 if asset.investment_type is FixedIncomeType.TESOURO_DIRETO:
                     net = engine.fixed_broker.sell_treasury(
+                        account.client_id, asset, amount
+                    )
+                elif asset.investment_type in DEBENTURE_TYPES:
+                    net = engine.fixed_broker.sell_debenture(
                         account.client_id, asset, amount
                     )
                 else:

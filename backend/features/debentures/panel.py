@@ -1,9 +1,12 @@
-"""O que as telas de debênture mostram: a oferta, o título na carteira, a simulação e a venda."""
+"""O que as telas de debênture mostram: a oferta, o título na carteira, a simulação, a venda e o crédito
+de um calote."""
 
 from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 
 from backend.core.dto.debenture import (
+    DebentureClaimDTO,
+    DebentureClaimRecordDTO,
     DebentureHoldingDTO,
     DebentureIssuanceDTO,
     DebentureIssuerDTO,
@@ -15,9 +18,9 @@ from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.enum import CreditGrade
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.money import CENT
-from backend.core.utils import format_money
+from backend.core.utils import format_money, required
 from backend.features.debentures.price import annual_rate
-from backend.features.debentures.rules import MIN_AMOUNT
+from backend.features.debentures.rules import MIN_AMOUNT, RECOVERY_MAX, RECOVERY_MIN
 from backend.features.fixed_income.accrual import (
     income_tax_rate,
     index_rate_on,
@@ -93,6 +96,31 @@ def build_holding(
         curve_value=_cents(position.current_value),
         market_value=_cents(position.market_value(today, quotes)),
         net_sale_value=position.sell_breakdown(today, None, quotes, policy).net,
+    )
+
+
+def build_claim(
+    claim: DebentureClaimRecordDTO, issuer: DebentureIssuerDTO, today: date
+) -> DebentureClaimDTO:
+    """O crédito na tela: a oferta à vista aparece enquanto vale, e o que o acordo vai pagar
+    aparece como faixa até o pagamento."""
+    until = claim.cash_offer_until
+    offered = claim.paid_on is None and until is not None and today <= until
+    # Só o crédito com oferta à vista tem a recuperação sorteada dentro de uma faixa
+    ranged = claim.cash_offer is not None
+    return DebentureClaimDTO(
+        claim_id=required(claim.id),
+        issuer=issuer,
+        defaulted_on=claim.defaulted_on,
+        owed=_cents(claim.owed),
+        cash_offer=_cents(required(claim.cash_offer)) if offered else None,
+        cash_offer_until=until if offered else None,
+        settles_on=claim.paid_on or redemption_date(claim.settles_on),
+        min_recovery=_cents(claim.owed * RECOVERY_MIN) if ranged else None,
+        max_recovery=_cents(claim.owed * RECOVERY_MAX) if ranged else None,
+        paid=None
+        if claim.paid_on is None
+        else _cents(required(claim.received) - required(claim.tax)),
     )
 
 

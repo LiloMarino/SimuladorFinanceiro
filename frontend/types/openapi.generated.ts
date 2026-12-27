@@ -11428,6 +11428,44 @@ export interface components {
             paid: string | null;
         };
         /**
+         * DebentureClaimPaidEventDTO
+         * @description O que o acordo de um calote de debênture pagou a uma conta.
+         */
+        DebentureClaimPaidEventDTO: {
+            /** Issuer */
+            issuer: string;
+            /** Received */
+            received: string;
+            /** Tax */
+            tax: string;
+            /** Account */
+            account: number | null;
+        };
+        /**
+         * DebentureDefaultEventDTO
+         * @description O calote das debêntures de um emissor, como a conta que tinha os títulos o sente.
+         */
+        DebentureDefaultEventDTO: {
+            /** Issuer */
+            issuer: string;
+            /** Owed */
+            owed: string;
+            /** Cash Offer */
+            cash_offer: string;
+            /**
+             * Cash Offer Until
+             * Format: date
+             */
+            cash_offer_until: string;
+            /**
+             * Settles On
+             * Format: date
+             */
+            settles_on: string;
+            /** Account */
+            account: number | null;
+        };
+        /**
          * DebentureHoldingDTO
          * @description Uma debênture na carteira de quem consulta.
          */
@@ -19163,6 +19201,7 @@ export interface components {
             locked_value: string;
             derivatives: components["schemas"]["PortfolioDerivativesDTO"] | null;
             bank_claims: components["schemas"]["PortfolioClaimsDTO"] | null;
+            debenture_claims: components["schemas"]["PortfolioDefaultClaimsDTO"] | null;
             /** Assets Value */
             assets_value: string;
             /** Debt */
@@ -19195,6 +19234,16 @@ export interface components {
             effective_sectors: string | null;
             /** Fixed Income */
             fixed_income: components["schemas"]["FixedIncomePositionDTO"][];
+        };
+        /**
+         * PortfolioDefaultClaimsDTO
+         * @description O que os créditos de calote de debênture da conta valem no patrimônio.
+         */
+        PortfolioDefaultClaimsDTO: {
+            /** Value */
+            value: string;
+            /** Networth Pct */
+            networth_pct: string;
         };
         /**
          * PortfolioDerivativesDTO
@@ -20152,6 +20201,8 @@ export interface components {
             house_report_issued: components["schemas"]["HouseReportIssuedEventDTO"];
             auto_redeem: components["schemas"]["AutoRedeemEventDTO"];
             bank_claim_paid: components["schemas"]["BankClaimPaidEventDTO"];
+            debenture_default: components["schemas"]["DebentureDefaultEventDTO"];
+            debenture_claim_paid: components["schemas"]["DebentureClaimPaidEventDTO"];
             margin_call: components["schemas"]["MarginCallEventDTO"];
             corporate_actions: components["schemas"]["CorporateActionsEventDTO"];
             order_executed: components["schemas"]["OrderExecutedEventDTO"];
@@ -22644,6 +22695,8 @@ export interface components {
         StockGradeDTO: {
             /** Ticker */
             ticker: string;
+            /** Can Issue */
+            can_issue: boolean;
             grade: components["schemas"]["CreditGrade"] | null;
             /** Volatility */
             volatility: string | null;
@@ -36469,7 +36522,10 @@ export interface operations {
     sell_debenture_claim_api_debentures_claims__claim_id__sell_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
             path: {
                 /** @description Identificador do crédito do calote */
                 claim_id: number;
@@ -36496,15 +36552,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

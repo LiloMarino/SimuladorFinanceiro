@@ -14,7 +14,12 @@ from pydantic import Field
 
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
-from backend.core.enum import CreditGrade, DebentureKind, RateIndexType
+from backend.core.enum import (
+    CreditGrade,
+    DebentureKind,
+    FixedIncomeType,
+    RateIndexType,
+)
 
 Amount = Annotated[Decimal, Field(gt=0, decimal_places=2)]
 
@@ -134,6 +139,8 @@ class StockGradeDTO(BaseDTO):
     """A nota de risco de uma empresa da bolsa e as duas partes da conta dela."""
 
     ticker: str
+    # Só a empresa brasileira emite debênture; a de fora fica sem nota
+    can_issue: bool
     # Nulas com menos de 6 meses de preço: sem nota, a empresa não emite
     grade: CreditGrade | None
     # A oscilação anual dos últimos 12 meses, em fração
@@ -161,6 +168,34 @@ class DebentureIssuanceDTO(BaseDTO):
     issued_on: date
     # O pregão em que saiu da venda; nulo na que está à venda
     closed_on: date | None = None
+    # O dia do calote do emissor neste título
+    defaulted_on: date | None = None
+
+
+class DebentureClaimRecordDTO(BaseDTO):
+    """O crédito gravado de um calote, com o título que o deu."""
+
+    # Nulo até ser gravado
+    id: int | None
+    debenture_id: int
+    player_id: int
+    client_id: UUID
+    asset_uuid: UUID
+    asset_id: int
+    investment_type: FixedIncomeType
+    # O valor do título no dia do calote, o aplicado e o dia da primeira aplicação
+    owed: Decimal
+    applied: Decimal
+    applied_since: date
+    defaulted_on: date
+    # Nulas no crédito sem oferta à vista
+    cash_offer: Decimal | None
+    cash_offer_until: date | None
+    settles_on: date
+    # O que foi pago de fato e quando; nulos até o pagamento
+    received: Decimal | None = None
+    tax: Decimal | None = None
+    paid_on: date | None = None
 
 
 class StockGradeRecordDTO(BaseDTO):
