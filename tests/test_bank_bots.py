@@ -75,15 +75,14 @@ def set_up_offer(sim: Simulation, bank: Bank, volume: Decimal) -> None:
     sim.next_tick()
 
 
-def market_asset(sim: Simulation, *, daily: bool):
-    """O título do catálogo que uma estratégia escolheria, no CDI."""
-    return max(
-        (
-            asset
-            for asset in sim.get_fixed_assets()
-            if asset.rate_index is RateIndexType.CDI and asset.daily_liquidity is daily
-        ),
-        key=lambda asset: asset.maturity_date,
+def market_asset(sim: Simulation):
+    """O CDB de 100% do CDI com liquidez diária, que está na vitrine todo mês."""
+    return next(
+        asset
+        for asset in sim.get_fixed_assets()
+        if asset.rate_index is RateIndexType.CDI
+        and asset.daily_liquidity
+        and asset.player_cap is None
     )
 
 
@@ -175,11 +174,20 @@ def test_the_bots_stop_at_the_insured_limit_and_at_their_share_of_the_issuance(
     volume = Decimal(2_000_000)
     set_up_offer(sim, bank, volume)
     desk = desk_of(sim)
-    asset = market_asset(sim, daily=False)
+    # Um título de prazo maior que o do banco, para o CDB com prazo entrar na escolha
+    asset = market_asset(sim).model_copy(
+        update={"daily_liquidity": False, "maturity_date": date(2010, 1, 4)}
+    )
     shared = BOT_ISSUANCE_SHARE * volume
-    # O mercado do mês tem um CDB que paga mais que os do banco: o bot fica com ele
-    offers = [o for o in sim.get_fixed_offers(bia.client_id) if o.bank_id is None]
-    assert desk.split(bia.client_id, asset, Decimal(10**6), offers) == []
+    # Com um CDB do mercado que paga mais que os do banco, o bot fica com o do mercado
+    better = next(
+        offer.model_copy(
+            update={"interest_rate": Decimal("1.3"), "income_tax_rate_at_maturity": 0}
+        )
+        for offer in sim.get_fixed_offers(bia.client_id)
+        if offer.asset_uuid == asset.asset_uuid
+    )
+    assert desk.split(bia.client_id, asset, Decimal(10**6), [better]) == []
 
     first = desk.split(bia.client_id, asset, Decimal(10**6), [])
     second = desk.split(caio.client_id, asset, Decimal(10**6), [])
@@ -201,7 +209,7 @@ def test_the_bot_leaves_its_own_bank_and_the_weak_one(started, monkeypatch):  # 
     bank = found(sim, bia, MINIMUM)
     set_up_offer(sim, bank, Decimal(1000))
     desk = desk_of(sim)
-    asset = market_asset(sim, daily=True)
+    asset = market_asset(sim)
     offers = [o for o in sim.get_fixed_offers(caio.client_id) if o.bank_id is None]
 
     assert desk.split(bia.client_id, asset, Decimal(100), offers) == []
