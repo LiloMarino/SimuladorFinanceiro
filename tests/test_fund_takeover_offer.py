@@ -6,7 +6,8 @@ from decimal import Decimal
 import pytest
 
 from backend.core.dto.player import PlayerDTO
-from backend.features.funds.fund_book import maker_stake, takeover_offer_size
+from backend.features.funds.fund_book import takeover_offer_size
+from backend.features.ventures.offer import maker_stake
 from tests.test_fund_assembly import BETO, CAIO, SWAP, _assemblable, _close_all_sessions
 from tests.test_fund_book import (
     BUYER,
@@ -52,7 +53,7 @@ def _takeover(memory: MemoryFunds, *, listed: bool) -> Setup:
     setup.engine.cash[MANAGER] += NAV * quotas
     setup.engine.broker.buy_from_fund(MANAGER, TICKER, quotas, NAV)
     setup.book._manager_cap = CAP
-    setup.book._assemblies.grace_ends = TODAY
+    setup.book.market.assemblies.grace_ends = TODAY
     return setup
 
 
@@ -201,7 +202,7 @@ def test_without_the_mode_nothing_happens(memory: MemoryFunds):
 
 def test_before_the_grace_ends_nothing_happens(memory: MemoryFunds):
     setup = _takeover(memory, listed=True)
-    setup.book._assemblies.grace_ends = date(2020, 7, 1)
+    setup.book.market.assemblies.grace_ends = date(2020, 7, 1)
     fund = setup.book.get(TICKER)
 
     setup.tick(TODAY)

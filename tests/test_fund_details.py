@@ -10,10 +10,15 @@ from typing import cast
 import pytest
 
 from backend.core.dto.events.cashflow import CashflowEventDTO
-from backend.core.dto.fund import FundDTO, FundOfferSaleDTO
+from backend.core.dto.fund import (
+    FundDTO,
+)
 from backend.core.dto.player import PlayerDTO
+from backend.core.dto.venture import (
+    VentureOfferSaleDTO,
+)
 from backend.core.enum import CashflowEventType, PlayerKind
-from backend.core.fund_account import FundAccount
+from backend.core.venture_account import VentureAccount
 from backend.features.funds import fund_details
 from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.funds.fund_details import (
@@ -142,7 +147,7 @@ def fund_with(**terms: object) -> Fund:
     dto = FundDTO(**base)  # type: ignore[arg-type]
     return Fund(
         terms=dto,
-        account=FundAccount(
+        account=VentureAccount(
             client_id=dto.client_id,
             quotas=Decimal(110),
             maker_quotas=Decimal(10),
@@ -230,8 +235,8 @@ def user(user_id: int, nickname: str, *, bot: bool = False) -> PlayerDTO:
     )
 
 
-def sale(buyer: int | None, quotas: str) -> FundOfferSaleDTO:
-    return FundOfferSaleDTO(
+def sale(buyer: int | None, quotas: str) -> VentureOfferSaleDTO:
+    return VentureOfferSaleDTO(
         day=date(2004, 3, 2),
         buyer_player_id=buyer,
         quotas=Decimal(quotas),

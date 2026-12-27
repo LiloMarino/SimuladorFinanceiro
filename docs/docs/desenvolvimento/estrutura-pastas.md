@@ -71,9 +71,10 @@ SimuladorFinanceiro/
 │   │   ├── strategy/                   # Algoritmos de estratégias de investimento
 │   │   ├── tunnel/                     # Convites do multiplayer: rede local e link pela internet (cloudflared)
 │   │   │   └── network_utils/          # Utilitários de rede
-│   │   └── variable_income/            # Lógica de negócio de Renda Variável
-│   │       ├── entities/               # Entidades de domínio (Ações, FIIs, etc)
-│   │       └── liquidity/              # Sistema de liquidez e book de ofertas
+│   │   ├── variable_income/            # Lógica de negócio de Renda Variável
+│   │   │   ├── entities/               # Entidades de domínio (Ações, FIIs, etc)
+│   │   │   └── liquidity/              # Sistema de liquidez e book de ofertas
+│   │   └── ventures/                   # Parte comum das entidades de jogador: oferta, emissão, assembleia, quebra
 │   ├── migrations/                     # Migrations do Alembic (schema do banco)
 │   │   └── versions/                   # Uma revisão por mudança de schema
 │   ├── routes/                         # Endpoints REST da API (routers do FastAPI)

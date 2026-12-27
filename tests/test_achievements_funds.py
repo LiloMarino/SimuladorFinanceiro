@@ -11,13 +11,13 @@ from uuid import uuid4
 import pytest
 
 from backend.core import repository
-from backend.core.dto.fund import (
-    FundAssemblyVoteDTO,
+from backend.core.dto.venture import (
     FundIssuanceDTO,
-    FundIssuanceRightDTO,
-    FundOfferSaleDTO,
+    VentureAssemblyVoteDTO,
+    VentureIssuanceRightDTO,
+    VentureOfferSaleDTO,
 )
-from backend.core.enum import FundAssemblyAgenda, FundAssemblyStatus
+from backend.core.enum import AssetClass, FundAssemblyAgenda, FundAssemblyStatus
 from tests.fakes import client
 from tests.test_fund_repository import (
     DAY,
@@ -57,8 +57,8 @@ def test_holders_leave_out_the_manager_and_who_sold_everything(match: Match):
 
 
 def test_net_assets_is_the_biggest_close_of_the_fund(match: Match):
-    repository.fund.save_day(match.fund.id, day(DAY, nav="100"))
-    repository.fund.save_day(match.fund.id, day(date(2020, 1, 7), nav="250"))
+    repository.venture.save_day(match.fund.id, day(DAY, nav="100"))
+    repository.venture.save_day(match.fund.id, day(date(2020, 1, 7), nav="250"))
 
     assert stats.fund_net_assets(match.simulation_id, match.player_id) == Decimal(
         250_000
@@ -67,7 +67,7 @@ def test_net_assets_is_the_biggest_close_of_the_fund(match: Match):
 
 
 def _issuance(match: Match, buyers: list[int | None]) -> None:
-    issuance = repository.fund.create_issuance(
+    issuance = repository.venture.create_issuance(
         match.fund.id,
         FundIssuanceDTO(
             id=0,
@@ -81,15 +81,15 @@ def _issuance(match: Match, buyers: list[int | None]) -> None:
             book_price=None,
         ),
         [
-            FundIssuanceRightDTO(
+            VentureIssuanceRightDTO(
                 player_id=match.player_id, rights=Decimal(100), bought=Decimal(0)
             )
         ],
     )
     for buyer in buyers:
-        repository.fund.record_offer_sale(
+        repository.venture.record_offer_sale(
             match.fund.id,
-            FundOfferSaleDTO(
+            VentureOfferSaleDTO(
                 day=DAY,
                 buyer_player_id=buyer,
                 quotas=Decimal(50),
@@ -117,7 +117,9 @@ def _closed_assembly(
     is_swap = agenda is FundAssemblyAgenda.REPLACE_MANAGER
     partner = None
     if agenda is FundAssemblyAgenda.MERGE:
-        stock = repository.fund.claim_stock(match.simulation_id, "ZETA11", "Zeta")
+        stock = repository.venture.claim_stock(
+            match.simulation_id, "ZETA11", "Zeta", AssetClass.FUND
+        )
         assert stock is not None
         partner = repository.fund.create(
             simulation_id=match.simulation_id,
@@ -170,9 +172,9 @@ def test_a_kept_manager_was_not_deposed(match: Match):
 
 
 def _vote(match: Match, assembly_id: int, player_id: int, in_favor: bool) -> None:
-    repository.fund.save_assembly_vote(
+    repository.venture.save_assembly_vote(
         assembly_id,
-        FundAssemblyVoteDTO(player_id=player_id, in_favor=in_favor, voted_on=DAY),
+        VentureAssemblyVoteDTO(player_id=player_id, in_favor=in_favor, voted_on=DAY),
     )
 
 

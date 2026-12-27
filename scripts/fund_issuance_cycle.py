@@ -39,10 +39,12 @@ from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_business_day
 from backend.features.funds import fund_book as fund_book_module
 from backend.features.funds import investor_pool as investor_pool_module
-from backend.features.funds.fund_book import BOOK_PRICE_SESSIONS, ISSUANCE_LIMIT, Fund
+from backend.features.funds.fund_book import Fund
 from backend.features.funds.investor_pool import InvestorPool
 from backend.features.market_maker.deviation import no_noise
 from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
+from backend.features.ventures.issuance import ISSUANCE_LIMIT
+from backend.features.ventures.venture import BOOK_PRICE_SESSIONS
 from tests.fakes import client
 from tests.test_fund_book import (
     FundEngine,
@@ -123,6 +125,7 @@ def _in_memory(memory: MemoryFunds) -> Generator[None]:
 
     with (
         patch.object(repository, "fund", memory),
+        patch.object(repository, "venture", memory),
         patch.object(repository, "fund_comanager", MemoryComanagers()),
         patch.object(repository, "fund_directed_issuance", MemoryDirectedIssuances()),
         patch.object(repository.player, "founding_ban_lifted_on", lambda *_: None),

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import uuid
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
@@ -8,12 +7,20 @@ from typing import Annotated, Literal
 from pydantic import Field, StringConstraints
 
 from backend.core.dto.base import BaseDTO
+from backend.core.dto.venture import (
+    FundAssemblyBlock,
+    FundBuybackDTO,
+    FundIssuanceDTO,
+    FundIssuancePhase,
+    VentureAssemblyDTO,
+    VentureDTO,
+    VentureTermsDTO,
+)
 from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
     FundAudience,
     FundAudienceDrag,
-    FundBuybackState,
     FundComanagerEventKind,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
@@ -39,23 +46,9 @@ DEFAULT_MAX_MANAGEMENT_FEE = Decimal("0.02")
 DEFAULT_MAX_PERFORMANCE_FEE = Decimal("0.20")
 
 
-class FundTermsDTO(BaseDTO):
+class FundTermsDTO(VentureTermsDTO):
     """O que a gestora mostra a quem a vê: cotas, oferta, taxas e marca d'água."""
 
-    id: int
-    ticker: str
-    founder_player_id: int
-    manager_player_id: int
-    name: str
-    quotas: Decimal
-    maker_quotas: Decimal
-    offer_remaining: Decimal | None
-    listed_on: date | None
-    # As cotas postas à venda e o preço da oferta, fixados na abertura
-    offer_quotas: Decimal | None
-    offer_price: Decimal | None
-    # O dia em que a oferta fechou; nulo com a oferta aberta ou sem oferta
-    offer_closed_on: date | None
     management_fee: Decimal
     performance_fee: Decimal
     pending_management_fee: Decimal | None
@@ -76,15 +69,9 @@ class FundTermsDTO(BaseDTO):
     leave_manager_player_id: int | None = None
 
 
-class FundDTO(FundTermsDTO):
-    """Uma gestora da partida, como a linha de `funds` a guarda."""
+class FundDTO(FundTermsDTO, VentureDTO):
+    """Uma gestora da partida: a entidade com o que a linha de `funds` guarda só dela."""
 
-    stock_id: int
-    # A conta da gestora no motor, a do jogador dela
-    client_id: uuid.UUID
-    # A oferta de abertura em `fund_issuances`, de onde vêm `listed_on` e os `offer_*`; nula antes de listar
-    offer_id: int | None = None
-    maker_cash: Decimal
     # A parte nas taxas que o herdeiro tinha como co-gestor antes de virar principal; volta com
     # o gestor em licença. Nula sem gestor em licença
     leave_heir_share: Decimal | None = None
@@ -93,8 +80,6 @@ class FundDTO(FundTermsDTO):
     # A gestora que incorporou esta e o dia da fusão; nulos enquanto ela existe por si
     merged_into_fund_id: int | None = None
     merged_on: date | None = None
-    # O pregão em que o patrimônio acabou e a gestora quebrou; nulo enquanto ela existe
-    broken_on: date | None = None
     # O lucro realizado desde a última data-com, por origem
     month_dividends: Decimal = Decimal(0)
     month_interest: Decimal = Decimal(0)
@@ -105,11 +90,6 @@ class FundDTO(FundTermsDTO):
     # A taxa que o caixa não cobriu, por tipo
     management_fee_payable: Decimal = Decimal(0)
     performance_fee_payable: Decimal = Decimal(0)
-
-    @property
-    def player_id(self) -> int:
-        """O id da gestora é o do jogador dela."""
-        return self.id
 
     @property
     def fee_payable(self) -> Decimal:
@@ -132,35 +112,6 @@ class FundDistributionDTO(BaseDTO):
     paid_on: date | None
 
 
-class FundOfferSaleDTO(BaseDTO):
-    """Uma venda da oferta pública ou da emissão; sem comprador quando quem levou as cotas não é jogador."""
-
-    day: date
-    buyer_player_id: int | None
-    quotas: Decimal
-    price: Decimal
-    # A oferta a que a venda pertence: a de abertura ou uma emissão
-    issuance_id: int
-
-
-class FundIssuanceDTO(BaseDTO):
-    """Uma emissão de cotas novas, com o preço fixado no anúncio."""
-
-    id: int
-    announced_on: date
-    quotas: Decimal
-    price: Decimal
-    # Último dia da preferência dos cotistas e último dia da sobra aberta
-    preference_ends_on: date
-    ends_on: date
-    # Cotas que já nasceram, na preferência e na sobra
-    sold: Decimal
-    # Nulo com a emissão aberta
-    closed_on: date | None
-    # A média dos fechamentos da cota nos 20 pregões antes do anúncio; nulo = emissão sem ágio
-    book_price: Decimal | None
-
-
 class FundIssuanceEstimateDTO(BaseDTO):
     """A captação que bots cotistas e o formador de mercado devem trazer na sobra, entre a opinião mais pessimista e a mais otimista dos bots."""
 
@@ -177,47 +128,9 @@ class FundIssuanceEstimateDTO(BaseDTO):
     pool_limited: bool
 
 
-class FundIssuanceRightDTO(BaseDTO):
-    """O direito de preferência de um jogador, pela proporção que ele tinha no anúncio."""
+class FundAssemblyDTO(VentureAssemblyDTO):
+    """Uma assembleia de cotistas da gestora: a pauta comum e o que as pautas dela levam a votação (`fund_assembly_terms`)."""
 
-    player_id: int
-    rights: Decimal
-    bought: Decimal
-
-
-class FundBuybackDTO(BaseDTO):
-    """Uma recompra: a ordem de compra da gestora, com o que já foi comprado e pago."""
-
-    id: int
-    announced_on: date
-    quantity: Decimal
-    max_price: Decimal
-    bought: Decimal
-    paid: Decimal
-    state: FundBuybackState
-
-
-class FundAssemblyDTO(BaseDTO):
-    """Uma assembleia de cotistas, como a linha de `fund_assemblies` a guarda."""
-
-    id: int
-    agenda: FundAssemblyAgenda
-    convener_player_id: int
-    # O indicado a gestor; nulo nas pautas que não trocam o gestor
-    candidate_player_id: int | None
-    # O gestor de quando a assembleia foi convocada
-    previous_manager_player_id: int
-    status: FundAssemblyStatus
-    called_on: date
-    # O dia em que a votação abriu; nulo enquanto o convite espera o aliado
-    started_on: date | None
-    # O último pregão da fase de agora: o do convite ou o da votação
-    ends_on: date
-    closed_on: date | None
-    # O placar do fechamento, em cotas; nulo até a votação fechar
-    in_favor_quotas: Decimal | None
-    against_quotas: Decimal | None
-    abstention_quotas: Decimal | None
     # As taxas da pauta de aumento: as de quando foi proposto e as propostas; nulas nas outras pautas
     previous_management_fee: Decimal | None = None
     previous_performance_fee: Decimal | None = None
@@ -231,28 +144,6 @@ class FundAssemblyDTO(BaseDTO):
     absorbed: bool = False
     # O que faltou nos caixas quando isso rejeitou a fusão no fechamento; nulo nas demais votações
     merge_shortfall: Decimal | None = None
-
-
-class FundAssemblyVoteDTO(BaseDTO):
-    """O voto de um cotista, que ele muda até o fim da votação."""
-
-    player_id: int
-    in_favor: bool
-    voted_on: date
-
-
-class FundDayDTO(BaseDTO):
-    """O fechamento de uma gestora num pregão."""
-
-    day: date
-    nav: Decimal
-    quotas: Decimal
-    traded_quantity: Decimal
-    traded_value: Decimal
-    ranking_price: Decimal
-    fee_payable: Decimal = Decimal(0)
-    # O saldo devedor dos empréstimos da gestora no fim do pregão
-    loan_debt: Decimal = Decimal(0)
 
 
 class FundSummaryDTO(FundTermsDTO):
@@ -542,9 +433,6 @@ class FundOfferBuyerDTO(BaseDTO):
     quotas: Decimal
 
 
-type FundIssuancePhase = Literal["preference", "leftover"]
-
-
 class FundIssuanceStatusDTO(FundIssuanceDTO):
     """A emissão aberta como quem consulta a vê: a fase de hoje, o que entrou no caixa e o direito dele."""
 
@@ -629,27 +517,6 @@ class FundOffersDTO(BaseDTO):
 
 
 type FundAssemblyStance = Literal["favor", "against", "abstain"]
-# "manager_only" é a pauta que só o gestor principal propõe; "no_partner" é a fusão sem outra
-# gestora que o mesmo gestor gere, e "busy" a que tem emissão, recompra, oferta ou operação
-# alavancada em aberto;
-# "frozen" é a gestora congelada pela presidência do gestor, "swap_open" a fusão que espera uma
-# troca de gestor em andamento, "merge_open" a troca que espera uma fusão em votação e "team"
-# a troca pedida por quem é da equipe de quem gere a gestora, na aquisição hostil em equipes
-type FundAssemblyBlock = Literal[
-    "share",
-    "interval",
-    "pending",
-    "manager",
-    "unlisted",
-    "grace",
-    "manager_only",
-    "no_partner",
-    "busy",
-    "frozen",
-    "swap_open",
-    "merge_open",
-    "team",
-]
 
 
 class FundAssemblyVoterDTO(BaseDTO):

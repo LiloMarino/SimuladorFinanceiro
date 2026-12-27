@@ -73,7 +73,6 @@ from backend.core.dto.fund import (
     FundAssemblyFeeProposalRequest,
     FundAssemblyVoteRequest,
     FundAudiencesDTO,
-    FundBuybackDTO,
     FundBuybackPreviewDTO,
     FundBuybackRequest,
     FundComanagerInviteRequest,
@@ -87,7 +86,6 @@ from backend.core.dto.fund import (
     FundDistributionRequest,
     FundFeesRequest,
     FundFoundRequest,
-    FundIssuanceDTO,
     FundIssuancePreviewDTO,
     FundIssuanceRequest,
     FundIssuanceSubscriptionPreviewDTO,
@@ -234,6 +232,10 @@ from backend.core.dto.treasury import (
     TreasuryHistoryPointDTO,
     TreasuryPositionDTO,
     TreasurySaleQuoteDTO,
+)
+from backend.core.dto.venture import (
+    FundBuybackDTO,
+    FundIssuanceDTO,
 )
 from backend.core.entrepreneur import BOT_SELL_SHARE, negative_quarters
 from backend.core.enum import (
@@ -2085,7 +2087,7 @@ class Simulation:
     def get_fund_returns(self, fund_id: int) -> FundReturnsDTO:
         """Os meses fechados da gestora contra o CDI; qualquer jogador da sala lê."""
         fund = self._ensure_funds().by_id(fund_id)
-        month_ends = repository.fund.month_end_days(
+        month_ends = repository.venture.month_end_days(
             fund.terms.id, last_month_turn(self._engine.current_date)
         )
         return fund_results.fund_returns(fund.terms, fund.distributions, month_ends)

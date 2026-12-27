@@ -25,7 +25,6 @@ from backend.core.exceptions import (
     LeverageLimitError,
 )
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
-from backend.core.fund_account import FundAccount
 from backend.core.maker_account import MakerAccount
 from backend.core.money import CENT, cents, to_decimal
 from backend.core.runtime.event_manager import EventManager
@@ -33,6 +32,7 @@ from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import format_money, next_business_day, required
 from backend.core.utils.lazy_dict import LazyDict
+from backend.core.venture_account import VentureAccount
 from backend.features.realtime.schemas import PositionUpdateEventDTO
 from backend.features.variable_income.corporate_actions import (
     DividendReceived,
@@ -135,17 +135,17 @@ class Broker:
         self._positions: LazyDict[UUID, dict[str, Position]] = LazyDict(
             self._load_client_positions
         )
-        # A gestora de cada cota negociada, pelo ticker
+        # A conta de cada papel negociado com formador próprio, pelo ticker
         # Os papéis de preço sintético: a cota de gestora e a ação de estatal fundada
         self.maker_accounts: dict[str, MakerAccount] = {}
         # Chamado a cada venda da oferta pública com o ticker, o comprador (nulo para o
         # formador de mercado), as cotas e o preço
-        self.on_fund_offer_sale: (
+        self.on_venture_offer_sale: (
             Callable[[str, int | None, Decimal, Decimal], None] | None
         ) = None
-        # Chamado a cada compra da gestora nas próprias cotas (a recompra) com o ticker, as
-        # cotas queimadas e o preço pago por cota
-        self.on_fund_buyback: Callable[[str, Decimal, Decimal], None] | None = None
+        # Chamado a cada compra de uma entidade-jogador nas próprias cotas (a recompra) com o
+        # ticker, as cotas queimadas e o preço pago por cota
+        self.on_venture_buyback: Callable[[str, Decimal, Decimal], None] | None = None
         # Chamado com a ordem de compra pendente cuja parte da venda a descoberto deixou de existir:
         # quem guarda o livro de ordens a cancela, e o cancelamento devolve a reserva
         self.on_cover_lost: Callable[[UUID, str, str], None] | None = None
@@ -846,26 +846,26 @@ class Broker:
             case OrderAction.SELL:
                 self._execute_sell(order, size, price)
 
-    def _fund_account(self, ticker: str) -> FundAccount:
+    def _venture_account(self, ticker: str) -> VentureAccount:
         account = self.maker_accounts[ticker]
-        if not isinstance(account, FundAccount):
-            raise TypeError(f"{ticker} não é cota de gestora")
+        if not isinstance(account, VentureAccount):
+            raise TypeError(f"{ticker} não é papel de uma entidade-jogador")
         return account
 
     def _execute_fund_offer(
         self, order: Order, size: Decimal, price: float, buyer: Order
     ) -> None:
-        """A venda da oferta emite as cotas, põe o dinheiro no caixa da gestora e grava a venda
+        """A venda da oferta emite as cotas, põe o dinheiro no caixa da entidade e grava a venda
         com o comprador: o dono da ordem contrária, ou ninguém quando é o formador de mercado."""
         if order.action != OrderAction.SELL:
             raise ValueError("A oferta pública só vende")
-        account = self._fund_account(order.ticker)
+        account = self._venture_account(order.ticker)
         account.issue(size)
         self._simulation_engine.credit_fund_offer(
             account.client_id, to_decimal(price) * size
         )
-        if self.on_fund_offer_sale is not None:
-            self.on_fund_offer_sale(
+        if self.on_venture_offer_sale is not None:
+            self.on_venture_offer_sale(
                 order.ticker,
                 None
                 if buyer.client_id == MARKET_MAKER_CLIENT_ID
@@ -1069,8 +1069,8 @@ class Broker:
         engine = self._simulation_engine
 
         account = self.maker_accounts.get(ticker)
-        if isinstance(account, FundAccount) and client_id == account.client_id:
-            # A gestora que compra a própria cota a queima: a cota nunca entra na carteira
+        if isinstance(account, VentureAccount) and client_id == account.client_id:
+            # A entidade que compra a própria cota a queima: a cota nunca entra na carteira
             if isinstance(order, LimitOrder):
                 engine.add_cash(
                     client_id,
@@ -1087,8 +1087,8 @@ class Broker:
                 quantity=size,
             )
             account.burn(size)
-            if self.on_fund_buyback is not None:
-                self.on_fund_buyback(ticker, size, money_price)
+            if self.on_venture_buyback is not None:
+                self.on_venture_buyback(ticker, size, money_price)
             return
 
         covered = min(size, self._short_size(client_id, ticker))

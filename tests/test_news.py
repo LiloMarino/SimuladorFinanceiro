@@ -245,8 +245,12 @@ def test_each_match_headline_points_to_the_stock_its_match_created(
     other_simulation = repository.simulation.create_simulation(
         simulation_settings().model_copy(update={"name": "Outra"})
     )
-    mine = repository.fund.claim_stock(simulation_id, "NOVA11", "Nova")
-    theirs = repository.fund.claim_stock(other_simulation, "NOVA11", "Nova")
+    mine = repository.venture.claim_stock(
+        simulation_id, "NOVA11", "Nova", AssetClass.FUND
+    )
+    theirs = repository.venture.claim_stock(
+        other_simulation, "NOVA11", "Nova", AssetClass.FUND
+    )
     assert mine is not None and theirs is not None
     for simulation in (simulation_id, other_simulation):
         news.publish(

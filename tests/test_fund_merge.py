@@ -75,7 +75,7 @@ def _position(setup: Setup, user: PlayerDTO, ticker: str) -> Decimal:
 
 def _give_daughter(setup: Setup, user: PlayerDTO, quotas: int) -> None:
     """Põe `quotas` cotas da incorporada na carteira do jogador, pagas ao PL dela."""
-    nav = setup.book._nav(setup.book.get(DAUGHTER))
+    nav = setup.book.market.nav(setup.book.get(DAUGHTER))
     assert nav is not None
     setup.engine.cash[user.client_id] += nav * quotas
     setup.engine.broker.buy_from_fund(user.client_id, DAUGHTER, Decimal(quotas), nav)
@@ -305,7 +305,7 @@ def test_the_grace_of_the_hostile_takeover_mode_blocks_the_proposal(
     memory: MemoryFunds,
 ):
     setup = _two_funds(memory)
-    setup.book._assemblies.grace_ends = date(2020, 3, 1)
+    setup.book.market.assemblies.grace_ends = date(2020, 3, 1)
     mother = setup.book.get(MOTHER)
 
     block, next_allowed = setup.book.merge_block(mother, GESTOR)
@@ -373,7 +373,7 @@ def test_an_open_merge_holds_the_manager_swap_of_both_funds(
     mother, _ = _propose(setup)
 
     fund = setup.book.get(ticker)
-    block, next_allowed = setup.book._assemblies.block_for(fund, ANA, TODAY, SWAP)
+    block, next_allowed = setup.book.market.assemblies.block_for(fund, ANA, TODAY, SWAP)
 
     assert block == "merge_open"
     assert next_allowed == mother.assemblies[MERGE].ends_on
@@ -717,7 +717,7 @@ def test_the_crossed_quotas_are_cancelled_and_who_stays_neither_gains_nor_loses(
     assert DAUGHTER not in broker.get_positions(mother.account.client_id)
     assert MOTHER not in broker.get_positions(daughter.account.client_id)
     # O PL por cota depois da fusão é o de antes; a única folga é a fração de cota do formador de mercado, que não vem em dinheiro
-    nav_after = setup.book._nav(mother)
+    nav_after = setup.book.market.nav(mother)
     assert nav_after is not None
     assert abs(nav_after - valuation.mother_nav) < Decimal("0.1")
     after = {
@@ -819,7 +819,7 @@ def test_the_pending_distributions_are_paid_before_the_exit_and_the_ratio(
     daughter_nav = (
         engine.cash[d_client] - 10 * daughter.account.quotas
     ) / daughter.account.quotas
-    mother_nav = setup.book._nav(mother)
+    mother_nav = setup.book.market.nav(mother)
     assert mother_nav is not None
     ana_cash = engine.cash[ANA.client_id]
     beto_mother = _position(setup, BETO, MOTHER)
@@ -877,7 +877,7 @@ def test_replacing_the_manager_cancels_the_merge_of_both(memory: MemoryFunds):
     setup = _two_funds(memory)
     mother, daughter = _propose(setup)
 
-    setup.book._replace_manager(mother, ANA.id)
+    setup.book.market.assemblies.replace_manager(mother, ANA.id)
 
     assert MERGE not in mother.assemblies
     assert MERGE not in daughter.assemblies

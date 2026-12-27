@@ -138,7 +138,7 @@ def build_history(
     company = book.company(ticker)
     if company is None or company.founded_on is None:
         return []
-    closes = repository.fund.month_end_closes(simulation_id, company.stock_id, today)
+    closes = repository.venture.month_end_closes(simulation_id, company.stock_id, today)
     fair_values: list[tuple[date, Decimal | None]] = [
         (company.founded_on.replace(day=1), company.invested)
     ]

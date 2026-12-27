@@ -33,7 +33,7 @@ def _match(name: str) -> int:
 
 
 def _fund_in(match: int, player: int, ticker: str, name: str):
-    stock = repository.fund.claim_stock(match, ticker, name)
+    stock = repository.venture.claim_stock(match, ticker, name, AssetClass.FUND)
     assert stock is not None
     fund = repository.fund.create(
         simulation_id=match,
@@ -136,8 +136,16 @@ def test_the_ticker_of_another_match_is_free_and_the_catalog_one_is_not(
     match_a, match_b, ana, _ = two_matches
     _fund_in(match_a, ana, "AURA11", "Aura")
 
-    assert repository.fund.claim_stock(match_b, "AURA11", "Outra") is not None
-    assert repository.fund.claim_stock(match_a, "PETR11", "Letras de ativo") is None
+    assert (
+        repository.venture.claim_stock(match_b, "AURA11", "Outra", AssetClass.FUND)
+        is not None
+    )
+    assert (
+        repository.venture.claim_stock(
+            match_a, "PETR11", "Letras de ativo", AssetClass.FUND
+        )
+        is None
+    )
     # Cada partida tem a sua linha, mesmo com o ticker repetido
     with Session(database) as session:
         rows = session.scalars(select(Stock).where(Stock.ticker == "AURA11")).all()

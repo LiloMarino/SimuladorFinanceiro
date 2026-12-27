@@ -11,16 +11,10 @@ from backend.core.dto.fund import (
 from backend.core.dto.player import PlayerDTO
 from backend.core.utils import next_business_day
 from backend.features.funds import fund_ledger
-from backend.features.funds.fund_book import (
-    LEFTOVER_SESSIONS,
-    OFFER_SESSIONS,
-    PREFERENCE_SESSIONS,
-    Fund,
-    FundBook,
-    offer_ends_on,
-    offer_session,
-)
+from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.market_maker.sessions import window_session
+from backend.features.ventures.issuance import LEFTOVER_SESSIONS, PREFERENCE_SESSIONS
+from backend.features.ventures.offer import OFFER_SESSIONS, offer_ends_on, offer_session
 
 
 class FundOffersBuilder:
@@ -85,7 +79,7 @@ class FundOffersBuilder:
 
     def _initial_sold(self, fund: Fund) -> Decimal:
         """As cotas vendidas na oferta de abertura, somadas das vendas gravadas."""
-        sales = repository.fund.offer_sales(fund.terms.id)
+        sales = repository.venture.offer_sales(fund.terms.id)
         return fund_ledger.offer_totals(sales).sold
 
     def _open_initial_terms(self, fund: Fund) -> tuple[date, Decimal, Decimal] | None:
@@ -123,7 +117,7 @@ class FundOffersBuilder:
                 return []
             start = next_business_day(issuance.preference_ends_on)
             session = window_session(start, self._today, LEFTOVER_SESSIONS)
-            sales = repository.fund.issuance_sales(issuance.id)
+            sales = repository.venture.issuance_sales(issuance.id)
             bought = sum(
                 (
                     sale.quotas
@@ -201,7 +195,7 @@ class FundOffersBuilder:
                     market_price=market_price,
                 )
             )
-        for issuance in repository.fund.issuances(terms.id):
+        for issuance in repository.venture.issuances(terms.id):
             if issuance.closed_on is None:
                 continue
             found.append(

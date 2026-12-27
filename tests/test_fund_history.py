@@ -5,7 +5,9 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from backend.core.dto.fund import FundDayDTO
+from backend.core.dto.venture import (
+    VentureDayDTO,
+)
 from backend.features.funds.eliminations import propagate_to_teams
 from backend.features.funds.patrimonial_history import patrimonial_history
 
@@ -16,15 +18,15 @@ Founders = list[tuple[int, int, str, date | None]]
 
 def _day(
     when: int, nav: str, quotas: int, fee: str = "0", loan: str = "0"
-) -> FundDayDTO:
-    return FundDayDTO(
+) -> VentureDayDTO:
+    return VentureDayDTO(
         day=date(2020, 1, when),
         nav=Decimal(nav),
         quotas=Decimal(quotas),
         traded_quantity=Decimal(0),
         traded_value=Decimal(0),
         ranking_price=Decimal(nav),
-        fee_payable=Decimal(fee),
+        payable=Decimal(fee),
         loan_debt=Decimal(loan),
     )
 

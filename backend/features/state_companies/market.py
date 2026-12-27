@@ -74,7 +74,7 @@ class StateCompanyMarket:
         stock = shares if privatized else Decimal(maker_shares(company))
         account = MakerAccount(quotas=shares, maker_quotas=stock - held)
         self._accounts[company.ticker] = account
-        self._last_close[company.ticker] = repository.fund.last_close(
+        self._last_close[company.ticker] = repository.venture.last_close(
             self._simulation_id, company.stock_id, self._engine.current_date
         )
         self._engine.broker.maker_accounts[company.ticker] = account

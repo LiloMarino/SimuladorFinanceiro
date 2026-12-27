@@ -106,6 +106,7 @@ from backend.features.variable_income.leverage import (
 from backend.features.variable_income.matching_engine import MatchingEngine
 from backend.features.variable_income.price_catalog import PriceCatalog
 from backend.features.variable_income.quantity import affordable_quantity
+from backend.features.ventures.registry import Ventures
 
 
 class BalanceSheet(NamedTuple):
@@ -183,6 +184,8 @@ class SimulationEngine:
         # mutação concorrente pela thread do loop e pelas threads de request HTTP.
         self._lock = threading.RLock()
         self.broker = Broker(self, self._lock)
+        # As entidades-jogador, que os livros de cada tipo assinam
+        self.ventures = Ventures(self.broker)
         self.fixed_broker = FixedBroker(self, self._lock)
         self.credit_book = CreditBook(self, self._lock)
         self.leverage = LeverageDesk(self, self._lock)
@@ -1374,7 +1377,7 @@ class SimulationEngine:
 
     def save_candle(self, candle: CandleDTO) -> None:
         """A vela do ativo da partida, gravada na série dela e nas séries de preço em memória."""
-        repository.fund.save_candle(self.simulation_id, candle)
+        repository.venture.save_candle(self.simulation_id, candle)
         self.prices.add(candle)
         if self.on_candle_saved is not None:
             self.on_candle_saved(candle)

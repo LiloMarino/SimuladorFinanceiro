@@ -113,7 +113,7 @@ def funds_merged(
     )
 
 
-def fund_broke(name: str, ticker: str) -> Headline:
+def broke(name: str, ticker: str) -> Headline:
     return Headline(
         NewsType.FUND_BROKE,
         f"{name} ({ticker}) quebrou: a cota passa a valer zero",

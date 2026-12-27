@@ -7,7 +7,6 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core.dto.fund import (
-    FundDayDTO,
     FundDistributionDTO,
     FundDTO,
     FundMonthResultDTO,
@@ -16,6 +15,9 @@ from backend.core.dto.fund import (
     FundReturnPointDTO,
     FundReturnsDTO,
     FundYearDTO,
+)
+from backend.core.dto.venture import (
+    VentureDayDTO,
 )
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.utils import ratio, required
@@ -83,7 +85,7 @@ def _period(
     distributions: list[FundDistributionDTO],
     start_day: date,
     start_nav: Decimal,
-    ends: list[FundDayDTO],
+    ends: list[VentureDayDTO],
 ) -> FundReturnPeriodDTO:
     """R$ 100 aplicados em `start_day` ao patrimônio por cota `start_nav`, vistos no fim de cada mês."""
     points = [FundReturnPointDTO(day=start_day, fund=INVESTED, cdi=INVESTED)]
@@ -108,7 +110,7 @@ def _period(
 def fund_returns(
     terms: FundDTO,
     distributions: list[FundDistributionDTO],
-    month_ends: list[FundDayDTO],
+    month_ends: list[VentureDayDTO],
 ) -> FundReturnsDTO:
     """Os meses fechados e o retorno contra o CDI; `month_ends` é o último pregão de cada um."""
     months = closed_months(distributions)[-PERIOD_MONTHS:]

@@ -92,7 +92,7 @@ def _tick_until_broken(sim: Simulation, ticker: str = TICKER) -> date:
 def _drain(match: Match, ticker: str) -> None:
     """Zera o patrimônio da gestora: a carteira dela fica sem nada."""
     client_id = match.account(ticker)
-    net_worth = _book(match.sim)._net_worth(client_id)
+    net_worth = _book(match.sim).market.net_worth(client_id)
     move_cash(match.sim._engine, client_id, -net_worth)
 
 

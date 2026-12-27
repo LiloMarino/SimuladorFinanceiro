@@ -12,10 +12,8 @@ from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.enum import OrderAction
 from backend.core.exceptions import InsufficentPositionError
-from backend.core.fund_account import FundAccount
 from backend.core.maker_account import MakerAccount
-from backend.features.funds.fund_offer import FundOffer
-from backend.features.funds.ranking_price import TradedDay, ranking_price
+from backend.core.venture_account import VentureAccount
 from backend.features.market_maker.maker import BAND, DEPTH, MarketMaker
 from backend.features.variable_income.broker import Broker
 from backend.features.variable_income.entities.order import (
@@ -26,6 +24,8 @@ from backend.features.variable_income.entities.order import (
 )
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.matching_engine import MatchingEngine
+from backend.features.ventures.offer import OfferOrders
+from backend.features.ventures.ranking_price import TradedDay, ranking_price
 from tests.fakes import FakeSimulationEngine, client
 
 TICKER = "AURA11"
@@ -81,7 +81,7 @@ class Market:
         self.broker = RecordingBroker(self.simulation, threading.RLock())
         self.broker.fills = []
         self.matching = MatchingEngine(self.broker)
-        self.account = FundAccount(
+        self.account = VentureAccount(
             client_id=FUND,
             quotas=Decimal(quotas),
             maker_quotas=Decimal(maker_quotas),
@@ -89,7 +89,7 @@ class Market:
         self.broker.maker_accounts[TICKER] = self.account
         self.accounts = {TICKER: self.account}
         self.maker = MarketMaker(self.matching, self.broker.maker_accounts)
-        self.offer = FundOffer(self.matching, self.accounts)
+        self.offer = OfferOrders(self.matching, self.accounts)
 
     @property
     def fills(self) -> list[Fill]:
@@ -414,7 +414,9 @@ def test_maker_buy_raises_stock_and_spends_synthetic_cash():
 
 def test_maker_cannot_sell_more_than_its_stock():
     """O estoque do formador não fica negativo."""
-    account = FundAccount(client_id=FUND, quotas=Decimal(100), maker_quotas=Decimal(2))
+    account = VentureAccount(
+        client_id=FUND, quotas=Decimal(100), maker_quotas=Decimal(2)
+    )
 
     with pytest.raises(InsufficentPositionError):
         account.maker_trade(OrderAction.SELL, Decimal(3), Decimal(100))

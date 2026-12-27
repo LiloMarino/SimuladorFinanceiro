@@ -23,15 +23,11 @@ from backend.core.exceptions.http_exceptions import (
     ForbiddenError,
     UnprocessableEntityError,
 )
-from backend.features.funds.fund_assembly import (
-    Tally,
-    convene_block,
-    fee_tally,
-    stance_of,
-    tally,
-)
+from backend.features.funds.fund_assembly import fee_tally, stance_of
 from backend.features.funds.performance import NavPoint
 from backend.features.notifications.news import Headline
+from backend.features.ventures.assembly import convene_block, tally
+from backend.features.ventures.rules import Tally
 from tests.fakes import client
 from tests.test_fund_book import (
     BUYER,
@@ -254,13 +250,13 @@ def test_convening_needs_ten_percent_of_the_quotas(memory: MemoryFunds):
 
 def test_convening_waits_for_the_end_of_the_grace_period(memory: MemoryFunds):
     setup = _assemblable(memory)
-    setup.book._assemblies.grace_ends = date(2020, 7, 1)
+    setup.book.market.assemblies.grace_ends = date(2020, 7, 1)
 
     with pytest.raises(ConflictError, match="depois da carência, em 01/07/2020"):
         setup.book.convene_assembly(TICKER, ANA, None)
 
     # No dia em que a carência acaba a assembleia já abre
-    setup.book._assemblies.grace_ends = TODAY
+    setup.book.market.assemblies.grace_ends = TODAY
     setup.book.convene_assembly(TICKER, ANA, None)
     assert SWAP in setup.book.get(TICKER).assemblies
 
@@ -460,7 +456,7 @@ def test_bots_and_the_market_maker_abstain(memory: MemoryFunds):
     setup.book.convene_assembly(TICKER, ANA, None)
     setup.book.cast_assembly_vote(TICKER, SWAP, BETO, True)
 
-    result = setup.book._assemblies.score(fund, SWAP)
+    result = setup.book.market.assemblies.score(fund, SWAP)
 
     assert result.in_favor == Decimal(500)
     assert result.against == Decimal(400)
@@ -473,13 +469,13 @@ def test_a_buyback_leaves_the_scoreboard_by_shrinking_the_total(memory: MemoryFu
     setup = _assemblable(memory)
     fund = setup.book.get(TICKER)
     setup.book.convene_assembly(TICKER, ANA, None)
-    before = setup.book._assemblies.score(fund, SWAP)
+    before = setup.book.market.assemblies.score(fund, SWAP)
     setup.engine.cash[setup.fund_client] += Decimal(100000)
 
     setup.book.open_buyback(TICKER, Decimal(20), Decimal(100))
     setup.book.on_open(TODAY)
 
-    assert setup.book._assemblies.score(fund, SWAP).total <= before.total
+    assert setup.book.market.assemblies.score(fund, SWAP).total <= before.total
 
 
 # =========================
@@ -716,7 +712,7 @@ def test_manager_and_comanagers_do_not_vote_the_fee(memory: MemoryFunds):
     setup.book.cast_assembly_vote(TICKER, FEE, ANA, True)
     fund = setup.book.get(TICKER)
     _performance(setup, beats_cdi=True)
-    result = setup.book._assemblies.score(fund, FEE)
+    result = setup.book.market.assemblies.score(fund, FEE)
     # Pesam Ana (300), o bot (100) e o formador de mercado; as 400 do gestor e as 200 do co-gestor ficam fora
     automatic = Decimal(100) + fund.account.maker_quotas
     assert (result.in_favor, result.against) == (Decimal(300) + automatic, Decimal(0))
@@ -899,7 +895,7 @@ def test_bots_and_the_market_vote_the_fee_in_favor_when_the_fund_beats_the_cdi(
     _propose_fee(setup)
     _performance(setup, beats_cdi=True)
 
-    result = setup.book._assemblies.score(fund, FEE)
+    result = setup.book.market.assemblies.score(fund, FEE)
 
     market = fund.account.maker_quotas
     assert market > 0
@@ -917,7 +913,7 @@ def test_bots_and_the_market_vote_the_fee_against_when_the_fund_is_below_or_equa
     _propose_fee(setup)
     fund.navs = [NavPoint(date(2020, 1, 2), start)]
 
-    result = setup.book._assemblies.score(fund, FEE)
+    result = setup.book.market.assemblies.score(fund, FEE)
 
     assert (result.in_favor, result.against) == (
         Decimal(0),
@@ -934,7 +930,7 @@ def test_a_fee_vote_without_history_counts_bots_and_the_market_against(
     _propose_fee(setup)
     fund.navs = []
 
-    result = setup.book._assemblies.score(fund, FEE)
+    result = setup.book.market.assemblies.score(fund, FEE)
 
     assert result.in_favor == Decimal(0)
     assert result.against == Decimal(100) + fund.account.maker_quotas
@@ -973,11 +969,11 @@ def test_the_vote_of_bots_and_the_market_follows_the_performance_until_the_close
     fund = setup.book.get(TICKER)
     _propose_fee(setup)
     _performance(setup, beats_cdi=True)
-    assert setup.book._assemblies.score(fund, FEE).wins
+    assert setup.book.market.assemblies.score(fund, FEE).wins
 
     _performance(setup, beats_cdi=False)
 
-    assert not setup.book._assemblies.score(fund, FEE).wins
+    assert not setup.book.market.assemblies.score(fund, FEE).wins
     _close_all_sessions(setup)
     assert fund.assembly_history[-1].status is FundAssemblyStatus.REJECTED
     # O fechamento grava o placar apurado, com bots e formador de mercado contra
@@ -993,7 +989,7 @@ def test_operators_stay_out_of_the_fee_vote_with_bots_voting(memory: MemoryFunds
     _propose_fee(setup)
     _performance(setup, beats_cdi=False)
 
-    result = setup.book._assemblies.score(fund, FEE)
+    result = setup.book.market.assemblies.score(fund, FEE)
 
     # Gestor (400) e co-gestor (200) não pesam; contra só o bot e o formador de mercado
     assert result.against == Decimal(100) + fund.account.maker_quotas
@@ -1047,8 +1043,8 @@ def test_swap_and_merge_votes_have_no_bot_or_market_vote(memory: MemoryFunds):
     _performance(setup, beats_cdi=True)
     setup.book.convene_assembly(TICKER, ANA, None)
 
-    swap = setup.book._assemblies.score(fund, SWAP)
-    merge = setup.book._assemblies.score(fund, FundAssemblyAgenda.MERGE)
+    swap = setup.book.market.assemblies.score(fund, SWAP)
+    merge = setup.book.market.assemblies.score(fund, FundAssemblyAgenda.MERGE)
 
     # Só o convocador (Ana, 300) vota na troca; Bots e formador de mercado abstêm em ambas as pautas
     assert (swap.in_favor, swap.against) == (Decimal(300), Decimal(400))
@@ -1126,7 +1122,7 @@ def test_replacing_the_manager_cancels_the_risk_type_proposal(memory: MemoryFund
     fund = setup.book.get(TICKER)
     setup.book.propose_risk_type(TICKER, GESTOR, FundRiskType.STOCK)
 
-    setup.book._replace_manager(fund, ANA.id)
+    setup.book.market.assemblies.replace_manager(fund, ANA.id)
 
     assert RISK not in fund.assemblies
     assert fund.terms.risk_type is FundRiskType.CONSERVATIVE

@@ -575,3 +575,213 @@ def test_the_risk_type_migration_goes_down_with_the_news_of_a_change(
         _scalar(scratch_url, "SELECT string_agg(news_type::text, ',') FROM news")
         == "FUND_FEE_CHANGED"
     )
+
+
+# Uma partida na revisão anterior com duas gestoras: oferta de abertura fechada, emissão aberta
+# com direitos, recompra em curso, dias gravados, troca de gestor em votação e as pautas de
+# taxa, de tipo e de fusão concluídas
+_FUND_MATCH: tuple[str, ...] = (
+    "INSERT INTO simulations (name, random_seed, rules, created_at, last_simulated_at)"
+    " VALUES ('Liga', 1, '{}'::jsonb, now(), now())",
+    "INSERT INTO users (client_id, nickname, created_at)"
+    " VALUES (gen_random_uuid(), 'Ana', now()), (gen_random_uuid(), 'Beto', now())",
+    "INSERT INTO players (simulation_id, kind, user_id, client_id, color, starting_cash)"
+    " SELECT s.id, 'HUMAN', u.id, u.client_id,"
+    " CASE u.nickname WHEN 'Ana' THEN 'chart-1' ELSE 'chart-2' END::player_color, 10000"
+    " FROM simulations s, users u ORDER BY u.nickname",
+    "INSERT INTO players (simulation_id, kind, client_id, starting_cash)"
+    " SELECT s.id, 'FUND', gen_random_uuid(), 0 FROM simulations s, generate_series(1, 2)",
+    "INSERT INTO stocks (ticker, name, asset_class, currency, origin, simulation_id)"
+    " SELECT t.ticker, t.ticker, 'FUND', 'BRL', 'DOMESTIC', s.id"
+    " FROM simulations s, (VALUES ('AAAA11'), ('BBBB11')) AS t (ticker)",
+    # A primeira gestora opera; a segunda foi incorporada por ela
+    "INSERT INTO funds (id, simulation_id, kind, stock_id, founder_player_id,"
+    " manager_player_id, manager_since, quotas, maker_quotas, maker_cash,"
+    " management_fee, performance_fee, management_fee_payable)"
+    " SELECT f.id, f.simulation_id, 'FUND', k.id, h.id, h.id, DATE '2026-01-02',"
+    " 1300, 100, 512.5, 0.02, 0.2, 10"
+    " FROM players f, stocks k, players h"
+    " WHERE f.kind = 'FUND' AND k.ticker = 'AAAA11' AND h.color = 'chart-1'"
+    " ORDER BY f.id LIMIT 1",
+    "INSERT INTO funds (id, simulation_id, kind, stock_id, founder_player_id,"
+    " manager_player_id, quotas, management_fee, performance_fee, broken_on,"
+    " merged_into_fund_id, merged_on)"
+    " SELECT f.id, f.simulation_id, 'FUND', k.id, h.id, h.id, 200, 0.01, 0.1,"
+    " DATE '2026-02-20', a.id, DATE '2026-02-10'"
+    " FROM players f, stocks k, players h, funds a"
+    " WHERE f.kind = 'FUND' AND f.id <> a.id AND k.ticker = 'BBBB11' AND h.color = 'chart-2'",
+    "INSERT INTO fund_issuances (simulation_id, fund_id, kind, announced_on, quotas, price,"
+    " ends_on, closed_on)"
+    " SELECT simulation_id, id, 'opening', DATE '2026-01-02', 1000, 100,"
+    " DATE '2026-01-09', DATE '2026-01-09' FROM funds WHERE merged_on IS NULL",
+    "INSERT INTO fund_issuances (simulation_id, fund_id, kind, announced_on, quotas, price,"
+    " preference_ends_on, ends_on, book_price)"
+    " SELECT simulation_id, id, 'follow_on', DATE '2026-03-02', 300, 105,"
+    " DATE '2026-03-06', DATE '2026-03-13', 104 FROM funds WHERE merged_on IS NULL",
+    "INSERT INTO fund_issuance_rights (issuance_id, player_id, simulation_id, rights, bought)"
+    " SELECT i.id, p.id, i.simulation_id, 150, CASE p.color WHEN 'chart-2' THEN 10 ELSE 0 END"
+    " FROM fund_issuances i, players p WHERE i.kind = 'follow_on' AND p.kind = 'HUMAN'",
+    "INSERT INTO fund_offer_sales (simulation_id, fund_id, day, buyer_player_id, quotas,"
+    " price, issuance_id)"
+    " SELECT i.simulation_id, i.fund_id, i.announced_on, f.founder_player_id, 900, 100, i.id"
+    " FROM fund_issuances i JOIN funds f ON f.id = i.fund_id WHERE i.kind = 'opening'",
+    "INSERT INTO fund_offer_sales (simulation_id, fund_id, day, quotas, price, issuance_id)"
+    " SELECT simulation_id, fund_id, announced_on, 100, 100, id"
+    " FROM fund_issuances WHERE kind = 'opening'",
+    "INSERT INTO fund_buybacks (fund_id, announced_on, quantity, max_price, bought, paid, state)"
+    " SELECT id, DATE '2026-03-02', 50, 110, 20, 2100, 'open'"
+    " FROM funds WHERE merged_on IS NULL",
+    "INSERT INTO fund_days (fund_id, day, nav, quotas, traded_quantity, traded_value,"
+    " ranking_price, fee_payable, loan_debt)"
+    " SELECT f.id, d.day, 101.5, f.quotas, 5, 510, 102, d.fee, d.debt"
+    " FROM funds f, (VALUES (DATE '2026-01-02', 0, 0), (DATE '2026-01-05', 10, 250))"
+    " AS d (day, fee, debt)",
+    "INSERT INTO fund_assemblies (simulation_id, fund_id, convener_player_id,"
+    " candidate_player_id, previous_manager_player_id, agenda, status, called_on,"
+    " started_on, ends_on)"
+    " SELECT f.simulation_id, f.id, p.id, p.id, f.manager_player_id, 'REPLACE_MANAGER',"
+    " 'VOTING', DATE '2026-03-02', DATE '2026-03-03', DATE '2026-03-16'"
+    " FROM funds f, players p WHERE f.merged_on IS NULL AND p.color = 'chart-2'",
+    "INSERT INTO fund_assemblies (simulation_id, fund_id, convener_player_id,"
+    " previous_manager_player_id, agenda, status, called_on, started_on, ends_on,"
+    " closed_on, in_favor_quotas, against_quotas, abstention_quotas,"
+    " previous_management_fee, previous_performance_fee, proposed_management_fee,"
+    " proposed_performance_fee)"
+    " SELECT simulation_id, id, manager_player_id, manager_player_id, 'FEE_INCREASE',"
+    " 'APPROVED', DATE '2026-01-05', DATE '2026-01-05', DATE '2026-01-16',"
+    " DATE '2026-01-16', 700, 100, 200, 0.02, 0.2, 0.03, 0.25"
+    " FROM funds WHERE merged_on IS NULL",
+    "INSERT INTO fund_assemblies (simulation_id, fund_id, convener_player_id,"
+    " previous_manager_player_id, agenda, status, called_on, ends_on, closed_on,"
+    " previous_risk_type, proposed_risk_type)"
+    " SELECT simulation_id, id, manager_player_id, manager_player_id, 'RISK_TYPE_CHANGE',"
+    " 'REJECTED', DATE '2026-01-19', DATE '2026-01-30', DATE '2026-01-30',"
+    " 'CONSERVATIVE', 'MULTIMARKET' FROM funds WHERE merged_on IS NULL",
+    "INSERT INTO fund_assemblies (simulation_id, fund_id, convener_player_id,"
+    " previous_manager_player_id, agenda, status, called_on, ends_on, closed_on,"
+    " partner_fund_id, absorbed, merge_shortfall)"
+    " SELECT f.simulation_id, f.id, f.manager_player_id, f.manager_player_id, 'MERGE',"
+    " m.status::fund_assembly_status, DATE '2026-02-02', DATE '2026-02-10',"
+    " DATE '2026-02-10', o.id, m.absorbed, m.shortfall"
+    " FROM funds f JOIN funds o ON o.id <> f.id"
+    " JOIN (VALUES (true, true, 'APPROVED', NULL::numeric),"
+    " (false, false, 'REJECTED', 12.5)) AS m (merged, absorbed, status, shortfall)"
+    " ON m.merged = (f.merged_on IS NOT NULL)",
+    "INSERT INTO fund_assembly_votes (assembly_id, player_id, simulation_id, in_favor,"
+    " voted_on)"
+    " SELECT id, candidate_player_id, simulation_id, true, DATE '2026-03-04'"
+    " FROM fund_assemblies WHERE status = 'VOTING'",
+)
+
+# O histórico da gestora na revisão anterior: (tabela, tabela da entidade, ordem das linhas)
+_FUND_HISTORY: tuple[tuple[str, str, str], ...] = (
+    ("fund_days", "venture_days", "day, nav, quotas"),
+    ("fund_offer_sales", "venture_offer_sales", "id"),
+    ("fund_issuances", "venture_issuances", "id"),
+    ("fund_issuance_rights", "venture_issuance_rights", "issuance_id, player_id"),
+    ("fund_buybacks", "venture_buybacks", "id"),
+    ("fund_assemblies", "venture_assemblies", "id"),
+    ("fund_assembly_votes", "venture_assembly_votes", "assembly_id, player_id"),
+)
+
+_VENTURE_COLUMNS = (
+    "id",
+    "simulation_id",
+    "kind",
+    "stock_id",
+    "founder_player_id",
+    "manager_player_id",
+    "manager_since",
+    "quotas",
+    "maker_quotas",
+    "maker_cash",
+    "broken_on",
+)
+
+_FUND_TERMS_COLUMNS = (
+    "previous_management_fee",
+    "previous_performance_fee",
+    "proposed_management_fee",
+    "proposed_performance_fee",
+    "previous_risk_type",
+    "proposed_risk_type",
+    "partner_fund_id",
+    "absorbed",
+    "merge_shortfall",
+)
+
+
+def _rows(url: URL, table: str, order: str) -> list[dict[str, object]]:
+    engine = create_engine(url, poolclass=NullPool)
+    try:
+        with engine.connect() as connection:
+            query = text(f"SELECT * FROM {table} ORDER BY {order}")  # noqa: S608
+            return [dict(row) for row in connection.execute(query).mappings()]
+    finally:
+        engine.dispose()
+
+
+def test_the_venture_tables_migration_moves_the_fund_data_and_brings_it_back(
+    scratch_url: URL,
+) -> None:
+    """A parte comum da gestora vai para as tabelas `venture*`, os campos das pautas dela
+    ficam em `fund_assembly_terms`, e a descida devolve cada linha como estava."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "c3a9f1d72b84")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        for statement in _FUND_MATCH:
+            connection.execute(text(statement))
+    engine.dispose()
+
+    funds = _rows(scratch_url, "funds", "id")
+    history = {
+        table: _rows(scratch_url, table, order) for table, _, order in _FUND_HISTORY
+    }
+    assert [len(rows) for rows in history.values()] == [4, 2, 2, 2, 1, 5, 1]
+
+    command.upgrade(config, "e6b1a4c97f30")
+
+    assert _rows(scratch_url, "ventures", "id") == [
+        {column: fund[column] for column in _VENTURE_COLUMNS} for fund in funds
+    ]
+    assert _rows(scratch_url, "funds", "id") == [
+        {
+            column: value
+            for column, value in fund.items()
+            if column in ("id", "simulation_id", "kind")
+            or column not in _VENTURE_COLUMNS
+        }
+        for fund in funds
+    ]
+
+    # O histórico é o mesmo, com o dono em `venture_id` e sem os campos das pautas
+    renamed = {"fund_id": "venture_id", "fee_payable": "payable"}
+    for table, venture_table, order in _FUND_HISTORY:
+        assert _rows(scratch_url, venture_table, order) == [
+            {
+                renamed.get(column, column): value
+                for column, value in row.items()
+                if column not in _FUND_TERMS_COLUMNS
+            }
+            for row in history[table]
+        ], venture_table
+
+    assert _rows(scratch_url, "fund_assembly_terms", "assembly_id") == [
+        {
+            "assembly_id": row["id"],
+            "simulation_id": row["simulation_id"],
+            "agenda": row["agenda"],
+            **{column: row[column] for column in _FUND_TERMS_COLUMNS},
+        }
+        for row in history["fund_assemblies"]
+        if row["agenda"] != "REPLACE_MANAGER"
+    ]
+
+    command.downgrade(config, "c3a9f1d72b84")
+
+    assert _rows(scratch_url, "funds", "id") == funds
+    for table, _, order in _FUND_HISTORY:
+        assert _rows(scratch_url, table, order) == history[table], table

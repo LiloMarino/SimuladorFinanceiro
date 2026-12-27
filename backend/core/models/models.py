@@ -80,7 +80,6 @@ from backend.core.enum import (
     FundComanagerEventKind,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
-    FundIssuanceKind,
     FundRiskType,
     FutureContract,
     GovernmentEventType,
@@ -109,6 +108,7 @@ from backend.core.enum import (
     StrategyLogKind,
     StrategyOrderStatus,
     SummaryKind,
+    VentureIssuanceKind,
 )
 from backend.core.player_colors import PLAYER_COLORS
 
@@ -398,7 +398,7 @@ class Stock(Base):
             name="stocks_ticker_key",
             postgresql_nulls_not_distinct=True,
         ),
-        # Alvo da chave composta da cota da gestora
+        # Alvo da chave composta da cota da entidade
         UniqueConstraint("simulation_id", "id", name="stocks_simulation_id_id_key"),
     )
 
@@ -539,7 +539,7 @@ class Players(Base):
         ),
         # Alvo das chaves compostas dos eventos, dos snapshots e da profissão
         UniqueConstraint("simulation_id", "id", name="players_simulation_id_id_key"),
-        # Alvo da chave composta da gestora, que prende o tipo
+        # Alvo da chave composta da entidade, que prende o tipo
         UniqueConstraint("id", "kind", name="players_id_kind_key"),
         CheckConstraint("team BETWEEN 1 AND 10", name="players_team_check"),
         CheckConstraint(
@@ -1863,31 +1863,104 @@ class TickerProfile(Base):
     )
 
 
-class Funds(Base):
-    """Uma gestora numa partida: subtipo do jogador de tipo FUND (o `id` é o do jogador); a cota é uma linha de `stock` e o caixa e as posições moram na carteira dele."""
+class Ventures(Base):
+    """Uma entidade-jogador numa partida (a gestora): subtipo do jogador (o `id` é o do jogador), com o capital dividido em cotas negociadas na bolsa e quem a comanda; o caixa e as posições moram na carteira dela."""
 
-    __tablename__ = "funds"
+    __tablename__ = "ventures"
     __table_args__ = (
         ForeignKeyConstraint(
             ["simulation_id"],
             ["simulations.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="funds_simulation_id_fkey",
+            name="ventures_simulation_id_fkey",
         ),
-        # A cota é sempre da partida da gestora; apagar a partida leva a cota e a gestora
+        # A cota é sempre da partida da entidade; apagar a partida leva a cota e a entidade
         ForeignKeyConstraint(
             ["simulation_id", "stock_id"],
             ["stocks.simulation_id", "stocks.id"],
             onupdate="CASCADE",
-            name="funds_stock_fkey",
+            name="ventures_stock_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "id"],
             ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="funds_player_fkey",
+            name="ventures_player_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["id", "kind"],
+            ["players.id", "players.kind"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="ventures_player_kind_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "founder_player_id"],
+            ["players.simulation_id", "players.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="ventures_founder_player_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "manager_player_id"],
+            ["players.simulation_id", "players.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="ventures_manager_player_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="ventures_pkey"),
+        CheckConstraint(
+            "quotas >= 0 AND maker_quotas >= 0", name="ventures_balances_check"
+        ),
+        # Os tipos de jogador que são entidade, cada um com a sua tabela de subtipo
+        CheckConstraint(_in("kind", (PlayerKind.FUND,)), name="ventures_kind_check"),
+        UniqueConstraint(
+            "simulation_id", "stock_id", name="ventures_simulation_stock_key"
+        ),
+        # Alvo das chaves compostas do subtipo e das tabelas da entidade
+        UniqueConstraint("simulation_id", "id", name="ventures_simulation_id_id_key"),
+    )
+
+    # O id do jogador da entidade
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    kind: Mapped[str] = mapped_column(
+        Enum(*(kind.value for kind in PlayerKind), name="player_kind"), nullable=False
+    )
+    # A cota da entidade: o nome dela é o `name` dessa ação
+    stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    founder_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    manager_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # Dia em que o gestor de hoje assumiu a entidade
+    manager_since: Mapped[datetime.date | None] = mapped_column(Date)
+    # Cotas em circulação, com as do formador de mercado
+    quotas: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 8), nullable=False, server_default=text("0")
+    )
+    maker_quotas: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 8), nullable=False, server_default=text("0")
+    )
+    # Caixa sintético do formador: fica só nesta linha, para auditoria
+    maker_cash: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False, server_default=text("0")
+    )
+    # O pregão em que o patrimônio zerou e a entidade fechou; nulo enquanto ela opera
+    broken_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
+class Funds(Base):
+    """O que é só da gestora, subtipo da entidade em `ventures`: taxas, marca d'água, rendimento, fusão e co-gestão."""
+
+    __tablename__ = "funds"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "id"],
+            ["ventures.simulation_id", "ventures.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="funds_venture_fkey",
         ),
         ForeignKeyConstraint(
             ["id", "kind"],
@@ -1895,20 +1968,6 @@ class Funds(Base):
             ondelete="CASCADE",
             onupdate="CASCADE",
             name="funds_player_kind_fkey",
-        ),
-        ForeignKeyConstraint(
-            ["simulation_id", "founder_player_id"],
-            ["players.simulation_id", "players.id"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="funds_founder_player_fkey",
-        ),
-        ForeignKeyConstraint(
-            ["simulation_id", "manager_player_id"],
-            ["players.simulation_id", "players.id"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="funds_manager_player_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "leave_manager_player_id"],
@@ -1935,8 +1994,7 @@ class Funds(Base):
             name="funds_rates_check",
         ),
         CheckConstraint(
-            "quotas >= 0 AND maker_quotas >= 0"
-            " AND management_fee_payable >= 0 AND performance_fee_payable >= 0",
+            "management_fee_payable >= 0 AND performance_fee_payable >= 0",
             name="funds_balances_check",
         ),
         CheckConstraint(
@@ -1958,9 +2016,6 @@ class Funds(Base):
             name="funds_merge_check",
         ),
         CheckConstraint(f"kind = '{PlayerKind.FUND.value}'", name="funds_kind_check"),
-        UniqueConstraint(
-            "simulation_id", "stock_id", name="funds_simulation_stock_key"
-        ),
         # Alvo das chaves compostas das tabelas da gestora
         UniqueConstraint("simulation_id", "id", name="funds_simulation_id_id_key"),
     )
@@ -1973,21 +2028,6 @@ class Funds(Base):
         Enum(*(kind.value for kind in PlayerKind), name="player_kind"),
         nullable=False,
         default=PlayerKind.FUND.value,
-    )
-    # A cota da gestora: o nome da gestora é o `name` dessa ação
-    stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    founder_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    manager_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Cotas em circulação, com as do formador de mercado
-    quotas: Mapped[decimal.Decimal] = mapped_column(
-        Numeric(20, 8), nullable=False, server_default=text("0")
-    )
-    maker_quotas: Mapped[decimal.Decimal] = mapped_column(
-        Numeric(20, 8), nullable=False, server_default=text("0")
-    )
-    # Caixa sintético do formador: fica só nesta linha, para auditoria
-    maker_cash: Mapped[decimal.Decimal] = mapped_column(
-        Numeric(20, 6), nullable=False, server_default=text("0")
     )
     # Dia em que a oferta automática do modo aquisição hostil abriu; nulo sem ela
     takeover_offer_on: Mapped[datetime.date | None] = mapped_column(Date)
@@ -2017,8 +2057,6 @@ class Funds(Base):
     pending_distribution_rate: Mapped[decimal.Decimal | None] = mapped_column(
         Numeric(8, 6)
     )
-    # Dia em que o gestor de hoje assumiu a gestora
-    manager_since: Mapped[datetime.date | None] = mapped_column(Date)
     # O gestor que passou a gestão ao herdeiro na posse da presidência e a parte que o herdeiro
     # tinha nas taxas antes de virar principal; nulos sem gestor em licença
     leave_manager_player_id: Mapped[int | None] = mapped_column(BigInteger)
@@ -2029,8 +2067,6 @@ class Funds(Base):
         nullable=False,
         server_default=text("'CONSERVATIVE'"),
     )
-    # O pregão em que o patrimônio zerou e a gestora fechou; nulo enquanto ela opera
-    broken_on: Mapped[datetime.date | None] = mapped_column(Date)
     # O lucro realizado desde a última data-com, por origem: dividendos, juros e cupons da
     # renda fixa, ganho nas vendas, custo das operações alavancadas e taxas pagas
     month_dividends: Mapped[decimal.Decimal] = mapped_column(
@@ -2094,22 +2130,22 @@ class FundDistributions(Base):
     paid_on: Mapped[datetime.date | None] = mapped_column(Date)
 
 
-class FundDays(Base):
-    """O fechamento de uma gestora num pregão: o PL por cota, o giro e o preço de ranking."""
+class VentureDays(Base):
+    """O fechamento de uma entidade num pregão: o PL por cota, o giro e o preço de ranking."""
 
-    __tablename__ = "fund_days"
+    __tablename__ = "venture_days"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["venture_id"],
+            ["ventures.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_days_fund_id_fkey",
+            name="venture_days_venture_id_fkey",
         ),
-        PrimaryKeyConstraint("fund_id", "day", name="fund_days_pkey"),
+        PrimaryKeyConstraint("venture_id", "day", name="venture_days_pkey"),
     )
 
-    fund_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    venture_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     day: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
     # PL por cota
     nav: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
@@ -2124,53 +2160,53 @@ class FundDays(Base):
     ranking_price: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False
     )
-    # A taxa a pagar da gestora no fim do pregão
-    fee_payable: Mapped[decimal.Decimal] = mapped_column(
+    # O que a entidade devia e o caixa não cobriu no fim do pregão
+    payable: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
-    # O saldo devedor dos empréstimos da gestora no fim do pregão
+    # O saldo devedor dos empréstimos da entidade no fim do pregão
     loan_debt: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
 
 
-class FundOfferSales(Base):
-    """Uma venda da oferta pública: as cotas que o comprador levou da gestora, ao preço da oferta."""
+class VentureOfferSales(Base):
+    """Uma venda da oferta pública: as cotas que o comprador levou da entidade, ao preço da oferta."""
 
-    __tablename__ = "fund_offer_sales"
+    __tablename__ = "venture_offer_sales"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["simulation_id", "fund_id"],
-            ["funds.simulation_id", "funds.id"],
+            ["simulation_id", "venture_id"],
+            ["ventures.simulation_id", "ventures.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_offer_sales_fund_fkey",
+            name="venture_offer_sales_venture_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "buyer_player_id"],
             ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_offer_sales_buyer_player_fkey",
+            name="venture_offer_sales_buyer_player_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "issuance_id"],
-            ["fund_issuances.simulation_id", "fund_issuances.id"],
+            ["venture_issuances.simulation_id", "venture_issuances.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_offer_sales_issuance_fkey",
+            name="venture_offer_sales_issuance_fkey",
         ),
-        PrimaryKeyConstraint("id", name="fund_offer_sales_pkey"),
+        PrimaryKeyConstraint("id", name="venture_offer_sales_pkey"),
         CheckConstraint(
-            "quotas > 0 AND price > 0", name="fund_offer_sales_values_check"
+            "quotas > 0 AND price > 0", name="venture_offer_sales_values_check"
         ),
     )
 
     id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    venture_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     day: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    # Nulo quando o comprador é o formador de mercado da própria gestora
+    # Nulo quando o comprador é o formador de mercado da própria entidade
     buyer_player_id: Mapped[int | None] = mapped_column(BigInteger)
     quotas: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
@@ -2178,48 +2214,50 @@ class FundOfferSales(Base):
     issuance_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
 
-class FundIssuances(Base):
-    """Uma oferta de cotas novas a preço fixo: a de abertura, que lista a gestora, ou uma emissão
+class VentureIssuances(Base):
+    """Uma oferta de cotas novas a preço fixo: a de abertura, que lista a entidade, ou uma emissão
     depois dela, com a preferência dos cotistas antes da sobra aberta."""
 
-    __tablename__ = "fund_issuances"
+    __tablename__ = "venture_issuances"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["simulation_id", "fund_id"],
-            ["funds.simulation_id", "funds.id"],
+            ["simulation_id", "venture_id"],
+            ["ventures.simulation_id", "ventures.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_issuances_fund_fkey",
+            name="venture_issuances_venture_fkey",
         ),
-        PrimaryKeyConstraint("id", name="fund_issuances_pkey"),
-        CheckConstraint("quotas > 0 AND price > 0", name="fund_issuances_values_check"),
+        PrimaryKeyConstraint("id", name="venture_issuances_pkey"),
+        CheckConstraint(
+            "quotas > 0 AND price > 0", name="venture_issuances_values_check"
+        ),
         # A oferta de abertura vende a todos desde o primeiro pregão, ao PL do dia:
         # sem preferência dos cotistas e sem book
         CheckConstraint(
-            f"((kind = '{FundIssuanceKind.OPENING.value}') = (preference_ends_on IS NULL))"
-            f" AND (kind <> '{FundIssuanceKind.OPENING.value}' OR book_price IS NULL)",
-            name="fund_issuances_preference_by_kind_check",
+            f"((kind = '{VentureIssuanceKind.OPENING.value}') = (preference_ends_on IS NULL))"
+            f" AND (kind <> '{VentureIssuanceKind.OPENING.value}' OR book_price IS NULL)",
+            name="venture_issuances_preference_by_kind_check",
         ),
-        # A gestora lista uma vez só
+        # A entidade lista uma vez só
         Index(
-            "fund_issuances_opening_key",
-            "fund_id",
+            "venture_issuances_opening_key",
+            "venture_id",
             unique=True,
-            postgresql_where=text(f"kind = '{FundIssuanceKind.OPENING.value}'"),
+            postgresql_where=text(f"kind = '{VentureIssuanceKind.OPENING.value}'"),
         ),
         # Alvo das chaves compostas dos direitos e das vendas da emissão
         UniqueConstraint(
-            "simulation_id", "id", name="fund_issuances_simulation_id_id_key"
+            "simulation_id", "id", name="venture_issuances_simulation_id_id_key"
         ),
     )
 
     id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    venture_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     kind: Mapped[str] = mapped_column(
-        _native_enum(FundIssuanceKind, "fund_issuance_kind"), nullable=False
+        _native_enum(VentureIssuanceKind, "venture_issuance_kind"), nullable=False
     )
-    # O dia do anúncio; na abertura, o dia em que a gestora listou
+    # O dia do anúncio; na abertura, o dia em que a entidade listou
     announced_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # As cotas postas à venda e o preço (o PL por cota do dia do anúncio), fixos até o fim
     quotas: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
@@ -2233,27 +2271,27 @@ class FundIssuances(Base):
     book_price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
 
 
-class FundIssuanceRights(Base):
+class VentureIssuanceRights(Base):
     """O direito de preferência de um jogador numa emissão, pela proporção que ele tinha no anúncio."""
 
-    __tablename__ = "fund_issuance_rights"
+    __tablename__ = "venture_issuance_rights"
     __table_args__ = (
         ForeignKeyConstraint(
             ["simulation_id", "issuance_id"],
-            ["fund_issuances.simulation_id", "fund_issuances.id"],
+            ["venture_issuances.simulation_id", "venture_issuances.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_issuance_rights_issuance_fkey",
+            name="venture_issuance_rights_issuance_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "player_id"],
             ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_issuance_rights_player_fkey",
+            name="venture_issuance_rights_player_fkey",
         ),
         PrimaryKeyConstraint(
-            "issuance_id", "player_id", name="fund_issuance_rights_pkey"
+            "issuance_id", "player_id", name="venture_issuance_rights_pkey"
         ),
     )
 
@@ -2265,26 +2303,26 @@ class FundIssuanceRights(Base):
     bought: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
 
 
-class FundBuybacks(Base):
-    """Uma recompra: a ordem de compra da gestora no livro, cujas cotas compradas deixam de existir."""
+class VentureBuybacks(Base):
+    """Uma recompra: a ordem de compra da entidade no livro, cujas cotas compradas deixam de existir."""
 
-    __tablename__ = "fund_buybacks"
+    __tablename__ = "venture_buybacks"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["venture_id"],
+            ["ventures.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_buybacks_fund_id_fkey",
+            name="venture_buybacks_venture_id_fkey",
         ),
-        PrimaryKeyConstraint("id", name="fund_buybacks_pkey"),
+        PrimaryKeyConstraint("id", name="venture_buybacks_pkey"),
         CheckConstraint(
-            "quantity > 0 AND max_price > 0", name="fund_buybacks_values_check"
+            "quantity > 0 AND max_price > 0", name="venture_buybacks_values_check"
         ),
     )
 
     id: Mapped[int] = _identity_key(BigInteger)
-    fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    venture_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     announced_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     quantity: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     max_price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
@@ -2292,101 +2330,84 @@ class FundBuybacks(Base):
     bought: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     paid: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     state: Mapped[str] = mapped_column(
-        _native_enum(FundBuybackState, "fund_buyback_state"), nullable=False
+        _native_enum(FundBuybackState, "venture_buyback_state"), nullable=False
     )
 
 
-class FundAssemblies(Base):
-    """Uma assembleia de cotistas: a pauta, o convite ao aliado (troca de gestor), a votação e o resultado."""
+class VentureAssemblies(Base):
+    """Uma assembleia de cotistas: a pauta, o convite ao aliado (troca de gestor), a votação e o resultado. O que é de uma pauta só da gestora mora em `fund_assembly_terms`."""
 
-    __tablename__ = "fund_assemblies"
+    __tablename__ = "venture_assemblies"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["simulation_id", "fund_id"],
-            ["funds.simulation_id", "funds.id"],
+            ["simulation_id", "venture_id"],
+            ["ventures.simulation_id", "ventures.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assemblies_fund_fkey",
+            name="venture_assemblies_venture_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "convener_player_id"],
             ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assemblies_convener_player_fkey",
+            name="venture_assemblies_convener_player_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "candidate_player_id"],
             ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assemblies_candidate_player_fkey",
+            name="venture_assemblies_candidate_player_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "previous_manager_player_id"],
             ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assemblies_previous_manager_player_fkey",
+            name="venture_assemblies_previous_manager_player_fkey",
         ),
-        ForeignKeyConstraint(
-            ["simulation_id", "partner_fund_id"],
-            ["funds.simulation_id", "funds.id"],
-            onupdate="CASCADE",
-            name="fund_assemblies_partner_fund_fkey",
-        ),
-        PrimaryKeyConstraint("id", name="fund_assemblies_pkey"),
+        PrimaryKeyConstraint("id", name="venture_assemblies_pkey"),
         # A assembleia aberta é a que espera o convite ou a votação; o placar sai inteiro no fechamento
         CheckConstraint(
             f"(closed_on IS NULL) = ({_in('status', (FundAssemblyStatus.INVITED, FundAssemblyStatus.VOTING))})",
-            name="fund_assemblies_closed_by_status_check",
+            name="venture_assemblies_closed_by_status_check",
         ),
         CheckConstraint(
             "num_nonnulls(in_favor_quotas, against_quotas, abstention_quotas) IN (0, 3)",
-            name="fund_assemblies_score_check",
+            name="venture_assemblies_score_check",
         ),
         # Cada pauta traz os campos dela e só eles
         CheckConstraint(
             f"(candidate_player_id IS NOT NULL) = (agenda = '{FundAssemblyAgenda.REPLACE_MANAGER.value}')",
-            name="fund_assemblies_candidate_by_agenda_check",
-        ),
-        CheckConstraint(
-            "num_nonnulls(previous_management_fee, previous_performance_fee, proposed_management_fee, proposed_performance_fee)"
-            f" = (CASE WHEN agenda = '{FundAssemblyAgenda.FEE_INCREASE.value}' THEN 4 ELSE 0 END)",
-            name="fund_assemblies_fees_by_agenda_check",
-        ),
-        CheckConstraint(
-            "num_nonnulls(previous_risk_type, proposed_risk_type)"
-            f" = (CASE WHEN agenda = '{FundAssemblyAgenda.RISK_TYPE_CHANGE.value}' THEN 2 ELSE 0 END)",
-            name="fund_assemblies_risk_types_by_agenda_check",
-        ),
-        CheckConstraint(
-            f"(partner_fund_id IS NOT NULL) = (agenda = '{FundAssemblyAgenda.MERGE.value}')",
-            name="fund_assemblies_partner_by_agenda_check",
-        ),
-        CheckConstraint(
-            f"merge_shortfall IS NULL OR agenda = '{FundAssemblyAgenda.MERGE.value}'",
-            name="fund_assemblies_shortfall_by_agenda_check",
+            name="venture_assemblies_candidate_by_agenda_check",
         ),
         # Alvo das chaves compostas dos votos
         UniqueConstraint(
-            "simulation_id", "id", name="fund_assemblies_simulation_id_id_key"
+            "simulation_id", "id", name="venture_assemblies_simulation_id_id_key"
+        ),
+        # Alvo da chave dos campos da pauta, que os amarra à pauta da própria assembleia
+        UniqueConstraint(
+            "simulation_id",
+            "id",
+            "agenda",
+            name="venture_assemblies_simulation_id_id_agenda_key",
         ),
     )
 
     id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    venture_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     convener_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # O indicado a gestor; nulo nas pautas que não trocam o gestor
     candidate_player_id: Mapped[int | None] = mapped_column(BigInteger)
     # O gestor de quando a assembleia foi convocada
     previous_manager_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     agenda: Mapped[str] = mapped_column(
-        _native_enum(FundAssemblyAgenda, "fund_assembly_agenda"), nullable=False
+        _native_enum(FundAssemblyAgenda, "venture_assembly_agenda"), nullable=False
     )
     status: Mapped[str] = mapped_column(
-        _native_enum(FundAssemblyStatus, "fund_assembly_status"), nullable=False
+        _native_enum(FundAssemblyStatus, "venture_assembly_status"), nullable=False
     )
     called_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # O dia em que a votação abriu; nulo enquanto o convite espera o aliado
@@ -2398,6 +2419,99 @@ class FundAssemblies(Base):
     in_favor_quotas: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 8))
     against_quotas: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 8))
     abstention_quotas: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 8))
+
+
+class VentureAssemblyVotes(Base):
+    """O voto de um cotista numa assembleia; ele muda até o fim da votação."""
+
+    __tablename__ = "venture_assembly_votes"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "assembly_id"],
+            ["venture_assemblies.simulation_id", "venture_assemblies.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="venture_assembly_votes_assembly_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="venture_assembly_votes_player_fkey",
+        ),
+        PrimaryKeyConstraint(
+            "assembly_id", "player_id", name="venture_assembly_votes_pkey"
+        ),
+    )
+
+    assembly_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    in_favor: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    voted_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+
+
+class FundAssemblyTerms(Base):
+    """O que uma assembleia de pauta da gestora leva a votação: as taxas, o tipo de risco ou a gestora da fusão."""
+
+    __tablename__ = "fund_assembly_terms"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "assembly_id", "agenda"],
+            [
+                "venture_assemblies.simulation_id",
+                "venture_assemblies.id",
+                "venture_assemblies.agenda",
+            ],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="fund_assembly_terms_assembly_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "partner_fund_id"],
+            ["funds.simulation_id", "funds.id"],
+            onupdate="CASCADE",
+            name="fund_assembly_terms_partner_fund_fkey",
+        ),
+        PrimaryKeyConstraint("assembly_id", name="fund_assembly_terms_pkey"),
+        CheckConstraint(
+            _in(
+                "agenda",
+                (
+                    FundAssemblyAgenda.FEE_INCREASE,
+                    FundAssemblyAgenda.MERGE,
+                    FundAssemblyAgenda.RISK_TYPE_CHANGE,
+                ),
+            ),
+            name="fund_assembly_terms_agenda_check",
+        ),
+        # Cada pauta traz os campos dela e só eles
+        CheckConstraint(
+            "num_nonnulls(previous_management_fee, previous_performance_fee, proposed_management_fee, proposed_performance_fee)"
+            f" = (CASE WHEN agenda = '{FundAssemblyAgenda.FEE_INCREASE.value}' THEN 4 ELSE 0 END)",
+            name="fund_assembly_terms_fees_by_agenda_check",
+        ),
+        CheckConstraint(
+            "num_nonnulls(previous_risk_type, proposed_risk_type)"
+            f" = (CASE WHEN agenda = '{FundAssemblyAgenda.RISK_TYPE_CHANGE.value}' THEN 2 ELSE 0 END)",
+            name="fund_assembly_terms_risk_types_by_agenda_check",
+        ),
+        CheckConstraint(
+            f"(partner_fund_id IS NOT NULL) = (agenda = '{FundAssemblyAgenda.MERGE.value}')",
+            name="fund_assembly_terms_partner_by_agenda_check",
+        ),
+        CheckConstraint(
+            f"merge_shortfall IS NULL OR agenda = '{FundAssemblyAgenda.MERGE.value}'",
+            name="fund_assembly_terms_shortfall_by_agenda_check",
+        ),
+    )
+
+    assembly_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    agenda: Mapped[str] = mapped_column(
+        _native_enum(FundAssemblyAgenda, "venture_assembly_agenda"), nullable=False
+    )
     # As taxas da pauta de aumento: as de quando foi proposto e as propostas; nulas nas outras pautas
     previous_management_fee: Mapped[decimal.Decimal | None] = mapped_column(
         Numeric(8, 6)
@@ -2425,37 +2539,6 @@ class FundAssemblies(Base):
     )
     # O que faltou nos caixas para pagar a saída de quem votou contra, quando isso rejeitou a fusão no fechamento
     merge_shortfall: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
-
-
-class FundAssemblyVotes(Base):
-    """O voto de um cotista numa assembleia; ele muda até o fim da votação."""
-
-    __tablename__ = "fund_assembly_votes"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["simulation_id", "assembly_id"],
-            ["fund_assemblies.simulation_id", "fund_assemblies.id"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="fund_assembly_votes_assembly_fkey",
-        ),
-        ForeignKeyConstraint(
-            ["simulation_id", "player_id"],
-            ["players.simulation_id", "players.id"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="fund_assembly_votes_player_fkey",
-        ),
-        PrimaryKeyConstraint(
-            "assembly_id", "player_id", name="fund_assembly_votes_pkey"
-        ),
-    )
-
-    assembly_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    in_favor: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    voted_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
 
 
 class FundComanagers(Base):

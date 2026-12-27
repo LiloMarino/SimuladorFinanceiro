@@ -36,6 +36,7 @@ from backend.core.repository.stock import StockRepository
 from backend.core.repository.strategy import StrategyRepository
 from backend.core.repository.summaries import SummaryRepository
 from backend.core.repository.user import UserRepository
+from backend.core.repository.venture import VentureRepository
 
 stock = StockRepository()
 corporate_event = CorporateEventRepository()
@@ -47,6 +48,7 @@ portfolio = PortfolioRepository()
 fixed_income = FixedIncomeRepository()
 credit = CreditRepository()
 government = GovernmentRepository()
+venture = VentureRepository()
 fund = FundRepository()
 fund_comanager = FundComanagerRepository()
 fund_directed_issuance = FundDirectedIssuanceRepository()

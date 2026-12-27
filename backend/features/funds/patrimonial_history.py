@@ -4,11 +4,13 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core import repository
-from backend.core.dto.fund import FundDayDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
+from backend.core.dto.venture import (
+    VentureDayDTO,
+)
 
 
-def patrimonial_history(days: list[FundDayDTO]) -> list[PatrimonialHistoryDTO]:
+def patrimonial_history(days: list[VentureDayDTO]) -> list[PatrimonialHistoryDTO]:
     """
     O patrimônio é o PL por cota vezes as cotas; o aporte acumulado soma a variação de cotas
     vezes o PL por cota do dia; a dívida é o empréstimo mais a taxa a pagar. A gestora não
@@ -32,7 +34,7 @@ def patrimonial_history(days: list[FundDayDTO]) -> list[PatrimonialHistoryDTO]:
                 total_fixed=Decimal(0),
                 total_cash=Decimal(0),
                 total_contribution=contribution,
-                total_debt=day.loan_debt + day.fee_payable,
+                total_debt=day.loan_debt + day.payable,
                 total_locked=Decimal(0),
             )
         )
@@ -44,5 +46,5 @@ def fund_patrimonial_history(
 ) -> list[PatrimonialHistoryDTO]:
     """O histórico da gestora dona da carteira, em ordem de data; com `last`, só os `last` mais recentes antes de `before`."""
     return patrimonial_history(
-        repository.fund.days_of_portfolio(player_id, before, last)
+        repository.venture.days_of_portfolio(player_id, before, last)
     )

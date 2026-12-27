@@ -8,7 +8,7 @@ from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.fund import FundDirectedIssuanceDTO
 from backend.core.enum import FundDirectedIssuanceStatus
 from backend.core.models.models import FundDirectedIssuances
-from backend.core.repository.fund import fund_simulation
+from backend.core.repository.venture import venture_simulation
 
 
 def _to_dto(row: FundDirectedIssuances) -> FundDirectedIssuanceDTO:
@@ -71,7 +71,7 @@ class FundDirectedIssuanceRepository:
     ) -> FundDirectedIssuanceDTO:
         """Grava a emissão dirigida: a oferta ao co-gestor ou a liquidada na hora."""
         row = FundDirectedIssuances(
-            simulation_id=fund_simulation(session, fund_id),
+            simulation_id=venture_simulation(session, fund_id),
             fund_id=fund_id,
             buyer_player_id=buyer_player_id,
             quotas=quotas,

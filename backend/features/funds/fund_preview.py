@@ -11,14 +11,10 @@ from backend.core.dto.fund import (
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.exceptions.http_exceptions import ConflictError
-from backend.features.funds.fund_book import (
-    ISSUANCE_LIMIT,
-    Fund,
-    FundBook,
-    issuance_price,
-)
+from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.funds.fund_details import control_quotas
 from backend.features.funds.fund_estimate import IssuanceEstimator
+from backend.features.ventures.issuance import ISSUANCE_LIMIT, issuance_price
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine

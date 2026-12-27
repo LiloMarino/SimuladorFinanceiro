@@ -14,7 +14,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.core import repository
-from backend.core.dto.fund import FundAssemblyDTO, FundIssuanceDTO
+from backend.core.dto.fund import (
+    FundAssemblyDTO,
+)
+from backend.core.dto.venture import (
+    FundIssuanceDTO,
+)
 from backend.core.enum import (
     AssetClass,
     CashflowEventType,
@@ -38,12 +43,9 @@ from backend.core.models.models import (
     EventCredit,
     EventFixedIncome,
     FixedIncomeAsset,
-    FundAssemblyVotes,
     FundComanagerEvents,
     FundComanagers,
     FundDirectedIssuances,
-    FundIssuanceRights,
-    FundOfferSales,
     HouseRecommendations,
     Loans,
     News,
@@ -53,6 +55,9 @@ from backend.core.models.models import (
     StateOfferReservations,
     StrategyLog,
     Summaries,
+    VentureAssemblyVotes,
+    VentureIssuanceRights,
+    VentureOfferSales,
 )
 from tests.fakes import client, open_players, simulation_settings
 
@@ -82,7 +87,9 @@ class World:
 
 
 def _fund_with(world: World, founder: int, manager: int):
-    stock = repository.fund.claim_stock(world.match_b, "NOVA11", "Nova")
+    stock = repository.venture.claim_stock(
+        world.match_b, "NOVA11", "Nova", AssetClass.FUND
+    )
     assert stock is not None
     return repository.fund.create(
         simulation_id=world.match_b,
@@ -106,7 +113,9 @@ def world(database: Engine) -> World:
     ana = open_players(match_a, [ana_user.id])[ana_user.id]
     bia = open_players(match_b, [bia_user.id])[bia_user.id]
     stock = repository.stock.add_stock("ESTA3", "Estatal", AssetClass.STOCK)
-    fund_stock = repository.fund.claim_stock(match_b, "BASE11", "Base")
+    fund_stock = repository.venture.claim_stock(
+        match_b, "BASE11", "Base", AssetClass.FUND
+    )
     assert fund_stock is not None
     fund = repository.fund.create(
         simulation_id=match_b,
@@ -117,7 +126,7 @@ def world(database: Engine) -> World:
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )
-    issuance = repository.fund.create_issuance(
+    issuance = repository.venture.create_issuance(
         fund.id,
         FundIssuanceDTO(
             id=0,
@@ -231,36 +240,36 @@ type Row = Callable[[World], object]
 # Cada linha vive na partida B e aponta, por uma só coluna, para algo da partida A
 ROWS: dict[str, tuple[Row, str]] = {
     "offer_sale_buyer": (
-        lambda w: FundOfferSales(
+        lambda w: VentureOfferSales(
             simulation_id=w.match_b,
-            fund_id=w.fund_id,
+            venture_id=w.fund_id,
             day=DAY,
             buyer_player_id=w.ana,
             quotas=Decimal(1),
             price=Decimal(10),
             issuance_id=w.issuance_id,
         ),
-        "fund_offer_sales_buyer_player_fkey",
+        "venture_offer_sales_buyer_player_fkey",
     ),
     "issuance_right_player": (
-        lambda w: FundIssuanceRights(
+        lambda w: VentureIssuanceRights(
             issuance_id=w.issuance_id,
             player_id=w.ana,
             simulation_id=w.match_b,
             rights=Decimal(1),
             bought=Decimal(0),
         ),
-        "fund_issuance_rights_player_fkey",
+        "venture_issuance_rights_player_fkey",
     ),
     "assembly_vote_player": (
-        lambda w: FundAssemblyVotes(
+        lambda w: VentureAssemblyVotes(
             assembly_id=w.assembly_id,
             player_id=w.ana,
             simulation_id=w.match_b,
             in_favor=True,
             voted_on=DAY,
         ),
-        "fund_assembly_votes_player_fkey",
+        "venture_assembly_votes_player_fkey",
     ),
     "comanager_player": (
         lambda w: FundComanagers(
@@ -435,8 +444,8 @@ def test_a_row_mixing_matches_is_refused(database: Engine, world: World, case: s
 @pytest.mark.parametrize(
     ("column", "constraint"),
     [
-        ("founder_player_id", "funds_founder_player_fkey"),
-        ("manager_player_id", "funds_manager_player_fkey"),
+        ("founder_player_id", "ventures_founder_player_fkey"),
+        ("manager_player_id", "ventures_manager_player_fkey"),
     ],
 )
 def test_a_fund_with_a_player_of_another_match_is_refused(
@@ -469,10 +478,12 @@ def test_a_fund_leaving_manager_of_another_match_is_refused(
 
 
 def test_a_fund_with_a_quota_of_another_match_is_refused(world: World):
-    quota = repository.fund.claim_stock(world.match_a, "ZULU11", "Zulu")
+    quota = repository.venture.claim_stock(
+        world.match_a, "ZULU11", "Zulu", AssetClass.FUND
+    )
     assert quota is not None
 
-    with pytest.raises(IntegrityError, match="funds_stock_fkey"):
+    with pytest.raises(IntegrityError, match="ventures_stock_fkey"):
         repository.fund.create(
             simulation_id=world.match_b,
             stock=quota,

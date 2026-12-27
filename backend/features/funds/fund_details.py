@@ -30,12 +30,14 @@ from backend.core.dto.fund import (
     FundMonthlyReportDTO,
     FundMovementDTO,
     FundOfferBuyerDTO,
-    FundOfferSaleDTO,
     FundPositionDTO,
     FundReportDTO,
     FundSeriesPointDTO,
 )
 from backend.core.dto.player import PlayerDTO
+from backend.core.dto.venture import (
+    VentureOfferSaleDTO,
+)
 from backend.core.enum import (
     EquityEventType,
     FixedIncomeType,
@@ -55,13 +57,7 @@ from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds import fund_ledger
 from backend.features.funds.distribution import drained_since
 from backend.features.funds.fees import management_fee, performance_charge
-from backend.features.funds.fund_book import (
-    LEFTOVER_SESSIONS,
-    PREFERENCE_SESSIONS,
-    Fund,
-    FundBook,
-    cdi_growth,
-)
+from backend.features.funds.fund_book import Fund, FundBook, cdi_growth
 from backend.features.funds.fund_comanagers import expires_on, manager_share
 from backend.features.funds.fund_directed import expires_on as directed_expires_on
 from backend.features.funds.fund_estimate import IssuanceEstimator
@@ -69,6 +65,7 @@ from backend.features.funds.leverage_limit import fund_leverage_dto
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
 from backend.features.variable_income.broker import replay_positions
 from backend.features.variable_income.leverage import replay_leverage
+from backend.features.ventures.issuance import LEFTOVER_SESSIONS, PREFERENCE_SESSIONS
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine
@@ -285,8 +282,8 @@ class FundDetailsBuilder:
                 contributed_stocks=fund_equity,
                 manager_trades=manager_trades,
                 offer=offer.facts,
-                issuances=repository.fund.issuances(terms.id),
-                buybacks=repository.fund.buybacks(terms.id),
+                issuances=repository.venture.issuances(terms.id),
+                buybacks=repository.venture.buybacks(terms.id),
                 comanager_events=repository.fund_comanager.events(terms.id),
                 directed_issuances=repository.fund_directed_issuance.settled_of_fund(
                     terms.id
@@ -582,11 +579,11 @@ class FundDetailsBuilder:
         lines.extend(option_lines)
 
         # A taxa a pagar do fechamento daquele pregão, gravada junto do PL do dia
-        closed = repository.fund.days(fund.terms.id, turn, 1)
+        closed = repository.venture.days(fund.terms.id, turn, 1)
         report = FundReportDTO(
             day=close,
             positions=positions_of(lines),
-            fee_payable=closed[-1].fee_payable
+            fee_payable=closed[-1].payable
             if closed and closed[-1].day == close
             else Decimal(0),
             margin_loan=levered.loan,
@@ -629,7 +626,7 @@ class FundDetailsBuilder:
         )
         report = self._report_at(fund, turn, cash_events, equity_events)
         # Os fechamentos do mês, com o último do mês anterior para abrir a conta
-        closes = repository.fund.days(terms.id, turn, 40)
+        closes = repository.venture.days(terms.id, turn, 40)
         in_month = [day for day in closes if day.day >= month]
         before = [day for day in closes if day.day < month]
         if not in_month:
@@ -645,8 +642,8 @@ class FundDetailsBuilder:
             contributed_stocks=equity_events,
             manager_trades=[],
             offer=None,
-            issuances=repository.fund.issuances(terms.id),
-            buybacks=repository.fund.buybacks(terms.id),
+            issuances=repository.venture.issuances(terms.id),
+            buybacks=repository.venture.buybacks(terms.id),
             comanager_events=repository.fund_comanager.events(terms.id),
             directed_issuances=repository.fund_directed_issuance.settled_of_fund(
                 terms.id
@@ -745,7 +742,7 @@ class FundDetailsBuilder:
         start = fund_ledger.one_year_before(today)
         days = [
             day
-            for day in repository.fund.days(
+            for day in repository.venture.days(
                 terms.id, today + timedelta(days=1), SERIES_LIMIT
             )
             if day.day >= start
@@ -871,7 +868,7 @@ class FundDetailsBuilder:
         terms = fund.terms
         if terms.listed_on is None:
             return _Offer(None, None, None)
-        sales = repository.fund.offer_sales(terms.id)
+        sales = repository.venture.offer_sales(terms.id)
         facts = fund_ledger.OfferFacts(
             listed_on=terms.listed_on,
             price=terms.offer_price,
@@ -884,7 +881,7 @@ class FundDetailsBuilder:
         return _Offer(facts, buyers, count)
 
     def _buyers(
-        self, sales: list[FundOfferSaleDTO], players: list[PlayerDTO]
+        self, sales: list[VentureOfferSaleDTO], players: list[PlayerDTO]
     ) -> list[FundOfferBuyerDTO]:
         """Os compradores da oferta: cada jogador com as cotas dele, os bots somados e o
         formador de mercado, quando ele levou cotas."""

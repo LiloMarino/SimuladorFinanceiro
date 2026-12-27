@@ -11,13 +11,15 @@ from decimal import Decimal
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fund import (
-    FundBuybackDTO,
     FundComanagerEventDTO,
     FundDirectedIssuanceDTO,
-    FundIssuanceDTO,
     FundMovementDTO,
     FundMovementType,
-    FundOfferSaleDTO,
+)
+from backend.core.dto.venture import (
+    FundBuybackDTO,
+    FundIssuanceDTO,
+    VentureOfferSaleDTO,
 )
 from backend.core.enum import (
     CashflowEventType,
@@ -63,7 +65,7 @@ def next_performance_on(base: date) -> date:
     return first_business_day_on_or_after(target)
 
 
-def offer_totals(sales: Iterable[FundOfferSaleDTO]) -> OfferTotals:
+def offer_totals(sales: Iterable[VentureOfferSaleDTO]) -> OfferTotals:
     """O que as vendas gravadas da oferta somam: cotas vendidas e dinheiro recebido."""
     sold = raised = Decimal(0)
     for sale in sales:

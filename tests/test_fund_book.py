@@ -16,27 +16,30 @@ from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fund import (
     FundAssemblyDTO,
-    FundAssemblyVoteDTO,
-    FundBuybackDTO,
     FundComanagerDTO,
     FundComanagerEventDTO,
-    FundDayDTO,
     FundDirectedIssuanceDTO,
     FundDistributionDTO,
     FundDTO,
     FundInvestorPoolDTO,
-    FundIssuanceDTO,
-    FundIssuanceRightDTO,
-    FundOfferSaleDTO,
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.stock import StockDTO
+from backend.core.dto.venture import (
+    FundBuybackDTO,
+    FundIssuanceDTO,
+    VentureAssemblyVoteDTO,
+    VentureDayDTO,
+    VentureIssuanceRightDTO,
+    VentureOfferSaleDTO,
+)
 from backend.core.enum import (
     AssetClass,
     FundAssemblyStatus,
     FundBuybackState,
     FundDirectedIssuanceStatus,
     OrderAction,
+    PlayerKind,
 )
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -50,16 +53,9 @@ from backend.core.utils import next_business_day
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds import fund_book as fund_book_module
 from backend.features.funds.distribution import drained_since, holder_payment
-from backend.features.funds.fund_book import (
-    FundBook,
-    cdi_growth,
-    nav_per_quota,
-    offer_ends_on,
-    offer_session,
-)
+from backend.features.funds.fund_book import FundBook, cdi_growth
 from backend.features.funds.investor_pool import InvestorPool
 from backend.features.funds.performance import NAV_HISTORY, PREMIUM_SESSIONS
-from backend.features.funds.ranking_price import RANKING_WINDOW
 from backend.features.market_maker.candle import close_candle
 from backend.features.market_maker.deviation import Noise, no_noise, seeded_noise
 from backend.features.notifications.news import Headline
@@ -76,6 +72,10 @@ from backend.features.variable_income.entities.order import (
 )
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.matching_engine import MatchingEngine
+from backend.features.ventures.offer import offer_ends_on, offer_session
+from backend.features.ventures.ranking_price import RANKING_WINDOW
+from backend.features.ventures.registry import Ventures
+from backend.features.ventures.venture import nav_per_quota
 from tests.fakes import USER_ID, FakeSimulationEngine, client
 
 TICKER = "AURA11"
@@ -92,6 +92,7 @@ class FundEngine(FakeSimulationEngine):
     def __init__(self) -> None:
         super().__init__(current_date=TODAY)
         self.broker = Broker(self, threading.RLock())
+        self.ventures = Ventures(self.broker)
         self.matching_engine = MatchingEngine(self.broker)
         self.ranking_prices: dict[str, Decimal] = {}
         self.fund_references: dict[str, FundReference] = {}
@@ -121,26 +122,28 @@ class FundEngine(FakeSimulationEngine):
         self.stocks[stock.ticker] = stock
 
     def save_candle(self, candle: CandleDTO) -> None:
-        repository.fund.save_candle(1, candle)
+        repository.venture.save_candle(1, candle)
 
     update_market_data = SimulationEngine.update_market_data
 
 
 @dataclass
 class MemoryFunds:
-    """O repositório de gestoras em memória."""
+    """Os repositórios de gestoras e da parte comum das entidades em memória."""
 
     funds: dict[int, FundDTO] = field(default_factory=dict)
-    days_saved: dict[int, list[FundDayDTO]] = field(default_factory=dict)
+    days_saved: dict[int, list[VentureDayDTO]] = field(default_factory=dict)
     candles: list[CandleDTO] = field(default_factory=list)
     trades: list[EquityEventDTO] = field(default_factory=list)
     portfolio_events: list[EquityEventDTO] = field(default_factory=list)
-    offer_sales_saved: dict[int, list[FundOfferSaleDTO]] = field(default_factory=dict)
+    offer_sales_saved: dict[int, list[VentureOfferSaleDTO]] = field(
+        default_factory=dict
+    )
     issuances_saved: dict[int, list[FundIssuanceDTO]] = field(default_factory=dict)
-    rights_saved: dict[int, list[FundIssuanceRightDTO]] = field(default_factory=dict)
+    rights_saved: dict[int, list[VentureIssuanceRightDTO]] = field(default_factory=dict)
     buybacks_saved: dict[int, list[FundBuybackDTO]] = field(default_factory=dict)
     assemblies_saved: dict[int, list[FundAssemblyDTO]] = field(default_factory=dict)
-    assembly_votes_saved: dict[int, dict[int, FundAssemblyVoteDTO]] = field(
+    assembly_votes_saved: dict[int, dict[int, VentureAssemblyVoteDTO]] = field(
         default_factory=dict
     )
     distributions_saved: dict[int, list[FundDistributionDTO]] = field(
@@ -152,13 +155,13 @@ class MemoryFunds:
     next_id: int = 1
 
     @property
-    def all_sales(self) -> list[FundOfferSaleDTO]:
+    def all_sales(self) -> list[VentureOfferSaleDTO]:
         return [s for sales in self.offer_sales_saved.values() for s in sales]
 
     def claim_stock(
-        self, simulation_id: int, ticker: str, name: str
+        self, simulation_id: int, ticker: str, name: str, asset_class: AssetClass
     ) -> StockDTO | None:
-        return StockDTO(id=1, ticker=ticker, name=name, asset_class=AssetClass.FUND)
+        return StockDTO(id=1, ticker=ticker, name=name, asset_class=asset_class)
 
     def create(self, *, simulation_id: int, stock: StockDTO, **fields) -> FundDTO:
         fund = FundDTO(
@@ -191,10 +194,10 @@ class MemoryFunds:
     def save(self, fund: FundDTO) -> None:
         self.funds[fund.id] = fund
 
-    def save_day(self, fund_id: int, day: FundDayDTO) -> None:
+    def save_day(self, fund_id: int, day: VentureDayDTO) -> None:
         self.days_saved.setdefault(fund_id, []).append(day)
 
-    def days(self, fund_id: int, before: date, limit: int) -> list[FundDayDTO]:
+    def days(self, fund_id: int, before: date, limit: int) -> list[VentureDayDTO]:
         return [d for d in self.days_saved.get(fund_id, []) if d.day < before][-limit:]
 
     def drop_days_from(self, fund_id: int, day: date) -> None:
@@ -220,7 +223,7 @@ class MemoryFunds:
             r for r in self.distributions_saved.get(fund_id, []) if r.cum_date < day
         ]
 
-    def record_offer_sale(self, fund_id: int, sale: FundOfferSaleDTO) -> None:
+    def record_offer_sale(self, fund_id: int, sale: VentureOfferSaleDTO) -> None:
         self.offer_sales_saved.setdefault(fund_id, []).append(sale)
 
     def open_offer(
@@ -239,7 +242,7 @@ class MemoryFunds:
     def close_offer(self, offer_id: int, day: date) -> None:
         pass
 
-    def offer_sales(self, fund_id: int) -> list[FundOfferSaleDTO]:
+    def offer_sales(self, fund_id: int) -> list[VentureOfferSaleDTO]:
         opening = self.openings.get(fund_id)
         return [
             s
@@ -247,14 +250,14 @@ class MemoryFunds:
             if s.issuance_id == opening
         ]
 
-    def issuance_sales(self, issuance_id: int) -> list[FundOfferSaleDTO]:
+    def issuance_sales(self, issuance_id: int) -> list[VentureOfferSaleDTO]:
         return [s for s in self.all_sales if s.issuance_id == issuance_id]
 
     def create_issuance(
         self,
         fund_id: int,
         issuance: FundIssuanceDTO,
-        rights: list[FundIssuanceRightDTO],
+        rights: list[VentureIssuanceRightDTO],
     ) -> FundIssuanceDTO:
         created = issuance.model_copy(update={"id": self.next_id})
         self.next_id += 1
@@ -263,7 +266,7 @@ class MemoryFunds:
         return created
 
     def save_issuance(
-        self, issuance: FundIssuanceDTO, rights: list[FundIssuanceRightDTO]
+        self, issuance: FundIssuanceDTO, rights: list[VentureIssuanceRightDTO]
     ) -> None:
         for rows in self.issuances_saved.values():
             for index, row in enumerate(rows):
@@ -285,7 +288,7 @@ class MemoryFunds:
             for row in self.issuances_saved.get(fund_id, [])
         ]
 
-    def issuance_rights(self, issuance_id: int) -> list[FundIssuanceRightDTO]:
+    def issuance_rights(self, issuance_id: int) -> list[VentureIssuanceRightDTO]:
         return list(self.rights_saved.get(issuance_id, []))
 
     def create_buyback(self, fund_id: int, buyback: FundBuybackDTO) -> FundBuybackDTO:
@@ -328,13 +331,17 @@ class MemoryFunds:
     def assemblies(self, fund_id: int) -> list[FundAssemblyDTO]:
         return list(self.assemblies_saved.get(fund_id, []))
 
-    def save_assembly_vote(self, assembly_id: int, vote: FundAssemblyVoteDTO) -> None:
+    def save_assembly_vote(
+        self, assembly_id: int, vote: VentureAssemblyVoteDTO
+    ) -> None:
         self.assembly_votes_saved.setdefault(assembly_id, {})[vote.player_id] = vote
 
-    def assembly_votes(self, assembly_id: int) -> list[FundAssemblyVoteDTO]:
+    def assembly_votes(self, assembly_id: int) -> list[VentureAssemblyVoteDTO]:
         return list(self.assembly_votes_saved.get(assembly_id, {}).values())
 
-    def last_removal(self, simulation_id: int, user_id: int) -> date | None:
+    def last_removal(
+        self, simulation_id: int, kind: PlayerKind, user_id: int
+    ) -> date | None:
         removed = [
             a.closed_on
             for rows in self.assemblies_saved.values()
@@ -484,6 +491,7 @@ class MemoryDirectedIssuances:
 def memory(monkeypatch: pytest.MonkeyPatch) -> MemoryFunds:
     memory = MemoryFunds()
     monkeypatch.setattr(repository, "fund", memory)
+    monkeypatch.setattr(repository, "venture", memory)
     monkeypatch.setattr(repository, "fund_comanager", MemoryComanagers())
     monkeypatch.setattr(repository, "fund_directed_issuance", MemoryDirectedIssuances())
     monkeypatch.setattr(
@@ -613,7 +621,7 @@ def test_open_offer_lists_the_fund_and_sets_the_maker_stake(memory: MemoryFunds)
     assert setup.engine.cash[setup.fund_client] == Decimal(100000) + 120 * nav_before
     assert fund.nav == nav_before
     assert (
-        setup.book._nav(fund) == nav_before
+        setup.book.market.nav(fund) == nav_before
     )  # o PL recalculado com as cotas do formador
     assert fund.terms.high_water_mark == nav_before
     assert memory.funds[fund.terms.id].listed_on == TODAY
@@ -673,7 +681,9 @@ def test_close_without_trades_goes_to_the_reference_with_zero_volume(
     first, second = memory.candles
     fund = setup.book.get(TICKER)
     assert fund.nav is not None
-    reference = setup.book._reference_price(fund, fund.nav, setup.engine.current_date)
+    reference = setup.book.market.reference_price(
+        fund, fund.nav, setup.engine.current_date
+    )
     assert second.open == first.close
     assert second.close == float(reference)
     assert second.volume == 0
@@ -692,7 +702,7 @@ def _after_the_offer(memory: MemoryFunds, noise: Noise = no_noise) -> Setup:
     """A gestora listada, com a oferta de abertura já fechada."""
     setup = _setup(memory, noise=noise)
     setup.book.open_offer(TICKER, Decimal(200))
-    setup.book._close_offer(setup.book.get(TICKER), TODAY)
+    setup.book.market.offer.close(setup.book.get(TICKER), TODAY)
     return setup
 
 
@@ -730,11 +740,14 @@ def test_the_reference_is_the_same_live_and_after_reload(memory: MemoryFunds):
         setup.book.on_close(day)
     fund = setup.book.get(TICKER)
     assert fund.nav is not None
-    live = setup.book._reference_price(fund, fund.nav, days[-1])
+    live = setup.book.market.reference_price(fund, fund.nav, days[-1])
 
     reloaded = FundBook(1, setup.engine, lambda user_id: MANAGER)
 
-    assert reloaded._reference_price(reloaded.get(TICKER), fund.nav, days[-1]) == live
+    assert (
+        reloaded.market.reference_price(reloaded.get(TICKER), fund.nav, days[-1])
+        == live
+    )
 
 
 def test_the_reference_stops_at_the_fixed_price_while_the_issuer_sells(
@@ -745,11 +758,11 @@ def test_the_reference_stops_at_the_fixed_price_while_the_issuer_sells(
     fund = setup.book.get(TICKER)
     day = _business_days(1)[0]
 
-    selling = setup.book._reference_price(fund, Decimal(100), day)
-    setup.book._close_offer(fund, day)
+    selling = setup.book.market.reference_price(fund, Decimal(100), day)
+    setup.book.market.offer.close(fund, day)
 
     assert selling == 100
-    assert setup.book._reference_price(fund, Decimal(100), day) > 104
+    assert setup.book.market.reference_price(fund, Decimal(100), day) > 104
 
 
 def test_a_performance_jump_enters_the_price_over_a_month(memory: MemoryFunds):
@@ -1029,7 +1042,7 @@ def test_payable_fee_discounts_the_nav(memory: MemoryFunds):
     fund = setup.book.get(TICKER)
     setup.book.on_month(date(2020, 2, 3))
 
-    nav = setup.book._nav(fund)
+    nav = setup.book.market.nav(fund)
 
     assert nav == -(fee - 10) / fund.account.quotas
 
@@ -1076,7 +1089,7 @@ def test_the_closing_day_records_the_payable_fee(memory: MemoryFunds):
 
     _close_day(setup, date(2020, 2, 3))
 
-    assert memory.days_saved[1][-1].fee_payable == fee - 10
+    assert memory.days_saved[1][-1].payable == fee - 10
 
 
 def test_first_contribution_issues_quotas_at_one_hundred_and_moves_the_cash(
@@ -1879,6 +1892,7 @@ def test_yield_does_not_change_the_performance_fee(
     monkeypatch.setattr(SimulationManager, "_fund_players", {})
     other = MemoryFunds()
     monkeypatch.setattr(repository, "fund", other)
+    monkeypatch.setattr(repository, "venture", other)
     retaining = _performance_fee_after_yield(other, "0")
 
     assert retaining > 0

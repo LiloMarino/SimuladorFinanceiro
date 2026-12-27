@@ -7,7 +7,12 @@ from decimal import Decimal
 
 import pytest
 
-from backend.core.dto.fund import FundDayDTO, FundDistributionDTO
+from backend.core.dto.fund import (
+    FundDistributionDTO,
+)
+from backend.core.dto.venture import (
+    VentureDayDTO,
+)
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.utils import next_month_turn
 from backend.features.funds import results
@@ -37,8 +42,8 @@ def month_row(
     )
 
 
-def month_end(day: date, nav: str, quotas: str = "100") -> FundDayDTO:
-    return FundDayDTO(
+def month_end(day: date, nav: str, quotas: str = "100") -> VentureDayDTO:
+    return VentureDayDTO(
         day=day,
         nav=Decimal(nav),
         quotas=Decimal(quotas),

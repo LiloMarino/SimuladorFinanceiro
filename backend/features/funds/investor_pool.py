@@ -5,7 +5,7 @@ O dinheiro se divide em grupos (`INVESTOR_GROUPS`), cada um com o próprio aplic
 tipo da gestora decide quais deles a alcançam."""
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_FLOOR, Decimal
 
@@ -14,6 +14,7 @@ from backend.core.dto.fund import FundInvestorPoolDTO
 from backend.core.enum import FundInvestorGroup, FundRiskType
 from backend.core.fund_reference import group_weights, reached_groups
 from backend.core.periods import MONTHS_PER_YEAR
+from backend.features.ventures.rules import QuotaGrant
 
 # O bolso recebe este tanto para cada real que as pessoas e os bots da partida aportam
 POOL_PER_CONTRIBUTED = Decimal(2)
@@ -24,14 +25,6 @@ _STORED = Decimal("0.000001")
 
 # O preço da cota e o dinheiro que um pedido quer de cada grupo
 type Claim = tuple[Decimal, Mapping[FundInvestorGroup, Decimal]]
-
-
-@dataclass(frozen=True)
-class QuotaGrant:
-    """As cotas que o formador de mercado compra e quanto cada grupo põe nelas."""
-
-    quotas: Decimal
-    paid: Mapping[FundInvestorGroup, Decimal] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

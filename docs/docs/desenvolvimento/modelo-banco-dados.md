@@ -16,7 +16,9 @@ As colunas que só um tipo preenche são forçadas por CHECK, e nenhuma linha fi
 
 O bot não é um usuário: não tem conta, só a linha em `players` com o apelido próprio. O Fundo Soberano é único por partida (índice único parcial `players_sovereign_fund_key`, `WHERE kind = 'SOVEREIGN_FUND'`).
 
-A gestora é um subtipo: `funds.id` é o `players.id`, e a chave composta `(id, kind)` aponta para `players(id, kind)`, enquanto o CHECK da própria `funds` fixa `kind = 'FUND'`. Assim, só um jogador do tipo `FUND` pode ter linha em `funds`.
+A entidade de jogador, como a gestora, é um subtipo em dois níveis. `ventures` guarda o que toda entidade tem: o ticker, o fundador, o gestor, as cotas, o formador de mercado e o dia da quebra. `ventures.id` é o `players.id`, a chave composta `(id, kind)` aponta para `players(id, kind)` e o `ventures_kind_check` limita o `kind` aos tipos que são entidade. `funds.id` é o `ventures.id` e guarda o que só a gestora tem (taxas, desempenho, rendimentos, tipo de risco, fusão), com o CHECK da própria `funds` fixando `kind = 'FUND'`: só um jogador do tipo `FUND` pode ter linha em `funds`. Um tipo novo de entidade entra no `ventures_kind_check` e ganha a própria tabela de subtipo.
+
+O histórico comum (dias, ofertas, emissões, direitos, recompras, assembleias e votos) mora nas tabelas `venture_*`. O que só as pautas de um tipo levam a votação fica numa tabela do tipo: `fund_assembly_terms` tem uma linha por assembleia de taxa, de tipo de risco ou de fusão, presa a ela pela chave `(simulation_id, assembly_id, agenda)`, com um CHECK por campo amarrando-o à pauta.
 
 ## A partida do evento é a do jogador
 

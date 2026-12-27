@@ -86,8 +86,18 @@ def test_ticker_with_the_letters_of_an_imported_asset_is_not_claimed(flow):
     sim, _ = flow
     repository.stock.add_stock("PETR4", "Importado", AssetClass.STOCK)
 
-    assert repository.fund.claim_stock(sim.settings.id, "PETR11", "Aura") is None
-    assert repository.fund.claim_stock(sim.settings.id, "PETS11", "Aura") is not None
+    assert (
+        repository.venture.claim_stock(
+            sim.settings.id, "PETR11", "Aura", AssetClass.FUND
+        )
+        is None
+    )
+    assert (
+        repository.venture.claim_stock(
+            sim.settings.id, "PETS11", "Aura", AssetClass.FUND
+        )
+        is not None
+    )
 
 
 def test_each_match_creates_its_own_quota_row_with_its_own_name(flow):
@@ -100,7 +110,9 @@ def test_each_match_creates_its_own_quota_row_with_its_own_name(flow):
         )
     )
 
-    other = repository.fund.claim_stock(other_match, TICKER, "Outra gestora")
+    other = repository.venture.claim_stock(
+        other_match, TICKER, "Outra gestora", AssetClass.FUND
+    )
 
     assert other is not None
     assert other.id != book_of(sim).get(TICKER).terms.stock_id
@@ -424,7 +436,9 @@ def test_ticker_check_ignores_the_fund_of_a_founder_in_another_match(
             update={"name": "Outra", "funds_enabled": True}
         )
     )
-    stock = repository.fund.claim_stock(other_match, "OMEG11", "Omega")
+    stock = repository.venture.claim_stock(
+        other_match, "OMEG11", "Omega", AssetClass.FUND
+    )
     assert stock is not None
     ana_user = required(ana.user_id)
     founder_there = open_players(other_match, [ana_user])[ana_user]

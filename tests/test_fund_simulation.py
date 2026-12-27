@@ -150,10 +150,10 @@ def test_tick_closes_the_quota_candle_and_the_fund_day(match):
     candle = sim._engine.matching_engine.market_data.get_last(TICKER)
     assert candle is not None and candle.volume == 0
     simulation_id = sim.settings.id
-    [stored] = repository.fund.days(fund.terms.id, date(2100, 1, 1), 10)
+    [stored] = repository.venture.days(fund.terms.id, date(2100, 1, 1), 10)
     assert stored.day == sim._current_date
     assert (
-        repository.fund.last_close(simulation_id, fund.terms.stock_id, stored.day)
+        repository.venture.last_close(simulation_id, fund.terms.stock_id, stored.day)
         == candle.close
     )
 

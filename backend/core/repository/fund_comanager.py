@@ -6,7 +6,7 @@ from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.fund import FundComanagerDTO, FundComanagerEventDTO
 from backend.core.enum import FundComanagerEventKind, FundComanagerStatus
 from backend.core.models.models import FundComanagerEvents, FundComanagers
-from backend.core.repository.fund import fund_simulation
+from backend.core.repository.venture import venture_simulation
 
 # As colunas que identificam a linha e não mudam no upsert
 _KEY = ("fund_id", "player_id")
@@ -39,7 +39,7 @@ class FundComanagerRepository:
     def save(self, session: Session, fund_id: int, comanager: FundComanagerDTO) -> None:
         """Grava o convite novo ou o que muda no co-gestor: estado, parte e parte agendada."""
         values = {
-            "simulation_id": fund_simulation(session, fund_id),
+            "simulation_id": venture_simulation(session, fund_id),
             "fund_id": fund_id,
             **comanager.model_dump(),
             "status": comanager.status.value,
@@ -69,7 +69,7 @@ class FundComanagerRepository:
         """Anota a entrada ou a saída de um co-gestor."""
         session.add(
             FundComanagerEvents(
-                simulation_id=fund_simulation(session, fund_id),
+                simulation_id=venture_simulation(session, fund_id),
                 fund_id=fund_id,
                 player_id=event.player_id,
                 kind=event.kind.value,

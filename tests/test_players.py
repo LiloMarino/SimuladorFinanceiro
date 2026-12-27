@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
-from backend.core.enum import CashflowEventType, PlayerKind
+from backend.core.enum import AssetClass, CashflowEventType, PlayerKind
 from backend.core.models.models import Players
 from backend.core.repository.player import add_account_player
 from tests.fakes import (
@@ -137,7 +137,7 @@ def test_a_fund_with_a_user_is_refused(database: Engine, matches):
 
 def test_a_fund_only_takes_the_id_of_a_fund_player(database: Engine, matches):
     match_a, _, human = matches
-    stock = repository.fund.claim_stock(match_a, "OMEG11", "Omega")
+    stock = repository.venture.claim_stock(match_a, "OMEG11", "Omega", AssetClass.FUND)
     assert stock is not None
     fund = repository.fund.create(
         simulation_id=match_a,

@@ -144,8 +144,12 @@ def test_each_match_strategy_line_points_to_the_stock_its_match_created(
     )
     other_user = repository.user.create_user(client("Bia"), "Bia")
     other_player = open_players(other_simulation, [other_user.id])[other_user.id]
-    mine = repository.fund.claim_stock(simulation_id, "NOVA11", "Nova")
-    theirs = repository.fund.claim_stock(other_simulation, "NOVA11", "Nova")
+    mine = repository.venture.claim_stock(
+        simulation_id, "NOVA11", "Nova", AssetClass.FUND
+    )
+    theirs = repository.venture.claim_stock(
+        other_simulation, "NOVA11", "Nova", AssetClass.FUND
+    )
     assert mine is not None and theirs is not None
 
     repository.event.insert_many(

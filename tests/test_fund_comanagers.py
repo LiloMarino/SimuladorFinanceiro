@@ -533,7 +533,7 @@ def test_the_assembly_that_replaced_the_heir_keeps_the_fund_from_the_manager(mat
     sim._take_office(ana, sim._current_date)
     book = book_of(sim)
     # A assembleia troca o gestor da gestora durante o mandato
-    book._replace_manager(book.get(TICKER), carla.id)
+    book.market.assemblies.replace_manager(book.get(TICKER), carla.id)
     state["on"] = False
 
     sim._leave_office(ana, sim._current_date)
@@ -627,7 +627,7 @@ def test_the_manager_on_leave_still_has_the_fund_and_cannot_found_another(match)
 def test_who_lost_the_fund_founds_another(match):
     sim, ana, bruno, _fund_id = match
     book = book_of(sim)
-    book._replace_manager(book.get(TICKER), bruno.id)
+    book.market.assemblies.replace_manager(book.get(TICKER), bruno.id)
 
     founded = sim.found_fund(ana, found_request("OMEG11"))
 

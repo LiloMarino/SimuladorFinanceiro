@@ -241,8 +241,12 @@ def test_each_match_draws_on_the_stock_it_created(
         simulation_settings().model_copy(update={"name": "Outra"})
     )
     other_ana = open_players(other_simulation, [users[0]])[users[0]]
-    mine = repository.fund.claim_stock(simulation_id, "NOVA11", "Nova")
-    theirs = repository.fund.claim_stock(other_simulation, "NOVA11", "Nova")
+    mine = repository.venture.claim_stock(
+        simulation_id, "NOVA11", "Nova", AssetClass.FUND
+    )
+    theirs = repository.venture.claim_stock(
+        other_simulation, "NOVA11", "Nova", AssetClass.FUND
+    )
     assert mine is not None and theirs is not None and mine.id != theirs.id
     assert repository.chart_drawings.stock_id_of(simulation_id, "NOVA11") == mine.id
     assert (

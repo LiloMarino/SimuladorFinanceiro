@@ -339,7 +339,7 @@ def test_the_strategy_goes_off_when_the_assembly_changes_the_principal(match):  
     turn_on(sim, ana, fund_id)
     book = book_of(sim)
 
-    book._replace_manager(book.get(TICKER), bruno.id)
+    book.market.assemblies.replace_manager(book.get(TICKER), bruno.id)
 
     assert book.automatic(book.get(TICKER)) is False
     assert active_key(sim, bruno, fund_id) is None
@@ -352,7 +352,7 @@ def test_the_strategy_goes_off_when_the_principal_is_eliminated(match):  # noqa:
     turn_on(sim, ana, fund_id)
     book = book_of(sim)
 
-    book._replace_manager(book.get(TICKER), bruno.id)
+    book.market.assemblies.replace_manager(book.get(TICKER), bruno.id)
 
     assert book.automatic(book.get(TICKER)) is False
 

@@ -428,7 +428,7 @@ def test_resuming_the_match_keeps_the_type_the_operations_and_the_costs(
     assert match.sim._funds is not None
     fund = match.fund()
     fund.terms = fund.terms.model_copy(update={"risk_type": FundRiskType.MULTIMARKET})
-    match.sim._funds._save(fund)
+    match.sim._funds.market.save(fund)
     match.market(match.account(), STOCK, SELL, 100)
     match.sim.next_tick()
     used = match.exposure().used

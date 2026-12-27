@@ -14,7 +14,7 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.fund_reference import NEUTRAL_AUDIENCES
-from backend.features.funds.fund_book import FundBook, issuance_windows
+from backend.features.funds.fund_book import FundBook
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.funds.fund_preview import FundPreviewBuilder
 from backend.features.notifications.news import Headline
@@ -23,6 +23,7 @@ from backend.features.variable_income.entities.order import (
     LimitOrder,
     MarketOrder,
 )
+from backend.features.ventures.issuance import issuance_windows
 from tests.fakes import USER_ID, client
 from tests.test_fund_book import (
     BUYER,

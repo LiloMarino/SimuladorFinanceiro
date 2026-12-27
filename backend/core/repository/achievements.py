@@ -30,16 +30,17 @@ from backend.core.models.models import (
     EventEquity,
     EventFixedIncome,
     FixedIncomeAsset,
-    FundAssemblies,
-    FundAssemblyVotes,
-    FundDays,
-    FundIssuances,
-    FundOfferSales,
     Funds,
     Players,
     Segments,
     Stock,
     StockPriceHistory,
+    VentureAssemblies,
+    VentureAssemblyVotes,
+    VentureDays,
+    VentureIssuances,
+    VentureOfferSales,
+    Ventures,
 )
 from backend.core.repository.series_version import series_view
 
@@ -610,9 +611,12 @@ class AchievementsRepository:
     ) -> int:
         return (
             session.scalar(
-                select(func.count()).where(
-                    Funds.simulation_id == simulation_id,
-                    Funds.founder_player_id == player_id,
+                select(func.count())
+                .select_from(Ventures)
+                .join(Funds, Funds.id == Ventures.id)
+                .where(
+                    Ventures.simulation_id == simulation_id,
+                    Ventures.founder_player_id == player_id,
                 )
             )
             or 0
@@ -625,14 +629,15 @@ class AchievementsRepository:
         """Por gestora que o jogador fundou ou gere: quantos jogadores e bots, fora o gestor, têm cotas dela."""
         position = (
             select(
-                Funds.id.label("fund_id"),
+                Ventures.id.label("fund_id"),
                 EventEquity.player_id.label("holder_id"),
             )
-            .select_from(Funds)
+            .select_from(Ventures)
+            .join(Funds, Funds.id == Ventures.id)
             .join(
                 EventEquity,
-                (EventEquity.simulation_id == Funds.simulation_id)
-                & (EventEquity.stock_id == Funds.stock_id),
+                (EventEquity.simulation_id == Ventures.simulation_id)
+                & (EventEquity.stock_id == Ventures.stock_id),
             )
             .join(
                 Players,
@@ -640,13 +645,13 @@ class AchievementsRepository:
                 & (Players.id == EventEquity.player_id),
             )
             .where(
-                Funds.simulation_id == simulation_id,
-                (Funds.founder_player_id == player_id)
-                | (Funds.manager_player_id == player_id),
-                EventEquity.player_id != Funds.manager_player_id,
+                Ventures.simulation_id == simulation_id,
+                (Ventures.founder_player_id == player_id)
+                | (Ventures.manager_player_id == player_id),
+                EventEquity.player_id != Ventures.manager_player_id,
                 Players.kind.in_([PlayerKind.HUMAN.value, PlayerKind.BOT.value]),
             )
-            .group_by(Funds.id, EventEquity.player_id)
+            .group_by(Ventures.id, EventEquity.player_id)
             .having(func.sum(_signed_quantity()) > 0)
             .subquery()
         )
@@ -661,12 +666,13 @@ class AchievementsRepository:
     ) -> Decimal:
         """O maior patrimônio líquido (PL por cota vezes cotas) que uma gestora do jogador já fechou."""
         return session.scalar(
-            select(func.coalesce(func.max(FundDays.nav * FundDays.quotas), 0))
-            .join(Funds, Funds.id == FundDays.fund_id)
+            select(func.coalesce(func.max(VentureDays.nav * VentureDays.quotas), 0))
+            .join(Ventures, Ventures.id == VentureDays.venture_id)
+            .join(Funds, Funds.id == Ventures.id)
             .where(
-                Funds.simulation_id == simulation_id,
-                (Funds.founder_player_id == player_id)
-                | (Funds.manager_player_id == player_id),
+                Ventures.simulation_id == simulation_id,
+                (Ventures.founder_player_id == player_id)
+                | (Ventures.manager_player_id == player_id),
             )
         ) or Decimal(0)
 
@@ -677,23 +683,24 @@ class AchievementsRepository:
         """Ofertas de cotas de gestoras do jogador que jogadores e bots compraram por inteiro."""
         sold = (
             select(
-                FundIssuances.id,
-                FundIssuances.quotas,
-                func.coalesce(func.sum(FundOfferSales.quotas), 0).label("sold"),
+                VentureIssuances.id,
+                VentureIssuances.quotas,
+                func.coalesce(func.sum(VentureOfferSales.quotas), 0).label("sold"),
             )
-            .join(Funds, Funds.id == FundIssuances.fund_id)
+            .join(Ventures, Ventures.id == VentureIssuances.venture_id)
+            .join(Funds, Funds.id == Ventures.id)
             .outerjoin(
-                FundOfferSales,
-                (FundOfferSales.simulation_id == FundIssuances.simulation_id)
-                & (FundOfferSales.issuance_id == FundIssuances.id)
-                & FundOfferSales.buyer_player_id.is_not(None),
+                VentureOfferSales,
+                (VentureOfferSales.simulation_id == VentureIssuances.simulation_id)
+                & (VentureOfferSales.issuance_id == VentureIssuances.id)
+                & VentureOfferSales.buyer_player_id.is_not(None),
             )
             .where(
-                FundIssuances.simulation_id == simulation_id,
-                (Funds.founder_player_id == player_id)
-                | (Funds.manager_player_id == player_id),
+                VentureIssuances.simulation_id == simulation_id,
+                (Ventures.founder_player_id == player_id)
+                | (Ventures.manager_player_id == player_id),
             )
-            .group_by(FundIssuances.id, FundIssuances.quotas)
+            .group_by(VentureIssuances.id, VentureIssuances.quotas)
             .subquery()
         )
         return (
@@ -713,18 +720,21 @@ class AchievementsRepository:
         return (
             session.scalar(
                 select(func.count())
-                .select_from(FundAssemblyVotes)
+                .select_from(VentureAssemblyVotes)
                 .join(
-                    FundAssemblies,
-                    (FundAssemblies.simulation_id == FundAssemblyVotes.simulation_id)
-                    & (FundAssemblies.id == FundAssemblyVotes.assembly_id),
+                    VentureAssemblies,
+                    (
+                        VentureAssemblies.simulation_id
+                        == VentureAssemblyVotes.simulation_id
+                    )
+                    & (VentureAssemblies.id == VentureAssemblyVotes.assembly_id),
                 )
                 .where(
-                    FundAssemblyVotes.simulation_id == simulation_id,
-                    FundAssemblyVotes.player_id == player_id,
-                    FundAssemblyVotes.in_favor.is_(True),
-                    FundAssemblies.agenda == FundAssemblyAgenda.MERGE.value,
-                    FundAssemblies.status == FundAssemblyStatus.APPROVED.value,
+                    VentureAssemblyVotes.simulation_id == simulation_id,
+                    VentureAssemblyVotes.player_id == player_id,
+                    VentureAssemblyVotes.in_favor.is_(True),
+                    VentureAssemblies.agenda == FundAssemblyAgenda.MERGE.value,
+                    VentureAssemblies.status == FundAssemblyStatus.APPROVED.value,
                 )
             )
             or 0
@@ -737,11 +747,15 @@ class AchievementsRepository:
         """Assembleias que aprovaram a troca de gestor tirando o jogador do comando."""
         return (
             session.scalar(
-                select(func.count()).where(
-                    FundAssemblies.simulation_id == simulation_id,
-                    FundAssemblies.previous_manager_player_id == player_id,
-                    FundAssemblies.agenda == FundAssemblyAgenda.REPLACE_MANAGER.value,
-                    FundAssemblies.status == FundAssemblyStatus.REPLACED.value,
+                select(func.count())
+                .select_from(VentureAssemblies)
+                .join(Funds, Funds.id == VentureAssemblies.venture_id)
+                .where(
+                    VentureAssemblies.simulation_id == simulation_id,
+                    VentureAssemblies.previous_manager_player_id == player_id,
+                    VentureAssemblies.agenda
+                    == FundAssemblyAgenda.REPLACE_MANAGER.value,
+                    VentureAssemblies.status == FundAssemblyStatus.REPLACED.value,
                 )
             )
             or 0

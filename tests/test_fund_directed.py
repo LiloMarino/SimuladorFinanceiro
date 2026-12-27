@@ -17,10 +17,10 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
-from backend.features.funds.fund_book import ISSUANCE_LIMIT
 from backend.features.funds.fund_comanagers import INVITE_DAYS
 from backend.features.funds.fund_directed import cap_room, directed_price
 from backend.features.simulation.simulation import Simulation
+from backend.features.ventures.issuance import ISSUANCE_LIMIT
 from tests.fakes import move_cash
 from tests.test_fund_comanagers import active_comanager
 from tests.test_fund_flow import book_of, fund_with_cash, player

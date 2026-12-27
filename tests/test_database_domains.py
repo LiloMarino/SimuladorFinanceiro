@@ -38,7 +38,6 @@ from backend.core.enum import (
     FundAssemblyStatus,
     FundComanagerEventKind,
     FundComanagerStatus,
-    FundIssuanceKind,
     FundRiskType,
     HouseResult,
     LifeEventKey,
@@ -56,22 +55,24 @@ from backend.core.enum import (
     StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
+    VentureIssuanceKind,
 )
 from backend.core.models.models import (
     Base,
     EventCashflow,
     EventCredit,
     EventEquity,
-    FundAssemblies,
+    FundAssemblyTerms,
     FundComanagerEvents,
     FundComanagers,
-    FundIssuances,
     HouseRecommendations,
     Loans,
     Players,
     RealEstateProperties,
     StateCompanies,
     StrategyLog,
+    VentureAssemblies,
+    VentureIssuances,
 )
 from backend.features.achievements.catalog import CATALOG
 from backend.features.strategy.registry import STRATEGIES
@@ -85,11 +86,22 @@ NOW = datetime(2020, 1, 6, tzinfo=UTC)
 class Context:
     """Uma partida com um jogador, uma ação, uma gestora, um empréstimo e um imóvel."""
 
+    database: Engine
     simulation_id: int
     player_id: int
     stock_id: int
     fund_id: int
     loan_id: uuid.UUID
+
+    def assembly(self, agenda: FundAssemblyAgenda) -> int:
+        """Uma assembleia nova da pauta, a linha-mãe dos termos que ela leva a votação."""
+        with Session(self.database) as session:
+            row = VentureAssemblies(
+                **_assembly(self, agenda=agenda.value, candidate_player_id=None)
+            )
+            session.add(row)
+            session.commit()
+            return row.id
 
 
 @pytest.fixture
@@ -98,7 +110,9 @@ def context(database: Engine) -> Context:
     stock = repository.stock.add_stock("ABCD", "ABCD", AssetClass.STOCK)
     simulation_id = repository.simulation.create_simulation(simulation_settings())
     player_id = open_players(simulation_id, [user.id])[user.id]
-    fund_stock = repository.fund.claim_stock(simulation_id, "BASE11", "Base")
+    fund_stock = repository.venture.claim_stock(
+        simulation_id, "BASE11", "Base", AssetClass.FUND
+    )
     assert fund_stock is not None
     fund = repository.fund.create(
         simulation_id=simulation_id,
@@ -125,7 +139,7 @@ def context(database: Engine) -> Context:
             )
         )
         session.commit()
-    return Context(simulation_id, player_id, stock.id, fund.id, loan_id)
+    return Context(database, simulation_id, player_id, stock.id, fund.id, loan_id)
 
 
 # Cada grupo de domínio fechado recusa o valor que não é de nenhum membro
@@ -189,7 +203,7 @@ def test_an_assembly_agenda_outside_the_enum_is_refused(
 ):
     _refuses_the_value(
         database,
-        FundAssemblies(
+        VentureAssemblies(
             **_assembly(context, agenda="NOT_AN_AGENDA"),
         ),
     )
@@ -256,7 +270,7 @@ def _credit(c: Context, **columns: Any) -> dict[str, Any]:
 def _assembly(c: Context, **columns: Any) -> dict[str, Any]:
     return {
         "simulation_id": c.simulation_id,
-        "fund_id": c.fund_id,
+        "venture_id": c.fund_id,
         "convener_player_id": c.player_id,
         "candidate_player_id": c.player_id,
         "previous_manager_player_id": c.player_id,
@@ -271,8 +285,8 @@ def _assembly(c: Context, **columns: Any) -> dict[str, Any]:
 def _issuance(c: Context, **columns: Any) -> dict[str, Any]:
     return {
         "simulation_id": c.simulation_id,
-        "fund_id": c.fund_id,
-        "kind": FundIssuanceKind.FOLLOW_ON.value,
+        "venture_id": c.fund_id,
+        "kind": VentureIssuanceKind.FOLLOW_ON.value,
         "announced_on": DAY,
         "quotas": Decimal(10),
         "price": Decimal(100),
@@ -287,11 +301,52 @@ def _opening(c: Context, **columns: Any) -> dict[str, Any]:
     return _issuance(
         c,
         **{
-            "kind": FundIssuanceKind.OPENING.value,
+            "kind": VentureIssuanceKind.OPENING.value,
             "preference_ends_on": None,
             "book_price": None,
             **columns,
         },
+    )
+
+
+def _terms(c: Context, agenda: FundAssemblyAgenda, **columns: Any) -> dict[str, Any]:
+    return {
+        "assembly_id": c.assembly(agenda),
+        "simulation_id": c.simulation_id,
+        "agenda": agenda.value,
+        **columns,
+    }
+
+
+def _fee_terms(c: Context, **columns: Any) -> dict[str, Any]:
+    return _terms(
+        c,
+        FundAssemblyAgenda.FEE_INCREASE,
+        **{
+            "previous_management_fee": Decimal("0.02"),
+            "previous_performance_fee": Decimal("0.2"),
+            "proposed_management_fee": Decimal("0.03"),
+            "proposed_performance_fee": Decimal("0.25"),
+            **columns,
+        },
+    )
+
+
+def _risk_terms(c: Context, **columns: Any) -> dict[str, Any]:
+    return _terms(
+        c,
+        FundAssemblyAgenda.RISK_TYPE_CHANGE,
+        **{
+            "previous_risk_type": FundRiskType.CONSERVATIVE.value,
+            "proposed_risk_type": FundRiskType.STOCK.value,
+            **columns,
+        },
+    )
+
+
+def _merge_terms(c: Context, **columns: Any) -> dict[str, Any]:
+    return _terms(
+        c, FundAssemblyAgenda.MERGE, **{"partner_fund_id": c.fund_id, **columns}
     )
 
 
@@ -711,8 +766,8 @@ RULES: dict[str, Rule] = {
             lambda c: _recommendation(c, result_price=Decimal(11), resolved_on=DAY),
         ],
     ),
-    "fund_issuances_preference_by_kind_check": Rule(
-        FundIssuances,
+    "venture_issuances_preference_by_kind_check": Rule(
+        VentureIssuances,
         _opening,
         [
             lambda c: _opening(c, preference_ends_on=DAY),
@@ -721,78 +776,39 @@ RULES: dict[str, Rule] = {
             lambda c: _issuance(c, preference_ends_on=None, book_price=None),
         ],
     ),
-    "fund_assemblies_candidate_by_agenda_check": Rule(
-        FundAssemblies,
+    "venture_assemblies_candidate_by_agenda_check": Rule(
+        VentureAssemblies,
         _assembly,
         [lambda c: _assembly(c, candidate_player_id=None)],
     ),
-    "fund_assemblies_fees_by_agenda_check": Rule(
-        FundAssemblies,
-        lambda c: _assembly(
-            c,
-            agenda=FundAssemblyAgenda.FEE_INCREASE.value,
-            candidate_player_id=None,
-            previous_management_fee=Decimal("0.02"),
-            previous_performance_fee=Decimal("0.2"),
-            proposed_management_fee=Decimal("0.03"),
-            proposed_performance_fee=Decimal("0.25"),
-        ),
+    "fund_assembly_terms_fees_by_agenda_check": Rule(
+        FundAssemblyTerms,
+        _fee_terms,
         [
-            lambda c: _assembly(
-                c,
-                agenda=FundAssemblyAgenda.FEE_INCREASE.value,
-                candidate_player_id=None,
-                previous_management_fee=Decimal("0.02"),
-                previous_performance_fee=Decimal("0.2"),
-                proposed_management_fee=Decimal("0.03"),
-            ),
-            lambda c: _assembly(c, previous_management_fee=Decimal("0.02")),
+            lambda c: _fee_terms(c, proposed_performance_fee=None),
+            lambda c: _merge_terms(c, previous_management_fee=Decimal("0.02")),
         ],
     ),
-    "fund_assemblies_risk_types_by_agenda_check": Rule(
-        FundAssemblies,
-        lambda c: _assembly(
-            c,
-            agenda=FundAssemblyAgenda.RISK_TYPE_CHANGE.value,
-            candidate_player_id=None,
-            previous_risk_type=FundRiskType.CONSERVATIVE.value,
-            proposed_risk_type=FundRiskType.STOCK.value,
-        ),
+    "fund_assembly_terms_risk_types_by_agenda_check": Rule(
+        FundAssemblyTerms,
+        _risk_terms,
         [
-            lambda c: _assembly(
-                c,
-                agenda=FundAssemblyAgenda.RISK_TYPE_CHANGE.value,
-                candidate_player_id=None,
-                previous_risk_type=FundRiskType.CONSERVATIVE.value,
-            ),
-            lambda c: _assembly(c, previous_risk_type=FundRiskType.STOCK.value),
+            lambda c: _risk_terms(c, proposed_risk_type=None),
+            lambda c: _merge_terms(c, previous_risk_type=FundRiskType.STOCK.value),
         ],
     ),
-    "fund_assemblies_partner_by_agenda_check": Rule(
-        FundAssemblies,
-        lambda c: _assembly(
-            c,
-            agenda=FundAssemblyAgenda.MERGE.value,
-            candidate_player_id=None,
-            partner_fund_id=c.fund_id,
-        ),
+    "fund_assembly_terms_partner_by_agenda_check": Rule(
+        FundAssemblyTerms,
+        _merge_terms,
         [
-            lambda c: _assembly(
-                c, agenda=FundAssemblyAgenda.MERGE.value, candidate_player_id=None
-            ),
-            lambda c: _assembly(c, partner_fund_id=c.fund_id),
+            lambda c: _merge_terms(c, partner_fund_id=None),
+            lambda c: _fee_terms(c, partner_fund_id=c.fund_id),
         ],
     ),
-    "fund_assemblies_shortfall_by_agenda_check": Rule(
-        FundAssemblies,
-        lambda c: _assembly(
-            c,
-            agenda=FundAssemblyAgenda.MERGE.value,
-            candidate_player_id=None,
-            partner_fund_id=c.fund_id,
-            merge_shortfall=Decimal(1),
-        ),
-        [lambda c: _assembly(c, merge_shortfall=Decimal(1))],
+    "fund_assembly_terms_shortfall_by_agenda_check": Rule(
+        FundAssemblyTerms,
+        lambda c: _merge_terms(c, merge_shortfall=Decimal(1)),
+        [lambda c: _fee_terms(c, merge_shortfall=Decimal(1))],
     ),
     "fund_comanager_events_share_by_kind_check": Rule(
         FundComanagerEvents,
@@ -802,8 +818,8 @@ RULES: dict[str, Rule] = {
             lambda c: _comanager_event(c, kind=FundComanagerEventKind.LEFT.value),
         ],
     ),
-    "fund_assemblies_closed_by_status_check": Rule(
-        FundAssemblies,
+    "venture_assemblies_closed_by_status_check": Rule(
+        VentureAssemblies,
         lambda c: _assembly(c, status=FundAssemblyStatus.APPROVED.value, closed_on=DAY),
         [
             lambda c: _assembly(c, status=FundAssemblyStatus.APPROVED.value),
@@ -1145,8 +1161,8 @@ def test_selling_everything_clears_the_columns_of_each_status(
 def test_deleting_a_match_with_a_merge_assembly_removes_it_with_its_funds(
     database: Engine, context: Context
 ):
-    partner_stock = repository.fund.claim_stock(
-        context.simulation_id, "PART11", "Parceira"
+    partner_stock = repository.venture.claim_stock(
+        context.simulation_id, "PART11", "Parceira", AssetClass.FUND
     )
     assert partner_stock is not None
     partner = repository.fund.create(
@@ -1183,7 +1199,9 @@ def test_deleting_a_match_with_a_merge_assembly_removes_it_with_its_funds(
     with database.connect() as connection:
         left = connection.execute(
             text(
-                "SELECT (SELECT count(*) FROM fund_assemblies), (SELECT count(*) FROM funds)"
+                "SELECT (SELECT count(*) FROM venture_assemblies),"
+                " (SELECT count(*) FROM fund_assembly_terms),"
+                " (SELECT count(*) FROM funds), (SELECT count(*) FROM ventures)"
             )
         ).one()
-    assert tuple(left) == (0, 0)
+    assert tuple(left) == (0, 0, 0, 0)

@@ -7,7 +7,9 @@ from decimal import Decimal
 
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
-from backend.core.dto.fund import FundOfferSaleDTO
+from backend.core.dto.venture import (
+    VentureOfferSaleDTO,
+)
 from backend.core.enum import CashflowEventType, EquityEventType
 from backend.features.funds import fund_ledger
 from backend.features.funds.fund_ledger import OfferFacts, OfferTotals
@@ -68,8 +70,8 @@ def test_next_performance_is_the_month_turn_six_months_after_the_base():
     assert fund_ledger.next_performance_on(date(2004, 8, 20)) == date(2005, 2, 1)
 
 
-def sale(day: date, quotas: str, price: str) -> FundOfferSaleDTO:
-    return FundOfferSaleDTO(
+def sale(day: date, quotas: str, price: str) -> VentureOfferSaleDTO:
+    return VentureOfferSaleDTO(
         day=day,
         buyer_player_id=2,
         quotas=Decimal(quotas),

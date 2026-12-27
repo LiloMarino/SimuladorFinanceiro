@@ -8,14 +8,15 @@ from backend.core.maker_account import MakerAccount
 
 
 @dataclass(kw_only=True)
-class FundAccount(MakerAccount):
-    """A conta de uma cota de gestora: o que o formador move e o que a oferta e a recompra movem."""
+class VentureAccount(MakerAccount):
+    """A conta do papel de uma entidade-jogador: o que o formador move e o que a oferta e a
+    recompra movem."""
 
-    # A conta da gestora no motor, que recebe o dinheiro da oferta
+    # A conta da entidade no motor, que recebe o dinheiro da oferta
     client_id: UUID
     # Nulo sem oferta aberta
     offer_remaining: Decimal | None = None
-    # Avisado de cada negócio do formador de mercado com a cota, com o lado dele e o valor
+    # Avisado de cada negócio do formador de mercado com o papel, com o lado dele e o valor
     on_maker_trade: Callable[[OrderAction, Decimal], None] | None = None
 
     def maker_trade(self, action: OrderAction, size: Decimal, price: Decimal) -> None:

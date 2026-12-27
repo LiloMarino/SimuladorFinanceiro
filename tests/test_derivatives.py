@@ -598,7 +598,7 @@ def test_the_broken_fund_closes_the_positions_before_the_cash(
     match.future(BUY)
     fund = match.sim._funds.get(TICKER)
 
-    match.sim._funds._liquidate(fund, match.sim._current_date)
+    match.sim._funds.market.bankruptcy.liquidate(fund, match.sim._current_date)
 
     assert not match.desk.book(account).positions
     assert match.desk.guarantee(account) == 0

@@ -13,7 +13,6 @@ from backend.core.dto.fund import (
     FundAssemblyFeeProposalRequest,
     FundAssemblyVoteRequest,
     FundAudiencesDTO,
-    FundBuybackDTO,
     FundBuybackPreviewDTO,
     FundBuybackRequest,
     FundComanagerInviteRequest,
@@ -26,7 +25,6 @@ from backend.core.dto.fund import (
     FundDistributionRequest,
     FundFeesRequest,
     FundFoundRequest,
-    FundIssuanceDTO,
     FundIssuancePreviewDTO,
     FundIssuanceRequest,
     FundIssuanceSubscriptionPreviewDTO,
@@ -51,6 +49,10 @@ from backend.core.dto.strategy import (
     StrategyLogPageDTO,
     StrategyViewDTO,
     StrategyViewRequestDTO,
+)
+from backend.core.dto.venture import (
+    FundBuybackDTO,
+    FundIssuanceDTO,
 )
 from backend.core.repository.strategy import LogFilter
 from backend.features.funds.leverage_limit import leverage_rules
