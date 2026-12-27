@@ -45,14 +45,13 @@
 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -95,6 +94,7 @@
 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 | — | — | — | ✅ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 | — | — | — | ✅ |
 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 | — | — | — | ✅ |
+| [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -110,7 +110,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 8/18 concluídos
+> **Progresso:** 9/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -124,7 +124,7 @@
 | 8 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | [F455](#f455) | ⏳ Pendente |
 | 9 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | — | ✅ Concluído |
 | 10 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | — | ✅ Concluído |
-| 11 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | [F454](#f454) | ⏳ Pendente |
+| 11 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | — | ✅ Concluído |
 | 12 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | [F500](#f500) | ⏳ Pendente |
 | 13 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | [F507](#f507) | ⏳ Pendente |
 | 14 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | [F454](#f454), [F506](#f506) | ⏳ Pendente |
@@ -170,8 +170,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | M33 · 5.5 · 8º | 2 | Médio | Alto | ⏳ |
-| [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 · 11º | 2 | Médio | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 · 12º | 0 | Médio | Alto | ⏳ |
+| [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 · 13º | 1 | Médio | Alto | ⏳ |
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 · 15º | 0 | Médio | Alto | ⏳ |
 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 · 16º | 0 | Médio | Médio | ⏳ |
 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 · 17º | 1 | Médio | Alto | ⏳ |
@@ -200,7 +200,6 @@
 | **F503** | Feature | Ranking por setor e conquistas das empresas | N23, N15 | D31 | M33 · 5.5 | [F496](#f496) | Médio | Baixo | Médio | Médio |
 | **F504** | Feature | Decisão do bot empresário e docs das empresas | N8, N23, N41 | D29, D31 | M33 · 5.5 | [F496](#f496) | Médio | Médio | Alto | Alto |
 | **F506** | Feature | Calote da debênture e bots na compra | N41 | D29, D32 | M33 · 5.5 | [F455](#f455) | Médio | Médio | Alto | Alto |
-| **F507** | Feature | Contratos de fornecimento entre empresas | N23, N41 | D31 | M33 · 5.5 | [F454](#f454) | Médio | Médio | Alto | Alto |
 | **F508** | Feature | Empresa emite debênture e pode quebrar devendo | N23, N41 | D31, D32 | M33 · 5.5 | [F454](#f454), [F506](#f506) | Médio | Médio | Alto | Alto |
 | **F509** | Feature | Ações da empresa na bolsa e assembleia | N23, N41 | D31 | M33 · 5.5 | [F507](#f507) | Médio | Médio | Alto | Alto |
 | **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504) | Médio | Baixo | Alto | Alto |
@@ -347,23 +346,6 @@ A aba Contratos da empresa, para a indústria, o varejo e a construtora. A expor
 
 **Aceite:** a oferta à vista paga 20% exatos e some depois do prazo; o acordo sai no dia certo; fechar e abrir a partida no meio da espera dá o mesmo resultado; a soma do dinheiro fecha; o bot não passa de 20%.
 
-<a id="f507"></a>
-**F507 — Contratos de fornecimento entre empresas.** Serve N23 e N41.
-
-A indústria de um amigo pode abastecer o varejo ou a construtora de outro, e um passa a depender do outro.
-
-**Decidido.**
-- Um propõe preço e quantidade por mês, o outro aceita ou recusa, e o contrato prende os dois por 6 meses. Qualquer lado pode propor.
-- Preço fixo: se o mercado sobe de R$ 40 para R$ 46, o comprador ganhou a aposta.
-- Quem não entrega paga 20% do que faltou; quem rompe paga 20% de tudo o que falta entregar.
-- O preço fica a até 30% do de mercado, para ninguém passar dinheiro ao amigo vendendo quase de graça.
-- O fornecedor do computador cobra um pouco mais e nunca falta. Se o fornecedor quebra, o contrato acaba sem multa paga, e o comprador vai para ele no mês seguinte.
-- A indústria entrega primeiro os contratos e vende o resto no mercado.
-
-**Plano.** O contrato vive no livro da empresa, com a conta de `companies/supply.py`; a proposta entra nas pendências de quem recebe; as indústrias fecham o mês antes dos compradores, para a entrega do mês já contar.
-
-**Aceite:** a soma do dinheiro entre as duas empresas fecha em entrega, falta, rompimento e quebra; proposta fora da faixa de preço é recusada; fechar e abrir a partida no meio do contrato dá o mesmo resultado.
-
 <a id="f508"></a>
 **F508 — Empresa emite debênture e pode quebrar devendo.** Serve N23 e N41.
 
@@ -483,6 +465,7 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 |
 | **F500** | Feature | Telas da empresa e a expansão no lobby | N23, N41, N15 | D31 | M33 · 5.5 |
 | **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 |
+| **F507** | Feature | Contratos de fornecimento entre empresas | N23, N41 | D31 | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -677,6 +660,23 @@ Reúne num card só o que toca o banco de dados, para as frentes seguintes acres
 **Enums do Postgres:** `player_kind` e classe de ativo da empresa, o tipo de renda fixa da debênture, os lançamentos de caixa das duas partes e as conquistas novas (primeira empresa, líder do setor, ano de recessão sem prejuízo e debênture quitada).
 
 **Aceite:** a migration sobe sobre o banco da 5.4 e sobre um banco vazio, e os dois terminam com o mesmo schema; a partida salva da 5.4 abre igual.
+
+<a id="f507"></a>
+**F507 — Contratos de fornecimento entre empresas.** Serve N23 e N41.
+
+A indústria de um amigo pode abastecer o varejo ou a construtora de outro, e um passa a depender do outro.
+
+**Decidido.**
+- Um propõe preço e quantidade por mês, o outro aceita ou recusa, e o contrato prende os dois por 6 meses. Qualquer lado pode propor.
+- Preço fixo: se o mercado sobe de R$ 40 para R$ 46, o comprador ganhou a aposta.
+- Quem não entrega paga 20% do que faltou; quem rompe paga 20% de tudo o que falta entregar.
+- O preço fica a até 30% do de mercado, para ninguém passar dinheiro ao amigo vendendo quase de graça.
+- O fornecedor do computador cobra um pouco mais e nunca falta. Se o fornecedor quebra, o contrato acaba sem multa paga, e o comprador vai para ele no mês seguinte.
+- A indústria entrega primeiro os contratos e vende o resto no mercado.
+
+**Plano.** O contrato vive no livro da empresa, com a conta de `companies/supply.py`; a proposta entra nas pendências de quem recebe; as indústrias fecham o mês antes dos compradores, para a entrega do mês já contar.
+
+**Aceite:** a soma do dinheiro entre as duas empresas fecha em entrega, falta, rompimento e quebra; proposta fora da faixa de preço é recusada; fechar e abrir a partida no meio do contrato dá o mesmo resultado.
 
 ---
 

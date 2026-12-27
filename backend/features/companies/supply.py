@@ -1,12 +1,13 @@
 """O contrato de fornecimento entre a indústria e o varejo ou a construtora: preço e
 quantidade fixos por alguns meses, em unidades da indústria. O fornecedor entrega do
-estoque no começo do mês; o que falta paga multa e o comprador completa no fornecedor do
-computador, que nunca falta."""
+estoque no começo do mês, e o comprador paga na hora com o caixa que tem. Quem falta, um
+com a mercadoria ou o outro com o dinheiro, paga a mesma multa, e o comprador completa no
+fornecedor do computador, que nunca falta."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 
 from backend.core.enum import CompanySector
 from backend.core.money import CENT
@@ -34,13 +35,22 @@ class Contract:
 
 @dataclass(frozen=True)
 class Settlement:
-    """O que o contrato entregou no mês e a multa da entrega que faltou."""
+    """O que o contrato entregou no mês e a multa de cada ponta que faltou."""
 
     contract: Contract
     delivered: int
     missing: int
     # O fornecedor paga, o comprador recebe
     fine: Decimal
+    # O comprador paga na entrega, pelo que o caixa dele não comprou
+    buyer_fine: Decimal
+    # O caixa do comprador não alcançou nem a multa dele
+    buyer_broke: bool
+
+    @property
+    def paid(self) -> Decimal:
+        """Tudo o que saiu do caixa do comprador na entrega."""
+        return self.delivered * self.contract.price + self.buyer_fine
 
 
 def can_supply(supplier: CompanySector, buyer: CompanySector) -> bool:
@@ -66,13 +76,33 @@ def valid_price(price: Decimal, economy: Economy) -> bool:
     return low <= price <= high
 
 
-def settle(contract: Contract, supplier_stock: int) -> Settlement:
-    """A entrega do mês: o que o estoque do fornecedor alcança, e a multa sobre o resto."""
-    delivered = max(0, min(contract.units_per_month, supplier_stock))
-    missing = contract.units_per_month - delivered
+def settle(contract: Contract, supplier_stock: int, buyer_cash: Decimal) -> Settlement:
+    """A entrega do mês: o que o estoque do fornecedor alcança e o caixa do comprador paga,
+    e a multa de cada ponta sobre o que faltou por ela. O fornecedor nunca recebe mais do
+    que o comprador tem em caixa."""
+    cash = max(Decimal(0), buyer_cash)
+    ready = max(0, min(contract.units_per_month, supplier_stock))
+    missing = contract.units_per_month - ready
     fine = (missing * contract.price * SHORTFALL_FINE).quantize(CENT)
+    delivered, owed = ready, Decimal(0)
+    if ready * contract.price > cash:
+        # O caixa paga as unidades e ainda a multa das que ficam
+        whole_fine = ready * contract.price * SHORTFALL_FINE
+        delivered = max(
+            0, int((cash - whole_fine) / (contract.price * (1 - SHORTFALL_FINE)))
+        )
+        owed = ((ready - delivered) * contract.price * SHORTFALL_FINE).quantize(
+            CENT, ROUND_DOWN
+        )
     left = replace(contract, months_left=contract.months_left - 1)
-    return Settlement(left, delivered, missing, fine)
+    return Settlement(
+        contract=left,
+        delivered=delivered,
+        missing=missing,
+        fine=fine,
+        buyer_fine=min(owed, cash),
+        buyer_broke=owed > cash,
+    )
 
 
 def break_fine(contract: Contract) -> Decimal:

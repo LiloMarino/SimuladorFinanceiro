@@ -59,6 +59,7 @@ from backend.core.dto.campaign import (
 from backend.core.dto.candle import CandleDTO, MarketQuoteDTO
 from backend.core.dto.company import (
     COMPANY_TICKER_PATTERN,
+    CompanyContractsDTO,
     CompanyContributionRequest,
     CompanyContributionResponse,
     CompanyDTO,
@@ -70,6 +71,7 @@ from backend.core.dto.company import (
     CompanyPlanRequest,
     CompanyRoomDTO,
     CompanySummaryDTO,
+    SupplyContractRequest,
 )
 from backend.core.dto.credit import (
     CreditOverviewDTO,
@@ -418,8 +420,10 @@ from backend.features.banks import share_views as bank_share_views
 from backend.features.banks import views as bank_views
 from backend.features.banks.book import Bank, BankBook
 from backend.features.banks.ranking import credit_ranking
+from backend.features.companies import contracts as supply_ledger
 from backend.features.companies import views as company_views
 from backend.features.companies.book import Company, CompanyBook
+from backend.features.companies.rules import CONTRACT_MONTHS
 from backend.features.credit.overview import (
     build_overview,
     build_payroll_loan,
@@ -2847,6 +2851,96 @@ class Simulation:
         self._notify_companies_update()
         return self._company_panel(player, company)
 
+    @synchronized
+    def get_company_contracts(
+        self, player: PlayerDTO, company_id: int
+    ) -> CompanyContractsDTO:
+        return self._company_contracts(self._owned_company(player, company_id))
+
+    @synchronized
+    def propose_supply_contract(
+        self, player: PlayerDTO, company_id: int, request: SupplyContractRequest
+    ) -> CompanyContractsDTO:
+        company = self._managed_company(player, company_id)
+        other = self._ensure_companies().propose_contract(
+            company, request.partner_id, request.price, request.units_per_month
+        )
+        self._supply_contracts_changed(other)
+        return self._company_contracts(company)
+
+    @synchronized
+    def accept_supply_contract(
+        self, player: PlayerDTO, company_id: int, contract_id: int
+    ) -> CompanyContractsDTO:
+        company = self._managed_company(player, company_id)
+        other = self._ensure_companies().accept_contract(company, contract_id)
+        self._supply_contracts_changed(company, other)
+        return self._company_contracts(company)
+
+    @synchronized
+    def refuse_supply_contract(
+        self, player: PlayerDTO, company_id: int, contract_id: int
+    ) -> CompanyContractsDTO:
+        # Recusar não compromete a empresa: vale também para o dono que governa
+        company = self._owned_company(player, company_id)
+        other = self._ensure_companies().refuse_contract(company, contract_id)
+        self._supply_contracts_changed(company, other)
+        return self._company_contracts(company)
+
+    @synchronized
+    def break_supply_contract(
+        self, player: PlayerDTO, company_id: int, contract_id: int
+    ) -> CompanyContractsDTO:
+        company = self._managed_company(player, company_id)
+        self._ensure_companies().break_contract(company, contract_id)
+        EventManager.flush()
+        self._notify_companies_update()
+        return self._company_contracts(company)
+
+    def _supply_contracts_changed(self, *responders: Company) -> None:
+        """Uma proposta nasceu ou foi respondida: muda a pendência dos donos de `responders`
+        e os contratos das duas pontas."""
+        for company in responders:
+            self._pending_changed(
+                self._client_of_player(company.terms.manager_player_id)
+            )
+        self._notify_companies_update()
+
+    def _company_contracts(self, company: Company) -> CompanyContractsDTO:
+        return company_views.contracts(
+            self._ensure_companies(),
+            company,
+            self._current_date,
+            lambda player_id: self._nickname_of(player_id) or "",
+        )
+
+    def _supply_proposal_pending(self, player: PlayerDTO) -> list[PendingDTO]:
+        """As propostas de contrato que esperam a resposta do jogador."""
+        book = self._companies
+        if book is None:
+            return []
+        items: list[PendingDTO] = []
+        for record in book.contracts.proposals():
+            proposer = book.market.by_id(record.proposed_by_id)
+            receiver = book.market.by_id(
+                supply_ledger.other_side(record, record.proposed_by_id)
+            )
+            if receiver.terms.manager_player_id != player.id:
+                continue
+            verb = (
+                "fornecer" if record.proposed_by_id == record.supplier_id else "comprar"
+            )
+            items.append(
+                registry.pending(
+                    PendingType.SUPPLY_PROPOSAL,
+                    f"A {proposer.ticker} quer {verb} {format_quantity(Decimal(record.units_per_month))} unidades por mês a {format_money(record.price)} cada, por {CONTRACT_MONTHS} meses · responda até o fim do mês",
+                    # A empresa que recebe vem primeiro: é por ela que a tela abre a resposta
+                    ref=f"{receiver.terms.id}:{record.contract_id}",
+                    title=f"Proposta de contrato para a {receiver.ticker}",
+                )
+            )
+        return items
+
     def _company_summary(
         self, book: CompanyBook, terms: CompanyDTO, player: PlayerDTO
     ) -> CompanySummaryDTO:
@@ -3955,6 +4049,7 @@ class Simulation:
                     )
         items += self._strategies.pending(player)
         items += self._bank_assembly_pending(player)
+        items += self._supply_proposal_pending(player)
         if self._funds is not None:
             items += [
                 registry.pending(

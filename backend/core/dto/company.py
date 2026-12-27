@@ -104,6 +104,8 @@ class CompanyMonthDTO(BaseDTO):
     tax: Decimal
     # O lucro do mês já sem o imposto
     profit: Decimal
+    # O que o dono retirou do lucro
+    payout: Decimal
     cash_change: Decimal
     equity: Decimal
     # A fatia do setor, em fração
@@ -212,6 +214,8 @@ class CompanyStateDTO(BaseDTO):
     closing: int = 0
     write_off: Decimal = Decimal(0)
     severance: Decimal = Decimal(0)
+    # As multas de rompimento do mês, as pagas menos as recebidas
+    break_fines: Decimal = Decimal(0)
     # Quanto a operação do último mês fechado queimou do caixa; zero quando ela deu caixa
     burn: Decimal = Decimal(0)
 
@@ -237,10 +241,9 @@ class CompanyFactoryRecordDTO(BaseDTO):
 
 
 class CompanyMonthRecordDTO(CompanyMonthDTO):
-    """O mês fechado como `company_months` o guarda, com a retirada e o balanço."""
+    """O mês fechado como `company_months` o guarda, com o balanço."""
 
     closed_on: date
-    payout: Decimal
     cash: Decimal
     stock_value: Decimal
     factories_value: Decimal
@@ -258,6 +261,25 @@ class CompanyMarketDTO(BaseDTO):
 # ==================
 # Contratos de fornecimento
 # ==================
+
+
+class SupplyContractRecordDTO(BaseDTO):
+    """Um contrato como `supply_contracts` o guarda."""
+
+    contract_id: int
+    supplier_id: int
+    buyer_id: int
+    # A empresa que fez a proposta
+    proposed_by_id: int
+    price: Decimal
+    units_per_month: int
+    status: SupplyContractStatus
+    proposed_on: date
+    # O prazo nasce no aceite
+    starts_on: date | None = None
+    ends_on: date | None = None
+    # O dia da recusa, do rompimento ou do fim
+    closed_on: date | None = None
 
 
 class CompanyPartyDTO(BaseDTO):
@@ -279,7 +301,7 @@ class SupplyContractDTO(BaseDTO):
     units_per_month: int
     # O preço do material no mercado hoje, para comparar
     market_price: Decimal
-    # Nulos enquanto o contrato não começa
+    # Nulos na proposta e na recusada: o prazo nasce no aceite
     starts_on: date | None
     ends_on: date | None
     months_left: int

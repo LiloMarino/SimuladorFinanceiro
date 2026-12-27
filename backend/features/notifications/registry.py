@@ -586,6 +586,12 @@ PENDING: tuple[PendingSpec, ...] = (
         "Some ao votar ou quando a votação fecha; vale para quem tem ações e não é o dono",
     ),
     PendingSpec(
+        PendingType.SUPPLY_PROPOSAL,
+        PendingSeverity.WARNING,
+        "Proposta de contrato de fornecimento",
+        "Some ao responder, quando quem propôs retira ou na virada do mês",
+    ),
+    PendingSpec(
         PendingType.COMANAGER_INVITE,
         PendingSeverity.WARNING,
         "Convite para co-gerir uma gestora",

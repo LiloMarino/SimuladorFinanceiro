@@ -2,8 +2,7 @@
 setores e as ações dela; só o dono vê o painel, muda o plano, abre e fecha fábricas, fecha
 contratos, emite debêntures e opera as ações.
 
-O ranking, os contratos, a dívida e as ações respondem 501 enquanto o servidor deles não
-existe."""
+O ranking, a dívida e as ações respondem 501 enquanto o servidor deles não existe."""
 
 from decimal import Decimal
 from typing import Annotated
@@ -225,7 +224,7 @@ def close_company_factory(
 def get_company_contracts(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    return simulation.get_company_contracts(player, company_id)
 
 
 @companies_router.post(
@@ -241,14 +240,14 @@ def propose_supply_contract(
     company_id: CompanyId,
     payload: SupplyContractRequest,
 ):
-    raise NotImplementedYetError
+    return simulation.propose_supply_contract(player, company_id, payload)
 
 
 @companies_router.post(
     "/{company_id}/contracts/{contract_id}/accept",
     response_model=CompanyContractsDTO,
     summary="Aceitar um contrato de fornecimento",
-    description="A outra ponta aceita a proposta, e o contrato começa. Só o dono.",
+    description="A outra ponta aceita a proposta, e o contrato começa no primeiro dia do mês seguinte. Só o dono.",
 )
 def accept_supply_contract(
     simulation: ActiveSimulation,
@@ -256,14 +255,14 @@ def accept_supply_contract(
     company_id: CompanyId,
     contract_id: ContractId,
 ):
-    raise NotImplementedYetError
+    return simulation.accept_supply_contract(player, company_id, contract_id)
 
 
 @companies_router.post(
     "/{company_id}/contracts/{contract_id}/refuse",
     response_model=CompanyContractsDTO,
     summary="Recusar um contrato de fornecimento",
-    description="A outra ponta recusa a proposta, e ela se encerra. Só o dono.",
+    description="A outra ponta recusa a proposta, ou quem propôs a retira, e ela se encerra. Só o dono.",
 )
 def refuse_supply_contract(
     simulation: ActiveSimulation,
@@ -271,7 +270,7 @@ def refuse_supply_contract(
     company_id: CompanyId,
     contract_id: ContractId,
 ):
-    raise NotImplementedYetError
+    return simulation.refuse_supply_contract(player, company_id, contract_id)
 
 
 @companies_router.post(
@@ -286,7 +285,7 @@ def break_supply_contract(
     company_id: CompanyId,
     contract_id: ContractId,
 ):
-    raise NotImplementedYetError
+    return simulation.break_supply_contract(player, company_id, contract_id)
 
 
 # =========================

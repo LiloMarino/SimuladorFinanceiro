@@ -3,24 +3,29 @@ do dono."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date
 from decimal import ROUND_DOWN, Decimal
 from typing import TYPE_CHECKING
 
 from backend.core.dto.company import (
     CompanyBalanceDTO,
+    CompanyContractsDTO,
     CompanyDTO,
     CompanyFactoryDTO,
     CompanyHistoryDTO,
     CompanyMonthDTO,
     CompanyMonthRecordDTO,
     CompanyPanelDTO,
+    CompanyPartyDTO,
     CompanySectorDTO,
     CompanySummaryDTO,
+    SupplyContractDTO,
+    SupplyContractRecordDTO,
 )
-from backend.core.enum import CompanySector
+from backend.core.enum import CompanySector, SupplyContractStatus
 from backend.core.money import CENT
+from backend.features.companies import contracts as supply_ledger
 from backend.features.companies.market import (
     Economy,
     average_price,
@@ -30,6 +35,12 @@ from backend.features.companies.market import (
     factory_wages,
     market_units,
     material_price,
+)
+from backend.features.companies.supply import (
+    break_fine,
+    can_supply,
+    market_price,
+    price_band,
 )
 from backend.features.ventures.room_money import STORED
 
@@ -136,4 +147,60 @@ def panel(
         if burn > 0
         else None,
         sector_info=sector_info(book, terms.sector, economy, book.market_base(economy)),
+    )
+
+
+def _party(terms: CompanyDTO, owner: Callable[[int], str]) -> CompanyPartyDTO:
+    return CompanyPartyDTO(
+        company_id=terms.id,
+        name=terms.name,
+        owner_nickname=owner(terms.manager_player_id),
+    )
+
+
+def contracts(
+    book: CompanyBook, company: Company, today: date, owner: Callable[[int], str]
+) -> CompanyContractsDTO:
+    """Os contratos da empresa, com quem ela pode fechar um e a faixa do preço; `owner` dá
+    o apelido do dono pelo id."""
+    economy = book.economy(today)
+    price = market_price(economy)
+    low, high = price_band(economy)
+    mine = company.terms
+    live = [other.terms for other in book.market.ventures.values()]
+    # A empresa que quebrou segue nomeada nos contratos encerrados
+    everyone = {terms.id: terms for terms in [*book.broken, *live]}
+
+    def contract(record: SupplyContractRecordDTO) -> SupplyContractDTO:
+        fine = (
+            break_fine(supply_ledger.supply_terms(record, today))
+            if record.status is SupplyContractStatus.ACTIVE
+            else Decimal(0)
+        )
+        return SupplyContractDTO(
+            contract_id=record.contract_id,
+            supplier=_party(everyone[record.supplier_id], owner),
+            buyer=_party(everyone[record.buyer_id], owner),
+            price=record.price,
+            units_per_month=record.units_per_month,
+            market_price=price,
+            starts_on=record.starts_on,
+            ends_on=record.ends_on,
+            months_left=supply_ledger.months_left(record, today),
+            status=record.status,
+            proposed_by_me=record.proposed_by_id == mine.id,
+            break_fine=fine,
+        )
+
+    return CompanyContractsDTO(
+        contracts=[contract(r) for r in book.contracts.of_company(mine.id)],
+        partners=[
+            _party(other, owner)
+            for other in live
+            if can_supply(mine.sector, other.sector)
+            or can_supply(other.sector, mine.sector)
+        ],
+        market_price=price,
+        min_price=low,
+        max_price=high,
     )
