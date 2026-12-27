@@ -10169,6 +10169,8 @@ export interface components {
             partners: components["schemas"]["CompanyPartyDTO"][];
             /** Market Price */
             market_price: string;
+            /** Computer Price */
+            computer_price: string;
             /** Min Price */
             min_price: string;
             /** Max Price */
@@ -23193,6 +23195,8 @@ export interface components {
             starts_on: string | null;
             /** Ends On */
             ends_on: string | null;
+            /** Closed On */
+            closed_on: string | null;
             /** Months Left */
             months_left: number;
             status: components["schemas"]["SupplyContractStatus"];

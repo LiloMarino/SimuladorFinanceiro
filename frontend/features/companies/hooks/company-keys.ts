@@ -4,6 +4,7 @@ export const companyKeys = {
   room: () => ["companies", "room"] as const,
   ranking: () => ["companies", "ranking"] as const,
   panel: (companyId: number) => ["companies", "panel", companyId] as const,
+  contracts: (companyId: number) => ["companies", "contracts", companyId] as const,
   // A virada fecha um mês: a chave leva o mês corrente, e o histórico é lido de novo
   months: (companyId: number, currentMonth: string) => ["companies", "months", companyId, currentMonth] as const,
   tickerCheck: (ticker: string) => ["companies", "ticker-check", ticker] as const,
