@@ -13,7 +13,6 @@ from backend.features.companies.rules import (
     COMPUTER_WEIGHT,
     FACTORY_COST_SHARE,
     INDUSTRY,
-    MARKET_REVENUE_SHARE,
     MAX_DEMAND,
     MIN_DEMAND,
     QUALITY_BUDGET_SHARE,
@@ -135,7 +134,11 @@ def factory_wages(sector: CompanySector, capacity: int, economy: Economy) -> Dec
 def market_units(sector: CompanySector, base: Decimal, economy: Economy) -> int:
     """Quantas unidades o setor vende no mês, somando todas as empresas: o que a sala aportou
     (`base`), o PIB real e a procura. A exportadora vende sempre o mesmo volume."""
-    units = base * MARKET_REVENUE_SHARE / start_price(sector, economy.start_dollar)
+    units = (
+        base
+        * SECTORS[sector].market_revenue_share
+        / start_price(sector, economy.start_dollar)
+    )
     if sector is not CompanySector.EXPORTER:
         units *= economy.real_index * demand_factor(sector, economy)
     return int(units)

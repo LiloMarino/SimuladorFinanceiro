@@ -40,8 +40,13 @@ class SectorRule:
     # dele; sem indicador, a procura é sempre a normal
     driver_neutral: Decimal | None = None
     demand_per_point: Decimal = Decimal(0)
-    # O que uma fábrica cheia fatura por mês, ao preço médio, para cada real que custou
-    factory_turnover: Decimal = Decimal("0.4")
+    # O que uma fábrica cheia fatura por mês, ao preço médio, para cada real que custou.
+    # Junto com o tamanho do mercado, calibrado para a empresa cuidadosa render perto de 20%
+    # ao ano em economia normal e vender a fábrica cheia perto do preço médio
+    factory_turnover: Decimal = Decimal("0.3")
+    # O que o setor fatura por mês, ao preço médio e na procura normal, para cada real que
+    # a sala aportou; o tamanho segue o PIB real, e o preço, o IPCA
+    market_revenue_share: Decimal = Decimal("0.045")
     # Compra o material da indústria: pode fechar contrato com ela
     buys_from_industry: bool = False
 
@@ -56,8 +61,9 @@ SECTORS: dict[CompanySector, SectorRule] = {
         quality_weight=Decimal("0.5"),
         driver_neutral=Decimal("0.09"),
         demand_per_point=Decimal("-0.03"),
-        factory_turnover=Decimal("0.4"),
         buys_from_industry=True,
+        factory_turnover=Decimal("0.36"),
+        market_revenue_share=Decimal("0.054"),
     ),
     # Juro real (SELIC menos IPCA): cada ponto acima de 5% tira 6% da procura
     CompanySector.BUILDER: SectorRule(
@@ -68,8 +74,9 @@ SECTORS: dict[CompanySector, SectorRule] = {
         quality_weight=Decimal(1),
         driver_neutral=Decimal("0.05"),
         demand_per_point=Decimal("-0.06"),
-        factory_turnover=Decimal("0.3"),
         buys_from_industry=True,
+        factory_turnover=Decimal("0.235"),
+        market_revenue_share=Decimal("0.035"),
     ),
     # Dólar: vende sempre o mesmo volume, em dólar, e gasta em real
     CompanySector.EXPORTER: SectorRule(
@@ -78,7 +85,8 @@ SECTORS: dict[CompanySector, SectorRule] = {
         wage_share=Decimal("0.20"),
         price_weight=Decimal(6),
         quality_weight=Decimal("0.3"),
-        factory_turnover=Decimal("0.25"),
+        factory_turnover=Decimal("0.19"),
+        market_revenue_share=Decimal("0.0285"),
     ),
     # PIB de 12 meses: cada ponto acima de 2% soma 4% à procura
     CompanySector.INDUSTRY: SectorRule(
@@ -89,7 +97,8 @@ SECTORS: dict[CompanySector, SectorRule] = {
         quality_weight=Decimal("0.4"),
         driver_neutral=Decimal("0.02"),
         demand_per_point=Decimal("0.04"),
-        factory_turnover=Decimal("0.3"),
+        factory_turnover=Decimal("0.235"),
+        market_revenue_share=Decimal("0.035"),
     ),
 }
 
@@ -97,11 +106,8 @@ SECTORS: dict[CompanySector, SectorRule] = {
 MIN_DEMAND = Decimal("0.4")
 MAX_DEMAND = Decimal("1.6")
 
-# O mercado de cada setor fatura por mês, ao preço médio e na procura normal, esta fração
-# do que a sala aportou; o tamanho segue o PIB real, e o preço, o IPCA
-MARKET_REVENUE_SHARE = Decimal("0.25")
 # Os concorrentes do computador: o peso de quem vende ao preço médio com a qualidade média
-COMPUTER_WEIGHT = Decimal(10)
+COMPUTER_WEIGHT = Decimal(2)
 
 # Fábrica: custa uma fração do capital mínimo, fica pronta em 6 meses e desgasta em 10
 # anos; fechar devolve metade do valor contábil e paga 3 folhas de rescisão
