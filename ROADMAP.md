@@ -36,7 +36,6 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
-| [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 | — | Alto | Alto | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | Alto | Alto | ⏳ |
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | — | — | — | 🔍 |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
@@ -54,7 +53,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -89,6 +88,7 @@
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508) | — | — | ✅ |
+| [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | — | — | ✅ |
 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | — | — | ✅ |
@@ -110,7 +110,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 6/18 concluídos
+> **Progresso:** 7/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -122,7 +122,7 @@
 | 6 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | [F505](#f505), [F497](#f497) | ⏳ Pendente |
 | 7 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | — | ✅ Concluído |
 | 8 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | [F455](#f455) | ⏳ Pendente |
-| 9 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | [F505](#f505), [F496](#f496) | ⏳ Pendente |
+| 9 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | — | ✅ Concluído |
 | 10 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | — | ✅ Concluído |
 | 11 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | [F454](#f454) | ⏳ Pendente |
 | 12 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | [F500](#f500) | ⏳ Pendente |
@@ -170,7 +170,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 6º | 3 | Alto | Alto | ⏳ |
-| [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 · 9º | 5 | Alto | Alto | ⏳ |
+| [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 · 11º | 2 | Médio | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 · 12º | 0 | Médio | Alto | ⏳ |
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 · 15º | 0 | Médio | Alto | ⏳ |
 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 · 16º | 0 | Médio | Médio | ⏳ |
@@ -183,6 +183,7 @@
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | 0 | — | — | 🔍 |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | 0 | — | — | 🔍 |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | 0 | Baixo | Alto | ⏳ |
+| [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | 0 | — | — | 🔍 |
 
 ---
 
@@ -192,7 +193,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F454** | Feature | Expansão Empresas: fundar e operar uma empresa | N23, N41 | D31 | M33 · 5.5 | [F505](#f505), [F496](#f496) | Alto | Alto | Alto | Alto |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29, D32 | M33 · 5.5 | [F505](#f505), [F497](#f497) | Alto | Médio | Alto | Alto |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 | **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 | — | Baixo | Baixo | Médio | Alto |
@@ -244,23 +244,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f454"></a>
-**F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
-
-O jogador abre uma empresa que compra material, produz, guarda em estoque e vende. O lucro é a conta real do mês. Ideia do playtest de 23/12, inspirada no Capitalism Lab.
-
-**Decidido.**
-- **Fundação:** uma empresa por jogador, em um de quatro setores, com capital mínimo de metade do caixa inicial da sala e aporte a qualquer hora. Quem tem gestora ou banco também pode ter empresa.
-- **Quatro decisões:** o preço, quanto produzir, o gasto em qualidade e as fábricas, que levam 6 meses para ficar prontas. A equipe vem com a fábrica, e fechar fábrica paga rescisão. A mudança vale a partir do mês seguinte, e o dono escolhe quanto do lucro retirar.
-- **Mercado disputado:** cada setor tem um tamanho finito, e a fatia depende do preço e da qualidade perto das outras empresas da sala e dos concorrentes do computador.
-- **Setores:** varejo sente o desemprego; construtora, a SELIC; exportadora, o dólar; indústria, o PIB, e vende para o varejo e a construtora.
-- **Quebra:** a empresa sem caixa para pagar as contas quebra no fechamento, e a tela avisa quando o caixa cobre menos de 3 meses.
-- **Cor da expansão:** oliva (`#4d6b0f`), sempre com o ícone e o nome, porque se aproxima da ferrugem do Governo para quem confunde vermelho com verde.
-
-**Plano.** A empresa é o terceiro tipo da parte comum (`VentureRules` em `ventures/rules.py`), no molde de `banks/book.py`; as contas vêm de `features/companies/`; as rotas e os avisos já declarados são preenchidos; `tests/ventures/contract.py` ganha a empresa.
-
-**Aceite:** os testes da parte comum passam para a empresa; o lucro do mês menos a retirada é a variação do patrimônio; fechar e abrir a partida no meio de uma obra dá o mesmo resultado; com a expansão desligada, nada muda; o tempo do pregão não piora.
 
 <a id="f455"></a>
 **F455 — Crédito privado: debêntures das empresas da bolsa.** Serve N41.
@@ -509,12 +492,30 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F454** | Feature | Expansão Empresas: fundar e operar uma empresa | N23, N41 | D31 | M33 · 5.5 |
 | **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 |
 | **F496** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 |
 | **F497** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 |
 | **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 |
 | **F500** | Feature | Telas da empresa e a expansão no lobby | N23, N41, N15 | D31 | M33 · 5.5 |
 | **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 |
+
+<a id="f454"></a>
+**F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
+
+O jogador abre uma empresa que compra material, produz, guarda em estoque e vende. O lucro é a conta real do mês. Ideia do playtest de 23/12, inspirada no Capitalism Lab.
+
+**Decidido.**
+- **Fundação:** uma empresa por jogador, em um de quatro setores, com capital mínimo de metade do caixa inicial da sala e aporte a qualquer hora. Quem tem gestora ou banco também pode ter empresa.
+- **Quatro decisões:** o preço, quanto produzir, o gasto em qualidade e as fábricas, que levam 6 meses para ficar prontas. A equipe vem com a fábrica, e fechar fábrica paga rescisão. A mudança vale a partir do mês seguinte, e o dono escolhe quanto do lucro retirar.
+- **Mercado disputado:** cada setor tem um tamanho finito, e a fatia depende do preço e da qualidade perto das outras empresas da sala e dos concorrentes do computador.
+- **Setores:** varejo sente o desemprego; construtora, a SELIC; exportadora, o dólar; indústria, o PIB, e vende para o varejo e a construtora.
+- **Quebra:** a empresa sem caixa para pagar as contas quebra no fechamento, e a tela avisa quando o caixa cobre menos de 3 meses.
+- **Cor da expansão:** oliva (`#4d6b0f`), sempre com o ícone e o nome, porque se aproxima da ferrugem do Governo para quem confunde vermelho com verde.
+
+**Plano.** A empresa é o terceiro tipo da parte comum (`VentureRules` em `ventures/rules.py`), no molde de `banks/book.py`; as contas vêm de `features/companies/`; as rotas e os avisos já declarados são preenchidos; `tests/ventures/contract.py` ganha a empresa.
+
+**Aceite:** os testes da parte comum passam para a empresa; o lucro do mês menos a retirada é a variação do patrimônio; fechar e abrir a partida no meio de uma obra dá o mesmo resultado; com a expansão desligada, nada muda; o tempo do pregão não piora.
 
 <a id="f495"></a>
 **F495 — Tipos da API de debêntures e empresas.** Serve N23 e N41.
