@@ -24,12 +24,12 @@
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F492](#f492), [F494](#f494), [F499](#f499), [F500](#f500), [F503](#f503), [F511](#f511) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F454](#f454), [F492](#f492), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F454](#f454), [F492](#f492), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513) | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F493](#f493) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284) | — | — | — |
-| **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F493](#f493), [F495](#f495), [F496](#f496), [F497](#f497), [F498](#f498), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509) | — | — | — |
+| **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F493](#f493), [F495](#f495), [F496](#f496), [F497](#f497), [F498](#f498), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509), [F512](#f512), [F513](#f513) | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396) | — | — | — |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
@@ -41,6 +41,8 @@
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
 | [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
+| [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
+| [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
@@ -76,8 +78,8 @@
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F493](#f493) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F504](#f504), [F506](#f506) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
-| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511) | — | — | ✅ |
-| **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508) | — | — | ✅ |
+| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513) | — | — | ✅ |
+| **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508), [F513](#f513) | — | — | ✅ |
 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | ✅ |
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
@@ -110,7 +112,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 17/18 concluídos
+> **Progresso:** 17/19 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -132,6 +134,7 @@
 | 16 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | — | ✅ Concluído |
 | 17 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | — | ✅ Concluído |
 | 18 | [**F510**](#f510) | Feature | Bots que fundam empresas | [F508](#f508), [F509](#f509), [F504](#f504) | ⏳ Pendente |
+| 19 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | [F508](#f508) | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -159,6 +162,7 @@
 | [**F493**](#f493) | Feature | O Banco no Como jogar | N25, N41 | — | 0 | 🔍 Em avaliação |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | N15 | — | 0 | ⏳ Pendente |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | N23, N15 | [F454](#f454) | 0 | 🔍 Em avaliação |
+| [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | N41 | [F454](#f454) | 0 | 🔍 Em avaliação |
 
 ---
 
@@ -169,6 +173,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 · 18º | 0 | Médio | Alto | ⏳ |
+| [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 · 19º | 0 | Médio | Alto | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -178,6 +183,7 @@
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | 0 | — | — | 🔍 |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | 0 | Baixo | Alto | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | 0 | — | — | 🔍 |
+| [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | 0 | — | — | 🔍 |
 
 ---
 
@@ -189,6 +195,7 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 | **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504) | Médio | Baixo | Alto | Alto |
+| **F513** | Feature | Investidores de fora compram a dívida da empresa | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Médio | Alto | Alto |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -245,6 +252,24 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** com a regra em 0, nenhum bot funda empresa; numa partida de 10 anos, a empresa do bot opera, capta e sobrevive ou quebra sem erro; o tempo do pregão não piora de forma perceptível, com a medida no commit.
 
+<a id="f513"></a>
+**F513 — Investidores de fora compram a dívida da empresa.** Serve N23 e N41.
+
+**Decidido.** A debênture da empresa de jogador também se vende aos investidores de fora da sala, com o mesmo bolso que já compra ações de empresa, cotas de gestora e ações de banco. Numa sala pequena, a emissão deixa de depender só dos amigos e dos bots.
+
+- **A nota decide quanto vendem.** Empresa com nota boa vende quase toda a emissão a eles, e com nota ruim, quase nada. Em CCC a empresa já não emite.
+- **Eles esperam a vez.** A sala compra primeiro: os investidores levam, ao longo do mês em que a emissão fica aberta, uma parte do que sobrou.
+- **O bolso é um só.** O que vai para a dívida deixa de ir para ações e cotas no mês, e o que a empresa paga no vencimento, ou o que a quebra devolve, volta para ele.
+- Na quebra, eles entram no rateio como qualquer credor.
+
+**Plano.** O dinheiro sai de `InvestorPool` e entra em `backend/features/companies/debt.py`, que já guarda a parte da dívida que está fora das carteiras da sala: é nela que a compra deles se soma. A curva por nota é uma função pura ao lado das regras da dívida, com os números numa tabela só.
+
+**Tela.** A aba Dívida mostra quanto a emissão já vendeu, separado em sala e investidores de fora.
+
+**Aceite:** uma empresa AA vende mais que uma BB com o mesmo bolso; a compra não passa do volume à venda nem do bolso; a soma do dinheiro fecha na venda, no vencimento e na quebra; fechar e abrir a partida no meio da emissão dá o mesmo resultado; numa sala de dois jogadores sem bots, uma empresa de nota boa consegue captar.
+
+**Frente:** nuvem. Branch `web/debt-investors`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
+
 ---
 
 ## 🔍 Em avaliação
@@ -257,6 +282,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F492** | Melhoria | Tela Banco redesenhada | N15, N23 | — | — | — | Escolher entre as variantes de desenho |
 | **F493** | Feature | O Banco no Como jogar | N25, N41 | D27, D28 | — | — | Aprovar a lista de cenas e se elas esperam a tela redesenhada |
 | **F511** | Feature | Cenário que cresce com a empresa | N23, N15 | D31 | — | [F454](#f454) | Escolher o estilo do desenho e quantos estágios cada setor tem |
+| **F512** | Feature | Procura de fora que varia para a exportadora | N41 | — | — | [F454](#f454) | Decidir se a onda é da economia inteira ou só do setor |
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
@@ -307,6 +333,15 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na tela sem ler número: a loja vira rede, o galpão vira parque industrial, e a empresa em crise mostra a fábrica parada.
 
 **Por que fica para depois.** Pede desenho antes do código, e o que ele mostra (fábricas, estoque, crise) só se fecha com a expansão jogada.
+
+<a id="f512"></a>
+**F512 — Procura de fora que varia para a exportadora.** Serve N41.
+
+Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportadora fica sem ano ruim: é o único dos quatro setores que nunca passa aperto. No histórico importado o dólar é o real e isso não acontece.
+
+**A ideia.** A procura de fora sobe e desce em ondas de alguns anos, como a procura dos outros setores acompanha o desemprego, os juros e o PIB. A exportadora vende menos quando o mundo compra menos, mesmo com o dólar alto.
+
+**A conferir antes:** se a onda entra no gerador de futuros, junto do resto da economia, ou se é só do setor, e o que o histórico importado usa no lugar dela.
 
 ---
 
