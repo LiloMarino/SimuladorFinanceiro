@@ -39,7 +39,6 @@
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | — | — | — | 🔍 |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
-| [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 | — | Baixo | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
@@ -50,7 +49,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (41 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (42 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -90,6 +89,7 @@
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | — | — | ✅ |
 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | — | — | ✅ |
+| [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 | — | — | — | ✅ |
 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 | — | — | — | ✅ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 | — | — | — | ✅ |
 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 | — | — | — | ✅ |
@@ -110,7 +110,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 10/18 concluídos
+> **Progresso:** 11/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -118,7 +118,7 @@
 | 2 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | — | ✅ Concluído |
 | 3 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | — | ✅ Concluído |
 | 4 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | — | ✅ Concluído |
-| 5 | [**F498**](#f498) | Docs | Debêntures na documentação | — | ⏳ Pendente |
+| 5 | [**F498**](#f498) | Docs | Debêntures na documentação | — | ✅ Concluído |
 | 6 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | ✅ Concluído |
 | 7 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | — | ✅ Concluído |
 | 8 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | — | ✅ Concluído |
@@ -168,7 +168,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 · 12º | 0 | Médio | Alto | ⏳ |
 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 · 13º | 1 | Médio | Alto | ⏳ |
 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 · 14º | 1 | Médio | Alto | ⏳ |
@@ -194,7 +193,6 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
-| **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 | — | Baixo | Baixo | Médio | Alto |
 | **F501** | Feature | Telas dos contratos entre empresas | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
 | **F502** | Feature | Ações, dívida e quebra na tela da empresa | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
 | **F503** | Feature | Ranking por setor e conquistas das empresas | N23, N15 | D31 | M33 · 5.5 | [F496](#f496) | Médio | Baixo | Médio | Médio |
@@ -248,23 +246,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Como.** Em `frontend/features/ventures/components/assembly-history-card.tsx`, o começo usa `displayDayMonth` ("22 mar") e o fim, `displayIsoDate` ("28/03/2018"). O período passa a "22/03 a 28/03/2018", e leva o ano nas duas pontas quando a votação atravessa a virada: "28/12/2017 a 03/01/2018". A gestora e o banco usam o mesmo cartão, então a correção vale para os dois.
 
 **Aceite:** teste do cartão com um período dentro do ano e outro que atravessa a virada.
-
-<a id="f498"></a>
-**F498 — Debêntures na documentação.** Serve N41.
-
-Duas páginas, no molde das de bancos: `docs/docs/como-funciona/debentures.md` (o conceito, com fonte e data-base) e `docs/docs/como-usar/debentures.md` (comprar, vender e o que fazer num calote).
-
-**O conceito cobre:** o que é emprestar para uma empresa e por que paga mais que um CDB; a diferença entre a comum e a incentivada; a nota de risco e a leitura dela com um exemplo; por que o preço cai quando a nota piora; o calote, a recuperação judicial e o que o credor recebe; a falta de FGC.
-
-**Fontes a conferir e citar com link e data-base:** Lei 6.404/1976 (debêntures), Lei 12.431/2011 (incentivadas e a isenção para pessoa física), Lei 11.101/2005 (recuperação judicial e falência), a tabela regressiva do IR e a regra do IOF para debênture, o regulamento do FGC, e uma fonte para a taxa média de recuperação de crédito.
-
-**O que é do jogo, dito como simplificação:** a nota sai do preço da ação, porque o jogo não tem o balanço das empresas; o calote de uma empresa real é ficção da partida; a recuperação sai em 12 meses.
-
-As regras e os números vêm de "Nota de risco e preço do dia da debênture".
-
-**Aceite:** `pnpm --dir docs build` passa; toda regra real tem fonte com link e data-base; os exemplos batem com as contas.
-
-**Frente:** nuvem. Branch `web/debenture-docs`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f501"></a>
 **F501 — Telas dos contratos entre empresas.** Serve N23 e N41.
@@ -449,6 +430,7 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 |
 | **F496** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 |
 | **F497** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 |
+| **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 |
 | **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 |
 | **F500** | Feature | Telas da empresa e a expansão no lobby | N23, N41, N15 | D31 | M33 · 5.5 |
 | **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 |
@@ -601,6 +583,23 @@ As contas da debênture em funções puras, sem banco de dados, em `backend/feat
 **Aceite:** os exemplos fecham ao centavo; cada limite de nota tem teste dos dois lados; empresa fora de CCC nunca dá calote; em economia normal, a carteira de nota B rende mais que a AAA, e na recessão, menos; o resultado da calibração, com o tamanho da amostra, vai no PR.
 
 **Frente:** nuvem. Branch `web/debenture-engine`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f498"></a>
+**F498 — Debêntures na documentação.** Serve N41.
+
+Duas páginas, no molde das de bancos: `docs/docs/como-funciona/debentures.md` (o conceito, com fonte e data-base) e `docs/docs/como-usar/debentures.md` (comprar, vender e o que fazer num calote).
+
+**O conceito cobre:** o que é emprestar para uma empresa e por que paga mais que um CDB; a diferença entre a comum e a incentivada; a nota de risco e a leitura dela com um exemplo; por que o preço cai quando a nota piora; o calote, a recuperação judicial e o que o credor recebe; a falta de FGC.
+
+**Fontes a conferir e citar com link e data-base:** Lei 6.404/1976 (debêntures), Lei 12.431/2011 (incentivadas e a isenção para pessoa física), Lei 11.101/2005 (recuperação judicial e falência), a tabela regressiva do IR e a regra do IOF para debênture, o regulamento do FGC, e uma fonte para a taxa média de recuperação de crédito.
+
+**O que é do jogo, dito como simplificação:** a nota sai do preço da ação, porque o jogo não tem o balanço das empresas; o calote de uma empresa real é ficção da partida; a recuperação sai em 12 meses.
+
+As regras e os números vêm de "Nota de risco e preço do dia da debênture".
+
+**Aceite:** `pnpm --dir docs build` passa; toda regra real tem fonte com link e data-base; os exemplos batem com as contas.
+
+**Frente:** nuvem. Branch `web/debenture-docs`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f499"></a>
 **F499 — Telas das debêntures e a nota na página da ação.** Serve N41 e N15.
