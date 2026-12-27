@@ -107,10 +107,17 @@ export function ActiveContractsCard({
                     </span>
                   </TableCell>
                   <EdgeCell contract={contract} companyId={companyId} />
-                  <TableCell numeric>
-                    <Button variant="ghost" size="sm" disabled={lockReason !== null} onClick={() => onBreak(contract)}>
-                      Romper
-                    </Button>
+                  <TableCell>
+                    <div className="flex justify-end">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={lockReason !== null}
+                        onClick={() => onBreak(contract)}
+                      >
+                        Romper
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -195,11 +202,13 @@ export function ProposalsCard({ companyId, received, sent, lockReason }: Proposa
                 <PriceCell contract={contract} />
                 <TableCell numeric>{displayNumber(contract.units_per_month, 0)} un.</TableCell>
                 <EdgeCell contract={contract} companyId={companyId} />
-                <TableCell numeric>
+                <TableCell>
                   {contract.proposed_by_me ? (
-                    <Badge variant="secondary" size="sm">
-                      Esperando a resposta
-                    </Badge>
+                    <div className="flex justify-end">
+                      <Badge variant="secondary" size="sm">
+                        Esperando a resposta
+                      </Badge>
+                    </div>
                   ) : (
                     <AnswerButtons companyId={companyId} contract={contract} lockReason={lockReason} />
                   )}
@@ -242,11 +251,13 @@ export function ClosedContractsCard({ companyId, contracts }: Omit<ListProps, "l
                 <PartyCell contract={contract} companyId={companyId} />
                 <TableCell numeric>{displayMoney(contract.price)}</TableCell>
                 <TableCell numeric>{displayNumber(contract.units_per_month, 0)} un.</TableCell>
-                <TableCell numeric>
-                  {CLOSED[contract.status]}
-                  {contract.ends_on && (
-                    <span className="block text-xs text-muted-foreground">em {displayIsoDate(contract.ends_on)}</span>
-                  )}
+                <TableCell>
+                  <div className="text-right">
+                    {CLOSED[contract.status]}
+                    {contract.ends_on && (
+                      <span className="block text-xs text-muted-foreground">em {displayIsoDate(contract.ends_on)}</span>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
