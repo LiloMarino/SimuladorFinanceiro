@@ -13,6 +13,8 @@ const gradeMarkVariants = cva(
         destructive: "bg-destructive-soft text-destructive ring-destructive/25",
       },
       size: {
+        // Na linha de uma tabela ou de um histórico, ao lado do texto
+        sm: "h-6 min-w-9 rounded-md px-1.5 text-xs",
         md: "size-14 text-2xl",
         lg: "size-16 text-[27px]",
       },
@@ -23,7 +25,7 @@ const gradeMarkVariants = cva(
 
 type CreditGradeMarkProps = {
   grade: CreditGrade;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
 };
 
 /** A letra da nota de risco num selo cuja cor acompanha a faixa da nota. */

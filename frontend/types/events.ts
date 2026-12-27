@@ -32,6 +32,7 @@ export type SimulationEvents = {
   treasury_history_update: RealtimeEventCatalog["treasury_history_update"];
   ibovespa_update: RealtimeEventCatalog["ibovespa_update"];
   treasury_positions_update: RealtimeEventCatalog["treasury_positions_update"];
+  debentures_update: RealtimeEventCatalog["debentures_update"];
   life_status_update: RealtimeEventCatalog["life_status_update"];
   pending_update: RealtimeEventCatalog["pending_update"];
   statement_update: RealtimeEventCatalog["statement_update"];

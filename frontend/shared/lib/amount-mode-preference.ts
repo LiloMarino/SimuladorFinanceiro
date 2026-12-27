@@ -4,6 +4,8 @@ import type { AmountMode } from "@/shared/lib/amount-shortcuts";
 export type AmountFieldKind =
   | "treasury-buy"
   | "treasury-sell"
+  | "debenture-buy"
+  | "debenture-sell"
   | "credit-prepay"
   | "fixed-income-invest"
   | "fixed-income-redeem"
