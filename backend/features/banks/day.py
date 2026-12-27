@@ -19,7 +19,13 @@ from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
 from backend.core.money import CENT
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.rates import period_rate
-from backend.features.banks.balance import BankBalance, Cell, month_result, month_tax
+from backend.features.banks.balance import (
+    BankBalance,
+    Cell,
+    due_at_turn,
+    month_result,
+    month_tax,
+)
 from backend.features.banks.rules import (
     BOOM_GDP_SPAN,
     BOOM_RELIEF,
@@ -222,8 +228,7 @@ def close_month(state: BankStateDTO) -> MonthClose:
     matured = Decimal(0)
     deposits: list[BankDepositDTO] = []
     for deposit in state.deposits:
-        term = PRODUCTS[deposit.product].term_months
-        due = Decimal(0) if term is None else _money(deposit.balance / term)
+        due = due_at_turn(deposit.product, deposit.balance)
         matured += due
         deposits.append(deposit.model_copy(update={"balance": deposit.balance - due}))
 
@@ -257,12 +262,20 @@ def payout_amount(
     return paid.quantize(CENT, ROUND_DOWN)
 
 
+def reserved_cash(
+    balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal
+) -> Decimal:
+    """O caixa que o crédito novo deixa no banco: a parte da liquidez diária que o plano guarda
+    para saques e a conta da próxima virada do mês."""
+    return plan.cash_reserve * daily_cdb + balance.turn_bill
+
+
 def credit_wish(
     balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal, maturing: Decimal
 ) -> CreditWish:
     """O crédito novo que cabe na Basileia mirada e no caixa livre, repartido pelas notas e
     linhas do plano. O banco abaixo do mínimo não empresta, e o caixa dos títulos de jogador
-    que vencem em breve (`maturing`) fica guardado."""
+    que vencem em breve (`maturing`) fica guardado, somado ao de `reserved_cash`."""
     weight = sum(
         (share * LINES[line].risk_weight for line, share in plan.lines.items()),
         Decimal(0),
@@ -272,7 +285,8 @@ def credit_wish(
         max(Decimal(0), room) / weight if balance.healthy and weight > 0 else Decimal(0)
     )
     by_cash = max(
-        Decimal(0), balance.free_cash - plan.cash_reserve * daily_cdb - maturing
+        Decimal(0),
+        balance.free_cash - reserved_cash(balance, plan, daily_cdb) - maturing,
     )
     amount = min(by_capital, by_cash)
     cells = {

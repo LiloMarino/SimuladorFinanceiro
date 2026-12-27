@@ -24,6 +24,7 @@ from backend.features.banks.day import (
     credit_rate,
     default_rate,
     deposits_of,
+    reserved_cash,
 )
 from backend.features.banks.market import credit_cap
 from backend.features.banks.rules import (
@@ -116,8 +117,8 @@ def panel(
         plan=terms.plan,
         cash=balance.cash,
         free_cash=balance.free_cash,
-        reserved_cash=(
-            terms.plan.cash_reserve * book.outstanding(bank, BankProduct.DAILY_CDB)
+        reserved_cash=reserved_cash(
+            balance, terms.plan, book.outstanding(bank, BankProduct.DAILY_CDB)
         ).quantize(CENT),
         credit_current=balance.total_current,
         credit_overdue=balance.total_overdue,

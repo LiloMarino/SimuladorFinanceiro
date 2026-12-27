@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
@@ -210,6 +211,22 @@ def test_the_credit_fills_up_to_exactly_the_minimum_ratio():
     after = balance(cash="99000", current="1000", deposits="99921.25")
     assert after.basel == BASEL_MINIMUM
     assert after.healthy
+
+
+def test_the_cash_of_the_next_month_turn_is_not_lent():
+    # 10 de imposto e 1/24 dos 4.800 do CDB de prazo saem na virada; a liquidez diária, não
+    start = replace(
+        balance(cash="6000", tax="10"),
+        deposits={
+            BankProduct.DAILY_CDB: Decimal(100),
+            BankProduct.TERM_CDB: Decimal(4800),
+        },
+    )
+    assert start.turn_bill == 210
+
+    wish = credit_wish(start, only_personal_a(), Decimal(100), Decimal(0))
+
+    assert wish.by_cash == 5790
 
 
 def test_one_cent_below_the_minimum_ratio_neither_lends_nor_pays():

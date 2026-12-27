@@ -10,7 +10,12 @@ import pytest
 from backend.core import repository
 from backend.core.dto.bank import BankCaptureDTO
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
+from backend.core.enum import (
+    BankCreditLine,
+    BankProduct,
+    CashflowEventType,
+    CreditGrade,
+)
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
@@ -19,6 +24,7 @@ from backend.core.money import CENT
 from backend.core.utils import required
 from backend.features.banks.balance import month_result
 from backend.features.banks.book import Bank, BankBook, default_plan
+from backend.features.banks.day import deposit
 from backend.features.simulation.simulation import Simulation
 from tests.test_fund_simulation import empty_match
 from tests.test_simulation_loader import started  # noqa: F401
@@ -89,6 +95,36 @@ def test_a_bank_ticker_is_four_letters_and_the_three(match, ticker):
         found(sim, ana, ticker=ticker)
 
     assert_nothing_founded(sim, ana)
+
+
+def test_a_new_bank_that_only_has_its_capital_pays_the_month_turns(match):
+    sim, ana = match
+    bank = found(sim, ana)
+
+    while sim._current_date < date(2004, 7, 2):
+        sim.next_tick()
+
+    assert list(book(sim).market.ventures) == ["AURA3"]
+    assert [month.tax > 0 for month in repository.bank.months(bank.terms.id)] == [
+        True
+    ] * 4
+
+
+def test_a_bank_without_daily_deposits_pays_the_public_titles_that_mature(match):
+    sim, ana = match
+    bank = found(sim, ana)
+    state = deposit(
+        bank.terms.state, BankProduct.TERM_CDB, Decimal("1.08"), Decimal(20000)
+    )
+    book(sim)._set_state(bank, state)
+    sim._engine.move_bank_cash(
+        bank.account.client_id, Decimal(20000), CashflowEventType.BANK_DEPOSIT_RECEIVED
+    )
+
+    while sim._current_date < date(2004, 7, 2):
+        sim.next_tick()
+
+    assert list(book(sim).market.ventures) == ["AURA3"]
 
 
 def test_each_player_has_one_bank(match):

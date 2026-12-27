@@ -79,7 +79,7 @@ Cada divisão precisa somar 100%. Quanto pior a nota, maior o juro e maior o **c
 
 O juro menos o calote decide. Numa recessão o calote sobe muito mais nas notas ruins, e o que dava lucro passa a dar prejuízo.
 
-Na aba **Crédito** você também escolhe a **Basileia mirada** (explicada abaixo) e o **caixa guardado**, uma parte do CDB de liquidez diária que não é emprestada, para pagar quem sacar.
+Na aba **Crédito** você também escolhe a **Basileia mirada** (explicada abaixo) e o **caixa guardado**, uma parte do CDB de liquidez diária que não é emprestada, para pagar quem sacar. O imposto do mês e os títulos do público que vencem na virada também ficam guardados, sozinhos.
 
 O crédito novo de cada pregão para no primeiro de três limites, e a **Visão geral** diz qual é o de hoje, em **O que segura o crédito hoje**:
 

@@ -52,7 +52,7 @@ export function OverviewTab({ panel, frozenReason }: OverviewTabProps) {
             className={CELL}
             label="Caixa"
             value={displayMoney(panel.cash)}
-            note={`${displayMoney(panel.reserved_cash)} guardados para saques`}
+            note={`${displayMoney(panel.reserved_cash)} guardados para saques e contas do mês`}
           />
           <Kpi
             className={CELL}

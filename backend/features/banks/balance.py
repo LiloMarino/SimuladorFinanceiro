@@ -16,6 +16,7 @@ from backend.features.banks.rules import (
     LINES,
     LOSS_OFFSET_LIMIT,
     PLAYER_LOAN_WEIGHT,
+    PRODUCTS,
     RUN_PER_DAY,
     TAX_RATE,
 )
@@ -43,6 +44,13 @@ def month_tax(result: Decimal, tax_loss: Decimal) -> tuple[Decimal, Decimal]:
         return Decimal(0), tax_loss - result
     offset = min(tax_loss, (result * LOSS_OFFSET_LIMIT).quantize(STORED))
     return ((result - offset) * TAX_RATE).quantize(STORED), tax_loss - offset
+
+
+def due_at_turn(product: BankProduct, balance: Decimal) -> Decimal:
+    """A parte do saldo do público num título que vence na virada do mês; a liquidez diária
+    não vence."""
+    term = PRODUCTS[product].term_months
+    return Decimal(0) if term is None else (balance / term).quantize(STORED)
 
 
 @dataclass(frozen=True)
@@ -104,6 +112,18 @@ class BankBalance:
     @property
     def payable(self) -> Decimal:
         return self.total_deposits + self.securities + self.tax
+
+    @property
+    def turn_bill(self) -> Decimal:
+        """O que a próxima virada do mês já tem para cobrar do caixa: o imposto até agora e os
+        títulos do público que vencem."""
+        return self.tax + sum(
+            (
+                due_at_turn(product, balance)
+                for product, balance in self.deposits.items()
+            ),
+            Decimal(0),
+        )
 
     @property
     def equity(self) -> Decimal:

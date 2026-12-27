@@ -139,7 +139,10 @@ Dessa sobra o banco ainda paga quem aplicou nele, perto de R$ 12 por R$ 100 quan
 O banco empresta até o primeiro destes limites:
 
 1. **A Basileia.** O crédito que ainda cabe sem passar da Basileia mirada.
-2. **O caixa.** O caixa livre menos o que o banco guarda do CDB de liquidez diária e menos os títulos de jogadores que vencem nos próximos 30 dias.
+2. **O caixa.** O caixa livre menos o que fica guardado:
+   - a parte do CDB de liquidez diária que o plano guarda para saques;
+   - a conta da próxima virada do mês: o imposto do mês até agora e os títulos do público que vencem nela;
+   - os títulos de jogadores que vencem nos próximos 30 dias.
 3. **A procura** do público.
 
 O valor é repartido pelas notas e linhas do plano. O banco com a Basileia abaixo de 10,5% não empresta.
@@ -259,9 +262,11 @@ No exemplo de [Bancos](../como-usar/bancos.md#um-exemplo-do-começo-ao-fim), o p
 | Folga antes de ficar abaixo do mínimo | R$ 5.212 |
 | Ativo ponderado que caberia na mirada de 15%: 10.000 ÷ 15% | R$ 66.667 |
 | Crédito novo que a Basileia deixa: (66.667 − 45.600) ÷ 0,57 | R$ 36.959 |
-| Crédito novo que o caixa deixa: 10.000 − 35% de 25.000 | R$ 1.250 |
+| Guardado para saques: 35% de 25.000 | R$ 8.750 |
+| Guardado para a virada do mês: 35.000 ÷ 24 + 20.000 ÷ 12 | R$ 3.125 |
+| Crédito novo que o caixa deixa: 10.000 não cobrem os 11.875 guardados | R$ 0 |
 
-O 0,57 é o peso médio da divisão 40% pessoal, 40% imobiliário e 20% rural. Neste banco, quem segura o crédito é o caixa: para emprestar mais, ele precisa captar mais.
+O 0,57 é o peso médio da divisão 40% pessoal, 40% imobiliário e 20% rural. No começo do mês ainda não há imposto a guardar. Neste banco, quem segura o crédito é o caixa: ele volta a emprestar quando as parcelas do crédito ou uma captação nova passarem do guardado.
 
 Trazer mais dinheiro custa. Emprestar R$ 110.000 em vez de R$ 80.000, pagando 111% do CDI no CDB de 24 meses e 100% na LCI, leva o lucro do mês de R$ 105,98 para R$ 119,08 e a Basileia de 21,9% para 15,9%: o crédito cresce quase 40%, e o lucro, 12%.
 
