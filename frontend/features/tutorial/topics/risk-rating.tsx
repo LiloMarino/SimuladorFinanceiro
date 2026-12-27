@@ -1,4 +1,4 @@
-import { CreditGradeMark } from "@/features/credit/components/credit-grade-mark";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { displaySelicSpread, displayWholePercent, gradeTone } from "@/shared/lib/credit";
 import { displayPercent } from "@/shared/lib/utils/display";
 import { Figure } from "../figure/figure";

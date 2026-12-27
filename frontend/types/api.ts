@@ -35,6 +35,23 @@ export type BankOfferPreview = components["schemas"]["BankOfferPreviewDTO"];
 export type BankIssuancePreview = components["schemas"]["BankIssuancePreviewDTO"];
 export type BankBuybackPreview = components["schemas"]["BankBuybackPreviewDTO"];
 
+// Empresas
+export type CompanyRoom = components["schemas"]["CompanyRoomDTO"];
+export type CompanySummary = components["schemas"]["CompanySummaryDTO"];
+export type CompanySectorInfo = components["schemas"]["CompanySectorDTO"];
+export type CompanySector = components["schemas"]["CompanySector"];
+export type CompanySalesLimit = components["schemas"]["CompanySalesLimit"];
+export type CompanyPanel = components["schemas"]["CompanyPanelDTO"];
+export type CompanyPlan = components["schemas"]["CompanyPlanDTO"];
+export type CompanyFactory = components["schemas"]["CompanyFactoryDTO"];
+export type CompanyMonth = components["schemas"]["CompanyMonthDTO"];
+export type CompanyHistory = components["schemas"]["CompanyHistoryDTO"];
+export type CompanyPlanPreview = components["schemas"]["CompanyPlanPreviewDTO"];
+export type CompanyPlanRequest = components["schemas"]["CompanyPlanRequest"];
+export type CompanyFoundRequest = components["schemas"]["CompanyFoundRequest"];
+export type CompanyContributionRequest = components["schemas"]["CompanyContributionRequest"];
+export type CompanyContributionResponse = components["schemas"]["CompanyContributionResponse"];
+
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];
 export type FundIdentity = components["schemas"]["FundIdentityDTO-Output"];
@@ -106,6 +123,15 @@ export type TreasuryThermometer = NonNullable<TreasuryCatalog["thermometer"]>;
 export type TreasuryHistoryPoint = components["schemas"]["TreasuryHistoryPointDTO"];
 export type TreasuryPosition = components["schemas"]["TreasuryPositionDTO"];
 export type TreasurySaleQuote = components["schemas"]["TreasurySaleQuoteDTO"];
+export type DebentureMarket = components["schemas"]["DebentureMarketDTO"];
+export type DebentureOffer = components["schemas"]["DebentureOfferDTO"];
+export type DebentureHolding = components["schemas"]["DebentureHoldingDTO"];
+export type DebentureClaim = components["schemas"]["DebentureClaimDTO"];
+export type DebentureIssuer = components["schemas"]["DebentureIssuerDTO"];
+export type DebentureQuote = components["schemas"]["DebentureQuoteDTO"];
+export type DebentureSalePreview = components["schemas"]["DebentureSalePreviewDTO"];
+export type DebentureAmountRequest = components["schemas"]["DebentureAmountRequest"];
+export type StockGrade = components["schemas"]["StockGradeDTO"];
 export type SellTreasuryRequest = components["schemas"]["SellTreasuryRequest"];
 export type TreasuryCover = components["schemas"]["TreasuryCoverDTO"];
 

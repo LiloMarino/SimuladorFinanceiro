@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui
 import { ErrorPage } from "@/pages/error";
 import { ErrorState } from "@/shared/components/error-state";
 import { useFund } from "@/shared/hooks/queries/useFund";
+import { StockGradeSection } from "@/features/debentures/components/stock-grade-card";
 import { FundAnswersCard } from "../components/fund-answers-card";
 import { FundSaleCard } from "../components/fund-sale-card";
 import { StockAnalysis } from "../components/stock-analysis";
@@ -192,6 +193,8 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
               </div>
             </>
           )}
+          {/* Nota de risco da empresa: só ação de empresa da bolsa tem */}
+          {!fund && stock.asset_class === "STOCK" && <StockGradeSection ticker={stock.ticker} />}
           <CorporateEventsCard ticker={stock.ticker} />
           <OrderBookCard
             ticker={stock.ticker}

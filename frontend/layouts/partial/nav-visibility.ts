@@ -9,6 +9,7 @@ type NavMatch = Pick<
   | "government_enabled"
   | "funds_enabled"
   | "bank_enabled"
+  | "company_enabled"
   | "derivatives_enabled"
 >;
 
@@ -22,6 +23,7 @@ export function isNavItemVisible(item: NavItem, match: NavMatch | null | undefin
     funds: match.funds_enabled,
     life: match.life_enabled,
     bank: match.bank_enabled,
+    company: match.company_enabled,
   };
   return (
     (!item.goalOnly || hasGoal(match.game_type)) &&

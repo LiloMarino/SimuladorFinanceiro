@@ -40,36 +40,43 @@ class SectorRule:
     # dele; sem indicador, a procura é sempre a normal
     driver_neutral: Decimal | None = None
     demand_per_point: Decimal = Decimal(0)
-    # O que uma fábrica cheia fatura por mês, ao preço médio, para cada real que custou
-    factory_turnover: Decimal = Decimal("0.4")
+    # O que uma fábrica cheia fatura por mês, ao preço médio, para cada real que custou.
+    # Junto com o tamanho do mercado, calibrado para a empresa cuidadosa render perto de 20%
+    # ao ano em economia normal e vender a fábrica cheia perto do preço médio
+    factory_turnover: Decimal = Decimal("0.3")
+    # O que o setor fatura por mês, ao preço médio e na procura normal, para cada real que
+    # a sala aportou; o tamanho segue o PIB real, e o preço, o IPCA
+    market_revenue_share: Decimal = Decimal("0.045")
     # Compra o material da indústria: pode fechar contrato com ela
     buys_from_industry: bool = False
 
 
 SECTORS: dict[CompanySector, SectorRule] = {
-    # Desemprego: cada ponto acima de 9% tira 3% da procura
+    # Desemprego: cada ponto acima de 8% tira 5% da procura
     CompanySector.RETAIL: SectorRule(
         average_price=Decimal(100),
         material_share=Decimal("0.65"),
-        wage_share=Decimal("0.12"),
+        wage_share=Decimal("0.20"),
         price_weight=Decimal(4),
         quality_weight=Decimal("0.5"),
-        driver_neutral=Decimal("0.09"),
-        demand_per_point=Decimal("-0.03"),
-        factory_turnover=Decimal("0.4"),
+        driver_neutral=Decimal("0.08"),
+        demand_per_point=Decimal("-0.05"),
         buys_from_industry=True,
+        factory_turnover=Decimal("0.46"),
+        market_revenue_share=Decimal("0.068"),
     ),
-    # Juro real (SELIC menos IPCA): cada ponto acima de 5% tira 6% da procura
+    # Juro real (SELIC menos IPCA): cada ponto acima de 7% tira 6% da procura
     CompanySector.BUILDER: SectorRule(
         average_price=Decimal(1000),
         material_share=Decimal("0.45"),
-        wage_share=Decimal("0.22"),
-        price_weight=Decimal(2),
+        wage_share=Decimal("0.28"),
+        price_weight=Decimal("2.5"),
         quality_weight=Decimal(1),
-        driver_neutral=Decimal("0.05"),
+        driver_neutral=Decimal("0.07"),
         demand_per_point=Decimal("-0.06"),
-        factory_turnover=Decimal("0.3"),
         buys_from_industry=True,
+        factory_turnover=Decimal("0.25"),
+        market_revenue_share=Decimal("0.038"),
     ),
     # Dólar: vende sempre o mesmo volume, em dólar, e gasta em real
     CompanySector.EXPORTER: SectorRule(
@@ -78,18 +85,20 @@ SECTORS: dict[CompanySector, SectorRule] = {
         wage_share=Decimal("0.20"),
         price_weight=Decimal(6),
         quality_weight=Decimal("0.3"),
-        factory_turnover=Decimal("0.25"),
+        factory_turnover=Decimal("0.26"),
+        market_revenue_share=Decimal("0.039"),
     ),
-    # PIB de 12 meses: cada ponto acima de 2% soma 4% à procura
+    # PIB de 12 meses: cada ponto acima de 1,5% soma 10% à procura
     CompanySector.INDUSTRY: SectorRule(
         average_price=Decimal(40),
         material_share=Decimal("0.45"),
-        wage_share=Decimal("0.22"),
+        wage_share=Decimal("0.30"),
         price_weight=Decimal(5),
         quality_weight=Decimal("0.4"),
-        driver_neutral=Decimal("0.02"),
-        demand_per_point=Decimal("0.04"),
-        factory_turnover=Decimal("0.3"),
+        driver_neutral=Decimal("0.015"),
+        demand_per_point=Decimal("0.10"),
+        factory_turnover=Decimal("0.30"),
+        market_revenue_share=Decimal("0.043"),
     ),
 }
 
@@ -97,11 +106,8 @@ SECTORS: dict[CompanySector, SectorRule] = {
 MIN_DEMAND = Decimal("0.4")
 MAX_DEMAND = Decimal("1.6")
 
-# O mercado de cada setor fatura por mês, ao preço médio e na procura normal, esta fração
-# do que a sala aportou; o tamanho segue o PIB real, e o preço, o IPCA
-MARKET_REVENUE_SHARE = Decimal("0.25")
 # Os concorrentes do computador: o peso de quem vende ao preço médio com a qualidade média
-COMPUTER_WEIGHT = Decimal(10)
+COMPUTER_WEIGHT = Decimal(2)
 
 # Fábrica: custa uma fração do capital mínimo, fica pronta em 6 meses e desgasta em 10
 # anos; fechar devolve metade do valor contábil e paga 3 folhas de rescisão
