@@ -1025,15 +1025,8 @@ class BigBank(StrEnum):
     PICPAY = "PicPay"
 
 
-class DebentureKind(Enum):
-    """A debênture comum, que paga IR, e a incentivada, isenta, só de infraestrutura."""
-
-    COMMON = "COMMON"
-    INCENTIVIZED = "INCENTIVIZED"
-
-
 class CompanySector(Enum):
-    """O setor em que a empresa de um jogador opera."""
+    """O setor da empresa de um jogador: decide o indicador que move a procura e os custos."""
 
     RETAIL = "RETAIL"
     BUILDER = "BUILDER"
@@ -1042,7 +1035,7 @@ class CompanySector(Enum):
 
 
 class CompanySalesLimit(Enum):
-    """O que segurou a venda da empresa no mês: a procura, a fábrica ou o caixa."""
+    """O que segurou a venda do mês: a procura, a capacidade das fábricas ou o caixa."""
 
     DEMAND = "DEMAND"
     CAPACITY = "CAPACITY"
@@ -1050,13 +1043,20 @@ class CompanySalesLimit(Enum):
 
 
 class SupplyContractStatus(Enum):
-    """Em que pé está o contrato de fornecimento entre duas empresas."""
+    """Onde está um contrato de fornecimento entre duas empresas."""
 
     PROPOSED = "PROPOSED"
     ACTIVE = "ACTIVE"
     REFUSED = "REFUSED"
     FINISHED = "FINISHED"
     BROKEN = "BROKEN"
+
+
+class DebentureKind(Enum):
+    """A debênture comum, com imposto de renda, e a incentivada, isenta para quem aplica."""
+
+    COMMON = "COMMON"
+    INCENTIVIZED = "INCENTIVIZED"
 
 
 class PreparationKind(Enum):

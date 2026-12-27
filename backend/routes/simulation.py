@@ -10,6 +10,7 @@ from backend.core import repository
 from backend.core.dto.bank import MAX_BOT_BANKS
 from backend.core.dto.base import NAME_MAX_LENGTH
 from backend.core.dto.bot import RoomBotDTO
+from backend.core.dto.company import MAX_BOT_COMPANIES
 from backend.core.dto.goal import GoalProgressDTO
 from backend.core.dto.house_report import HousePickDTO
 from backend.core.dto.life import (
@@ -157,6 +158,8 @@ class SimulationRulesRequest(BaseModel):
     funds_enabled: bool = False
     bank_enabled: bool = False
     bot_banks: int = Field(default=0, ge=0, le=MAX_BOT_BANKS)
+    company_enabled: bool = False
+    bot_companies: int = Field(default=0, ge=0, le=MAX_BOT_COMPANIES)
     life_enabled: bool = False
     fund_max_management_fee: Decimal = Field(
         default=Decimal("0.02"), ge=0, le=1, decimal_places=4

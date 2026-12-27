@@ -73,6 +73,8 @@ export const settings: SimulationSettingsData = {
   funds_enabled: false,
   bank_enabled: false,
   bot_banks: 0,
+  company_enabled: false,
+  bot_companies: 0,
   fund_max_management_fee: "0.0200",
   fund_max_performance_fee: "0.2000",
   fund_grace_months: 12,
