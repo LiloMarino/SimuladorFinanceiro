@@ -29,7 +29,7 @@ function SectorRanking({ ranking }: { ranking: CompanySectorRanking }) {
               <TableRow
                 key={companyId ?? row.name}
                 variant={row.is_mine ? "current" : "default"}
-                onActivate={companyId === null ? undefined : () => void navigate(`/companies/${companyId}`)}
+                {...(companyId !== null && { onActivate: () => void navigate(`/companies/${companyId}`) })}
               >
                 <TableCell numeric>{row.position}º</TableCell>
                 <TableCell wrap>
