@@ -11,7 +11,13 @@ from typing import cast
 import pytest
 
 from backend.core.dto.company import CompanyMonthDTO
-from backend.core.enum import CompanySalesLimit, CompanySector
+from backend.core.enum import (
+    AchievementCategory,
+    AchievementCode,
+    CompanySalesLimit,
+    CompanySector,
+)
+from backend.features.achievements.catalog import BY_CODE, CATALOG
 from backend.features.achievements.company_facts import (
     NO_COMPANY_FACTS,
     CompanyFacts,
@@ -233,3 +239,57 @@ FACTS = CompanyFacts(
 def test_the_metrics_read_the_marks_only_with_the_expansion_on(metric: str, value: int):
     assert METRICS[metric].compute(context(FACTS)) == value
     assert METRICS[metric].compute(context(FACTS, enabled=False)) == 0
+
+
+# O catálogo
+
+COMPANY_CODES = (
+    AchievementCode.FIRST_COMPANY,
+    AchievementCode.MARKET_LEADER,
+    AchievementCode.CRISIS_PROOF,
+    AchievementCode.GOOD_PAYER,
+)
+
+
+def test_the_four_belong_to_the_expansion_with_icons_no_one_else_uses():
+    company = [BY_CODE[code] for code in COMPANY_CODES]
+    others = [a.icon for a in CATALOG if a.code not in COMPANY_CODES]
+
+    assert {a.category for a in company} == {AchievementCategory.COMPANIES}
+    assert not {a.icon for a in company} & set(others)
+    assert len({a.icon for a in company}) == len(company)
+
+
+@pytest.mark.parametrize(
+    ("code", "facts", "below"),
+    [
+        (
+            AchievementCode.FIRST_COMPANY,
+            CompanyFacts(founded=True),
+            NO_COMPANY_FACTS,
+        ),
+        (
+            AchievementCode.MARKET_LEADER,
+            CompanyFacts(founded=True, lead_streak=12),
+            CompanyFacts(founded=True, lead_streak=11),
+        ),
+        (
+            AchievementCode.CRISIS_PROOF,
+            CompanyFacts(founded=True, profitable_recession_year=True),
+            CompanyFacts(founded=True),
+        ),
+        (
+            AchievementCode.GOOD_PAYER,
+            CompanyFacts(founded=True, paid_debenture_at_maturity=True),
+            CompanyFacts(founded=True),
+        ),
+    ],
+)
+def test_each_one_reaches_its_goal_in_the_exact_case_and_not_below(
+    code: AchievementCode, facts: CompanyFacts, below: CompanyFacts
+):
+    achievement = BY_CODE[code]
+    compute = METRICS[achievement.metric].compute
+
+    assert compute(context(facts)) >= achievement.goal
+    assert compute(context(below)) < achievement.goal

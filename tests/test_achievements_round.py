@@ -83,14 +83,15 @@ def patch(monkeypatch: pytest.MonkeyPatch, target, name: str, result) -> None:
 # --------------------------------------------------
 
 
-def test_catalog_has_92_achievements_in_every_category():
-    assert len(CATALOG) == 92
+def test_catalog_has_96_achievements_in_every_category():
+    assert len(CATALOG) == 96
     assert {a.category for a in CATALOG} == set(AchievementCategory)
     assert {
         AchievementCategory.GOVERNMENT,
         AchievementCategory.FUNDS,
         AchievementCategory.CAREER,
         AchievementCategory.BANK,
+        AchievementCategory.COMPANIES,
     } <= {a.category for a in CATALOG}
 
 

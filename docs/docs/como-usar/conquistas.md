@@ -1,6 +1,6 @@
 # Conquistas
 
-As **Conquistas** são objetivos para buscar além de vencer a partida. São 92: 67 do jogo base e 25 das expansões. Cada uma sai uma vez só, na partida em que você chegou lá.
+As **Conquistas** são objetivos para buscar além de vencer a partida. São 96: 67 do jogo base e 29 das expansões. Cada uma sai uma vez só, na partida em que você chegou lá.
 
 ![A tela de conquistas, com as seções e o painel lateral](/demo/screens/achievements.png)
 
@@ -44,7 +44,7 @@ Sem nenhuma conquista ainda, a tela mostra "Nenhuma conquista ainda" e um atalho
 
 ## Categorias e expansões
 
-As categorias do jogo base são Primeiros passos, Patrimônio, Mercado, Partida, Carreira e Secretas. Governo & Política, Gestoras e Banco são das expansões de mesmo nome: aparecem sempre na lista, com o emblema da expansão, mesmo para quem nunca a ligou nas regras da partida, e as conquistas delas só saem nas partidas com a expansão ligada.
+As categorias do jogo base são Primeiros passos, Patrimônio, Mercado, Partida, Carreira e Secretas. Governo & Política, Gestoras, Banco e Empresas são das expansões de mesmo nome: aparecem sempre na lista, com o emblema da expansão, mesmo para quem nunca a ligou nas regras da partida, e as conquistas delas só saem nas partidas com a expansão ligada.
 
 ## Ver também
 

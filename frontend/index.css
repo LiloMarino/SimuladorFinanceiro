@@ -184,6 +184,8 @@
   --color-cat-funds-ink: var(--cat-funds-ink);
   --color-cat-bank: var(--cat-bank);
   --color-cat-bank-ink: var(--cat-bank-ink);
+  --color-cat-company: var(--cat-company);
+  --color-cat-company-ink: var(--cat-company-ink);
   --color-cat-secret: var(--cat-secret);
   --color-cat-secret-ink: var(--cat-secret-ink);
   --color-sidebar: var(--sidebar);
@@ -397,6 +399,8 @@
   --cat-funds-ink: #0f766e;
   --cat-bank: #b6c6e0;
   --cat-bank-ink: #334155;
+  --cat-company: #c5d98a;
+  --cat-company-ink: #4d6b0f;
   --cat-secret: #c9a8ff;
   --cat-secret-ink: #6b3fc4;
   --sidebar: #0f1729;
