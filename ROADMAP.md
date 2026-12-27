@@ -23,7 +23,7 @@
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397), [F490](#f490) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F483](#f483), [F488](#f488) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F483](#f483), [F488](#f488), [F491](#f491) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489), [F490](#f490) | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
@@ -36,18 +36,17 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
-| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | M32 · 5.4 | — | Alto | Bom | ⏳ |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
-| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | Médio | Bom | ⏳ |
+| [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (33 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,6 +80,8 @@
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F453](#f453), [F455](#f455), [F486](#f486) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F489](#f489) | — | — | ✅ |
+| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | M32 · 5.4 | — | — | — | ✅ |
+| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | — | — | ✅ |
 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 | — | — | — | ✅ |
 
 </details>
@@ -97,18 +98,19 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 1/8 concluídos
+> **Progresso:** 3/9 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | — | ✅ Concluído |
-| 2 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | [F485](#f485) | ⏳ Pendente |
+| 2 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | — | ✅ Concluído |
 | 3 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | [F453](#f453) | ⏳ Pendente |
 | 4 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | [F453](#f453) | ⏳ Pendente |
 | 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | [F453](#f453) | ⏳ Pendente |
-| 6 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | [F485](#f485), [F453](#f453), [F486](#f486) | ⏳ Pendente |
-| 7 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | [F486](#f486), [F487](#f487), [F488](#f488) | ⏳ Pendente |
-| 8 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ⏳ Pendente |
+| 6 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | [F488](#f488) | ⏳ Pendente |
+| 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | [F485](#f485), [F453](#f453), [F486](#f486) | ⏳ Pendente |
+| 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | [F486](#f486), [F487](#f487), [F488](#f488) | ⏳ Pendente |
+| 9 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ✅ Concluído |
 
 ### 5.5 — Expansão Empresas e crédito privado (M33)
 
@@ -147,8 +149,9 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | M32 · 5.4 · 2º | 5 | Alto | Bom | ⏳ |
-| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 · 8º | 0 | Médio | Bom | ⏳ |
+| [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 · 3º | 2 | Médio | Bom | ⏳ |
+| [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 · 4º | 1 | Médio | Bom | ⏳ |
+| [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 · 5º | 2 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -164,13 +167,12 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | N23, N41 | D29, D31 | M32 · 5.4 | [F485](#f485) | Alto | Alto | Alto | Bom |
-| **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 | — | Médio | Baixo | Médio | Bom |
 | **F486** | Feature | Quebra de banco, corrida para sacar e FGC | N23, N41 | D29, D31 | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
 | **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
 | **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 | [F453](#f453) | Médio | Baixo | Médio | Bom |
 | **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 | [F485](#f485), [F453](#f453), [F486](#f486) | Médio | Médio | Alto | Bom |
 | **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 | [F486](#f486), [F487](#f487), [F488](#f488) | Médio | Médio | Médio | Bom |
+| **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 | [F488](#f488) | Baixo | Baixo | Médio | Bom |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -210,59 +212,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f453"></a>
-**F453 — Expansão Banco: fundar um banco, captar e emprestar ao público.** Serve N23 e N41. Ideia do playtest de 23/12, inspirada na expansão de bancos do Capitalism Lab, com o índice de Basileia, que lá não existe.
-
-**A ideia.** O jogador funda um banco com capital próprio, capta emitindo CDB, LCI e LCA, empresta a uma taxa maior e vive da diferença. São três alavancas: a taxa e o volume da captação, para quem emprestar, e quanto do lucro retirar.
-
-**Decidido.**
-- **Fundação:** um banco por jogador, com capital mínimo de metade do caixa inicial da sala e aporte a qualquer hora.
-- **Crédito ao público:** duas repartições, cada uma somando 100%. Por nota, com as 7 que o crédito já tem (AAA a CCC, `credit/rules.py`), e por linha: pessoal, imobiliário e rural. A carteira é um saldo por nota e linha, sem empréstimos individuais. O juro é a SELIC mais o spread da nota, ajustado pela linha.
-- **Captação:** CDB de liquidez diária, mais barato e sacável a qualquer dia; CDB de prazo, mais caro e preso até o vencimento; LCI até o valor do crédito imobiliário e LCA até o do rural. Cada emissão tem volume e esgota.
-- **Mercado finito:** a demanda de crédito e os depósitos do público são proporcionais ao que a sala aportou (5 vezes nos depósitos, 10 vezes no crédito) e crescem com o PIB nominal, no molde do dinheiro dos investidores das gestoras (`funds/investor_pool.py`).
-- **Clientes de cada tipo têm limite.** Por nota: AAA 10%, AA 12%, A 18%, BBB 22%, BB 18%, B 12%, CCC 8% da demanda. Por linha: pessoal 40%, imobiliário 40%, rural 20%. Sem esse limite, emprestar só imóvel para CCC rendia 26% ao ano sem quebrar.
-- **Basileia:** capital próprio dividido pelo crédito ponderado pelo risco, com mínimo de 10,5%. Abaixo disso, o banco não empresta nem distribui lucro.
-- **Contra dinheiro sem fim:** CDB até 130% do CDI, LCI e LCA até 110%; a taxa de título de jogador fica fora do piso do juro do crédito comum (`best_fixed_income_rate`); o banco não compra ações nem títulos de outro banco, e o caixa parado rende a SELIC.
-- **Cor da expansão:** grafite azulado (`#334155`), longe do azul do app e das três expansões de hoje, inclusive para quem confunde vermelho com verde.
-
-**Números, já ajustados pelo protótipo** (um banco, sala com R$ 400 mil aportados, 200 futuros de 10 anos). O banco cuidadoso lucra 17% ao ano sobre o capital e não quebra; o que só empresta a notas ruins rende 23% na bonança, perde 10% na recessão e quebra em 26 dos 200. Falta medir vários bancos dividindo o mercado e a sala grande, na calibração dos bots.
-
-| | Pessoal | Imobiliário | Rural |
-|---|---|---|---|
-| Peso na Basileia | 75% | 30% | 75% |
-| Spread, sobre a tabela da nota | 100% | 60% | 80% |
-| Calote, sobre a tabela da nota | 100% | 30% | 60% |
-| Prazo médio | 24 meses | 120 meses | 12 meses |
-
-Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%, B 8%, CCC 14%. Numa recessão forte, o calote se multiplica por 1,5 no AAA e sobe nota a nota (1,65, 1,8, 1,95, 2,15, 2,3) até 2,5 no CCC; a força da recessão vem 60% do desemprego e 40% do PIB. Na bonança, cai até 20%. Custo de operar de 1,5% ao ano sobre o crédito e imposto de 45% sobre o lucro.
-
-**Plano.**
-
-1. Protótipo em `scripts/` que roda o balanço do banco em muitos futuros gerados e ajusta os números ao alvo.
-2. A expansão ligada no lobby, nos presets, no menu e na docs (`bank_enabled` em `SimulationSettingsDTO`), desligada nas partidas salvas.
-3. O banco como entidade de jogador, com a carteira do público e o resultado do mês.
-4. Título com emissor, volume e reserva atômica na compra, gravado na emissão: o dinheiro entra no banco e sai dele no resgate.
-5. A tela Banco: visão geral com o balanço e a Basileia, crédito, captação e resultado.
-6. Página da docs com as normas e a data-base. Ficam ditos como simplificação: sem depósito compulsório, sem agências nem marketing.
-
-**Aceite:** o banco bem cuidado rende de 15% a 25% ao ano sobre o capital em economia normal e atravessa uma recessão; só com notas ruins rende mais na bonança e quebra na recessão forte; pegar empréstimo para comprar título não dá lucro certo; a soma do dinheiro de banco, compradores e público fecha em toda operação; uma emissão disputada por duas compras simultâneas não passa do volume.
-
-<a id="f483"></a>
-**F483 — Ícones das conquistas revisados, com desenho próprio onde o Lucide não tem o bicho ou o objeto.** Serve N15.
-
-**Como é hoje.** Cada conquista do catálogo (`backend/features/achievements/catalog.py`, 84 conquistas) aponta um `AchievementIcon`, e o front troca esse nome por um ícone do Lucide em `frontend/shared/lib/achievement-icons.ts`. Quando o Lucide não tem o desenho que o nome pede, a conquista fica com um ícone vizinho que não conta a mesma coisa. Exemplo e primeiro caso: a conquista "Camaleão" (levar o Administrador a sênior em 3 setores) faz pensar num camaleão, mas mostra a paleta de pintor (`Palette`), porque o Lucide não tem camaleão.
-
-**O que muda.** Cada conquista passa a ter um ícone que conta o que o nome diz. Onde o Lucide não tem, entra um ícone próprio em SVG no mesmo estilo de linha do Lucide, para não destoar dos outros.
-
-**Plano.**
-
-1. **O camaleão primeiro, como teste.** Desenhar o camaleão em SVG no padrão do Lucide: `viewBox` 24×24, traço `currentColor` de 2 px, pontas e cantos arredondados, sem preenchimento. Vira um componente com as mesmas props de um `LucideIcon` (tamanho, `strokeWidth`, `className`), e o `CHAMELEON` passa a apontar para ele em `achievement-icons.ts` e no `AchievementIcon` do catálogo. Conferir no aviso de conquista desbloqueada e na lista de conquistas, ao lado dos ícones do Lucide. Se ficar bom, segue para o passo 2; se não ficar, o card volta para avaliação com o motivo.
-2. **Revisão do catálogo.** Passar pelas 84 conquistas e listar neste card as que têm ícone que não combina com o nome, com o desenho que cada uma pede: ícone do Lucide melhor, quando existe, ou SVG próprio.
-3. **Refazer os da lista**, no molde do camaleão.
-4. **Ícones das expansões na mesma passada.** Vida e profissão usa a mão com moedas (`HandCoins`), que conta o salário e não a vida nem o trabalho, e é a mesma da página Vida financeira. Gestoras (`Briefcase`) e Profissão (`BriefcaseBusiness`) são duas maletas quase iguais no menu. Escolher um ícone para cada uma que se reconheça sem ler o nome, já com o da expansão Banco, que entra no menu na mesma versão.
-
-**Aceite:** o camaleão aparece com um ícone de camaleão no estilo dos outros, e cada conquista da lista do passo 2 mostra um ícone que bate com o nome; no menu e no lobby, Vida, Profissão, Gestoras e Banco têm ícones que não se confundem.
 
 <a id="f486"></a>
 **F486 — Quebra de banco, corrida para sacar e FGC.** Serve N23 e N41.
@@ -322,6 +271,22 @@ Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%,
 **Plano.** A política como função pura, chamada todo mês pelo mesmo serviço da rota; calibração por script no molde de `scripts/calibrate_professions.py`, que compara variantes em muitos futuros gerados e separa os de treino dos de conferência.
 
 **Aceite:** nos futuros de conferência, o banco do bot rende de 15% a 25% ao ano sobre o capital em economia normal e sobrevive à maioria das recessões, com o tamanho da amostra registrado; com a regra desligada, nenhum bot funda banco.
+
+<a id="f491"></a>
+**F491 — Conquistas de opções e futuros.**
+
+**Como é hoje.** Opções e contratos futuros entraram no jogo sem nenhuma conquista ligada a eles.
+
+**Decidido.**
+- **Air bag:** ter ações de uma empresa e puts dela, e a put pagar no vencimento porque a ação caiu.
+- **Bilhete premiado:** uma opção comprada render 10 vezes o que custou.
+- **Pinga-pinga:** 12 calls cobertas vencerem sem ser exercidas.
+- **Virou pó** (secreta): uma opção comprada vencer valendo zero.
+- **Demônio de Laplace:** fechar 10 contratos futuros seguidos com lucro de pelo menos 2% do valor do contrato em cada um. Um prejuízo, ou um lucro menor que 2%, zera a conta.
+
+**Plano.** As cinco entram no catálogo e no avaliador, lidas dos lançamentos que as opções e os futuros já gravam (`event_derivative`), na mesma atualização do banco de dados das conquistas do Banco. Cada uma com um ícone do Lucide que não se repete, e a página do catálogo na docs com as contagens novas.
+
+**Aceite:** cada conquista sai no caso exato do critério e não sai logo abaixo dele; a sequência do Demônio de Laplace continua certa ao fechar e abrir a partida.
 
 ---
 
@@ -406,7 +371,62 @@ Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%,
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | N23, N41 | D29, D31 | M32 · 5.4 |
+| **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 |
 | **F485** | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | N23 | D31 | M32 · 5.4 |
+
+<a id="f453"></a>
+**F453 — Expansão Banco: fundar um banco, captar e emprestar ao público.** Serve N23 e N41. Ideia do playtest de 23/12, inspirada na expansão de bancos do Capitalism Lab, com o índice de Basileia, que lá não existe.
+
+**A ideia.** O jogador funda um banco com capital próprio, capta emitindo CDB, LCI e LCA, empresta a uma taxa maior e vive da diferença. São três alavancas: a taxa e o volume da captação, para quem emprestar, e quanto do lucro retirar.
+
+**Decidido.**
+- **Fundação:** um banco por jogador, com capital mínimo de metade do caixa inicial da sala e aporte a qualquer hora.
+- **Crédito ao público:** duas repartições, cada uma somando 100%. Por nota, com as 7 que o crédito já tem (AAA a CCC, `credit/rules.py`), e por linha: pessoal, imobiliário e rural. A carteira é um saldo por nota e linha, sem empréstimos individuais. O juro é a SELIC mais o spread da nota, ajustado pela linha.
+- **Captação:** CDB de liquidez diária, mais barato e sacável a qualquer dia; CDB de prazo, mais caro e preso até o vencimento; LCI até o valor do crédito imobiliário e LCA até o do rural. Cada emissão tem volume e esgota.
+- **Mercado finito:** a demanda de crédito e os depósitos do público são proporcionais ao que a sala aportou (5 vezes nos depósitos, 10 vezes no crédito) e crescem com o PIB nominal, no molde do dinheiro dos investidores das gestoras (`funds/investor_pool.py`).
+- **Clientes de cada tipo têm limite.** Por nota: AAA 10%, AA 12%, A 18%, BBB 22%, BB 18%, B 12%, CCC 8% da demanda. Por linha: pessoal 40%, imobiliário 40%, rural 20%. Sem esse limite, emprestar só imóvel para CCC rendia 26% ao ano sem quebrar.
+- **Basileia:** capital próprio dividido pelo crédito ponderado pelo risco, com mínimo de 10,5%. Abaixo disso, o banco não empresta nem distribui lucro.
+- **Contra dinheiro sem fim:** CDB até 130% do CDI, LCI e LCA até 110%; a taxa de título de jogador fica fora do piso do juro do crédito comum (`best_fixed_income_rate`); o banco não compra ações nem títulos de outro banco, e o caixa parado rende a SELIC.
+- **Cor da expansão:** grafite azulado (`#334155`), longe do azul do app e das três expansões de hoje, inclusive para quem confunde vermelho com verde.
+
+**Números, já ajustados pelo protótipo** (um banco, sala com R$ 400 mil aportados, 200 futuros de 10 anos). O banco cuidadoso lucra 17% ao ano sobre o capital e não quebra; o que só empresta a notas ruins rende 23% na bonança, perde 10% na recessão e quebra em 26 dos 200. Falta medir vários bancos dividindo o mercado e a sala grande, na calibração dos bots.
+
+| | Pessoal | Imobiliário | Rural |
+|---|---|---|---|
+| Peso na Basileia | 75% | 30% | 75% |
+| Spread, sobre a tabela da nota | 100% | 60% | 80% |
+| Calote, sobre a tabela da nota | 100% | 30% | 60% |
+| Prazo médio | 24 meses | 120 meses | 12 meses |
+
+Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%, B 8%, CCC 14%. Numa recessão forte, o calote se multiplica por 1,5 no AAA e sobe nota a nota (1,65, 1,8, 1,95, 2,15, 2,3) até 2,5 no CCC; a força da recessão vem 60% do desemprego e 40% do PIB. Na bonança, cai até 20%. Custo de operar de 1,5% ao ano sobre o crédito e imposto de 45% sobre o lucro.
+
+**Plano.**
+
+1. Protótipo em `scripts/` que roda o balanço do banco em muitos futuros gerados e ajusta os números ao alvo.
+2. A expansão ligada no lobby, nos presets, no menu e na docs (`bank_enabled` em `SimulationSettingsDTO`), desligada nas partidas salvas.
+3. O banco como entidade de jogador, com a carteira do público e o resultado do mês.
+4. Título com emissor, volume e reserva atômica na compra, gravado na emissão: o dinheiro entra no banco e sai dele no resgate.
+5. A tela Banco: visão geral com o balanço e a Basileia, crédito, captação e resultado.
+6. Página da docs com as normas e a data-base. Ficam ditos como simplificação: sem depósito compulsório, sem agências nem marketing.
+
+**Aceite:** o banco bem cuidado rende de 15% a 25% ao ano sobre o capital em economia normal e atravessa uma recessão; só com notas ruins rende mais na bonança e quebra na recessão forte; pegar empréstimo para comprar título não dá lucro certo; a soma do dinheiro de banco, compradores e público fecha em toda operação; uma emissão disputada por duas compras simultâneas não passa do volume.
+
+<a id="f483"></a>
+**F483 — Ícones das conquistas revisados, com desenho próprio onde o Lucide não tem o bicho ou o objeto.** Serve N15.
+
+**Como é hoje.** Cada conquista do catálogo (`backend/features/achievements/catalog.py`, 84 conquistas) aponta um `AchievementIcon`, e o front troca esse nome por um ícone do Lucide em `frontend/shared/lib/achievement-icons.ts`. Quando o Lucide não tem o desenho que o nome pede, a conquista fica com um ícone vizinho que não conta a mesma coisa. Exemplo e primeiro caso: a conquista "Camaleão" (levar o Administrador a sênior em 3 setores) faz pensar num camaleão, mas mostra a paleta de pintor (`Palette`), porque o Lucide não tem camaleão.
+
+**O que muda.** Cada conquista passa a ter um ícone que conta o que o nome diz. Onde o Lucide não tem, entra um ícone próprio em SVG no mesmo estilo de linha do Lucide, para não destoar dos outros.
+
+**Plano.**
+
+1. **O camaleão primeiro, como teste.** Desenhar o camaleão em SVG no padrão do Lucide: `viewBox` 24×24, traço `currentColor` de 2 px, pontas e cantos arredondados, sem preenchimento. Vira um componente com as mesmas props de um `LucideIcon` (tamanho, `strokeWidth`, `className`), e o `CHAMELEON` passa a apontar para ele em `achievement-icons.ts` e no `AchievementIcon` do catálogo. Conferir no aviso de conquista desbloqueada e na lista de conquistas, ao lado dos ícones do Lucide. Se ficar bom, segue para o passo 2; se não ficar, o card volta para avaliação com o motivo.
+2. **Revisão do catálogo.** Passar pelas 84 conquistas e listar neste card as que têm ícone que não combina com o nome, com o desenho que cada uma pede: ícone do Lucide melhor, quando existe, ou SVG próprio.
+3. **Refazer os da lista**, no molde do camaleão.
+4. **Ícones das expansões na mesma passada.** Vida e profissão usa a mão com moedas (`HandCoins`), que conta o salário e não a vida nem o trabalho, e é a mesma da página Vida financeira. Gestoras (`Briefcase`) e Profissão (`BriefcaseBusiness`) são duas maletas quase iguais no menu. Escolher um ícone para cada uma que se reconheça sem ler o nome, já com o da expansão Banco, que entra no menu na mesma versão.
+
+**Aceite:** o camaleão aparece com um ícone de camaleão no estilo dos outros, e cada conquista da lista do passo 2 mostra um ícone que bate com o nome; no menu e no lobby, Vida, Profissão, Gestoras e Banco têm ícones que não se confundem.
 
 <a id="f485"></a>
 **F485 — Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra.** Serve N23.
