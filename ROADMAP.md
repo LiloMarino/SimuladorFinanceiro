@@ -50,7 +50,6 @@
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 | — | Médio | Alto | ⏳ |
@@ -59,7 +58,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (33 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -95,6 +94,7 @@
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508) | — | — | ✅ |
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
+| [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -110,12 +110,12 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 1/18 concluídos
+> **Progresso:** 2/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | — | ✅ Concluído |
-| 2 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | [F495](#f495) | ⏳ Pendente |
+| 2 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | — | ✅ Concluído |
 | 3 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | [F495](#f495) | ⏳ Pendente |
 | 4 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | [F495](#f495) | ⏳ Pendente |
 | 5 | [**F498**](#f498) | Docs | Debêntures na documentação | — | ⏳ Pendente |
@@ -168,7 +168,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 · 2º | 8 | Médio | Alto | ⏳ |
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 · 3º | 8 | Alto | Alto | ⏳ |
 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 · 4º | 4 | Médio | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
@@ -203,7 +202,6 @@
 | **F502** | Feature | Ações, dívida e quebra na tela da empresa | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
 | **F503** | Feature | Ranking por setor e conquistas das empresas | N23, N15 | D31 | M33 · 5.5 | [F496](#f496) | Médio | Baixo | Médio | Médio |
 | **F504** | Feature | Decisão do bot empresário e docs das empresas | N8, N23, N41 | D29, D31 | M33 · 5.5 | [F496](#f496) | Médio | Médio | Alto | Alto |
-| **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 | [F495](#f495) | Médio | Médio | Médio | Alto |
 | **F506** | Feature | Calote da debênture e bots na compra | N41 | D29, D32 | M33 · 5.5 | [F455](#f455) | Médio | Médio | Alto | Alto |
 | **F507** | Feature | Contratos de fornecimento entre empresas | N23, N41 | D31 | M33 · 5.5 | [F454](#f454) | Médio | Médio | Alto | Alto |
 | **F508** | Feature | Empresa emite debênture e pode quebrar devendo | N23, N41 | D31, D32 | M33 · 5.5 | [F454](#f454), [F506](#f506) | Médio | Médio | Alto | Alto |
@@ -468,17 +466,6 @@ A aba Contratos da empresa, para a indústria, o varejo e a construtora. A expor
 
 **Frente:** nuvem. Branch `web/company-manager`, a partir de `web/company-engine`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
-<a id="f505"></a>
-**F505 — Base da 5.5: tabelas e migration.** Serve N23 e N41.
-
-Reúne num card só o que toca o banco de dados, para as frentes seguintes acrescentarem código e não migration.
-
-**Tabelas:** as debêntures com emissor, tipo, nota na emissão, adicional e volume; os créditos de calote com a oferta à vista e o dia do acerto; a nota mensal de cada empresa da bolsa; as empresas de jogador como subtipo de `ventures`, com o plano e o balanço; os meses fechados; as fábricas; os contratos entre empresas.
-
-**Enums do Postgres:** `player_kind` e classe de ativo da empresa, o tipo de renda fixa da debênture, os lançamentos de caixa das duas partes e as conquistas novas (primeira empresa, líder do setor, ano de recessão sem prejuízo e debênture quitada).
-
-**Aceite:** a migration sobe sobre o banco da 5.4 e sobre um banco vazio, e os dois terminam com o mesmo schema; a partida salva da 5.4 abre igual.
-
 <a id="f506"></a>
 **F506 — Calote da debênture, escolha do credor e bots na compra.** Serve N41.
 
@@ -620,6 +607,7 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 |
+| **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 |
 
 <a id="f495"></a>
 **F495 — Tipos da API de debêntures e empresas.** Serve N23 e N41.
@@ -675,6 +663,17 @@ Os enums que já moram no Postgres (`PlayerKind`, `AssetClass`, `FixedIncomeType
 **Aceite:** `pnpm openapi` gerado e `tests/test_openapi.py` verde; o teste de permissão das rotas passa; partida salva sem `company_enabled` abre com a expansão desligada; nenhum enum do banco mudou.
 
 **Frente:** nuvem. Branch `web/api-types`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f505"></a>
+**F505 — Base da 5.5: tabelas e migration.** Serve N23 e N41.
+
+Reúne num card só o que toca o banco de dados, para as frentes seguintes acrescentarem código e não migration.
+
+**Tabelas:** as debêntures com emissor, tipo, nota na emissão, adicional e volume; os créditos de calote com a oferta à vista e o dia do acerto; a nota mensal de cada empresa da bolsa; as empresas de jogador como subtipo de `ventures`, com o plano e o balanço; os meses fechados; as fábricas; os contratos entre empresas.
+
+**Enums do Postgres:** `player_kind` e classe de ativo da empresa, o tipo de renda fixa da debênture, os lançamentos de caixa das duas partes e as conquistas novas (primeira empresa, líder do setor, ano de recessão sem prejuízo e debênture quitada).
+
+**Aceite:** a migration sobe sobre o banco da 5.4 e sobre um banco vazio, e os dois terminam com o mesmo schema; a partida salva da 5.4 abre igual.
 
 ---
 
