@@ -206,6 +206,14 @@ def test_worse_sector_holds_cash_and_produces_only_what_sold() -> None:
     assert worse.plan.production == 35
 
 
+def test_worse_sector_still_grows_when_the_stock_sold_out() -> None:
+    # Vendeu as 50 que tinha, sem sobra: produzir só 50 prenderia a venda nesse volume
+    history = (month(50, 50, 0),)
+    worse = decide(state(history=history, economy=BAD_RETAIL), PLAIN)
+    assert worse.plan.payout == 0
+    assert worse.plan.production == 60
+
+
 def test_demand_falling_in_the_year_counts_as_worse() -> None:
     # Desemprego de 9% hoje e de 7% um ano atrás: a procura caiu de 105% para 95%
     year_ago = replace(NORMAL, unemployment=Decimal("0.07"))
