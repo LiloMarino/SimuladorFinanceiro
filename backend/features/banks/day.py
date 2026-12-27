@@ -114,17 +114,23 @@ def session_share(monthly_share: Decimal) -> Decimal:
     return -period_rate(-monthly_share, SESSIONS_PER_MONTH)
 
 
-def default_multipliers(
-    unemployment: Decimal, gdp: Decimal
-) -> dict[CreditGrade, Decimal]:
-    """Quantas vezes o calote normal de cada nota vale nesta economia: a recessão o leva ao
-    pico da nota e a bonança o reduz."""
+def recession_force(unemployment: Decimal, gdp: Decimal) -> Decimal:
+    """A força da recessão, de 0 (economia normal) a 1 (o pico do desemprego e da queda do
+    PIB de 12 meses), pesando mais o desemprego."""
     jobless = _clamp(
         (unemployment - NEUTRAL_UNEMPLOYMENT)
         / (PEAK_UNEMPLOYMENT - NEUTRAL_UNEMPLOYMENT)
     )
     slump = _clamp((TREND - gdp) / (TREND - PEAK_GDP))
-    recession = UNEMPLOYMENT_WEIGHT * jobless + (1 - UNEMPLOYMENT_WEIGHT) * slump
+    return UNEMPLOYMENT_WEIGHT * jobless + (1 - UNEMPLOYMENT_WEIGHT) * slump
+
+
+def default_multipliers(
+    unemployment: Decimal, gdp: Decimal
+) -> dict[CreditGrade, Decimal]:
+    """Quantas vezes o calote normal de cada nota vale nesta economia: a recessão o leva ao
+    pico da nota e a bonança o reduz."""
+    recession = recession_force(unemployment, gdp)
     low = _clamp((NEUTRAL_UNEMPLOYMENT - unemployment) / BOOM_UNEMPLOYMENT_SPAN)
     fast = _clamp((gdp - TREND) / BOOM_GDP_SPAN)
     boom = low * fast * (1 - recession)
