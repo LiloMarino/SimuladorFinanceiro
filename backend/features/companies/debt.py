@@ -2,7 +2,11 @@
 
 A dívida é da emissão, e não de quem tem o título: cada venda soma, o conjunto rende por dia à
 taxa do título e o vencimento e a quebra são o que a baixa. O título que sai de uma carteira
-antes disso passa ao mercado de fora, e a empresa segue devendo o mesmo."""
+antes disso passa ao mercado de fora, e a empresa segue devendo o mesmo.
+
+Os investidores de fora da sala compram depois dela, no fechamento de cada pregão do mês da
+emissão, com o bolso que compra as ações das empresas; o vencimento e a quebra devolvem a
+parte deles ao bolso."""
 
 from __future__ import annotations
 
@@ -39,8 +43,13 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.money import CENT
 from backend.core.periods import MONTHS_PER_YEAR
 from backend.core.rates import compose, period_rate
-from backend.core.utils import format_money, next_business_day, required
-from backend.features.companies.rules import DEBT_LIMIT
+from backend.core.utils import (
+    business_days_between,
+    format_money,
+    next_business_day,
+    required,
+)
+from backend.features.companies.rules import DEBT_LIMIT, INVESTOR_DEBT_SHARE
 from backend.features.debentures.grade import company_grade
 from backend.features.debentures.price import spread_of
 from backend.features.debentures.rules import GRADES, MIN_AMOUNT
@@ -50,12 +59,42 @@ from backend.features.fixed_income.entities.fixed_income_position import (
 )
 from backend.features.fixed_income.fixed_broker import issuer_payment
 from backend.features.ventures.room_money import STORED
+from backend.features.ventures.rules import QuotaGrant
+from backend.features.ventures.shares import SHARE_INVESTOR_RISK
 
 if TYPE_CHECKING:
     from backend.features.companies.book import Company, CompanyBook
+    from backend.features.ventures.investor_pool import InvestorPool
+
+# Os investidores de fora compram a dívida da empresa como compram a ação dela
+INVESTOR_RISK = SHARE_INVESTOR_RISK
 
 # A nota e o adicional ao ano que ela paga
 type _Price = tuple[CreditGrade, Decimal]
+
+
+def _investor_sold(issuance: DebentureIssuanceDTO) -> Decimal:
+    """O que os investidores de fora já compraram da emissão."""
+    return sum(issuance.investor_sales.values(), Decimal(0))
+
+
+def _issuance_view(issuance: DebentureIssuanceDTO) -> CompanyDebentureIssuanceDTO:
+    investors = _investor_sold(issuance)
+    return CompanyDebentureIssuanceDTO(
+        asset_uuid=issuance.asset.asset_uuid,
+        issued_on=issuance.issued_on,
+        maturity_date=issuance.asset.maturity_date,
+        spread=issuance.asset.interest_rate,
+        volume=issuance.volume.quantize(CENT),
+        sold=issuance.sold.quantize(CENT),
+        sold_to_room=(issuance.sold - investors).quantize(CENT),
+        sold_to_investors=investors.quantize(CENT),
+    )
+
+
+def _sessions(issued_on: date, day: date) -> int:
+    """Os pregões de `issued_on` a `day`, os dois contados."""
+    return business_days_between(issued_on - timedelta(days=1), day)
 
 
 class DebtDesk(Protocol):
@@ -74,7 +113,9 @@ class DebtDesk(Protocol):
         volume: Decimal,
     ) -> None: ...
 
-    def reserve(self, asset_uuid: UUID, value: Decimal) -> None: ...
+    def reserve(
+        self, asset_uuid: UUID, value: Decimal, *, investors: bool = False
+    ) -> None: ...
 
     def rate_company(
         self,
@@ -84,8 +125,13 @@ class DebtDesk(Protocol):
     ) -> None: ...
 
     def default_company(
-        self, asset_uuids: Collection[UUID], *, debt: Decimal, cash: Decimal
-    ) -> tuple[Decimal, Decimal]: ...
+        self,
+        asset_uuids: Collection[UUID],
+        *,
+        debt: Decimal,
+        cash: Decimal,
+        investors: Decimal = ...,
+    ) -> tuple[Decimal, Decimal, Decimal]: ...
 
 
 @dataclass
@@ -96,6 +142,8 @@ class _Line:
     company_id: int
     # Tudo o que se vendeu dela, rendendo como um título só; nulo antes da primeira venda
     position: FixedIncomePosition | None = None
+    # A parte que os investidores de fora da sala compraram; nula antes da primeira compra
+    investors: FixedIncomePosition | None = None
     # O vencimento foi pago
     settled: bool = False
     # A empresa quebrou e os credores receberam
@@ -110,12 +158,77 @@ class _Line:
         return self.position.current_value if self.position else Decimal(0)
 
     @property
+    def investor_value(self) -> Decimal:
+        return self.investors.current_value if self.investors else Decimal(0)
+
+    @property
+    def investor_applied(self) -> Decimal:
+        return self.investors.total_applied if self.investors else Decimal(0)
+
+    def accrue(self, day: date) -> None:
+        for position in (self.position, self.investors):
+            if position is not None:
+                position.accrue(day)
+
+    def invest(self, asset: FixedIncomeAssetDTO, value: Decimal, day: date) -> None:
+        """Soma uma venda de `value` à dívida."""
+        self.position = _bought(self.position, asset, value, day)
+
+    @property
     def interest(self) -> Decimal:
         """O juro que a emissão somou desde a primeira venda."""
         position = self.position
         return (
             position.current_value - position.total_applied if position else Decimal(0)
         )
+
+
+def _bought(
+    position: FixedIncomePosition | None,
+    asset: FixedIncomeAssetDTO,
+    value: Decimal,
+    day: date,
+) -> FixedIncomePosition:
+    """A posição com uma compra de `value` em `day`: aberta por ela, se é a primeira."""
+    if position is None:
+        return FixedIncomePosition.open(asset, value, day)
+    position.invest(value)
+    return position
+
+
+def _replayed(
+    asset: FixedIncomeAssetDTO, sales: dict[date, Decimal], today: date
+) -> FixedIncomePosition | None:
+    """Refaz uma posição dia a dia, na ordem em que ela nasceu: o rendimento do dia e, depois,
+    o que se comprou nele."""
+    if not sales:
+        return None
+    day = min(sales)
+    position = FixedIncomePosition.open(asset, sales[day], day)
+    while (day := next_business_day(day)) <= today:
+        position.accrue(day)
+        if day in sales:
+            position.invest(sales[day])
+    return position
+
+
+def investor_demand(
+    grade: CreditGrade,
+    *,
+    volume: Decimal,
+    room_sold: Decimal,
+    bought: Decimal,
+    sessions: int,
+    elapsed: int,
+) -> Decimal:
+    """Quanto os investidores de fora compram de uma emissão no fechamento de hoje.
+
+    Eles levam, até o último pregão em que ela fica à venda, a parte da nota no que a sala
+    deixou (`volume` menos `room_sold`), em passos iguais a cada pregão: depois de `elapsed`
+    dos `sessions` pregões, a fração deles daquela parte. `bought` é o que já levaram."""
+    left_by_room = max(Decimal(0), volume - room_sold)
+    share = INVESTOR_DEBT_SHARE[grade] * min(elapsed, sessions) / max(1, sessions)
+    return max(Decimal(0), left_by_room * share - bought).quantize(CENT, ROUND_DOWN)
 
 
 def _cdi(day: date) -> Decimal:
@@ -132,9 +245,12 @@ class CompanyDebt:
         book: CompanyBook,
         desk: DebtDesk,
         fund_operators: Callable[[UUID], list[int]],
+        investor_pool: InvestorPool,
     ) -> None:
         self._book = book
         self._desk = desk
+        # O dinheiro dos investidores de fora da sala
+        self._pool = investor_pool
         self._engine = book.engine
         # Quem opera a gestora dona de uma conta
         self._fund_operators = fund_operators
@@ -159,18 +275,9 @@ class CompanyDebt:
         return line
 
     def _replay(self, line: _Line, issuance: DebentureIssuanceDTO, today: date) -> None:
-        """Refaz a dívida dia a dia, na ordem em que ela nasceu: o rendimento do dia e, depois,
-        o que se vendeu nele."""
-        sales = issuance.sales
-        if not sales:
-            return
-        day = min(sales)
-        position = FixedIncomePosition.open(issuance.asset, sales[day], day)
-        while (day := next_business_day(day)) <= today:
-            position.accrue(day)
-            if day in sales:
-                position.invest(sales[day])
-        line.position = position
+        """Refaz a dívida, e a parte dela dos investidores de fora, até hoje."""
+        line.position = _replayed(issuance.asset, issuance.sales, today)
+        line.investors = _replayed(issuance.asset, issuance.investor_sales, today)
 
     # =========================
     # Quanto a empresa deve
@@ -336,14 +443,7 @@ class CompanyDebt:
             available=available,
             spread=spread_of(DebentureKind.COMMON, grade),
             issuances=[
-                CompanyDebentureIssuanceDTO(
-                    asset_uuid=issuance.asset.asset_uuid,
-                    issued_on=issuance.issued_on,
-                    maturity_date=issuance.asset.maturity_date,
-                    spread=issuance.asset.interest_rate,
-                    volume=issuance.volume.quantize(CENT),
-                    sold=issuance.sold.quantize(CENT),
-                )
+                _issuance_view(issuance)
                 for issuance in issuances
                 # A que encerrou sem nenhuma venda não deve nada
                 if issuance.sold > 0 or issuance.closed_on is None
@@ -446,12 +546,7 @@ class CompanyDebt:
         if reason := self._refusal(line.company_id, client_id):
             raise ConflictError(reason)
         self._desk.reserve(asset.asset_uuid, value)
-        if line.position is None:
-            line.position = FixedIncomePosition.open(
-                asset, value, self._engine.current_date
-            )
-        else:
-            line.position.invest(value)
+        line.invest(asset, value, self._engine.current_date)
         company = self._book.market.by_id(line.company_id)
         self._engine.add_cash(
             company.account.client_id, value, CashflowEventType.COMPANY_DEBT_RAISED
@@ -495,8 +590,63 @@ class CompanyDebt:
 
     def _accrue(self, today: date) -> None:
         for line in self._lines.values():
-            if line.open and line.position is not None:
-                line.position.accrue(today)
+            if line.open:
+                line.accrue(today)
+
+    def on_close(self, today: date) -> None:
+        """Depois da sala, os investidores de fora compram a parte deles de cada emissão à
+        venda; as emissões do dia dividem o dinheiro livre deles."""
+        wanted: list[tuple[_Line, DebentureIssuanceDTO, Decimal]] = []
+        for line in self._lines.values():
+            issuance = self._issuance(line)
+            offered_until = issuance.asset.offered_until
+            if (
+                not line.open
+                or issuance.closed_on is not None
+                or offered_until is None
+                or today > offered_until
+            ):
+                continue
+            bought = _investor_sold(issuance)
+            demand = investor_demand(
+                issuance.grade,
+                volume=issuance.volume,
+                room_sold=issuance.sold - bought,
+                bought=bought,
+                sessions=_sessions(issuance.issued_on, offered_until),
+                elapsed=_sessions(issuance.issued_on, today),
+            )
+            demand = min(demand, issuance.volume - issuance.sold)
+            if demand >= MIN_AMOUNT:
+                wanted.append((line, issuance, demand))
+        if not wanted:
+            return
+        grants = self._pool.lend(INVESTOR_RISK, [demand for _, _, demand in wanted])
+        for (line, issuance, _), grant in zip(wanted, grants, strict=True):
+            value = grant.quotas * CENT
+            if value >= MIN_AMOUNT:
+                self._sell_to_investors(line, issuance.asset, value, grant, today)
+
+    def _sell_to_investors(
+        self,
+        line: _Line,
+        asset: FixedIncomeAssetDTO,
+        value: Decimal,
+        grant: QuotaGrant,
+        today: date,
+    ) -> None:
+        company = self._book.market.by_id(line.company_id)
+        with unit_of_work():
+            self._desk.reserve(asset.asset_uuid, value, investors=True)
+            self._pool.spend(grant.paid)
+            line.invest(asset, value, today)
+            line.investors = _bought(line.investors, asset, value, today)
+            self._engine.add_cash(
+                company.account.client_id,
+                value,
+                CashflowEventType.COMPANY_DEBT_RAISED,
+            )
+            self._book.record(company)
 
     def _due(self, line: _Line, today: date) -> bool:
         return redemption_date(self._issuance(line).asset.maturity_date) <= today
@@ -521,13 +671,13 @@ class CompanyDebt:
                 position.accrue(today)
                 in_wallets[asset_uuid] += position.current_value
                 payments += issuer_payment(broker.maturity_breakdown(position))
-        market = sum(
-            (
-                max(Decimal(0), line.value - in_wallets[asset_uuid]).quantize(CENT)
-                for asset_uuid, line in due.items()
-            ),
-            Decimal(0),
-        )
+        outside = {
+            asset_uuid: max(Decimal(0), line.value - in_wallets[asset_uuid]).quantize(
+                CENT
+            )
+            for asset_uuid, line in due.items()
+        }
+        market = sum(outside.values(), Decimal(0))
         client_id = company.account.client_id
         need = payments + market
         if self._engine.get_cash(client_id) < need:
@@ -541,6 +691,20 @@ class CompanyDebt:
             self._engine.add_cash(
                 client_id, -market, CashflowEventType.COMPANY_DEBT_PAID
             )
+        # A parte do mercado de fora que é dos investidores volta ao bolso deles
+        applied = sum((line.investor_applied for line in due.values()), Decimal(0))
+        if applied > 0:
+            self._pool.repaid(
+                INVESTOR_RISK,
+                applied,
+                sum(
+                    (
+                        min(line.investor_value.quantize(CENT), outside[asset_uuid])
+                        for asset_uuid, line in due.items()
+                    ),
+                    Decimal(0),
+                ),
+            )
         for line in due.values():
             line.settled = True
 
@@ -551,9 +715,15 @@ class CompanyDebt:
         lines = self._open_lines(company_id)
         if not lines:
             return Decimal(0), Decimal(0)
-        owed, paid = self._desk.default_company(
-            [line.asset_uuid for line in lines], debt=self.debt(company_id), cash=cash
+        owed, paid, to_investors = self._desk.default_company(
+            [line.asset_uuid for line in lines],
+            debt=self.debt(company_id),
+            cash=cash,
+            investors=sum((line.investor_value for line in lines), Decimal(0)),
         )
+        applied = sum((line.investor_applied for line in lines), Decimal(0))
+        if applied > 0:
+            self._pool.repaid(INVESTOR_RISK, applied, to_investors)
         for line in lines:
             line.defaulted = True
         return owed, paid

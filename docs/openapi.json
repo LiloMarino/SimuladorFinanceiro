@@ -31961,6 +31961,14 @@
           "sold": {
             "type": "string",
             "title": "Sold"
+          },
+          "sold_to_room": {
+            "type": "string",
+            "title": "Sold To Room"
+          },
+          "sold_to_investors": {
+            "type": "string",
+            "title": "Sold To Investors"
           }
         },
         "additionalProperties": false,
@@ -31971,7 +31979,9 @@
           "maturity_date",
           "spread",
           "volume",
-          "sold"
+          "sold",
+          "sold_to_room",
+          "sold_to_investors"
         ],
         "title": "CompanyDebentureIssuanceDTO",
         "description": "Uma emissão de debêntures da empresa."

@@ -96,6 +96,13 @@ def _prorata(owed: Decimal, cash: Decimal, total: Decimal) -> Decimal:
     return (owed * max(cash, Decimal(0)) / total).quantize(CENT, ROUND_DOWN)
 
 
+def _add_sale(
+    sales: dict[date, Decimal], day: date, value: Decimal
+) -> dict[date, Decimal]:
+    """O vendido por dia com `value` somado a `day`."""
+    return {**sales, day: sales.get(day, Decimal(0)) + value}
+
+
 def _stock_of(issuance: DebentureIssuanceDTO) -> int:
     """A ação de uma emissão de empresa da bolsa."""
     return required(issuance.stock_id)
@@ -280,8 +287,12 @@ class DebentureBook:
     ) -> None:
         self.reserve(asset.asset_uuid, value)
 
-    def reserve(self, asset_uuid: UUID, value: Decimal) -> None:
-        """Tira `value` do volume à venda, ou recusa a compra com uma exceção."""
+    def reserve(
+        self, asset_uuid: UUID, value: Decimal, *, investors: bool = False
+    ) -> None:
+        """Tira `value` do volume à venda, ou recusa a compra com uma exceção. Com
+        `investors`, quem compra são os investidores de fora da sala, que só compram da
+        empresa de um jogador."""
         issuance = self._issuances[asset_uuid]
         left = self.available(issuance)
         if left < MIN_AMOUNT:
@@ -295,13 +306,19 @@ class DebentureBook:
                 f"Restam {format_money(left)} nesta emissão."
             )
         today = self._engine.current_date
-        sales = None
+        sales = investor_sales = None
         if issuance.company_id is not None:
-            sold_today = issuance.sales.get(today, Decimal(0)) + value
-            sales = {**issuance.sales, today: sold_today}
+            sales = _add_sale(issuance.sales, today, value)
+            if investors:
+                investor_sales = _add_sale(issuance.investor_sales, today, value)
         with unit_of_work():
             if not repository.debenture.sell(
-                issuance.id, value, day=today, min_amount=MIN_AMOUNT, sales=sales
+                issuance.id,
+                value,
+                day=today,
+                min_amount=MIN_AMOUNT,
+                sales=sales,
+                investor_sales=investor_sales,
             ):
                 raise UnprocessableEntityError("Essa emissão esgotou.")
             self._issuances[asset_uuid] = issuance.model_copy(
@@ -309,6 +326,7 @@ class DebentureBook:
                     "sold": issuance.sold + value,
                     "closed_on": today if left - value < MIN_AMOUNT else None,
                     "sales": sales or {},
+                    "investor_sales": investor_sales or issuance.investor_sales,
                 }
             )
         self._changed()
@@ -356,12 +374,18 @@ class DebentureBook:
         self._marks.clear()
 
     def default_company(
-        self, asset_uuids: Collection[UUID], *, debt: Decimal, cash: Decimal
-    ) -> tuple[Decimal, Decimal]:
+        self,
+        asset_uuids: Collection[UUID],
+        *,
+        debt: Decimal,
+        cash: Decimal,
+        investors: Decimal = Decimal(0),
+    ) -> tuple[Decimal, Decimal, Decimal]:
         """A quebra da empresa de um jogador, no dia: os títulos em carteira viram crédito e
         cada credor recebe do `cash` a parte dele. O que a `debt` passa dos títulos é do
-        mercado de fora, credor como os outros. Devolve o devido e o pago, que a empresa tira
-        do caixa."""
+        mercado de fora, credor como os outros, e dele `investors` é o que os investidores
+        de fora da sala compraram na emissão. Devolve o devido, o pago, que a empresa tira
+        do caixa, e o que coube a esses investidores."""
         today = self._engine.current_date
         issuances = [self._issuances[asset_uuid] for asset_uuid in asset_uuids]
         repository.debenture.mark_defaulted([i.id for i in issuances], today)
@@ -376,7 +400,10 @@ class DebentureBook:
         held = sum((claim.owed for claim in claims), Decimal(0))
         market = max(Decimal(0), debt - held).quantize(CENT)
         owed = held + market
-        paid = _prorata(market, cash, owed) if market else Decimal(0)
+        investors = min(investors.quantize(CENT), market)
+        to_investors = _prorata(investors, cash, owed) if investors else Decimal(0)
+        rest = market - investors
+        paid = to_investors + (_prorata(rest, cash, owed) if rest else Decimal(0))
         # O devido e o recebido líquido por conta, para o aviso
         notices: dict[UUID, tuple[Decimal, Decimal]] = {}
         for claim in claims:
@@ -401,7 +428,7 @@ class DebentureBook:
             for recipient in audience:
                 notify("debenture_default", payload, to=recipient)
         self._changed()
-        return owed, paid
+        return owed, paid, to_investors
 
     def _listed(self) -> list[DebentureIssuanceDTO]:
         """As emissões das empresas da bolsa."""
