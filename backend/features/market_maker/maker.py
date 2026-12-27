@@ -26,7 +26,8 @@ class MarketMaker:
     """Formador de mercado de um papel, ação ou cota: refaz todo dia a escada de ordens em
     volta do valor justo por papel.
 
-    A venda sai do estoque do formador e a compra não tem limite. Cada nível entra pelo
+    A venda sai do estoque do formador e a compra não tem limite, salvo quando quem chama dá
+    um orçamento. Cada nível entra pelo
     motor de casamento: o que cruza com uma ordem já no livro executa ao preço do próprio
     nível, sempre dentro da faixa, e o que sobra fica em repouso.
     """
@@ -45,18 +46,27 @@ class MarketMaker:
         outstanding: Decimal,
         today: date,
         bid_ceiling: float | None = None,
+        bid_budget: Decimal | None = None,
     ) -> None:
         """Tira as ordens do formador e põe a escada nova, centrada em `fair_value`.
 
         Com `bid_ceiling`, só entram as compras abaixo dele: o formador nunca compra da
-        oferta do emissor, que vende a esse preço.
+        oferta do emissor, que vende a esse preço. Com `bid_budget`, as compras somam no
+        máximo esse valor, a começar pelo nível mais perto do valor justo.
         """
         self.withdraw(ticker)
         if fair_value <= 0:
             return
         account = self._accounts[ticker]
         side_quantity = float(outstanding) * DEPTH
-        bids = self._ladder(ticker, fair_value, side_quantity, OrderAction.BUY, today)
+        bids = self._ladder(
+            ticker,
+            fair_value,
+            side_quantity,
+            OrderAction.BUY,
+            today,
+            budget=None if bid_budget is None else float(bid_budget),
+        )
         if bid_ceiling is not None:
             bids = [bid for bid in bids if bid.price < bid_ceiling]
         self._submit(ticker, bids)
@@ -80,6 +90,7 @@ class MarketMaker:
         action: OrderAction,
         today: date,
         stock: int | None = None,
+        budget: float | None = None,
     ) -> list[LimitOrder]:
         sign = -1 if action == OrderAction.BUY else 1
         orders: list[LimitOrder] = []
@@ -88,6 +99,10 @@ class MarketMaker:
             if stock is not None:
                 quantity = min(quantity, stock)
                 stock -= quantity
+            price = round(fair_value * (1 + sign * BAND * level / LEVELS), 2)
+            if budget is not None and price > 0:
+                quantity = min(quantity, math.floor(budget / price))
+                budget -= max(quantity, 0) * price
             if quantity <= 0:
                 continue
             orders.append(
@@ -97,7 +112,7 @@ class MarketMaker:
                     size=Decimal(quantity),
                     action=action,
                     placed_on=today,
-                    price=round(fair_value * (1 + sign * BAND * level / LEVELS), 2),
+                    price=price,
                     fills_at_own_price=True,
                 )
             )

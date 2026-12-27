@@ -11,14 +11,11 @@ from backend.core.dto.fund import (
     FundAssemblyDTO,
     FundAssemblyFeeDTO,
     FundAssemblyMergeDTO,
-    FundAssemblyOptionDTO,
     FundAssemblyPanelDTO,
     FundAssemblyResultDTO,
     FundAssemblyRiskTypeDTO,
     FundAssemblyStance,
     FundAssemblyStatusDTO,
-    FundAssemblyTallyDTO,
-    FundAssemblyVoterDTO,
     FundMergeSideDTO,
 )
 from backend.core.dto.player import PlayerDTO
@@ -36,14 +33,13 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.utils import next_month_turn, ratio
 from backend.features.funds import headlines
 from backend.features.funds.fund_comanagers import operators_of
-from backend.features.market_maker.sessions import window_session
-from backend.features.ventures.assembly import (
-    ASSEMBLY_SESSIONS,
-    CONVENE_SHARE,
-    INVITE_SESSIONS,
-    REPLACE_MANAGER,
-)
+from backend.features.ventures.assembly import CONVENE_SHARE, REPLACE_MANAGER
 from backend.features.ventures.assembly import block_message as common_block_message
+from backend.features.ventures.assembly_views import (
+    option_dtos,
+    result_dto,
+    status_dto,
+)
 from backend.features.ventures.rules import (
     AgendaRules,
     AssemblyBlock,
@@ -132,21 +128,6 @@ def raises_fee(fund: Fund, management_fee: Decimal, performance_fee: Decimal) ->
     return (
         management_fee > terms.management_fee or performance_fee > terms.performance_fee
     )
-
-
-def stance_of(
-    player_id: int, manager_player_id: int | None, votes: Mapping[int, bool]
-) -> FundAssemblyStance:
-    """Para onde vão as cotas de um jogador: o gestor sempre contra, quem não votou abstém.
-
-    Sem `manager_player_id` (a pauta em que o gestor vota como qualquer cotista) vale só o voto.
-    """
-    if player_id == manager_player_id:
-        return "against"
-    vote = votes.get(player_id)
-    if vote is None:
-        return "abstain"
-    return "favor" if vote else "against"
 
 
 def fee_block(
@@ -542,19 +523,6 @@ class FundAssemblies:
         holdings = assemblies.holdings(fund)
         total = fund.account.quotas
         auto = self.auto_vote(fund)
-        options = []
-        for agenda in FundAssemblyAgenda:
-            block, next_allowed = assemblies.block_for(
-                fund, viewer, today, agenda, holdings
-            )
-            options.append(
-                FundAssemblyOptionDTO(
-                    agenda=agenda,
-                    can_convene=block is None,
-                    block=block,
-                    next_allowed_on=next_allowed,
-                )
-            )
         return FundAssemblyPanelDTO(
             current=[
                 self._status(
@@ -576,7 +544,7 @@ class FundAssemblies:
                 for assembly in reversed(fund.assembly_history)
                 if (result := _result(assembly, nicknames, partners)) is not None
             ],
-            options=options,
+            options=option_dtos(assemblies, fund, viewer, today, holdings),
             automatic_vote=(
                 _auto_dto(auto.quotas, auto, total) if auto.quotas > 0 else None
             ),
@@ -599,71 +567,29 @@ class FundAssemblies:
     ) -> FundAssemblyStatusDTO:
         agenda = assembly.agenda
         voting = assembly.status is FundAssemblyStatus.VOTING
-        manager_id = fund.terms.manager_player_id
-        operators = operators_of(fund)
-        votes = fund.assembly_votes.get(agenda, {})
         total = fund.account.quotas
-        assemblies = self.market.assemblies
-        current = assemblies.score(fund, agenda, holdings) if voting else None
         auto = self.auto_vote(fund) if voting and agenda in MANAGER_PROPOSALS else None
-        voters = (
-            sorted(
-                (
-                    FundAssemblyVoterDTO(
-                        player_id=player_id,
-                        nickname=nicknames.get(player_id, "?"),
-                        color=colors.get(player_id),
-                        quotas=quotas,
-                        share=ratio(quotas, total),
-                        stance=stance_of(
-                            player_id, None if agenda is MERGE else manager_id, votes
-                        ),
-                        is_manager=player_id == manager_id,
-                    )
-                    for player_id, quotas in holdings.items()
-                    if agenda in (REPLACE_MANAGER, MERGE) or player_id not in operators
-                ),
-                key=lambda voter: voter.quotas,
-                reverse=True,
-            )
-            if voting
-            else []
-        )
-        start = (
-            assembly.started_on
-            if voting and assembly.started_on
-            else assembly.called_on
+        common = status_dto(
+            self.market.assemblies,
+            fund,
+            assembly,
+            viewer,
+            today,
+            holdings,
+            nicknames,
+            colors,
+            excluded=() if agenda in (REPLACE_MANAGER, MERGE) else operators_of(fund),
+            # Na fusão o gestor vota como qualquer cotista
+            counts_against=None if agenda is MERGE else fund.terms.manager_player_id,
         )
         return FundAssemblyStatusDTO(
-            id=assembly.id,
-            agenda=agenda,
-            status=assembly.status,
-            convener_player_id=assembly.convener_player_id,
-            convener_nickname=nicknames.get(assembly.convener_player_id, "?"),
-            candidate_player_id=assembly.candidate_player_id,
-            candidate_nickname=_nickname(assembly.candidate_player_id, nicknames),
+            **dict(common),
             fee=_fee_dto(assembly),
             risk_type_change=_risk_type_dto(assembly),
             merge=merge,
-            called_on=assembly.called_on,
-            started_on=assembly.started_on,
-            ends_on=assembly.ends_on,
-            session=window_session(
-                start, today, ASSEMBLY_SESSIONS if voting else INVITE_SESSIONS
-            ),
-            sessions=ASSEMBLY_SESSIONS if voting else INVITE_SESSIONS,
-            tally=_tally_dto(current) if current else None,
-            voters=voters,
-            non_voting=current.non_voting if current else Decimal(0),
             bots=_auto_dto(auto.bots, auto, total) if auto else None,
             market=_auto_dto(auto.market, auto, total) if auto else None,
-            my_vote=votes.get(viewer.id),
-            can_vote=voting and assemblies.can_vote(fund, agenda, viewer, holdings),
         )
-
-
-def _nickname(player_id: int | None, nicknames: Mapping[int, str]) -> str | None:
-    return None if player_id is None else nicknames.get(player_id, "?")
 
 
 def _fee_dto(assembly: FundAssemblyDTO) -> FundAssemblyFeeDTO | None:
@@ -701,29 +627,14 @@ def _auto_dto(
     )
 
 
-def _tally_dto(result: Tally) -> FundAssemblyTallyDTO:
-    return FundAssemblyTallyDTO(
-        in_favor=result.in_favor,
-        against=result.against,
-        abstention=result.abstention,
-        total=result.total,
-        missing_to_win=result.missing_to_win,
-    )
-
-
 def _result(
     assembly: FundAssemblyDTO,
     nicknames: Mapping[int, str],
     partners: Mapping[int, tuple[str, str]],
 ) -> FundAssemblyResultDTO | None:
     """O resultado gravado de uma votação concluída."""
-    if (
-        assembly.started_on is None
-        or assembly.closed_on is None
-        or assembly.in_favor_quotas is None
-        or assembly.against_quotas is None
-        or assembly.abstention_quotas is None
-    ):
+    common = result_dto(assembly, nicknames)
+    if common is None:
         return None
     approved = assembly.status is FundAssemblyStatus.APPROVED
     partner = (
@@ -733,28 +644,11 @@ def _result(
     )
     effective_on = None
     if approved and assembly.agenda is FEE:
-        effective_on = next_month_turn(assembly.closed_on)
+        effective_on = next_month_turn(common.closed_on)
     elif approved and assembly.agenda is RISK:
-        effective_on = assembly.closed_on
+        effective_on = common.closed_on
     return FundAssemblyResultDTO(
-        id=assembly.id,
-        agenda=assembly.agenda,
-        status=assembly.status,
-        convener_nickname=nicknames.get(assembly.convener_player_id, "?"),
-        candidate_nickname=_nickname(assembly.candidate_player_id, nicknames),
-        previous_manager_nickname=nicknames.get(
-            assembly.previous_manager_player_id, "?"
-        ),
-        started_on=assembly.started_on,
-        closed_on=assembly.closed_on,
-        tally=_tally_dto(
-            Tally(
-                in_favor=assembly.in_favor_quotas,
-                against=assembly.against_quotas,
-                abstention=assembly.abstention_quotas,
-                non_voting=Decimal(0),
-            )
-        ),
+        **dict(common),
         fee=_fee_dto(assembly),
         risk_type_change=_risk_type_dto(assembly),
         effective_on=effective_on,

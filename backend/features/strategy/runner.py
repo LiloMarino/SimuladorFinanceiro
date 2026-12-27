@@ -36,6 +36,7 @@ from backend.core.dto.strategy import (
     ThermometerViewDTO,
 )
 from backend.core.enum import (
+    AssetClass,
     FixedIncomeType,
     IndicatorSeries,
     OrderAction,
@@ -415,9 +416,9 @@ class StrategyRunner:
         """O que a estratégia olha em `ticker`, ou os erros dos parâmetros."""
         cls = get_strategy(key)
         merged = self._with_defaults(cls, params, today)
-        errors = cls.validate(merged, set(self._engine.stocks))
+        errors = cls.validate(merged, set(self._universe()))
         needed = cls.needed_days(merged)
-        if errors or ticker not in self._engine.stocks:
+        if errors or ticker not in self._universe():
             return SignalDTO(
                 errors=errors,
                 lines=[],
@@ -448,7 +449,7 @@ class StrategyRunner:
         """O ranking ou a alocação da estratégia sobre a carteira da conta hoje, sem executar nada."""
         cls = get_strategy(key)
         merged = self._with_defaults(cls, params, today)
-        errors = cls.validate(merged, set(self._engine.stocks))
+        errors = cls.validate(merged, set(self._universe()))
         if errors or cls.view_kind not in (
             StrategyView.RANKING,
             StrategyView.ALLOCATION,
@@ -511,7 +512,7 @@ class StrategyRunner:
             government_enabled=self._government_enabled,
         )
         resolved = self._with_defaults(cls, params, today)
-        errors = cls.validate(resolved, set(self._engine.stocks))
+        errors = cls.validate(resolved, set(self._universe()))
         if errors:
             raise UnprocessableEntityError(" ".join(errors.values()))
         resolved = self._account_params(account, resolved)
@@ -1110,6 +1111,15 @@ class StrategyRunner:
     # Contexto
     # =========================
 
+    def _universe(self) -> list[str]:
+        """Os papéis que as estratégias enxergam, na ordem do catálogo: a ação de banco fica de
+        fora delas e é comprada à mão."""
+        return [
+            ticker
+            for ticker, stock in self._engine.stocks.items()
+            if stock.asset_class is not AssetClass.BANK
+        ]
+
     def _account_market(self, market: _Market, account: StrategyAccount) -> _Market:
         """O mercado que a conta enxerga: a gestora não negocia cota de gestora."""
         if account.fund_id is None:
@@ -1128,7 +1138,7 @@ class StrategyRunner:
     def _market(self, today: date, account: StrategyAccount | None = None) -> _Market:
         engine = self._engine
         quotes: dict[str, Quote] = {}
-        for ticker in engine.stocks:
+        for ticker in self._universe():
             candle = engine.matching_engine.market_data.get_last(ticker)
             if candle is None:
                 continue

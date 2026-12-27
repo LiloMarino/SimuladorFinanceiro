@@ -346,7 +346,25 @@ A retirada é um dividendo, pago por ação e sem imposto.
 
 ## Ações, aporte e quebra
 
-O banco emite ações ao patrimônio por ação: R$ 100 na fundação e o do dia no aporte. Só se emitem ações inteiras, e o troco fica no banco. A ação não é negociada na bolsa.
+O banco emite ações ao patrimônio por ação: R$ 100 na fundação e o do dia no aporte. Só se emitem ações inteiras, e o troco fica no banco. Até o dono abrir o capital, a ação não é negociada.
+
+### A ação na bolsa
+
+A oferta de abertura, a emissão e a recompra seguem os prazos e os tamanhos das [gestoras](gestoras.md). O que muda é o preço de referência, o teto da recompra e quem de fora compra.
+
+**Preço.** O preço de referência é o patrimônio por ação vezes (1 + prêmio), arredondado ao centavo, e o prêmio é 2 x (ROE ao ano − SELIC), limitado a 20% para cada lado. O ROE ao ano é o lucro dos últimos meses fechados (até 12) dividido pelo patrimônio médio deles, vezes 12, dividido pelo número de meses. Ex.: R$ 1.000 de lucro em 6 meses sobre um patrimônio médio de R$ 10.000 dá 1.000 ÷ 10.000 x 12 ÷ 6 = 20% ao ano. Com a SELIC em 12%, o prêmio é 16%, e um patrimônio por ação de R$ 100 dá referência de R$ 116.
+
+**Público de fora.** O banco alcança o [dinheiro dos investidores](gestoras.md#o-dinheiro-dos-investidores) dos grupos que uma gestora Multimercado alcança: quem busca crescimento e quem busca renda em qualquer tipo. O dinheiro é um só: o que os bancos aplicam sai do livre das gestoras. O formador de mercado nunca compra sem dinheiro para pagar uma ação nova de banco, mesmo com a regra do dinheiro dos investidores desligada nas gestoras e em partida sem gestoras. Com mais de um banco na bolsa, o dinheiro livre que as ordens de compra usam se divide entre eles.
+
+Na sobra de uma emissão, cada grupo pede:
+
+> ações = sobra x parte do grupo no dinheiro x (prêmio ÷ 20%, até 1)
+
+Ex.: com a SELIC em 8% (metade do dinheiro para cada público), 100 ações na sobra e prêmio de 10%, quem busca crescimento pede 100 x 50% x 50% = 25 ações e quem busca renda em qualquer tipo pede 100 x 25% x 50% = 12,5. O formador de mercado compra 37, se o dinheiro alcançar. Com prêmio zero ou negativo, ele não compra.
+
+**Recompra.** O banco gasta no máximo o menor entre o patrimônio acima de 10,5% do ativo ponderado e o caixa além do guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias. Uma recompra aberta que deixa de caber é cancelada no fechamento do pregão.
+
+**Troca de dono.** A assembleia segue a votação da [troca de gestor](gestoras.md): 10% das ações para convocar, 5 pregões, maioria das ações que votaram e 3 meses entre duas. Só o dono muda: o plano, os empréstimos, os títulos e o caixa do banco ficam como estão. O banco deixa de emprestar ao novo dono, à gestora e à equipe dele.
 
 O banco quebra quando falta caixa para um pagamento, quando vence o prazo para voltar a 8% de Basileia ou quando o patrimônio fica negativo. O caixa nunca fica negativo: antes de desistir de um pagamento, o banco cancela as ordens abertas de recompra das cotas dele e usa o dinheiro reservado nelas. A ação sai a zero, e a perda entra no [imposto de renda](../referencia/impostos.md#bancos) do dono como uma venda a zero.
 
@@ -358,7 +376,7 @@ $$
 \text{fração} = \min\left(1,\ \frac{\text{caixa} + 80\% \times \text{crédito em dia} + \text{atrasado recuperável}}{\text{tudo o que o banco deve a quem aplicou}}\right)
 $$
 
-Cada conta recebe do FGC até R$ 250 mil e, do rateio, a fração do que passar disso. O dono recebe a fração de tudo. O FGC ocupa o lugar de quem ele pagou e fica com a parte do rateio que caberia à quantia garantida. O público recebe a fração do que tinha aplicado. O exemplo está em [O FGC cobre](../como-usar/bancos.md#o-fgc-cobre).
+Cada conta recebe do FGC até R$ 250 mil e, do rateio, a fração do que passar disso. Quem é dono no dia da quebra recebe a fração de tudo. O FGC ocupa o lugar de quem ele pagou e fica com a parte do rateio que caberia à quantia garantida. O público recebe a fração do que tinha aplicado. O exemplo está em [O FGC cobre](../como-usar/bancos.md#o-fgc-cobre).
 
 ## Bancos de bot
 

@@ -13753,6 +13753,1021 @@
         }
       }
     },
+    "/api/banks/{bank_id}/shares": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Ver as ações de um banco",
+        "description": "O preço com a conta do prêmio (patrimônio por ação, retorno sobre o patrimônio e SELIC), quem tem as ações e a oferta, a emissão e a recompra em curso. Qualquer jogador da partida consulta.",
+        "operationId": "get_bank_shares_api_banks__bank_id__shares_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankSharesDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/offer": {
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Abrir o capital do banco",
+        "description": "O dono põe ações novas à venda ao patrimônio por ação do dia, por 5 pregões. Abre uma vez só.",
+        "operationId": "open_bank_offer_api_banks__bank_id__offer_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundOfferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankSharesDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Encerrar a oferta do banco",
+        "description": "O que não vendeu não é emitido. Só o dono.",
+        "operationId": "close_bank_offer_api_banks__bank_id__offer_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/offer/preview": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Prever a abertura de capital",
+        "description": "O que entra no caixa, o que o formador de mercado subscreve, o controle do dono e a Basileia depois. Só o dono consulta; não altera nada.",
+        "operationId": "preview_bank_offer_api_banks__bank_id__offer_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          },
+          {
+            "name": "quotas",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Quotas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankOfferPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/issuance": {
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Emitir ações",
+        "description": "Ações novas ao patrimônio por ação do dia: os acionistas compram primeiro e a sobra abre a todos. Só o dono.",
+        "operationId": "announce_bank_issuance_api_banks__bank_id__issuance_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundIssuanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundIssuanceDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/issuance/preview": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Prever uma emissão de ações",
+        "description": "O que entra no caixa, o controle do dono, a Basileia depois e quanto o público de fora compra da sobra. Só o dono consulta; não altera nada.",
+        "operationId": "preview_bank_issuance_api_banks__bank_id__issuance_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          },
+          {
+            "name": "quotas",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Quotas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankIssuancePreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/issuance/subscriptions": {
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Comprar ações com preferência",
+        "description": "O acionista compra dentro do direito que resta, ao preço fixo do anúncio, com o caixa pessoal.",
+        "operationId": "subscribe_bank_issuance_api_banks__bank_id__issuance_subscriptions_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundIssuanceSubscriptionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/issuance/subscription-preview": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Prever a compra na preferência",
+        "description": "O custo, o teto que o caixa paga e a parte de quem consulta depois; não altera nada.",
+        "operationId": "preview_bank_subscription_api_banks__bank_id__issuance_subscription_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          },
+          {
+            "name": "quotas",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Quotas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundIssuanceSubscriptionPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/buyback": {
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Abrir uma recompra de ações",
+        "description": "Uma ordem de compra do banco no livro; as ações compradas deixam de existir. O gasto cabe no capital acima da Basileia mínima e no caixa além do guardado. Só o dono.",
+        "operationId": "open_bank_buyback_api_banks__bank_id__buyback_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundBuybackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundBuybackDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Cancelar a recompra",
+        "description": "O caixa reservado volta; o que já foi comprado segue queimado. Só o dono.",
+        "operationId": "cancel_bank_buyback_api_banks__bank_id__buyback_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/buyback/preview": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Prever uma recompra de ações",
+        "description": "O custo ao preço máximo, o quanto o banco pode gastar, a Basileia depois e o controle do dono. Só o dono consulta; não altera nada.",
+        "operationId": "preview_bank_buyback_api_banks__bank_id__buyback_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          },
+          {
+            "name": "quantity",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Quantity"
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Max Price"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankBuybackPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/assembly": {
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Convocar a assembleia de troca de dono",
+        "description": "Quem tem 10% ou mais das ações convoca, indicando a si mesmo ou um aliado jogador para o comando. Quem já tem um banco não pode ser indicado. Indicado o próprio convocador, a votação abre já por 5 pregões; um aliado tem 5 pregões para aceitar. Uma assembleia a cada 3 meses por banco.",
+        "operationId": "convene_bank_assembly_api_banks__bank_id__assembly_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundAssemblyConveneRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Cancelar o convite da assembleia de um banco",
+        "description": "Quem convocou cancela o convite que o aliado ainda não respondeu. O cancelamento não conta no intervalo entre assembleias.",
+        "operationId": "cancel_bank_assembly_api_banks__bank_id__assembly_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/assembly/acceptance": {
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Aceitar o convite da assembleia de um banco",
+        "description": "O aliado indicado aceita e a votação abre, com quem convocou a favor. Quem já tem um banco não assume outro.",
+        "operationId": "accept_bank_assembly_invite_api_banks__bank_id__assembly_acceptance_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/assembly/refusal": {
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Recusar o convite da assembleia de um banco",
+        "description": "O aliado indicado recusa e a assembleia se encerra, sem contar no intervalo entre assembleias.",
+        "operationId": "refuse_bank_assembly_invite_api_banks__bank_id__assembly_refusal_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/assembly/vote": {
+      "put": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Votar na assembleia de um banco",
+        "description": "O acionista vota a favor ou contra a troca de dono, e muda o voto até o fim da votação. O peso é o das ações dele no fechamento do último pregão. O dono não vota e as ações dele contam contra.",
+        "operationId": "vote_bank_assembly_api_banks__bank_id__assembly_vote_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundAssemblyVoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/strategies": {
       "get": {
         "tags": [
@@ -22107,6 +23122,158 @@
         "title": "BankBreakReason",
         "description": "Por que o banco quebrou."
       },
+      "BankBuybackPreviewDTO": {
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "max_price": {
+            "type": "string",
+            "title": "Max Price"
+          },
+          "nav": {
+            "type": "string",
+            "title": "Nav"
+          },
+          "premium": {
+            "type": "string",
+            "title": "Premium"
+          },
+          "cost": {
+            "type": "string",
+            "title": "Cost"
+          },
+          "premium_cost": {
+            "type": "string",
+            "title": "Premium Cost"
+          },
+          "cash_after": {
+            "type": "string",
+            "title": "Cash After"
+          },
+          "cash_enough": {
+            "type": "boolean",
+            "title": "Cash Enough"
+          },
+          "nav_after": {
+            "type": "string",
+            "title": "Nav After"
+          },
+          "total_after": {
+            "type": "string",
+            "title": "Total After"
+          },
+          "share_now": {
+            "type": "string",
+            "title": "Share Now"
+          },
+          "share_after": {
+            "type": "string",
+            "title": "Share After"
+          },
+          "keeps_control_after": {
+            "type": "boolean",
+            "title": "Keeps Control After"
+          },
+          "basel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel"
+          },
+          "basel_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel After"
+          },
+          "room": {
+            "type": "string",
+            "title": "Room"
+          },
+          "within_room": {
+            "type": "boolean",
+            "title": "Within Room"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quantity",
+          "max_price",
+          "nav",
+          "premium",
+          "cost",
+          "premium_cost",
+          "cash_after",
+          "cash_enough",
+          "nav_after",
+          "total_after",
+          "share_now",
+          "share_after",
+          "keeps_control_after",
+          "basel",
+          "basel_after",
+          "room",
+          "within_room"
+        ],
+        "title": "BankBuybackPreviewDTO",
+        "description": "O que uma recompra do banco faz, com a Basileia depois e o quanto ele pode gastar."
+      },
+      "BankBuybackPreviewEventDTO": {
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "max_price": {
+            "type": "string",
+            "title": "Max Price"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BankBuybackPreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quantity",
+          "max_price",
+          "preview",
+          "refused"
+        ],
+        "title": "BankBuybackPreviewEventDTO",
+        "description": "A prévia da recompra do banco recalculada para o último pedido do dono."
+      },
       "BankCaptureDTO-Input": {
         "properties": {
           "enabled": {
@@ -22639,6 +23806,148 @@
         "title": "BankHistoryDTO",
         "description": "Os meses fechados de um banco e o retorno sobre o patrimônio deles."
       },
+      "BankIssuancePreviewDTO": {
+        "properties": {
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "raised": {
+            "type": "string",
+            "title": "Raised"
+          },
+          "commission": {
+            "type": "string",
+            "title": "Commission"
+          },
+          "total_after": {
+            "type": "string",
+            "title": "Total After"
+          },
+          "limit": {
+            "type": "string",
+            "title": "Limit"
+          },
+          "share_now": {
+            "type": "string",
+            "title": "Share Now"
+          },
+          "share_if_skip": {
+            "type": "string",
+            "title": "Share If Skip"
+          },
+          "keeps_control_if_skip": {
+            "type": "boolean",
+            "title": "Keeps Control If Skip"
+          },
+          "share_if_buy": {
+            "type": "string",
+            "title": "Share If Buy"
+          },
+          "keeps_control_if_buy": {
+            "type": "boolean",
+            "title": "Keeps Control If Buy"
+          },
+          "manager_rights": {
+            "type": "string",
+            "title": "Manager Rights"
+          },
+          "manager_cost": {
+            "type": "string",
+            "title": "Manager Cost"
+          },
+          "basel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel"
+          },
+          "basel_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel After"
+          },
+          "public_quotas": {
+            "type": "string",
+            "title": "Public Quotas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "price",
+          "raised",
+          "commission",
+          "total_after",
+          "limit",
+          "share_now",
+          "share_if_skip",
+          "keeps_control_if_skip",
+          "share_if_buy",
+          "keeps_control_if_buy",
+          "manager_rights",
+          "manager_cost",
+          "basel",
+          "basel_after",
+          "public_quotas"
+        ],
+        "title": "BankIssuancePreviewDTO",
+        "description": "O que uma emissão do banco faz, com a Basileia depois e a procura do público de fora."
+      },
+      "BankIssuancePreviewEventDTO": {
+        "properties": {
+          "quotas": {
+            "type": "integer",
+            "title": "Quotas"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BankIssuancePreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "preview",
+          "refused"
+        ],
+        "title": "BankIssuancePreviewEventDTO",
+        "description": "A prévia da emissão do banco recalculada para o último pedido do dono."
+      },
       "BankIssuanceViewDTO": {
         "properties": {
           "product": {
@@ -22971,6 +24280,140 @@
         ],
         "title": "BankMonthTotalsDTO",
         "description": "O que o mês corrente já somou."
+      },
+      "BankOfferPreviewDTO": {
+        "properties": {
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "raised": {
+            "type": "string",
+            "title": "Raised"
+          },
+          "commission": {
+            "type": "string",
+            "title": "Commission"
+          },
+          "maker_quotas": {
+            "type": "string",
+            "title": "Maker Quotas"
+          },
+          "maker_raised": {
+            "type": "string",
+            "title": "Maker Raised"
+          },
+          "total_after": {
+            "type": "string",
+            "title": "Total After"
+          },
+          "share_now": {
+            "type": "string",
+            "title": "Share Now"
+          },
+          "share_after": {
+            "type": "string",
+            "title": "Share After"
+          },
+          "keeps_control_after": {
+            "type": "boolean",
+            "title": "Keeps Control After"
+          },
+          "basel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel"
+          },
+          "basel_on_opening": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel On Opening"
+          },
+          "basel_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel After"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "price",
+          "raised",
+          "commission",
+          "maker_quotas",
+          "maker_raised",
+          "total_after",
+          "share_now",
+          "share_after",
+          "keeps_control_after",
+          "basel",
+          "basel_on_opening",
+          "basel_after"
+        ],
+        "title": "BankOfferPreviewDTO",
+        "description": "O que abrir o capital com `quotas` ações novas faz."
+      },
+      "BankOfferPreviewEventDTO": {
+        "properties": {
+          "quotas": {
+            "type": "integer",
+            "title": "Quotas"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BankOfferPreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "preview",
+          "refused"
+        ],
+        "title": "BankOfferPreviewEventDTO",
+        "description": "A prévia da abertura de capital recalculada para o último pedido do dono do banco."
       },
       "BankPanelDTO": {
         "properties": {
@@ -23557,6 +25000,357 @@
         ],
         "title": "BankRoomDTO",
         "description": "Os bancos da sala e o que vale para quem consulta fundar um."
+      },
+      "BankShareRulesDTO": {
+        "properties": {
+          "offer_sessions": {
+            "type": "integer",
+            "title": "Offer Sessions"
+          },
+          "preference_sessions": {
+            "type": "integer",
+            "title": "Preference Sessions"
+          },
+          "leftover_sessions": {
+            "type": "integer",
+            "title": "Leftover Sessions"
+          },
+          "premium_factor": {
+            "type": "string",
+            "title": "Premium Factor"
+          },
+          "premium_limit": {
+            "type": "string",
+            "title": "Premium Limit"
+          },
+          "premium_min_months": {
+            "type": "integer",
+            "title": "Premium Min Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "offer_sessions",
+          "preference_sessions",
+          "leftover_sessions",
+          "premium_factor",
+          "premium_limit",
+          "premium_min_months"
+        ],
+        "title": "BankShareRulesDTO",
+        "description": "Os prazos da venda de ações e os números da conta do preço, que a tela explica."
+      },
+      "BankSharesDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owner_player_id": {
+            "type": "integer",
+            "title": "Owner Player Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "frozen_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen Until"
+          },
+          "basel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel"
+          },
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
+          },
+          "nav": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nav"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "reference_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Price"
+          },
+          "contribution_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contribution Price"
+          },
+          "contribution_step": {
+            "type": "string",
+            "title": "Contribution Step"
+          },
+          "roe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roe"
+          },
+          "roe_months": {
+            "type": "integer",
+            "title": "Roe Months"
+          },
+          "selic": {
+            "type": "string",
+            "title": "Selic"
+          },
+          "premium": {
+            "type": "string",
+            "title": "Premium"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/BankShareRulesDTO"
+          },
+          "holders": {
+            "items": {
+              "$ref": "#/components/schemas/FundHolderDTO"
+            },
+            "type": "array",
+            "title": "Holders"
+          },
+          "my_quotas": {
+            "type": "string",
+            "title": "My Quotas"
+          },
+          "listed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listed On"
+          },
+          "offer_quotas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Quotas"
+          },
+          "offer_sold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Sold"
+          },
+          "offer_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Price"
+          },
+          "offer_raised": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Raised"
+          },
+          "offer_session": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Session"
+          },
+          "offer_ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Ends On"
+          },
+          "offer_closed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Closed On"
+          },
+          "offer_buyers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FundOfferBuyerDTO"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Buyers"
+          },
+          "issuance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundIssuanceStatusDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buyback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundBuybackDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buyback_room": {
+            "type": "string",
+            "title": "Buyback Room"
+          },
+          "investor_money": {
+            "$ref": "#/components/schemas/FundInvestorMoneyDTO"
+          },
+          "assembly": {
+            "$ref": "#/components/schemas/VentureAssemblyPanelDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ticker",
+          "name",
+          "owner_player_id",
+          "owner",
+          "frozen_until",
+          "basel",
+          "quotas",
+          "nav",
+          "price",
+          "reference_price",
+          "contribution_price",
+          "contribution_step",
+          "roe",
+          "roe_months",
+          "selic",
+          "premium",
+          "rules",
+          "holders",
+          "my_quotas",
+          "listed_on",
+          "offer_quotas",
+          "offer_sold",
+          "offer_price",
+          "offer_raised",
+          "offer_session",
+          "offer_ends_on",
+          "offer_closed_on",
+          "offer_buyers",
+          "issuance",
+          "buyback",
+          "buyback_room",
+          "investor_money",
+          "assembly"
+        ],
+        "title": "BankSharesDTO",
+        "description": "As ações de um banco como quem consulta as vê."
       },
       "BankSummaryDTO": {
         "properties": {
@@ -26071,6 +27865,10 @@
           "SPLIT_FRACTION_SALE",
           "FUND_SUBSCRIPTION",
           "FUND_BUYBACK",
+          "BANK_OFFER_PROCEEDS",
+          "BANK_MAKER_SUBSCRIPTION",
+          "BANK_SUBSCRIPTION",
+          "BANK_BUYBACK",
           "DEBUG_DEPOSIT",
           "DEBUG_WITHDRAW",
           "SOVEREIGN_FUND_CONTRIBUTION",
@@ -32911,43 +34709,12 @@
       },
       "FundAssemblyPanelDTO": {
         "properties": {
-          "current": {
-            "items": {
-              "$ref": "#/components/schemas/FundAssemblyStatusDTO"
-            },
-            "type": "array",
-            "title": "Current"
-          },
-          "history": {
-            "items": {
-              "$ref": "#/components/schemas/FundAssemblyResultDTO"
-            },
-            "type": "array",
-            "title": "History"
-          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/FundAssemblyOptionDTO"
             },
             "type": "array",
             "title": "Options"
-          },
-          "automatic_vote": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FundAssemblyAutoVoteDTO"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "merge_partners": {
-            "items": {
-              "$ref": "#/components/schemas/FundMergeSideDTO"
-            },
-            "type": "array",
-            "title": "Merge Partners"
           },
           "convene_quotas": {
             "type": "string",
@@ -32968,19 +34735,50 @@
               }
             ],
             "title": "Blocked Founding Until"
+          },
+          "current": {
+            "items": {
+              "$ref": "#/components/schemas/FundAssemblyStatusDTO"
+            },
+            "type": "array",
+            "title": "Current"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/FundAssemblyResultDTO"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "automatic_vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundAssemblyAutoVoteDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "merge_partners": {
+            "items": {
+              "$ref": "#/components/schemas/FundMergeSideDTO"
+            },
+            "type": "array",
+            "title": "Merge Partners"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "current",
-          "history",
           "options",
-          "automatic_vote",
-          "merge_partners",
           "convene_quotas",
           "my_quotas",
-          "blocked_founding_until"
+          "blocked_founding_until",
+          "current",
+          "history",
+          "automatic_vote",
+          "merge_partners"
         ],
         "title": "FundAssemblyPanelDTO",
         "description": "A seção Assembleia da página da gestora: as votações em andamento (uma por pauta), o histórico e as pautas que quem consulta pode convocar."
@@ -33121,7 +34919,7 @@
           "merge_shortfall"
         ],
         "title": "FundAssemblyResultDTO",
-        "description": "O resultado de uma votação concluída."
+        "description": "O resultado de uma votação da gestora."
       },
       "FundAssemblyRiskTypeDTO": {
         "properties": {
@@ -33207,36 +35005,6 @@
             ],
             "title": "Candidate Nickname"
           },
-          "fee": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FundAssemblyFeeDTO"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "risk_type_change": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FundAssemblyRiskTypeDTO"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "merge": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FundAssemblyMergeDTO"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "called_on": {
             "type": "string",
             "format": "date",
@@ -33288,6 +35056,51 @@
             "type": "string",
             "title": "Non Voting"
           },
+          "my_vote": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Vote"
+          },
+          "can_vote": {
+            "type": "boolean",
+            "title": "Can Vote"
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundAssemblyFeeDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_type_change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundAssemblyRiskTypeDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "merge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundAssemblyMergeDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "bots": {
             "anyOf": [
               {
@@ -33307,21 +35120,6 @@
                 "type": "null"
               }
             ]
-          },
-          "my_vote": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "My Vote"
-          },
-          "can_vote": {
-            "type": "boolean",
-            "title": "Can Vote"
           }
         },
         "additionalProperties": false,
@@ -33334,9 +35132,6 @@
           "convener_nickname",
           "candidate_player_id",
           "candidate_nickname",
-          "fee",
-          "risk_type_change",
-          "merge",
           "called_on",
           "started_on",
           "ends_on",
@@ -33345,13 +35140,16 @@
           "tally",
           "voters",
           "non_voting",
-          "bots",
-          "market",
           "my_vote",
-          "can_vote"
+          "can_vote",
+          "fee",
+          "risk_type_change",
+          "merge",
+          "bots",
+          "market"
         ],
         "title": "FundAssemblyStatusDTO",
-        "description": "A assembleia em andamento como quem consulta a vê."
+        "description": "A assembleia da gestora, com o que as pautas dela levam a voto."
       },
       "FundAssemblyTallyDTO": {
         "properties": {
@@ -35784,6 +37582,10 @@
             },
             "type": "array",
             "title": "Groups"
+          },
+          "bank_shares": {
+            "type": "boolean",
+            "title": "Bank Shares"
           }
         },
         "additionalProperties": false,
@@ -35792,7 +37594,8 @@
           "total",
           "free",
           "offer_quotas_covered",
-          "groups"
+          "groups",
+          "bank_shares"
         ],
         "title": "FundInvestorMoneyDTO",
         "description": "O dinheiro dos investidores como a tela o mostra antes de emitir ou de abrir a oferta."
@@ -36011,7 +37814,7 @@
           "estimate"
         ],
         "title": "FundIssuancePreviewDTO",
-        "description": "O que uma emissão de `quotas` cotas faz, antes de o gestor anunciar."
+        "description": "O que uma emissão da gestora faz, antes de o gestor anunciar."
       },
       "FundIssuancePreviewEventDTO": {
         "properties": {
@@ -49770,6 +51573,8 @@
           "SELIC_MEETING",
           "FUND_ASSEMBLY_INVITE",
           "FUND_ASSEMBLY_VOTE",
+          "BANK_ASSEMBLY_INVITE",
+          "BANK_ASSEMBLY_VOTE",
           "COMANAGER_INVITE",
           "DIRECTED_ISSUANCE_OFFER",
           "FUND_DISTRIBUTION_SHORT_CASH"
@@ -53910,6 +55715,21 @@
           "bank_update": {
             "$ref": "#/components/schemas/BankPanelDTO"
           },
+          "bank_shares_update": {
+            "$ref": "#/components/schemas/BankSharesDTO"
+          },
+          "bank_offer_preview": {
+            "$ref": "#/components/schemas/BankOfferPreviewEventDTO"
+          },
+          "bank_issuance_preview": {
+            "$ref": "#/components/schemas/BankIssuancePreviewEventDTO"
+          },
+          "bank_subscription_preview": {
+            "$ref": "#/components/schemas/FundSubscriptionPreviewEventDTO"
+          },
+          "bank_buyback_preview": {
+            "$ref": "#/components/schemas/BankBuybackPreviewEventDTO"
+          },
           "fund_accounts_update": {
             "$ref": "#/components/schemas/FundAccountsUpdateEventDTO"
           },
@@ -54231,6 +56051,11 @@
           "statement_update",
           "banks_list_update",
           "bank_update",
+          "bank_shares_update",
+          "bank_offer_preview",
+          "bank_issuance_preview",
+          "bank_subscription_preview",
+          "bank_buyback_preview",
           "fund_accounts_update",
           "funds_list_update",
           "fund_offers_update",
@@ -64928,6 +66753,257 @@
           "score"
         ],
         "title": "ValueScoreDTO"
+      },
+      "VentureAssemblyPanelDTO": {
+        "properties": {
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/FundAssemblyOptionDTO"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "convene_quotas": {
+            "type": "string",
+            "title": "Convene Quotas"
+          },
+          "my_quotas": {
+            "type": "string",
+            "title": "My Quotas"
+          },
+          "blocked_founding_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Founding Until"
+          },
+          "current": {
+            "items": {
+              "$ref": "#/components/schemas/VentureAssemblyStatusDTO"
+            },
+            "type": "array",
+            "title": "Current"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/VentureAssemblyResultDTO"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "options",
+          "convene_quotas",
+          "my_quotas",
+          "blocked_founding_until",
+          "current",
+          "history"
+        ],
+        "title": "VentureAssemblyPanelDTO",
+        "description": "A seção Assembleia de quem só tem a troca de comando: a votação em andamento e o histórico."
+      },
+      "VentureAssemblyResultDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "agenda": {
+            "$ref": "#/components/schemas/FundAssemblyAgenda"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FundAssemblyStatus"
+          },
+          "convener_nickname": {
+            "type": "string",
+            "title": "Convener Nickname"
+          },
+          "candidate_nickname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Nickname"
+          },
+          "previous_manager_nickname": {
+            "type": "string",
+            "title": "Previous Manager Nickname"
+          },
+          "started_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Started On"
+          },
+          "closed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Closed On"
+          },
+          "tally": {
+            "$ref": "#/components/schemas/FundAssemblyTallyDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "agenda",
+          "status",
+          "convener_nickname",
+          "candidate_nickname",
+          "previous_manager_nickname",
+          "started_on",
+          "closed_on",
+          "tally"
+        ],
+        "title": "VentureAssemblyResultDTO",
+        "description": "O resultado de uma votação concluída."
+      },
+      "VentureAssemblyStatusDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "agenda": {
+            "$ref": "#/components/schemas/FundAssemblyAgenda"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FundAssemblyStatus"
+          },
+          "convener_player_id": {
+            "type": "integer",
+            "title": "Convener Player Id"
+          },
+          "convener_nickname": {
+            "type": "string",
+            "title": "Convener Nickname"
+          },
+          "candidate_player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Player Id"
+          },
+          "candidate_nickname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Nickname"
+          },
+          "called_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Called On"
+          },
+          "started_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "session": {
+            "type": "integer",
+            "title": "Session"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "tally": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundAssemblyTallyDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "voters": {
+            "items": {
+              "$ref": "#/components/schemas/FundAssemblyVoterDTO"
+            },
+            "type": "array",
+            "title": "Voters"
+          },
+          "non_voting": {
+            "type": "string",
+            "title": "Non Voting"
+          },
+          "my_vote": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Vote"
+          },
+          "can_vote": {
+            "type": "boolean",
+            "title": "Can Vote"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "agenda",
+          "status",
+          "convener_player_id",
+          "convener_nickname",
+          "candidate_player_id",
+          "candidate_nickname",
+          "called_on",
+          "started_on",
+          "ends_on",
+          "session",
+          "sessions",
+          "tally",
+          "voters",
+          "non_voting",
+          "my_vote",
+          "can_vote"
+        ],
+        "title": "VentureAssemblyStatusDTO",
+        "description": "A assembleia em andamento como quem consulta a vê."
       },
       "VersionResponse": {
         "properties": {

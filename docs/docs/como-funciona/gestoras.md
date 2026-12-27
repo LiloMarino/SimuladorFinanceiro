@@ -84,7 +84,7 @@ O tipo de risco também pesa: com a SELIC em 8%, a mesma Aurora vende 372 cotas 
 
 ### O dinheiro dos investidores
 
-O que o formador de mercado paga por cotas novas sai do **dinheiro dos investidores**: o dinheiro de quem investe de fora da sala, um só para todas as gestoras da partida. A regra vem ligada e é uma das [regras da partida](../referencia/regras-da-partida.md#dinheiro-dos-investidores).
+O que o formador de mercado paga por cotas novas sai do **dinheiro dos investidores**: o dinheiro de quem investe de fora da sala, um só para todas as gestoras da partida e para as [ações dos bancos](bancos.md#a-ação-na-bolsa). A regra vem ligada e é uma das [regras da partida](../referencia/regras-da-partida.md#dinheiro-dos-investidores).
 
 Esse dinheiro se divide em quatro grupos, conforme o que o investidor busca e o [tipo de risco](#tipo-de-risco) que ele aceita. Cada grupo compra só dos tipos que aceita, com a parte dele. Na tabela, o exemplo é a SELIC em 8% (metade para cada público) e R$ 100.000,00 ainda sem aplicar:
 
@@ -99,7 +99,7 @@ No exemplo, a Conservadora alcança R$ 100.000,00, a Ações R$ 87.500,00 e a Mu
 
 - **Tamanho:** R$ 2,00 para cada R$ 1,00 que as pessoas e os bots da partida aportaram: o capital inicial mais os aportes e, com profissões, o salário menos a despesa. Quem sai da partida ou é eliminado continua contando.
 - **Crescimento:** a cada virada de mês, o que já entrou cresce 1/12 da soma do PIB em 4 trimestres (com o efeito do governo, quando houver) com o IPCA em 12 meses, sempre entre 0% e 15% ao ano. Ex.: PIB de 3% e IPCA de 5% somam 8% ao ano, cerca de 0,67% no mês. O aporte do próprio mês começa a crescer no mês seguinte.
-- **Livre de cada grupo:** a parte do grupo no total, menos o que ele tem aplicado em cotas. A divisão acompanha a SELIC do dia: o grupo cuja parte encolhe abaixo do aplicado fica sem dinheiro livre.
+- **Livre de cada grupo:** a parte do grupo no total, menos o que ele tem aplicado em cotas de gestora e em ações de banco. A divisão acompanha a SELIC do dia: o grupo cuja parte encolhe abaixo do aplicado fica sem dinheiro livre.
 - **Rendimentos:** o que as gestoras pagam às cotas do formador de mercado entra no total, que os quatro grupos dividem.
 - **Venda de cota:** quando um jogador ou um bot compra cota de gestora do formador de mercado, ou a gestora a recompra dele, o valor volta aos grupos que o tipo dela alcança. O que passa do que eles tinham aplicado, o lucro da venda, entra no total.
 - **Compra no livro:** quando o formador de mercado compra cota de gestora de um jogador ou de um bot, o valor sai dos grupos que o tipo dela alcança. A compra acontece mesmo sem dinheiro livre: o grupo fica com mais aplicado do que tem e volta a comprar cota nova quando o dinheiro volta. Ex.: ele compra 100 cotas a R$ 100,00 e depois vende as mesmas 100 a R$ 100,00: saem R$ 10.000,00 e voltam R$ 10.000,00.

@@ -14,6 +14,7 @@ from backend.core.enum import OrderAction
 from backend.core.exceptions import InsufficentPositionError
 from backend.core.maker_account import MakerAccount
 from backend.core.venture_account import VentureAccount
+from backend.features.funds.fund_book import FundBook
 from backend.features.market_maker.maker import BAND, DEPTH, MarketMaker
 from backend.features.variable_income.broker import Broker
 from backend.features.variable_income.entities.order import (
@@ -85,6 +86,7 @@ class Market:
             client_id=FUND,
             quotas=Decimal(quotas),
             maker_quotas=Decimal(maker_quotas),
+            cash_events=FundBook.cash_events,
         )
         self.broker.maker_accounts[TICKER] = self.account
         self.accounts = {TICKER: self.account}
@@ -415,7 +417,10 @@ def test_maker_buy_raises_stock_and_spends_synthetic_cash():
 def test_maker_cannot_sell_more_than_its_stock():
     """O estoque do formador não fica negativo."""
     account = VentureAccount(
-        client_id=FUND, quotas=Decimal(100), maker_quotas=Decimal(2)
+        client_id=FUND,
+        quotas=Decimal(100),
+        maker_quotas=Decimal(2),
+        cash_events=FundBook.cash_events,
     )
 
     with pytest.raises(InsufficentPositionError):

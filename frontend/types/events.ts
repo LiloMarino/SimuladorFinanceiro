@@ -142,6 +142,16 @@ export type SimulationEvents = {
 } & {
   [K in `bank_update:${string}`]: RealtimeEventCatalog["bank_update"];
 } & {
+  [K in `bank_shares_update:${string}`]: RealtimeEventCatalog["bank_shares_update"];
+} & {
+  [K in `bank_offer_preview:${string}`]: RealtimeEventCatalog["bank_offer_preview"];
+} & {
+  [K in `bank_issuance_preview:${string}`]: RealtimeEventCatalog["bank_issuance_preview"];
+} & {
+  [K in `bank_subscription_preview:${string}`]: RealtimeEventCatalog["bank_subscription_preview"];
+} & {
+  [K in `bank_buyback_preview:${string}`]: RealtimeEventCatalog["bank_buyback_preview"];
+} & {
   [K in `fund_update:${string}`]: RealtimeEventCatalog["fund_update"];
 } & {
   [K in `fund_issuance_preview:${string}`]: RealtimeEventCatalog["fund_issuance_preview"];

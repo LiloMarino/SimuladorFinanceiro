@@ -132,7 +132,7 @@ export function BankRoomList({ room, playerId, gone }: BankRoomListProps) {
                   <TableRow
                     key={bank.id}
                     variant={mine ? "current" : "default"}
-                    {...(mine && { onActivate: () => void navigate(`/banks/${bank.id}`) })}
+                    onActivate={() => void navigate(`/banks/${bank.id}`)}
                   >
                     <TableCell wrap>
                       <span className="flex flex-wrap items-center gap-2">
@@ -140,7 +140,9 @@ export function BankRoomList({ room, playerId, gone }: BankRoomListProps) {
                         <Badge variant="bank" size="sm">
                           {bank.ticker}
                         </Badge>
-                        {mine && <span className="text-xs text-muted-foreground">abrir o painel</span>}
+                        <span className="text-xs text-muted-foreground">
+                          {mine ? "abrir o painel" : "ver as ações"}
+                        </span>
                       </span>
                     </TableCell>
                     <TableCell>{mine ? `${bank.owner} (você)` : bank.owner}</TableCell>

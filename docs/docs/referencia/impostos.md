@@ -93,7 +93,8 @@ Ex.: o banco tem R$ 500 de prejuízo guardado e lucra R$ 1.000. Abate R$ 300 (30
 - A parte do lucro que o dono retira é um dividendo e não paga IR.
 - Os títulos dos bancos da sala seguem a [renda fixa](#renda-fixa): o CDB paga a tabela regressiva, a LCI e a LCA são isentas.
 - No título de um banco quebrado, o imposto sai no [pagamento do FGC e do rateio](../como-usar/bancos.md#o-fgc-cobre), conta os dias até a quebra e só incide sobre o que o recebido passar do aplicado.
-- Se o banco quebra, as ações do dono saem a R$ 0,00 e contam como uma venda a zero. O prejuízo entra na conta do mês junto com o das ações.
+- A ação de banco negociada na bolsa segue o imposto de ação.
+- Se o banco quebra, as ações saem a R$ 0,00 e contam como uma venda a zero, para o dono e para os outros acionistas. O prejuízo entra na conta do mês junto com o das ações.
 
 ## Onde o imposto aparece
 

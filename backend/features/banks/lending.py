@@ -295,7 +295,8 @@ class PlayerLending:
         )
 
     def _basel_room(self, bank: Bank) -> Decimal:
-        spare = self._book.balance(bank).spare_equity
+        balance = self._book.balance(bank)
+        spare = balance.spare_equity - balance.held
         return spare / (BASEL_MINIMUM * PLAYER_LOAN_WEIGHT)
 
     def _owed(self, bank: Bank, account: UUID) -> Decimal:

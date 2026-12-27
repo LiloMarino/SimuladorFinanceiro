@@ -40,7 +40,6 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_business_day, required
 from backend.features.funds.fund_book import FundBook
-from backend.features.funds.investor_pool import InvestorPool
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.strategy import fund_quotas
@@ -49,6 +48,7 @@ from backend.features.strategy.intents import buy, sell
 from backend.features.strategy.runner import StrategyAccount
 from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
 from backend.features.variable_income.entities.position import Position
+from backend.features.ventures.investor_pool import InvestorPool
 from tests.fakes import move_cash, simulation_settings
 from tests.test_simulation_loader import in_match, new_user, started  # noqa: F401
 from tests.test_synthetic_series import build_history

@@ -29,6 +29,8 @@ class VentureKit(ABC):
     match_rules: ClassVar[Mapping[str, object]]
     # O ticker da entidade que o teste funda
     ticker: ClassVar[str]
+    # Quem perde o comando em assembleia fica um tempo sem fundar outra do tipo
+    deposed_waits_to_found: ClassVar[bool]
 
     @abstractmethod
     def market(self, sim: Simulation) -> VentureMarket[Any]:

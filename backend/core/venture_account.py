@@ -3,8 +3,20 @@ from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
 
-from backend.core.enum import OrderAction
+from backend.core.enum import CashflowEventType, OrderAction
 from backend.core.maker_account import MakerAccount
+
+
+@dataclass(frozen=True)
+class VentureCashEvents:
+    """Os lançamentos de caixa do papel, com o nome do tipo da entidade."""
+
+    # A entidade recebe a venda da oferta e a subscrição do formador de mercado
+    offer_proceeds: CashflowEventType
+    maker_subscription: CashflowEventType
+    # O jogador paga a preferência de uma emissão, e a entidade paga a recompra
+    subscription: CashflowEventType
+    buyback: CashflowEventType
 
 
 @dataclass(kw_only=True)
@@ -14,6 +26,7 @@ class VentureAccount(MakerAccount):
 
     # A conta da entidade no motor, que recebe o dinheiro da oferta
     client_id: UUID
+    cash_events: VentureCashEvents
     # Nulo sem oferta aberta
     offer_remaining: Decimal | None = None
     # Avisado de cada negócio do formador de mercado com o papel, com o lado dele e o valor

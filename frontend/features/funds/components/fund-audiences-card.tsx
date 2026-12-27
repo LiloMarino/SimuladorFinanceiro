@@ -91,8 +91,10 @@ function LeftoverSales({ fund, audiences, draft }: LeftoverSalesProps) {
   if (fund.investor_money && Number(fund.investor_money.free) <= 0) {
     return (
       <NobodyBuys>
-        O dinheiro de quem aceita {RISK_TYPE_LABEL[fund.leverage.risk_type]} já está todo em cotas. Ele volta a ficar
-        livre quando os investidores vendem cotas e quando as gestoras pagam rendimentos.
+        O dinheiro de quem aceita {RISK_TYPE_LABEL[fund.leverage.risk_type]} já está todo{" "}
+        {fund.investor_money.bank_shares ? "aplicado em gestoras e bancos" : "em cotas"}. Ele volta a ficar livre quando
+        os investidores vendem {fund.investor_money.bank_shares ? "cotas e ações" : "cotas"} e quando as gestoras pagam
+        rendimentos.
       </NobodyBuys>
     );
   }

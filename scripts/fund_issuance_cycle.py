@@ -38,11 +38,11 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_business_day
 from backend.features.funds import fund_book as fund_book_module
-from backend.features.funds import investor_pool as investor_pool_module
 from backend.features.funds.fund_book import Fund
-from backend.features.funds.investor_pool import InvestorPool
 from backend.features.market_maker.deviation import no_noise
 from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
+from backend.features.ventures import investor_pool as investor_pool_module
+from backend.features.ventures.investor_pool import InvestorPool
 from backend.features.ventures.issuance import ISSUANCE_LIMIT
 from backend.features.ventures.venture import BOOK_PRICE_SESSIONS
 from tests.fakes import client

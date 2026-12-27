@@ -30,6 +30,10 @@ export type BankCreditRequest = components["schemas"]["BankCreditRequest"];
 export type BankLendingRequest = components["schemas"]["BankLendingRequest"];
 export type BankLendingPreview = components["schemas"]["BankLendingPreviewDTO"];
 export type BankPayoutRequest = components["schemas"]["BankPayoutRequest"];
+export type BankShares = components["schemas"]["BankSharesDTO"];
+export type BankOfferPreview = components["schemas"]["BankOfferPreviewDTO"];
+export type BankIssuancePreview = components["schemas"]["BankIssuancePreviewDTO"];
+export type BankBuybackPreview = components["schemas"]["BankBuybackPreviewDTO"];
 
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];

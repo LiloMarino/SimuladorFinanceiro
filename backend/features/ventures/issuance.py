@@ -160,7 +160,9 @@ class Issuances[V: Venture]:
             player.client_id, venture.ticker, quotas, issuance.price
         )
         account.subscribe(quotas)
-        engine.credit_fund_offer(account.client_id, cost)
+        engine.credit_fund_offer(
+            account.client_id, cost, account.cash_events.offer_proceeds
+        )
         repository.venture.record_offer_sale(
             venture.terms.id,
             VentureOfferSaleDTO(
@@ -241,7 +243,9 @@ class Issuances[V: Venture]:
         price = issuance.price
         account.offer_remaining = left - quotas if left > quotas else None
         account.subscribe_maker(quotas, price)
-        market.engine.credit_fund_subscription(account.client_id, quotas * price)
+        market.engine.credit_fund_subscription(
+            account.client_id, quotas * price, account.cash_events.maker_subscription
+        )
         market.rules.grant_paid(grant)
         account.record_trade(quotas, price)
         market.record_offer_sale(venture.ticker, None, quotas, price)

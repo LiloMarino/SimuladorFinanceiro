@@ -74,8 +74,8 @@ from backend.core.utils import last_day_of_month
 from backend.features.banks import banker, rules
 from backend.features.credit.rules import LADDER
 from backend.features.economy import growth
-from backend.features.funds.investor_pool import POOL_PER_CONTRIBUTED
 from backend.features.import_data import future
+from backend.features.ventures.investor_pool import POOL_PER_CONTRIBUTED
 from backend.features.ventures.room_money import MAX_YEARLY_GROWTH
 from scripts.calibrate_professions import World, months, select_database
 

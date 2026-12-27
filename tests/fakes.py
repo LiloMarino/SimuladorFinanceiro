@@ -349,10 +349,14 @@ class FakeSimulationEngine(SimulationEngine):
         self.cash[source] -= amount
         self.cash[target] += amount
 
-    def credit_fund_offer(self, client_id: uuid.UUID, amount: Decimal) -> None:
+    def credit_fund_offer(
+        self, client_id: uuid.UUID, amount: Decimal, event: object = None
+    ) -> None:
         self.cash[client_id] += amount
 
-    def credit_fund_subscription(self, client_id: uuid.UUID, amount: Decimal) -> None:
+    def credit_fund_subscription(
+        self, client_id: uuid.UUID, amount: Decimal, event: object = None
+    ) -> None:
         self.cash[client_id] += amount
 
     def charge_fund_fee(

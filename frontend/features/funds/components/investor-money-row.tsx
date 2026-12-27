@@ -15,7 +15,11 @@ type InvestorMoneyRowProps = {
 export function InvestorMoneyRow({ money, riskType }: InvestorMoneyRowProps) {
   const { total, free, invested, refused } = investorMoneyAccount(money);
   const elsewhere = [
-    ...(invested > 0 ? [`${displayMoneyCompact(invested)} já em cotas de gestoras`] : []),
+    ...(invested > 0
+      ? [
+          `${displayMoneyCompact(invested)} já em ${money.bank_shares ? "cotas de gestoras e ações de bancos" : "cotas de gestoras"}`,
+        ]
+      : []),
     ...(refused > 0 ? [`${displayMoneyCompact(refused)} de quem não aceita ${RISK_TYPE_LABEL[riskType]}`] : []),
   ];
   const fraction = (value: number) => (total > 0 ? value / total : 0);

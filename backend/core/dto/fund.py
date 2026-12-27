@@ -14,6 +14,7 @@ from backend.core.dto.venture import (
     FundIssuancePhase,
     VentureAssemblyDTO,
     VentureDTO,
+    VentureIssuancePreviewDTO,
     VentureTermsDTO,
 )
 from backend.core.enum import (
@@ -600,7 +601,7 @@ class FundAssemblyMergeDTO(BaseDTO):
     shortfall: Decimal
 
 
-class FundAssemblyStatusDTO(BaseDTO):
+class VentureAssemblyStatusDTO(BaseDTO):
     """A assembleia em andamento como quem consulta a vê."""
 
     id: int
@@ -610,12 +611,6 @@ class FundAssemblyStatusDTO(BaseDTO):
     convener_nickname: str
     candidate_player_id: int | None
     candidate_nickname: str | None
-    # As taxas propostas; nulas fora da pauta de aumento
-    fee: FundAssemblyFeeDTO | None
-    # A troca de tipo; nula fora da pauta dela
-    risk_type_change: FundAssemblyRiskTypeDTO | None = None
-    # A fusão; nula fora da pauta de fusão
-    merge: FundAssemblyMergeDTO | None = None
     called_on: date
     started_on: date | None
     ends_on: date
@@ -627,16 +622,27 @@ class FundAssemblyStatusDTO(BaseDTO):
     voters: list[FundAssemblyVoterDTO]
     # A parte da abstenção que nunca vota: bots e formador de mercado (fora do aumento de taxa) e quem opera a gestora
     non_voting: Decimal
-    # Os bots cotistas e o formador de mercado no aumento de taxa; nulos nas outras pautas
-    bots: FundAssemblyAutoVoteDTO | None = None
-    market: FundAssemblyAutoVoteDTO | None = None
     # O voto de quem consulta: a favor, contra, ou nulo se ainda não votou
     my_vote: bool | None
     # Se quem consulta pode votar agora (tem cota, não é o gestor)
     can_vote: bool
 
 
-class FundAssemblyResultDTO(BaseDTO):
+class FundAssemblyStatusDTO(VentureAssemblyStatusDTO):
+    """A assembleia da gestora, com o que as pautas dela levam a voto."""
+
+    # As taxas propostas; nulas fora da pauta de aumento
+    fee: FundAssemblyFeeDTO | None
+    # A troca de tipo; nula fora da pauta dela
+    risk_type_change: FundAssemblyRiskTypeDTO | None = None
+    # A fusão; nula fora da pauta de fusão
+    merge: FundAssemblyMergeDTO | None = None
+    # Os bots cotistas e o formador de mercado no aumento de taxa; nulos nas outras pautas
+    bots: FundAssemblyAutoVoteDTO | None = None
+    market: FundAssemblyAutoVoteDTO | None = None
+
+
+class VentureAssemblyResultDTO(BaseDTO):
     """O resultado de uma votação concluída."""
 
     id: int
@@ -648,6 +654,11 @@ class FundAssemblyResultDTO(BaseDTO):
     started_on: date
     closed_on: date
     tally: FundAssemblyTallyDTO
+
+
+class FundAssemblyResultDTO(VentureAssemblyResultDTO):
+    """O resultado de uma votação da gestora."""
+
     # As taxas da pauta de aumento e o dia em que a aprovada passa a valer
     fee: FundAssemblyFeeDTO | None
     effective_on: date | None
@@ -672,23 +683,36 @@ class FundAssemblyOptionDTO(BaseDTO):
     next_allowed_on: date | None
 
 
-class FundAssemblyPanelDTO(BaseDTO):
+class VentureAssemblyRightsDTO(BaseDTO):
+    """O que quem consulta pode pôr em votação, e as cotas que isso pede."""
+
+    options: list[FundAssemblyOptionDTO]
+    # Cotas mínimas para convocar (10% das em circulação) e as de quem consulta
+    convene_quotas: Decimal
+    my_quotas: Decimal
+    # Até quando quem consulta, afastado, não pode fundar outra entidade do tipo
+    blocked_founding_until: date | None
+
+
+class VentureAssemblyPanelDTO(VentureAssemblyRightsDTO):
+    """A seção Assembleia de quem só tem a troca de comando: a votação em andamento e o histórico."""
+
+    current: list[VentureAssemblyStatusDTO]
+    # As votações concluídas pelo voto, da mais nova à mais antiga
+    history: list[VentureAssemblyResultDTO]
+
+
+class FundAssemblyPanelDTO(VentureAssemblyRightsDTO):
     """A seção Assembleia da página da gestora: as votações em andamento (uma por pauta), o histórico e as pautas que quem consulta pode convocar."""
 
     current: list[FundAssemblyStatusDTO]
     # As votações concluídas pelo voto, da mais nova à mais antiga
     history: list[FundAssemblyResultDTO]
-    options: list[FundAssemblyOptionDTO]
     # Como os bots cotistas e o formador de mercado, juntos, votariam agora numa proposta do gestor
     # (taxa ou tipo de risco); nulo quando nenhum dos dois tem cotas
     automatic_vote: FundAssemblyAutoVoteDTO | None
     # As gestoras com que quem consulta pode propor a fusão desta; vazia sem nenhuma
     merge_partners: list[FundMergeSideDTO]
-    # Cotas mínimas para convocar (10% das em circulação) e as de quem consulta
-    convene_quotas: Decimal
-    my_quotas: Decimal
-    # Até quando quem consulta, afastado de uma gestora, não pode fundar outra
-    blocked_founding_until: date | None
 
 
 class FundComanagerDTO(BaseDTO):
@@ -786,6 +810,8 @@ class FundInvestorMoneyDTO(BaseDTO):
     # A maior oferta de abertura de que o formador de mercado ainda compra a parte inteira dele; nula com a cota listada
     offer_quotas_covered: Decimal | None
     groups: list[FundInvestorGroupDTO]
+    # Há ação de banco na bolsa: o que está aplicado pode ser cota de gestora ou ação de banco
+    bank_shares: bool
 
 
 class FundIssuanceRulesDTO(BaseDTO):
@@ -1077,28 +1103,9 @@ class FundAssemblyVoteRequest(BaseDTO):
     in_favor: bool
 
 
-class FundIssuancePreviewDTO(BaseDTO):
-    """O que uma emissão de `quotas` cotas faz, antes de o gestor anunciar."""
+class FundIssuancePreviewDTO(VentureIssuancePreviewDTO):
+    """O que uma emissão da gestora faz, antes de o gestor anunciar."""
 
-    quotas: Decimal
-    # PL por cota de hoje: o preço fixo da emissão
-    price: Decimal
-    # Dinheiro que entra no caixa se todas as cotas forem vendidas
-    raised: Decimal
-    # A parte de `raised` que vai aos Banqueiros de ofertas da partida; zero sem Banqueiro
-    commission: Decimal
-    total_after: Decimal
-    # Maior emissão permitida, em cotas
-    limit: Decimal
-    # A parte do gestor hoje e depois da emissão se ele não comprar e se usar o direito dele
-    share_now: Decimal
-    share_if_skip: Decimal
-    keeps_control_if_skip: bool
-    share_if_buy: Decimal
-    keeps_control_if_buy: bool
-    # O direito de preferência do gestor e o que custa usá-lo inteiro
-    manager_rights: Decimal
-    manager_cost: Decimal
     # A captação estimada da sobra por bots e formador de mercado; nula sem PL por cota
     estimate: FundIssuanceEstimateDTO | None
 

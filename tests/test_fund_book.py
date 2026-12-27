@@ -54,7 +54,6 @@ from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds import fund_book as fund_book_module
 from backend.features.funds.distribution import drained_since
 from backend.features.funds.fund_book import FundBook, cdi_growth
-from backend.features.funds.investor_pool import InvestorPool
 from backend.features.funds.performance import NAV_HISTORY, PREMIUM_SESSIONS
 from backend.features.market_maker.candle import close_candle
 from backend.features.market_maker.deviation import Noise, no_noise, seeded_noise
@@ -72,6 +71,7 @@ from backend.features.variable_income.entities.order import (
 )
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.matching_engine import MatchingEngine
+from backend.features.ventures.investor_pool import InvestorPool
 from backend.features.ventures.offer import offer_ends_on, offer_session
 from backend.features.ventures.payout import holder_payment
 from backend.features.ventures.ranking_price import RANKING_WINDOW
@@ -341,7 +341,12 @@ class MemoryFunds:
         return list(self.assembly_votes_saved.get(assembly_id, {}).values())
 
     def last_removal(
-        self, simulation_id: int, kind: PlayerKind, user_id: int
+        self,
+        simulation_id: int,
+        kind: PlayerKind,
+        user_id: int,
+        *,
+        replaced: bool = True,
     ) -> date | None:
         removed = [
             a.closed_on

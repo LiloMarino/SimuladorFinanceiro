@@ -122,6 +122,12 @@ class CashflowEventType(Enum):
     # Cotas de gestora: a subscrição pelo jogador e a recompra feita pela própria gestora
     FUND_SUBSCRIPTION = "FUND_SUBSCRIPTION"
     FUND_BUYBACK = "FUND_BUYBACK"
+    # Ações de banco: a venda da oferta e a subscrição do formador no caixa do banco, a
+    # preferência que o jogador paga e a recompra que o banco faz
+    BANK_OFFER_PROCEEDS = "BANK_OFFER_PROCEEDS"
+    BANK_MAKER_SUBSCRIPTION = "BANK_MAKER_SUBSCRIPTION"
+    BANK_SUBSCRIPTION = "BANK_SUBSCRIPTION"
+    BANK_BUYBACK = "BANK_BUYBACK"
     # Ajustes do console do modo debug
     DEBUG_DEPOSIT = "DEBUG_DEPOSIT"
     DEBUG_WITHDRAW = "DEBUG_WITHDRAW"
@@ -234,6 +240,10 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.SPLIT_FRACTION_SALE: 1,
     CashflowEventType.FUND_SUBSCRIPTION: -1,
     CashflowEventType.FUND_BUYBACK: -1,
+    CashflowEventType.BANK_OFFER_PROCEEDS: 1,
+    CashflowEventType.BANK_MAKER_SUBSCRIPTION: 1,
+    CashflowEventType.BANK_SUBSCRIPTION: -1,
+    CashflowEventType.BANK_BUYBACK: -1,
     CashflowEventType.DEBUG_DEPOSIT: 1,
     CashflowEventType.DEBUG_WITHDRAW: -1,
     CashflowEventType.SOVEREIGN_FUND_CONTRIBUTION: 1,
@@ -302,6 +312,8 @@ CASHFLOW_TYPES_WITH_QUANTITY = frozenset(
         CashflowEventType.SPLIT_FRACTION_SALE,
         CashflowEventType.FUND_SUBSCRIPTION,
         CashflowEventType.FUND_BUYBACK,
+        CashflowEventType.BANK_SUBSCRIPTION,
+        CashflowEventType.BANK_BUYBACK,
     }
 )
 
@@ -1994,6 +2006,8 @@ class PendingType(Enum):
     SELIC_MEETING = "SELIC_MEETING"
     FUND_ASSEMBLY_INVITE = "FUND_ASSEMBLY_INVITE"
     FUND_ASSEMBLY_VOTE = "FUND_ASSEMBLY_VOTE"
+    BANK_ASSEMBLY_INVITE = "BANK_ASSEMBLY_INVITE"
+    BANK_ASSEMBLY_VOTE = "BANK_ASSEMBLY_VOTE"
     COMANAGER_INVITE = "COMANAGER_INVITE"
     DIRECTED_ISSUANCE_OFFER = "DIRECTED_ISSUANCE_OFFER"
     FUND_DISTRIBUTION_SHORT_CASH = "FUND_DISTRIBUTION_SHORT_CASH"

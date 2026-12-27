@@ -1,7 +1,8 @@
 """
 Os avisos das prévias de operação da gestora (emissão, subscrição, oferta dirigida,
-incorporação, recompra e público das emissões): o servidor entrega a prévia recalculada, ou o
-motivo da recusa, a quem ainda a tem aberta.
+incorporação, recompra e público das emissões) e das ações do banco (oferta, emissão,
+subscrição e recompra): o servidor entrega a prévia recalculada, ou o motivo da recusa, a quem
+ainda a tem aberta.
 
 Cada prévia deriva do pedido do cliente (assinatura com parâmetro): a rota HTTP responde na
 hora e registra o último pedido dele na gestora; ao fechar a operação em curso, o servidor
@@ -20,6 +21,11 @@ from uuid import UUID
 
 from fastapi import HTTPException
 
+from backend.core.dto.bank import (
+    BankBuybackPreviewDTO,
+    BankIssuancePreviewDTO,
+    BankOfferPreviewDTO,
+)
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.fund import (
     FundAudiencesDTO,
@@ -33,6 +39,9 @@ from backend.core.dto.player import PlayerDTO
 from backend.core.runtime.user_manager import UserManager
 from backend.features.realtime.client_requests import ClientRequests
 from backend.features.realtime.schemas import (
+    BankBuybackPreviewEventDTO,
+    BankIssuancePreviewEventDTO,
+    BankOfferPreviewEventDTO,
     FundAudiencesPreviewEventDTO,
     FundBuybackPreviewEventDTO,
     FundDirectedPreviewEventDTO,
@@ -65,8 +74,10 @@ class FundPreviewKind[T: BaseDTO]:
     event: Callable[[tuple, T | None, str | None], BaseDTO]
     # A prévia lê o caixa pessoal de quem pediu
     reads_personal_cash: bool = False
-    # A prévia lê o caixa da gestora
+    # A prévia lê o caixa da gestora, ou do banco
     reads_fund_cash: bool = False
+    # A partida precisa da expansão que a prévia lê
+    ensure: Callable[[Simulation], object] = lambda sim: sim._ensure_funds()
 
 
 ISSUANCE = FundPreviewKind[FundIssuancePreviewDTO](
@@ -125,6 +136,53 @@ AUDIENCES = FundPreviewKind[FundAudiencesDTO](
     ),
 )
 
+
+def _ensure_banks(sim: Simulation) -> object:
+    return sim._ensure_banks()
+
+
+BANK_OFFER = FundPreviewKind[BankOfferPreviewDTO](
+    "bank_offer_preview",
+    lambda sim, player, bank_id, p: sim.preview_bank_offer(player, bank_id, p[0]),
+    lambda p, preview, refused: BankOfferPreviewEventDTO(
+        quotas=p[0], preview=preview, refused=refused
+    ),
+    ensure=_ensure_banks,
+)
+
+BANK_ISSUANCE = FundPreviewKind[BankIssuancePreviewDTO](
+    "bank_issuance_preview",
+    lambda sim, player, bank_id, p: sim.preview_bank_issuance(player, bank_id, p[0]),
+    lambda p, preview, refused: BankIssuancePreviewEventDTO(
+        quotas=p[0], preview=preview, refused=refused
+    ),
+    ensure=_ensure_banks,
+)
+
+BANK_SUBSCRIPTION = FundPreviewKind[FundIssuanceSubscriptionPreviewDTO](
+    "bank_subscription_preview",
+    lambda sim, player, bank_id, p: sim.preview_bank_subscription(
+        player, bank_id, p[0]
+    ),
+    lambda p, preview, refused: FundSubscriptionPreviewEventDTO(
+        quotas=p[0], preview=preview, refused=refused
+    ),
+    reads_personal_cash=True,
+    ensure=_ensure_banks,
+)
+
+BANK_BUYBACK = FundPreviewKind[BankBuybackPreviewDTO](
+    "bank_buyback_preview",
+    lambda sim, player, bank_id, p: sim.preview_bank_buyback(
+        player, bank_id, p[0], p[1]
+    ),
+    lambda p, preview, refused: BankBuybackPreviewEventDTO(
+        quantity=p[0], max_price=p[1], preview=preview, refused=refused
+    ),
+    reads_fund_cash=True,
+    ensure=_ensure_banks,
+)
+
 KINDS: tuple[FundPreviewKind[Any], ...] = (
     ISSUANCE,
     SUBSCRIPTION,
@@ -132,6 +190,10 @@ KINDS: tuple[FundPreviewKind[Any], ...] = (
     MERGE,
     BUYBACK,
     AUDIENCES,
+    BANK_OFFER,
+    BANK_ISSUANCE,
+    BANK_SUBSCRIPTION,
+    BANK_BUYBACK,
 )
 
 
@@ -161,7 +223,7 @@ class FundPreviewFeed:
     # Marcas do que a prévia lê
 
     def funds_changed(self) -> None:
-        """Algo nas gestoras mudou (cota, oferta, taxas, cotistas ou congelamento)."""
+        """Algo nas gestoras ou nos bancos mudou (papel, oferta, taxas, donos ou congelamento)."""
         self._funds_changed = True
 
     def cash_moved(self, audience: Iterable[UUID], account: int | None) -> None:
@@ -183,7 +245,7 @@ class FundPreviewFeed:
     ) -> T:
         """Calcula a prévia, responde e deixa o pedido registrado para os próximos avisos."""
         # Partida sem expansão recusa antes de registrar qualquer pedido
-        self._simulation._ensure_funds()
+        kind.ensure(self._simulation)
         watched = WatchedFundPreview(params)
         try:
             preview = kind.compute(self._simulation, player, fund_id, params)

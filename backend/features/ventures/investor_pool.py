@@ -1,8 +1,8 @@
-"""O dinheiro dos investidores de fora da sala: o bolso, comum a todas as gestoras da partida, que
-paga o que o formador de mercado compra delas e recebe de volta o que ele vende.
+"""O dinheiro dos investidores de fora da sala: o bolso, comum a todas as gestoras e bancos da
+partida, que paga o que o formador de mercado compra deles e recebe de volta o que ele vende.
 
-O dinheiro se divide em grupos (`INVESTOR_GROUPS`), cada um com o próprio aplicado em cotas, e o
-tipo da gestora decide quais deles a alcançam."""
+O dinheiro se divide em grupos (`INVESTOR_GROUPS`), cada um com o próprio aplicado em papéis, e o
+tipo de risco de quem vende decide quais deles o alcançam."""
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -10,9 +10,14 @@ from datetime import date
 from decimal import ROUND_FLOOR, Decimal
 
 from backend.core import repository
-from backend.core.dto.fund import FundInvestorPoolDTO
+from backend.core.dto.fund import (
+    FundInvestorGroupDTO,
+    FundInvestorMoneyDTO,
+    FundInvestorPoolDTO,
+)
 from backend.core.enum import FundInvestorGroup, FundRiskType
-from backend.core.fund_reference import group_weights, reached_groups
+from backend.core.fund_reference import INVESTOR_GROUPS, group_weights, reached_groups
+from backend.features.ventures.offer import offer_size_within
 from backend.features.ventures.room_money import (
     STORED,
     count_contributions,
@@ -96,6 +101,7 @@ class InvestorPool:
         invested: Callable[[], Mapping[int, Decimal]],
         economy: Callable[[date], Decimal],
         income_share: Callable[[], float],
+        bank_shares: Callable[[], bool] = lambda: False,
     ) -> None:
         self._simulation_id = simulation_id
         # O aportado de cada pessoa e bot (capital inicial mais o que recebeu), por id de jogador
@@ -104,6 +110,8 @@ class InvestorPool:
         self._economy = economy
         # A parte do público de renda no dinheiro de hoje
         self._income_share = income_share
+        # Há ação de banco na bolsa, e o aplicado do bolso pode estar nela
+        self._bank_shares = bank_shares
         self._state = repository.fund.investor_pool(
             simulation_id
         ) or FundInvestorPoolDTO(
@@ -136,6 +144,36 @@ class InvestorPool:
     def free(self, risk_type: FundRiskType) -> Decimal:
         """O que o formador de mercado ainda pode gastar numa gestora do tipo."""
         return sum(self._free_of(risk_type).values(), Decimal(0))
+
+    def view(
+        self, risk_type: FundRiskType, quotas: Decimal, offer_price: Decimal | None
+    ) -> FundInvestorMoneyDTO:
+        """O dinheiro como a tela o mostra a quem vende um tipo de risco. `offer_price` é o PL
+        por cota de quem ainda vai abrir a oferta, sobre `quotas` cotas; nulo com o papel já na
+        bolsa."""
+        free = self.free(risk_type)
+        covered = None
+        if offer_price is not None and offer_price > 0:
+            affordable = (free / offer_price).to_integral_value(rounding=ROUND_FLOOR)
+            covered = offer_size_within(quotas, affordable)
+        reached = reached_groups(risk_type)
+        return FundInvestorMoneyDTO(
+            total=self.total,
+            free=free,
+            offer_quotas_covered=covered,
+            bank_shares=self._bank_shares(),
+            groups=[
+                FundInvestorGroupDTO(
+                    group=group,
+                    audience=INVESTOR_GROUPS[group].audience,
+                    risk_types=list(INVESTOR_GROUPS[group].risk_types),
+                    total=money.total,
+                    free=money.free,
+                    reached=group in reached,
+                )
+                for group, money in self.groups().items()
+            ],
+        )
 
     def allot(self, claims: Sequence[Claim]) -> list[QuotaGrant]:
         """O que o dinheiro livre paga de cada pedido, dividido entre eles grupo a grupo."""

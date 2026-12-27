@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
+import { useBanks } from "@/shared/hooks/queries/useBanks";
 import { managerShareOf } from "@/shared/lib/fund-view";
 import { displayCompactNumber, displayMoney, displayPercent } from "@/shared/lib/utils/display";
 import type { FundDetails, HousePick, StateCompanyDetail, StockDetails } from "@/types";
@@ -28,6 +29,22 @@ type StockHeaderProps = {
   /** O lado da recomendação do relatório da casa, quando a ação está nele */
   housePick?: HousePick["side"] | undefined;
 };
+
+/** A linha que leva da ação de um banco ao banco dela. */
+function BankLine({ ticker }: { ticker: string }) {
+  const { data: room } = useBanks();
+  const bank = room?.banks.find((candidate) => candidate.ticker === ticker);
+  if (!bank) return null;
+
+  return (
+    <p className="text-[13px] text-muted-foreground">
+      Banco de {bank.owner} ·{" "}
+      <Button variant="link" size="sm" nativeButton={false} render={<Link to={`/banks/${bank.id}?tab=shares`} />}>
+        Ver o banco
+      </Button>
+    </p>
+  );
+}
 
 /** Cabeçalho do ativo: código, nome, o pregão do dia e o preço. */
 export function StockHeader({ stock, stateCompany, fund, housePick }: StockHeaderProps) {
@@ -61,6 +78,7 @@ export function StockHeader({ stock, stateCompany, fund, housePick }: StockHeade
           {housePick && <HousePickBadge side={housePick} size="default" />}
         </div>
         {stateCompany && <p className="text-[13px] text-muted-foreground">{originLine(stateCompany)}</p>}
+        {stock.asset_class === "BANK" && <BankLine ticker={stock.ticker} />}
         {fund && (
           <p className="text-[13px] text-muted-foreground">
             Gerida por {fund.manager_nickname ?? "—"}, que controla {displayPercent(managerShareOf(fund), 1)} das cotas

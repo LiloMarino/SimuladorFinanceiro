@@ -14,8 +14,8 @@ from backend.core.enum import FundInvestorGroup, FundRiskType, OrderAction
 from backend.core.fund_reference import NEUTRAL_AUDIENCES
 from backend.core.utils import next_business_day
 from backend.features.funds.fund_book import FundBook
-from backend.features.funds.investor_pool import InvestorPool, split_pool
 from backend.features.variable_income.entities.order import MarketOrder
+from backend.features.ventures.investor_pool import InvestorPool, split_pool
 from tests.test_fund_book import (
     BUYER,
     MANAGER,

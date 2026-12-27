@@ -120,6 +120,8 @@ const fieldLabelVariants = cva(
           "has-data-checked:border-primary has-data-checked:bg-primary/5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10 has-[>[data-slot=field]]:not-has-data-checked:has-[:disabled,[data-disabled]]:cursor-not-allowed has-[>[data-slot=field]]:not-has-data-checked:has-[:disabled,[data-disabled]]:bg-muted has-[>[data-slot=field]]:not-has-data-checked:has-[:disabled,[data-disabled]]:*:opacity-60",
         // Opção em cartão na cor da gestora
         fund: "has-[>[data-slot=field]]:rounded-[10px] has-data-checked:border-fund has-data-checked:bg-fund-soft/40 has-data-checked:ring-1 has-data-checked:ring-fund has-[:disabled,[data-disabled]]:bg-subtle",
+        // Opção em cartão na cor do banco
+        bank: "has-[>[data-slot=field]]:rounded-[10px] has-data-checked:border-expansion-bank has-data-checked:bg-expansion-bank-soft/40 has-data-checked:ring-1 has-data-checked:ring-expansion-bank has-[:disabled,[data-disabled]]:bg-subtle",
       },
     },
     defaultVariants: {

@@ -20,6 +20,7 @@ from backend.core.enum import (
     OrderAction,
     PlayerKind,
 )
+from backend.core.venture_account import VentureCashEvents
 from backend.features.notifications.news import Headline
 from backend.features.ventures.venture import Venture
 
@@ -233,8 +234,12 @@ class VentureRules[V: Venture](Protocol):
     words: VentureWords
     # O aporte segue aberto com o papel na bolsa
     contributes_when_listed: bool
+    # Quem perde o comando em assembleia fica um tempo sem fundar outra entidade do tipo
+    replacement_bans_founding: bool
     # Os lançamentos do aporte em caixa: a saída do gestor e a entrada na entidade
     capital_events: tuple[CashflowEventType, CashflowEventType]
+    # Os lançamentos do papel na bolsa
+    cash_events: VentureCashEvents
 
     @property
     def assembly_dto(self) -> type[VentureAssemblyDTO]:
@@ -267,6 +272,16 @@ class VentureRules[V: Venture](Protocol):
         /,
     ) -> None: ...
 
+    def maker_budget(self, venture: V, /) -> Decimal | None:
+        """O dinheiro que as compras do formador de mercado no livro podem somar; nulo sem limite."""
+        ...
+
+    def contribution_price(
+        self, venture: V, nav: Decimal, value: Decimal, today: date, /
+    ) -> Decimal:
+        """O preço da cota que nasce de um aporte de `value`, com a entidade já com cotas."""
+        ...
+
     def on_listed(self, venture: V, nav: Decimal, today: date, /) -> None:
         """A cota acaba de entrar na bolsa a `nav`."""
         ...
@@ -287,6 +302,10 @@ class VentureRules[V: Venture](Protocol):
         """O motivo do tipo para não recomprar agora; nulo sem impedimento."""
         ...
 
+    def buyback_cost_block(self, venture: V, cost: Decimal, /) -> str | None:
+        """O motivo do tipo para uma recompra não gastar até `cost`; nulo sem impedimento."""
+        ...
+
     def agendas(self) -> Mapping[FundAssemblyAgenda, AgendaRules[V, Any]]:
         """As pautas do tipo, além da troca de comando."""
         ...
@@ -296,6 +315,10 @@ class VentureRules[V: Venture](Protocol):
     def block_message(
         self, block: FundAssemblyBlock, next_allowed: date | None, /
     ) -> str: ...
+
+    def candidate_block(self, player_id: int, /) -> str | None:
+        """O motivo do tipo para o jogador não assumir um comando; nulo sem impedimento."""
+        ...
 
     def before_control_change(self, venture: V, new_manager_id: int, /) -> None:
         """Desfaz o que é do gestor que sai, antes de o comando mudar."""

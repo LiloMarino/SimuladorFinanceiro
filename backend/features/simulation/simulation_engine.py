@@ -730,21 +730,27 @@ class SimulationEngine:
         bankers, share = self._offer_split(amount)
         return share * len(bankers)
 
-    def credit_fund_offer(self, client_id: UUID, amount: Decimal) -> None:
-        """Dinheiro da captação da gestora, já sem a comissão dos Banqueiros de ofertas."""
+    def credit_fund_offer(
+        self,
+        client_id: UUID,
+        amount: Decimal,
+        event: CashflowEventType = CashflowEventType.FUND_OFFER_PROCEEDS,
+    ) -> None:
+        """Dinheiro da captação da entidade, já sem a comissão dos Banqueiros de ofertas."""
         bankers, share = self._offer_split(amount)
-        self._move_cash(
-            client_id,
-            amount - share * len(bankers),
-            CashflowEventType.FUND_OFFER_PROCEEDS,
-        )
+        self._move_cash(client_id, amount - share * len(bankers), event)
         if share > 0:
             for banker in bankers:
                 self._move_cash(banker, share, CashflowEventType.OFFER_COMMISSION)
 
-    def credit_fund_subscription(self, client_id: UUID, amount: Decimal) -> None:
-        """Dinheiro sintético da subscrição do formador no caixa da gestora."""
-        self._move_cash(client_id, amount, CashflowEventType.FUND_MAKER_SUBSCRIPTION)
+    def credit_fund_subscription(
+        self,
+        client_id: UUID,
+        amount: Decimal,
+        event: CashflowEventType = CashflowEventType.FUND_MAKER_SUBSCRIPTION,
+    ) -> None:
+        """Dinheiro sintético da subscrição do formador no caixa da entidade."""
+        self._move_cash(client_id, amount, event)
 
     def charge_fund_fee(
         self, client_id: UUID, amount: Decimal, performance: bool

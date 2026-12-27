@@ -283,7 +283,7 @@ def payout_amount(
         - maturing
         - player_reserve_target(balance, plan)
     )
-    paid = max(Decimal(0), min(wanted, spare_cash, balance.spare_equity))
+    paid = max(Decimal(0), min(wanted, spare_cash, balance.spare_equity - balance.held))
     return paid.quantize(CENT, ROUND_DOWN)
 
 
@@ -313,7 +313,8 @@ def credit_wish(
         (share * LINES[line].risk_weight for line, share in plan.lines.items()),
         Decimal(0),
     )
-    room = balance.equity / plan.target_basel - balance.risk_assets
+    # O caixa preso na recompra é capital que vai sair: não sustenta crédito novo
+    room = (balance.equity - balance.held) / plan.target_basel - balance.risk_assets
     by_capital = (
         max(Decimal(0), room) / weight if balance.healthy and weight > 0 else Decimal(0)
     )

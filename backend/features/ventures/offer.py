@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from backend.core import repository
+from backend.core.dto.venture import VentureOfferSaleDTO
 from backend.core.enum import OrderAction
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.venture_account import VentureAccount
@@ -51,6 +54,23 @@ def offer_ends_on(listed_on: date) -> date:
 def offer_session(listed_on: date, today: date) -> int:
     """O pregão da oferta em `today`: 1 no dia da abertura, até `OFFER_SESSIONS`."""
     return window_session(listed_on, today, OFFER_SESSIONS)
+
+
+@dataclass(frozen=True)
+class OfferTotals:
+    """O que a oferta já vendeu: as cotas e o dinheiro que entrou na gestora."""
+
+    sold: Decimal
+    raised: Decimal
+
+
+def offer_totals(sales: Iterable[VentureOfferSaleDTO]) -> OfferTotals:
+    """O que as vendas gravadas da oferta somam: cotas vendidas e dinheiro recebido."""
+    sold = raised = Decimal(0)
+    for sale in sales:
+        sold += sale.quotas
+        raised += sale.quotas * sale.price
+    return OfferTotals(sold=sold, raised=raised)
 
 
 class OfferOrders:
@@ -154,7 +174,9 @@ class OpeningOffer[V: Venture]:
         if grant.quotas > 0:
             account.subscribe_maker(grant.quotas, nav)
             market.engine.credit_fund_subscription(
-                account.client_id, grant.quotas * nav
+                account.client_id,
+                grant.quotas * nav,
+                account.cash_events.maker_subscription,
             )
             if limited:
                 market.rules.grant_paid(grant)

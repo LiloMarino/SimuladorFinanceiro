@@ -30,6 +30,7 @@ from backend.core.decorators.transactional_method import (
 )
 from backend.core.dto.bank import (
     BANK_TICKER_PATTERN,
+    BankBuybackPreviewDTO,
     BankCapturePreviewDTO,
     BankCaptureRequest,
     BankContributionRequest,
@@ -37,11 +38,14 @@ from backend.core.dto.bank import (
     BankCreditRequest,
     BankFoundRequest,
     BankHistoryDTO,
+    BankIssuancePreviewDTO,
     BankLendingPreviewDTO,
     BankLendingRequest,
+    BankOfferPreviewDTO,
     BankPanelDTO,
     BankPayoutRequest,
     BankRoomDTO,
+    BankSharesDTO,
     BankSummaryDTO,
 )
 from backend.core.dto.base import BaseDTO
@@ -110,6 +114,7 @@ from backend.core.dto.fund import (
     FundMergePreviewDTO,
     FundMergeProposalRequest,
     FundMonthlyReportDTO,
+    FundOfferRequest,
     FundOffersDTO,
     FundReturnsDTO,
     FundRiskTypeRequest,
@@ -384,6 +389,7 @@ from backend.features.achievements.evaluator import (
 )
 from backend.features.banks import banker
 from backend.features.banks import bots as bot_banks
+from backend.features.banks import share_views as bank_share_views
 from backend.features.banks import views as bank_views
 from backend.features.banks.book import Bank, BankBook
 from backend.features.banks.ranking import credit_ranking
@@ -432,7 +438,6 @@ from backend.features.funds.fund_book import Fund, FundBook, selic_income_share
 from backend.features.funds.fund_details import FundDetailsBuilder, closed_summary
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.funds.fund_preview import FundPreviewBuilder
-from backend.features.funds.investor_pool import InvestorPool
 from backend.features.funds.offers_panel import FundOffersBuilder
 from backend.features.government import presidency
 from backend.features.government.base_panel import build_base
@@ -635,6 +640,8 @@ from backend.features.variable_income.entities.order import (
 )
 from backend.features.variable_income.leverage import LeverageRates
 from backend.features.variable_income.price_impact import PriceImpact
+from backend.features.ventures import views as venture_views
+from backend.features.ventures.investor_pool import InvestorPool
 
 if TYPE_CHECKING:
     from backend.features.backtest.progress import BacktestProgress
@@ -881,6 +888,21 @@ class Simulation:
             else None
         )
 
+        # O dinheiro dos investidores de fora da sala é um só na partida, para gestoras e bancos
+        banking = settings.bank_enabled and backtest is None
+        funds_pooled = settings.funds_enabled and settings.fund_investor_pool_enabled
+        investor_pool = (
+            InvestorPool(
+                settings.id,
+                self._invested_by_player,
+                self._nominal_growth,
+                lambda: selic_income_share(self._engine.current_date),
+                lambda: self._banks is not None and self._banks.has_listed_bank(),
+            )
+            if funds_pooled or banking
+            else None
+        )
+
         # Expansão Gestoras: as gestoras e as cotas delas voltam dos registros gravados
         self._funds = (
             FundBook(
@@ -909,12 +931,7 @@ class Simulation:
                 sovereign_client=self._government.sovereign_fund().client_id
                 if self._government is not None
                 else None,
-                investor_pool=InvestorPool(
-                    settings.id,
-                    self._invested_by_player,
-                    self._nominal_growth,
-                    lambda: selic_income_share(self._engine.current_date),
-                )
+                investor_pool=investor_pool
                 if settings.fund_investor_pool_enabled
                 else None,
             )
@@ -939,10 +956,12 @@ class Simulation:
                 teams=(lambda: repository.player.player_teams(settings.id))
                 if settings.is_takeover_teams
                 else None,
+                investor_pool=required(investor_pool),
+                grows_investor_pool=not funds_pooled,
                 publish=lambda day, headline: news.publish(settings.id, day, headline),
                 changed=self._banks_feed.mark,
             )
-            if settings.bank_enabled and backtest is None
+            if banking
             else None
         )
         if self._banks is not None:
@@ -1094,6 +1113,11 @@ class Simulation:
             or self._funds.of_client(order.client_id) is not None
         ):
             self._notify_funds_update()
+        if (
+            self._banks is not None
+            and self._engine.asset_class(order.ticker) is AssetClass.BANK
+        ):
+            self._notify_banks_update()
 
     def _ensure_can_submit(self, order: Order, by_policy: bool) -> None:
         """Quem pode pôr a ordem no ativo: o jogador com a boleta liberada, no papel que ainda negocia."""
@@ -2294,6 +2318,198 @@ class Simulation:
         self._ensure_banks().change_payout(bank, request.payout)
         return self._bank_changed(bank)
 
+    @synchronized
+    def get_bank_shares(self, player: PlayerDTO, bank_id: int) -> BankSharesDTO:
+        """As ações de um banco, que qualquer jogador da sala consulta."""
+        book = self._ensure_banks()
+        bank = book.market.by_id(bank_id)
+        return bank_share_views.shares(
+            book,
+            bank,
+            player,
+            self._bank_summary(book, bank),
+            self._participants(),
+            repository.player.player_colors(self.settings.id),
+            self._current_date,
+        )
+
+    @synchronized
+    def open_bank_offer(
+        self, player: PlayerDTO, bank_id: int, request: FundOfferRequest
+    ) -> BankSharesDTO:
+        bank = self._managed_bank(player, bank_id)
+        if bank.listed:
+            raise ConflictError("A oferta pública abre uma vez só.")
+        self._ensure_banks().open_offer(bank.ticker, Decimal(request.quotas))
+        EventManager.flush()
+        self._notify_banks_update()
+        return self.get_bank_shares(player, bank_id)
+
+    @synchronized
+    def close_bank_offer(self, player: PlayerDTO, bank_id: int) -> None:
+        bank = self._managed_bank(player, bank_id)
+        if bank.account.offer_remaining is None:
+            raise ConflictError("O banco não tem oferta aberta.")
+        self._ensure_banks().close_offer(bank.ticker)
+        EventManager.flush()
+        self._notify_banks_update()
+
+    @synchronized
+    def announce_bank_issuance(
+        self, player: PlayerDTO, bank_id: int, request: FundIssuanceRequest
+    ) -> FundIssuanceDTO:
+        bank = self._managed_bank(player, bank_id)
+        issuance = self._ensure_banks().announce_issuance(
+            bank.ticker, Decimal(request.quotas)
+        )
+        EventManager.flush()
+        self._notify_banks_update()
+        return issuance
+
+    @synchronized
+    def subscribe_bank_issuance(
+        self,
+        player: PlayerDTO,
+        bank_id: int,
+        request: FundIssuanceSubscriptionRequest,
+    ) -> None:
+        book = self._ensure_banks()
+        bank = book.market.by_id(bank_id)
+        self._ensure_can_operate(player.client_id)
+        book.subscribe_issuance(bank.ticker, player, Decimal(request.quotas))
+        EventManager.flush()
+        self._notify_banks_update()
+
+    @synchronized
+    def open_bank_buyback(
+        self, player: PlayerDTO, bank_id: int, request: FundBuybackRequest
+    ) -> FundBuybackDTO:
+        bank = self._managed_bank(player, bank_id)
+        buyback = self._ensure_banks().open_buyback(
+            bank.ticker, Decimal(request.quantity), request.max_price
+        )
+        EventManager.flush()
+        self._notify_banks_update()
+        return buyback
+
+    @synchronized
+    def cancel_bank_buyback(self, player: PlayerDTO, bank_id: int) -> None:
+        bank = self._managed_bank(player, bank_id)
+        self._ensure_banks().cancel_buyback(bank.ticker)
+        EventManager.flush()
+        self._notify_banks_update()
+
+    @synchronized
+    def convene_bank_assembly(
+        self, player: PlayerDTO, bank_id: int, request: FundAssemblyConveneRequest
+    ) -> None:
+        self._ensure_not_eliminated(player)
+        assemblies = self._ensure_banks().market.assemblies
+        bank = assemblies.market.by_id(bank_id)
+        assemblies.convene(bank, player, request.candidate_nickname, self._current_date)
+        EventManager.flush()
+        self._notify_banks_update()
+
+    @synchronized
+    def cancel_bank_assembly(self, player: PlayerDTO, bank_id: int) -> None:
+        assemblies = self._ensure_banks().market.assemblies
+        assemblies.cancel(assemblies.market.by_id(bank_id), player, self._current_date)
+        EventManager.flush()
+        self._notify_banks_update()
+
+    @synchronized
+    def answer_bank_assembly_invite(
+        self, player: PlayerDTO, bank_id: int, accept: bool
+    ) -> None:
+        self._ensure_not_eliminated(player)
+        assemblies = self._ensure_banks().market.assemblies
+        assemblies.answer(
+            assemblies.market.by_id(bank_id), player, accept, self._current_date
+        )
+        EventManager.flush()
+        self._notify_banks_update()
+
+    @synchronized
+    def vote_bank_assembly(
+        self, player: PlayerDTO, bank_id: int, request: FundAssemblyVoteRequest
+    ) -> None:
+        self._ensure_not_eliminated(player)
+        assemblies = self._ensure_banks().market.assemblies
+        assemblies.vote(
+            assemblies.market.by_id(bank_id),
+            request.agenda,
+            player,
+            request.in_favor,
+            self._current_date,
+        )
+        EventManager.flush()
+        self._notify_banks_update()
+
+    def _bank_assembly_pending(self, player: PlayerDTO) -> list[PendingDTO]:
+        """O convite para comandar um banco e as votações de troca de dono que esperam
+        o jogador."""
+        if self._banks is None:
+            return []
+        assemblies = self._banks.market.assemblies
+        names = assemblies.nicknames()
+        invites = [
+            registry.pending(
+                PendingType.BANK_ASSEMBLY_INVITE,
+                f"{names.get(invite.convener_player_id, '?')} convoca a assembleia da {bank.ticker} e indica você para o comando · responda até {invite.ends_on:%d/%m}",
+                ref=str(bank.terms.id),
+                title=f"Convite para comandar a {bank.ticker}",
+            )
+            for bank, invite in assemblies.invites_for(player)
+        ]
+        votes = [
+            registry.pending(
+                PendingType.BANK_ASSEMBLY_VOTE,
+                f"Troca de dono na {bank.ticker} · vote até {assembly.ends_on:%d/%m}",
+                ref=str(bank.terms.id),
+                title=f"Votação na {bank.ticker}",
+            )
+            for bank, assembly in assemblies.open_votes_for(player)
+        ]
+        return invites + votes
+
+    @synchronized
+    def preview_bank_offer(
+        self, player: PlayerDTO, bank_id: int, quotas: int
+    ) -> BankOfferPreviewDTO:
+        bank = self._managed_bank(player, bank_id)
+        return bank_share_views.offer_preview(
+            self._ensure_banks(), bank, player, Decimal(quotas)
+        )
+
+    @synchronized
+    def preview_bank_issuance(
+        self, player: PlayerDTO, bank_id: int, quotas: int
+    ) -> BankIssuancePreviewDTO:
+        bank = self._managed_bank(player, bank_id)
+        return bank_share_views.issuance_preview(
+            self._ensure_banks(), bank, player, Decimal(quotas)
+        )
+
+    @synchronized
+    def preview_bank_subscription(
+        self, player: PlayerDTO, bank_id: int, quotas: int
+    ) -> FundIssuanceSubscriptionPreviewDTO:
+        bank = self._ensure_banks().market.by_id(bank_id)
+        if bank.issuance is None:
+            raise ConflictError("O banco não tem emissão aberta")
+        return venture_views.subscription_preview(
+            self._engine, bank, player, Decimal(quotas)
+        )
+
+    @synchronized
+    def preview_bank_buyback(
+        self, player: PlayerDTO, bank_id: int, quantity: int, max_price: Decimal
+    ) -> BankBuybackPreviewDTO:
+        bank = self._managed_bank(player, bank_id)
+        return bank_share_views.buyback_preview(
+            self._ensure_banks(), bank, player, Decimal(quantity), max_price
+        )
+
     def _bank_changed(self, bank: Bank) -> BankPanelDTO:
         self._notify_banks_update()
         return self._bank_panel(bank)
@@ -2897,6 +3113,7 @@ class Simulation:
         gestoras."""
         with self.lock:
             self._banks_feed.mark()
+            self._fund_preview_feed.funds_changed()
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
@@ -3465,6 +3682,7 @@ class Simulation:
                         fund.account.client_id, fund=owner
                     )
         items += self._strategies.pending(player)
+        items += self._bank_assembly_pending(player)
         if self._funds is not None:
             items += [
                 registry.pending(

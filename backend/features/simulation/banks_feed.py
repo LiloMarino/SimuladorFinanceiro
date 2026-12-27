@@ -1,6 +1,6 @@
 """
-Os avisos dos bancos: a lista da sala chega a todos, o painel ao dono e o que resta de cada
-título vai junto do catálogo de renda fixa.
+Os avisos dos bancos: a lista da sala chega a todos, o painel ao dono, as ações a quem as tem
+abertas e o que resta de cada título vai junto do catálogo de renda fixa.
 
 O pregão e a venda de um título mudam vários desses dados: cada mudança só marca, e a
 publicação sai uma vez, ao fechar a operação mais externa, com o estado final.
@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from backend.features.simulation.simulation import Simulation
 
 BANK_PANEL_EVENT = "bank_update"
+BANK_SHARES_EVENT = "bank_shares_update"
 
 
 class BanksFeed:
@@ -60,6 +61,15 @@ class BanksFeed:
                         ),
                     ),
                     "o painel do banco",
+                )
+            shares_event = f"{BANK_SHARES_EVENT}:{bank_id}"
+            if subscribed_clients(shares_event):
+                guarded(
+                    lambda event=shares_event, bank_id=bank_id: publish_each(
+                        event,
+                        lambda player: [simulation.get_bank_shares(player, bank_id)],
+                    ),
+                    "as ações do banco",
                 )
         # O banco que quebrou também avisa: os títulos dele saem do catálogo
         existed = banks.market.ventures or banks.market.closed

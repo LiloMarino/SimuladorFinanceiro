@@ -23,10 +23,11 @@ from backend.core.exceptions.http_exceptions import (
     ForbiddenError,
     UnprocessableEntityError,
 )
-from backend.features.funds.fund_assembly import fee_tally, stance_of
+from backend.features.funds.fund_assembly import fee_tally
 from backend.features.funds.performance import NavPoint
 from backend.features.notifications.news import Headline
 from backend.features.ventures.assembly import convene_block, tally
+from backend.features.ventures.assembly_views import stance_of
 from backend.features.ventures.rules import Tally
 from tests.fakes import client
 from tests.test_fund_book import (

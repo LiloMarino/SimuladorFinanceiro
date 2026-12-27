@@ -19,7 +19,6 @@ from backend.core.dto.fund import (
 from backend.core.dto.venture import (
     FundBuybackDTO,
     FundIssuanceDTO,
-    VentureOfferSaleDTO,
 )
 from backend.core.enum import (
     CashflowEventType,
@@ -27,6 +26,8 @@ from backend.core.enum import (
     FundComanagerEventKind,
 )
 from backend.core.utils import is_business_day, next_business_day, next_month_turn
+from backend.features.ventures.offer import OfferTotals as OfferTotals
+from backend.features.ventures.offer import offer_totals as offer_totals
 
 MOVEMENTS_LIMIT = 30
 
@@ -37,14 +38,6 @@ _FEE_MOVEMENTS: dict[CashflowEventType, FundMovementType] = {
     CashflowEventType.FUND_MANAGEMENT_FEE: "management_fee",
     CashflowEventType.FUND_PERFORMANCE_FEE: "performance_fee",
 }
-
-
-@dataclass(frozen=True)
-class OfferTotals:
-    """O que a oferta já vendeu: as cotas e o dinheiro que entrou na gestora."""
-
-    sold: Decimal
-    raised: Decimal
 
 
 def one_year_before(day: date) -> date:
@@ -63,15 +56,6 @@ def next_performance_on(base: date) -> date:
     month_index = base.year * 12 + base.month - 1 + PERFORMANCE_PERIOD_MONTHS
     target = date(month_index // 12, month_index % 12 + 1, 1)
     return first_business_day_on_or_after(target)
-
-
-def offer_totals(sales: Iterable[VentureOfferSaleDTO]) -> OfferTotals:
-    """O que as vendas gravadas da oferta somam: cotas vendidas e dinheiro recebido."""
-    sold = raised = Decimal(0)
-    for sale in sales:
-        sold += sale.quotas
-        raised += sale.quotas * sale.price
-    return OfferTotals(sold=sold, raised=raised)
 
 
 def fees_received(events: Iterable[CashflowEventDTO], after: date) -> Decimal:

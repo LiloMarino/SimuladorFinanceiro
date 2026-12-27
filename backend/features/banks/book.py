@@ -30,8 +30,14 @@ from backend.core.dto.bank import (
 )
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
+from backend.core.dto.fund import FundInvestorMoneyDTO
 from backend.core.dto.player import PlayerDTO
-from backend.core.dto.venture import FundAssemblyBlock, VentureAssemblyDTO
+from backend.core.dto.venture import (
+    FundAssemblyBlock,
+    FundBuybackDTO,
+    FundIssuanceDTO,
+    VentureAssemblyDTO,
+)
 from backend.core.enum import (
     AssetClass,
     BankBreakReason,
@@ -49,6 +55,7 @@ from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
 )
+from backend.core.fund_reference import income_share
 from backend.core.indicators import annual_index_rate
 from backend.core.money import CENT
 from backend.core.runtime.realtime import notify
@@ -59,6 +66,7 @@ from backend.core.utils import (
     required,
     subtract_business_days,
 )
+from backend.core.venture_account import VentureCashEvents
 from backend.features.banks import headlines
 from backend.features.banks.balance import BankBalance, Cell
 from backend.features.banks.banker import BankerState
@@ -72,6 +80,7 @@ from backend.features.banks.day import (
     deposits_of,
     lend,
     payout_amount,
+    player_reserve_target,
     unreserved_cash,
 )
 from backend.features.banks.estate import Estates, Settlement
@@ -103,7 +112,17 @@ from backend.features.banks.rules import (
     ORIGINATION_MONTHS,
     PAYDAY_MONTHS,
     PRODUCTS,
+    ROE_MONTHS,
     SESSIONS_PER_MONTH,
+    SHARE_INVESTOR_RISK,
+)
+from backend.features.banks.shares import (
+    annual_roe,
+    contribution_price,
+    contribution_step,
+    leftover_demand,
+    share_premium,
+    share_price,
 )
 from backend.features.banks.stress import ended_recessions, withstood
 from backend.features.fixed_income.accrual import index_daily_rate_on
@@ -115,6 +134,7 @@ from backend.features.notifications.news import Headline
 from backend.features.realtime.schemas import BankClaimPaidEventDTO
 from backend.features.ventures.assembly import block_message
 from backend.features.ventures.founding import FIRST_NAV
+from backend.features.ventures.investor_pool import InvestorPool
 from backend.features.ventures.market import VentureMarket
 from backend.features.ventures.payout import PER_QUOTA_STEP
 from backend.features.ventures.room_money import (
@@ -184,9 +204,16 @@ class BankBook:
     words = WORDS
     assembly_dto = VentureAssemblyDTO
     contributes_when_listed = True
+    replacement_bans_founding = False
     capital_events: tuple[CashflowEventType, CashflowEventType] = (
         CashflowEventType.BANK_CAPITAL_OUT,
         CashflowEventType.BANK_CAPITAL_IN,
+    )
+    cash_events = VentureCashEvents(
+        offer_proceeds=CashflowEventType.BANK_OFFER_PROCEEDS,
+        maker_subscription=CashflowEventType.BANK_MAKER_SUBSCRIPTION,
+        subscription=CashflowEventType.BANK_SUBSCRIPTION,
+        buyback=CashflowEventType.BANK_BUYBACK,
     )
 
     def __init__(
@@ -205,6 +232,8 @@ class BankBook:
         fund_of: Callable[[UUID], tuple[int, str] | None],
         eliminated: Callable[[], Collection[int]],
         teams: Callable[[], dict[int, int]] | None = None,
+        investor_pool: InvestorPool,
+        grows_investor_pool: bool,
         publish: Callable[[date, Headline], None] | None = None,
         changed: Callable[[], None] | None = None,
     ) -> None:
@@ -223,6 +252,12 @@ class BankBook:
         self._participants = participants
         # Avisa que um título foi comprado ou pago
         self._changed = changed
+        # O dinheiro dos investidores de fora da sala, o mesmo das gestoras da partida; sem
+        # gestoras que o façam crescer na virada do mês, são os bancos que fazem
+        self._investor_pool = investor_pool
+        self._grows_investor_pool = grows_investor_pool
+        # O ROE anualizado de cada banco e os meses fechados que entram nele
+        self._roes: dict[int, tuple[Decimal | None, int]] = {}
         # O balanço sem o caixa de cada banco, com o estado de que ele saiu
         self._positions: dict[int, tuple[BankStateDTO, BankBalance]] = {}
         # O que o pregão mudou e vai ao banco de dados no fim dele, pelo id
@@ -365,6 +400,10 @@ class BankBook:
             cached = (state, BankBalance.of(Decimal(0), state))
             self._positions[bank.terms.id] = cached
         return cached[1]
+
+    @property
+    def engine(self) -> SimulationEngine:
+        return self._engine
 
     def founding_blocked_until(self, player_id: int) -> date | None:
         return self.market.founding.blocked_until(player_id, self._engine.current_date)
@@ -673,6 +712,14 @@ class BankBook:
         if deadline is not None and today >= deadline:
             self._fail(bank, BankBreakReason.DEADLINE)
 
+    def _drop_buyback_over_minimum(self, bank: Bank) -> None:
+        """A recompra em aberto cabe no capital acima da Basileia mínima; a que deixou de caber
+        é cancelada, e o que já foi comprado fica."""
+        self.market.buyback.sync(bank)
+        balance = self.balance(bank)
+        if bank.buyback is not None and balance.spare_equity < balance.held:
+            self.market.buyback.cancel(bank)
+
     def _announce_settlement(self, today: date, settlement: Settlement) -> None:
         """O jornal conta o pagamento, e cada conta que recebeu é avisada do que entrou."""
         terms = settlement.terms
@@ -735,10 +782,7 @@ class BankBook:
         primeiro registro nascer."""
         if not re.fullmatch(BANK_TICKER_PATTERN, ticker):
             raise UnprocessableEntityError("O ticker de um banco é quatro letras e o 3")
-        if any(
-            bank.terms.manager_player_id == founder.id
-            for bank in self.market.ventures.values()
-        ):
+        if self._runs_a_bank(founder.id):
             raise ConflictError("Você já tem um banco")
         today = self._engine.current_date
         until = self.founding_blocked_until(founder.id)
@@ -766,11 +810,60 @@ class BankBook:
             self.market.founding.contribute(bank, founder.client_id, capital, {})
         return bank
 
+    def _runs_a_bank(self, player_id: int) -> bool:
+        return any(
+            bank.terms.manager_player_id == player_id
+            for bank in self.market.ventures.values()
+        )
+
     def contribute(self, ticker: str, manager: UUID, cash: Decimal) -> Decimal:
         """O aporte em caixa do dono, a qualquer momento; devolve as ações emitidas a ele."""
         return self.market.founding.contribute(
             self.market.get(ticker), manager, cash, {}
         )
+
+    # =========================
+    # Ações na bolsa
+    # =========================
+
+    def open_offer(self, ticker: str, size: Decimal) -> None:
+        """Abre o capital: a oferta de `size` ações novas ao patrimônio por ação de hoje."""
+        self.market.offer.open(self.market.get(ticker), size)
+
+    def close_offer(self, ticker: str) -> None:
+        self.market.offer.end(self.market.get(ticker))
+
+    def announce_issuance(self, ticker: str, size: Decimal) -> FundIssuanceDTO:
+        return self.market.issuance.announce(self.market.get(ticker), size)
+
+    def subscribe_issuance(
+        self, ticker: str, player: PlayerDTO, quotas: Decimal
+    ) -> None:
+        self.market.issuance.subscribe(self.market.get(ticker), player, quotas)
+
+    def open_buyback(
+        self, ticker: str, quantity: Decimal, max_price: Decimal
+    ) -> FundBuybackDTO:
+        return self.market.buyback.open(self.market.get(ticker), quantity, max_price)
+
+    def cancel_buyback(self, ticker: str) -> None:
+        self.market.buyback.cancel(self.market.get(ticker))
+
+    def has_listed_bank(self) -> bool:
+        return any(bank.listed for bank in self.market.ventures.values())
+
+    def investor_money(self, bank: Bank) -> FundInvestorMoneyDTO:
+        """O dinheiro dos investidores que o banco alcança."""
+        return self._investor_pool.view(
+            SHARE_INVESTOR_RISK,
+            bank.account.quotas,
+            None if bank.listed else self.market.nav(bank),
+        )
+
+    def public_demand(self, bank: Bank, quotas: Decimal, price: Decimal) -> Decimal:
+        """Quantas de `quotas` ações da sobra o público de fora compra a `price`, se ninguém da
+        sala comprar."""
+        return self.leftover_grants([LeftoverClaim(bank, quotas, price)])[0].quotas
 
     # =========================
     # Plano do dono
@@ -940,6 +1033,8 @@ class BankBook:
         self._in_session = True
         turned = subtract_business_days(today, 1).month != today.month
         if turned:
+            if self._grows_investor_pool:
+                self._investor_pool.close_month(today)
             total = grow_for_month(self.public.total, self._nominal_growth(today))
             self.public = self.public.model_copy(update={"total": total})
             repository.bank.save(self._estates.close_month())
@@ -968,6 +1063,8 @@ class BankBook:
             for bank in list(self.market.ventures.values()):
                 if self._alive(bank):
                     self._watch_capital(bank, today)
+                if self._alive(bank):
+                    self._drop_buyback_over_minimum(bank)
             leftovers = self.market.issuance.leftover_purchases(today)
             for bank in list(self.market.ventures.values()):
                 if bank.nav is not None and bank.listed:
@@ -979,6 +1076,7 @@ class BankBook:
                 self.market.save(bank)
         repository.bank.save_market(self._simulation_id, self.public)
         self._in_session = False
+        self._investor_pool.settle()
         return candles
 
     @contextmanager
@@ -1137,12 +1235,15 @@ class BankBook:
         )
         paid = Decimal(0)
         if amount > 0 and bank.account.quotas > 0:
-            paid, _ = self.market.pay_per_quota(
+            paid, maker_payment = self.market.pay_per_quota(
                 bank,
                 (amount / bank.account.quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN),
                 self._charge_dividend,
             )
+            if maker_payment > 0:
+                self._investor_pool.receive(maker_payment)
         after = self.balance(bank)
+        self._roes.pop(bank.terms.id, None)
         repository.bank.add_month(
             bank.terms.id,
             BankMonthDTO(
@@ -1255,24 +1356,90 @@ class BankBook:
     # Regra do tipo
     # =========================
 
+    def roe(self, bank: Bank) -> Decimal | None:
+        """O retorno anualizado sobre o patrimônio nos meses fechados; nulo sem meses que
+        bastem."""
+        return self._roe_of(bank)[0]
+
+    def roe_months(self, bank: Bank) -> int:
+        """Quantos meses fechados entram no retorno de hoje."""
+        return self._roe_of(bank)[1]
+
+    def _roe_of(self, bank: Bank) -> tuple[Decimal | None, int]:
+        bank_id = bank.terms.id
+        if bank_id not in self._roes:
+            months = repository.bank.months(bank_id)
+            self._roes[bank_id] = annual_roe(months), min(len(months), ROE_MONTHS)
+        return self._roes[bank_id]
+
+    def share_premium(self, bank: Bank, today: date) -> Decimal:
+        selic = annual_index_rate(IndicatorSeries.SELIC, today)
+        return share_premium(self.roe(bank), selic)
+
     def reference_price(self, venture: Bank, nav: Decimal, today: date) -> Decimal:
-        return nav
+        return share_price(nav, self.share_premium(venture, today))
+
+    def contribution_price(
+        self, venture: Bank, nav: Decimal, value: Decimal, today: date
+    ) -> Decimal:
+        """Com a ação na bolsa, o aporte paga o prêmio do dia, e os acionistas não se diluem."""
+        if not venture.listed:
+            return nav
+        return contribution_price(
+            nav, venture.account.quotas, self.share_premium(venture, today), value
+        )
+
+    def contribution_step(self, venture: Bank, today: date) -> Decimal:
+        """Quanto cada real aportado sobe o preço das ações novas."""
+        if not venture.listed:
+            return Decimal(0)
+        return contribution_step(
+            venture.account.quotas, self.share_premium(venture, today)
+        )
 
     def opening_grant(self, venture: Bank, wanted: Decimal, nav: Decimal) -> QuotaGrant:
-        return QuotaGrant(wanted)
+        """O formador subscreve o que o dinheiro dos investidores paga."""
+        return self._investor_pool.draw(SHARE_INVESTOR_RISK, wanted, nav)
 
     def leftover_grants(
         self, claims: Sequence[LeftoverClaim[Bank]]
     ) -> list[QuotaGrant]:
-        return [QuotaGrant(claim.quotas) for claim in claims]
+        """As sobras que fecham no mesmo dia dividem o dinheiro dos investidores."""
+        today = self._engine.current_date
+        selic = annual_index_rate(IndicatorSeries.SELIC, today)
+        income = income_share(float(selic))
+        return self._investor_pool.allot(
+            [
+                (
+                    claim.price,
+                    {
+                        group: quotas * claim.price
+                        for group, quotas in leftover_demand(
+                            claim.quotas,
+                            self.share_premium(claim.venture, today),
+                            income,
+                        ).items()
+                    },
+                )
+                for claim in claims
+            ]
+        )
 
     def grant_paid(self, grant: QuotaGrant) -> None:
-        pass
+        self._investor_pool.spend(grant.paid)
 
     def on_maker_trade(
         self, venture: Bank, action: OrderAction, value: Decimal
     ) -> None:
-        pass
+        if action == OrderAction.BUY:
+            self._investor_pool.maker_bought(SHARE_INVESTOR_RISK, value)
+        else:
+            self._investor_pool.maker_sold(SHARE_INVESTOR_RISK, value)
+
+    def maker_budget(self, venture: Bank) -> Decimal:
+        """O dinheiro livre dos investidores, dividido entre os bancos listados."""
+        listed = sum(bank.listed for bank in self.market.ventures.values())
+        return self._investor_pool.free(SHARE_INVESTOR_RISK) / max(1, listed)
 
     def on_listed(self, venture: Bank, nav: Decimal, today: date) -> None:
         pass
@@ -1289,6 +1456,30 @@ class BankBook:
     def buyback_block(self, venture: Bank) -> str | None:
         return None
 
+    def buyback_room(self, bank: Bank) -> Decimal:
+        """Até quanto uma recompra gasta: o capital acima da Basileia mínima e o caixa além do
+        guardado para saques, para a virada do mês, para os títulos que vencem em breve e para
+        emprestar a quem joga."""
+        balance = self.balance(bank)
+        plan = bank.terms.plan
+        spare_cash = unreserved_cash(
+            balance,
+            plan,
+            self.outstanding(bank, BankProduct.DAILY_CDB),
+            self.maturing(bank),
+        ) - player_reserve_target(balance, plan)
+        room = min(spare_cash, balance.spare_equity - balance.held)
+        return max(Decimal(0), room).quantize(CENT, ROUND_DOWN)
+
+    def buyback_cost_block(self, venture: Bank, cost: Decimal) -> str | None:
+        room = self.buyback_room(venture)
+        if cost <= room:
+            return None
+        return (
+            f"O banco pode gastar até {format_money(room)} numa recompra agora: o resto é o "
+            "capital da Basileia mínima e o caixa guardado para saques, imposto e vencimentos"
+        )
+
     def agendas(
         self,
     ) -> Mapping[FundAssemblyAgenda, AgendaRules[Bank, VentureAssemblyDTO]]:
@@ -1300,8 +1491,13 @@ class BankBook:
     def block_message(self, block: FundAssemblyBlock, next_allowed: date | None) -> str:
         return block_message(WORDS, block, next_allowed)
 
+    def candidate_block(self, player_id: int) -> str | None:
+        if not self._runs_a_bank(player_id):
+            return None
+        return "O indicado já tem um banco, e cada jogador comanda um só"
+
     def before_control_change(self, venture: Bank, new_manager_id: int) -> None:
-        pass
+        """O plano do banco segue em vigor até o novo dono mudar."""
 
     def after_assembly_replacement(
         self, venture: Bank, previous_manager_id: int, today: date

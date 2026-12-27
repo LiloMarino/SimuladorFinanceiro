@@ -287,26 +287,34 @@ def venture_simulation(session: Session, venture_id: int) -> int:
 class VentureRepository:
     @transactional
     def last_removal(
-        self, session: Session, simulation_id: int, kind: PlayerKind, player_id: int
+        self,
+        session: Session,
+        simulation_id: int,
+        kind: PlayerKind,
+        player_id: int,
+        *,
+        replaced: bool = True,
     ) -> date | None:
-        """O dia em que `player_id` perdeu a gestão de uma entidade do tipo na partida, por
-        assembleia ou porque ela quebrou: o mais recente."""
+        """O dia em que `player_id` perdeu a gestão de uma entidade do tipo na partida porque
+        ela quebrou e, com `replaced`, também por assembleia: o mais recente."""
         of_kind = (Ventures.simulation_id == simulation_id, Ventures.kind == kind.value)
-        replaced = session.execute(
-            select(func.max(VentureAssemblies.closed_on))
-            .join(Ventures, Ventures.id == VentureAssemblies.venture_id)
-            .where(
-                *of_kind,
-                VentureAssemblies.previous_manager_player_id == player_id,
-                VentureAssemblies.status == FundAssemblyStatus.REPLACED.value,
-            )
-        ).scalar_one()
+        deposed = None
+        if replaced:
+            deposed = session.execute(
+                select(func.max(VentureAssemblies.closed_on))
+                .join(Ventures, Ventures.id == VentureAssemblies.venture_id)
+                .where(
+                    *of_kind,
+                    VentureAssemblies.previous_manager_player_id == player_id,
+                    VentureAssemblies.status == FundAssemblyStatus.REPLACED.value,
+                )
+            ).scalar_one()
         broken = session.execute(
             select(func.max(Ventures.broken_on)).where(
                 *of_kind, Ventures.manager_player_id == player_id
             )
         ).scalar_one()
-        return max((day for day in (replaced, broken) if day), default=None)
+        return max((day for day in (deposed, broken) if day), default=None)
 
     @transactional
     def claim_stock(

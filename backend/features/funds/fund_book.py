@@ -26,7 +26,6 @@ from backend.core.dto.fund import (
     FundDistributionDTO,
     FundDistributionPlanDTO,
     FundDTO,
-    FundInvestorGroupDTO,
     FundInvestorMoneyDTO,
     FundMergePreviewDTO,
     FundMergeSideDTO,
@@ -63,7 +62,6 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.fund_reference import (
     ASSUMED_PERFORMANCE,
     INCOME_WINDOW_MONTHS,
-    INVESTOR_GROUPS,
     FundAudiences,
     FundReference,
     GrowthCosts,
@@ -73,7 +71,6 @@ from backend.core.fund_reference import (
     maker_demand,
     maker_leftover,
     performance_premium,
-    reached_groups,
     share_of_cap,
 )
 from backend.core.indicators import annual_index_rate, index_daily_rate
@@ -84,6 +81,7 @@ from backend.core.utils import (
     next_month_turn,
     ratio,
 )
+from backend.core.venture_account import VentureCashEvents
 from backend.features.funds import headlines
 from backend.features.funds.distribution import (
     drained_since,
@@ -130,7 +128,6 @@ from backend.features.funds.fund_merge import (
     exit_price,
     settle_exits,
 )
-from backend.features.funds.investor_pool import InvestorPool
 from backend.features.funds.leverage_limit import FundExposure
 from backend.features.funds.performance import (
     NAV_HISTORY,
@@ -149,6 +146,7 @@ from backend.features.market_maker.deviation import (
 from backend.features.notifications.news import Headline
 from backend.features.variable_income.entities.order import LimitOrder
 from backend.features.ventures.assembly import REPLACE_MANAGER
+from backend.features.ventures.investor_pool import InvestorPool
 from backend.features.ventures.issuance import ISSUANCE_LIMIT, assembly_running
 from backend.features.ventures.market import VentureMarket
 from backend.features.ventures.offer import (
@@ -156,7 +154,6 @@ from backend.features.ventures.offer import (
     maker_stake,
     offer_ends_on,
     offer_session,
-    offer_size_within,
 )
 from backend.features.ventures.rules import (
     AgendaRules,
@@ -309,9 +306,16 @@ class FundBook:
     words = WORDS
     assembly_dto = FundAssemblyDTO
     contributes_when_listed = False
+    replacement_bans_founding = True
     capital_events: tuple[CashflowEventType, CashflowEventType] = (
         CashflowEventType.FUND_TRANSFER_OUT,
         CashflowEventType.FUND_TRANSFER_IN,
+    )
+    cash_events = VentureCashEvents(
+        offer_proceeds=CashflowEventType.FUND_OFFER_PROCEEDS,
+        maker_subscription=CashflowEventType.FUND_MAKER_SUBSCRIPTION,
+        subscription=CashflowEventType.FUND_SUBSCRIPTION,
+        buyback=CashflowEventType.FUND_BUYBACK,
     )
 
     def __init__(
@@ -1008,29 +1012,10 @@ class FundBook:
         pool = self._investor_pool
         if pool is None:
             return None
-        risk_type = fund.terms.risk_type
-        free = pool.free(risk_type)
-        covered = None
-        nav = None if fund.listed else self.market.nav(fund)
-        if nav is not None and nav > 0:
-            affordable = (free / nav).to_integral_value(rounding=ROUND_FLOOR)
-            covered = offer_size_within(fund.account.quotas, affordable)
-        reached = reached_groups(risk_type)
-        return FundInvestorMoneyDTO(
-            total=pool.total,
-            free=free,
-            offer_quotas_covered=covered,
-            groups=[
-                FundInvestorGroupDTO(
-                    group=group,
-                    audience=INVESTOR_GROUPS[group].audience,
-                    risk_types=list(INVESTOR_GROUPS[group].risk_types),
-                    total=money.total,
-                    free=money.free,
-                    reached=group in reached,
-                )
-                for group, money in pool.groups().items()
-            ],
+        return pool.view(
+            fund.terms.risk_type,
+            fund.account.quotas,
+            None if fund.listed else self.market.nav(fund),
         )
 
     def audiences_view(
@@ -2462,6 +2447,17 @@ class FundBook:
             return "A gestora tem uma fusão em votação e não recompra cotas até o resultado"
         return None
 
+    def buyback_cost_block(self, fund: Fund, cost: Decimal) -> str | None:
+        return None
+
+    def maker_budget(self, fund: Fund) -> Decimal | None:
+        return None
+
+    def contribution_price(
+        self, fund: Fund, nav: Decimal, value: Decimal, today: date
+    ) -> Decimal:
+        return nav
+
     def outside_holders(self) -> list[UUID]:
         """O Fundo Soberano compra cota de fora da sala."""
         return [] if self._sovereign_client is None else [self._sovereign_client]
@@ -2516,6 +2512,10 @@ class FundBook:
 
     def block_message(self, block: FundAssemblyBlock, next_allowed: date | None) -> str:
         return assembly_block_message(block, next_allowed)
+
+    def candidate_block(self, player_id: int) -> str | None:
+        """Um jogador pode gerir várias gestoras."""
+        return None
 
     def before_control_change(self, fund: Fund, new_manager_id: int) -> None:
         """A estratégia, as propostas, a fusão e a oferta de cotas são do principal que sai."""

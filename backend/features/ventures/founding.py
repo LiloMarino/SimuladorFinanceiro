@@ -57,8 +57,9 @@ class Founding[V: Venture]:
     ) -> Decimal:
         """Integraliza caixa e ações do gestor na entidade e devolve as cotas emitidas a ele.
 
-        As cotas valem o que foi levado a preço de mercado, ao PL do dia (`FIRST_NAV` na primeira
-        integralização), arredondadas para baixo; a sobra fica na entidade. O custo médio das
+        As cotas valem o que foi levado a preço de mercado, ao preço que o tipo dá ao aporte
+        (`FIRST_NAV` na primeira integralização), arredondadas para baixo; a sobra fica na
+        entidade. O custo médio das
         ações vai junto e as cotas nascem com o custo contábil do que foi levado, de modo que a
         integralização não gera venda nem DARF.
         """
@@ -97,7 +98,12 @@ class Founding[V: Venture]:
                 f"{rules.words.venture.the.capitalize()} não tem patrimônio para emitir "
                 f"{rules.words.quotas}"
             )
-        issued = (value / nav).to_integral_value(rounding=ROUND_FLOOR)
+        price = (
+            rules.contribution_price(venture, nav, value, engine.current_date)
+            if venture.account.quotas > 0
+            else nav
+        )
+        issued = (value / price).to_integral_value(rounding=ROUND_FLOOR)
         if issued <= 0:
             raise UnprocessableEntityError(
                 f"O valor não chega a uma {rules.words.quota}"
@@ -117,8 +123,12 @@ class Founding[V: Venture]:
 
     def blocked_until(self, player_id: int, today: date) -> date | None:
         """Até quando o gestor afastado não funda outra entidade do tipo; nulo sem bloqueio."""
+        rules = self.market.rules
         removed_on = repository.venture.last_removal(
-            self.market.simulation_id, self.market.rules.kind, player_id
+            self.market.simulation_id,
+            rules.kind,
+            player_id,
+            replaced=rules.replacement_bans_founding,
         )
         if removed_on is None:
             return None

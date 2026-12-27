@@ -241,6 +241,7 @@ class VentureMarket[V: Venture]:
     def account_of(self, terms: VentureDTO) -> VentureAccount:
         return VentureAccount(
             client_id=terms.client_id,
+            cash_events=self.rules.cash_events,
             quotas=terms.quotas,
             maker_quotas=terms.maker_quotas,
             maker_cash=terms.maker_cash,
@@ -419,6 +420,7 @@ class VentureMarket[V: Venture]:
             venture.account.quotas,
             today,
             bid_ceiling=fair_value if selling else None,
+            bid_budget=self.rules.maker_budget(venture),
         )
         self.offer_orders.refresh(venture.ticker, fair_value, today)
 

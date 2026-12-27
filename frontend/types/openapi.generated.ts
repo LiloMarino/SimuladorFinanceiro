@@ -4200,6 +4200,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/banks/{bank_id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver as ações de um banco
+         * @description O preço com a conta do prêmio (patrimônio por ação, retorno sobre o patrimônio e SELIC), quem tem as ações e a oferta, a emissão e a recompra em curso. Qualquer jogador da partida consulta.
+         */
+        get: operations["get_bank_shares_api_banks__bank_id__shares_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abrir o capital do banco
+         * @description O dono põe ações novas à venda ao patrimônio por ação do dia, por 5 pregões. Abre uma vez só.
+         */
+        post: operations["open_bank_offer_api_banks__bank_id__offer_post"];
+        /**
+         * Encerrar a oferta do banco
+         * @description O que não vendeu não é emitido. Só o dono.
+         */
+        delete: operations["close_bank_offer_api_banks__bank_id__offer_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/offer/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever a abertura de capital
+         * @description O que entra no caixa, o que o formador de mercado subscreve, o controle do dono e a Basileia depois. Só o dono consulta; não altera nada.
+         */
+        get: operations["preview_bank_offer_api_banks__bank_id__offer_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/issuance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Emitir ações
+         * @description Ações novas ao patrimônio por ação do dia: os acionistas compram primeiro e a sobra abre a todos. Só o dono.
+         */
+        post: operations["announce_bank_issuance_api_banks__bank_id__issuance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/issuance/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever uma emissão de ações
+         * @description O que entra no caixa, o controle do dono, a Basileia depois e quanto o público de fora compra da sobra. Só o dono consulta; não altera nada.
+         */
+        get: operations["preview_bank_issuance_api_banks__bank_id__issuance_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/issuance/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comprar ações com preferência
+         * @description O acionista compra dentro do direito que resta, ao preço fixo do anúncio, com o caixa pessoal.
+         */
+        post: operations["subscribe_bank_issuance_api_banks__bank_id__issuance_subscriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/issuance/subscription-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever a compra na preferência
+         * @description O custo, o teto que o caixa paga e a parte de quem consulta depois; não altera nada.
+         */
+        get: operations["preview_bank_subscription_api_banks__bank_id__issuance_subscription_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/buyback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abrir uma recompra de ações
+         * @description Uma ordem de compra do banco no livro; as ações compradas deixam de existir. O gasto cabe no capital acima da Basileia mínima e no caixa além do guardado. Só o dono.
+         */
+        post: operations["open_bank_buyback_api_banks__bank_id__buyback_post"];
+        /**
+         * Cancelar a recompra
+         * @description O caixa reservado volta; o que já foi comprado segue queimado. Só o dono.
+         */
+        delete: operations["cancel_bank_buyback_api_banks__bank_id__buyback_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/buyback/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever uma recompra de ações
+         * @description O custo ao preço máximo, o quanto o banco pode gastar, a Basileia depois e o controle do dono. Só o dono consulta; não altera nada.
+         */
+        get: operations["preview_bank_buyback_api_banks__bank_id__buyback_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/assembly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convocar a assembleia de troca de dono
+         * @description Quem tem 10% ou mais das ações convoca, indicando a si mesmo ou um aliado jogador para o comando. Quem já tem um banco não pode ser indicado. Indicado o próprio convocador, a votação abre já por 5 pregões; um aliado tem 5 pregões para aceitar. Uma assembleia a cada 3 meses por banco.
+         */
+        post: operations["convene_bank_assembly_api_banks__bank_id__assembly_post"];
+        /**
+         * Cancelar o convite da assembleia de um banco
+         * @description Quem convocou cancela o convite que o aliado ainda não respondeu. O cancelamento não conta no intervalo entre assembleias.
+         */
+        delete: operations["cancel_bank_assembly_api_banks__bank_id__assembly_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/assembly/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceitar o convite da assembleia de um banco
+         * @description O aliado indicado aceita e a votação abre, com quem convocou a favor. Quem já tem um banco não assume outro.
+         */
+        post: operations["accept_bank_assembly_invite_api_banks__bank_id__assembly_acceptance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/assembly/refusal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recusar o convite da assembleia de um banco
+         * @description O aliado indicado recusa e a assembleia se encerra, sem contar no intervalo entre assembleias.
+         */
+        post: operations["refuse_bank_assembly_invite_api_banks__bank_id__assembly_refusal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/assembly/vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Votar na assembleia de um banco
+         * @description O acionista vota a favor ou contra a troca de dono, e muda o voto até o fim da votação. O peso é o das ações dele no fechamento do último pregão. O dono não vota e as ações dele contam contra.
+         */
+        put: operations["vote_bank_assembly_api_banks__bank_id__assembly_vote_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/strategies": {
         parameters: {
             query?: never;
@@ -7082,6 +7354,59 @@ export interface components {
          */
         BankBreakReason: "NO_CASH" | "DEADLINE" | "NEGATIVE_EQUITY";
         /**
+         * BankBuybackPreviewDTO
+         * @description O que uma recompra do banco faz, com a Basileia depois e o quanto ele pode gastar.
+         */
+        BankBuybackPreviewDTO: {
+            /** Quantity */
+            quantity: string;
+            /** Max Price */
+            max_price: string;
+            /** Nav */
+            nav: string;
+            /** Premium */
+            premium: string;
+            /** Cost */
+            cost: string;
+            /** Premium Cost */
+            premium_cost: string;
+            /** Cash After */
+            cash_after: string;
+            /** Cash Enough */
+            cash_enough: boolean;
+            /** Nav After */
+            nav_after: string;
+            /** Total After */
+            total_after: string;
+            /** Share Now */
+            share_now: string;
+            /** Share After */
+            share_after: string;
+            /** Keeps Control After */
+            keeps_control_after: boolean;
+            /** Basel */
+            basel: string | null;
+            /** Basel After */
+            basel_after: string | null;
+            /** Room */
+            room: string;
+            /** Within Room */
+            within_room: boolean;
+        };
+        /**
+         * BankBuybackPreviewEventDTO
+         * @description A prévia da recompra do banco recalculada para o último pedido do dono.
+         */
+        BankBuybackPreviewEventDTO: {
+            /** Quantity */
+            quantity: number;
+            /** Max Price */
+            max_price: string;
+            preview: components["schemas"]["BankBuybackPreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * BankCaptureDTO
          * @description A captação de um título: se está à venda, quanto paga e quanto pode entrar por mês.
          */
@@ -7276,6 +7601,55 @@ export interface components {
             roe_months: number;
         };
         /**
+         * BankIssuancePreviewDTO
+         * @description O que uma emissão do banco faz, com a Basileia depois e a procura do público de fora.
+         */
+        BankIssuancePreviewDTO: {
+            /** Quotas */
+            quotas: string;
+            /** Price */
+            price: string;
+            /** Raised */
+            raised: string;
+            /** Commission */
+            commission: string;
+            /** Total After */
+            total_after: string;
+            /** Limit */
+            limit: string;
+            /** Share Now */
+            share_now: string;
+            /** Share If Skip */
+            share_if_skip: string;
+            /** Keeps Control If Skip */
+            keeps_control_if_skip: boolean;
+            /** Share If Buy */
+            share_if_buy: string;
+            /** Keeps Control If Buy */
+            keeps_control_if_buy: boolean;
+            /** Manager Rights */
+            manager_rights: string;
+            /** Manager Cost */
+            manager_cost: string;
+            /** Basel */
+            basel: string | null;
+            /** Basel After */
+            basel_after: string | null;
+            /** Public Quotas */
+            public_quotas: string;
+        };
+        /**
+         * BankIssuancePreviewEventDTO
+         * @description A prévia da emissão do banco recalculada para o último pedido do dono.
+         */
+        BankIssuancePreviewEventDTO: {
+            /** Quotas */
+            quotas: number;
+            preview: components["schemas"]["BankIssuancePreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * BankIssuanceViewDTO
          * @description A emissão à venda de um título.
          */
@@ -7457,6 +7831,49 @@ export interface components {
              * @default 0
              */
             withdrawn: string;
+        };
+        /**
+         * BankOfferPreviewDTO
+         * @description O que abrir o capital com `quotas` ações novas faz.
+         */
+        BankOfferPreviewDTO: {
+            /** Quotas */
+            quotas: string;
+            /** Price */
+            price: string;
+            /** Raised */
+            raised: string;
+            /** Commission */
+            commission: string;
+            /** Maker Quotas */
+            maker_quotas: string;
+            /** Maker Raised */
+            maker_raised: string;
+            /** Total After */
+            total_after: string;
+            /** Share Now */
+            share_now: string;
+            /** Share After */
+            share_after: string;
+            /** Keeps Control After */
+            keeps_control_after: boolean;
+            /** Basel */
+            basel: string | null;
+            /** Basel On Opening */
+            basel_on_opening: string | null;
+            /** Basel After */
+            basel_after: string | null;
+        };
+        /**
+         * BankOfferPreviewEventDTO
+         * @description A prévia da abertura de capital recalculada para o último pedido do dono do banco.
+         */
+        BankOfferPreviewEventDTO: {
+            /** Quotas */
+            quotas: number;
+            preview: components["schemas"]["BankOfferPreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
         };
         /**
          * BankPanelDTO
@@ -7665,6 +8082,93 @@ export interface components {
             blocked_until: string | null;
             /** Broken */
             broken: components["schemas"]["BrokenBankDTO"][];
+        };
+        /**
+         * BankShareRulesDTO
+         * @description Os prazos da venda de ações e os números da conta do preço, que a tela explica.
+         */
+        BankShareRulesDTO: {
+            /** Offer Sessions */
+            offer_sessions: number;
+            /** Preference Sessions */
+            preference_sessions: number;
+            /** Leftover Sessions */
+            leftover_sessions: number;
+            /** Premium Factor */
+            premium_factor: string;
+            /** Premium Limit */
+            premium_limit: string;
+            /** Premium Min Months */
+            premium_min_months: number;
+        };
+        /**
+         * BankSharesDTO
+         * @description As ações de um banco como quem consulta as vê.
+         */
+        BankSharesDTO: {
+            /** Id */
+            id: number;
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Owner Player Id */
+            owner_player_id: number;
+            /** Owner */
+            owner: string;
+            /** Frozen Until */
+            frozen_until: string | null;
+            /** Basel */
+            basel: string | null;
+            /** Quotas */
+            quotas: string;
+            /** Nav */
+            nav: string | null;
+            /** Price */
+            price: string | null;
+            /** Reference Price */
+            reference_price: string | null;
+            /** Contribution Price */
+            contribution_price: string | null;
+            /** Contribution Step */
+            contribution_step: string;
+            /** Roe */
+            roe: string | null;
+            /** Roe Months */
+            roe_months: number;
+            /** Selic */
+            selic: string;
+            /** Premium */
+            premium: string;
+            rules: components["schemas"]["BankShareRulesDTO"];
+            /** Holders */
+            holders: components["schemas"]["FundHolderDTO"][];
+            /** My Quotas */
+            my_quotas: string;
+            /** Listed On */
+            listed_on: string | null;
+            /** Offer Quotas */
+            offer_quotas: string | null;
+            /** Offer Sold */
+            offer_sold: string | null;
+            /** Offer Price */
+            offer_price: string | null;
+            /** Offer Raised */
+            offer_raised: string | null;
+            /** Offer Session */
+            offer_session: number | null;
+            /** Offer Ends On */
+            offer_ends_on: string | null;
+            /** Offer Closed On */
+            offer_closed_on: string | null;
+            /** Offer Buyers */
+            offer_buyers: components["schemas"]["FundOfferBuyerDTO"][] | null;
+            issuance: components["schemas"]["FundIssuanceStatusDTO"] | null;
+            buyback: components["schemas"]["FundBuybackDTO"] | null;
+            /** Buyback Room */
+            buyback_room: string;
+            investor_money: components["schemas"]["FundInvestorMoneyDTO"];
+            assembly: components["schemas"]["VentureAssemblyPanelDTO"];
         };
         /**
          * BankSummaryDTO
@@ -8489,7 +8993,7 @@ export interface components {
          * CashflowEventType
          * @enum {string}
          */
-        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "OPTION_BUY" | "OPTION_SELL" | "OPTION_BUY_FORCED" | "OPTION_EXPIRY_RECEIVED" | "OPTION_EXPIRY_PAID" | "DERIVATIVE_GUARANTEE_LOCK" | "DERIVATIVE_GUARANTEE_RELEASE" | "FUTURE_GAIN" | "FUTURE_LOSS" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED" | "BANK_INTEREST_INCOME" | "BANK_OPERATING_COST" | "BANK_LOAN_GRANTED" | "BANK_LOAN_REPAID" | "BANK_DEPOSIT_RECEIVED" | "BANK_DEPOSIT_PAID" | "BANK_TAX" | "BANK_DIVIDEND" | "BANK_CAPITAL_OUT" | "BANK_CAPITAL_IN" | "BANK_FGC_PAYMENT" | "BANK_LIQUIDATION_PAYMENT";
+        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "OPTION_BUY" | "OPTION_SELL" | "OPTION_BUY_FORCED" | "OPTION_EXPIRY_RECEIVED" | "OPTION_EXPIRY_PAID" | "DERIVATIVE_GUARANTEE_LOCK" | "DERIVATIVE_GUARANTEE_RELEASE" | "FUTURE_GAIN" | "FUTURE_LOSS" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "BANK_OFFER_PROCEEDS" | "BANK_MAKER_SUBSCRIPTION" | "BANK_SUBSCRIPTION" | "BANK_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED" | "BANK_INTEREST_INCOME" | "BANK_OPERATING_COST" | "BANK_LOAN_GRANTED" | "BANK_LOAN_REPAID" | "BANK_DEPOSIT_RECEIVED" | "BANK_DEPOSIT_PAID" | "BANK_TAX" | "BANK_DIVIDEND" | "BANK_CAPITAL_OUT" | "BANK_CAPITAL_IN" | "BANK_FGC_PAYMENT" | "BANK_LIQUIDATION_PAYMENT";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -10901,25 +11405,25 @@ export interface components {
          * @description A seção Assembleia da página da gestora: as votações em andamento (uma por pauta), o histórico e as pautas que quem consulta pode convocar.
          */
         FundAssemblyPanelDTO: {
-            /** Current */
-            current: components["schemas"]["FundAssemblyStatusDTO"][];
-            /** History */
-            history: components["schemas"]["FundAssemblyResultDTO"][];
             /** Options */
             options: components["schemas"]["FundAssemblyOptionDTO"][];
-            automatic_vote: components["schemas"]["FundAssemblyAutoVoteDTO"] | null;
-            /** Merge Partners */
-            merge_partners: components["schemas"]["FundMergeSideDTO"][];
             /** Convene Quotas */
             convene_quotas: string;
             /** My Quotas */
             my_quotas: string;
             /** Blocked Founding Until */
             blocked_founding_until: string | null;
+            /** Current */
+            current: components["schemas"]["FundAssemblyStatusDTO"][];
+            /** History */
+            history: components["schemas"]["FundAssemblyResultDTO"][];
+            automatic_vote: components["schemas"]["FundAssemblyAutoVoteDTO"] | null;
+            /** Merge Partners */
+            merge_partners: components["schemas"]["FundMergeSideDTO"][];
         };
         /**
          * FundAssemblyResultDTO
-         * @description O resultado de uma votação concluída.
+         * @description O resultado de uma votação da gestora.
          */
         FundAssemblyResultDTO: {
             /** Id */
@@ -10977,7 +11481,7 @@ export interface components {
         FundAssemblyStatus: "INVITED" | "VOTING" | "REPLACED" | "KEPT" | "APPROVED" | "REJECTED" | "DECLINED" | "EXPIRED" | "CANCELLED";
         /**
          * FundAssemblyStatusDTO
-         * @description A assembleia em andamento como quem consulta a vê.
+         * @description A assembleia da gestora, com o que as pautas dela levam a voto.
          */
         FundAssemblyStatusDTO: {
             /** Id */
@@ -10992,9 +11496,6 @@ export interface components {
             candidate_player_id: number | null;
             /** Candidate Nickname */
             candidate_nickname: string | null;
-            fee: components["schemas"]["FundAssemblyFeeDTO"] | null;
-            risk_type_change: components["schemas"]["FundAssemblyRiskTypeDTO"] | null;
-            merge: components["schemas"]["FundAssemblyMergeDTO"] | null;
             /**
              * Called On
              * Format: date
@@ -11016,12 +11517,15 @@ export interface components {
             voters: components["schemas"]["FundAssemblyVoterDTO"][];
             /** Non Voting */
             non_voting: string;
-            bots: components["schemas"]["FundAssemblyAutoVoteDTO"] | null;
-            market: components["schemas"]["FundAssemblyAutoVoteDTO"] | null;
             /** My Vote */
             my_vote: boolean | null;
             /** Can Vote */
             can_vote: boolean;
+            fee: components["schemas"]["FundAssemblyFeeDTO"] | null;
+            risk_type_change: components["schemas"]["FundAssemblyRiskTypeDTO"] | null;
+            merge: components["schemas"]["FundAssemblyMergeDTO"] | null;
+            bots: components["schemas"]["FundAssemblyAutoVoteDTO"] | null;
+            market: components["schemas"]["FundAssemblyAutoVoteDTO"] | null;
         };
         /**
          * FundAssemblyTallyDTO
@@ -11804,6 +12308,8 @@ export interface components {
             offer_quotas_covered: string | null;
             /** Groups */
             groups: components["schemas"]["FundInvestorGroupDTO"][];
+            /** Bank Shares */
+            bank_shares: boolean;
         };
         /**
          * FundIssuanceDTO
@@ -11864,7 +12370,7 @@ export interface components {
         FundIssuancePhase: "preference" | "leftover";
         /**
          * FundIssuancePreviewDTO
-         * @description O que uma emissão de `quotas` cotas faz, antes de o gestor anunciar.
+         * @description O que uma emissão da gestora faz, antes de o gestor anunciar.
          */
         FundIssuancePreviewDTO: {
             /** Quotas */
@@ -16692,7 +17198,7 @@ export interface components {
          * @description Um tipo de pendência: o que pede ação do jogador e fica à vista até a condição acabar.
          * @enum {string}
          */
-        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "DERIVATIVE_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
+        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "DERIVATIVE_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "BANK_ASSEMBLY_INVITE" | "BANK_ASSEMBLY_VOTE" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
         /**
          * PendingUpdateEventDTO
          * @description As pendências do jogador, das graves para as de aviso.
@@ -18066,6 +18572,11 @@ export interface components {
             statement_update: components["schemas"]["StatementUpdateEventDTO"];
             banks_list_update: components["schemas"]["BankRoomDTO"];
             bank_update: components["schemas"]["BankPanelDTO"];
+            bank_shares_update: components["schemas"]["BankSharesDTO"];
+            bank_offer_preview: components["schemas"]["BankOfferPreviewEventDTO"];
+            bank_issuance_preview: components["schemas"]["BankIssuancePreviewEventDTO"];
+            bank_subscription_preview: components["schemas"]["FundSubscriptionPreviewEventDTO"];
+            bank_buyback_preview: components["schemas"]["BankBuybackPreviewEventDTO"];
             fund_accounts_update: components["schemas"]["FundAccountsUpdateEventDTO"];
             funds_list_update: components["schemas"]["FundRoomUpdateEventDTO"];
             fund_offers_update: components["schemas"]["FundOffersDTO"];
@@ -22005,6 +22516,94 @@ export interface components {
             value: components["schemas"]["VoterValue"];
             /** Score */
             score: string;
+        };
+        /**
+         * VentureAssemblyPanelDTO
+         * @description A seção Assembleia de quem só tem a troca de comando: a votação em andamento e o histórico.
+         */
+        VentureAssemblyPanelDTO: {
+            /** Options */
+            options: components["schemas"]["FundAssemblyOptionDTO"][];
+            /** Convene Quotas */
+            convene_quotas: string;
+            /** My Quotas */
+            my_quotas: string;
+            /** Blocked Founding Until */
+            blocked_founding_until: string | null;
+            /** Current */
+            current: components["schemas"]["VentureAssemblyStatusDTO"][];
+            /** History */
+            history: components["schemas"]["VentureAssemblyResultDTO"][];
+        };
+        /**
+         * VentureAssemblyResultDTO
+         * @description O resultado de uma votação concluída.
+         */
+        VentureAssemblyResultDTO: {
+            /** Id */
+            id: number;
+            agenda: components["schemas"]["FundAssemblyAgenda"];
+            status: components["schemas"]["FundAssemblyStatus"];
+            /** Convener Nickname */
+            convener_nickname: string;
+            /** Candidate Nickname */
+            candidate_nickname: string | null;
+            /** Previous Manager Nickname */
+            previous_manager_nickname: string;
+            /**
+             * Started On
+             * Format: date
+             */
+            started_on: string;
+            /**
+             * Closed On
+             * Format: date
+             */
+            closed_on: string;
+            tally: components["schemas"]["FundAssemblyTallyDTO"];
+        };
+        /**
+         * VentureAssemblyStatusDTO
+         * @description A assembleia em andamento como quem consulta a vê.
+         */
+        VentureAssemblyStatusDTO: {
+            /** Id */
+            id: number;
+            agenda: components["schemas"]["FundAssemblyAgenda"];
+            status: components["schemas"]["FundAssemblyStatus"];
+            /** Convener Player Id */
+            convener_player_id: number;
+            /** Convener Nickname */
+            convener_nickname: string;
+            /** Candidate Player Id */
+            candidate_player_id: number | null;
+            /** Candidate Nickname */
+            candidate_nickname: string | null;
+            /**
+             * Called On
+             * Format: date
+             */
+            called_on: string;
+            /** Started On */
+            started_on: string | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Session */
+            session: number;
+            /** Sessions */
+            sessions: number;
+            tally: components["schemas"]["FundAssemblyTallyDTO"] | null;
+            /** Voters */
+            voters: components["schemas"]["FundAssemblyVoterDTO"][];
+            /** Non Voting */
+            non_voting: string;
+            /** My Vote */
+            my_vote: boolean | null;
+            /** Can Vote */
+            can_vote: boolean;
         };
         /** VersionResponse */
         VersionResponse: {
@@ -31499,6 +32098,679 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BankPanelDTO"];
                 };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_bank_shares_api_banks__bank_id__shares_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankSharesDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_bank_offer_api_banks__bank_id__offer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundOfferRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankSharesDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    close_bank_offer_api_banks__bank_id__offer_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_bank_offer_api_banks__bank_id__offer_preview_get: {
+        parameters: {
+            query: {
+                quotas: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankOfferPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    announce_bank_issuance_api_banks__bank_id__issuance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundIssuanceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundIssuanceDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_bank_issuance_api_banks__bank_id__issuance_preview_get: {
+        parameters: {
+            query: {
+                quotas: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankIssuancePreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    subscribe_bank_issuance_api_banks__bank_id__issuance_subscriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundIssuanceSubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_bank_subscription_api_banks__bank_id__issuance_subscription_preview_get: {
+        parameters: {
+            query: {
+                quotas: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundIssuanceSubscriptionPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_bank_buyback_api_banks__bank_id__buyback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundBuybackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundBuybackDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_bank_buyback_api_banks__bank_id__buyback_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_bank_buyback_api_banks__bank_id__buyback_preview_get: {
+        parameters: {
+            query: {
+                quantity: number;
+                max_price: number | string;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankBuybackPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    convene_bank_assembly_api_banks__bank_id__assembly_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundAssemblyConveneRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_bank_assembly_api_banks__bank_id__assembly_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    accept_bank_assembly_invite_api_banks__bank_id__assembly_acceptance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    refuse_bank_assembly_invite_api_banks__bank_id__assembly_refusal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    vote_bank_assembly_api_banks__bank_id__assembly_vote_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundAssemblyVoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unprocessable Content */
             422: {

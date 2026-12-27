@@ -220,7 +220,7 @@ O teto da taxa que o gestor cobra sobre o que o fundo rendeu além do CDI. O pad
 
 #### Dinheiro dos investidores
 
-Limita o que o [formador de mercado](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) compra de cotas novas ao dinheiro de quem investe de fora da sala, comum a todas as gestoras e dividido em grupos conforme o tipo de risco que cada um aceita. O dinheiro volta quando o investidor vende a cota. Ligado por padrão. Desligado, ele compra sem limite e as telas não mostram esse dinheiro. Partidas salvas criadas em versões sem essa regra continuam com ela desligada.
+Limita o que o [formador de mercado](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) compra de cotas novas ao dinheiro de quem investe de fora da sala, comum a todas as gestoras e às [ações de bancos](../como-usar/bancos.md#ações-na-bolsa), e dividido em grupos conforme o tipo de risco que cada um aceita. O dinheiro volta quando o investidor vende a cota. Ligado por padrão. Desligado, ele compra cotas sem limite e as telas das gestoras não mostram esse dinheiro; as ações de bancos continuam limitadas a ele. Partidas salvas criadas em versões sem essa regra continuam com ela desligada.
 
 A Carência e o Mínimo de cotas no mercado, que também são regras de Gestoras, aparecem na seção de Tipo de partida quando o tipo é Aquisição hostil.
 
@@ -286,7 +286,7 @@ A meta da Corrida à meta não acompanha a inflação: ela é um valor em reais 
 
 ### Banco
 
-O interruptor **Ligar Banco** deixa cada jogador [fundar um banco](../como-usar/bancos.md), captar com CDB, LCI e LCA e emprestar ao público. Desligado por padrão. O capital mínimo sai do caixa inicial da sala (metade dele) e o tamanho do público, do que a sala aporta. Com a expansão desligada, a partida não tem bancos.
+O interruptor **Ligar Banco** deixa cada jogador [fundar um banco](../como-usar/bancos.md), captar com CDB, LCI e LCA, emprestar ao público e abrir o capital na bolsa. Desligado por padrão. O capital mínimo sai do caixa inicial da sala (metade dele) e o tamanho do público, do que a sala aporta. Com a expansão desligada, a partida não tem bancos.
 
 Com o banco ligado, há um campo:
 

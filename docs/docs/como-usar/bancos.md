@@ -1,5 +1,5 @@
 ---
-description: Fundar um banco, captar com CDB, LCI e LCA, emprestar ao público e a quem joga, acompanhar a Basileia, retirar lucro e aplicar no banco de um amigo.
+description: Fundar um banco, captar com CDB, LCI e LCA, emprestar ao público e a quem joga, acompanhar a Basileia, retirar lucro, abrir o capital na bolsa, trocar o dono em assembleia e aplicar no banco de um amigo.
 ---
 
 # Bancos
@@ -8,7 +8,7 @@ Um **banco** pega dinheiro pagando um juro e empresta cobrando um juro maior. A 
 
 Os bancos existem na partida com a expansão **Banco**, ligada pelo host no [lobby](./lobby.md). As contas dia a dia, as tabelas e as normas estão em [Bancos, por dentro](../como-funciona/bancos.md).
 
-O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito dado e o que cada um paga. Os que [quebraram](#quebra) aparecem embaixo até pagar quem aplicou neles. O seu vem primeiro, e a página dele tem quatro abas: **Visão geral**, **Crédito**, **Captação** e **Resultado**. Só o dono entra nela e mexe no banco.
+O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito dado e o que cada um paga. Os que [quebraram](#quebra) aparecem embaixo até pagar quem aplicou neles. O seu vem primeiro, e a página dele tem cinco abas: **Visão geral**, **Crédito**, **Captação**, **Resultado** e **Ações**. Só o dono mexe no banco. Os outros jogadores abrem a página e veem a aba [**Ações**](#ações-na-bolsa).
 
 ## Ranking de crédito
 
@@ -30,9 +30,9 @@ Cada jogador tem um banco por vez. Para fundar, escolha:
 
 O capital vira **ações do seu banco**, a R$ 100 cada. Ex.: com R$ 10.000 você fica com 100 ações. O troco que não completa uma ação fica no banco, a seu favor.
 
-A ação não é negociada na bolsa. Ela fica na sua carteira e vale o **patrimônio por ação**: tudo o que o banco tem, menos o que deve, dividido pelas ações. Assim o banco conta no seu patrimônio e no ranking.
+Até o banco [abrir o capital](#ações-na-bolsa), a ação não é negociada. Ela fica na sua carteira e vale o **patrimônio por ação**: tudo o que o banco tem, menos o que deve, dividido pelas ações. Assim o banco conta no seu patrimônio e no ranking.
 
-Quem perde o banco numa [quebra](#quebra) só funda outro depois de 6 meses. Quem foi eliminado da partida não funda.
+Quem perde o banco numa [quebra](#quebra) só funda outro depois de 6 meses; quem perde o comando numa [assembleia](#assembleia-trocar-o-dono) pode fundar outro na hora. Quem foi eliminado da partida não funda.
 
 ## Bancos de bot
 
@@ -45,6 +45,8 @@ Os bots que aplicam em renda fixa também compram título dos bancos da sala, in
 ## Aportar
 
 O dono pode pôr mais dinheiro do próprio bolso no banco a qualquer momento, pelo botão da aba **Visão geral**. O aporte vira ações inteiras, ao patrimônio por ação do dia. Ex.: com a ação a R$ 100,64, um aporte de R$ 2.000 compra 19 ações, e o troco de R$ 87,92 fica no banco.
+
+Com a ação na bolsa, cada ação nova sai pelo que ela **passa a valer depois do aporte**: o [preço de referência](#o-preço-da-ação) de hoje mais o prêmio sobre o dinheiro que entra, dividido pelas ações que já existem. Ex.: 1.000 ações, patrimônio de R$ 100 por ação e prêmio de 16%, ou seja, preço de referência de R$ 116. Num aporte de R$ 20.000, o prêmio sobre ele é R$ 3.200, ou R$ 3,20 por ação: cada ação nova sai a R$ 119,20, e o diálogo mostra esse preço enquanto você digita. Assim aportar e vender em seguida não dá lucro, e os outros acionistas não têm a parte deles diluída. Com prêmio zero ou negativo, o preço é o patrimônio por ação.
 
 ## Captar
 
@@ -163,7 +165,61 @@ A aba **Resultado** mostra o mês até agora, linha por linha, e a tabela dos me
 
 O **ROE** é quanto o banco lucra para cada R$ 100 do dono. A tela soma o lucro, já sem imposto, dos últimos meses fechados (até 12), divide pelo patrimônio médio deles e diz quantos meses entraram na conta. Ex.: R$ 1.700 de lucro em 12 meses sobre um patrimônio médio de R$ 10.000 dá 17%. Um número de 3 meses não se compara com um de 12. Um bom ano fica perto de 17%, o de um banco grande; abaixo do CDI, o dinheiro renderia mais parado numa aplicação.
 
-Você também escolhe **quanto do lucro retirar**, de 0% a 100%. A retirada sai na virada do mês, como dividendo. O banco paga menos, ou nada, quando falta caixa acima do guardado para saques e do reservado a quem joga, ou quando pagar levaria a Basileia abaixo de 10,5%. Mês de prejuízo não paga. O que fica no banco vira patrimônio, e patrimônio deixa emprestar mais.
+Você também escolhe **quanto do lucro retirar**, de 0% a 100%. A retirada sai na virada do mês, como dividendo, para todos os acionistas na proporção das ações. O banco paga menos, ou nada, quando falta caixa acima do guardado para saques e do reservado a quem joga, ou quando pagar levaria a Basileia abaixo de 10,5%. Mês de prejuízo não paga. O que fica no banco vira patrimônio, e patrimônio deixa emprestar mais.
+
+## Ações na bolsa
+
+O dono **abre o capital** pela aba **Ações**: põe ações novas à venda, por 5 pregões, ao patrimônio por ação do dia. Só nascem as ações vendidas, e a oferta abre uma vez só. O dinheiro entra no caixa e no patrimônio do banco no mesmo dia, então a Basileia sobe na hora. Abrir o capital vale também com a Basileia abaixo de 10,5%: levantar capital é um dos remédios.
+
+Depois a ação é negociada na [Renda variável](./renda-variavel.md) como a de qualquer empresa, com o imposto de ação, sem aluguel para venda a descoberto e fora das [estratégias automáticas](./estrategias.md).
+
+Ex.: a Aurora tem 100 ações de R$ 100 e abre o capital com mais 100. O formador de mercado (quem sempre tem ordem de compra e de venda) compra 20 no dia da abertura, um décimo do total. Se a sala comprar as 100, o banco termina com 220 ações e R$ 12.000 a mais no caixa.
+
+### O preço da ação
+
+O **preço de referência** é o valor em torno do qual o formador de mercado compra e vende. Ele sai do patrimônio por ação e de um **prêmio**:
+
+> preço de referência = patrimônio por ação x (1 + prêmio)
+>
+> prêmio = 2 x (ROE ao ano − SELIC do ano), entre −20% e +20%
+
+O **ROE** é o lucro dividido pelo patrimônio, e a **SELIC** é o juro básico do país. O ROE usado é o dos últimos 12 meses fechados; com menos de 12, o dos que houver, convertido para um ano. Com menos de 3 meses fechados o prêmio é zero.
+
+| Patrimônio por ação | ROE | SELIC | Prêmio | Preço de referência |
+| --- | --- | --- | --- | --- |
+| R$ 100 | 20% | 12% | +16% | R$ 116 |
+| R$ 100 | 12% | 12% | 0% | R$ 100 |
+| R$ 100 | 6% | 12% | −12% | R$ 88 |
+
+A aba **Ações** mostra o ROE, a SELIC e a conta do prêmio com os números do dia. O preço da bolsa anda perto da referência, mas quem decide o valor de cada negócio são as ordens.
+
+### Quem compra
+
+Compram as ações os jogadores e o formador de mercado; os bots compram título de banco, mas não ação. O formador de mercado compra com o **dinheiro dos investidores**, de quem investe de fora da sala: R$ 2 para cada R$ 1 que a sala aportou. É o mesmo dinheiro que compra cotas de [gestora](./gestoras.md): o que um banco leva falta para as gestoras, e o contrário. Sem dinheiro livre, ele não compra cotas nem ações novas.
+
+Na oferta de abertura, o formador subscreve a parte dele com esse dinheiro. Na sobra de uma emissão, o público de fora só compra quando o prêmio é maior que zero, ou seja, quando o banco rende acima da SELIC, e quanto maior o prêmio, mais ele pede. Ex.: com 100 ações de sobra e a SELIC em 8%, ele pede 37 com prêmio de 10% e 75 com prêmio de 20%, o máximo.
+
+### Emitir e recomprar
+
+- **Emissão:** ações novas ao patrimônio por ação do dia, até dobrar o número de ações. Por 10 pregões, só quem já tem ação compra, na proporção das que tem. Nos 5 pregões seguintes a sobra abre a todos.
+- **Recompra:** o banco compra as próprias ações no livro, com o caixa dele, até o preço máximo que o dono escolher, e elas deixam de existir. O banco só gasta o que mantém a Basileia em 10,5% ou mais e deixa o caixa guardado para saques, para a virada do mês, para os títulos de jogadores que vencem em 30 dias e para o que você reservou a empréstimos. A recompra que deixa de caber é cancelada, e o que já foi comprado fica.
+
+## Assembleia: trocar o dono
+
+Com o capital aberto, quem tem **10% das ações** pode convocar uma assembleia para trocar o dono, indicando a si mesmo ou outro jogador. O indicado aceita pela lista de pendências em até 5 pregões, e a votação dura outros 5.
+
+Cada ação vale um voto. O dono conta contra com as dele; o formador de mercado e os bots não votam. A troca acontece se as ações a favor passarem as contra no fechamento do último pregão. Empate, ou nenhum voto, mantém o dono. Entre duas assembleias do mesmo banco passam 3 meses.
+
+Quem já tem um banco não pode ser indicado, porque é um banco por jogador. Bots e gestoras também não.
+
+Quando o dono muda:
+
+- o novo dono passa a decidir tudo: o crédito, a captação, a retirada, o aporte, a emissão e a recompra;
+- o antigo continua com as ações e pode fundar outro banco sem esperar;
+- o plano em vigor segue até o novo dono mudar;
+- os empréstimos já feitos continuam;
+- o [FGC](#o-fgc-cobre) passa a não cobrir os títulos de quem é dono no dia da quebra, e o antigo dono volta a ter cobertura;
+- o banco conta para o ranking e as conquistas do novo dono a partir do dia da troca.
 
 ## Comprar título do banco de um amigo
 
@@ -234,7 +290,7 @@ O banco quebra por um de três motivos:
 - **O prazo venceu** sem a Basileia voltar a 8%.
 - **O patrimônio ficou negativo**, ou seja, o que ele deve passou do que ele tem. É conferido no fechamento do pregão.
 
-Na quebra, a ação passa a valer R$ 0,00 e o banco fecha. Quem pegou dinheiro emprestado nele continua devendo, com o mesmo juro e as mesmas parcelas, agora no crédito comum, que compra esses empréstimos na hora por 80% do saldo em dia e 30% do atrasado. O dono perde o que pôs no banco e nada além disso, e a perda entra no imposto de renda dele como uma venda a zero. Uma manchete conta o motivo à sala. O dono só funda outro banco depois de 6 meses.
+Na quebra, a ação passa a valer R$ 0,00, sai da bolsa e o banco fecha. Quem tem ação perde o que pagou por ela e nada além disso, sem FGC, e a perda entra no imposto de renda como uma venda a zero. Quem pegou dinheiro emprestado no banco continua devendo, com o mesmo juro e as mesmas parcelas, agora no crédito comum, que compra esses empréstimos na hora por 80% do saldo em dia e 30% do atrasado. Uma emissão em andamento é desfeita, e uma assembleia aberta termina sem efeito. Uma manchete conta o motivo à sala. O dono só funda outro banco depois de 6 meses.
 
 ## O FGC cobre
 
@@ -261,4 +317,4 @@ Duas coisas são regra do jogo. Na vida real o FGC costuma pagar em poucos dias,
 
 ## Dono que vira presidente
 
-Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. A captação, o crédito, o empréstimo aos jogadores, a retirada do lucro e o aporte ficam travados. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.
+Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. A captação, o crédito, o empréstimo aos jogadores, a retirada do lucro, o aporte, a oferta, a emissão e a recompra ficam travados. Uma assembleia contra o dono pode correr. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.

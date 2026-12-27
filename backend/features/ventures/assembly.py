@@ -455,6 +455,8 @@ class Assemblies[V: Venture, A: VentureAssemblyDTO]:
             raise UnprocessableEntityError("O indicado precisa ser um jogador da sala")
         if candidate.id == venture.terms.manager_player_id:
             raise UnprocessableEntityError(f"O indicado já é {rules.words.manager.the}")
+        if (refusal := rules.candidate_block(candidate.id)) is not None:
+            raise ConflictError(refusal)
         assembly = self.add(
             venture,
             self.draft(
@@ -481,6 +483,8 @@ class Assemblies[V: Venture, A: VentureAssemblyDTO]:
             noun = self.market.rules.words.venture
             raise ForbiddenError(f"Não há convite d{noun.this} esperando você")
         if accept:
+            if (refusal := self.market.rules.candidate_block(player.id)) is not None:
+                raise ConflictError(refusal)
             self._open_voting(venture, assembly, today)
         else:
             self.conclude(venture, assembly, FundAssemblyStatus.DECLINED, today)
@@ -611,6 +615,14 @@ class Assemblies[V: Venture, A: VentureAssemblyDTO]:
     def advance(self, venture: V, today: date) -> None:
         """O fechamento do pregão da assembleia: o convite sem resposta cai e a votação do
         último pregão é apurada pelas cotas de agora, com o desfecho aplicado na hora."""
+        # O indicado que deixou de poder assumir encerra a troca sem resultado
+        swap = venture.assemblies.get(REPLACE_MANAGER)
+        if (
+            swap is not None
+            and swap.candidate_player_id is not None
+            and self.market.rules.candidate_block(swap.candidate_player_id) is not None
+        ):
+            self.cancel_open(venture, REPLACE_MANAGER, today)
         self.expire_invite(venture, today)
         for agenda, rules in self.agendas.items():
             assembly = venture.assemblies.get(agenda)

@@ -862,7 +862,9 @@ class Broker:
         account = self._venture_account(order.ticker)
         account.issue(size)
         self._simulation_engine.credit_fund_offer(
-            account.client_id, to_decimal(price) * size
+            account.client_id,
+            to_decimal(price) * size,
+            account.cash_events.offer_proceeds,
         )
         if self.on_venture_offer_sale is not None:
             self.on_venture_offer_sale(
@@ -1082,7 +1084,7 @@ class Broker:
             engine.add_cash(
                 client_id,
                 -money_price * size,
-                CashflowEventType.FUND_BUYBACK,
+                account.cash_events.buyback,
                 ticker=ticker,
                 quantity=size,
             )
@@ -1171,10 +1173,13 @@ class Broker:
         with self._lock:
             if self._simulation_engine.get_cash(client_id) < cost:
                 raise InsufficentCashError()
+            account = self.maker_accounts.get(ticker)
             self._simulation_engine.add_cash(
                 client_id,
                 -cost,
-                CashflowEventType.FUND_SUBSCRIPTION,
+                account.cash_events.subscription
+                if isinstance(account, VentureAccount)
+                else CashflowEventType.FUND_SUBSCRIPTION,
                 ticker=ticker,
                 quantity=size,
             )

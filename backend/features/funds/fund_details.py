@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -22,8 +21,6 @@ from backend.core.dto.fund import (
     FundDirectedIssuanceViewDTO,
     FundDTO,
     FundFeesDTO,
-    FundHolderDTO,
-    FundHolderKind,
     FundHoldingClass,
     FundIssuanceRulesDTO,
     FundIssuanceStatusDTO,
@@ -35,14 +32,10 @@ from backend.core.dto.fund import (
     FundSeriesPointDTO,
 )
 from backend.core.dto.player import PlayerDTO
-from backend.core.dto.venture import (
-    VentureOfferSaleDTO,
-)
 from backend.core.enum import (
     EquityEventType,
     FixedIncomeType,
     FundComanagerStatus,
-    PlayerKind,
 )
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.fund_reference import PREMIUM_LIMIT
@@ -65,7 +58,9 @@ from backend.features.funds.leverage_limit import fund_leverage_dto
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
 from backend.features.variable_income.broker import replay_positions
 from backend.features.variable_income.leverage import replay_leverage
+from backend.features.ventures import views as venture_views
 from backend.features.ventures.issuance import LEFTOVER_SESSIONS, PREFERENCE_SESSIONS
+from backend.features.ventures.views import control_quotas
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine
@@ -73,8 +68,6 @@ if TYPE_CHECKING:
 # Pregões lidos da série de fechamentos: de sobra para os últimos 12 meses
 SERIES_LIMIT = 500
 
-MAKER_NICKNAME = "Formador de mercado"
-BOTS_NICKNAME = "Bots"
 
 _CLASSES: tuple[FundHoldingClass, ...] = (
     "cash",
@@ -90,11 +83,6 @@ _OPTIONAL_CLASSES: tuple[FundHoldingClass, ...] = (
 
 # (ticker, nome, classe, quantidade, valor em reais) de uma posição, antes das frações
 type Line = tuple[str | None, str, FundHoldingClass, Decimal | None, Decimal]
-
-
-def control_quotas(total: Decimal) -> Decimal:
-    """As cotas que dão o controle: mais da metade das em circulação."""
-    return Decimal(math.floor(total / 2) + 1)
 
 
 def positions_of(lines: Iterable[Line]) -> list[FundPositionDTO]:
@@ -227,7 +215,7 @@ class FundDetailsBuilder:
         is_operator = viewer.id in operators
         live = self._live_lines(fund)
 
-        holders = self._holders(fund, players)
+        holders = venture_views.holders(self._engine, fund, players, self._colors())
         manager_quotas = next(
             (
                 holder.quotas
@@ -380,41 +368,6 @@ class FundDetailsBuilder:
     # =========================
     # Quem tem as cotas
     # =========================
-
-    def _holders(self, fund: Fund, players: list[PlayerDTO]) -> list[FundHolderDTO]:
-        """Jogadores, bots e o formador de mercado com cotas, do maior para o menor."""
-        total = fund.account.quotas
-        colors = self._colors()
-        holders: list[FundHolderDTO] = []
-        for player in players:
-            position = self._engine.broker.get_positions(player.client_id).get(
-                fund.ticker
-            )
-            if position is None or position.size <= 0:
-                continue
-            holders.append(
-                FundHolderDTO(
-                    kind="bot" if player.kind == PlayerKind.BOT else "player",
-                    player_id=player.id,
-                    nickname=player.nickname,
-                    color=colors.get(player.id),
-                    quotas=position.size,
-                    share=ratio(position.size, total),
-                )
-            )
-        maker = fund.account.maker_quotas
-        if maker > 0:
-            holders.append(
-                FundHolderDTO(
-                    kind="maker",
-                    player_id=None,
-                    nickname=MAKER_NICKNAME,
-                    color=None,
-                    quotas=maker,
-                    share=ratio(maker, total),
-                )
-            )
-        return sorted(holders, key=lambda holder: holder.quotas, reverse=True)
 
     def _mine(
         self, fund: Fund, viewer: PlayerDTO
@@ -876,58 +829,13 @@ class FundDetailsBuilder:
             totals=fund_ledger.offer_totals(sales),
             closed_on=terms.offer_closed_on,
         )
-        buyers = self._buyers(sales, players) if facts.in_progress else None
+        buyers = (
+            venture_views.offer_buyers(sales, players, self._colors())
+            if facts.in_progress
+            else None
+        )
         count = len({sale.buyer_player_id for sale in sales if sale.buyer_player_id})
         return _Offer(facts, buyers, count)
-
-    def _buyers(
-        self, sales: list[VentureOfferSaleDTO], players: list[PlayerDTO]
-    ) -> list[FundOfferBuyerDTO]:
-        """Os compradores da oferta: cada jogador com as cotas dele, os bots somados e o
-        formador de mercado, quando ele levou cotas."""
-        colors = self._colors()
-        bots_by_player = {
-            player.id: player.kind == PlayerKind.BOT for player in players
-        }
-        by_player: dict[int, Decimal] = defaultdict(Decimal)
-        bots = maker = Decimal(0)
-        for sale in sales:
-            if sale.buyer_player_id is None:
-                maker += sale.quotas
-            elif bots_by_player.get(sale.buyer_player_id, False):
-                bots += sale.quotas
-            else:
-                by_player[sale.buyer_player_id] += sale.quotas
-        nicknames = {player.id: player.nickname for player in players}
-        buyers = [
-            FundOfferBuyerDTO(
-                kind="player",
-                player_id=player_id,
-                nickname=nicknames[player_id],
-                color=colors.get(player_id),
-                quotas=quotas,
-            )
-            for player_id, quotas in sorted(
-                by_player.items(), key=lambda item: item[1], reverse=True
-            )
-            if player_id in nicknames
-        ]
-        others: list[tuple[FundHolderKind, str, Decimal]] = [
-            ("bot", BOTS_NICKNAME, bots),
-            ("maker", MAKER_NICKNAME, maker),
-        ]
-        for kind, nickname, quotas in others:
-            if quotas > 0:
-                buyers.append(
-                    FundOfferBuyerDTO(
-                        kind=kind,
-                        player_id=None,
-                        nickname=nickname,
-                        color=None,
-                        quotas=quotas,
-                    )
-                )
-        return buyers
 
 
 @dataclass

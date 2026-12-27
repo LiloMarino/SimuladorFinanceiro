@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { AssemblyTally } from "@/features/ventures/lib/assembly";
 import type { FundDetails } from "@/types";
 import {
   blockReason,
@@ -8,16 +9,13 @@ import {
   isApproved,
   missingText,
   optionOf,
-  participation,
   resultScore,
   resultTitle,
-  voteShares,
   votesToCastOf,
   type AssemblyCurrent,
   type AssemblyFee,
   type AssemblyOption,
   type AssemblyResult,
-  type AssemblyTally,
 } from "./fund-assembly";
 
 type Panel = FundDetails["assembly"];
@@ -173,19 +171,6 @@ describe("títulos", () => {
 });
 
 describe("placar", () => {
-  it("o peso de cada lado é entre as cotas que votaram", () => {
-    expect(voteShares(tally())).toEqual({ favor: 0.4, against: 0.6 });
-  });
-
-  it("sem voto nenhum, nenhum lado pesa", () => {
-    expect(voteShares(tally({ in_favor: "0", against: "0" }))).toEqual({ favor: 0, against: 0 });
-  });
-
-  it("a participação desconta quem não vota do total", () => {
-    expect(participation(tally(), "200")).toEqual({ voted: 500, eligible: 800, share: 0.625 });
-    expect(participation(tally({ total: "0" }), "0").share).toBe(0);
-  });
-
   it("o resultado diz quanto foi a favor e quando vale", () => {
     expect(resultScore(result())).toBe("18,2% a favor");
     expect(resultScore(result({ effective_on: "2026-12-01" }))).toContain("vale a partir de 01/12/2026");

@@ -64,6 +64,9 @@ class Buybacks[V: Venture]:
             raise UnprocessableEntityError(
                 f"O caixa {words.venture.of} não cobre a recompra ao preço máximo"
             )
+        cost = price * quantity
+        if (block := market.rules.buyback_cost_block(venture, cost)) is not None:
+            raise ConflictError(block)
 
         today = engine.current_date
         buyback = repository.venture.create_buyback(

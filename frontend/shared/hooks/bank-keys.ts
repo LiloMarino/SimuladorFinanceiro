@@ -11,4 +11,10 @@ export const bankKeys = {
   // O juro de cada nota e o caixa do banco são os do dia: a data da partida entra na chave
   lendingPreview: (bankId: number, params: string, currentDate: string) =>
     ["banks", "lending-preview", bankId, params, currentDate] as const,
+  shares: (bankId: number) => ["banks", "shares", bankId] as const,
+  offerPreview: (bankId: number, quotas: number) => ["banks", "offer-preview", bankId, quotas] as const,
+  issuancePreview: (bankId: number, quotas: number) => ["banks", "issuance-preview", bankId, quotas] as const,
+  subscriptionPreview: (bankId: number, quotas: number) => ["banks", "subscription-preview", bankId, quotas] as const,
+  buybackPreview: (bankId: number, quantity: number, maxPrice: string) =>
+    ["banks", "buyback-preview", bankId, quantity, maxPrice] as const,
 };

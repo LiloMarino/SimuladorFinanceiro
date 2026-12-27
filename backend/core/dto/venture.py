@@ -124,6 +124,30 @@ class FundBuybackDTO(BaseDTO):
     state: FundBuybackState
 
 
+class VentureIssuancePreviewDTO(BaseDTO):
+    """O que uma emissão de `quotas` papéis faz, antes de o comando anunciar."""
+
+    quotas: Decimal
+    # PL por cota de hoje: o preço fixo da emissão
+    price: Decimal
+    # Dinheiro que entra no caixa se todas as cotas forem vendidas
+    raised: Decimal
+    # A parte de `raised` que vai aos Banqueiros de ofertas da partida; zero sem Banqueiro
+    commission: Decimal
+    total_after: Decimal
+    # Maior emissão permitida, em cotas
+    limit: Decimal
+    # A parte de quem comanda hoje e depois da emissão se ele não comprar e se usar o direito dele
+    share_now: Decimal
+    share_if_skip: Decimal
+    keeps_control_if_skip: bool
+    share_if_buy: Decimal
+    keeps_control_if_buy: bool
+    # O direito de preferência de quem comanda e o que custa usá-lo inteiro
+    manager_rights: Decimal
+    manager_cost: Decimal
+
+
 class VentureAssemblyDTO(BaseDTO):
     """Uma assembleia de cotistas, como a linha de `venture_assemblies` a guarda; cada tipo de entidade soma o que as pautas dele levam a votação."""
 

@@ -16,8 +16,8 @@ type ActionRowProps = {
   chip?: string | undefined;
   /** O tom do chip: aviso para o que tem prazo, informação para o estado de uma ação, sucesso para o que já foi feito */
   chipVariant?: "warning" | "info" | "success";
-  /** O tom da linha: a gestora usa o verde dela no ícone e no botão principal */
-  tone?: "primary" | "fund";
+  /** O tom da linha: a gestora e o banco usam a cor deles no ícone e no botão principal */
+  tone?: "primary" | "fund" | "bank";
   /** Uma segunda ação ao lado da principal ("Recusar" ao lado de "Aceitar") */
   secondaryLabel?: string;
   onSecondary?: () => void;
@@ -28,6 +28,12 @@ type ActionRowProps = {
   /** Marca do botão para o destaque da partida guiada */
   guidedTarget?: string;
 };
+
+const TONE_ICON = {
+  primary: "bg-primary/10 text-primary",
+  fund: "bg-fund-soft text-fund",
+  bank: "bg-expansion-bank-soft text-expansion-bank",
+} as const;
 
 /** Uma ação do jogador: o que faz, onde mais ela aparece e o botão que a abre ou leva até ela. */
 export function ActionRow({
@@ -59,11 +65,7 @@ export function ActionRow({
         <span
           className={cn(
             "flex size-9 items-center justify-center rounded-[10px]",
-            blocked
-              ? "bg-muted text-muted-foreground"
-              : tone === "fund"
-                ? "bg-fund-soft text-fund"
-                : "bg-primary/10 text-primary",
+            blocked ? "bg-muted text-muted-foreground" : TONE_ICON[tone],
           )}
         >
           <Icon className="size-[18px]" />
@@ -107,7 +109,7 @@ export function ActionRow({
         )}
         <Button
           size="sm"
-          variant={primary && !blocked ? (tone === "fund" ? "fund" : "default") : "outline"}
+          variant={primary && !blocked ? (tone === "primary" ? "default" : tone) : "outline"}
           data-guided-target={guidedTarget}
           disabled={blocked}
           onClick={onAction}

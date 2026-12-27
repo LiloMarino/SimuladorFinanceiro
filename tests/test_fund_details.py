@@ -30,6 +30,7 @@ from backend.features.funds.fund_details import (
 )
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.simulation.simulation_engine import SimulationEngine
+from backend.features.ventures.views import holders, offer_buyers
 from tests.fakes import client
 
 LINES: list[Line] = [
@@ -99,6 +100,7 @@ def test_composition_of_an_empty_portfolio_is_all_zero():
 # =========================
 
 TODAY = date(2004, 9, 1)
+COLORS = {1: "chart-1", 2: "chart-2"}
 
 
 def builder() -> FundDetailsBuilder:
@@ -112,7 +114,7 @@ def builder() -> FundDetailsBuilder:
         cast("FundBook", None),
         cast("SimulationEngine", engine),
         1,
-        lambda: {1: "chart-1", 2: "chart-2"},
+        lambda: COLORS,
         cast("IssuanceEstimator", None),
     )
 
@@ -151,6 +153,7 @@ def fund_with(**terms: object) -> Fund:
             client_id=dto.client_id,
             quotas=Decimal(110),
             maker_quotas=Decimal(10),
+            cash_events=FundBook.cash_events,
         ),
     )
 
@@ -250,7 +253,7 @@ def test_buyers_list_players_by_quotas_and_sum_the_bots_in_one_line():
     users.append(user(4, "bot-b", bot=True))
     sales = [sale(1, "2"), sale(2, "5"), sale(3, "3"), sale(4, "4"), sale(1, "1")]
 
-    result = builder()._buyers(sales, users)
+    result = offer_buyers(sales, users, COLORS)
 
     assert [(b.kind, b.nickname, b.quotas, b.color) for b in result] == [
         ("player", "bruno", 5, "chart-2"),
@@ -262,16 +265,16 @@ def test_buyers_list_players_by_quotas_and_sum_the_bots_in_one_line():
 def test_buyers_without_bots_have_no_bot_line():
     users = [user(1, "ana")]
 
-    result = builder()._buyers([sale(1, "2")], users)
+    result = offer_buyers([sale(1, "2")], users, COLORS)
 
     assert [b.kind for b in result] == ["player"]
-    assert builder()._buyers([], users) == []
+    assert offer_buyers([], users, COLORS) == []
 
 
 def test_a_sale_without_buyer_is_the_market_maker():
     users = [user(1, "ana")]
 
-    result = builder()._buyers([sale(1, "2"), sale(None, "4")], users)
+    result = offer_buyers([sale(1, "2"), sale(None, "4")], users, COLORS)
 
     assert [(b.kind, b.player_id, b.nickname, b.quotas) for b in result] == [
         ("player", 1, "ana", 2),
@@ -286,15 +289,13 @@ def test_holders_include_bots_and_the_maker_and_skip_empty_positions():
         get_positions=lambda c: {"AURA11": SimpleNamespace(size=Decimal(sizes[c]))}
     )
     engine = SimpleNamespace(broker=positions)
-    holders_builder = FundDetailsBuilder(
-        cast("FundBook", None),
-        cast("SimulationEngine", engine),
-        1,
-        lambda: {1: "chart-1", 3: "chart-3"},
-        cast("IssuanceEstimator", None),
-    )
 
-    result = holders_builder._holders(fund_with(), users)
+    result = holders(
+        cast("SimulationEngine", engine),
+        fund_with(),
+        users,
+        {1: "chart-1", 3: "chart-3"},
+    )
 
     assert [(h.kind, h.nickname, h.quotas, h.color) for h in result] == [
         ("player", "ana", 60, "chart-1"),

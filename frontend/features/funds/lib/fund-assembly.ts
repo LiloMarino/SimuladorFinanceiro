@@ -1,3 +1,4 @@
+import { missingVotesText, scoreText, type AssemblyTally } from "@/features/ventures/lib/assembly";
 import { RISK_TYPE_LABEL } from "@/shared/lib/fund-risk";
 import { displayIsoDate, displayNumericDayMonth, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { FundAssemblyAgenda, FundDetails } from "@/types";
@@ -6,9 +7,6 @@ type Panel = FundDetails["assembly"];
 
 /** Uma votação em andamento, como o cotista a vê. */
 export type AssemblyCurrent = Panel["current"][number];
-
-/** O placar em cotas: a favor, contra e abstenção. */
-export type AssemblyTally = NonNullable<AssemblyCurrent["tally"]>;
 
 /** As taxas de uma pauta de aumento: as de quando foi proposta e as propostas. */
 export type AssemblyFee = NonNullable<AssemblyCurrent["fee"]>;
@@ -114,21 +112,6 @@ export function resultTitle(result: AssemblyResult): string {
   return `Trocar o gestor (${result.previous_manager_nickname} por ${result.candidate_nickname ?? "—"})`;
 }
 
-/** O peso de cada lado entre as cotas que votaram (frações de 0 a 1). */
-export function voteShares(tally: AssemblyTally) {
-  const voted = Number(tally.in_favor) + Number(tally.against);
-  return voted > 0
-    ? { favor: Number(tally.in_favor) / voted, against: Number(tally.against) / voted }
-    : { favor: 0, against: 0 };
-}
-
-/** As cotas que votaram e as que podem votar (o total menos bots, formador de mercado e quem opera a gestora). */
-export function participation(tally: AssemblyTally, nonVoting: string) {
-  const voted = Number(tally.in_favor) + Number(tally.against);
-  const eligible = Number(tally.total) - Number(nonVoting);
-  return { voted, eligible, share: eligible > 0 ? voted / eligible : 0 };
-}
-
 const MISSING_OUTCOME: Record<FundAssemblyAgenda, string> = {
   REPLACE_MANAGER: "a gestão trocar",
   MERGE: "a fusão sair",
@@ -144,13 +127,8 @@ const MISSING_TIE: Record<FundAssemblyAgenda, string> = {
 };
 
 /** "Faltam N cotas a favor" ou o aviso de que a pauta já vence. */
-export function missingText(tally: AssemblyTally, agenda: FundAssemblyAgenda): string {
-  const missing = Number(tally.missing_to_win);
-  const outcome = MISSING_OUTCOME[agenda];
-  const tie = MISSING_TIE[agenda];
-  if (missing <= 0) return `A favor já supera os contra: se nada mudar, ${outcome}.`;
-  return `Faltam ${displayQuantity(tally.missing_to_win)} ${missing === 1 ? "cota" : "cotas"} a favor para ${outcome}. ${tie}`;
-}
+export const missingText = (tally: AssemblyTally, agenda: FundAssemblyAgenda) =>
+  missingVotesText(tally, { unit: "cota", units: "cotas", outcome: MISSING_OUTCOME[agenda], tie: MISSING_TIE[agenda] });
 
 /** O motivo escrito de quem não pode convocar a pauta; nulo quando pode. */
 export function blockReason(option: AssemblyOption | undefined, panel: Panel): string | null {
@@ -202,9 +180,7 @@ export function blockReason(option: AssemblyOption | undefined, panel: Panel): s
 
 /** O placar de uma votação concluída em uma frase: "18,2% a favor · vale a partir de 01/12/2026". */
 export function resultScore(result: AssemblyResult): string {
-  const { favor } = voteShares(result.tally);
-  const voted = Number(result.tally.in_favor) + Number(result.tally.against);
-  const score = voted > 0 ? `${displayPercent(favor, 1)} a favor` : "sem votos";
+  const score = scoreText(result.tally);
   return result.effective_on === null ? score : `${score} · vale a partir de ${displayIsoDate(result.effective_on)}`;
 }
 

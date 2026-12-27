@@ -9,16 +9,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui
 import { useBanks } from "@/shared/hooks/queries/useBanks";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
-import type { BankPanel } from "@/types";
+import type { BankPanel, BankRoom } from "@/types";
 import { CaptureTab } from "../components/tabs/capture-tab";
 import { CreditTab } from "../components/tabs/credit-tab";
 import { RunNotice } from "../components/run-notice";
 import { OverviewTab } from "../components/tabs/overview-tab";
 import { ResultTab } from "../components/tabs/result-tab";
+import { SharesTab } from "../components/tabs/shares-tab";
 import { useBank } from "../hooks/queries/useBank";
 import { frozenNotice } from "../lib/bank-freeze";
 
-const TABS = { overview: "Visão geral", credit: "Crédito", capture: "Captação", result: "Resultado" } as const;
+const TABS = {
+  overview: "Visão geral",
+  credit: "Crédito",
+  capture: "Captação",
+  result: "Resultado",
+  shares: "Ações",
+} as const;
 type Tab = keyof typeof TABS;
 const tabFrom = (value: string | null): Tab => (value !== null && value in TABS ? (value as Tab) : "overview");
 
@@ -27,7 +34,7 @@ export default function BankDetailsPage() {
   return Number.isInteger(id) && id > 0 ? <BankGate key={id} id={id} /> : <Navigate to="/banks" replace />;
 }
 
-/** O painel abre só para o dono; o banco que sai da sala leva o jogador de volta à lista, com o nome dele. */
+/** O painel inteiro abre para o dono e os outros veem as ações; o banco que sai da sala leva o jogador de volta à lista, com o nome dele. */
 function BankGate({ id }: { id: number }) {
   const playerId = usePlayerId();
   const { data: room, error, refetch } = useBanks();
@@ -49,11 +56,40 @@ function BankGate({ id }: { id: number }) {
     );
   }
 
-  const mine = room.banks.find((bank) => bank.id === id && bank.owner_player_id === playerId);
-  if (!mine) return <Navigate to="/banks" replace state={seen === null ? null : { gone: seen }} />;
-  if (seen !== mine.name) setSeen(mine.name);
+  const bank = room.banks.find((candidate) => candidate.id === id);
+  if (!bank) return <Navigate to="/banks" replace state={seen === null ? null : { gone: seen }} />;
+  if (bank.owner_player_id !== playerId) return <BankVisitor bank={bank} playerId={playerId} />;
+  // Só o banco do próprio jogador vira aviso de quebra na lista
+  if (seen !== bank.name) setSeen(bank.name);
 
   return <BankLoader id={id} />;
+}
+
+/** O banco de outro jogador: o que se vê dele é o que a ação mostra. */
+function BankVisitor({ bank, playerId }: { bank: BankRoom["banks"][number]; playerId: number }) {
+  usePageLabel(bank.name);
+
+  return (
+    <div className="grid gap-5">
+      {/* Cabeçalho */}
+      <header className="grid gap-1">
+        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+          {bank.name}
+          <Badge variant="bank">{bank.ticker}</Badge>
+        </h1>
+        <p className="text-[13px] text-muted-foreground">Banco de {bank.owner}.</p>
+      </header>
+
+      <Tabs value="shares">
+        <TabsList variant="line" accent="bank">
+          <TabsTrigger value="shares">{TABS.shares}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="shares">
+          <SharesTab bankId={bank.id} playerId={playerId} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
 }
 
 function BankLoader({ id }: { id: number }) {
@@ -142,6 +178,11 @@ export function BankDetailsContent({ panel }: { panel: BankPanel }) {
         {/* Lucro, retirada e meses fechados */}
         <TabsContent value="result">
           <ResultTab panel={panel} frozenReason={frozenReason} />
+        </TabsContent>
+
+        {/* Ações na bolsa e assembleia */}
+        <TabsContent value="shares">
+          <SharesTab bankId={panel.id} playerId={panel.owner_player_id} />
         </TabsContent>
       </Tabs>
     </div>

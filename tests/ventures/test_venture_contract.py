@@ -28,6 +28,7 @@ from tests.ventures.contract import VentureKit
 class FundKit(VentureKit):
     name = "fund"
     match_rules: ClassVar = {"funds_enabled": True}
+    deposed_waits_to_found = True
     ticker = "AURA11"
 
     def market(self, sim: Simulation) -> VentureMarket[Any]:
@@ -52,6 +53,7 @@ class FundKit(VentureKit):
 class BankKit(VentureKit):
     name = "bank"
     match_rules: ClassVar = {"bank_enabled": True}
+    deposed_waits_to_found = False
     ticker = "AURA3"
 
     def market(self, sim: Simulation) -> VentureMarket[Any]:
@@ -265,7 +267,8 @@ def test_the_assembly_hands_the_command_to_the_candidate(room: Room):
     assert venture.terms.manager_player_id == room.beto.id
     assert venture.assembly_history[-1].status is FundAssemblyStatus.REPLACED
     assert room.money() == money
-    assert room.market.founding.blocked_until(room.ana.id, room.sim._current_date)
+    blocked = room.market.founding.blocked_until(room.ana.id, room.sim._current_date)
+    assert (blocked is not None) is room.kit.deposed_waits_to_found
 
 
 def test_the_broken_venture_zeroes_the_quotas_of_the_holders(room: Room):

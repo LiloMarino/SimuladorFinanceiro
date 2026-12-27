@@ -18,7 +18,14 @@ from backend.core.dto.backtest import (
     BacktestProgressEventDTO,
     BacktestStatusDTO,
 )
-from backend.core.dto.bank import BankPanelDTO, BankRoomDTO
+from backend.core.dto.bank import (
+    BankBuybackPreviewDTO,
+    BankIssuancePreviewDTO,
+    BankOfferPreviewDTO,
+    BankPanelDTO,
+    BankRoomDTO,
+    BankSharesDTO,
+)
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.budget import BudgetDTO
 from backend.core.dto.campaign import CampaignHistoryDTO, CampaignPanelDTO
@@ -229,6 +236,31 @@ class FundIssuancePreviewEventDTO(BaseDTO):
     quotas: int
     # Nulo quando o pedido não cabe; `refused` traz então o motivo
     preview: FundIssuancePreviewDTO | None
+    refused: str | None
+
+
+class BankOfferPreviewEventDTO(BaseDTO):
+    """A prévia da abertura de capital recalculada para o último pedido do dono do banco."""
+
+    quotas: int
+    preview: BankOfferPreviewDTO | None
+    refused: str | None
+
+
+class BankIssuancePreviewEventDTO(BaseDTO):
+    """A prévia da emissão do banco recalculada para o último pedido do dono."""
+
+    quotas: int
+    preview: BankIssuancePreviewDTO | None
+    refused: str | None
+
+
+class BankBuybackPreviewEventDTO(BaseDTO):
+    """A prévia da recompra do banco recalculada para o último pedido do dono."""
+
+    quantity: int
+    max_price: Decimal
+    preview: BankBuybackPreviewDTO | None
     refused: str | None
 
 
@@ -779,6 +811,11 @@ class RealtimeEventCatalog(BaseDTO):
     statement_update: StatementUpdateEventDTO
     banks_list_update: BankRoomDTO
     bank_update: BankPanelDTO
+    bank_shares_update: BankSharesDTO
+    bank_offer_preview: BankOfferPreviewEventDTO
+    bank_issuance_preview: BankIssuancePreviewEventDTO
+    bank_subscription_preview: FundSubscriptionPreviewEventDTO
+    bank_buyback_preview: BankBuybackPreviewEventDTO
     fund_accounts_update: FundAccountsUpdateEventDTO
     funds_list_update: FundRoomUpdateEventDTO
     fund_offers_update: FundOffersDTO
