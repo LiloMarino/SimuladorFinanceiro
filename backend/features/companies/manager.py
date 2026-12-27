@@ -347,13 +347,14 @@ def _production(
     state: ManagerState, rules: ManagerRules, capacity: int, worse: bool
 ) -> int:
     """Produz o que vendeu mais a folga, menos o estoque; com tudo vendido, a fábrica cheia.
-    Com o setor piorando, sem folga."""
+    Com o setor piorando, sem folga, a não ser quando vendeu tudo: aí a venda parou no
+    estoque, e produzir só o que vendeu prenderia a empresa nesse volume."""
     last = _last(state)
     if last is None or not last.sold:
         return capacity
-    buffer = Decimal(0) if worse else rules.stock_buffer
     if _sold_out(last) and not worse:
         return capacity
+    buffer = rules.stock_buffer if not worse or _sold_out(last) else Decimal(0)
     wanted = int(last.sold * (1 + buffer)) - state.stock_units
     return max(0, min(capacity, wanted))
 
