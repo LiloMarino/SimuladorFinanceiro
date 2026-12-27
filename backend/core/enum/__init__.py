@@ -725,6 +725,7 @@ class AchievementCategory(Enum):
     GOVERNMENT = "GOVERNMENT"
     FUNDS = "FUNDS"
     BANK = "BANK"
+    COMPANIES = "COMPANIES"
     SECRET = "SECRET"  # noqa: S105
 
 
@@ -805,6 +806,10 @@ class AchievementIcon(Enum):
     PIGGY_BANK = "PIGGY_BANK"
     WIND = "WIND"
     ORBIT = "ORBIT"
+    FACTORY = "FACTORY"
+    AWARD = "AWARD"
+    UMBRELLA = "UMBRELLA"
+    CALENDAR_CHECK = "CALENDAR_CHECK"
 
 
 class AchievementUnit(Enum):
@@ -2407,6 +2412,10 @@ class AchievementCode(Enum):
     DRIP_DRIP = "drip_drip"
     TURNED_TO_DUST = "turned_to_dust"
     LAPLACE_DEMON = "laplace_demon"
+    FIRST_COMPANY = "first_company"
+    MARKET_LEADER = "market_leader"
+    CRISIS_PROOF = "crisis_proof"
+    GOOD_PAYER = "good_payer"
 
 
 class DrawingKind(Enum):

@@ -24005,6 +24005,7 @@
           "GOVERNMENT",
           "FUNDS",
           "BANK",
+          "COMPANIES",
           "SECRET"
         ],
         "title": "AchievementCategory"
@@ -24103,7 +24104,11 @@
           "winning_ticket",
           "drip_drip",
           "turned_to_dust",
-          "laplace_demon"
+          "laplace_demon",
+          "first_company",
+          "market_leader",
+          "crisis_proof",
+          "good_payer"
         ],
         "title": "AchievementCode",
         "description": "O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration que acrescenta o código dela ao tipo do banco, na mesma ordem desta lista."
@@ -24269,7 +24274,11 @@
           "PARTY_POPPER",
           "PIGGY_BANK",
           "WIND",
-          "ORBIT"
+          "ORBIT",
+          "FACTORY",
+          "AWARD",
+          "UMBRELLA",
+          "CALENDAR_CHECK"
         ],
         "title": "AchievementIcon",
         "description": "O ícone da conquista; o front desenha cada valor com um ícone do `lucide-react` ou um próprio."
