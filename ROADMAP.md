@@ -36,7 +36,6 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
-| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | Alto | Alto | ⏳ |
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | — | — | — | 🔍 |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
@@ -53,7 +52,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -89,6 +88,7 @@
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508) | — | — | ✅ |
 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 | — | — | — | ✅ |
+| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | ✅ |
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | — | — | ✅ |
 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | — | — | ✅ |
@@ -110,7 +110,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 7/18 concluídos
+> **Progresso:** 8/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -119,7 +119,7 @@
 | 3 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | — | ✅ Concluído |
 | 4 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | — | ✅ Concluído |
 | 5 | [**F498**](#f498) | Docs | Debêntures na documentação | — | ⏳ Pendente |
-| 6 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | [F505](#f505), [F497](#f497) | ⏳ Pendente |
+| 6 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | ✅ Concluído |
 | 7 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | — | ✅ Concluído |
 | 8 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | [F455](#f455) | ⏳ Pendente |
 | 9 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | — | ✅ Concluído |
@@ -169,7 +169,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
-| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 6º | 3 | Alto | Alto | ⏳ |
+| [**F506**](#f506) | Feature | Calote da debênture e bots na compra | M33 · 5.5 · 8º | 2 | Médio | Alto | ⏳ |
 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 · 11º | 2 | Médio | Alto | ⏳ |
 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 · 12º | 0 | Médio | Alto | ⏳ |
 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 · 15º | 0 | Médio | Alto | ⏳ |
@@ -193,7 +193,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29, D32 | M33 · 5.5 | [F505](#f505), [F497](#f497) | Alto | Médio | Alto | Alto |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 | **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 | — | Baixo | Baixo | Médio | Alto |
 | **F501** | Feature | Telas dos contratos entre empresas | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
@@ -244,22 +243,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f455"></a>
-**F455 — Crédito privado: debêntures das empresas da bolsa.** Serve N41.
-
-Uma empresa da bolsa emite uma debênture, que é um título de dívida: quem compra empresta para ela e recebe juro até o vencimento. Paga mais que um CDB porque tem mais risco: não tem FGC, e a empresa pode não pagar.
-
-**Decidido.**
-- Vale em toda partida, sem ligar expansão.
-- Umas 3 emissões por mês, com volume que acompanha o dinheiro da sala e esgota. Compram o jogador e a gestora; os bots entram com o calote.
-- Comum: CDI mais o adicional da nota, com IR regressivo. Incentivada: IPCA mais uma taxa, isenta, só em energia, saneamento e transporte.
-- A nota de cada empresa se refaz na virada do mês, e o título se vende a qualquer dia pelo preço do dia.
-- O backtest fica sem debênture, como já fica sem banco.
-
-**Plano.** O título entra em `fixed_income/` pelo contrato `SecurityIssuer` de `fixed_broker.py`, que passa de um emissor único para um registro por emissor; a reserva do volume é atômica, como na emissão do banco; o CDI mais adicional vira uma conta nova em `accrual.py`; as contas vêm de `features/debentures/`; as rotas e os avisos já declarados são preenchidos.
-
-**Aceite:** duas compras simultâneas não passam do volume; a soma do dinheiro fecha em comprar, vender e vencer; nota pior baixa o preço no mesmo mês; a incentivada não paga IR; o resultado de um backtest antigo não muda.
 
 <a id="f494"></a>
 **F494 — Período das votações anteriores num formato só.** Serve N15. A tabela "Votações anteriores", da gestora e do banco, escreve o começo por extenso e o fim em números: "22 mar a 28/03/2018".
@@ -493,6 +476,7 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F454** | Feature | Expansão Empresas: fundar e operar uma empresa | N23, N41 | D31 | M33 · 5.5 |
+| **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29, D32 | M33 · 5.5 |
 | **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 |
 | **F496** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 |
 | **F497** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 |
@@ -516,6 +500,22 @@ O jogador abre uma empresa que compra material, produz, guarda em estoque e vend
 **Plano.** A empresa é o terceiro tipo da parte comum (`VentureRules` em `ventures/rules.py`), no molde de `banks/book.py`; as contas vêm de `features/companies/`; as rotas e os avisos já declarados são preenchidos; `tests/ventures/contract.py` ganha a empresa.
 
 **Aceite:** os testes da parte comum passam para a empresa; o lucro do mês menos a retirada é a variação do patrimônio; fechar e abrir a partida no meio de uma obra dá o mesmo resultado; com a expansão desligada, nada muda; o tempo do pregão não piora.
+
+<a id="f455"></a>
+**F455 — Crédito privado: debêntures das empresas da bolsa.** Serve N41.
+
+Uma empresa da bolsa emite uma debênture, que é um título de dívida: quem compra empresta para ela e recebe juro até o vencimento. Paga mais que um CDB porque tem mais risco: não tem FGC, e a empresa pode não pagar.
+
+**Decidido.**
+- Vale em toda partida, sem ligar expansão.
+- Umas 3 emissões por mês, com volume que acompanha o dinheiro da sala e esgota. Compram o jogador e a gestora; os bots entram com o calote.
+- Comum: CDI mais o adicional da nota, com IR regressivo. Incentivada: IPCA mais uma taxa, isenta, só em energia, saneamento e transporte.
+- A nota de cada empresa se refaz na virada do mês, e o título se vende a qualquer dia pelo preço do dia.
+- O backtest fica sem debênture, como já fica sem banco.
+
+**Plano.** O título entra em `fixed_income/` pelo contrato `SecurityIssuer` de `fixed_broker.py`, que passa de um emissor único para um registro por emissor; a reserva do volume é atômica, como na emissão do banco; o CDI mais adicional vira uma conta nova em `accrual.py`; as contas vêm de `features/debentures/`; as rotas e os avisos já declarados são preenchidos.
+
+**Aceite:** duas compras simultâneas não passam do volume; a soma do dinheiro fecha em comprar, vender e vencer; nota pior baixa o preço no mesmo mês; a incentivada não paga IR; o resultado de um backtest antigo não muda.
 
 <a id="f495"></a>
 **F495 — Tipos da API de debêntures e empresas.** Serve N23 e N41.
