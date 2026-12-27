@@ -6,12 +6,26 @@ import { displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
 
 const TOAST_MS = 15_000;
 
-/** Os avisos do calote de uma debênture e do pagamento do acordo, só para quem tinha o título; a carteira se renova. */
+/** Os avisos do calote de uma debênture, da quebra da empresa de um jogador e do pagamento do acordo, só para quem tinha o título; a carteira se renova. */
 export function DebentureClaimNotifications() {
   const queryClient = useQueryClient();
 
   useRealtime("debenture_default", (event) => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.portfolio() });
+
+    // A quebra da empresa de um jogador chega sem oferta à vista e já paga, com o que o credor recebeu
+    if (event.cash_offer === null || event.cash_offer_until === null) {
+      const received = displayMoney(event.received ?? "0");
+      const paid =
+        event.account === null
+          ? `que ela te devia, você recebeu ${received}`
+          : `que ela devia à gestora, a gestora recebeu ${received}`;
+      toast.warning(`A ${event.issuer} quebrou`, {
+        description: `Dos ${displayMoney(event.owed)} ${paid}.`,
+        duration: TOAST_MS,
+      });
+      return;
+    }
 
     const lost = event.account === null ? "que você tinha" : "que a gestora tinha";
     toast.warning(`Calote da ${event.issuer}: ${displayMoney(event.owed)} ${lost}`, {

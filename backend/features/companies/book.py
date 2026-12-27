@@ -53,6 +53,7 @@ from backend.core.utils import format_money, subtract_business_days
 from backend.core.venture_account import VentureCashEvents
 from backend.features.companies import headlines
 from backend.features.companies.contracts import SupplyLedger, other_side, supply_terms
+from backend.features.companies.debt import CompanyDebt, DebtDesk
 from backend.features.companies.market import (
     Economy,
     Offer,
@@ -237,7 +238,10 @@ class CompanyBook:
         invested: Callable[[], Mapping[int, Decimal]],
         macro: MacroCourse,
         fund_accounts: Callable[[], list[UUID]],
+        fund_operators: Callable[[UUID], list[int]],
+        desk: DebtDesk,
         publish: Callable[[date, Headline], None] | None = None,
+        changed: Callable[[], None] | None = None,
     ) -> None:
         self._simulation_id = simulation_id
         self._engine = engine
@@ -247,6 +251,7 @@ class CompanyBook:
         self._invested = invested
         self._macro = macro
         self._fund_accounts = fund_accounts
+        self._changed = changed
         # O PIB real acumulado, com quantos meses fechados entraram nele
         self._real_index = (0, Decimal(1))
         # As fábricas abertas de cada empresa e o último mês fechado dela, pelo id
@@ -258,15 +263,22 @@ class CompanyBook:
         repository.company.drop_months_from(simulation_id, self.market.resume_date())
         self.contracts = SupplyLedger(simulation_id)
         self.public = repository.company.market(simulation_id) or CompanyMarketDTO()
+        self.debt = CompanyDebt(self, desk, fund_operators)
         for terms in repository.company.of_simulation(simulation_id):
             months = repository.company.months(terms.id)
             if months:
                 self._last_months[terms.id] = months[-1]
+                self.debt.book_interest(
+                    terms.id, sum((m.interest for m in months), Decimal(0))
+                )
             if terms.broken_on is not None:
                 self.market.retire(terms)
                 continue
             # A ação vale o patrimônio desde a retomada, antes do primeiro pregão dela
-            self.market.revalue(self._load(terms))
+            company = self._load(terms)
+            self.debt.publish_grade(company)
+            self.market.publish_balances(company)
+            self.market.revalue(company)
 
     # =========================
     # Consultas
@@ -356,6 +368,11 @@ class CompanyBook:
     def of_client(self, client_id: UUID) -> Company | None:
         return self.market.of_client(client_id)
 
+    def holder_accounts(self) -> list[UUID]:
+        """As contas que podem ter debênture de empresa na carteira."""
+        players = [player.client_id for player in self.market.participants()]
+        return players + self._fund_accounts()
+
     def closed(self, ticker: str) -> CompanyDTO | None:
         """A empresa que quebrou e tinha este ticker."""
         return next(
@@ -409,6 +426,7 @@ class CompanyBook:
                 )
                 for record in self.factories(company)
             ),
+            debt=self.debt.debt(company.terms.id),
         )
 
     # =========================
@@ -471,7 +489,7 @@ class CompanyBook:
                 company,
                 opening_cash=self._engine.get_cash(company.account.client_id),
             )
-            self._record(company)
+            self.record(company)
         return company
 
     def _initial_plan(self, sector: CompanySector, economy: Economy) -> CompanyPlanDTO:
@@ -512,7 +530,7 @@ class CompanyBook:
             self._buy_factory(
                 company, today, add_months(today, FACTORY_BUILD_MONTHS), cost
             )
-            self._record(company)
+            self.record(company)
 
     def _buy_factory(
         self, company: Company, today: date, ready_on: date, cost: Decimal
@@ -575,7 +593,7 @@ class CompanyBook:
             self._move(
                 client_id, -closing.severance, CashflowEventType.COMPANY_SEVERANCE
             )
-            self._record(company)
+            self.record(company)
 
     # =========================
     # Contratos de fornecimento
@@ -648,7 +666,7 @@ class CompanyBook:
             )
             for side, paid in ((company, fine), (other, -fine)):
                 self._set_state(side, break_fines=side.terms.state.break_fines + paid)
-                self._record(side)
+                self.record(side)
 
     def _ensure_contract_price(self, price: Decimal, today: date) -> None:
         economy = self.economy(today)
@@ -671,8 +689,16 @@ class CompanyBook:
         economy = self.economy(today)
         contenders = []
         for other in self.market.ventures.values():
+            # O mês inteiro custa o juro inteiro da dívida de hoje
+            company_id = other.terms.id
             contender = self._contender(
-                other, plan if other is company else other.terms.plan, today
+                other,
+                plan if other is company else other.terms.plan,
+                today,
+                max(
+                    self.debt.monthly_interest(company_id),
+                    self.debt.interest_due(company_id),
+                ),
             )
             contenders.append(
                 replace(contender, opening_cash=contender.state.cash)
@@ -696,8 +722,9 @@ class CompanyBook:
         return max(day.replace(day=1), company.terms.state.founded_on)
 
     def _contender(
-        self, company: Company, plan: CompanyPlanDTO, day: date
+        self, company: Company, plan: CompanyPlanDTO, day: date, interest: Decimal
     ) -> _Contender:
+        """A empresa no mês de `day`, com `interest` de juro a lançar nele."""
         data = company.terms.state
         state = self.state(company)
         on = self._month_day(company, day)
@@ -711,9 +738,15 @@ class CompanyBook:
             sector=company.terms.sector,
             plan=plan,
             opening_cash=data.opening_cash,
-            state=replace(state, factories=(*state.factories, *closed)),
+            # O fechamento soma o juro do mês à dívida, que entra sem ele
+            state=replace(
+                state,
+                factories=(*state.factories, *closed),
+                debt=state.debt - interest,
+            ),
             on=on,
             charges=MonthCharges(
+                interest=interest,
                 break_fines=data.break_fines,
                 write_off=data.write_off,
                 severance=data.severance,
@@ -888,11 +921,14 @@ class CompanyBook:
     # =========================
 
     def on_open(self, today: date) -> None:
-        """A virada do mês fecha o anterior; todo pregão leva o patrimônio por ação ao dia."""
+        """A dívida rende e vence, a virada do mês fecha o anterior; todo pregão leva o
+        patrimônio por ação ao dia."""
+        self.debt.on_open(today)
         previous = subtract_business_days(today, 1)
         if previous.month != today.month:
             self._close_month(previous, today)
         for company in list(self.market.ventures.values()):
+            self.market.publish_balances(company)
             self.market.open_day(company, today)
 
     def _close_month(self, last_day: date, today: date) -> None:
@@ -904,7 +940,12 @@ class CompanyBook:
         # A empresa fundada no último pregão do mês começa a operar no seguinte
         operating = [c for c in companies if c.terms.state.founded_on < last_day]
         outcomes = self._compete(
-            [self._contender(c, c.terms.plan, last_day) for c in operating],
+            [
+                self._contender(
+                    c, c.terms.plan, last_day, self.debt.interest_due(c.terms.id)
+                )
+                for c in operating
+            ],
             economy,
             self.public.total,
             last_day,
@@ -918,13 +959,14 @@ class CompanyBook:
                 company.terms = company.terms.model_copy(
                     update={"plan": company.terms.next_plan, "next_plan": None}
                 )
-            self._record(company)
+            self.debt.rate(company)
+            self.record(company)
         broken = [
             company
             for company in operating
             if outcomes[company.terms.id].insolvent or _insolvent(self.state(company))
         ]
-        self._break(broken, today)
+        self.break_companies(broken, today)
 
     def _count_contributions(self, economy: Economy) -> None:
         """Soma ao mercado o que a sala aportou no mês, em reais da data-base."""
@@ -983,7 +1025,6 @@ class CompanyBook:
                 outcome.material
                 + outcome.wages
                 + month.quality_cost
-                + month.interest
                 + month.fines
                 + month.tax
                 + month.severance
@@ -1004,6 +1045,7 @@ class CompanyBook:
         )
         repository.company.add_month(company.terms.id, record)
         self._last_months[company.terms.id] = record
+        self.debt.book_interest(company.terms.id, record.interest)
 
     def _charge_dividend(self, client_id: UUID, amount: Decimal) -> None:
         self._move(client_id, -amount, CashflowEventType.COMPANY_DIVIDEND)
@@ -1012,19 +1054,27 @@ class CompanyBook:
     # Quebra
     # =========================
 
-    def _break(self, broken: Sequence[Company], today: date) -> None:
-        """Liquida as quebradas e as tira do mercado: o estoque e as fábricas se vendem, as
-        contas saem primeiro e o que sobra vai aos donos das ações."""
-        for company in broken:
-            self._liquidate(company, today)
-        for company in broken:
-            if company.ticker in self.market.ventures:
-                self.market.bankruptcy.fail(company, today)
+    def break_companies(self, broken: Sequence[Company], today: date) -> None:
+        """Liquida as quebradas e as tira do mercado, numa transação só: o estoque e as
+        fábricas se vendem, os credores recebem primeiro e o que sobra vai aos donos das
+        ações."""
+        bankruptcy = self.market.bankruptcy
+        with unit_of_work():
+            for company in broken:
+                self._liquidate(company, today)
+            # Cada empresa quebra pela própria liquidação: a ação de outra não é dela
+            for company in broken:
+                bankruptcy.write_off(company, today)
+                bankruptcy.liquidate(company, today)
+                self.after_break(company, today)
+        if broken and self._changed:
+            self._changed()
 
     def _liquidate(self, company: Company, today: date) -> None:
         client_id = company.account.client_id
         ticker = company.ticker
         self._engine.matching_engine.cancel_ticker(ticker)
+        self._engine.matching_engine.cancel_all(client_id)
         state, proceeds = liquidate(self.state(company))
         self._move(
             client_id, proceeds.factories, CashflowEventType.COMPANY_FACTORY_CLOSED
@@ -1043,9 +1093,11 @@ class CompanyBook:
             book_values={},
             closing=0,
         )
+        owed, paid_debt = self.debt.default(company, state.cash)
+        self._move(client_id, -paid_debt, CashflowEventType.COMPANY_DEBT_PAID)
         self.market.publish_balances(company)
 
-        left = state.cash - state.debt
+        left = state.cash - owed
         quotas = company.account.quotas
         if left <= 0 or quotas <= 0:
             return
@@ -1074,11 +1126,13 @@ class CompanyBook:
             update={"state": company.terms.state.model_copy(update=changes)}
         )
 
-    def _record(self, company: Company) -> None:
+    def record(self, company: Company) -> None:
         """Leva o balanço e o patrimônio por ação de agora ao motor e grava a empresa."""
         self.market.publish_balances(company)
         self.market.revalue(company)
         self.market.save(company)
+        if self._changed:
+            self._changed()
 
     def _load(self, terms: CompanyDTO) -> Company:
         """Põe a empresa no motor, com o que é dela lido do banco de dados."""
@@ -1113,7 +1167,8 @@ class CompanyBook:
         return nav
 
     def payable(self, venture: Company) -> Decimal:
-        return Decimal(0)
+        """O que a empresa deve nas debêntures."""
+        return self.debt.debt(venture.terms.id)
 
     def receivables(self, venture: Company) -> Decimal:
         """O estoque, o material e as fábricas pelo valor contábil."""

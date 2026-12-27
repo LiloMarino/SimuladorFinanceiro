@@ -155,11 +155,15 @@ class DebentureAmountRequest(BaseDTO):
 
 
 class DebentureIssuanceDTO(BaseDTO):
-    """A emissão gravada: o título, a ação que o emitiu e o volume que a sala disputa."""
+    """A emissão gravada: o título, quem o emitiu e o volume que a sala disputa."""
 
     id: int
     asset: FixedIncomeAssetDTO
-    stock_id: int
+    # A ação da empresa da bolsa ou a empresa do jogador: uma das duas
+    stock_id: int | None = None
+    company_id: int | None = None
+    # Só na empresa de jogador: o vendido em cada dia
+    sales: dict[date, Decimal] = Field(default_factory=dict)
     kind: DebentureKind
     # A nota do emissor na emissão
     grade: CreditGrade

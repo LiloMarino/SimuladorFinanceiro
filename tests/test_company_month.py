@@ -130,7 +130,8 @@ def test_example_closes_to_the_cent() -> None:
     assert month.profit == Decimal(9_900)
     assert month.stock_units == 100
     assert close.state.stock_value == Decimal(6_500)
-    assert month.cash_change == Decimal(8_400)
+    assert month.cash_change == Decimal(11_900)
+    assert close.state.debt == Decimal(3_500)
     assert month.material_cost_per_unit == Decimal(40)
     assert month.equity - opening.equity == Decimal(9_900)
 
@@ -139,7 +140,33 @@ def test_profit_less_payout_is_the_change_in_equity() -> None:
     opening, close = example_month(payout="0.5")
     assert close.payout == Decimal("4950.00")
     assert close.state.equity - opening.equity == close.month.profit - close.payout
-    assert close.month.cash_change == Decimal(8_400) - close.payout
+    assert close.month.cash_change == Decimal(11_900) - close.payout
+
+
+def test_interest_lowers_the_profit_and_raises_the_debt_without_cash() -> None:
+    opening = CompanyState(cash=Decimal(100_000), factories=(factory(),))
+    state, production = produce(opening, plan(), EXAMPLE_COSTS, MONTH)
+    state, sale = sell(state, 900, Decimal(100))
+
+    without, charged = (
+        close_month(
+            opening,
+            state,
+            plan(),
+            production,
+            sale,
+            MONTH,
+            quality_target=Decimal(1),
+            charges=MonthCharges(interest=interest),
+        )
+        for interest in (Decimal(0), Decimal(3_500))
+    )
+
+    saved_tax = without.month.tax - charged.month.tax
+    assert charged.state.debt == without.state.debt + Decimal(3_500)
+    assert charged.state.cash == without.state.cash + saved_tax
+    assert without.month.profit - charged.month.profit == Decimal(3_500) - saved_tax
+    assert charged.state.equity - opening.equity == charged.month.profit
 
 
 def test_idle_factory_makes_each_unit_dearer() -> None:

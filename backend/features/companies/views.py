@@ -64,7 +64,7 @@ def summary(
         market_share=Decimal(0)
         if last is None or terms.broken_on is not None
         else last.market_share,
-        grade=None,
+        grade=book.debt.shown_grade(terms.id, terms.state.grade),
         is_mine=terms.manager_player_id == player_id,
     )
 

@@ -6,8 +6,8 @@ caixa já movido; quem chama guarda. A ordem do mês:
    produz até o plano, a capacidade e o caixa; soma ao estoque pelo custo e paga a folha.
 2. `sell`: vende a parte do mercado que lhe cabe (e, no fornecedor, o que o contrato leva),
    até onde o estoque alcança, pelo custo médio.
-3. `close_month`: paga a qualidade, o desgaste, os juros e as multas; fecha o lucro, o
-   imposto e a retirada do dono.
+3. `close_month`: paga a qualidade e as multas, desconta o desgaste e os juros, que somam
+   à dívida; fecha o lucro, o imposto e a retirada do dono.
 
 O custo da unidade é o material mais a folha das fábricas dividida pelo que elas
 produziram: fábrica parada encarece cada unidade, e a folha sem nenhuma unidade vai direto
@@ -318,8 +318,8 @@ class Liquidation:
 
 
 def liquidate(state: CompanyState) -> tuple[CompanyState, Liquidation]:
-    """Vende o estoque e as fábricas por uma fração do valor contábil. O caixa que sobra,
-    descontada a dívida, é dos donos das ações; negativo, não há o que repartir."""
+    """Vende o estoque e as fábricas por uma fração do valor contábil. O caixa paga os
+    credores, e o que sobra deles é dos donos das ações."""
     proceeds = Liquidation(
         factories=(state.factories_value * LIQUIDATION_SHARE).quantize(
             STORED, ROUND_DOWN
@@ -358,9 +358,10 @@ def close_month(
     market_share: Decimal = Decimal(0),
     limit: CompanySalesLimit = CompanySalesLimit.DEMAND,
 ) -> MonthClose:
-    """Fecha o mês: paga a qualidade, o desgaste, os juros, as multas e a rescisão; fecha o
+    """Fecha o mês: paga a qualidade, as multas e a rescisão, desconta o desgaste e fecha o
     lucro e o imposto; o dono retira a parte do plano; a qualidade anda até o nível que o
-    gasto sustenta. `opening` é o estado da abertura do mês, de onde sai o caixa do mês."""
+    gasto sustenta. O juro entra no lucro e soma à dívida de `state`, que o título paga no
+    vencimento. `opening` é o estado da abertura do mês, de onde sai o caixa do mês."""
     state, depreciation = depreciate(state, month)
     depreciation += charges.write_off
     quality_cost = plan.quality_budget
@@ -377,11 +378,12 @@ def close_month(
     )
     tax, tax_loss = company_tax(pretax, state.tax_loss)
     profit = pretax - tax
-    cash = state.cash - quality_cost - charges.interest - charges.fines - tax
+    cash = state.cash - quality_cost - charges.fines - tax
     payout = payout_amount(profit, plan.payout, cash)
     state = replace(
         state,
         cash=cash - payout,
+        debt=state.debt + charges.interest,
         tax_loss=tax_loss,
         quality=step_quality(state.quality, quality_target),
     )

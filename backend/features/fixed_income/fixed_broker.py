@@ -55,6 +55,11 @@ def _event_amount(position: FixedIncomePosition, units: Decimal) -> Decimal:
     )
 
 
+def issuer_payment(breakdown: RedemptionBreakdown) -> Decimal:
+    """O que o emissor de dentro da partida paga no resgate: o líquido ao dono e o imposto."""
+    return breakdown.net + _withheld(breakdown)
+
+
 def _withheld(breakdown: RedemptionBreakdown) -> Decimal:
     """O que o resgate retém em IR e IOF: o bruto menos o líquido que vai ao caixa."""
     return (breakdown.gross - breakdown.net).quantize(CENT, ROUND_HALF_EVEN)
@@ -342,7 +347,16 @@ class FixedBroker:
         issuer = self.issuer_of(asset)
         if issuer is None:
             return True
-        return issuer.on_repayment(asset, breakdown.net + _withheld(breakdown))
+        return issuer.on_repayment(asset, issuer_payment(breakdown))
+
+    def maturity_breakdown(self, position: FixedIncomePosition) -> RedemptionBreakdown:
+        """O resgate do título no vencimento, pela política de impostos do dia dele."""
+        return position.breakdown(
+            position.redemption_date,
+            None,
+            self._simulation_engine.tax_policy_on(position.redemption_date),
+            self._simulation_engine.fixed_quotes(),
+        )
 
     def redeem(
         self,
@@ -784,12 +798,7 @@ class FixedBroker:
         position: FixedIncomePosition,
     ) -> None:
         quotes = self._simulation_engine.fixed_quotes()
-        breakdown = position.breakdown(
-            position.redemption_date,
-            None,
-            self._simulation_engine.tax_policy_on(position.redemption_date),
-            quotes,
-        )
+        breakdown = self.maturity_breakdown(position)
 
         with self._lock:
             if not self._repay(position.asset, breakdown):

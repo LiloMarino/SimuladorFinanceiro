@@ -39,6 +39,7 @@ describe("aviso do calote de debênture", () => {
     cash_offer: "2000.00",
     cash_offer_until: "2020-04-12",
     settles_on: "2021-03-12",
+    received: null,
     account: null,
   };
 
@@ -55,6 +56,20 @@ describe("aviso do calote de debênture", () => {
     notify("debenture_default", { ...lost, account: 4 });
 
     expect(shown(toasts.warning.mock.calls[0])).toContain("que a gestora tinha");
+  });
+
+  it("na quebra da empresa de um jogador, diz o que ela devia e o que entrou", () => {
+    notify("debenture_default", {
+      ...lost,
+      issuer: "Aura",
+      cash_offer: null,
+      cash_offer_until: null,
+      received: "4000.00",
+    });
+
+    const text = shown(toasts.warning.mock.calls[0]);
+    expect(text).toContain("A Aura quebrou");
+    expect(text).toContain("Dos R$ 10.000,00 que ela te devia, você recebeu R$ 4.000,00.");
   });
 
   it("o acordo diz o que entrou no caixa e o imposto retido", () => {

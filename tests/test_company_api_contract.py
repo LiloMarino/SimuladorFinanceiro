@@ -81,6 +81,9 @@ IMPLEMENTED = {
     "POST /api/companies/{company_id}/contracts/{contract_id}/accept",
     "POST /api/companies/{company_id}/contracts/{contract_id}/refuse",
     "POST /api/companies/{company_id}/contracts/{contract_id}/break",
+    "GET /api/companies/{company_id}/debt",
+    "GET /api/companies/{company_id}/debt/preview",
+    "POST /api/companies/{company_id}/debentures",
 }
 
 

@@ -150,6 +150,20 @@ def test_company_grade_without_debt_uses_the_new_issue() -> None:
     assert grade is CreditGrade.BB
 
 
+def test_company_grade_adds_the_new_interest_to_the_paid_ones() -> None:
+    # R$ 10.000 de juros de hoje e R$ 10.000 da emissão nova: o lucro cobre 2,5 vezes
+    grade = company_grade(
+        months_alive=24,
+        operating_profit_12m=D(50_000),
+        interest_12m=D(10_000),
+        debt=D(100_000),
+        equity=D(200_000),
+        new_debt=D(100_000),
+        new_debt_rate=D("0.10"),
+    )
+    assert grade is CreditGrade.BBB
+
+
 def test_company_grade_without_any_debt_is_aaa() -> None:
     grade = company_grade(
         months_alive=24,

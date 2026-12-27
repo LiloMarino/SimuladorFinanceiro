@@ -503,16 +503,21 @@ class BankClaimPaidEventDTO(BaseDTO):
 
 
 class DebentureDefaultEventDTO(BaseDTO):
-    """O calote das debêntures de um emissor, como a conta que tinha os títulos o sente."""
+    """O calote das debêntures de um emissor, como a conta que tinha os títulos o sente.
+
+    A empresa de um jogador quebra e paga no mesmo dia o que a liquidação rendeu: sem oferta
+    à vista, com o recebido."""
 
     issuer: str
     # O que os títulos valiam no dia
     owed: Decimal
     # O que se recebe vendendo o crédito agora, e até quando
-    cash_offer: Decimal
-    cash_offer_until: date
-    # O dia em que o acordo paga quem esperar
+    cash_offer: Decimal | None
+    cash_offer_until: date | None
+    # O dia em que o acordo ou a liquidação paga
     settles_on: date
+    # O que a liquidação pagou, já sem o imposto; nulo no calote que espera o acordo
+    received: Decimal | None = None
     # A gestora dona dos títulos; nulo é a carteira pessoal
     account: int | None
 

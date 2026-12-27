@@ -1,10 +1,10 @@
-"""A persistência das debêntures das empresas da bolsa e da nota de risco de cada mês."""
+"""A persistência das debêntures, dos créditos de calote e da nota de risco de cada mês."""
 
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import case, delete, select, update
+from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -23,7 +23,6 @@ from backend.core.models.models import (
     StockGrades,
 )
 from backend.core.repository.fixed_income import FixedIncomeRepository, to_asset_dto
-from backend.core.utils import required
 
 
 class DebentureRepository:
@@ -34,7 +33,8 @@ class DebentureRepository:
         simulation_id: int,
         asset: FixedIncomeAssetDTO,
         *,
-        stock_id: int,
+        stock_id: int | None = None,
+        company_id: int | None = None,
         kind: DebentureKind,
         grade: CreditGrade,
         volume: Decimal,
@@ -46,6 +46,7 @@ class DebentureRepository:
             simulation_id=simulation_id,
             asset_id=asset_id,
             stock_id=stock_id,
+            company_id=company_id,
             kind=kind.value,
             grade=grade.value,
             volume=volume,
@@ -58,6 +59,7 @@ class DebentureRepository:
             id=row.id,
             asset=asset,
             stock_id=stock_id,
+            company_id=company_id,
             kind=kind,
             grade=grade,
             volume=volume,
@@ -68,21 +70,20 @@ class DebentureRepository:
     def issuances(
         self, session: Session, simulation_id: int
     ) -> list[DebentureIssuanceDTO]:
-        """As emissões das empresas da bolsa na partida, da mais antiga à mais nova."""
+        """As emissões da partida, da mais antiga à mais nova."""
         rows = session.execute(
             select(Debentures, FixedIncomeAsset)
             .join(FixedIncomeAsset, FixedIncomeAsset.id == Debentures.asset_id)
-            .where(
-                Debentures.simulation_id == simulation_id,
-                Debentures.stock_id.is_not(None),
-            )
+            .where(Debentures.simulation_id == simulation_id)
             .order_by(Debentures.id)
         ).all()
         return [
             DebentureIssuanceDTO(
                 id=row.id,
                 asset=to_asset_dto(asset),
-                stock_id=required(row.stock_id),
+                stock_id=row.stock_id,
+                company_id=row.company_id,
+                sales=row.sales or {},
                 kind=DebentureKind(row.kind),
                 grade=CreditGrade(row.grade),
                 volume=row.volume,
@@ -103,11 +104,18 @@ class DebentureRepository:
         *,
         day: date,
         min_amount: Decimal,
+        sales: dict[date, Decimal] | None = None,
     ) -> bool:
         """
         Tira `value` do volume da emissão à venda, numa escrita só; falso quando não cabe.
-        A emissão em que sobra menos que `min_amount` sai da venda em `day`.
+        A emissão em que sobra menos que `min_amount` sai da venda em `day`. `sales` é o
+        vendido por dia da empresa de jogador, já com esta venda.
         """
+        by_day = (
+            {}
+            if sales is None
+            else {"sales": {d.isoformat(): str(v) for d, v in sales.items()}}
+        )
         sold = session.execute(
             update(Debentures)
             .where(
@@ -121,6 +129,7 @@ class DebentureRepository:
                     (Debentures.volume - Debentures.sold - value < min_amount, day),
                     else_=None,
                 ),
+                **by_day,
             )
             .returning(Debentures.id)
         )
@@ -128,12 +137,13 @@ class DebentureRepository:
 
     @transactional
     def close_offers(self, session: Session, simulation_id: int, day: date) -> None:
-        """Tira da venda, em `day`, toda emissão ainda aberta."""
+        """Tira da venda, em `day`, as emissões abertas dos meses anteriores."""
         session.execute(
             update(Debentures)
             .where(
                 Debentures.simulation_id == simulation_id,
                 Debentures.closed_on.is_(None),
+                Debentures.issued_on < day.replace(day=1),
             )
             .values(closed_on=day)
         )
@@ -145,7 +155,9 @@ class DebentureRepository:
         session.execute(
             update(Debentures)
             .where(Debentures.id.in_(debenture_ids))
-            .values(defaulted_on=day)
+            .values(
+                defaulted_on=day, closed_on=func.coalesce(Debentures.closed_on, day)
+            )
         )
 
     @transactional
@@ -293,6 +305,20 @@ class DebentureRepository:
                 StockGrades.month >= day,
             )
         )
+        for row in session.scalars(
+            select(Debentures).where(
+                Debentures.simulation_id == simulation_id,
+                Debentures.sales.is_not(None),
+            )
+        ):
+            kept = {
+                sold_on: value
+                for sold_on, value in (row.sales or {}).items()
+                if date.fromisoformat(sold_on) < day
+            }
+            if len(kept) != len(row.sales or {}):
+                row.sales = kept or None
+                row.sold = sum(map(Decimal, kept.values()), Decimal(0))
 
     @transactional
     def save_grades(

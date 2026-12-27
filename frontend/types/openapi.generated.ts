@@ -11446,6 +11446,9 @@ export interface components {
         /**
          * DebentureDefaultEventDTO
          * @description O calote das debêntures de um emissor, como a conta que tinha os títulos o sente.
+         *
+         *     A empresa de um jogador quebra e paga no mesmo dia o que a liquidação rendeu: sem oferta
+         *     à vista, com o recebido.
          */
         DebentureDefaultEventDTO: {
             /** Issuer */
@@ -11453,17 +11456,16 @@ export interface components {
             /** Owed */
             owed: string;
             /** Cash Offer */
-            cash_offer: string;
-            /**
-             * Cash Offer Until
-             * Format: date
-             */
-            cash_offer_until: string;
+            cash_offer: string | null;
+            /** Cash Offer Until */
+            cash_offer_until: string | null;
             /**
              * Settles On
              * Format: date
              */
             settles_on: string;
+            /** Received */
+            received: string | null;
             /** Account */
             account: number | null;
         };
