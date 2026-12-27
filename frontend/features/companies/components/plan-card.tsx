@@ -73,7 +73,8 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
   const update = (patch: Partial<PlanFields>) => setEdit({ ...fields, ...patch });
   const warning = request === null ? null : productionWarning(panel, request.production);
   const changed = planChanged(fields, upcoming);
-  const reason = lockReason ?? (request === null ? "Dê um preço ao produto." : !changed ? "Nada mudou no plano." : null);
+  const reason =
+    lockReason ?? (request === null ? "Dê um preço ao produto." : !changed ? "Nada mudou no plano." : null);
 
   return (
     <Card>
@@ -112,8 +113,7 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
                   onChange={(event) => update({ production: formatPositiveInteger(event.target.value) })}
                 />
                 <FieldDescription>
-                  {warning ??
-                    `As fábricas prontas fazem até ${displayNumber(capacityOf(panel), 0)} unidades por mês.`}
+                  {warning ?? `As fábricas prontas fazem até ${displayNumber(capacityOf(panel), 0)} unidades por mês.`}
                 </FieldDescription>
               </Field>
 

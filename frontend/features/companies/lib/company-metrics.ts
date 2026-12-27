@@ -18,8 +18,7 @@ export const QUALITY: MetricInfo = {
   definition:
     "1 é a média do setor. A qualidade anda um pouco a cada mês até o nível que o gasto com qualidade sustenta.",
   example: "Ex.: com qualidade 1,2, o cliente paga um pouco mais pelo mesmo produto que com 1,0.",
-  reading:
-    "Cortar o gasto só aparece meses depois, e subir também demora: a qualidade é uma decisão de longo prazo.",
+  reading: "Cortar o gasto só aparece meses depois, e subir também demora: a qualidade é uma decisão de longo prazo.",
   format: (value) => displayNumber(value, 2),
 };
 
