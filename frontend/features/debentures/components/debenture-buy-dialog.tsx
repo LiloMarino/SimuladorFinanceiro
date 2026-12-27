@@ -146,9 +146,7 @@ export function DebentureBuyDialog({ offer, cash, onClose }: DebentureBuyDialogP
 
           {/* Se levar até o vencimento */}
           <div className="grid gap-1 rounded-lg border border-info-border bg-info-soft/50 px-3.5 py-3">
-            <b className="text-[13px] font-semibold">
-              Se a empresa pagar até {displayIsoDate(offer.maturity_date)}
-            </b>
+            <b className="text-[13px] font-semibold">Se a empresa pagar até {displayIsoDate(offer.maturity_date)}</b>
             <div>
               <KeyValueRow label="Valor no vencimento" value={shown ? displayMoney(shown.gross) : "—"} />
               <KeyValueRow

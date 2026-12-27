@@ -37,9 +37,11 @@ export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
   return (
     <Card variant={settled ? "default" : "destructive"}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <TriangleAlert className="size-4 shrink-0" aria-hidden />
-          Calote da {claim.issuer.name}
+        <CardTitle>
+          <span className="inline-flex items-center gap-2">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+            Calote da {claim.issuer.name}
+          </span>
         </CardTitle>
         <CardDescription>
           A empresa deixou de pagar em {displayIsoDate(claim.defaulted_on)}. Ela devia {displayMoney(claim.owed)} a você
@@ -47,44 +49,47 @@ export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="grid gap-3">
-        {settled ? (
-          <p className="text-sm">
-            O acordo pagou <b className="font-mono font-semibold">{displayMoney(claim.paid ?? "0")}</b> em{" "}
-            {displayIsoDate(claim.settles_on)}.
-          </p>
-        ) : (
-          <>
-            <div className={offer === null ? "grid gap-3" : "grid gap-3 sm:grid-cols-2"}>
-              {offer !== null && (
-                <div className="grid content-start gap-2 rounded-lg border border-info-border bg-info-soft/50 px-3.5 py-3">
-                  <b className="text-[13px] font-semibold">Receber {displayMoney(offer)} agora</b>
+      <CardContent>
+        <div className="grid gap-3">
+          {settled ? (
+            <p className="text-sm">
+              O acordo pagou <b className="font-mono font-semibold">{displayMoney(claim.paid ?? "0")}</b> em{" "}
+              {displayIsoDate(claim.settles_on)}.
+            </p>
+          ) : (
+            <>
+              <div className={offer === null ? "grid gap-3" : "grid gap-3 sm:grid-cols-2"}>
+                {offer !== null && (
+                  <div className="grid content-start gap-2 rounded-lg border border-info-border bg-info-soft/50 px-3.5 py-3">
+                    <b className="text-[13px] font-semibold">Receber {displayMoney(offer)} agora</b>
+                    <span className="text-xs text-muted-foreground">
+                      Um comprador paga hoje pelo seu crédito, e o que o acordo pagar depois passa a ser dele.
+                    </span>
+                    <Button className="justify-self-start" size="sm" onClick={() => setConfirming(true)}>
+                      Receber {displayMoney(offer)}
+                    </Button>
+                  </div>
+                )}
+                <div className="grid content-start gap-2 rounded-lg border border-border bg-card px-3.5 py-3">
+                  <b className="text-[13px] font-semibold">
+                    Esperar até {displayIsoDate(claim.settles_on)}: {recovery}
+                  </b>
                   <span className="text-xs text-muted-foreground">
-                    Um comprador paga hoje pelo seu crédito, e o que o acordo pagar depois passa a ser dele.
+                    {claim.min_recovery === null
+                      ? "A empresa é de um jogador e está sendo liquidada: os credores dividem o que a venda do que ela tem render."
+                      : "É o que o acordo da recuperação judicial costuma pagar aos credores. O valor certo só se sabe no dia."}
                   </span>
-                  <Button className="justify-self-start" size="sm" onClick={() => setConfirming(true)}>
-                    Receber {displayMoney(offer)}
-                  </Button>
                 </div>
-              )}
-              <div className="grid content-start gap-2 rounded-lg border border-border bg-card px-3.5 py-3">
-                <b className="text-[13px] font-semibold">
-                  Esperar até {displayIsoDate(claim.settles_on)}: {recovery}
-                </b>
-                <span className="text-xs text-muted-foreground">
-                  {claim.min_recovery === null
-                    ? "A empresa é de um jogador e está sendo liquidada: os credores dividem o que a venda do que ela tem render."
-                    : "É o que o acordo da recuperação judicial costuma pagar aos credores. O valor certo só se sabe no dia."}
-                </span>
               </div>
-            </div>
-            {offer !== null && claim.cash_offer_until !== null && (
-              <p className="text-xs text-muted-foreground">
-                Se você não escolher, espera o acordo. A oferta à vista vale até {displayIsoDate(claim.cash_offer_until)}.
-              </p>
-            )}
-          </>
-        )}
+              {offer !== null && claim.cash_offer_until !== null && (
+                <p className="text-xs text-muted-foreground">
+                  Se você não escolher, espera o acordo. A oferta à vista vale até{" "}
+                  {displayIsoDate(claim.cash_offer_until)}.
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </CardContent>
 
       {offer !== null && (

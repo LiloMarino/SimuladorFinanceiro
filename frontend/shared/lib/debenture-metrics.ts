@@ -19,7 +19,8 @@ export const CURVE_VALUE: MetricInfo = {
   definition:
     "O que você aplicou mais o juro acumulado até hoje, pela taxa travada na compra. É o caminho do título se a empresa pagar tudo e você esperar o vencimento.",
   example: "Ex.: R$ 10.000 a CDI + 1,5% há um ano, com o CDI a 10%, estão em uns R$ 11.165 na curva.",
-  reading: "Sempre sobe com o tempo. O que entra no caixa numa venda antes do vencimento é o preço do dia, não a curva.",
+  reading:
+    "Sempre sobe com o tempo. O que entra no caixa numa venda antes do vencimento é o preço do dia, não a curva.",
   format: (value) => displayMoney(value),
 };
 
@@ -30,6 +31,7 @@ export const DAY_PRICE: MetricInfo = {
     "Quem compra o título de você hoje quer o juro da nota atual. Se a nota caiu desde a sua compra, ele paga menos que a curva para ganhar esse juro maior até o vencimento; se a nota subiu, paga mais.",
   example:
     "Ex.: R$ 10.000 a CDI + 1,5% (nota A), com dois anos pela frente e a nota caindo para CCC, valem R$ 9.168,97 no dia.",
-  reading: "Igual à curva quando a nota não mudou. Abaixo da curva, vender hoje realiza a perda; esperar o vencimento recupera a diferença se a empresa pagar.",
+  reading:
+    "Igual à curva quando a nota não mudou. Abaixo da curva, vender hoje realiza a perda; esperar o vencimento recupera a diferença se a empresa pagar.",
   format: (value) => displayMoney(value),
 };

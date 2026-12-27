@@ -60,11 +60,14 @@ export function recoveryLabel(min: string | null, max: string | null) {
 }
 
 /** O motivo de o valor não servir, ou nulo quando dá para investir. */
-export function buyBlockedReason(amount: number, offer: Pick<DebentureOffer, "min_amount" | "available">, cash: number | undefined) {
+export function buyBlockedReason(
+  amount: number,
+  offer: Pick<DebentureOffer, "min_amount" | "available">,
+  cash: number | undefined,
+) {
   if (amount <= 0) return "Digite quanto quer investir.";
   if (amount < Number(offer.min_amount)) return `O mínimo desta emissão é ${displayMoney(offer.min_amount)}.`;
   if (amount > Number(offer.available)) return `Restam ${displayMoney(offer.available)} desta emissão.`;
   if (cash !== undefined && amount > cash) return `Você tem ${displayMoney(cash)} em caixa.`;
   return null;
 }
-

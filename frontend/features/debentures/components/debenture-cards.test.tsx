@@ -16,14 +16,19 @@ import { DebentureHoldingsCard } from "./debenture-holdings-card";
 import { DebentureOffersCard } from "./debenture-offers-card";
 import { StockGradeCard } from "./stock-grade-card";
 
+const plain = (text: string) => text.replaceAll("\u00a0", " ");
+
 const client = new QueryClient();
 afterEach(() => client.clear());
 
+// O real formatado separa "R$" do número com espaço que não quebra; o teste compara com espaço comum
 const render = (node: ReactNode) =>
-  renderToStaticMarkup(
-    <QueryClientProvider client={client}>
-      <MemoryRouter>{node}</MemoryRouter>
-    </QueryClientProvider>,
+  plain(
+    renderToStaticMarkup(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>{node}</MemoryRouter>
+      </QueryClientProvider>,
+    ),
   );
 
 const noop = () => {};
@@ -110,7 +115,9 @@ describe("nota na página da ação", () => {
   });
 
   it("ação nova fica sem nota e diz por quê", () => {
-    const html = render(<StockGradeCard grade={{ ticker: "NOVA3", grade: null, volatility: null, drawdown: null, history: [] }} />);
+    const html = render(
+      <StockGradeCard grade={{ ticker: "NOVA3", grade: null, volatility: null, drawdown: null, history: [] }} />,
+    );
     expect(html).toContain("menos de 6 meses de preço");
   });
 });

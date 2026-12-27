@@ -22,40 +22,46 @@ export function StockGradeCard({ grade }: StockGradeCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-1.5">
-          Nota de risco da empresa
-          <MetricHint metric={CREDIT_GRADE} />
+        <CardTitle>
+          <span className="inline-flex items-center gap-1.5">
+            Nota de risco da empresa
+            <MetricHint metric={CREDIT_GRADE} />
+          </span>
         </CardTitle>
-        <CardDescription>A nota diz quanto juro a empresa paga para emprestar e a chance de calote na debênture.</CardDescription>
+        <CardDescription>
+          A nota diz quanto juro a empresa paga para emprestar e a chance de calote na debênture.
+        </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4">
-        <div className="flex items-center gap-4">
-          {grade.grade === null ? (
-            <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-muted font-mono text-2xl font-bold text-muted-foreground ring-1 ring-border ring-inset">
-              —
-            </span>
-          ) : (
-            <CreditGradeMark grade={grade.grade} size="md" />
-          )}
-          <p className="text-sm">
-            {reading ??
-              "Sem nota por enquanto: a ação tem menos de 6 meses de preço nesta partida, e a empresa só emite debênture com nota."}
-          </p>
-        </div>
-
-        {history.length > 0 && (
-          <div className="grid gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Nota na virada de cada mês</span>
-            <ol className="flex flex-wrap gap-x-2 gap-y-3">
-              {history.map((month) => (
-                <li key={month.month} className="grid justify-items-center gap-1">
-                  <CreditGradeMark grade={month.grade} size="sm" />
-                  <span className="text-xs text-muted-foreground">{displayShortMonthYear(month.month)}</span>
-                </li>
-              ))}
-            </ol>
+      <CardContent>
+        <div className="grid gap-4">
+          <div className="flex items-center gap-4">
+            {grade.grade === null ? (
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-muted font-mono text-2xl font-bold text-muted-foreground ring-1 ring-border ring-inset">
+                —
+              </span>
+            ) : (
+              <CreditGradeMark grade={grade.grade} size="md" />
+            )}
+            <p className="text-sm">
+              {reading ??
+                "Sem nota por enquanto: a ação tem menos de 6 meses de preço nesta partida, e a empresa só emite debênture com nota."}
+            </p>
           </div>
-        )}
+
+          {history.length > 0 && (
+            <div className="grid gap-2">
+              <span className="text-xs font-medium text-muted-foreground">Nota na virada de cada mês</span>
+              <ol className="flex flex-wrap gap-x-2 gap-y-3">
+                {history.map((month) => (
+                  <li key={month.month} className="grid justify-items-center gap-1">
+                    <CreditGradeMark grade={month.grade} size="sm" />
+                    <span className="text-xs text-muted-foreground">{displayShortMonthYear(month.month)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

@@ -97,7 +97,15 @@ export function DebentureOffersCard({ offers, today, status, onInvest }: Debentu
   );
 }
 
-function OfferRow({ offer, today, onInvest }: { offer: DebentureOffer; today: string | undefined; onInvest: () => void }) {
+function OfferRow({
+  offer,
+  today,
+  onInvest,
+}: {
+  offer: DebentureOffer;
+  today: string | undefined;
+  onInvest: () => void;
+}) {
   const soldOut = Number(offer.available) <= 0;
   return (
     <TableRow>

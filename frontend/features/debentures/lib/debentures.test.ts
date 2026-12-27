@@ -11,6 +11,9 @@ import {
   recoveryLabel,
 } from "./debentures";
 
+// O real formatado separa "R$" do número com espaço que não quebra; o teste compara com espaço comum
+const plain = (text: string | null) => text?.replaceAll("\u00a0", " ");
+
 describe("textos da debênture", () => {
   it("escreve a taxa como o índice mais o adicional", () => {
     expect(debentureRateLabel("CDI", "0.015")).toBe("CDI + 1,5%");
@@ -46,8 +49,8 @@ describe("textos da debênture", () => {
   });
 
   it("o calote de empresa de jogador paga o que a liquidação render", () => {
-    expect(recoveryLabel("1000", "7000")).toBe("entre R$ 1.000,00 e R$ 7.000,00");
-    expect(recoveryLabel(null, null)).toBe("o que a liquidação da empresa render");
+    expect(plain(recoveryLabel("1000", "7000"))).toBe("entre R$ 1.000,00 e R$ 7.000,00");
+    expect(plain(recoveryLabel(null, null))).toBe("o que a liquidação da empresa render");
   });
 
   it("mede quanto da emissão ainda está à venda", () => {
@@ -58,10 +61,10 @@ describe("textos da debênture", () => {
 
 describe("o que trava a compra", () => {
   it("pede um valor, o mínimo da emissão, o que resta e o caixa, nessa ordem", () => {
-    expect(buyBlockedReason(0, VALE_OFFER, 50000)).toBe("Digite quanto quer investir.");
-    expect(buyBlockedReason(500, VALE_OFFER, 50000)).toBe("O mínimo desta emissão é R$ 1.000,00.");
-    expect(buyBlockedReason(2_000_000, VALE_OFFER, 5_000_000)).toBe("Restam R$ 1.250.000,00 desta emissão.");
-    expect(buyBlockedReason(60000, VALE_OFFER, 50000)).toBe("Você tem R$ 50.000,00 em caixa.");
+    expect(plain(buyBlockedReason(0, VALE_OFFER, 50000))).toBe("Digite quanto quer investir.");
+    expect(plain(buyBlockedReason(500, VALE_OFFER, 50000))).toBe("O mínimo desta emissão é R$ 1.000,00.");
+    expect(plain(buyBlockedReason(2_000_000, VALE_OFFER, 5_000_000))).toBe("Restam R$ 1.250.000,00 desta emissão.");
+    expect(plain(buyBlockedReason(60000, VALE_OFFER, 50000))).toBe("Você tem R$ 50.000,00 em caixa.");
     expect(buyBlockedReason(20000, VALE_OFFER, 50000)).toBeNull();
   });
 });

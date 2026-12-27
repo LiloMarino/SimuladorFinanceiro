@@ -33,8 +33,8 @@ export function DebentureHoldingsCard({ holdings, onSell }: DebentureHoldingsCar
       <CardHeader>
         <CardTitle>Suas debêntures</CardTitle>
         <CardDescription>
-          Levada até o vencimento, a debênture paga a curva se a empresa honrar. Dá para vender em qualquer dia pelo preço
-          do dia, que cai quando a nota piora.
+          Levada até o vencimento, a debênture paga a curva se a empresa honrar. Dá para vender em qualquer dia pelo
+          preço do dia, que cai quando a nota piora.
         </CardDescription>
         <CardAction>
           <div className="flex gap-6">
@@ -121,8 +121,8 @@ function HoldingRow({ holding, onSell }: { holding: DebentureHolding; onSell: ()
           )}
         </div>
       </TableCell>
-      <TableCell numeric className="font-medium">
-        {displayMoney(holding.net_sale_value)}
+      <TableCell numeric>
+        <b className="font-medium">{displayMoney(holding.net_sale_value)}</b>
       </TableCell>
       <TableCell className="text-right">
         <Button variant="outline" size="sm" onClick={onSell}>
@@ -134,7 +134,15 @@ function HoldingRow({ holding, onSell }: { holding: DebentureHolding; onSell: ()
 }
 
 /** A nota da compra e a de hoje lado a lado; igual, só a de hoje. */
-function GradeChange({ before, now, fell }: { before: DebentureHolding["grade"]; now: DebentureHolding["grade"]; fell: boolean }) {
+function GradeChange({
+  before,
+  now,
+  fell,
+}: {
+  before: DebentureHolding["grade"];
+  now: DebentureHolding["grade"];
+  fell: boolean;
+}) {
   if (before === now) return <CreditGradeMark grade={now} size="sm" />;
   return (
     <span
