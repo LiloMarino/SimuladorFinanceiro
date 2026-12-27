@@ -9,7 +9,15 @@ export interface NavItem {
   endpoint: string;
   icon: LucideIcon;
   /** Seção do menu; cada expansão da partida tem a sua, com o nome dela */
-  group: "Mercado" | "Você" | "Governo & Política" | "Gestoras" | "Banco" | "Vida e profissão" | "Ferramentas";
+  group:
+    | "Mercado"
+    | "Você"
+    | "Governo & Política"
+    | "Gestoras"
+    | "Banco"
+    | "Empresas"
+    | "Vida e profissão"
+    | "Ferramentas";
   badge?: string;
   /** `warning`: selo âmbar (ferramentas de debug) */
   badgeTone?: "warning";
@@ -34,7 +42,7 @@ export interface NavItem {
   /** O selo mostra quantas ofertas públicas estão abertas, enquanto há alguma */
   offersCount?: boolean;
   /** Só aparece nas partidas com a expansão ligada */
-  expansion?: "government" | "funds" | "life" | "bank";
+  expansion?: "government" | "funds" | "life" | "bank" | "company";
   /** Só aparece nas partidas com a regra de opções e futuros ligada */
   derivativesOnly?: boolean;
 }

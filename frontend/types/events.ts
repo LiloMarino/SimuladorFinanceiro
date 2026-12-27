@@ -32,11 +32,13 @@ export type SimulationEvents = {
   treasury_history_update: RealtimeEventCatalog["treasury_history_update"];
   ibovespa_update: RealtimeEventCatalog["ibovespa_update"];
   treasury_positions_update: RealtimeEventCatalog["treasury_positions_update"];
+  debentures_update: RealtimeEventCatalog["debentures_update"];
   life_status_update: RealtimeEventCatalog["life_status_update"];
   pending_update: RealtimeEventCatalog["pending_update"];
   statement_update: RealtimeEventCatalog["statement_update"];
   fund_accounts_update: RealtimeEventCatalog["fund_accounts_update"];
   banks_list_update: RealtimeEventCatalog["banks_list_update"];
+  companies_list_update: RealtimeEventCatalog["companies_list_update"];
   funds_list_update: RealtimeEventCatalog["funds_list_update"];
   fund_offers_update: RealtimeEventCatalog["fund_offers_update"];
   comanager_update: RealtimeEventCatalog["comanager_update"];
@@ -141,6 +143,8 @@ export type SimulationEvents = {
   [K in `fixed_income_projection:${string}`]: RealtimeEventCatalog["fixed_income_projection"];
 } & {
   [K in `bank_update:${string}`]: RealtimeEventCatalog["bank_update"];
+} & {
+  [K in `company_update:${string}`]: RealtimeEventCatalog["company_update"];
 } & {
   [K in `bank_shares_update:${string}`]: RealtimeEventCatalog["bank_shares_update"];
 } & {

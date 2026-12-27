@@ -6,7 +6,7 @@ import { LATE_PAYMENTS, LEVERAGE, RISK_RATING, VOLATILITY, displayLeverage } fro
 import { cn } from "@/shared/lib/utils";
 import { displayDayMonth, displayMonthName, displayNumber, displayPercent } from "@/shared/lib/utils/display";
 import type { CreditLadderTier, CreditLoan, CreditRating } from "@/types";
-import { CreditGradeMark } from "./credit-grade-mark";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 
 type RiskRatingCardProps = { rating: CreditRating; loans: CreditLoan[] };
 

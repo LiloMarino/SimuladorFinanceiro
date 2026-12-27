@@ -19,7 +19,11 @@ from backend.core.dto.fund import (
     FundOfferBuyerDTO,
     VentureAssemblyPanelDTO,
 )
-from backend.core.dto.venture import FundBuybackDTO, VentureIssuancePreviewDTO
+from backend.core.dto.venture import (
+    FundBuybackDTO,
+    VentureDTO,
+    VentureIssuancePreviewDTO,
+)
 from backend.core.enum import (
     CompanySalesLimit,
     CompanySector,
@@ -188,6 +192,67 @@ class CompanyPlanPreviewDTO(BaseDTO):
     profit: Decimal
     cash_change: Decimal
     limit: CompanySalesLimit
+
+
+class CompanyStateDTO(BaseDTO):
+    """O que a empresa guarda entre um mês e outro; o caixa mora na conta dela."""
+
+    founded_on: date
+    stock_units: int = 0
+    stock_value: Decimal = Decimal(0)
+    material_units: Decimal = Decimal(0)
+    material_value: Decimal = Decimal(0)
+    quality: Decimal = Decimal(1)
+    tax_loss: Decimal = Decimal(0)
+    # O valor contábil de cada fábrica aberta, pelo id dela
+    book_values: dict[int, Decimal] = Field(default_factory=dict)
+    # O mês corrente: o caixa na abertura dele, as fábricas prontas fechadas nele (que
+    # produzem e têm folha até o fim do mês) e o que fechar fábrica custa ao lucro dele
+    opening_cash: Decimal = Decimal(0)
+    closing: int = 0
+    write_off: Decimal = Decimal(0)
+    severance: Decimal = Decimal(0)
+    # Quanto a operação do último mês fechado queimou do caixa; zero quando ela deu caixa
+    burn: Decimal = Decimal(0)
+
+
+class CompanyDTO(VentureDTO):
+    """Uma empresa da partida, como `ventures` e `companies` a guardam."""
+
+    sector: CompanySector
+    plan: CompanyPlanDTO
+    # O plano que vale no mês seguinte; nulo sem mudança marcada
+    next_plan: CompanyPlanDTO | None = None
+    state: CompanyStateDTO
+
+
+class CompanyFactoryRecordDTO(BaseDTO):
+    """Uma fábrica como `company_factories` a guarda."""
+
+    factory_id: int
+    company_id: int
+    opened_on: date
+    ready_on: date
+    cost: Decimal
+
+
+class CompanyMonthRecordDTO(CompanyMonthDTO):
+    """O mês fechado como `company_months` o guarda, com a retirada e o balanço."""
+
+    closed_on: date
+    payout: Decimal
+    cash: Decimal
+    stock_value: Decimal
+    factories_value: Decimal
+    debt: Decimal
+
+
+class CompanyMarketDTO(BaseDTO):
+    """O tamanho do mercado das empresas, em reais da data-base, e o aportado de cada
+    jogador já contado nele."""
+
+    total: Decimal = Decimal(0)
+    counted: dict[int, Decimal] = Field(default_factory=dict)
 
 
 # ==================

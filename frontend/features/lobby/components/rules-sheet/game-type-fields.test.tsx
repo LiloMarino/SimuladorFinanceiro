@@ -10,7 +10,7 @@ function Harness({ grouping, life = true }: { grouping: SimulationFormValues["pl
     <GameTypeFields
       form={form}
       readOnly={false}
-      expansions={{ government: true, funds: true, life, bank: false }}
+      expansions={{ government: true, funds: true, life, bank: false, company: false }}
       grouping={grouping}
       onSelect={() => {}}
     />

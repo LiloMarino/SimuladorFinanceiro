@@ -2,7 +2,8 @@
 setores e as ações dela; só o dono vê o painel, muda o plano, abre e fecha fábricas, fecha
 contratos, emite debêntures e opera as ações.
 
-Declaradas antes do servidor: até ele entrar, respondem 501."""
+O ranking, os contratos, a dívida e as ações respondem 501 enquanto o servidor deles não
+existe."""
 
 from decimal import Decimal
 from typing import Annotated
@@ -24,6 +25,7 @@ from backend.core.dto.company import (
     CompanyIssuancePreviewDTO,
     CompanyOfferPreviewDTO,
     CompanyPanelDTO,
+    CompanyPlanDTO,
     CompanyPlanPreviewDTO,
     CompanyPlanRequest,
     CompanyRankingDTO,
@@ -65,7 +67,7 @@ ContractId = Annotated[int, Path(description="Identificador do contrato")]
     description="O que a sala vê de cada empresa (nome, dono, setor, fatia e nota), o mercado de cada setor, o capital mínimo para fundar e até quando quem consulta não pode fundar.",
 )
 def get_companies(simulation: ActiveSimulation, player: CurrentPlayer):
-    raise NotImplementedYetError
+    return simulation.get_companies(player)
 
 
 @companies_router.post(
@@ -78,7 +80,7 @@ def get_companies(simulation: ActiveSimulation, player: CurrentPlayer):
 def found_company(
     simulation: ActiveSimulation, player: CurrentPlayer, payload: CompanyFoundRequest
 ):
-    raise NotImplementedYetError
+    return simulation.found_company(player, payload)
 
 
 @companies_router.get(
@@ -90,7 +92,7 @@ def found_company(
 def check_company_ticker(
     simulation: ActiveSimulation, player: CurrentPlayer, ticker: str
 ):
-    raise NotImplementedYetError
+    return simulation.check_company_ticker(player, ticker)
 
 
 @companies_router.get(
@@ -112,7 +114,7 @@ def get_company_ranking(simulation: ActiveSimulation, player: CurrentPlayer):
 def get_company(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    return simulation.get_company(player, company_id)
 
 
 @companies_router.get(
@@ -124,7 +126,7 @@ def get_company(
 def get_company_months(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    return simulation.get_company_months(player, company_id)
 
 
 @companies_router.post(
@@ -139,7 +141,7 @@ def contribute_to_company(
     company_id: CompanyId,
     payload: CompanyContributionRequest,
 ):
-    raise NotImplementedYetError
+    return simulation.contribute_to_company(player, company_id, payload)
 
 
 @companies_router.put(
@@ -154,7 +156,7 @@ def change_company_plan(
     company_id: CompanyId,
     payload: CompanyPlanRequest,
 ):
-    raise NotImplementedYetError
+    return simulation.change_company_plan(player, company_id, payload)
 
 
 @companies_router.get(
@@ -172,7 +174,13 @@ def preview_company_plan(
     quality_budget: Annotated[Decimal, Query(ge=0, decimal_places=2)],
     payout: Annotated[Decimal, Query(ge=0, le=1, decimal_places=4)],
 ):
-    raise NotImplementedYetError
+    plan = CompanyPlanDTO(
+        price=price,
+        production=production,
+        quality_budget=quality_budget,
+        payout=payout,
+    )
+    return simulation.preview_company_plan(player, company_id, plan)
 
 
 @companies_router.post(
@@ -185,7 +193,7 @@ def preview_company_plan(
 def open_company_factory(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    return simulation.open_company_factory(player, company_id)
 
 
 @companies_router.delete(
@@ -200,7 +208,7 @@ def close_company_factory(
     company_id: CompanyId,
     factory_id: FactoryId,
 ):
-    raise NotImplementedYetError
+    return simulation.close_company_factory(player, company_id, factory_id)
 
 
 # =========================

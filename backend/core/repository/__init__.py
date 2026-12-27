@@ -2,6 +2,7 @@ from backend.core.repository.achievements import AchievementsRepository
 from backend.core.repository.bank import BankRepository
 from backend.core.repository.candle_challenge import CandleChallengeRepository
 from backend.core.repository.chart_drawings import ChartDrawingsRepository
+from backend.core.repository.company import CompanyRepository
 from backend.core.repository.corporate_event import CorporateEventRepository
 from backend.core.repository.credit import CreditRepository
 from backend.core.repository.debenture import DebentureRepository
@@ -53,6 +54,7 @@ government = GovernmentRepository()
 venture = VentureRepository()
 bank = BankRepository()
 debenture = DebentureRepository()
+company = CompanyRepository()
 fund = FundRepository()
 fund_comanager = FundComanagerRepository()
 fund_directed_issuance = FundDirectedIssuanceRepository()
