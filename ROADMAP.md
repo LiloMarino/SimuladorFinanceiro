@@ -41,7 +41,6 @@
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | — | — | — | 🔍 |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
-| [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | Alto | Alto | ⏳ |
 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 | — | Baixo | Alto | ⏳ |
@@ -60,7 +59,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -95,6 +94,7 @@
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508) | — | — | ✅ |
+| [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -110,11 +110,11 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 0/18 concluídos
+> **Progresso:** 1/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | — | ⏳ Pendente |
+| 1 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | — | ✅ Concluído |
 | 2 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | [F495](#f495) | ⏳ Pendente |
 | 3 | [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | [F495](#f495) | ⏳ Pendente |
 | 4 | [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | [F495](#f495) | ⏳ Pendente |
@@ -168,8 +168,12 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 · 1º | 17 | Médio | Alto | ⏳ |
+| [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 · 2º | 8 | Médio | Alto | ⏳ |
+| [**F496**](#f496) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 · 3º | 8 | Alto | Alto | ⏳ |
+| [**F497**](#f497) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 · 4º | 4 | Médio | Alto | ⏳ |
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 · 5º | 0 | Baixo | Alto | ⏳ |
+| [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 · 7º | 0 | Médio | Alto | ⏳ |
+| [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 · 10º | 2 | Alto | Alto | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -190,7 +194,6 @@
 | **F454** | Feature | Expansão Empresas: fundar e operar uma empresa | N23, N41 | D31 | M33 · 5.5 | [F505](#f505), [F496](#f496) | Alto | Alto | Alto | Alto |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29, D32 | M33 · 5.5 | [F505](#f505), [F497](#f497) | Alto | Médio | Alto | Alto |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
-| **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 | — | Médio | Baixo | Alto | Alto |
 | **F496** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 | [F495](#f495) | Alto | Alto | Alto | Alto |
 | **F497** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 | [F495](#f495) | Médio | Médio | Alto | Alto |
 | **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 | — | Baixo | Baixo | Médio | Alto |
@@ -285,61 +288,6 @@ Uma empresa da bolsa emite uma debênture, que é um título de dívida: quem co
 **Como.** Em `frontend/features/ventures/components/assembly-history-card.tsx`, o começo usa `displayDayMonth` ("22 mar") e o fim, `displayIsoDate` ("28/03/2018"). O período passa a "22/03 a 28/03/2018", e leva o ano nas duas pontas quando a votação atravessa a virada: "28/12/2017 a 03/01/2018". A gestora e o banco usam o mesmo cartão, então a correção vale para os dois.
 
 **Aceite:** teste do cartão com um período dentro do ano e outro que atravessa a virada.
-
-<a id="f495"></a>
-**F495 — Tipos da API de debêntures e empresas.** Serve N23 e N41.
-
-As telas e o servidor da 5.5 são feitos ao mesmo tempo, e este card é o contrato entre os dois: enums, DTOs e rotas declaradas, com o `openapi` gerado. As telas nascem dos tipos reais.
-
-**Enums novos** em `backend/core/enum/__init__.py`, só estes:
-- `CompanySector`: `RETAIL`, `BUILDER`, `EXPORTER`, `INDUSTRY`.
-- `CompanySalesLimit`: `DEMAND`, `CAPACITY`, `CASH` (o que segura a venda do mês).
-- `SupplyContractStatus`: `PROPOSED`, `ACTIVE`, `REFUSED`, `FINISHED`, `BROKEN`.
-- `DebentureKind`: `COMMON`, `INCENTIVIZED`.
-
-Os enums que já moram no Postgres (`PlayerKind`, `AssetClass`, `FixedIncomeType`, `CashflowEventType`, conquistas) ganham valor em "Base da 5.5: tabelas e migration", e aqui ficam como estão.
-
-**Regra da partida:** `company_enabled: bool = False` e `bot_companies: int` (0 a 3) em `core/dto/simulation.py`, ao lado de `bank_enabled` e `bot_banks`, e em `core/dto/preset.py`.
-
-**DTOs de debênture** em `backend/core/dto/debenture.py`. Taxas em fração ao ano, dinheiro em reais com 2 casas:
-- `DebentureIssuerDTO`: `name`, `ticker | None` (empresa da bolsa), `company_id | None` (empresa de jogador).
-- `DebentureOfferDTO`: `asset_uuid`, `name`, `issuer`, `kind`, `grade`, `rate_index` (CDI ou IPCA), `spread`, `effective_annual_rate | None`, `maturity_date`, `income_tax_rate_at_maturity`, `volume`, `available`, `min_amount`, `offered_until`.
-- `DebentureHoldingDTO`: `asset_uuid`, `name`, `issuer`, `kind`, `grade_at_purchase`, `grade`, `rate_index`, `spread`, `maturity_date`, `invested`, `curve_value` (o que rende se levada ao fim), `market_value` (o preço do dia), `net_sale_value`.
-- `DebentureClaimDTO`: `claim_id`, `issuer`, `defaulted_on`, `owed`, `cash_offer | None`, `cash_offer_until | None`, `settles_on`, `min_recovery | None`, `max_recovery | None`, `paid | None`. Os três primeiros nulos ficam vazios no calote de empresa de jogador, que paga o que a liquidação render.
-- `DebentureMarketDTO`: `offers`, `holdings`, `claims`.
-- `DebentureQuoteDTO`: `amount`, `gross`, `income_tax`, `net`. `DebentureSalePreviewDTO`: `amount`, `curve_value`, `market_value`, `income_tax`, `net`.
-- `StockGradeDTO`: `ticker`, `grade`, `volatility`, `drawdown` (0,15 é 15% abaixo do pico de 12 meses), `history: list[{month, grade}]`.
-- `DebentureAmountRequest`: `amount`.
-
-**Rotas de debênture** em `backend/routes/debentures.py`, prefixo `/api/debentures`: `GET ""` → `DebentureMarketDTO`; `GET /{asset_uuid}/projection?amount` → `DebentureQuoteDTO`; `POST /{asset_uuid}/buy` 204; `GET /{asset_uuid}/sale-preview?amount` → `DebentureSalePreviewDTO`; `POST /{asset_uuid}/sell` 204; `POST /claims/{claim_id}/sell` 204; `GET /grades/{ticker}` → `StockGradeDTO`.
-
-**DTOs de empresa** em `backend/core/dto/company.py`:
-- `CompanyPlanDTO`: `price`, `production` (unidades por mês), `quality_budget` (por mês), `payout` (0 a 1).
-- `CompanyFactoryDTO`: `factory_id`, `opened_on`, `ready_on`, `book_value`, `ready`.
-- `CompanyBalanceDTO`: `cash`, `stock_units`, `stock_value`, `factories_value`, `debt`, `equity`.
-- `CompanyMonthDTO`: `month`, `produced`, `sold`, `stock_units`, `price`, `material_cost_per_unit`, `revenue`, `cost_of_goods`, `quality_cost`, `depreciation`, `interest`, `fines`, `severance`, `tax`, `profit`, `cash_change`, `equity`, `market_share`, `limit`.
-- `CompanySummaryDTO`: `company_id`, `name`, `ticker`, `owner_nickname`, `sector`, `founded_on`, `listed`, `broken_on | None`, `market_share`, `grade | None`, `is_mine`.
-- `CompanySectorDTO`: `sector`, `driver_value`, `demand_factor`, `market_units`, `average_price`, `material_price`, `factory_cost`, `factory_capacity`, `factory_wages`, `computer_share`.
-- `CompanyRoomDTO`: `companies`, `sectors`, `min_capital`, `blocked_until | None`.
-- `CompanyPanelDTO` (herda de `CompanySummaryDTO`): `plan`, `next_plan | None` (vale no mês seguinte), `quality` (1 é a média do setor), `balance`, `factories`, `last_month | None`, `months_of_cash | None`, `sector_info`.
-- `CompanyHistoryDTO`: `months`.
-- `CompanyPlanPreviewDTO`: `sold`, `stock_units`, `revenue`, `profit`, `cash_change`, `limit`.
-- `SupplyContractDTO`: `contract_id`, `supplier: CompanyPartyDTO`, `buyer: CompanyPartyDTO` (`company_id`, `name`, `owner_nickname`), `price`, `units_per_month`, `market_price`, `starts_on | None`, `ends_on | None`, `months_left`, `status`, `proposed_by_me`, `break_fine`.
-- `CompanyContractsDTO`: `contracts`, `partners: list[CompanyPartyDTO]`, `market_price`, `min_price`, `max_price`.
-- `CompanyDebtDTO`: `grade`, `debt`, `limit`, `available`, `spread`, `issuances: list[{asset_uuid, issued_on, maturity_date, spread, volume, sold}]`. `CompanyDebtPreviewDTO`: `grade_after`, `spread`, `monthly_interest`.
-- `CompanyRankDTO`: `position`, `company_id | None`, `name`, `share`, `is_mine`. `CompanyRankingDTO`: `sectors: list[{sector, rows}]`.
-- `CompanySharesDTO`, `CompanyOfferPreviewDTO`, `CompanyIssuancePreviewDTO`, `CompanyBuybackPreviewDTO`: os mesmos campos dos equivalentes de `core/dto/bank.py`, sem o que é da Basileia.
-- Pedidos: `CompanyFoundRequest` (`name`, `ticker`, `sector`, `capital`), `CompanyContributionRequest` (`amount`), `CompanyPlanRequest` (os quatro campos do plano), `SupplyContractRequest` (`partner_id`, `price`, `units_per_month`), `CompanyDebentureRequest` (`volume`, `term_months`, de 24 a 60).
-
-**Rotas de empresa** em `backend/routes/companies.py`, prefixo `/api/companies`: `GET ""` → `CompanyRoomDTO`; `POST ""` → `CompanyPanelDTO`; `GET /ticker-check?ticker`; `GET /ranking` → `CompanyRankingDTO`; `GET /{id}` → `CompanyPanelDTO`; `GET /{id}/months` → `CompanyHistoryDTO`; `POST /{id}/contributions`; `PUT /{id}/plan`; `GET /{id}/plan-preview`; `POST /{id}/factories` e `DELETE /{id}/factories/{factory_id}`; `GET /{id}/contracts`, `POST /{id}/contracts`, `POST /{id}/contracts/{contract_id}/accept`, `/refuse` e `/break`; `GET /{id}/debt`, `GET /{id}/debt/preview` e `POST /{id}/debentures`; e as de ações, iguais às de `routes/banks.py` (oferta, emissão, subscrição, recompra e assembleia).
-
-**Como responde.** Toda rota tem DTO, resumo e permissão como as do banco, e o corpo levanta 501 ("Ainda não disponível nesta versão.") até o servidor de cada parte entrar. As telas testam com dados montados a partir dos tipos gerados.
-
-**Avisos do websocket**, tipados em `realtime/schemas.py` com o mesmo DTO da rota: `debentures_update`, `companies_list_update`, `company_update:{id}`, `company_contracts_update:{id}`, `company_shares_update:{id}`.
-
-**Aceite:** `pnpm openapi` gerado e `tests/test_openapi.py` verde; o teste de permissão das rotas passa; partida salva sem `company_enabled` abre com a expansão desligada; nenhum enum do banco mudou.
-
-**Frente:** nuvem. Branch `web/api-types`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 <a id="f496"></a>
 **F496 — Conta da empresa: produção, mercado e estoque.** Serve N23 e N41.
@@ -669,7 +617,64 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 
 ## ✅ Concluído
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve | D# | Marco |
+| --- | --- | --- | --- | --- | --- |
+| **F495** | Manutenção | Tipos da API de debêntures e empresas | N23, N41 | D31 | M33 · 5.5 |
+
+<a id="f495"></a>
+**F495 — Tipos da API de debêntures e empresas.** Serve N23 e N41.
+
+As telas e o servidor da 5.5 são feitos ao mesmo tempo, e este card é o contrato entre os dois: enums, DTOs e rotas declaradas, com o `openapi` gerado. As telas nascem dos tipos reais.
+
+**Enums novos** em `backend/core/enum/__init__.py`, só estes:
+- `CompanySector`: `RETAIL`, `BUILDER`, `EXPORTER`, `INDUSTRY`.
+- `CompanySalesLimit`: `DEMAND`, `CAPACITY`, `CASH` (o que segura a venda do mês).
+- `SupplyContractStatus`: `PROPOSED`, `ACTIVE`, `REFUSED`, `FINISHED`, `BROKEN`.
+- `DebentureKind`: `COMMON`, `INCENTIVIZED`.
+
+Os enums que já moram no Postgres (`PlayerKind`, `AssetClass`, `FixedIncomeType`, `CashflowEventType`, conquistas) ganham valor em "Base da 5.5: tabelas e migration", e aqui ficam como estão.
+
+**Regra da partida:** `company_enabled: bool = False` e `bot_companies: int` (0 a 3) em `core/dto/simulation.py`, ao lado de `bank_enabled` e `bot_banks`, e em `core/dto/preset.py`.
+
+**DTOs de debênture** em `backend/core/dto/debenture.py`. Taxas em fração ao ano, dinheiro em reais com 2 casas:
+- `DebentureIssuerDTO`: `name`, `ticker | None` (empresa da bolsa), `company_id | None` (empresa de jogador).
+- `DebentureOfferDTO`: `asset_uuid`, `name`, `issuer`, `kind`, `grade`, `rate_index` (CDI ou IPCA), `spread`, `effective_annual_rate | None`, `maturity_date`, `income_tax_rate_at_maturity`, `volume`, `available`, `min_amount`, `offered_until`.
+- `DebentureHoldingDTO`: `asset_uuid`, `name`, `issuer`, `kind`, `grade_at_purchase`, `grade`, `rate_index`, `spread`, `maturity_date`, `invested`, `curve_value` (o que rende se levada ao fim), `market_value` (o preço do dia), `net_sale_value`.
+- `DebentureClaimDTO`: `claim_id`, `issuer`, `defaulted_on`, `owed`, `cash_offer | None`, `cash_offer_until | None`, `settles_on`, `min_recovery | None`, `max_recovery | None`, `paid | None`. Os três primeiros nulos ficam vazios no calote de empresa de jogador, que paga o que a liquidação render.
+- `DebentureMarketDTO`: `offers`, `holdings`, `claims`.
+- `DebentureQuoteDTO`: `amount`, `gross`, `income_tax`, `net`. `DebentureSalePreviewDTO`: `amount`, `curve_value`, `market_value`, `income_tax`, `net`.
+- `StockGradeDTO`: `ticker`, `grade`, `volatility`, `drawdown` (0,15 é 15% abaixo do pico de 12 meses), `history: list[{month, grade}]`.
+- `DebentureAmountRequest`: `amount`.
+
+**Rotas de debênture** em `backend/routes/debentures.py`, prefixo `/api/debentures`: `GET ""` → `DebentureMarketDTO`; `GET /{asset_uuid}/projection?amount` → `DebentureQuoteDTO`; `POST /{asset_uuid}/buy` 204; `GET /{asset_uuid}/sale-preview?amount` → `DebentureSalePreviewDTO`; `POST /{asset_uuid}/sell` 204; `POST /claims/{claim_id}/sell` 204; `GET /grades/{ticker}` → `StockGradeDTO`.
+
+**DTOs de empresa** em `backend/core/dto/company.py`:
+- `CompanyPlanDTO`: `price`, `production` (unidades por mês), `quality_budget` (por mês), `payout` (0 a 1).
+- `CompanyFactoryDTO`: `factory_id`, `opened_on`, `ready_on`, `book_value`, `ready`.
+- `CompanyBalanceDTO`: `cash`, `stock_units`, `stock_value`, `factories_value`, `debt`, `equity`.
+- `CompanyMonthDTO`: `month`, `produced`, `sold`, `stock_units`, `price`, `material_cost_per_unit`, `revenue`, `cost_of_goods`, `quality_cost`, `depreciation`, `interest`, `fines`, `severance`, `tax`, `profit`, `cash_change`, `equity`, `market_share`, `limit`.
+- `CompanySummaryDTO`: `company_id`, `name`, `ticker`, `owner_nickname`, `sector`, `founded_on`, `listed`, `broken_on | None`, `market_share`, `grade | None`, `is_mine`.
+- `CompanySectorDTO`: `sector`, `driver_value`, `demand_factor`, `market_units`, `average_price`, `material_price`, `factory_cost`, `factory_capacity`, `factory_wages`, `computer_share`.
+- `CompanyRoomDTO`: `companies`, `sectors`, `min_capital`, `blocked_until | None`.
+- `CompanyPanelDTO` (herda de `CompanySummaryDTO`): `plan`, `next_plan | None` (vale no mês seguinte), `quality` (1 é a média do setor), `balance`, `factories`, `last_month | None`, `months_of_cash | None`, `sector_info`.
+- `CompanyHistoryDTO`: `months`.
+- `CompanyPlanPreviewDTO`: `sold`, `stock_units`, `revenue`, `profit`, `cash_change`, `limit`.
+- `SupplyContractDTO`: `contract_id`, `supplier: CompanyPartyDTO`, `buyer: CompanyPartyDTO` (`company_id`, `name`, `owner_nickname`), `price`, `units_per_month`, `market_price`, `starts_on | None`, `ends_on | None`, `months_left`, `status`, `proposed_by_me`, `break_fine`.
+- `CompanyContractsDTO`: `contracts`, `partners: list[CompanyPartyDTO]`, `market_price`, `min_price`, `max_price`.
+- `CompanyDebtDTO`: `grade`, `debt`, `limit`, `available`, `spread`, `issuances: list[{asset_uuid, issued_on, maturity_date, spread, volume, sold}]`. `CompanyDebtPreviewDTO`: `grade_after`, `spread`, `monthly_interest`.
+- `CompanyRankDTO`: `position`, `company_id | None`, `name`, `share`, `is_mine`. `CompanyRankingDTO`: `sectors: list[{sector, rows}]`.
+- `CompanySharesDTO`, `CompanyOfferPreviewDTO`, `CompanyIssuancePreviewDTO`, `CompanyBuybackPreviewDTO`: os mesmos campos dos equivalentes de `core/dto/bank.py`, sem o que é da Basileia.
+- Pedidos: `CompanyFoundRequest` (`name`, `ticker`, `sector`, `capital`), `CompanyContributionRequest` (`amount`), `CompanyPlanRequest` (os quatro campos do plano), `SupplyContractRequest` (`partner_id`, `price`, `units_per_month`), `CompanyDebentureRequest` (`volume`, `term_months`, de 24 a 60).
+
+**Rotas de empresa** em `backend/routes/companies.py`, prefixo `/api/companies`: `GET ""` → `CompanyRoomDTO`; `POST ""` → `CompanyPanelDTO`; `GET /ticker-check?ticker`; `GET /ranking` → `CompanyRankingDTO`; `GET /{id}` → `CompanyPanelDTO`; `GET /{id}/months` → `CompanyHistoryDTO`; `POST /{id}/contributions`; `PUT /{id}/plan`; `GET /{id}/plan-preview`; `POST /{id}/factories` e `DELETE /{id}/factories/{factory_id}`; `GET /{id}/contracts`, `POST /{id}/contracts`, `POST /{id}/contracts/{contract_id}/accept`, `/refuse` e `/break`; `GET /{id}/debt`, `GET /{id}/debt/preview` e `POST /{id}/debentures`; e as de ações, iguais às de `routes/banks.py` (oferta, emissão, subscrição, recompra e assembleia).
+
+**Como responde.** Toda rota tem DTO, resumo e permissão como as do banco, e o corpo levanta 501 ("Ainda não disponível nesta versão.") até o servidor de cada parte entrar. As telas testam com dados montados a partir dos tipos gerados.
+
+**Avisos do websocket**, tipados em `realtime/schemas.py` com o mesmo DTO da rota: `debentures_update`, `companies_list_update`, `company_update:{id}`, `company_contracts_update:{id}`, `company_shares_update:{id}`.
+
+**Aceite:** `pnpm openapi` gerado e `tests/test_openapi.py` verde; o teste de permissão das rotas passa; partida salva sem `company_enabled` abre com a expansão desligada; nenhum enum do banco mudou.
+
+**Frente:** nuvem. Branch `web/api-types`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
 ---
 
