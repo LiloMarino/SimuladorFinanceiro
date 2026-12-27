@@ -6723,6 +6723,216 @@ def bank_credit(page: Page) -> None:
     bank_panel(page, "credit", "Salvar crédito")
 
 
+def forge_debentures(page: Page, *, claims: bool, holdings: bool) -> None:
+    """
+    Dado forjado das debêntures: o servidor ainda responde 501 nas rotas delas, então a
+    receita responde no lugar dele, no formato exato dos tipos gerados. As datas partem do
+    dia da partida.
+    """
+    today = date.fromisoformat(
+        api_json(page, "/api/get-simulation-state")["current_date"]
+    )
+
+    def iso(days: int) -> str:
+        return (today + timedelta(days=days)).isoformat()
+
+    def offer(number: int, name: str, ticker: str, grade: str, **extra: Any) -> dict:
+        return {
+            "asset_uuid": f"0b7f8f8e-1111-4c1e-9d0a-00000000000{number}",
+            "name": f"Debênture {name} {today.year + 3}",
+            "issuer": {"name": name, "ticker": ticker, "company_id": None},
+            "kind": "COMMON",
+            "grade": grade,
+            "rate_index": "CDI",
+            "spread": "0.015",
+            "effective_annual_rate": "0.1165",
+            "maturity_date": iso(3 * 365),
+            "income_tax_rate_at_maturity": "0.15",
+            "volume": "3000000.00",
+            "available": "1250000.00",
+            "min_amount": "1000.00",
+            "offered_until": iso(25),
+            **extra,
+        }
+
+    offers = [
+        offer(1, "Vale", "VALE3", "A"),
+        offer(
+            2,
+            "Taesa",
+            "TAEE11",
+            "AA",
+            kind="INCENTIVIZED",
+            rate_index="IPCA",
+            spread="0.0634",
+            effective_annual_rate="0.1072",
+            maturity_date=iso(5 * 365),
+            income_tax_rate_at_maturity="0",
+            available="2400000.00",
+        ),
+        offer(
+            3,
+            "Magazine Luiza",
+            "MGLU3",
+            "BB",
+            spread="0.035",
+            effective_annual_rate="0.1385",
+            maturity_date=iso(2 * 365),
+            available="180000.00",
+            volume="1500000.00",
+        ),
+    ]
+    holding = {
+        "asset_uuid": "0b7f8f8e-1111-4c1e-9d0a-000000000009",
+        "name": f"Debênture Gol {today.year + 2}",
+        "issuer": {"name": "Gol", "ticker": "GOLL4", "company_id": None},
+        "kind": "COMMON",
+        "grade_at_purchase": "A",
+        "grade": "CCC",
+        "rate_index": "CDI",
+        "spread": "0.015",
+        "maturity_date": iso(2 * 365),
+        "invested": "10000.00",
+        "curve_value": "10000.00",
+        "market_value": "9168.97",
+        "net_sale_value": "9168.97",
+    }
+    claim = {
+        "claim_id": 7,
+        "issuer": {"name": "Oi", "ticker": "OIBR3", "company_id": None},
+        "defaulted_on": iso(-5),
+        "owed": "10000.00",
+        "cash_offer": "2000.00",
+        "cash_offer_until": iso(25),
+        "settles_on": iso(360),
+        "min_recovery": "1000.00",
+        "max_recovery": "7000.00",
+        "paid": None,
+    }
+    market = {
+        "offers": offers,
+        "holdings": [holding] if holdings else [],
+        "claims": [claim] if claims else [],
+    }
+
+    def respond(route: Route, body: dict[str, Any]) -> None:
+        route.fulfill(
+            status=200, content_type="application/json", body=json.dumps(body)
+        )
+
+    def amount_of(route: Route) -> Decimal:
+        query = parse_qs(urlparse(route.request.url).query)
+        return Decimal(query.get("amount", ["0"])[0])
+
+    def on_projection(route: Route) -> None:
+        amount = amount_of(route)
+        gross = (amount * Decimal("1.1165") ** 3).quantize(Decimal("0.01"))
+        tax = ((gross - amount) * Decimal("0.15")).quantize(Decimal("0.01"))
+        respond(
+            route,
+            {
+                "amount": str(amount),
+                "gross": str(gross),
+                "income_tax": str(tax),
+                "net": str(gross - tax),
+            },
+        )
+
+    def on_sale_preview(route: Route) -> None:
+        amount = amount_of(route)
+        share = amount / Decimal(holding["market_value"])
+        curve = (Decimal(holding["curve_value"]) * share).quantize(Decimal("0.01"))
+        respond(
+            route,
+            {
+                "amount": str(amount),
+                "curve_value": str(curve),
+                "market_value": str(amount),
+                "income_tax": "0.00",
+                "net": str(amount),
+            },
+        )
+
+    def on_grade(route: Route) -> None:
+        ticker = urlparse(route.request.url).path.rsplit("/", 1)[-1]
+        months = [
+            (today.replace(day=1) - timedelta(days=30 * back)).replace(day=1)
+            for back in range(11, -1, -1)
+        ]
+        grades = ["AA", "AA", "AA", "A", "A", "AA", "A", "A", "BBB", "A", "A", "A"]
+        respond(
+            route,
+            {
+                "ticker": ticker,
+                "grade": "A",
+                "volatility": "0.30",
+                "drawdown": "0.15",
+                "history": [
+                    {"month": month.isoformat(), "grade": grade}
+                    for month, grade in zip(months, grades, strict=True)
+                ],
+            },
+        )
+
+    page.route(
+        re.compile(r"/api/debentures(\?.*)?$"), lambda route: respond(route, market)
+    )
+    page.route(re.compile(r"/api/debentures/[^/]+/projection"), on_projection)
+    page.route(re.compile(r"/api/debentures/[^/]+/sale-preview"), on_sale_preview)
+    page.route(re.compile(r"/api/debentures/grades/"), on_grade)
+
+
+def open_debentures(page: Page, *, claims: bool, holdings: bool) -> None:
+    start_match(page)
+    forge_debentures(page, claims=claims, holdings=holdings)
+    page.goto("/fixed-income?tab=debentures")
+    page.get_by_text("Debêntures à venda").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def debentures_offers(page: Page) -> None:
+    """Renda fixa, aba Debêntures, sem nada na carteira: as ofertas do mês com o aviso de que não há FGC. Dado forjado."""
+    open_debentures(page, claims=False, holdings=False)
+
+
+def debentures_holdings(page: Page) -> None:
+    """Renda fixa, aba Debêntures, com um título que caiu de A para CCC e um calote com oferta à vista no topo. Dado forjado."""
+    open_debentures(page, claims=True, holdings=True)
+    expect(page.get_by_text("Calote da Oi")).to_be_visible()
+
+
+def debentures_buy(page: Page) -> None:
+    """A compra da debênture da Vale com R$ 5.000 digitados e a prévia até o vencimento. Dado forjado."""
+    debentures_offers(page)
+    page.get_by_role("row", name=re.compile(r"^Vale")).get_by_role(
+        "button", name="Investir"
+    ).click()
+    # O campo lê centavos: 500000 é R$ 5.000,00
+    page.get_by_label("Quanto investir").fill("500000")
+    page.get_by_role("button", name=re.compile(r"^Investir R\$")).wait_for()
+
+
+def debentures_sell(page: Page) -> None:
+    """A venda do título que caiu de A para CCC, inteiro, com a perda pela nota. Dado forjado."""
+    debentures_holdings(page)
+    page.get_by_role("button", name="Vender").click()
+    page.get_by_role("button", name=re.compile(r"^Vender por")).wait_for()
+
+
+def stock_grade(page: Page) -> None:
+    """Detalhe da PETR4 com o cartão da nota de risco e o histórico mensal. Dado forjado na nota."""
+    start_match(page)
+    forge_debentures(page, claims=False, holdings=False)
+    page.goto("/variable-income/PETR4")
+    page.get_by_role("heading", name=re.compile("PETR4")).first.wait_for()
+    card = page.get_by_text("Nota de risco da empresa")
+    card.wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+    card.scroll_into_view_if_needed()
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "lobby/expansao-vida": lobby_life_expansion,
     "lobby/regras-vida": lobby_life_rules,
@@ -6758,6 +6968,11 @@ STATES: dict[str, Callable[[Page], None]] = {
     "carteira/vazia": portfolio_empty,
     "carteira/locador": portfolio_landlord,
     "renda-variavel/detalhe": stock_detail,
+    "renda-variavel/nota-de-risco": stock_grade,
+    "renda-fixa/debentures": debentures_offers,
+    "renda-fixa/debentures-carteira": debentures_holdings,
+    "renda-fixa/debentures-compra": debentures_buy,
+    "renda-fixa/debentures-venda": debentures_sell,
     "renda-variavel/grafico-cartao-padroes": stock_chart_card_patterns,
     "renda-variavel/grafico-cartao-padroes-aberto": stock_chart_card_patterns_open,
     "renda-variavel/grafico-tela-cheia": stock_chart_fullscreen,
