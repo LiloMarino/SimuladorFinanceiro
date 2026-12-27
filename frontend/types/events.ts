@@ -81,6 +81,7 @@ export type SimulationEvents = {
   house_report_issued: RealtimeEventCatalog["house_report_issued"];
   exam_result: RealtimeEventCatalog["exam_result"];
   auto_redeem: RealtimeEventCatalog["auto_redeem"];
+  bank_claim_paid: RealtimeEventCatalog["bank_claim_paid"];
   corporate_actions: RealtimeEventCatalog["corporate_actions"];
   margin_call: RealtimeEventCatalog["margin_call"];
   future_contracts_update: RealtimeEventCatalog["future_contracts_update"];

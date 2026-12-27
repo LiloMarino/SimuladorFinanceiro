@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { useSimulationStatus } from "@/shared/hooks/queries/useSimulationStatus";
 import { AutoRedeemNotifications } from "@/shared/notifications/auto-redeem-notifications";
+import { BankClaimNotifications } from "@/shared/notifications/bank-claim-notifications";
 import { CorporateActionsNotifications } from "@/shared/notifications/corporate-actions-notifications";
 import { MarginCallNotifications } from "@/shared/notifications/margin-call-notifications";
 import { DerivativeNotifications } from "@/shared/notifications/derivative-notifications";
@@ -89,6 +90,8 @@ export function SimulationProvider({ children }: PropsWithChildren) {
       <CreditNotifications />
       {/* Aviso do título vendido para cobrir uma despesa */}
       <AutoRedeemNotifications />
+      {/* Aviso do pagamento de um banco quebrado */}
+      <BankClaimNotifications />
       {/* Avisos de proventos, desdobramentos e grupamentos */}
       <CorporateActionsNotifications />
       {/* Avisos da chamada de margem e do corte forçado */}

@@ -242,21 +242,27 @@ def close_month(state: BankStateDTO) -> MonthClose:
 
 
 def payout_amount(
-    close: MonthClose, balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal
+    close: MonthClose,
+    balance: BankBalance,
+    plan: BankPlanDTO,
+    daily_cdb: Decimal,
+    maturing: Decimal,
 ) -> Decimal:
     """Quanto o dono tira do lucro do mês: a parte que ele escolheu, até onde o caixa acima do
-    guardado e a Basileia mínima deixam. `balance` é o de depois do imposto."""
+    guardado e a Basileia mínima deixam. O guardado é o do plano mais o dos títulos de jogador
+    que vencem em breve (`maturing`). `balance` é o de depois do imposto."""
     wanted = (close.profit - close.tax) * plan.payout
-    spare_cash = balance.free_cash - plan.cash_reserve * daily_cdb
+    spare_cash = balance.free_cash - plan.cash_reserve * daily_cdb - maturing
     paid = max(Decimal(0), min(wanted, spare_cash, balance.spare_equity))
     return paid.quantize(CENT, ROUND_DOWN)
 
 
 def credit_wish(
-    balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal
+    balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal, maturing: Decimal
 ) -> CreditWish:
     """O crédito novo que cabe na Basileia mirada e no caixa livre, repartido pelas notas e
-    linhas do plano. O banco abaixo do mínimo não empresta."""
+    linhas do plano. O banco abaixo do mínimo não empresta, e o caixa dos títulos de jogador
+    que vencem em breve (`maturing`) fica guardado."""
     weight = sum(
         (share * LINES[line].risk_weight for line, share in plan.lines.items()),
         Decimal(0),
@@ -265,7 +271,9 @@ def credit_wish(
     by_capital = (
         max(Decimal(0), room) / weight if balance.healthy and weight > 0 else Decimal(0)
     )
-    by_cash = max(Decimal(0), balance.free_cash - plan.cash_reserve * daily_cdb)
+    by_cash = max(
+        Decimal(0), balance.free_cash - plan.cash_reserve * daily_cdb - maturing
+    )
     amount = min(by_capital, by_cash)
     cells = {
         (line, grade): (amount * line_share * grade_share).quantize(STORED, ROUND_DOWN)

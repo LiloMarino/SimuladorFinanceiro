@@ -145,6 +145,9 @@ class CashflowEventType(Enum):
     # O aporte do dono no banco: sai do caixa pessoal e entra no do banco
     BANK_CAPITAL_OUT = "BANK_CAPITAL_OUT"
     BANK_CAPITAL_IN = "BANK_CAPITAL_IN"
+    # O que quem aplicou num banco quebrado recebe: a garantia do FGC e a parte no rateio
+    BANK_FGC_PAYMENT = "BANK_FGC_PAYMENT"
+    BANK_LIQUIDATION_PAYMENT = "BANK_LIQUIDATION_PAYMENT"
 
     @property
     def sign(self) -> int:
@@ -247,6 +250,8 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.BANK_DIVIDEND: -1,
     CashflowEventType.BANK_CAPITAL_OUT: -1,
     CashflowEventType.BANK_CAPITAL_IN: 1,
+    CashflowEventType.BANK_FGC_PAYMENT: 1,
+    CashflowEventType.BANK_LIQUIDATION_PAYMENT: 1,
 }
 
 # Os lançamentos que a operação alavancada de um ativo grava; o livro dela se refaz deles
@@ -901,6 +906,14 @@ class BankCreditLine(Enum):
     RURAL = "RURAL"
 
 
+class BankBreakReason(Enum):
+    """Por que o banco quebrou."""
+
+    NO_CASH = "NO_CASH"
+    DEADLINE = "DEADLINE"
+    NEGATIVE_EQUITY = "NEGATIVE_EQUITY"
+
+
 class BankProduct(Enum):
     """O título que o banco de um jogador emite para captar."""
 
@@ -962,6 +975,10 @@ class FixedIncomeEventType(Enum):
     # Integralização de título na gestora: o título muda de carteira, sem resgate
     TRANSFER_IN = "TRANSFER_IN"
     TRANSFER_OUT = "TRANSFER_OUT"
+    # O emissor quebrou: o título sai da carteira e vira valor a receber
+    LIQUIDATION = "LIQUIDATION"
+    # O valor a receber pago: o que chegou, antes do imposto retido
+    SETTLEMENT = "SETTLEMENT"
 
 
 class CreditEventType(Enum):
@@ -1887,6 +1904,7 @@ class NewsType(Enum):
     # A oferta, a emissão, a recompra e a assembleia da ação de um banco, e a quebra dele
     BANK_STOCK = "BANK_STOCK"
     BANK_BROKE = "BANK_BROKE"
+    BANK_RISK = "BANK_RISK"
     STATE_COMPANY_FOUNDED = "STATE_COMPANY_FOUNDED"
     STATE_PRIVATIZATION_OPENED = "STATE_PRIVATIZATION_OPENED"
     STATE_PRIVATIZATION_CLOSED = "STATE_PRIVATIZATION_CLOSED"

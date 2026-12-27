@@ -19,10 +19,13 @@ $$
 1. O banco com patrimônio negativo [quebra](../como-usar/bancos.md#quebra).
 2. O crédito em dia paga juros e custa para operar. Uma parte dele atrasa e outra volta como amortização.
 3. O dinheiro aplicado no banco rende, e o caixa dele rende a SELIC.
-4. O público aplica ou saca.
+4. O público aplica ou saca, e o banco abaixo da Basileia mínima paga a [corrida](../como-usar/bancos.md#corrida-para-sacar).
 5. O banco empresta o que couber.
+6. A Basileia do fechamento é comparada com 10,5% e 8%. A primeira vez abaixo de cada um vai ao [Jornal](../como-usar/jornal.md), e o prazo de 3 meses abre, zera ou vence.
 
 Os juros usam a SELIC e o CDI do pregão anterior.
+
+**Antes do pregão**, o banco quebrado há 2 meses ou mais [paga o FGC e o rateio](../como-usar/bancos.md#o-fgc-cobre).
 
 **Na virada do mês**, antes do primeiro pregão:
 
@@ -134,7 +137,7 @@ Dessa sobra o banco ainda paga quem aplicou nele, perto de R$ 12 por R$ 100 quan
 O banco empresta até o primeiro destes limites:
 
 1. **A Basileia.** O crédito que ainda cabe sem passar da Basileia mirada.
-2. **O caixa.** O caixa livre menos o que o banco guarda do CDB de liquidez diária.
+2. **O caixa.** O caixa livre menos o que o banco guarda do CDB de liquidez diária e menos os títulos de jogadores que vencem nos próximos 30 dias.
 3. **A procura** do público.
 
 O valor é repartido pelas notas e linhas do plano. O banco com a Basileia abaixo de 10,5% não empresta.
@@ -182,7 +185,7 @@ Com mais de um banco, o total que o público quer é o da melhor taxa, dividido 
 
 A cada mês ele fecha cerca de um quarto da distância entre o que tem e o que quer. A aplicação para no volume da emissão e, na LCI e na LCA, no lastro. No CDB de liquidez diária o público também saca quando quer ter menos, e a taxa de agora vale para todo o saldo. Nos títulos com prazo não há saque antecipado: vence 1/24 do saldo por mês no CDB e 1/12 na LCI e na LCA. A taxa deles é a média das contratadas.
 
-O banco abaixo da Basileia mínima não recebe dinheiro novo do público.
+O banco abaixo da Basileia mínima não recebe dinheiro novo do público. Ele ainda paga a corrida: por pregão, 1% do saldo do CDB de liquidez diária abaixo de 10,5% e 5% abaixo de 8%, somados ao que o público já sacaria pela taxa, até o saldo acabar.
 
 ## Os títulos dos jogadores
 
@@ -246,7 +249,7 @@ Ex.: o banco perdeu R$ 1.000 em um mês e lucrou R$ 600 no seguinte. O abatiment
 O dono escolhe a parte do lucro depois do imposto que quer retirar. O banco paga o menor destes três valores:
 
 - a parte escolhida do lucro;
-- o caixa acima do que o plano manda guardar;
+- o caixa acima do que o plano manda guardar e dos títulos de jogadores que vencem nos próximos 30 dias;
 - o patrimônio acima de 10,5% do ativo ponderado.
 
 A retirada é um dividendo, pago por ação e sem imposto.
@@ -255,7 +258,17 @@ A retirada é um dividendo, pago por ação e sem imposto.
 
 O banco emite ações ao patrimônio por ação: R$ 100 na fundação e o do dia no aporte. Só se emitem ações inteiras, e o troco fica no banco. A ação não é negociada na bolsa.
 
-O banco quebra quando o patrimônio fica negativo. A ação sai a zero, e a perda entra no [imposto de renda](../referencia/impostos.md#bancos) do dono como uma venda a zero. O crédito, os depósitos do público e o imposto a pagar somem com o banco. Os títulos que jogadores compraram continuam na carteira deles, rendendo e sendo pagos.
+O banco quebra quando falta caixa para um pagamento, quando vence o prazo para voltar a 8% de Basileia ou quando o patrimônio fica negativo. O caixa nunca fica negativo: antes de desistir de um pagamento, o banco cancela as ordens abertas de recompra das cotas dele e usa o dinheiro reservado nelas. A ação sai a zero, e a perda entra no [imposto de renda](../referencia/impostos.md#bancos) do dono como uma venda a zero.
+
+### A massa e o rateio
+
+Do dia da quebra ao do pagamento, o que sobrou do banco (a **massa**) fica parado, menos o crédito: ele continua rendendo, atrasando, virando perda e amortizando, sem crédito novo. A massa não paga custo de operar nem imposto, e o dinheiro aplicado nela deixa de render.
+
+$$
+\text{fração} = \min\left(1,\ \frac{\text{caixa} + 80\% \times \text{crédito em dia} + \text{atrasado recuperável}}{\text{tudo o que o banco deve a quem aplicou}}\right)
+$$
+
+Cada conta recebe do FGC até R$ 250 mil e, do rateio, a fração do que passar disso. O dono recebe a fração de tudo. O FGC ocupa o lugar de quem ele pagou e fica com a parte do rateio que caberia à quantia garantida. O público recebe a fração do que tinha aplicado. O exemplo está em [O FGC cobre](../como-usar/bancos.md#o-fgc-cobre).
 
 ## Valores em vigor
 
@@ -265,6 +278,14 @@ O banco quebra quando o patrimônio fica negativo. A ação sai a zero, e a perd
 | Bancos por jogador | 1 |
 | Espera para fundar de novo depois de uma quebra | 6 meses |
 | Basileia mínima | 10,5% |
+| Basileia do prazo de liquidação | 8% |
+| Saque por medo abaixo de 10,5% | 1% do CDB de liquidez diária por pregão |
+| Saque por medo abaixo de 8% | 5% por pregão |
+| Prazo para voltar a 8% | 3 meses |
+| Cobertura do FGC | R$ 250 mil por conta em cada banco |
+| Pagamento do FGC e do rateio | 2 meses depois da quebra |
+| Venda do crédito em dia no rateio | 80% do saldo |
+| Caixa guardado para vencimentos de jogadores | os próximos 30 dias |
 | Basileia mirada de um banco novo | 15% |
 | Caixa guardado de um banco novo | 35% do CDB de liquidez diária |
 | Retirada do lucro de um banco novo | 40% |
@@ -279,14 +300,16 @@ O banco quebra quando o patrimônio fica negativo. A ação sai a zero, e a perd
 
 | Assunto | Na vida real | No jogo |
 | --- | --- | --- |
-| Basileia mínima | 8% de capital regulatório mais um adicional de conservação de 2,5% | 10,5%, em um degrau só |
-| Abaixo do adicional | O dividendo fica restrito em faixas, de 40% a 100% do valor | Nada é pago, e o banco também para de emprestar e de receber do público |
+| Basileia mínima | 8% de capital regulatório mais um adicional de conservação de 2,5% | Dois degraus: 10,5% e 8% |
+| Abaixo do adicional | O dividendo fica restrito em faixas, de 40% a 100% do valor | Nada é pago, o banco para de emprestar e de receber do público, e o público saca por medo |
 | Peso no imobiliário | De 20% a 70% em imóvel residencial, conforme o quanto o empréstimo cobre do valor do imóvel (30% quando cobre de 60% a 80%) | 30% fixo |
 | Peso no rural | A norma não tem peso próprio para crédito rural | 75%, o do varejo |
 | Tipos de capital | O capital é separado em níveis, e há outros adicionais | Uma conta só: o patrimônio |
 | LCI e LCA | Prazo mínimo de 6 meses, ou mais quando corrigidas por índice de preços | Prazo de 12 meses |
-| FGC | Cobre CDB, LCI e LCA até R$ 250 mil por pessoa em cada instituição ou grupo financeiro, com teto de R$ 1 milhão a cada 4 anos | Não se aplica aos títulos de banco da sala |
-| Quebra | O Banco Central decreta a liquidação, e os bens dos administradores ficam indisponíveis | O banco fecha quando o patrimônio fica negativo, e o dono perde só o que pôs |
+| FGC | Cobre CDB, LCI e LCA até R$ 250 mil por pessoa em cada instituição ou grupo financeiro, com teto de R$ 1 milhão a cada 4 anos | R$ 250 mil por conta em cada banco, sem o teto de R$ 1 milhão |
+| Dono do banco no FGC | A norma não o tira da cobertura | Sem cobertura no próprio banco |
+| Prazo do FGC | A norma fala em até três dias úteis depois do decreto, e o FGC informa até 48 horas úteis após o pedido assinado | 2 meses |
+| Quebra | O Banco Central decreta a liquidação, e os bens dos administradores ficam indisponíveis | O banco fecha por falta de caixa, prazo vencido ou patrimônio negativo, e o dono perde só o que pôs |
 | Imposto | IRPJ de 15%, mais 10% sobre o lucro que passa de R$ 20 mil por mês, e CSLL de 20% | 45% sobre o lucro inteiro |
 | Depósito compulsório | Parte dos depósitos fica presa no Banco Central | Não existe |
 | Agências e marketing | Custam dinheiro e atraem clientes | Não existem: só o custo de 1,5% sobre o crédito |
@@ -298,7 +321,8 @@ Conferidas em 26/12/2026. O banco do jogo é uma versão simplificada, com os n�
 
 - Conselho Monetário Nacional. *Resolução CMN 4.958/2021*, arts. 4º, 8º e 9º. [Banco Central](https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=Resolu%C3%A7%C3%A3o%20CMN&p2=4958). O mínimo de 8%, o adicional de 2,5% e as restrições a dividendos de quem fica abaixo dele.
 - Banco Central do Brasil. *Resolução BCB 229/2022*, arts. 23, 46, 48 e 50. [Banco Central](https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=Resolu%C3%A7%C3%A3o%20BCB&p2=229). Os pesos de risco. O jogo usa o do varejo no crédito pessoal e no rural, e zero no caixa.
-- Conselho Monetário Nacional. *Resolução CMN 4.222/2013*, Anexo II, art. 2º. [FGC](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/48942/Res_4222_v19_L.pdf). A cobertura do Fundo Garantidor de Créditos.
+- Conselho Monetário Nacional. *Resolução CMN 4.222/2013*, Anexo II, art. 2º. [FGC](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/48942/Res_4222_v19_L.pdf). A cobertura do Fundo Garantidor de Créditos (§§ 1º a 3º e 11), com o prazo de pagamento no § 12 e no art. 9º, § 2º.
+- Fundo Garantidor de Créditos. *Material de apoio ao atendimento*. [FGC](https://www.fgc.org.br/documents/d/guest/fgc_material-de-apoio-ao-atendimento). O prazo que o fundo informa para pagar.
 - Conselho Monetário Nacional. *Resolução CMN 4.410/2015*, art. 4º (LCI). [Texto](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/48547/Res_4410_v7_P.pdf).
 - Conselho Monetário Nacional. *Resolução CMN 5.006/2022*, art. 2º (LCA). [Texto](https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=Resolu%C3%A7%C3%A3o%20CMN&p2=5006).
 - Brasil. *Lei 6.024/1974*, arts. 1º, 15 e 36. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l6024.htm). A intervenção e a liquidação de instituições financeiras.

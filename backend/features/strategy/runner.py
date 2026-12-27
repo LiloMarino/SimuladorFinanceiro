@@ -885,7 +885,8 @@ class StrategyRunner:
                     )
                 else:
                     net = amount
-                    engine.fixed_broker.redeem(account.client_id, asset, net)
+                    if not engine.fixed_broker.redeem(account.client_id, asset, net):
+                        raise ConflictError("O banco quebrou sem caixa para pagar")
                 return row.model_copy(
                     update={
                         "asset_uuid": asset.asset_uuid,

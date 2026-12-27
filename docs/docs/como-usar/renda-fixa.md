@@ -24,14 +24,14 @@ Quem joga com a profissão **Bancário** recebe todo mês CDBs exclusivos, os CD
 
 Numa partida com a expansão [Banco](./bancos.md), os bancos que os jogadores fundam também vendem CDB, LCI e LCA. Eles aparecem na mesma lista, com o banco emissor, a Basileia dele e quanto ainda cabe aplicar.
 
-A **Basileia** mede o colchão do banco: quanto há de dinheiro dos sócios para cada R$ 100 de crédito, pesado pelo risco. Com Basileia de 22%, são R$ 22 para cada R$ 100. Quanto maior, mais prejuízo o banco aguenta. O mínimo é 10,5%, e abaixo dele o banco para de emprestar e de receber dinheiro novo do público.
+A **Basileia** mede o colchão do banco: quanto há de dinheiro dos sócios para cada R$ 100 de crédito, pesado pelo risco. Com Basileia de 22%, são R$ 22 para cada R$ 100. Quanto maior, mais prejuízo o banco aguenta. O mínimo é 10,5%: abaixo dele o banco para de emprestar e de receber dinheiro novo, e o público começa a sacar, o que pode levar à quebra. A boleta avisa.
 
 - O dono escolhe a taxa, em % do CDI, até 130% no CDB e 110% na LCI e na LCA. Um CDB de 108% com o CDI a 10% ao ano rende cerca de 10,8% ao ano.
 - O volume é limitado, e o público disputa o mesmo. Se restam R$ 3.000, você aplica no máximo isso.
 - A taxa da compra vale até o fim, mesmo que o dono mude a dele.
 - O CDB de liquidez diária se resgata em qualquer pregão. Os outros pagam no vencimento.
 
-O que acontece quando o banco quebra está em [Banco](./bancos.md#comprar-título-do-banco-de-um-amigo).
+Se o banco quebrar, o título para de render e vira um valor a receber: o FGC cobre até R$ 250 mil por conta em cada banco, e o resto depende do que sobrar. O quadro **A receber de banco quebrado** desta tela mostra o dia do pagamento. As regras estão em [Banco](./bancos.md#o-fgc-cobre).
 
 ## Como o título rende
 

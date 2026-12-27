@@ -343,7 +343,7 @@ export interface paths {
         put?: never;
         /**
          * Resgatar ativo de renda fixa
-         * @description Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa.
+         * @description Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.
          */
         post: operations["redeem_fixed_income_api_fixed_income__asset_uuid__redeem_post"];
         delete?: never;
@@ -7036,6 +7036,12 @@ export interface components {
             lower: components["schemas"]["IndicatorPointDTO"][];
         };
         /**
+         * BankBreakReason
+         * @description Por que o banco quebrou.
+         * @enum {string}
+         */
+        BankBreakReason: "NO_CASH" | "DEADLINE" | "NEGATIVE_EQUITY";
+        /**
          * BankCaptureDTO
          * @description A captação de um título: se está à venda, quanto paga e quanto pode entrar por mês.
          */
@@ -7096,6 +7102,48 @@ export interface components {
             /** Market Room */
             market_room: string;
         };
+        /**
+         * BankClaimPaidEventDTO
+         * @description O que o FGC e o rateio de um banco quebrado pagaram a uma conta.
+         */
+        BankClaimPaidEventDTO: {
+            /** Bank Name */
+            bank_name: string;
+            /** Fgc */
+            fgc: string;
+            /** Share */
+            share: string;
+            /** Tax */
+            tax: string;
+            /** Account */
+            account: number | null;
+        };
+        /**
+         * BankClaimViewDTO
+         * @description Um valor a receber, como quem aplicou o vê.
+         */
+        BankClaimViewDTO: {
+            /** Id */
+            id: number;
+            /** Bank Name */
+            bank_name: string;
+            /** Title Name */
+            title_name: string;
+            /** Value */
+            value: string;
+            /** Covered */
+            covered: string;
+            /**
+             * Broken On
+             * Format: date
+             */
+            broken_on: string;
+            /**
+             * Payday
+             * Format: date
+             */
+            payday: string;
+        };
         /** BankContributionRequest */
         BankContributionRequest: {
             /** Cash */
@@ -7135,6 +7183,20 @@ export interface components {
             name: string;
             /** Capital */
             capital: number | string;
+        };
+        /**
+         * BankGuaranteeQuoteDTO
+         * @description O que a boleta de um título de banco diz sobre o risco de quem aplica.
+         */
+        BankGuaranteeQuoteDTO: {
+            /** Limit */
+            limit: string;
+            /** Excess */
+            excess: string;
+            /** Owner */
+            owner: boolean;
+            /** At Risk */
+            at_risk: boolean;
         };
         /**
          * BankHistoryDTO
@@ -7366,6 +7428,20 @@ export interface components {
             /** Month Result */
             month_result: string;
             limit: components["schemas"]["BankLendingLimit"] | null;
+            /** Critical Basel */
+            critical_basel: string;
+            /** Run Rate */
+            run_rate: string;
+            /** Run Amount */
+            run_amount: string;
+            /** Capital To Minimum */
+            capital_to_minimum: string;
+            /** Deadline */
+            deadline: string | null;
+            /** Maturing Securities */
+            maturing_securities: string;
+            /** Maturity Window Days */
+            maturity_window_days: number;
         };
         /** BankPayoutRequest */
         BankPayoutRequest: {
@@ -7425,6 +7501,8 @@ export interface components {
             minimum_capital: string;
             /** Blocked Until */
             blocked_until: string | null;
+            /** Broken */
+            broken: components["schemas"]["BrokenBankDTO"][];
         };
         /**
          * BankSummaryDTO
@@ -7681,6 +7759,33 @@ export interface components {
             ticker: string;
             /** Name */
             name: string;
+        };
+        /**
+         * BrokenBankDTO
+         * @description Um banco quebrado que ainda não pagou quem aplicou nele.
+         */
+        BrokenBankDTO: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** Owner Player Id */
+            owner_player_id: number;
+            /** Owner */
+            owner: string;
+            reason: components["schemas"]["BankBreakReason"];
+            /**
+             * Broken On
+             * Format: date
+             */
+            broken_on: string;
+            /**
+             * Payday
+             * Format: date
+             */
+            payday: string;
         };
         /**
          * BrokerMechanicDTO
@@ -8218,7 +8323,7 @@ export interface components {
          * CashflowEventType
          * @enum {string}
          */
-        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "OPTION_BUY" | "OPTION_SELL" | "OPTION_BUY_FORCED" | "OPTION_EXPIRY_RECEIVED" | "OPTION_EXPIRY_PAID" | "DERIVATIVE_GUARANTEE_LOCK" | "DERIVATIVE_GUARANTEE_RELEASE" | "FUTURE_GAIN" | "FUTURE_LOSS" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED" | "BANK_INTEREST_INCOME" | "BANK_OPERATING_COST" | "BANK_LOAN_GRANTED" | "BANK_LOAN_REPAID" | "BANK_DEPOSIT_RECEIVED" | "BANK_DEPOSIT_PAID" | "BANK_TAX" | "BANK_DIVIDEND" | "BANK_CAPITAL_OUT" | "BANK_CAPITAL_IN";
+        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "OPTION_BUY" | "OPTION_SELL" | "OPTION_BUY_FORCED" | "OPTION_EXPIRY_RECEIVED" | "OPTION_EXPIRY_PAID" | "DERIVATIVE_GUARANTEE_LOCK" | "DERIVATIVE_GUARANTEE_RELEASE" | "FUTURE_GAIN" | "FUTURE_LOSS" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED" | "BANK_INTEREST_INCOME" | "BANK_OPERATING_COST" | "BANK_LOAN_GRANTED" | "BANK_LOAN_REPAID" | "BANK_DEPOSIT_RECEIVED" | "BANK_DEPOSIT_PAID" | "BANK_TAX" | "BANK_DIVIDEND" | "BANK_CAPITAL_OUT" | "BANK_CAPITAL_IN" | "BANK_FGC_PAYMENT" | "BANK_LIQUIDATION_PAYMENT";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -10328,6 +10433,15 @@ export interface components {
             cap_used: string | null;
             /** Income Tax Brackets */
             income_tax_brackets: components["schemas"]["IncomeTaxBracketDTO"][];
+            bank_guarantee: components["schemas"]["BankGuaranteeQuoteDTO"] | null;
+        };
+        /**
+         * FixedIncomeRedemptionDTO
+         * @description O que o resgate pedido tem a dizer além do dinheiro no caixa; nulo no resgate pago.
+         */
+        FixedIncomeRedemptionDTO: {
+            /** Message */
+            message: string | null;
         };
         /**
          * FixedIncomeRedemptionQuoteDTO
@@ -15341,7 +15455,7 @@ export interface components {
          * @description Um tipo de manchete do jornal; cada um tem seção, texto e nível padrão no registro.
          * @enum {string}
          */
-        NewsType: "ELECTION_CALENDAR" | "CAMPAIGN_OPENED" | "ELECTION_RESULT" | "CAMPAIGN_ACTION" | "NAMED_PROGRAM" | "PARTY_RUPTURE" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_VOTED" | "PARTY_LIFE" | "CAMPAIGN" | "COPOM_DECISION" | "MONTHLY_INFLATION" | "IBOVESPA_EXTREME" | "STRONG_MOVE" | "WEEK_HIGH" | "HISTORICAL_MILESTONE" | "FUND_FEE_CHANGED" | "FUND_RISK_TYPE_CHANGED" | "FUND_OFFER_OPENED" | "FUND_ISSUANCE_OPENED" | "FUND_ISSUANCE_CLOSED" | "FUND_BUYBACK_OPENED" | "FUND_ASSEMBLY_CALLED" | "FUND_ASSEMBLY_REPLACED" | "FUND_ASSEMBLY_KEPT" | "FUND_MERGED" | "FUND_BROKE" | "BANK_STOCK" | "BANK_BROKE" | "STATE_COMPANY_FOUNDED" | "STATE_PRIVATIZATION_OPENED" | "STATE_PRIVATIZATION_CLOSED" | "STATE_CONTROL_IN_FORCE" | "STATE_CONTROL_RELEASED" | "STATE_DIVIDEND_POLICY_CHANGED" | "SOVEREIGN_FUND_FUNDED" | "SOVEREIGN_FUND_BOUGHT" | "SOVEREIGN_FUND_SOLD" | "SOVEREIGN_FUND_FAVORITISM" | "RUMOR";
+        NewsType: "ELECTION_CALENDAR" | "CAMPAIGN_OPENED" | "ELECTION_RESULT" | "CAMPAIGN_ACTION" | "NAMED_PROGRAM" | "PARTY_RUPTURE" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_VOTED" | "PARTY_LIFE" | "CAMPAIGN" | "COPOM_DECISION" | "MONTHLY_INFLATION" | "IBOVESPA_EXTREME" | "STRONG_MOVE" | "WEEK_HIGH" | "HISTORICAL_MILESTONE" | "FUND_FEE_CHANGED" | "FUND_RISK_TYPE_CHANGED" | "FUND_OFFER_OPENED" | "FUND_ISSUANCE_OPENED" | "FUND_ISSUANCE_CLOSED" | "FUND_BUYBACK_OPENED" | "FUND_ASSEMBLY_CALLED" | "FUND_ASSEMBLY_REPLACED" | "FUND_ASSEMBLY_KEPT" | "FUND_MERGED" | "FUND_BROKE" | "BANK_STOCK" | "BANK_BROKE" | "BANK_RISK" | "STATE_COMPANY_FOUNDED" | "STATE_PRIVATIZATION_OPENED" | "STATE_PRIVATIZATION_CLOSED" | "STATE_CONTROL_IN_FORCE" | "STATE_CONTROL_RELEASED" | "STATE_DIVIDEND_POLICY_CHANGED" | "SOVEREIGN_FUND_FUNDED" | "SOVEREIGN_FUND_BOUGHT" | "SOVEREIGN_FUND_SOLD" | "SOVEREIGN_FUND_FAVORITISM" | "RUMOR";
         /** NewsTypeInfo */
         NewsTypeInfo: {
             type: components["schemas"]["NewsType"];
@@ -16746,6 +16860,18 @@ export interface components {
             /** Points */
             points: string;
         };
+        /**
+         * PortfolioClaimsDTO
+         * @description O que a conta tem a receber de bancos quebrados.
+         */
+        PortfolioClaimsDTO: {
+            /** Value */
+            value: string;
+            /** Networth Pct */
+            networth_pct: string;
+            /** Items */
+            items: components["schemas"]["BankClaimViewDTO"][];
+        };
         /** PortfolioCorrelationDTO */
         PortfolioCorrelationDTO: {
             /** Tickers */
@@ -16794,6 +16920,7 @@ export interface components {
             /** Locked Value */
             locked_value: string;
             derivatives: components["schemas"]["PortfolioDerivativesDTO"] | null;
+            bank_claims: components["schemas"]["PortfolioClaimsDTO"] | null;
             /** Assets Value */
             assets_value: string;
             /** Debt */
@@ -17772,6 +17899,7 @@ export interface components {
             thirteenth_salary: components["schemas"]["ThirteenthSalaryEventDTO"];
             house_report_issued: components["schemas"]["HouseReportIssuedEventDTO"];
             auto_redeem: components["schemas"]["AutoRedeemEventDTO"];
+            bank_claim_paid: components["schemas"]["BankClaimPaidEventDTO"];
             margin_call: components["schemas"]["MarginCallEventDTO"];
             corporate_actions: components["schemas"]["CorporateActionsEventDTO"];
             order_executed: components["schemas"]["OrderExecutedEventDTO"];
@@ -22636,11 +22764,13 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FixedIncomeRedemptionDTO"];
+                };
             };
             /** @description Unprocessable Content */
             422: {

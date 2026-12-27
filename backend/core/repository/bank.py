@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.bank import (
+    BankClaimDTO,
     BankDTO,
     BankIssuanceDTO,
     BankMarketDTO,
@@ -22,13 +23,15 @@ from backend.core.dto.bank import (
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.dto.venture import VentureAssemblyDTO
-from backend.core.enum import BankProduct, PlayerKind
+from backend.core.enum import BankProduct, FixedIncomeType, PlayerKind
 from backend.core.models.models import (
+    BankClaims,
     BankIssuances,
     BankMarkets,
     BankMonths,
     Banks,
     FixedIncomeAsset,
+    Players,
     VentureAssemblies,
 )
 from backend.core.repository.fixed_income import FixedIncomeRepository, to_asset_dto
@@ -231,6 +234,113 @@ class BankRepository:
                 BankIssuances.closed_on >= day,
             )
             .values(closed_on=None)
+        )
+
+    @transactional
+    def add_claims(
+        self, session: Session, simulation_id: int, claims: Sequence[BankClaimDTO]
+    ) -> list[BankClaimDTO]:
+        """Grava os valores a receber de uma quebra e os devolve com o id."""
+        rows = [
+            BankClaims(
+                simulation_id=simulation_id,
+                **claim.model_dump(
+                    exclude={"id", "client_id", "asset_name", "investment_type"}
+                ),
+            )
+            for claim in claims
+        ]
+        session.add_all(rows)
+        session.flush()
+        return [
+            claim.model_copy(update={"id": row.id})
+            for claim, row in zip(claims, rows, strict=True)
+        ]
+
+    @transactional
+    def pending_claims(
+        self, session: Session, simulation_id: int
+    ) -> list[BankClaimDTO]:
+        """Os valores a receber da partida ainda sem pagamento, do mais antigo ao mais novo."""
+        rows = session.execute(
+            select(BankClaims, Players.client_id, FixedIncomeAsset)
+            .join(Players, Players.id == BankClaims.player_id)
+            .join(FixedIncomeAsset, FixedIncomeAsset.id == BankClaims.asset_id)
+            .where(
+                BankClaims.simulation_id == simulation_id,
+                BankClaims.paid_on.is_(None),
+            )
+            .order_by(BankClaims.id)
+        ).all()
+        return [
+            BankClaimDTO(
+                id=row.id,
+                bank_id=row.bank_id,
+                player_id=row.player_id,
+                client_id=client_id,
+                asset_id=row.asset_id,
+                asset_name=asset.name,
+                investment_type=FixedIncomeType[asset.investment_type],
+                value=row.value,
+                applied=row.applied,
+                applied_since=row.applied_since,
+                covered=row.covered,
+                broken_on=row.broken_on,
+                payday=row.payday,
+            )
+            for row, client_id, asset in rows
+        ]
+
+    @transactional
+    def pay_claim(
+        self,
+        session: Session,
+        claim_id: int,
+        *,
+        paid_on: date,
+        received: Decimal,
+        tax: Decimal,
+    ) -> bool:
+        """Dá o valor a receber por pago numa escrita só; falso quando já estava."""
+        paid = session.execute(
+            update(BankClaims)
+            .where(BankClaims.id == claim_id, BankClaims.paid_on.is_(None))
+            .values(paid_on=paid_on, received=received, tax=tax)
+            .returning(BankClaims.id)
+        )
+        return paid.first() is not None
+
+    @transactional
+    def move_claims(
+        self, session: Session, source_player_id: int, target_player_id: int
+    ) -> None:
+        """Leva os valores a receber de uma conta para outra, na incorporação de gestora."""
+        session.execute(
+            update(BankClaims)
+            .where(
+                BankClaims.player_id == source_player_id,
+                BankClaims.paid_on.is_(None),
+            )
+            .values(player_id=target_player_id)
+        )
+
+    @transactional
+    def drop_claims_from(self, session: Session, simulation_id: int, day: date) -> None:
+        """Desfaz as quebras e os pagamentos de `day` em diante: o pregão refeito pela
+        retomada os refaz."""
+        session.execute(
+            delete(BankClaims).where(
+                BankClaims.simulation_id == simulation_id,
+                BankClaims.broken_on >= day,
+            )
+        )
+        session.execute(
+            update(BankClaims)
+            .where(
+                BankClaims.simulation_id == simulation_id,
+                BankClaims.paid_on >= day,
+            )
+            .values(paid_on=None, received=None, tax=None)
         )
 
     @transactional

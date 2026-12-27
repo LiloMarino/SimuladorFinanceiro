@@ -4,15 +4,19 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_UP, Decimal
 
 from backend.core.dto.bank import BankMonthTotalsDTO, BankStateDTO
 from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
+from backend.core.money import CENT
 from backend.features.banks.rules import (
+    BASEL_CRITICAL,
     BASEL_MINIMUM,
+    CRITICAL_RUN_PER_DAY,
     LINES,
     LOSS_OFFSET_LIMIT,
     PLAYER_LOAN_WEIGHT,
+    RUN_PER_DAY,
     TAX_RATE,
 )
 from backend.features.ventures.room_money import STORED
@@ -128,6 +132,19 @@ class BankBalance:
     def spare_equity(self) -> Decimal:
         """O patrimônio acima do que a Basileia mínima exige; negativo abaixo dela."""
         return self.equity - self.risk_assets * BASEL_MINIMUM
+
+    @property
+    def run_rate(self) -> Decimal:
+        """A fração do saldo de liquidez diária que o público saca no pregão por medo."""
+        basel = self.basel
+        if basel is None or basel >= BASEL_MINIMUM:
+            return Decimal(0)
+        return CRITICAL_RUN_PER_DAY if basel < BASEL_CRITICAL else RUN_PER_DAY
+
+    @property
+    def capital_to_minimum(self) -> Decimal:
+        """O aporte que devolve o banco à Basileia mínima."""
+        return max(Decimal(0), -self.spare_equity).quantize(CENT, ROUND_UP)
 
     @property
     def healthy(self) -> bool:

@@ -61,6 +61,8 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   FIXED_INCOME_REDEEM: { label: "Resgate de renda fixa", group: "FIXED_INCOME" },
   FIXED_INCOME_MATURITY: { label: "Vencimento de renda fixa", group: "FIXED_INCOME" },
   FIXED_INCOME_AUTO_REDEEM: { label: "Resgate automático para cobrir o caixa", group: "FIXED_INCOME" },
+  BANK_FGC_PAYMENT: { label: "Garantia do FGC de banco quebrado", group: "FIXED_INCOME" },
+  BANK_LIQUIDATION_PAYMENT: { label: "Rateio de banco quebrado", group: "FIXED_INCOME" },
 
   DIVIDEND: { label: "Dividendo", group: "INCOME" },
 

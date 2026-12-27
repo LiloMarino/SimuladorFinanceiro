@@ -487,9 +487,12 @@ class StatisticsRepository:
             totals[(simulation_id, nickname)][field] += amount
         for simulation_id, nickname, event_type, amount, withheld in fixed_rows:
             key = (simulation_id, nickname)
-            if FixedIncomeEventType(event_type) is FixedIncomeEventType.BUY:
+            kind = FixedIncomeEventType(event_type)
+            if kind is FixedIncomeEventType.BUY:
                 totals[key]["fixed_bought"] += amount
-            else:
+            # O título de banco quebrado segue no patrimônio até o pagamento, que entra
+            # como resgate
+            elif kind is not FixedIncomeEventType.LIQUIDATION:
                 totals[key]["fixed_redeemed"] += amount
                 totals[key]["fixed_tax_withheld"] += withheld
         return {key: ReturnFlowsDTO(**fields) for key, fields in totals.items()}

@@ -2804,6 +2804,59 @@ class BankIssuances(Base):
     closed_on: Mapped[datetime.date | None] = mapped_column(Date)
 
 
+class BankClaims(Base):
+    """O título de um banco quebrado, virado valor a receber de quem o tinha."""
+
+    __tablename__ = "bank_claims"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "bank_id"],
+            ["banks.simulation_id", "banks.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="bank_claims_bank_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["player_id"],
+            ["players.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="bank_claims_player_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "asset_id"],
+            ["fixed_income_assets.simulation_id", "fixed_income_assets.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="bank_claims_asset_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="bank_claims_pkey"),
+        CheckConstraint(
+            "covered >= 0 AND covered <= value", name="bank_claims_covered_check"
+        ),
+        Index("bank_claims_simulation_idx", "simulation_id", "paid_on"),
+    )
+
+    id: Mapped[int] = _identity_key(BigInteger)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    bank_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    asset_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # O valor do título no dia da quebra, o aplicado e o dia da primeira aplicação
+    value: Mapped[decimal.Decimal] = _money_column()
+    applied: Mapped[decimal.Decimal] = _money_column()
+    applied_since: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # A parte que o FGC cobre
+    covered: Mapped[decimal.Decimal] = _money_column()
+    broken_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # O pregão previsto para o pagamento é o primeiro a partir deste dia
+    payday: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # O que foi pago de fato e quando; nulos até o pagamento
+    received: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    tax: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    paid_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
 class BankMarkets(Base):
     """O tamanho do mercado do público que os bancos da partida disputam."""
 

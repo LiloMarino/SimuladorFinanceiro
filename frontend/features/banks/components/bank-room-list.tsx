@@ -4,13 +4,13 @@ import { MetricHint } from "@/shared/components/metric-hint";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { Card } from "@/shared/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { BASEL } from "@/shared/lib/bank-metrics";
 import { displayIsoDate, displayMoney, displayPercent } from "@/shared/lib/utils/display";
 import type { BankRoom } from "@/types";
-import { PRODUCT_LABEL } from "../lib/bank-labels";
+import { BREAK_REASON_LABEL, PRODUCT_LABEL } from "../lib/bank-labels";
 import { CDI_SHARE } from "../lib/bank-metrics";
 
 type Bank = BankRoom["banks"][number];
@@ -50,6 +50,7 @@ export function BankRoomList({ room, playerId, gone }: BankRoomListProps) {
       Fundar meu banco
     </Button>
   );
+  const broke = room.broken.find((bank) => bank.name === gone);
   const wait = own.length === 0 && room.blocked_until && (
     <p className="text-[13px] text-muted-foreground">
       Você poderá fundar outro banco depois de {displayIsoDate(room.blocked_until)}.
@@ -80,6 +81,9 @@ export function BankRoomList({ room, playerId, gone }: BankRoomListProps) {
           <TriangleAlert />
           <AlertDescription>
             <b className="font-semibold">O banco {gone} quebrou e saiu da sala.</b>
+            {broke &&
+              ` ${BREAK_REASON_LABEL[broke.reason]}. Quem aplicou nele recebe a partir de ${displayIsoDate(broke.payday)}; o seu capital no banco foi perdido.`}
+            {room.blocked_until && ` Você poderá fundar outro depois de ${displayIsoDate(room.blocked_until)}.`}
           </AlertDescription>
         </Alert>
       )}
@@ -152,6 +156,48 @@ export function BankRoomList({ room, playerId, gone }: BankRoomListProps) {
           </Table>
         </Card>
       )}
+
+      {/* Bancos quebrados à espera do pagamento */}
+      {room.broken.length > 0 && <BrokenBanks broken={room.broken} playerId={playerId} />}
     </>
+  );
+}
+
+function BrokenBanks({ broken, playerId }: { broken: BankRoom["broken"]; playerId: number }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Quebrados, à espera do pagamento</CardTitle>
+      </CardHeader>
+      <Table density="compact">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Banco</TableHead>
+            <TableHead>Dono</TableHead>
+            <TableHead>Por que quebrou</TableHead>
+            <TableHead numeric>Quebrou em</TableHead>
+            <TableHead numeric>FGC e rateio a partir de</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {broken.map((bank) => (
+            <TableRow key={bank.id}>
+              <TableCell wrap>
+                <span className="flex flex-wrap items-center gap-2">
+                  {bank.name}
+                  <Badge variant="bank" size="sm">
+                    {bank.ticker}
+                  </Badge>
+                </span>
+              </TableCell>
+              <TableCell>{bank.owner_player_id === playerId ? `${bank.owner} (você)` : bank.owner}</TableCell>
+              <TableCell wrap>{BREAK_REASON_LABEL[bank.reason]}</TableCell>
+              <TableCell numeric>{displayIsoDate(bank.broken_on)}</TableCell>
+              <TableCell numeric>{displayIsoDate(bank.payday)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
   );
 }

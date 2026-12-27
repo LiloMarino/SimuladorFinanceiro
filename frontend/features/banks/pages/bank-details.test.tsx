@@ -59,6 +59,13 @@ const panel: BankPanel = {
   },
   month_result: "65",
   limit: "basel",
+  critical_basel: "0.08",
+  run_rate: "0",
+  run_amount: "0",
+  capital_to_minimum: "0",
+  deadline: null,
+  maturing_securities: "0",
+  maturity_window_days: 30,
 };
 
 const render = (data: BankPanel, tab: string) =>
@@ -96,5 +103,42 @@ describe("painel do banco de quem governa", () => {
 
     expect(html).not.toContain("segue sozinho");
     expect(buttonTag(html, "Aportar dinheiro")).not.toContain("disabled=");
+  });
+});
+
+describe("painel do banco em corrida", () => {
+  const running = {
+    ...panel,
+    basel: "0.07",
+    run_rate: "0.05",
+    run_amount: "150",
+    capital_to_minimum: "280",
+    deadline: "2016-03-31",
+  };
+
+  it("diz quanto sai por dia, quanto aportar e até que dia", () => {
+    const html = render(running, "overview");
+
+    expect(html).toContain("o público tira 5% por dia");
+    expect(html).toContain("para voltar a 10,5%");
+    expect(html).toContain("Volte a 8% até 31/03/2016");
+  });
+
+  it("com o aporte travado, diz o porquê no lugar de pedir o aporte", () => {
+    const html = render({ ...running, frozen_until: "2015-12-31" }, "credit");
+
+    expect(html).toContain("O aporte está travado");
+    expect(html).not.toContain("para voltar a 10,5%");
+  });
+
+  it("acima do mínimo não há aviso", () => {
+    expect(render(panel, "overview")).not.toContain("Corrida para sacar");
+  });
+
+  it("a captação mostra o caixa guardado para os títulos que vencem", () => {
+    const html = render({ ...panel, maturing_securities: "1234" }, "capture");
+
+    expect(html).toContain("vencem nos próximos 30 dias");
+    expect(html).toContain("1.234,00");
   });
 });

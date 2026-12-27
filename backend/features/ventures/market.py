@@ -303,7 +303,9 @@ class VentureMarket[V: Venture]:
         self.register_quota(terms)
 
     def retire(self, terms: VentureDTO) -> None:
-        """A entidade já encerrada fica só com o registro e a cota no catálogo."""
+        """A entidade já encerrada fica só com o registro e a cota no catálogo. A conta dela
+        segue resolvendo para o jogador dela, como quando ela sai no meio da partida."""
+        SimulationManager.add_fund_players({terms.client_id: terms.player_id})
         self.closed[terms.id] = terms
         self.register_quota(terms)
 

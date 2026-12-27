@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { displayMoney } from "@/shared/lib/utils/display";
 import type { BankPanel } from "@/types";
 import { useChangeBankPlan } from "../../hooks/mutations/useChangeBankPlan";
 import { captureBody, captureDraft, captureReason, type CaptureDraft } from "../../lib/bank-capture";
@@ -35,6 +36,12 @@ export function CaptureTab({ panel, frozenReason }: CaptureTabProps) {
           );
         })}
       </div>
+      {/* Caixa dos títulos de jogador que vencem logo */}
+      <p className="text-[13px] text-muted-foreground">
+        Títulos de jogadores que vencem nos próximos {panel.maturity_window_days} dias:{" "}
+        <b className="font-mono text-foreground">{displayMoney(panel.maturing_securities)}</b>. O banco guarda esse
+        caixa: não o empresta nem o usa para pagar lucro.
+      </p>
       <SaveBar
         label="Salvar captação"
         reason={frozenReason ?? captureReason(draft, panel.products)}

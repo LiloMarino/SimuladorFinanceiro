@@ -8,13 +8,18 @@ from uuid import UUID
 
 from backend.core import repository
 from backend.core.dates import add_months
+from backend.core.dto.bank import BankClaimViewDTO
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.events.cashflow import CashflowEventDTO, ProfessionDetailDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
 from backend.core.dto.order_preview import LeveragePreviewDTO, OrderPreviewDTO
-from backend.core.dto.portfolio import PortfolioDerivativesDTO, PortfolioDTO
+from backend.core.dto.portfolio import (
+    PortfolioClaimsDTO,
+    PortfolioDerivativesDTO,
+    PortfolioDTO,
+)
 from backend.core.dto.position import (
     PortfolioPositionDTO,
     PositionDTO,
@@ -1538,9 +1543,22 @@ class SimulationEngine:
         """O saldo travado do jogador, que conta no patrimônio: a soma dos patrimônios travados."""
         return sum((asset.value for asset in self.locked_assets(client_id)), Decimal(0))
 
+    _bank_claims_source: Callable[[UUID], list[BankClaimViewDTO]] | None = None
+
+    def use_bank_claims(self, source: Callable[[UUID], list[BankClaimViewDTO]]) -> None:
+        """Os títulos de banco quebrado à espera do pagamento vêm de quem guarda as massas."""
+        self._bank_claims_source = source
+
+    def bank_claims(self, client_id: UUID) -> list[BankClaimViewDTO]:
+        source = self._bank_claims_source
+        return [] if source is None else source(client_id)
+
     def receivables(self, client_id: UUID) -> Decimal:
-        """O que a conta tem a receber fora da carteira: o crédito que um banco deu."""
-        return self.venture_receivables.get(client_id, Decimal(0))
+        """O que a conta tem a receber fora da carteira: o crédito que um banco deu e o
+        título de um banco quebrado."""
+        return self.venture_receivables.get(client_id, Decimal(0)) + sum(
+            (claim.value for claim in self.bank_claims(client_id)), Decimal(0)
+        )
 
     def assets_value(self, client_id: UUID) -> Decimal:
         """Caixa, ações, renda fixa e saldo travado, sem descontar a dívida."""
@@ -1580,20 +1598,23 @@ class SimulationEngine:
         quotes = self.fixed_quotes()
         fixed_income_value = self.fixed_market_value(fixed)
         invested_value = variable_income_value + fixed_income_value
+        # O título de banco quebrado conta no patrimônio fora da renda fixa: não rende
+        claims = self.bank_claims(client_id)
+        claims_value = sum((claim.value for claim in claims), Decimal(0))
         # Os percentuais de alocação são sobre os ativos; o patrimônio é o líquido da dívida
         locked_value = self.locked_value(client_id)
         derivative_assets = self.derivatives.owned_value(client_id)
         total_assets = assets_of(
             cash=cash,
             equity=variable_income_value + derivative_assets,
-            fixed=fixed_income_value,
+            fixed=fixed_income_value + claims_value,
             locked=locked_value,
         )
         debt = self.credit_book.debt(client_id, self.current_date)
         total_networth = networth_of(
             cash=cash,
             equity=self._equity_term(client_id, equity),
-            fixed=fixed_income_value,
+            fixed=fixed_income_value + claims_value,
             locked=locked_value,
             debt=debt,
         )
@@ -1663,6 +1684,13 @@ class SimulationEngine:
                 networth_pct=ratio(derivative_assets, total_assets),
             )
             if derivative_assets
+            else None,
+            bank_claims=PortfolioClaimsDTO(
+                value=claims_value,
+                networth_pct=ratio(claims_value, total_assets),
+                items=claims,
+            )
+            if claims
             else None,
             assets_value=total_assets,
             debt=debt,

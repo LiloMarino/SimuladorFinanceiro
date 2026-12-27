@@ -12,6 +12,7 @@ import usePageLabel from "@/shared/hooks/usePageLabel";
 import type { BankPanel } from "@/types";
 import { CaptureTab } from "../components/tabs/capture-tab";
 import { CreditTab } from "../components/tabs/credit-tab";
+import { RunNotice } from "../components/run-notice";
 import { OverviewTab } from "../components/tabs/overview-tab";
 import { ResultTab } from "../components/tabs/result-tab";
 import { useBank } from "../hooks/queries/useBank";
@@ -100,6 +101,9 @@ export function BankDetailsContent({ panel }: { panel: BankPanel }) {
           .
         </p>
       </header>
+
+      {/* Corrida para sacar */}
+      {Number(panel.run_rate) > 0 && <RunNotice panel={panel} frozen={frozenReason !== null} />}
 
       {/* Banco no automático */}
       {notice && (

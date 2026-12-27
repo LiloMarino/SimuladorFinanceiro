@@ -203,7 +203,7 @@ def test_the_credit_fills_up_to_exactly_the_minimum_ratio():
     start = balance(cash="100000", current="0", deposits="99921.25")
     assert start.equity == Decimal("78.75")
 
-    wish = credit_wish(start, plan, Decimal(0))
+    wish = credit_wish(start, plan, Decimal(0), Decimal(0))
 
     assert wish.total == 1000
     assert wish.limit(wish.total) == "basel"
@@ -223,8 +223,8 @@ def test_one_cent_below_the_minimum_ratio_neither_lends_nor_pays():
     assert at.basel == BASEL_MINIMUM
     assert at.healthy
     assert not below.healthy
-    assert credit_wish(below, plan, Decimal(0)).total == 0
-    assert payout_amount(close, below, plan, Decimal(0)) == 0
+    assert credit_wish(below, plan, Decimal(0), Decimal(0)).total == 0
+    assert payout_amount(close, below, plan, Decimal(0), Decimal(0)) == 0
 
 
 def test_the_payout_is_what_fits_above_the_ratio_and_the_cash_reserve():
@@ -234,8 +234,25 @@ def test_the_payout_is_what_fits_above_the_ratio_and_the_cash_reserve():
     plan = only_personal_a(payout=Decimal("0.4"), cash_reserve=Decimal("0.35"))
     # O lucro sem o imposto é 550, e o dono quer 220
     assert (
-        payout_amount(close, balance(cash="5000", deposits="1000"), plan, Decimal(1000))
+        payout_amount(
+            close,
+            balance(cash="5000", deposits="1000"),
+            plan,
+            Decimal(1000),
+            Decimal(0),
+        )
         == 220
+    )
+    # Só 100 de caixa acima do guardado e dos 4550 de títulos que vencem
+    assert (
+        payout_amount(
+            close,
+            balance(cash="5000", deposits="1000"),
+            plan,
+            Decimal(1000),
+            Decimal(4550),
+        )
+        == 100
     )
     # Só 50 de caixa acima do guardado
     assert (
@@ -244,6 +261,7 @@ def test_the_payout_is_what_fits_above_the_ratio_and_the_cash_reserve():
             balance(cash="400", current="2000", deposits="1000"),
             plan,
             Decimal(1000),
+            Decimal(0),
         )
         == 50
     )
@@ -254,6 +272,7 @@ def test_the_payout_is_what_fits_above_the_ratio_and_the_cash_reserve():
             balance(cash="5000", current="1000", deposits="5891.25"),
             plan,
             Decimal(1000),
+            Decimal(0),
         )
         == 30
     )

@@ -8,6 +8,7 @@ compostos nos pregões do ano.
 """
 
 from dataclasses import dataclass
+from datetime import timedelta
 from decimal import Decimal
 
 from backend.core.enum import (
@@ -29,6 +30,22 @@ ROE_MONTHS = 12
 # Basileia: o patrimônio sobre o crédito pesado pelo risco. Abaixo do mínimo o banco não
 # empresta, não distribui e não recebe dinheiro novo do público
 BASEL_MINIMUM = Decimal("0.105")
+
+# Os dois degraus do fechamento: abaixo do mínimo e abaixo do crítico o público saca, por medo,
+# esta fração ao dia do CDB de liquidez diária que tem no banco
+BASEL_CRITICAL = Decimal("0.08")
+RUN_PER_DAY = Decimal("0.01")
+CRITICAL_RUN_PER_DAY = Decimal("0.05")
+# Meses que o banco tem, do primeiro fechamento abaixo do crítico, para voltar a ele
+CRITICAL_MONTHS = 3
+
+# O FGC cobre até este valor por conta em cada banco e paga neste prazo depois da quebra
+FGC_LIMIT = Decimal("250000")
+PAYDAY_MONTHS = 2
+# A fração do saldo que a venda do crédito em dia do banco quebrado rende
+ESTATE_LOAN_PRICE = Decimal("0.8")
+# O crédito novo guarda o caixa dos títulos de jogador que vencem nestes dias
+MATURITY_WINDOW = timedelta(days=30)
 
 
 @dataclass(frozen=True)

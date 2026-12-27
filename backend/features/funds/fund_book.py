@@ -2482,6 +2482,13 @@ class FundBook:
             }
         )
 
+    def close_account(self, fund: Fund) -> None:
+        """A corretora cobre o que ficou negativo ou recolhe o que sobrou."""
+        self._engine.close_cash(fund.account.client_id)
+
+    def broke_headline(self, fund: Fund) -> Headline:
+        return headlines.broke(fund.terms.name, fund.ticker)
+
     def after_break(self, fund: Fund, today: date) -> None:
         """Na aquisição hostil, o fundador que a gestora quebrou nas mãos dele sai da disputa;
         os postos que sobram vão a quem tem cota."""

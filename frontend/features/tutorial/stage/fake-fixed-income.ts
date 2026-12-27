@@ -125,6 +125,7 @@ export function fakeProjection(amount: number): FixedIncomeQuote {
     cash_after: money(STAGE_FI_CASH - amount),
     max_amount: money(STAGE_FI_CASH),
     cap_used: "0.00",
+    bank_guarantee: null,
     income_tax_brackets: [
       ...IR_BRACKETS.map(([maxDays, rate]) => ({ max_days: maxDays, rate: String(rate) })),
       { max_days: null, rate: String(IR_FLOOR) },

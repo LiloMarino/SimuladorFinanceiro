@@ -132,7 +132,15 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
 
   const submit = () => {
     if (!current) return;
-    redeem.mutate({ amount: normalizeNumberString(amountText) }, { onSuccess: () => onDone(current) });
+    redeem.mutate(
+      { amount: normalizeNumberString(amountText) },
+      {
+        // Resposta com mensagem é o banco que quebrou sem pagar: nada entrou no caixa
+        onSuccess: ({ message }) => {
+          if (!message) onDone(current);
+        },
+      },
+    );
   };
 
   const iof = current ? Number(current.iof) : 0;

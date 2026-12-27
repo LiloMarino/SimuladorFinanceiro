@@ -276,7 +276,7 @@ $$
 
 Cada linha de crédito pesa uma fração do valor emprestado: crédito pessoal 75%, imobiliário 30% e rural 75%. O **crédito pesado** (ativo ponderado) é a soma dos valores já multiplicados. Ex.: patrimônio de R$ 10.000 e crédito pesado de R$ 45.600 dão 10.000 ÷ 45.600 = 21,9%.
 
-Como ler: quanto maior, mais prejuízo o banco aguenta antes de quebrar. De 15% para cima há folga; entre 10,5% e 15% está apertado; abaixo de 10,5%, o mínimo, o banco para de emprestar, de retirar lucro e de receber dinheiro novo do público. Uma Basileia muito alta também diz que há dinheiro dos sócios parado, sem virar crédito. A conta passo a passo está em [Banco](../como-funciona/bancos.md#basileia-passo-a-passo).
+Como ler: quanto maior, mais prejuízo o banco aguenta antes de quebrar. De 15% para cima há folga; entre 10,5% e 15% está apertado; abaixo de 10,5%, o mínimo, o banco para de emprestar, de retirar lucro e de receber dinheiro novo do público, que começa a [sacar por medo](../como-usar/bancos.md#corrida-para-sacar). Abaixo de 8%, o Banco Central dá 3 meses antes de liquidá-lo. Uma Basileia muito alta também diz que há dinheiro dos sócios parado, sem virar crédito. A conta passo a passo está em [Banco](../como-funciona/bancos.md#basileia-passo-a-passo).
 
 ### ROE
 

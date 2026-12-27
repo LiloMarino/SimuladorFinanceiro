@@ -222,8 +222,6 @@ class VentureHeadlines(Protocol):
 
     def assembly_kept(self, ticker: str, manager: str, /) -> Headline: ...
 
-    def broke(self, name: str, ticker: str, /) -> Headline: ...
-
 
 class VentureRules[V: Venture](Protocol):
     """O que muda de um tipo de entidade para outro."""
@@ -319,6 +317,14 @@ class VentureRules[V: Venture](Protocol):
 
     def settle_debts(self, venture: V, /) -> None:
         """Zera o que a quebrada devia como `payable`: a corretora absorve."""
+        ...
+
+    def close_account(self, venture: V, /) -> None:
+        """O destino do caixa da conta da quebrada."""
+        ...
+
+    def broke_headline(self, venture: V, /) -> Headline:
+        """A manchete da quebra."""
         ...
 
     def after_break(self, venture: V, today: date, /) -> None:

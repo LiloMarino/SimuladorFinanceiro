@@ -764,6 +764,21 @@ class LeverageDesk:
             if state is not None and state.loan <= 0:
                 self.release_all(client_id, ticker)
 
+    def release_lost_fixed_income(self, client_id: UUID, lost: Decimal) -> None:
+        """O título que saiu da carteira porque o emissor quebrou deixa de garantir: o
+        bloqueio cai até o que a renda fixa que sobrou cobre."""
+        excess = min(
+            lost,
+            self.fi_blocked(client_id)
+            - self._engine.fixed_broker.daily_total(client_id),
+        )
+        for ticker, state in list(self.book(client_id).items()):
+            if excess <= 0:
+                return
+            released = min(state.fi_block, excess)
+            self._write(client_id, ticker, Kind.LEVERAGE_FI_UNBLOCK, released)
+            excess -= released
+
     def release_all(self, client_id: UUID, ticker: str) -> None:
         """Solta a garantia inteira do ativo: o caixa volta e a renda fixa desbloqueia."""
         state = self.state(client_id, ticker)

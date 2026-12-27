@@ -443,6 +443,18 @@ class AutoRedeemEventDTO(BaseDTO):
     account: int | None
 
 
+class BankClaimPaidEventDTO(BaseDTO):
+    """O que o FGC e o rateio de um banco quebrado pagaram a uma conta."""
+
+    bank_name: str
+    # Os dois líquidos do IR, que vai à parte
+    fgc: Decimal
+    share: Decimal
+    tax: Decimal
+    # A gestora dona do título que foi pago; nulo é a carteira pessoal
+    account: int | None
+
+
 class MarginCallLineDTO(BaseDTO):
     """Uma operação alavancada cuja parte do jogador fechou abaixo de 30%."""
 
@@ -801,6 +813,7 @@ class RealtimeEventCatalog(BaseDTO):
     thirteenth_salary: ThirteenthSalaryEventDTO
     house_report_issued: HouseReportIssuedEventDTO
     auto_redeem: AutoRedeemEventDTO
+    bank_claim_paid: BankClaimPaidEventDTO
     margin_call: MarginCallEventDTO
     corporate_actions: CorporateActionsEventDTO
     order_executed: OrderExecutedEventDTO

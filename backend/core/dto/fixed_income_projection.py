@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
+from backend.core.dto.bank import BankGuaranteeQuoteDTO
 from backend.core.dto.base import BaseDTO
 
 
@@ -63,6 +64,14 @@ class FixedIncomeQuoteDTO(BaseDTO):
     # Capital já aplicado no título com teto; None quando o título não tem teto
     cap_used: Decimal | None
     income_tax_brackets: list[IncomeTaxBracketDTO]
+    # Nulo no título que não é de banco de jogador
+    bank_guarantee: BankGuaranteeQuoteDTO | None = None
+
+
+class FixedIncomeRedemptionDTO(BaseDTO):
+    """O que o resgate pedido tem a dizer além do dinheiro no caixa; nulo no resgate pago."""
+
+    message: str | None = None
 
 
 class NextTaxDropDTO(BaseDTO):

@@ -180,6 +180,13 @@ NEWS: tuple[NewsSpec, ...] = (
         NewsLevel.JOURNAL,
     ),
     NewsSpec(
+        NewsType.BANK_RISK,
+        NewsSection.COMPANIES,
+        "Banco abaixo da Basileia",
+        "“Banco Aurora (AURA3) ficou abaixo da Basileia de 10,5%”",
+        NewsLevel.JOURNAL,
+    ),
+    NewsSpec(
         NewsType.FUND_BUYBACK_OPENED,
         NewsSection.COMPANIES,
         "Recompra de cotas de uma gestora",

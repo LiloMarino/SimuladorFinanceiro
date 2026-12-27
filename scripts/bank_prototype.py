@@ -194,10 +194,10 @@ class Tuning:
     )
     # Degraus da Basileia
     basel_minimum: float = float(rules.BASEL_MINIMUM)
-    basel_critical: float = 0.08
-    run_per_day: float = 0.01
-    critical_run_per_day: float = 0.05
-    critical_months: int = 3
+    basel_critical: float = float(rules.BASEL_CRITICAL)
+    run_per_day: float = float(rules.RUN_PER_DAY)
+    critical_run_per_day: float = float(rules.CRITICAL_RUN_PER_DAY)
+    critical_months: int = rules.CRITICAL_MONTHS
     # Abaixo do mínimo, o público para de comprar título do banco
     run_stops_deposits: bool = True
 
@@ -811,6 +811,8 @@ class Outcome:
     broke_month: int | None = None
     below_minimum: int | None = None
     below_critical: int | None = None
+    # O mês em que começou a sequência abaixo do mínimo que ainda está em curso
+    run_since: int | None = None
     lent_capital_month: int | None = None
     limits: dict[str, int] = field(
         default_factory=lambda: {"basileia": 0, "demanda": 0, "deposito": 0}
@@ -889,11 +891,10 @@ def simulate(scenario: Scenario, policy: Policy, t: Tuning, book: Book) -> Outco
             year_profit += profit
 
             matured = bank.mature()
-            if healthy:
-                excess = bank.daily - bank.public_wants(DAILY, rates[DAILY])
-                bank.withdraw(max(0.0, excess) * t.deposit_speed)
-            else:
-                bank.withdraw(bank.daily * (1 - (1 - run) ** rules.SESSIONS_PER_MONTH))
+            # O saque pela taxa e o saque por medo se somam, até o saldo
+            excess = bank.daily - bank.public_wants(DAILY, rates[DAILY])
+            fear = bank.daily * (1 - (1 - run) ** rules.SESSIONS_PER_MONTH)
+            bank.withdraw(max(0.0, excess) * t.deposit_speed + fear)
 
             may_raise = healthy or not t.run_stops_deposits
             if may_raise:
@@ -935,6 +936,10 @@ def simulate(scenario: Scenario, policy: Policy, t: Tuning, book: Book) -> Outco
                     outcome.lent_capital_month = month + 1
 
                 index = bank.index()
+                if index >= t.basel_minimum:
+                    outcome.run_since = None
+                elif outcome.run_since is None:
+                    outcome.run_since = month
                 if index < t.basel_minimum and outcome.below_minimum is None:
                     outcome.below_minimum = month
                 if index < t.basel_critical:

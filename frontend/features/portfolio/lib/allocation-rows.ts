@@ -27,6 +27,17 @@ export function allocationRows(portfolio: PortfolioState): AllocationRow[] {
       pct: portfolio.fixed_income_networth_pct,
       color: "bg-chart-2",
     },
+    // A linha existe enquanto um banco quebrado não paga o título
+    ...(portfolio.bank_claims
+      ? [
+          {
+            label: "A receber de banco",
+            value: portfolio.bank_claims.value,
+            pct: portfolio.bank_claims.networth_pct,
+            color: "bg-chart-5",
+          },
+        ]
+      : []),
     // A linha existe quando a conta tem opção ou contrato futuro
     ...(portfolio.derivatives
       ? [
@@ -49,16 +60,22 @@ export function allocationRows(portfolio: PortfolioState): AllocationRow[] {
   ];
 }
 
-/** Tudo o que está fora do caixa: o investido, as opções e os futuros e o patrimônio travado da profissão, com a fração do patrimônio que pesam juntos. */
+/** Tudo o que está fora do caixa: o investido, o que há a receber de banco, as opções e os futuros e o patrimônio travado da profissão, com a fração do patrimônio que pesam juntos. */
 export function outsideCash({
   invested_value,
   invested_pct,
   locked_value,
   locked_networth_pct,
   derivatives,
+  bank_claims,
 }: PortfolioState) {
   return {
-    value: Number(invested_value) + Number(locked_value) + Number(derivatives?.value ?? 0),
-    pct: Number(invested_pct) + Number(locked_networth_pct) + Number(derivatives?.networth_pct ?? 0),
+    value:
+      Number(invested_value) + Number(locked_value) + Number(derivatives?.value ?? 0) + Number(bank_claims?.value ?? 0),
+    pct:
+      Number(invested_pct) +
+      Number(locked_networth_pct) +
+      Number(derivatives?.networth_pct ?? 0) +
+      Number(bank_claims?.networth_pct ?? 0),
   };
 }

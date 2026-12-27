@@ -99,7 +99,7 @@ export function OverviewTab({ panel, frozenReason }: OverviewTabProps) {
             </CardHeader>
             <CardContent>
               <div className="grid gap-3">
-                <BaselRuler basel={basel} minimum={minimum} target={target} />
+                <BaselRuler basel={basel} critical={Number(panel.critical_basel)} minimum={minimum} target={target} />
                 <p className="text-[13px] text-muted-foreground">
                   Na conta, o crédito vale {displayMoney(panel.risk_assets)} depois do peso do risco{" "}
                   <MetricHint metric={RISK_WEIGHT} />.

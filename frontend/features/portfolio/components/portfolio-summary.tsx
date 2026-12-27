@@ -36,7 +36,7 @@ export function PortfolioSummary({ portfolio }: { portfolio: PortfolioState }) {
   const ownGoal = goal && match ? ownStanding(goal, match.player_grouping, user?.nickname ?? "") : undefined;
   const positive = Number(portfolio.total_return_value) >= 0;
   const allocation = allocationRows(portfolio);
-  const nothingInvested = Number(portfolio.invested_value) === 0 && !portfolio.derivatives;
+  const nothingInvested = Number(portfolio.invested_value) === 0 && !portfolio.derivatives && !portfolio.bank_claims;
   const outside = outsideCash(portfolio);
   const lockedNotes = portfolio.locked_assets.flatMap((a) => (a.note ? [{ kind: a.kind, note: a.note }] : []));
   const indebted = Number(portfolio.debt) > 0;

@@ -14,6 +14,7 @@ from backend.core.dto.dividends import AssetCorporateEventsDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
 from backend.core.dto.fixed_income_projection import (
     FixedIncomeQuoteDTO,
+    FixedIncomeRedemptionDTO,
     FixedIncomeRedemptionQuoteDTO,
 )
 from backend.core.dto.order import AttachedExitDTO, OrderDTO
@@ -644,9 +645,9 @@ def get_fixed_income_redemption(
 @operation_router.post(
     "/fixed-income/{asset_uuid}/redeem",
     tags=[ApiTag.FIXED_INCOME],
-    status_code=status.HTTP_204_NO_CONTENT,
+    response_model=FixedIncomeRedemptionDTO,
     summary="Resgatar ativo de renda fixa",
-    description="Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa.",
+    description="Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.",
 )
 def redeem_fixed_income(
     simulation: ActiveSimulation,
@@ -661,7 +662,7 @@ def redeem_fixed_income(
     if not fixed:
         raise NotFoundError("Ativo de renda fixa não encontrado")
 
-    simulation.redeem_fixed_income(client_id, fixed, payload.amount)
+    return simulation.redeem_fixed_income(client_id, fixed, payload.amount)
 
 
 @operation_router.get(

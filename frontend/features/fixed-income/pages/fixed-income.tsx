@@ -26,6 +26,7 @@ import { useEconomicIndicators } from "@/shared/hooks/queries/useEconomicIndicat
 import { displayPercent } from "@/shared/lib/utils/display";
 import type { FixedIncomeOffer } from "@/types";
 import { useFixedIncomeAssets } from "../hooks/queries/useFixedIncomeAssets";
+import { BankClaimsCard } from "../components/bank-claims-card";
 import { OfferRow, PinnedOfferRow } from "../components/offer-row";
 import { isDollarAccount, isPermanentCdb } from "../lib/daily-liquidity";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
@@ -247,6 +248,9 @@ export default function FixedIncomePage() {
           </Link>
         </span>
       </div>
+
+      {/* Títulos de banco quebrado à espera do pagamento */}
+      {portfolio?.bank_claims && <BankClaimsCard claims={portfolio.bank_claims} />}
 
       <Card className="overflow-hidden">
         {/* Filtros */}

@@ -74,6 +74,7 @@ from backend.core.dto.events.cashflow import ProfessionDetailDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO, FixedIncomeOfferDTO
 from backend.core.dto.fixed_income_projection import (
     FixedIncomeQuoteDTO,
+    FixedIncomeRedemptionDTO,
     FixedIncomeRedemptionQuoteDTO,
     NextTaxDropDTO,
 )
@@ -632,6 +633,9 @@ if TYPE_CHECKING:
 
 # Pregões no mini gráfico da lista de mercado
 SPARKLINE_DAYS = 30
+BANK_BROKE_ON_REDEEM = (
+    "O banco não teve caixa para pagar, quebrou, e o dinheiro entrou na fila do FGC."
+)
 ELIMINATED_MESSAGE = (
     "Você perdeu o controle da sua gestora e agora só assiste a partida."
 )
@@ -1179,11 +1183,14 @@ class Simulation:
     @synchronized
     def redeem_fixed_income(
         self, client_id: UUID, asset: FixedIncomeAssetDTO, net_amount: Decimal
-    ) -> None:
+    ) -> FixedIncomeRedemptionDTO:
         self._ensure_can_operate(client_id)
         self._ensure_not_sovereign(client_id)
-        self._engine.fixed_broker.redeem(client_id, asset, net_amount)
-        EventManager.flush()
+        # A quebra de um banco no pedido grava junto com os lançamentos dele
+        with unit_of_work():
+            paid = self._engine.fixed_broker.redeem(client_id, asset, net_amount)
+            EventManager.flush()
+        return FixedIncomeRedemptionDTO(message=None if paid else BANK_BROKE_ON_REDEEM)
 
     @synchronized
     def get_strategies(self, for_fund: bool = False) -> list[StrategyInfoDTO]:
@@ -2154,6 +2161,7 @@ class Simulation:
             ],
             minimum_capital=book.minimum_capital,
             blocked_until=book.founding_blocked_until(player.id),
+            broken=book.broken_banks(),
         )
 
     @synchronized
@@ -3603,6 +3611,9 @@ class Simulation:
             max_amount=max_amount,
             cap_used=None if asset.player_cap is None else applied,
             income_tax_brackets=income_tax_brackets(self._tax_policy()),
+            bank_guarantee=self._banks.guarantee(client_id, asset, amount)
+            if self._banks
+            else None,
         )
 
     def _applied(self, client_id: UUID, asset: FixedIncomeAssetDTO) -> Decimal:

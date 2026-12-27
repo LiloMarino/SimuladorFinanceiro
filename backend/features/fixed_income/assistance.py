@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from backend.core.dto.bank import BankGuaranteeQuoteDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
 from backend.core.dto.fixed_income_projection import (
     FixedIncomeProjectionDTO,
@@ -27,6 +28,7 @@ def build_quote(
     max_amount: Decimal,
     cap_used: Decimal | None,
     income_tax_brackets: list[IncomeTaxBracketDTO],
+    bank_guarantee: BankGuaranteeQuoteDTO | None = None,
 ) -> FixedIncomeQuoteDTO:
     """
     A cotação da boleta como a partida a mostra.
@@ -54,6 +56,7 @@ def build_quote(
         max_amount=max_amount,
         cap_used=cap_used,
         income_tax_brackets=income_tax_brackets,
+        bank_guarantee=bank_guarantee,
     )
     hidden: dict[str, None] = {}
     if not settings.show_equivalent_rate:

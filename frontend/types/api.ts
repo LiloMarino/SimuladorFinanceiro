@@ -88,6 +88,7 @@ export type AssetCorporateEvent = AssetCorporateEvents["events"][number];
 export type RateIndex = components["schemas"]["RateIndexType"];
 export type FixedIncomeOffer = components["schemas"]["FixedIncomeOfferDTO"];
 export type FixedIncomeQuote = components["schemas"]["FixedIncomeQuoteDTO"];
+export type FixedIncomeRedemption = components["schemas"]["FixedIncomeRedemptionDTO"];
 export type BuyFixedIncomeRequest = components["schemas"]["BuyFixedIncomeRequest"];
 export type FixedIncomeRedemptionQuote = components["schemas"]["FixedIncomeRedemptionQuoteDTO"];
 export type RedeemFixedIncomeRequest = components["schemas"]["RedeemFixedIncomeRequest"];

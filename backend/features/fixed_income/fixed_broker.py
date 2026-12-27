@@ -58,6 +58,17 @@ def _withheld(breakdown: RedemptionBreakdown) -> Decimal:
 
 
 @dataclass(frozen=True)
+class LostTitle:
+    """Um título que saiu da carteira porque o emissor quebrou: o que valia e o aplicado."""
+
+    asset: FixedIncomeAssetDTO
+    asset_id: int
+    value: Decimal
+    applied: Decimal
+    applied_since: date
+
+
+@dataclass(frozen=True)
 class CoverSale:
     """Um título vendido pela cobertura automática e o líquido que ele mandou ao caixa."""
 
@@ -110,7 +121,13 @@ def load_fixed_assets(
                         )
                     else:
                         position.invest(amount, quotes)
-                elif position is not None:
+                elif event_type is FixedIncomeEventType.LIQUIDATION:
+                    position = None
+                # O pagamento do FGC é de um título que já saiu da carteira
+                elif (
+                    position is not None
+                    and event_type is not FixedIncomeEventType.SETTLEMENT
+                ):
                     if day >= position.redemption_date:
                         position = None
                     else:
@@ -136,8 +153,13 @@ class SecurityIssuer(Protocol):
     ) -> None:
         """Reserva o volume e recebe o dinheiro, ou recusa a compra com uma exceção."""
 
-    def on_repayment(self, asset: FixedIncomeAssetDTO, gross: Decimal) -> None:
-        """Paga o bruto que sai da carteira: o líquido ao dono e o imposto."""
+    def on_repayment(self, asset: FixedIncomeAssetDTO, gross: Decimal) -> bool:
+        """Paga o bruto que sai da carteira: o líquido ao dono e o imposto. Falso quando o
+        emissor quebrou e o título virou valor a receber: a carteira já não o tem."""
+        ...
+
+    def on_transfer(self, source: UUID, target: UUID) -> None:
+        """Os títulos de uma conta passaram a outra, e o que ela tem a receber vai junto."""
 
 
 class FixedBroker:
@@ -305,9 +327,10 @@ class FixedBroker:
 
     def _repay(
         self, asset: FixedIncomeAssetDTO, breakdown: RedemptionBreakdown
-    ) -> None:
-        if self.issuer:
-            self.issuer.on_repayment(asset, breakdown.net + _withheld(breakdown))
+    ) -> bool:
+        if self.issuer is None:
+            return True
+        return self.issuer.on_repayment(asset, breakdown.net + _withheld(breakdown))
 
     def redeem(
         self,
@@ -317,11 +340,12 @@ class FixedBroker:
         *,
         cash_type: CashflowEventType = CashflowEventType.FIXED_INCOME_REDEEM,
         covered_type: CashflowEventType | None = None,
-    ):
+    ) -> bool:
         """
         Resgata de um título de liquidez diária o que o jogador quer receber no
         caixa (`net_wanted`, líquido de IOF e IR). O título entrega esse valor
         mais os impostos; pedir o líquido máximo resgata a posição inteira.
+        Falso quando o emissor quebrou no pedido e nada foi ao caixa.
         """
         if not asset.daily_liquidity:
             raise ConflictError(f"{asset.name} só é resgatado no vencimento")
@@ -355,11 +379,14 @@ class FixedBroker:
             # O título perde o bruto na unidade do montante: reais, ou US$ na conta em dólar
             units = position.units_for(breakdown.gross, quotes)
             fx_rate = quotes.dollar if position.marked_by_dollar else None
+            # O emissor paga com a posição ainda na carteira: sem caixa, ela inteira vira
+            # valor a receber
+            if not self._repay(asset, breakdown):
+                return False
             if breakdown.full:
                 del positions[asset.asset_uuid]
             else:
                 position.withdraw(units)
-            self._repay(asset, breakdown)
             self._simulation_engine.add_cash(
                 client_id, breakdown.net, cash_type, covered_type=covered_type
             )
@@ -381,6 +408,7 @@ class FixedBroker:
         logger.debug(
             "Resgatado %.2f de %s (liquidez diária)", breakdown.net, asset.name
         )
+        return True
 
     def sell_treasury(
         self,
@@ -520,13 +548,14 @@ class FixedBroker:
                     net = min(remaining, full_net, self.unblocked_room(client_id))
                     if net <= 0:
                         continue
-                    self.redeem(
+                    if not self.redeem(
                         client_id,
                         asset,
                         net,
                         cash_type=CashflowEventType.FIXED_INCOME_AUTO_REDEEM,
                         covered_type=covered_type,
-                    )
+                    ):
+                        continue
             except (NotFoundError, UnprocessableEntityError):
                 # A posição mudou entre a ordem e a venda; segue para o próximo título
                 continue
@@ -565,6 +594,8 @@ class FixedBroker:
             quotes = self._simulation_engine.fixed_quotes()
             source_positions = self._assets[source]
             target_positions = self._assets[target]
+            if self.issuer:
+                self.issuer.on_transfer(source, target)
             moved = list(source_positions.items())
             source_positions.clear()
             for asset_uuid, position in moved:
@@ -617,9 +648,14 @@ class FixedBroker:
             today = self._simulation_engine.current_date
             quotes = self._simulation_engine.fixed_quotes()
             positions = self._assets[client_id]
-            for position in positions.values():
-                if self.issuer:
-                    self.issuer.on_repayment(position.asset, position.current_value)
+            for asset_uuid, position in list(positions.items()):
+                # A quebra de um emissor no meio da lista leva os outros títulos dele
+                if positions.get(asset_uuid) is not position:
+                    continue
+                if self.issuer and not self.issuer.on_repayment(
+                    position.asset, position.current_value
+                ):
+                    continue
                 EventManager.push_event(
                     FixedIncomeEventDTO(
                         simulation_id=self._simulation_engine.simulation_id,
@@ -633,17 +669,76 @@ class FixedBroker:
                 )
             positions.clear()
 
+    def lose_titles(self, client_id: UUID, asset_uuids: set[str]) -> list[LostTitle]:
+        """Tira da carteira os títulos de um emissor que quebrou, com o valor de hoje, e
+        devolve o que cada um valia."""
+        with self._lock:
+            today = self._simulation_engine.current_date
+            positions = self._assets[client_id]
+            lost: list[LostTitle] = []
+            for asset_uuid, position in list(positions.items()):
+                if str(asset_uuid) not in asset_uuids:
+                    continue
+                position.accrue(today)
+                del positions[asset_uuid]
+                value = position.current_value.quantize(CENT, ROUND_HALF_EVEN)
+                if value <= 0:
+                    continue
+                asset_id = self._asset_id(position.asset)
+                EventManager.push_event(
+                    FixedIncomeEventDTO(
+                        simulation_id=self._simulation_engine.simulation_id,
+                        player_id=UserManager.get_player_id(client_id),
+                        event_type=FixedIncomeEventType.LIQUIDATION,
+                        asset_id=asset_id,
+                        amount=value,
+                        event_date=today,
+                    )
+                )
+                lost.append(
+                    LostTitle(
+                        asset=position.asset,
+                        asset_id=asset_id,
+                        value=value,
+                        applied=position.total_applied.quantize(CENT, ROUND_HALF_EVEN),
+                        applied_since=position.first_applied_date,
+                    )
+                )
+        return lost
+
+    def record_settlement(
+        self,
+        client_id: UUID,
+        asset_id: int,
+        received: Decimal,
+        tax: Decimal,
+        day: date,
+    ) -> None:
+        """Registra o que o FGC e o rateio pagaram por um título perdido, para o imposto e o
+        relatório; o dinheiro entra pelo caixa."""
+        EventManager.push_event(
+            FixedIncomeEventDTO(
+                simulation_id=self._simulation_engine.simulation_id,
+                player_id=UserManager.get_player_id(client_id),
+                event_type=FixedIncomeEventType.SETTLEMENT,
+                asset_id=asset_id,
+                amount=received,
+                tax_withheld=tax,
+                event_date=day,
+            )
+        )
+
     def apply_daily_interest(self, current_date: date):
         for client_id, assets_by_client in list(self._assets.items()):
             player_id = UserManager.get_player_id(client_id)
             for asset_uuid, position in list(assets_by_client.items()):
                 with self._lock:
+                    # O vencimento de outra conta pode ter quebrado o emissor deste título
+                    if assets_by_client.get(asset_uuid) is not position:
+                        continue
                     position.accrue(current_date)
-                    expired = current_date >= position.redemption_date
-                    if expired:
-                        del assets_by_client[asset_uuid]
 
-                if expired:
+                if current_date >= position.redemption_date:
                     self.redeem_position(current_date, client_id, player_id, position)
 
     def redeem_position(
@@ -661,7 +756,10 @@ class FixedBroker:
             quotes,
         )
 
-        self._repay(position.asset, breakdown)
+        with self._lock:
+            if not self._repay(position.asset, breakdown):
+                return
+            self._assets[client_id].pop(position.asset.asset_uuid, None)
         self._simulation_engine.add_cash(
             client_id, breakdown.net, CashflowEventType.FIXED_INCOME_MATURITY
         )

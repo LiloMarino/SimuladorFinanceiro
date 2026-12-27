@@ -8,7 +8,7 @@ Um **banco** pega dinheiro pagando um juro e empresta cobrando um juro maior. A 
 
 Os bancos existem na partida com a expansão **Banco**, ligada pelo host no [lobby](./lobby.md). As contas dia a dia, as tabelas e as normas estão em [Bancos, por dentro](../como-funciona/bancos.md).
 
-O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito dado e o que cada um paga. O seu vem primeiro, e a página dele tem quatro abas: **Visão geral**, **Crédito**, **Captação** e **Resultado**. Só o dono entra nela e mexe no banco.
+O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito dado e o que cada um paga. Os que [quebraram](#quebra) aparecem embaixo até pagar quem aplicou neles. O seu vem primeiro, e a página dele tem quatro abas: **Visão geral**, **Crédito**, **Captação** e **Resultado**. Só o dono entra nela e mexe no banco.
 
 ## Fundar um banco
 
@@ -48,6 +48,7 @@ Na aba **Captação**, cada título tem um cartão: ligar ou desligar, a taxa e 
 - **O volume é o limite do mês**, dividido entre o público e os jogadores da sala. O que não vender não passa para o mês seguinte.
 - **LCI e LCA precisam de lastro.** O banco só emite LCI até o que emprestou em crédito imobiliário, e LCA até o que emprestou em crédito rural. Por isso um banco novo começa captando por CDB.
 - **A liquidez diária sai quando quer.** Se você baixar a taxa, o público vai sacando. O dinheiro dos títulos com prazo só sai no vencimento.
+- **Os vencimentos ficam guardados.** O banco não empresta nem paga como lucro o caixa dos títulos de jogadores que vencem nos próximos 30 dias, e a aba **Captação** mostra quanto é. Ex.: um amigo tem R$ 20.000 num título que vence em 3 semanas; esses R$ 20.000 ficam em caixa até lá.
 
 Uma mudança vale a partir do próximo pregão, com uma emissão nova.
 
@@ -90,7 +91,8 @@ Ex.: um banco com patrimônio de R$ 10.000 e crédito pesado de R$ 45.600 tem Ba
 
 - **15% ou mais:** folgado. Um mês ruim não aperta.
 - **Entre 10,5% e 15%:** apertado. Um calote maior pode derrubar o índice abaixo do mínimo.
-- **Abaixo de 10,5%:** o banco para de emprestar, de pagar lucro ao dono e de receber dinheiro novo do público.
+- **Abaixo de 10,5%:** o banco para de emprestar, de pagar lucro ao dono e de receber dinheiro novo do público, e começa a [corrida para sacar](#corrida-para-sacar).
+- **Abaixo de 8%:** a corrida fica mais forte, e o Banco Central dá 3 meses para o banco voltar.
 
 Para voltar acima do mínimo, aporte ou espere os lucros. O banco novo mira 15%, e o mínimo que você pode mirar é 10,5%. Mirar mais baixo empresta mais, com menos folga.
 
@@ -158,14 +160,56 @@ Os títulos à venda dos bancos da sala aparecem na tela de [Renda fixa](./renda
 
 Ex.: a Ana aplica R$ 1.000 no CDB de 24 meses do Banco Aurora, a 108% do CDI. Com o CDI parado em 11,9%, o título vale R$ 1.274,89 no vencimento. O IR de 15% sobre os R$ 274,89 de rendimento é R$ 41,23, e ela recebe R$ 1.233,65.
 
-Se o banco quebrar, o título que você já comprou continua na sua carteira, rendendo e sendo pago.
+Você ainda pode comprar título de um banco abaixo de 10,5%: a boleta avisa do risco. Ela também diz até quanto o [FGC cobre](#o-fgc-cobre) e quanto do que você está aplicando passa disso.
+
+## Corrida para sacar
+
+Quando o banco fica com pouco dinheiro próprio, o público se assusta e saca o CDB de liquidez diária. A Basileia é medida no fechamento de cada pregão, e são dois degraus:
+
+| Basileia | O público saca por medo, a cada pregão | Ex.: com R$ 25.000 no CDB de liquidez diária |
+| --- | --- | --- |
+| Abaixo de 10,5% | 1% do saldo | R$ 250 |
+| Abaixo de 8% | 5% do saldo | R$ 1.250 |
+
+Esse saque é a mais: o que o público já tiraria por achar a taxa baixa continua saindo, e os dois juntos param no saldo.
+
+O primeiro fechamento abaixo de 8% abre um prazo de **3 meses**. Voltando a 8% ou mais, o prazo zera; se cair de novo, começa outro. Se o prazo vencer, o Banco Central liquida o banco.
+
+A página do banco mostra no topo quanto sai por dia, quanto aportar para voltar a 10,5% e, abaixo de 8%, até que dia. Ex.: um banco com crédito pesado de R$ 45.600 precisa de R$ 4.788 de patrimônio para ficar em 10,5%. Com R$ 4.000, o aporte que falta é de R$ 788.
 
 ## Quebra
 
-O banco quebra quando o que ele deve passa do que ele tem, ou seja, quando o patrimônio fica negativo. O calote numa recessão é o caminho mais comum.
+O banco quebra por um de três motivos:
 
-Na quebra, a ação passa a valer R$ 0,00 e o banco fecha. O dono perde o que pôs no banco e nada além disso, e a perda entra no imposto de renda dele como uma venda a zero. Uma manchete avisa a sala. O dono só funda outro banco depois de 6 meses.
+- **Faltou caixa.** Em qualquer pagamento a quem aplicou nele (saque do público, vencimento ou resgate de um título), o banco que não tem o valor inteiro quebra na hora. O mesmo vale para o imposto e o custo de operar. Se o pedido for um resgate seu, a tela explica que o banco quebrou e que o dinheiro entrou na fila do FGC.
+- **O prazo venceu** sem a Basileia voltar a 8%.
+- **O patrimônio ficou negativo**, ou seja, o que ele deve passou do que ele tem. É conferido no fechamento do pregão.
+
+Na quebra, a ação passa a valer R$ 0,00 e o banco fecha. O dono perde o que pôs no banco e nada além disso, e a perda entra no imposto de renda dele como uma venda a zero. Uma manchete conta o motivo à sala. O dono só funda outro banco depois de 6 meses.
+
+## O FGC cobre
+
+Na quebra, o seu título sai da renda fixa e vira um **valor a receber**: o que ele valia naquele dia, sem render mais. O valor continua no seu patrimônio e aparece na [Renda fixa](./renda-fixa.md), com o dia do pagamento, até cair no caixa. O pagamento sai no primeiro pregão a partir de **2 meses** depois da quebra, em duas partes:
+
+1. **O FGC** (Fundo Garantidor de Créditos) paga até **R$ 250 mil por conta em cada banco**, somando os títulos que ela tem nele. A conta da gestora tem o limite dela. O dono não tem cobertura nos títulos do próprio banco.
+2. **O rateio** divide o que sobrou do banco. Quem passou dos R$ 250 mil recebe uma parte do que passou; o dono, a mesma parte de tudo o que aplicou.
+
+A parte do rateio é a mesma para todos. No dia do pagamento, o crédito em dia do banco é vendido por 80% do saldo, e o atrasado vale o que se recupera na linha dele. Essa venda, somada ao caixa, é dividida por tudo o que o banco devia a quem aplicou.
+
+Ex.: o banco devia R$ 1.000.000. Sobraram R$ 108.000 em caixa, R$ 350.000 de crédito em dia (vendido por R$ 280.000) e R$ 40.000 atrasados no pessoal (recuperam 30%, ou R$ 12.000). São R$ 400.000, ou **40%** do que devia. Quem tinha R$ 400.000 nele recebe:
+
+| Parte | Conta | Valor |
+| --- | --- | --- |
+| FGC | até o limite | R$ 250.000 |
+| Rateio | 40% dos R$ 150.000 que passam | R$ 60.000 |
+| **Total** | | **R$ 310.000** |
+
+Quem tinha até R$ 250.000 recebe tudo. O dono recebe no máximo o que aplicou em títulos: o que sobrar depois de todos fica com a liquidação, e o capital dele não volta.
+
+O imposto é o do título (o CDB pela tabela regressiva, contando os dias até a quebra; a LCI e a LCA são isentas) e só incide sobre o que você receber além do que aplicou. Ex.: aplicou R$ 300.000 num CDB 200 dias antes da quebra e recebeu R$ 310.000: o IR é 20% dos R$ 10.000, ou R$ 2.000.
+
+Duas coisas são regra do jogo. Na vida real o FGC costuma pagar em poucos dias, e não em 2 meses. E a norma não tira o dono do banco da cobertura.
 
 ## Dono que vira presidente
 
-Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. As três alavancas (captação, crédito e retirada do lucro) e o aporte ficam travados. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença.
+Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. As três alavancas (captação, crédito e retirada do lucro) e o aporte ficam travados. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.

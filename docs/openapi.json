@@ -1282,7 +1282,7 @@
           "Renda fixa"
         ],
         "summary": "Resgatar ativo de renda fixa",
-        "description": "Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa.",
+        "description": "Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.",
         "operationId": "redeem_fixed_income_api_fixed_income__asset_uuid__redeem_post",
         "security": [
           {
@@ -1329,8 +1329,15 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FixedIncomeRedemptionDTO"
+                }
+              }
+            }
           },
           "422": {
             "content": {
@@ -21881,6 +21888,16 @@
         ],
         "title": "BandsSeriesDTO"
       },
+      "BankBreakReason": {
+        "type": "string",
+        "enum": [
+          "NO_CASH",
+          "DEADLINE",
+          "NEGATIVE_EQUITY"
+        ],
+        "title": "BankBreakReason",
+        "description": "Por que o banco quebrou."
+      },
       "BankCaptureDTO-Input": {
         "properties": {
           "enabled": {
@@ -22034,6 +22051,95 @@
         ],
         "title": "BankCellViewDTO",
         "description": "O crédito de uma linha a uma nota, como o dono o vê."
+      },
+      "BankClaimPaidEventDTO": {
+        "properties": {
+          "bank_name": {
+            "type": "string",
+            "title": "Bank Name"
+          },
+          "fgc": {
+            "type": "string",
+            "title": "Fgc"
+          },
+          "share": {
+            "type": "string",
+            "title": "Share"
+          },
+          "tax": {
+            "type": "string",
+            "title": "Tax"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bank_name",
+          "fgc",
+          "share",
+          "tax",
+          "account"
+        ],
+        "title": "BankClaimPaidEventDTO",
+        "description": "O que o FGC e o rateio de um banco quebrado pagaram a uma conta."
+      },
+      "BankClaimViewDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "bank_name": {
+            "type": "string",
+            "title": "Bank Name"
+          },
+          "title_name": {
+            "type": "string",
+            "title": "Title Name"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "covered": {
+            "type": "string",
+            "title": "Covered"
+          },
+          "broken_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Broken On"
+          },
+          "payday": {
+            "type": "string",
+            "format": "date",
+            "title": "Payday"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "bank_name",
+          "title_name",
+          "value",
+          "covered",
+          "broken_on",
+          "payday"
+        ],
+        "title": "BankClaimViewDTO",
+        "description": "Um valor a receber, como quem aplicou o vê."
       },
       "BankContributionRequest": {
         "properties": {
@@ -22192,6 +22298,36 @@
           "capital"
         ],
         "title": "BankFoundRequest"
+      },
+      "BankGuaranteeQuoteDTO": {
+        "properties": {
+          "limit": {
+            "type": "string",
+            "title": "Limit"
+          },
+          "excess": {
+            "type": "string",
+            "title": "Excess"
+          },
+          "owner": {
+            "type": "boolean",
+            "title": "Owner"
+          },
+          "at_risk": {
+            "type": "boolean",
+            "title": "At Risk"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "limit",
+          "excess",
+          "owner",
+          "at_risk"
+        ],
+        "title": "BankGuaranteeQuoteDTO",
+        "description": "O que a boleta de um título de banco diz sobre o risco de quem aplica."
       },
       "BankHistoryDTO": {
         "properties": {
@@ -22631,6 +22767,42 @@
                 "type": "null"
               }
             ]
+          },
+          "critical_basel": {
+            "type": "string",
+            "title": "Critical Basel"
+          },
+          "run_rate": {
+            "type": "string",
+            "title": "Run Rate"
+          },
+          "run_amount": {
+            "type": "string",
+            "title": "Run Amount"
+          },
+          "capital_to_minimum": {
+            "type": "string",
+            "title": "Capital To Minimum"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "maturing_securities": {
+            "type": "string",
+            "title": "Maturing Securities"
+          },
+          "maturity_window_days": {
+            "type": "integer",
+            "title": "Maturity Window Days"
           }
         },
         "additionalProperties": false,
@@ -22664,7 +22836,14 @@
           "issuances",
           "month",
           "month_result",
-          "limit"
+          "limit",
+          "critical_basel",
+          "run_rate",
+          "run_amount",
+          "capital_to_minimum",
+          "deadline",
+          "maturing_securities",
+          "maturity_window_days"
         ],
         "title": "BankPanelDTO",
         "description": "O painel do dono: o balanço de agora, o crédito, a captação e o mês corrente."
@@ -22827,6 +23006,13 @@
               }
             ],
             "title": "Blocked Until"
+          },
+          "broken": {
+            "items": {
+              "$ref": "#/components/schemas/BrokenBankDTO"
+            },
+            "type": "array",
+            "title": "Broken"
           }
         },
         "additionalProperties": false,
@@ -22834,7 +23020,8 @@
         "required": [
           "banks",
           "minimum_capital",
-          "blocked_until"
+          "blocked_until",
+          "broken"
         ],
         "title": "BankRoomDTO",
         "description": "Os bancos da sala e o que vale para quem consulta fundar um."
@@ -23615,6 +23802,57 @@
           "name"
         ],
         "title": "BotTickerDTO"
+      },
+      "BrokenBankDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "owner_player_id": {
+            "type": "integer",
+            "title": "Owner Player Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/BankBreakReason"
+          },
+          "broken_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Broken On"
+          },
+          "payday": {
+            "type": "string",
+            "format": "date",
+            "title": "Payday"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "ticker",
+          "owner_player_id",
+          "owner",
+          "reason",
+          "broken_on",
+          "payday"
+        ],
+        "title": "BrokenBankDTO",
+        "description": "Um banco quebrado que ainda não pagou quem aplicou nele."
       },
       "BrokerMechanicDTO": {
         "properties": {
@@ -25306,7 +25544,9 @@
           "BANK_TAX",
           "BANK_DIVIDEND",
           "BANK_CAPITAL_OUT",
-          "BANK_CAPITAL_IN"
+          "BANK_CAPITAL_IN",
+          "BANK_FGC_PAYMENT",
+          "BANK_LIQUIDATION_PAYMENT"
         ],
         "title": "CashflowEventType"
       },
@@ -31204,6 +31444,16 @@
             },
             "type": "array",
             "title": "Income Tax Brackets"
+          },
+          "bank_guarantee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BankGuaranteeQuoteDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -31227,10 +31477,33 @@
           "cash_after",
           "max_amount",
           "cap_used",
-          "income_tax_brackets"
+          "income_tax_brackets",
+          "bank_guarantee"
         ],
         "title": "FixedIncomeQuoteDTO",
         "description": "A projeção com o caixa do jogador e a tabela regressiva, para a boleta.\n\nA taxa equivalente e o que o dinheiro vira no vencimento (bruto, IR e líquido)\nsão None quando a partida esconde essas ajudas."
+      },
+      "FixedIncomeRedemptionDTO": {
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "FixedIncomeRedemptionDTO",
+        "description": "O que o resgate pedido tem a dizer além do dinheiro no caixa; nulo no resgate pago."
       },
       "FixedIncomeRedemptionQuoteDTO": {
         "properties": {
@@ -45877,6 +46150,7 @@
           "FUND_BROKE",
           "BANK_STOCK",
           "BANK_BROKE",
+          "BANK_RISK",
           "STATE_COMPANY_FOUNDED",
           "STATE_PRIVATIZATION_OPENED",
           "STATE_PRIVATIZATION_CLOSED",
@@ -50099,6 +50373,34 @@
         ],
         "title": "PollEntryDTO"
       },
+      "PortfolioClaimsDTO": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "networth_pct": {
+            "type": "string",
+            "title": "Networth Pct"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BankClaimViewDTO"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "networth_pct",
+          "items"
+        ],
+        "title": "PortfolioClaimsDTO",
+        "description": "O que a conta tem a receber de bancos quebrados."
+      },
       "PortfolioCorrelationDTO": {
         "properties": {
           "tickers": {
@@ -50206,6 +50508,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PortfolioDerivativesDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bank_claims": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioClaimsDTO"
               },
               {
                 "type": "null"
@@ -50324,6 +50636,7 @@
           "locked_assets",
           "locked_value",
           "derivatives",
+          "bank_claims",
           "assets_value",
           "debt",
           "credit_alert",
@@ -53051,6 +53364,9 @@
           "auto_redeem": {
             "$ref": "#/components/schemas/AutoRedeemEventDTO"
           },
+          "bank_claim_paid": {
+            "$ref": "#/components/schemas/BankClaimPaidEventDTO"
+          },
           "margin_call": {
             "$ref": "#/components/schemas/MarginCallEventDTO"
           },
@@ -53281,6 +53597,7 @@
           "thirteenth_salary",
           "house_report_issued",
           "auto_redeem",
+          "bank_claim_paid",
           "margin_call",
           "corporate_actions",
           "order_executed",

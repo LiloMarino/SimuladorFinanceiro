@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
+from backend.core.dto.bank import BankClaimViewDTO
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
 from backend.core.dto.position import PortfolioPositionDTO
@@ -14,6 +15,15 @@ class PortfolioDerivativesDTO(BaseDTO):
     value: Decimal
     # Fração dos ativos
     networth_pct: Decimal
+
+
+class PortfolioClaimsDTO(BaseDTO):
+    """O que a conta tem a receber de bancos quebrados."""
+
+    value: Decimal
+    # Fração dos ativos
+    networth_pct: Decimal
+    items: list[BankClaimViewDTO]
 
 
 class PortfolioDTO(BaseDTO):
@@ -44,6 +54,8 @@ class PortfolioDTO(BaseDTO):
     locked_value: Decimal
     # Nulo na conta sem opção nem contrato futuro
     derivatives: PortfolioDerivativesDTO | None = None
+    # Nulo na conta sem valor a receber de banco quebrado
+    bank_claims: PortfolioClaimsDTO | None = None
     # Patrimônio é sempre o líquido: o que se tem, menos o que se deve
     assets_value: Decimal
     debt: Decimal

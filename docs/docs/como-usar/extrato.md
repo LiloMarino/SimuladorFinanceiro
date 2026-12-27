@@ -30,7 +30,7 @@ Os lançamentos se dividem em grupos, que são também as opções do filtro de 
 | Grupo | O que reúne |
 |---|---|
 | **Negociação** | Compras, vendas e reservas de caixa para ordens abertas |
-| **Renda fixa** | Aplicação, resgate, vencimento e resgate automático para cobrir o caixa |
+| **Renda fixa** | Aplicação, resgate, vencimento, resgate automático para cobrir o caixa e o que o FGC e o rateio pagam de um banco quebrado |
 | **Proventos** | Dividendos |
 | **Vida** | Caixa inicial, aportes, salário, despesas, imprevistos e o imposto de renda sobre vendas |
 | **Crédito e cheque especial** | Empréstimo recebido, parcelas do empréstimo e do consignado, juro do cheque especial |

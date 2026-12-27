@@ -42,6 +42,15 @@ class Bankruptcy[V: Venture]:
         for venture in lost:
             self.market.rules.after_break(venture, today)
 
+    def fail(self, venture: V, today: date) -> None:
+        """Fecha uma entidade por decisão de quem a regula ou por não pagar o que deve, com o
+        patrimônio que tiver."""
+        self.write_off(venture, today)
+        self.liquidate(venture, today)
+        self.market.rules.after_break(venture, today)
+        # A baixa das ações dela pode deixar outra sem patrimônio
+        self.close_broken(today)
+
     def write_off(self, venture: V, today: date) -> None:
         """A cota sai do mercado a zero: as ordens dela caem com o dinheiro reservado de volta,
         a oferta, a emissão e a recompra encerram, e cada cotista a vende a zero."""
@@ -76,7 +85,7 @@ class Bankruptcy[V: Venture]:
         engine.credit_book.write_off(client_id)
         rules.settle_debts(venture)
         venture.terms = venture.terms.model_copy(update={"broken_on": today})
-        engine.close_cash(client_id)
+        rules.close_account(venture)
 
         venture.account.quotas = Decimal(0)
         venture.account.maker_quotas = Decimal(0)
@@ -84,9 +93,7 @@ class Bankruptcy[V: Venture]:
         engine.venture_payables.pop(client_id, None)
         engine.venture_receivables.pop(client_id, None)
         market.leave(venture)
-        market.announce(
-            today, rules.headlines().broke(venture.terms.name, venture.ticker)
-        )
+        market.announce(today, rules.broke_headline(venture))
 
     def _close_positions(self, client_id: UUID) -> None:
         """A operação alavancada encerra pelo corte forçado, e o resto é vendido ao formador."""

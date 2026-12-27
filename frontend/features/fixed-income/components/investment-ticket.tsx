@@ -214,6 +214,8 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
           )}
         </dl>
 
+        {quote.bank_guarantee && <BankGuarantee guarantee={quote.bank_guarantee} />}
+
         <DisabledHint
           reason={canSubmit || locked || invest.isPending ? null : (guidedRefusal ?? errorText)}
           className="flex *:flex-1"
@@ -232,6 +234,27 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
         </DisabledHint>
       </div>
     </>
+  );
+}
+
+/** O que acontece com o dinheiro se o banco do título quebrar. */
+function BankGuarantee({ guarantee }: { guarantee: NonNullable<FixedIncomeQuote["bank_guarantee"]> }) {
+  const limit = displayMoneyWhole(guarantee.limit);
+  const over = Number(guarantee.excess) > 0;
+  return (
+    <Alert variant={guarantee.at_risk || guarantee.owner || over ? "warning" : "muted"} size="sm">
+      {guarantee.at_risk && <AlertTitle>Este banco está abaixo da Basileia mínima e pode quebrar</AlertTitle>}
+      <AlertDescription>
+        {guarantee.owner ? (
+          "Este banco é seu, e o FGC não cobre o dono: se ele quebrar, o que você aplicar aqui depende só do que sobrar."
+        ) : (
+          <>
+            Se o banco quebrar, o FGC cobre até {limit} por conta neste banco.
+            {over && ` ${displayMoney(guarantee.excess)} deste valor passam disso e dependem do que sobrar do banco.`}
+          </>
+        )}
+      </AlertDescription>
+    </Alert>
   );
 }
 

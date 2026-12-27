@@ -5,13 +5,20 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import Field, StringConstraints
 
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.venture import VentureDTO
-from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
+from backend.core.enum import (
+    BankBreakReason,
+    BankCreditLine,
+    BankProduct,
+    CreditGrade,
+    FixedIncomeType,
+)
 
 # Quatro letras e o 3 das ações ordinárias
 BANK_TICKER_PATTERN = r"^[A-Z]{4}3$"
@@ -95,6 +102,14 @@ class BankStateDTO(BaseDTO):
     tax_loss: Decimal = Decimal(0)
     month: BankMonthTotalsDTO = Field(default_factory=BankMonthTotalsDTO)
     limit: BankLendingLimit | None = None
+    # Até que dia o banco abaixo da Basileia crítica tem para voltar a ela
+    deadline: date | None = None
+    # Os degraus que já viraram notícia
+    minimum_reported: bool = False
+    critical_reported: bool = False
+    # Por que quebrou, e o dia do FGC e do rateio enquanto ele não sai
+    break_reason: BankBreakReason | None = None
+    payday: date | None = None
 
 
 class BankDTO(VentureDTO):
@@ -204,6 +219,65 @@ class BankSummaryDTO(BaseDTO):
     frozen_until: date | None = None
 
 
+class BankClaimDTO(BaseDTO):
+    """O que uma conta tem a receber de um banco quebrado por um título."""
+
+    # Nulo antes de gravado
+    id: int | None = None
+    bank_id: int
+    player_id: int
+    client_id: UUID
+    asset_id: int
+    asset_name: str
+    investment_type: FixedIncomeType
+    # O que o título valia no dia da quebra, o que foi aplicado nele e desde quando
+    value: Decimal
+    applied: Decimal
+    applied_since: date
+    # A parte de `value` que o FGC garante
+    covered: Decimal
+    broken_on: date
+    payday: date
+
+
+class BankClaimViewDTO(BaseDTO):
+    """Um valor a receber, como quem aplicou o vê."""
+
+    id: int
+    bank_name: str
+    title_name: str
+    value: Decimal
+    # A parte que o FGC paga; o resto depende do rateio
+    covered: Decimal
+    broken_on: date
+    payday: date
+
+
+class BrokenBankDTO(BaseDTO):
+    """Um banco quebrado que ainda não pagou quem aplicou nele."""
+
+    id: int
+    name: str
+    ticker: str
+    owner_player_id: int
+    owner: str
+    reason: BankBreakReason
+    broken_on: date
+    payday: date
+
+
+class BankGuaranteeQuoteDTO(BaseDTO):
+    """O que a boleta de um título de banco diz sobre o risco de quem aplica."""
+
+    # O que o FGC cobre por conta em cada banco, e quanto do aplicado nele passa disso
+    limit: Decimal
+    excess: Decimal
+    # Quem aplica é o dono do banco, sem cobertura
+    owner: bool
+    # O banco está abaixo da Basileia mínima
+    at_risk: bool
+
+
 class BankRoomDTO(BaseDTO):
     """Os bancos da sala e o que vale para quem consulta fundar um."""
 
@@ -211,6 +285,7 @@ class BankRoomDTO(BaseDTO):
     minimum_capital: Decimal
     # O último dia em que quem consulta ainda não pode fundar; nulo quando pode
     blocked_until: date | None = None
+    broken: list[BrokenBankDTO] = Field(default_factory=list)
 
 
 class BankCellViewDTO(BaseDTO):
@@ -282,6 +357,17 @@ class BankPanelDTO(BankSummaryDTO):
     month_result: Decimal
     # O que prende o crédito novo; nulo antes do primeiro pregão do banco
     limit: BankLendingLimit | None
+    critical_basel: Decimal
+    # A fração do CDB de liquidez diária que o público saca ao dia por medo, e em reais hoje
+    run_rate: Decimal
+    run_amount: Decimal
+    # O aporte que leva a Basileia de volta ao mínimo; zero em quem está nele
+    capital_to_minimum: Decimal
+    # Até que dia voltar à Basileia crítica; nulo fora do prazo
+    deadline: date | None
+    # O caixa guardado para os títulos de jogador que vencem logo
+    maturing_securities: Decimal
+    maturity_window_days: int
 
 
 class BankCapturePreviewDTO(BaseDTO):

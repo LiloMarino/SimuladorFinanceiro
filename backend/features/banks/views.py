@@ -28,9 +28,11 @@ from backend.features.banks.day import (
 from backend.features.banks.market import credit_cap
 from backend.features.banks.rules import (
     BACKING_LINE,
+    BASEL_CRITICAL,
     BASEL_MINIMUM,
     GRADES,
     LINES,
+    MATURITY_WINDOW,
     PRODUCTS,
     ROE_MONTHS,
 )
@@ -107,6 +109,8 @@ def panel(
 
     deposits = deposits_of(terms.state)
     held = book.held(bank)
+    daily = deposits.get(BankProduct.DAILY_CDB)
+    run_amount = (balance.run_rate * daily.balance) if daily else Decimal(0)
     return BankPanelDTO(
         **dict(header),
         plan=terms.plan,
@@ -155,4 +159,11 @@ def panel(
         month=terms.state.month,
         month_result=month_result(terms.state.month),
         limit=terms.state.limit,
+        critical_basel=BASEL_CRITICAL,
+        run_rate=balance.run_rate,
+        run_amount=run_amount.quantize(CENT, ROUND_DOWN),
+        capital_to_minimum=balance.capital_to_minimum,
+        deadline=terms.state.deadline,
+        maturing_securities=book.maturing(bank),
+        maturity_window_days=MATURITY_WINDOW.days,
     )
