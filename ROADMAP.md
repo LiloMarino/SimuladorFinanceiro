@@ -39,17 +39,11 @@
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | — | — | — | 🔍 |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
-| [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
-| [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (42 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -92,9 +86,15 @@
 | [**F498**](#f498) | Docs | Debêntures na documentação | M33 · 5.5 | — | — | — | ✅ |
 | [**F499**](#f499) | Feature | Telas das debêntures e a nota na página da ação | M33 · 5.5 | — | — | — | ✅ |
 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | M33 · 5.5 | — | — | — | ✅ |
+| [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 | — | — | — | ✅ |
+| [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 | — | — | — | ✅ |
+| [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 | — | — | — | ✅ |
+| [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 | — | — | — | ✅ |
 | [**F505**](#f505) | Manutenção | Base da 5.5: tabelas e migration | M33 · 5.5 | — | — | — | ✅ |
 | [**F506**](#f506) | Feature | Calote da debênture e bots na compra | M33 · 5.5 | — | — | — | ✅ |
 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 | — | — | — | ✅ |
+| [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 | — | — | — | ✅ |
+| [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -110,7 +110,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 11/18 concluídos
+> **Progresso:** 17/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -125,12 +125,12 @@
 | 9 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | — | ✅ Concluído |
 | 10 | [**F500**](#f500) | Feature | Telas da empresa e a expansão no lobby | — | ✅ Concluído |
 | 11 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | — | ✅ Concluído |
-| 12 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | [F500](#f500) | ⏳ Pendente |
-| 13 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | [F507](#f507) | ⏳ Pendente |
-| 14 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | [F454](#f454), [F506](#f506) | ⏳ Pendente |
-| 15 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | [F500](#f500) | ⏳ Pendente |
-| 16 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | [F496](#f496) | ⏳ Pendente |
-| 17 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | [F496](#f496) | ⏳ Pendente |
+| 12 | [**F501**](#f501) | Feature | Telas dos contratos entre empresas | — | ✅ Concluído |
+| 13 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | — | ✅ Concluído |
+| 14 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | — | ✅ Concluído |
+| 15 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | — | ✅ Concluído |
+| 16 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | — | ✅ Concluído |
+| 17 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | — | ✅ Concluído |
 | 18 | [**F510**](#f510) | Feature | Bots que fundam empresas | [F508](#f508), [F509](#f509), [F504](#f504) | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
@@ -168,12 +168,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F501**](#f501) | Feature | Telas dos contratos entre empresas | M33 · 5.5 · 12º | 0 | Médio | Alto | ⏳ |
-| [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 · 13º | 1 | Médio | Alto | ⏳ |
-| [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 · 14º | 1 | Médio | Alto | ⏳ |
-| [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | M33 · 5.5 · 15º | 0 | Médio | Alto | ⏳ |
-| [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | M33 · 5.5 · 16º | 0 | Médio | Médio | ⏳ |
-| [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | M33 · 5.5 · 17º | 1 | Médio | Alto | ⏳ |
+| [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 · 18º | 0 | Médio | Alto | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -193,12 +188,6 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
-| **F501** | Feature | Telas dos contratos entre empresas | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
-| **F502** | Feature | Ações, dívida e quebra na tela da empresa | N23, N41 | D31 | M33 · 5.5 | [F500](#f500) | Médio | Médio | Alto | Alto |
-| **F503** | Feature | Ranking por setor e conquistas das empresas | N23, N15 | D31 | M33 · 5.5 | [F496](#f496) | Médio | Baixo | Médio | Médio |
-| **F504** | Feature | Decisão do bot empresário e docs das empresas | N8, N23, N41 | D29, D31 | M33 · 5.5 | [F496](#f496) | Médio | Médio | Alto | Alto |
-| **F508** | Feature | Empresa emite debênture e pode quebrar devendo | N23, N41 | D31, D32 | M33 · 5.5 | [F454](#f454), [F506](#f506) | Médio | Médio | Alto | Alto |
-| **F509** | Feature | Ações da empresa na bolsa e assembleia | N23, N41 | D31 | M33 · 5.5 | [F507](#f507) | Médio | Médio | Alto | Alto |
 | **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504) | Médio | Baixo | Alto | Alto |
 
 <a id="f176"></a>
@@ -246,100 +235,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Como.** Em `frontend/features/ventures/components/assembly-history-card.tsx`, o começo usa `displayDayMonth` ("22 mar") e o fim, `displayIsoDate` ("28/03/2018"). O período passa a "22/03 a 28/03/2018", e leva o ano nas duas pontas quando a votação atravessa a virada: "28/12/2017 a 03/01/2018". A gestora e o banco usam o mesmo cartão, então a correção vale para os dois.
 
 **Aceite:** teste do cartão com um período dentro do ano e outro que atravessa a virada.
-
-<a id="f501"></a>
-**F501 — Telas dos contratos entre empresas.** Serve N23 e N41.
-
-A aba Contratos da empresa, para a indústria, o varejo e a construtora. A exportadora não tem a aba.
-
-**O que o jogador vê.**
-- Os contratos em vigor: com quem, preço, quantidade, meses que faltam, e quanto ele ganha ou perde hoje perto do preço de mercado.
-- As propostas recebidas, com aceitar e recusar, e as enviadas.
-- Propor: escolher a empresa da sala, o preço dentro da faixa e a quantidade, com a comparação ao fornecedor do computador ("você economiza R$ 1.600 por mês").
-- Romper: o diálogo mostra a multa em reais antes de confirmar.
-- Sem empresa compatível na sala, a tela diz que o fornecedor do computador atende e quanto cobra.
-
-**Como.** Em `frontend/features/companies/`, com o aviso `company_contracts_update:{id}`. A proposta recebida também aparece nas pendências, no molde do convite de assembleia.
-
-**Em aberto:** só a disposição. Foto em 1920 e em 1366×768 no PR.
-
-**Aceite:** testes de propor, aceitar, recusar e romper; preço fora da faixa trava o botão com o motivo.
-
-**Frente:** nuvem. Branch `web/company-contracts`, a partir de `web/company-screens`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
-
-<a id="f502"></a>
-**F502 — Ações, dívida e quebra na tela da empresa.** Serve N23 e N41.
-
-**O que o jogador vê.**
-- **Aba Ações:** abrir o capital, emitir, recomprar, acionistas e assembleia, com os componentes de `frontend/features/ventures/`, como na aba do banco.
-- **Aba Dívida:** a nota da empresa, quanto deve, quanto ainda pode dever e as debêntures em aberto; emitir, com a prévia do juro por mês e da nota depois da emissão.
-- **Dívida ou sócios:** quem vai captar vê os dois lados na mesma tela: a dívida custa um juro fixo e vence; os sócios ficam com parte do lucro e do voto.
-- **Empresa quebrada:** o que aconteceu, quanto os credores receberam e quando dá para fundar outra.
-
-**Em aberto:** só a disposição. Foto em 1920 e em 1366×768 no PR.
-
-**Aceite:** testes de abrir o capital, emitir dívida no limite e acima dele, e empresa quebrada vista pelo dono e por um credor.
-
-**Frente:** nuvem. Branch `web/company-capital`, a partir de `web/company-screens`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
-
-<a id="f503"></a>
-**F503 — Ranking por setor e conquistas das empresas.** Serve N23 e N15.
-
-**Ranking.** Um por setor, pela fatia do mercado no último mês, com os concorrentes do computador divididos em nomes fictícios. Função pura em `backend/features/companies/ranking.py`, no molde de `banks/ranking.py`, e o quadro na página da lista.
-
-**Conquistas**, no catálogo e no avaliador (`backend/features/achievements/`), com a categoria da expansão:
-- fundar a primeira empresa;
-- liderar um setor por 12 meses seguidos;
-- fechar no lucro um ano com recessão;
-- quitar uma debênture da própria empresa no vencimento.
-
-**O que fica para a base.** Os valores do enum das conquistas moram no Postgres e entram em "Base da 5.5: tabelas e migration". O PR deste card lista os identificadores escolhidos, e a parte que depende deles fica num commit separado.
-
-**Em aberto:** nomes e ícones das quatro. O PR usa a sugestão de quem implementar, com ícones de biblioteca que não se repetem no catálogo.
-
-**Aceite:** as fatias de cada setor somam 100%; cada conquista sai no caso exato e não sai logo abaixo dele; a página do catálogo na docs com as contagens novas.
-
-**Frente:** nuvem. Branch `web/company-ranking`, a partir de `web/company-engine`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
-
-<a id="f504"></a>
-**F504 — Decisão do bot empresário e as empresas na documentação.** Serve N8, N23 e N41.
-
-**O bot.** A decisão do mês como função pura, em `backend/features/companies/manager.py`, no molde de `banks/banker.py`: recebe o balanço, o mês fechado e o setor, e devolve o plano, abrir ou fechar fábrica, emitir dívida e abrir o capital. Três estilos: o que briga por preço, o que aposta em qualidade e o cauteloso. Segura caixa quando o setor piora, produz menos quando o estoque sobe e só abre fábrica com a atual cheia. Num contrato de fornecimento, aceita o que sai melhor que o fornecedor do computador.
-
-**Calibração** pelo script da conta da empresa, com os três estilos no mesmo setor e os futuros de conferência separados dos de ajuste.
-
-**Docs:** `docs/docs/como-funciona/empresas.md` (preço, custo, estoque, lucro e caixa, dívida ou sócios, com exemplos em reais, fonte e data-base) e `docs/docs/como-usar/empresas.md` (fundar, operar, contratos, captar, quebrar). A regra que existe só para equilibrar o jogo fica numa seção própria.
-
-**Aceite:** nos futuros de conferência, a empresa do bot rende de 15% a 25% ao ano em economia normal e sobrevive à maioria das recessões, com o tamanho da amostra registrado; nenhum estilo vence os outros dois em mais de 60% dos futuros; `pnpm --dir docs build` passa.
-
-**Frente:** nuvem. Branch `web/company-manager`, a partir de `web/company-engine`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
-
-<a id="f508"></a>
-**F508 — Empresa emite debênture e pode quebrar devendo.** Serve N23 e N41.
-
-A outra forma de crescer: dever, em vez de dividir a empresa.
-
-**Decidido.**
-- O dono escolhe o volume e o prazo, de 2 a 5 anos; o adicional sobre o CDI sai da nota, que vem do balanço. A dívida vai até 2 vezes o patrimônio, e empresa em CCC não emite.
-- Compram os jogadores, os bots e as gestoras. O dono e a gestora que ele administra não compram.
-- Sem caixa para o juro ou o vencimento, a empresa quebra: as fábricas e o estoque são liquidados, e o que render vai para os credores na proporção do que cada um tem a receber, sem sorteio.
-- O dono perde o capital e fica 6 meses sem fundar outra, como no banco e na gestora.
-
-**Plano.** A empresa entra no registro de emissores da renda fixa; o rateio usa o crédito de calote da debênture; a quebra segue `ventures/bankruptcy.py`.
-
-**Aceite:** com R$ 100 mil devidos e R$ 40 mil de liquidação, quem tem R$ 10 mil recebe R$ 4 mil; a compra pelo dono é recusada; a soma do dinheiro fecha; passar do limite de dívida é recusado com o motivo.
-
-<a id="f509"></a>
-**F509 — Ações da empresa na bolsa e assembleia.** Serve N23 e N41.
-
-**Decidido.**
-- O dono abre o capital e emite ações novas para crescer sem dívida. O preço disso é dividir o lucro e, talvez, o comando: em assembleia, os votos trocam o controlador.
-- De fora da sala compram os mesmos investidores do público das gestoras e dos bancos, com o mesmo dinheiro.
-- A ação vale o patrimônio por ação com o prêmio que o banco já usa: duas vezes a distância entre o ROE (o lucro de 12 meses sobre o patrimônio) e a SELIC, até 20% para cima ou para baixo. Patrimônio de R$ 100, ROE de 20% e SELIC de 12% dão R$ 116.
-
-**Plano.** A empresa completa o contrato da parte comum: preço de referência, dividendo pela parcela que o dono distribui e a pauta de trocar o comando. O prêmio de `banks/shares.py` sobe para `ventures/`, com uma definição só.
-
-**Aceite:** os testes da parte comum passam para a empresa listada; o dinheiro de uma emissão entra no caixa no mesmo dia; a troca de comando passa as decisões ao novo dono.
 
 <a id="f510"></a>
 **F510 — Bots que fundam empresas.** Serve N8 e N23.
@@ -433,9 +328,15 @@ Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na 
 | **F498** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 |
 | **F499** | Feature | Telas das debêntures e a nota na página da ação | N41, N15 | D29, D32 | M33 · 5.5 |
 | **F500** | Feature | Telas da empresa e a expansão no lobby | N23, N41, N15 | D31 | M33 · 5.5 |
+| **F501** | Feature | Telas dos contratos entre empresas | N23, N41 | D31 | M33 · 5.5 |
+| **F502** | Feature | Ações, dívida e quebra na tela da empresa | N23, N41 | D31 | M33 · 5.5 |
+| **F503** | Feature | Ranking por setor e conquistas das empresas | N23, N15 | D31 | M33 · 5.5 |
+| **F504** | Feature | Decisão do bot empresário e docs das empresas | N8, N23, N41 | D29, D31 | M33 · 5.5 |
 | **F505** | Manutenção | Base da 5.5: tabelas e migration | N23, N41 | D18, D31 | M33 · 5.5 |
 | **F506** | Feature | Calote da debênture e bots na compra | N41 | D29, D32 | M33 · 5.5 |
 | **F507** | Feature | Contratos de fornecimento entre empresas | N23, N41 | D31 | M33 · 5.5 |
+| **F508** | Feature | Empresa emite debênture e pode quebrar devendo | N23, N41 | D31, D32 | M33 · 5.5 |
+| **F509** | Feature | Ações da empresa na bolsa e assembleia | N23, N41 | D31 | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -637,6 +538,73 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 
 **Frente:** nuvem. Branch `web/company-screens`, a partir de `web/api-types`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
 
+<a id="f501"></a>
+**F501 — Telas dos contratos entre empresas.** Serve N23 e N41.
+
+A aba Contratos da empresa, para a indústria, o varejo e a construtora. A exportadora não tem a aba.
+
+**O que o jogador vê.**
+- Os contratos em vigor: com quem, preço, quantidade, meses que faltam, e quanto ele ganha ou perde hoje perto do preço de mercado.
+- As propostas recebidas, com aceitar e recusar, e as enviadas.
+- Propor: escolher a empresa da sala, o preço dentro da faixa e a quantidade, com a comparação ao fornecedor do computador ("você economiza R$ 1.600 por mês").
+- Romper: o diálogo mostra a multa em reais antes de confirmar.
+- Sem empresa compatível na sala, a tela diz que o fornecedor do computador atende e quanto cobra.
+
+**Como.** Em `frontend/features/companies/`, com o aviso `company_contracts_update:{id}`. A proposta recebida também aparece nas pendências, no molde do convite de assembleia.
+
+**Em aberto:** só a disposição. Foto em 1920 e em 1366×768 no PR.
+
+**Aceite:** testes de propor, aceitar, recusar e romper; preço fora da faixa trava o botão com o motivo.
+
+**Frente:** nuvem. Branch `web/company-contracts`, a partir de `web/company-screens`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f502"></a>
+**F502 — Ações, dívida e quebra na tela da empresa.** Serve N23 e N41.
+
+**O que o jogador vê.**
+- **Aba Ações:** abrir o capital, emitir, recomprar, acionistas e assembleia, com os componentes de `frontend/features/ventures/`, como na aba do banco.
+- **Aba Dívida:** a nota da empresa, quanto deve, quanto ainda pode dever e as debêntures em aberto; emitir, com a prévia do juro por mês e da nota depois da emissão.
+- **Dívida ou sócios:** quem vai captar vê os dois lados na mesma tela: a dívida custa um juro fixo e vence; os sócios ficam com parte do lucro e do voto.
+- **Empresa quebrada:** o que aconteceu, quanto os credores receberam e quando dá para fundar outra.
+
+**Em aberto:** só a disposição. Foto em 1920 e em 1366×768 no PR.
+
+**Aceite:** testes de abrir o capital, emitir dívida no limite e acima dele, e empresa quebrada vista pelo dono e por um credor.
+
+**Frente:** nuvem. Branch `web/company-capital`, a partir de `web/company-screens`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f503"></a>
+**F503 — Ranking por setor e conquistas das empresas.** Serve N23 e N15.
+
+**Ranking.** Um por setor, pela fatia do mercado no último mês, com os concorrentes do computador divididos em nomes fictícios. Função pura em `backend/features/companies/ranking.py`, no molde de `banks/ranking.py`, e o quadro na página da lista.
+
+**Conquistas**, no catálogo e no avaliador (`backend/features/achievements/`), com a categoria da expansão:
+- fundar a primeira empresa;
+- liderar um setor por 12 meses seguidos;
+- fechar no lucro um ano com recessão;
+- quitar uma debênture da própria empresa no vencimento.
+
+**O que fica para a base.** Os valores do enum das conquistas moram no Postgres e entram em "Base da 5.5: tabelas e migration". O PR deste card lista os identificadores escolhidos, e a parte que depende deles fica num commit separado.
+
+**Em aberto:** nomes e ícones das quatro. O PR usa a sugestão de quem implementar, com ícones de biblioteca que não se repetem no catálogo.
+
+**Aceite:** as fatias de cada setor somam 100%; cada conquista sai no caso exato e não sai logo abaixo dele; a página do catálogo na docs com as contagens novas.
+
+**Frente:** nuvem. Branch `web/company-ranking`, a partir de `web/company-engine`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f504"></a>
+**F504 — Decisão do bot empresário e as empresas na documentação.** Serve N8, N23 e N41.
+
+**O bot.** A decisão do mês como função pura, em `backend/features/companies/manager.py`, no molde de `banks/banker.py`: recebe o balanço, o mês fechado e o setor, e devolve o plano, abrir ou fechar fábrica, emitir dívida e abrir o capital. Três estilos: o que briga por preço, o que aposta em qualidade e o cauteloso. Segura caixa quando o setor piora, produz menos quando o estoque sobe e só abre fábrica com a atual cheia. Num contrato de fornecimento, aceita o que sai melhor que o fornecedor do computador.
+
+**Calibração** pelo script da conta da empresa, com os três estilos no mesmo setor e os futuros de conferência separados dos de ajuste.
+
+**Docs:** `docs/docs/como-funciona/empresas.md` (preço, custo, estoque, lucro e caixa, dívida ou sócios, com exemplos em reais, fonte e data-base) e `docs/docs/como-usar/empresas.md` (fundar, operar, contratos, captar, quebrar). A regra que existe só para equilibrar o jogo fica numa seção própria.
+
+**Aceite:** nos futuros de conferência, a empresa do bot rende de 15% a 25% ao ano em economia normal e sobrevive à maioria das recessões, com o tamanho da amostra registrado; nenhum estilo vence os outros dois em mais de 60% dos futuros; `pnpm --dir docs build` passa.
+
+**Frente:** nuvem. Branch `web/company-manager`, a partir de `web/company-engine`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
 <a id="f505"></a>
 **F505 — Base da 5.5: tabelas e migration.** Serve N23 e N41.
 
@@ -676,6 +644,33 @@ A indústria de um amigo pode abastecer o varejo ou a construtora de outro, e um
 **Plano.** O contrato vive no livro da empresa, com a conta de `companies/supply.py`; a proposta entra nas pendências de quem recebe; as indústrias fecham o mês antes dos compradores, para a entrega do mês já contar.
 
 **Aceite:** a soma do dinheiro entre as duas empresas fecha em entrega, falta, rompimento e quebra; proposta fora da faixa de preço é recusada; fechar e abrir a partida no meio do contrato dá o mesmo resultado.
+
+<a id="f508"></a>
+**F508 — Empresa emite debênture e pode quebrar devendo.** Serve N23 e N41.
+
+A outra forma de crescer: dever, em vez de dividir a empresa.
+
+**Decidido.**
+- O dono escolhe o volume e o prazo, de 2 a 5 anos; o adicional sobre o CDI sai da nota, que vem do balanço. A dívida vai até 2 vezes o patrimônio, e empresa em CCC não emite.
+- Compram os jogadores, os bots e as gestoras. O dono e a gestora que ele administra não compram.
+- Sem caixa para o juro ou o vencimento, a empresa quebra: as fábricas e o estoque são liquidados, e o que render vai para os credores na proporção do que cada um tem a receber, sem sorteio.
+- O dono perde o capital e fica 6 meses sem fundar outra, como no banco e na gestora.
+
+**Plano.** A empresa entra no registro de emissores da renda fixa; o rateio usa o crédito de calote da debênture; a quebra segue `ventures/bankruptcy.py`.
+
+**Aceite:** com R$ 100 mil devidos e R$ 40 mil de liquidação, quem tem R$ 10 mil recebe R$ 4 mil; a compra pelo dono é recusada; a soma do dinheiro fecha; passar do limite de dívida é recusado com o motivo.
+
+<a id="f509"></a>
+**F509 — Ações da empresa na bolsa e assembleia.** Serve N23 e N41.
+
+**Decidido.**
+- O dono abre o capital e emite ações novas para crescer sem dívida. O preço disso é dividir o lucro e, talvez, o comando: em assembleia, os votos trocam o controlador.
+- De fora da sala compram os mesmos investidores do público das gestoras e dos bancos, com o mesmo dinheiro.
+- A ação vale o patrimônio por ação com o prêmio que o banco já usa: duas vezes a distância entre o ROE (o lucro de 12 meses sobre o patrimônio) e a SELIC, até 20% para cima ou para baixo. Patrimônio de R$ 100, ROE de 20% e SELIC de 12% dão R$ 116.
+
+**Plano.** A empresa completa o contrato da parte comum: preço de referência, dividendo pela parcela que o dono distribui e a pauta de trocar o comando. O prêmio de `banks/shares.py` sobe para `ventures/`, com uma definição só.
+
+**Aceite:** os testes da parte comum passam para a empresa listada; o dinheiro de uma emissão entra no caixa no mesmo dia; a troca de comando passa as decisões ao novo dono.
 
 ---
 
