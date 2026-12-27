@@ -133,6 +133,19 @@ A empresa vende um título que rende o CDI mais um adicional e vence em 2 a 5 an
 
 Com menos de 12 meses de vida, a nota sai da dívida sobre o patrimônio: até 0,25, A; até 0,5, BBB; até 1, BB; acima, B. Sem dívida, conta a que ela está para emitir. Empresa em CCC não emite.
 
+A emissão fica à venda até o fim do mês. A sala compra primeiro; no fechamento de cada pregão, os **investidores de fora da sala** levam a parte deles do que a sala deixou, em passos iguais até o último pregão do mês. A parte sai da nota com que a emissão nasceu:
+
+| Nota | Parte do que a sala deixou |
+| --- | --- |
+| AAA | 95% |
+| AA | 85% |
+| A | 70% |
+| BBB | 50% |
+| BB | 30% |
+| B | 10% |
+
+Ex.: emissão de R$ 20.000 com nota A e R$ 5.000 vendidos à sala: os investidores levam até R$ 10.500 no mês. Cada compra deles é de pelo menos R$ 1.000, a compra mínima da debênture. O dinheiro é o mesmo bolso que compra as ações das empresas e as cotas das gestoras: o que vai para a dívida não vai para elas, e o que a empresa paga no vencimento, ou o que a quebra reparte a eles como credores, volta para o bolso.
+
 O adicional se compõe com o CDI:
 
 $$
@@ -223,6 +236,7 @@ Estes números não vêm da vida real. Eles existem para o mercado ter tamanho, 
 | Fábrica | 40% do capital mínimo, fatura por mês de 25% a 46% do que custou | A empresa cuidadosa rende perto de 20% ao ano |
 | Gasto de partida com qualidade do bot | 220% da referência no varejo e na construtora, 60% na exportadora, 120% na indústria | Os três estilos se equilibram no mesmo setor |
 | Bot só baixa o preço para encher a fábrica na exportadora | onde o preço pesa 6 | A unidade a mais só paga a baixa onde o preço decide a compra |
+| Investidores de fora compram a debênture | de 95% (AAA) a 10% (B) do que a sala deixou, até o fim do mês | A empresa de uma sala pequena capta, e a nota pesa no quanto |
 
 ## Valores em vigor
 
