@@ -742,7 +742,7 @@ def test_the_venture_tables_migration_moves_the_fund_data_and_brings_it_back(
     }
     assert [len(rows) for rows in history.values()] == [4, 2, 2, 2, 1, 5, 1]
 
-    command.upgrade(config, "e6b1a4c97f30")
+    command.upgrade(config, "head")
 
     assert _rows(scratch_url, "ventures", "id") == [
         {column: fund[column] for column in _VENTURE_COLUMNS} for fund in funds
@@ -785,3 +785,86 @@ def test_the_venture_tables_migration_moves_the_fund_data_and_brings_it_back(
     assert _rows(scratch_url, "funds", "id") == funds
     for table, _, order in _FUND_HISTORY:
         assert _rows(scratch_url, table, order) == history[table], table
+
+
+# O banco da Ana, com a ação dele na carteira do Beto, o extrato dos dois lados e a manchete
+_BANK_MATCH: tuple[str, ...] = (
+    'UPDATE simulations SET rules = \'{"bank_enabled": true, "bot_banks": 2}\'::jsonb',
+    "INSERT INTO players (simulation_id, kind, client_id, starting_cash)"
+    " SELECT id, 'BANK', gen_random_uuid(), 0 FROM simulations",
+    "INSERT INTO stocks (ticker, name, asset_class, currency, origin, simulation_id)"
+    " SELECT 'CCCC3', 'CCCC3', 'BANK', 'BRL', 'DOMESTIC', id FROM simulations",
+    "INSERT INTO ventures (id, simulation_id, kind, stock_id, founder_player_id,"
+    " manager_player_id, quotas)"
+    " SELECT b.id, b.simulation_id, 'BANK', k.id, h.id, h.id, 1000"
+    " FROM players b, stocks k, players h"
+    " WHERE b.kind = 'BANK' AND k.ticker = 'CCCC3' AND h.color = 'chart-1'",
+    "INSERT INTO banks (id, simulation_id, kind, plan, state)"
+    " SELECT id, simulation_id, 'BANK', '{}'::jsonb, '{}'::jsonb FROM ventures"
+    " WHERE kind = 'BANK'",
+    "INSERT INTO event_cashflow (simulation_id, player_id, event_type, amount, event_date,"
+    " stock_id, quantity)"
+    " SELECT p.simulation_id, p.id, 'BANK_SUBSCRIPTION', 500, DATE '2026-03-02', k.id, 50"
+    " FROM players p, stocks k WHERE p.color = 'chart-2' AND k.ticker = 'CCCC3'",
+    "INSERT INTO event_cashflow (simulation_id, player_id, event_type, amount, event_date)"
+    " SELECT simulation_id, id, 'BANK_FGC_PAYMENT', 300, DATE '2026-03-03'"
+    " FROM players WHERE color = 'chart-2'",
+    "INSERT INTO event_cashflow (simulation_id, player_id, event_type, amount, event_date)"
+    " SELECT simulation_id, id, 'BANK_TAX', 40, DATE '2026-03-03'"
+    " FROM players WHERE kind = 'BANK'",
+    "INSERT INTO news (simulation_id, news_date, news_type, headline, party_abbrs)"
+    " SELECT id, DATE '2026-03-03', 'BANK_RISK', 'Banco em risco', '{}' FROM simulations",
+    "INSERT INTO snapshots (simulation_id, player_id, snapshot_date, total_cash,"
+    " total_contribution, total_debt, total_fixed, equity_stock, equity_bank)"
+    " SELECT simulation_id, id, DATE '2026-03-03', 100, 0, 0, 0, 200, 500"
+    " FROM players WHERE color = 'chart-2'",
+)
+
+
+def test_the_bank_goes_down_and_leaves_the_cash_and_the_wealth_of_the_other_players(
+    scratch_url: URL,
+) -> None:
+    """A conta do banco sai com o que é dela; a ação dele vira ação comum, e o caixa e o
+    patrimônio de quem a comprou seguem iguais no schema antigo."""
+    config = alembic_config(scratch_url.render_as_string(hide_password=False))
+    command.upgrade(config, "c3a9f1d72b84")
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        for statement in _FUND_MATCH:
+            connection.execute(text(statement))
+    funds = _rows(scratch_url, "funds", "id")
+
+    command.upgrade(config, "head")
+    with engine.begin() as connection:
+        for statement in _BANK_MATCH:
+            connection.execute(text(statement))
+    engine.dispose()
+
+    command.downgrade(config, "c3a9f1d72b84")
+
+    assert _rows(scratch_url, "funds", "id") == funds
+    assert (
+        _scalar(scratch_url, "SELECT string_agg(DISTINCT kind::text, ',') FROM players")
+        == "FUND,HUMAN"
+    )
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT string_agg(concat_ws(':', event_type, amount::int, stock_id, quantity),"
+            " ',' ORDER BY id) FROM event_cashflow",
+        )
+        == "DEBUG_WITHDRAW:500,DEBUG_DEPOSIT:300"
+    )
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT asset_class::text FROM stocks WHERE ticker = 'CCCC3'",
+        )
+        == "STOCK"
+    )
+    assert _scalar(scratch_url, "SELECT total_networth::int FROM snapshots") == 800
+    assert _scalar(scratch_url, "SELECT rules::text FROM simulations") == "{}"
+    assert _scalar(scratch_url, "SELECT count(*) FROM news") == 0
+
+    # A partida que voltou à versão antiga sobe de novo
+    command.upgrade(config, "head")
