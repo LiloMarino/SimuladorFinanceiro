@@ -3,7 +3,7 @@ import type { CompanyPanel } from "@/types";
 import { idleFactories, upcomingPlan } from "./company-plan";
 
 /** Abaixo disto, o caixa vira aviso. */
-export const LOW_CASH_MONTHS = 3;
+const LOW_CASH_MONTHS = 3;
 
 type CompanyAlert = { key: "cash" | "idle"; title: string; detail: string };
 
@@ -17,7 +17,8 @@ export function companyAlerts(panel: CompanyPanel): CompanyAlert[] {
     alerts.push({
       key: "cash",
       title: `O caixa paga ${shown} ${shown === "1,0" ? "mês" : "meses"} no ritmo de agora.`,
-      detail: "Sem caixa, a empresa não compra o material e para de produzir. Um aporte ou um plano mais enxuto dão fôlego.",
+      detail:
+        "Sem caixa, a empresa não compra o material e para de produzir. Um aporte ou um plano mais enxuto dão fôlego.",
     });
   }
   const idle = idleFactories(panel, upcomingPlan(panel).production);

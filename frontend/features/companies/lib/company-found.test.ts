@@ -22,7 +22,9 @@ describe("fundar a empresa", () => {
   });
 
   it("recusa o capital abaixo do mínimo da sala ou acima do caixa", () => {
-    expect(foundBlock({ ...ready, capitalText: "99.999,99" })?.reason).toBe("O mínimo desta sala é R$ 100.000,00.");
+    expect(foundBlock({ ...ready, capitalText: "99.999,99" })?.reason).toBe(
+      "O mínimo desta sala é R$\u00a0100.000,00.",
+    );
     expect(foundBlock({ ...ready, capitalText: "150.000,01" })?.reason).toBe("Passa do seu caixa.");
   });
 });

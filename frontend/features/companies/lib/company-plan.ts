@@ -49,7 +49,7 @@ export function planChanged(fields: PlanFields, plan: CompanyPlan): boolean {
 export const upcomingPlan = (panel: CompanyPanel) => panel.next_plan ?? panel.plan;
 
 /** As fábricas que já produzem. */
-export const readyFactories = (panel: CompanyPanel) => panel.factories.filter((factory) => factory.ready);
+const readyFactories = (panel: CompanyPanel) => panel.factories.filter((factory) => factory.ready);
 
 /** Quantas unidades por mês as fábricas prontas fazem. */
 export const capacityOf = (panel: CompanyPanel) => readyFactories(panel).length * panel.sector_info.factory_capacity;

@@ -19,7 +19,7 @@ export function SectorCard({ sector }: { sector: CompanySectorInfo }) {
         <KeyValueRow
           label="Procura contra a normal"
           value={displayPercent(sector.demand_factor, 0)}
-          valueClassName={Number(sector.demand_factor) < 1 ? "font-mono text-destructive" : undefined}
+          valueClassName={Number(sector.demand_factor) < 1 ? "font-mono text-destructive" : ""}
         />
         <KeyValueRow label="O setor vende por mês" value={`${displayNumber(sector.market_units, 0)} unidades`} />
         <KeyValueRow label="Preço médio" value={displayMoney(sector.average_price)} />
