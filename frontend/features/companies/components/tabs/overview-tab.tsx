@@ -119,8 +119,11 @@ export function OverviewTab({ panel, lockReason }: OverviewTabProps) {
                     </Button>
                   </DisabledHint>
                   {panel.months_of_cash !== null && (
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <MetricLabel metric={MONTHS_OF_CASH} />: {MONTHS_OF_CASH.format(panel.months_of_cash)}
+                    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <MetricLabel metric={MONTHS_OF_CASH} />
+                      <b className="font-mono font-semibold text-foreground">
+                        {MONTHS_OF_CASH.format(panel.months_of_cash)}
+                      </b>
                     </span>
                   )}
                 </div>
