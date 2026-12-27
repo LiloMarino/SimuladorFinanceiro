@@ -53,6 +53,12 @@ from scripts.company_prototype import (
 WORKERS = 6
 
 
+def start(economy: str, database: str) -> None:
+    """Prepara o processo: o gerador lê a história do banco de dados escolhido."""
+    if economy == "gerador":
+        start_worker(database)
+
+
 def generated_future(seed: int, group: str) -> Future:
     """O futuro do gerador do jogo, o mesmo dos bancos, com o dólar do jogo: a última PTAX
     guardada andando pela diferença entre o IPCA e a inflação dos EUA."""
@@ -85,13 +91,9 @@ def main(argv: list[str]) -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # pyright: ignore[reportAttributeAccessIssue]
     started = time.monotonic()
     make = synthetic_future if args.economia == "sintetica" else generated_future
-    initializer = None
-    initargs: tuple[str, ...] = ()
-    if args.economia == "gerador":
-        start_worker(args.database)
-        initializer, initargs = start_worker, (args.database,)
+    start(args.economia, args.database)
     with ProcessPoolExecutor(
-        max_workers=WORKERS, initializer=initializer, initargs=initargs
+        max_workers=WORKERS, initializer=start, initargs=(args.economia, args.database)
     ) as pool:
         futures = [
             future
