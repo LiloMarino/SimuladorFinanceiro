@@ -54,7 +54,7 @@ export function BankBuybackDialog({ open, onOpenChange, shares }: BankBuybackDia
           <KeyValueRow
             label={<MetricLabel metric={BASEL} />}
             value={
-              valid && preview
+              valid && preview?.basel
                 ? `${baselText(preview.basel)} → ${baselText(preview.basel_after)}`
                 : baselText(shares.basel)
             }

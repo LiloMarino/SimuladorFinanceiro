@@ -40,7 +40,9 @@ export function BankIssuanceDialog({ open, onOpenChange, shares }: BankIssuanceD
         <>
           <KeyValueRow
             label={<MetricLabel metric={BASEL} />}
-            value={shown ? `${baselText(shown.basel)} → ${baselText(shown.basel_after)}` : baselText(shares.basel)}
+            value={
+              shown?.basel ? `${baselText(shown.basel)} → ${baselText(shown.basel_after)}` : baselText(shares.basel)
+            }
           />
           {shown && (
             <KeyValueRow

@@ -72,6 +72,8 @@ export function BuybackDialog({
   const settled = preview !== undefined && quantity.deferred === quantity.value && price.deferred === price.value;
   const ready = valid && settled && !tooMany && !blocked;
   const premium = preview ? Number(preview.premium) : 0;
+  // A projeção do controle supõe que quem recompra guarda as suas: vale enquanto elas cabem no total que fica
+  const controlKnown = preview !== undefined && Number(preview.share_after) <= 1;
 
   const submit = () => {
     if (ready && !pending) onSubmit(quantity.value, price.value);
@@ -144,20 +146,24 @@ export function BuybackDialog({
                   note={`${premium > 0 ? "Ágio" : "Deságio"} de ${displayPercent(Math.abs(premium), 1)} sobre o patrimônio`}
                 />
                 {rows}
-                <KeyValueRow
-                  label="Seu controle"
-                  value={`${displayPercent(preview.share_now, 1)} → ${displayPercent(preview.share_after, 1)}`}
-                  note={`De ${displayQuantity(preview.total_after)} ${units}`}
-                />
+                {controlKnown && (
+                  <KeyValueRow
+                    label="Seu controle"
+                    value={`${displayPercent(preview.share_now, 1)} → ${displayPercent(preview.share_after, 1)}`}
+                    note={`De ${displayQuantity(preview.total_after)} ${units}`}
+                  />
+                )}
               </div>
               {alert}
-              <ControlNotice
-                keepsControl={preview.keeps_control_after}
-                title={preview.keeps_control_after ? "Você mantém o controle" : "Você perde o controle"}
-              >
-                Sem as {units} recompradas, a sua parte vai de {displayPercent(preview.share_now, 1)} para{" "}
-                {displayPercent(preview.share_after, 1)} das {displayQuantity(preview.total_after)} {units}.
-              </ControlNotice>
+              {controlKnown && (
+                <ControlNotice
+                  keepsControl={preview.keeps_control_after}
+                  title={preview.keeps_control_after ? "Você mantém o controle" : "Você perde o controle"}
+                >
+                  Sem as {units} recompradas, a sua parte vai de {displayPercent(preview.share_now, 1)} para{" "}
+                  {displayPercent(preview.share_after, 1)} das {displayQuantity(preview.total_after)} {units}.
+                </ControlNotice>
+              )}
             </>
           )}
         </DialogBody>

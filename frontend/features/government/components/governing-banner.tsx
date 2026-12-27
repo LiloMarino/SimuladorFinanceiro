@@ -11,6 +11,8 @@ export function GoverningBanner() {
   const governing = !!status?.is_president && !!status.frozen_until;
   const ownBank = useOwnBank({ enabled: governing && !!simulation?.simulation?.bank_enabled });
   if (!status?.is_president || !status.frozen_until) return null;
+  // Sem Vida e profissão o cargo não paga salário
+  const salary = Number(status.monthly_salary);
 
   return (
     <div className="flex items-center gap-2.5 border-t border-warning-soft bg-warning-soft px-7 py-2 text-[13px]">
@@ -19,7 +21,7 @@ export function GoverningBanner() {
       <span className="text-muted-foreground">
         Comprar e vender ficam bloqueados; a sala vê o que você tem.
         {ownBank && " Seu banco segue sozinho com o último plano."}
-        {status.monthly_salary !== null && ` O cargo paga ${displayMoneyWhole(status.monthly_salary)} por mês.`}
+        {salary > 0 && ` O cargo paga ${displayMoneyWhole(salary)} por mês.`}
       </span>
     </div>
   );

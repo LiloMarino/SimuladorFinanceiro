@@ -100,8 +100,8 @@ describe("painel do banco de quem governa", () => {
   it("avisa até quando o banco segue sozinho e quando as decisões voltam, com os números à vista", () => {
     const html = render(frozen, "overview");
 
-    expect(html).toContain("o banco segue sozinho com o último plano até 31/12.");
-    expect(html).toContain("As decisões voltam em 01/01.");
+    expect(html).toContain("o banco segue sozinho com o último plano até 31/12/2015.");
+    expect(html).toContain("As decisões voltam em 01/01/2016.");
     expect(html).toContain("Patrimônio");
     expect(buttonTag(html, "Aportar dinheiro")).toContain("disabled");
   });

@@ -54,7 +54,7 @@ export function BankOfferDialog({ open, onOpenChange, shares }: BankOfferDialogP
           <KeyValueRow
             label={<MetricLabel metric={BASEL} />}
             value={
-              shown
+              shown?.basel
                 ? `${baselText(shown.basel)} → ${baselText(shown.basel_on_opening)} na abertura → ${baselText(shown.basel_after)}`
                 : baselText(shares.basel)
             }
