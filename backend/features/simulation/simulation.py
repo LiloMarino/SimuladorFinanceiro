@@ -3217,10 +3217,11 @@ class Simulation:
 
     @synchronized
     def debug_unban_fund(self, player: PlayerDTO) -> None:
-        """Encerra a quarentena de 6 meses de quem perdeu a gestora."""
-        if self._funds is None:
-            raise ConflictError("Esta partida não usa gestoras.")
-        if self._funds.founding_blocked_until(player.id) is None:
+        """Encerra a quarentena de 6 meses de quem perdeu a gestora ou o banco."""
+        books = [book for book in (self._funds, self._banks) if book is not None]
+        if not books:
+            raise ConflictError("Esta partida não usa gestoras nem bancos.")
+        if all(book.founding_blocked_until(player.id) is None for book in books):
             raise ConflictError(
                 f"{player.nickname} não está em quarentena para fundar."
             )

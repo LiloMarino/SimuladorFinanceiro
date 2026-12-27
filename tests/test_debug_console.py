@@ -709,10 +709,10 @@ def test_reset_achievements_lets_the_same_one_come_out_again_in_the_match(table,
     assert [a["code"] for a in payload["achievements"]] == ["networth_100k"]
 
 
-# unban_fund e a partida sem gestoras
+# unban_fund e a partida sem gestoras nem bancos
 
 
-def test_unban_fund_refuses_a_match_without_funds(table):
+def test_unban_fund_refuses_a_match_without_funds_and_banks(table):
     sim, *_ = table
 
     with pytest.raises(ConflictError, match="gestoras"):

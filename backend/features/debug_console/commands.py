@@ -139,7 +139,7 @@ def _reset_achievements(
 
 def _unban_fund(context: ConsoleContext, player: PlayerDTO) -> str:
     context.simulation.debug_unban_fund(player)
-    return f"{player.nickname} já pode fundar uma gestora."
+    return f"{player.nickname} já pode fundar de novo."
 
 
 _PLAYER = Argument("jogador", ArgumentKind.PLAYER, "apelido do jogador na sala")
@@ -264,7 +264,7 @@ COMMANDS: dict[str, Command] = {
         ),
         Command(
             "unban_fund",
-            "encerra a quarentena de 6 meses para fundar gestora",
+            "encerra a quarentena de 6 meses para fundar gestora ou banco",
             (_PLAYER,),
             _unban_fund,
         ),

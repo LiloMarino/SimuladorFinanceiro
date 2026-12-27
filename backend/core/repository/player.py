@@ -373,7 +373,7 @@ class PlayerRepository:
     def founding_ban_lifted_on(
         self, session: Session, simulation_id: int, player_id: int
     ) -> date | None:
-        """O dia em que a quarentena de fundar gestora foi encerrada à mão; nulo quando nunca foi."""
+        """O dia em que a quarentena de fundar gestora ou banco foi encerrada à mão; nulo quando nunca foi."""
         return session.execute(
             select(Players.founding_ban_lifted_on).where(
                 Players.simulation_id == simulation_id,

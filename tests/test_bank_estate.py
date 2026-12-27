@@ -23,6 +23,7 @@ from backend.core.enum import (
     CashflowEventType,
     CreditGrade,
 )
+from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.money import CENT
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
@@ -460,3 +461,15 @@ def test_closing_while_waiting_and_on_the_payday_pays_once(room):
     assert book(sim).broken_banks() == []
     assert not sim.get_fixed_positions(beto.client_id)
     assert cash(sim, bank.account.client_id) == 0
+
+
+def test_the_debug_console_lifts_the_ban_of_who_lost_the_bank(room):
+    sim, ana, _, _, bank = room
+    fail(sim, bank)
+    assert book(sim).founding_blocked_until(ana.id) is not None
+
+    sim.debug_unban_fund(ana)
+
+    assert book(sim).founding_blocked_until(ana.id) is None
+    with pytest.raises(ConflictError, match="quarentena"):
+        sim.debug_unban_fund(ana)
