@@ -38,12 +38,11 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
-| [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,6 +80,7 @@
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | — | — | ✅ |
 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 | — | — | — | ✅ |
 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 | — | — | — | ✅ |
+| [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | — | — | ✅ |
 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | — | — | ✅ |
 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | — | — | ✅ |
 
@@ -98,14 +98,14 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 6/9 concluídos
+> **Progresso:** 7/9 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | — | ✅ Concluído |
 | 2 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | — | ✅ Concluído |
 | 3 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | — | ✅ Concluído |
-| 4 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | [F453](#f453) | ⏳ Pendente |
+| 4 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | — | ✅ Concluído |
 | 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | — | ✅ Concluído |
 | 6 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | — | ✅ Concluído |
 | 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | [F485](#f485), [F453](#f453), [F486](#f486) | ⏳ Pendente |
@@ -149,7 +149,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 · 4º | 1 | Médio | Bom | ⏳ |
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 · 7º | 1 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
@@ -166,7 +165,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
 | **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 | [F485](#f485), [F453](#f453), [F486](#f486) | Médio | Médio | Alto | Bom |
 | **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | Médio | Médio | Médio | Bom |
 
@@ -208,22 +206,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f487"></a>
-**F487 — Empréstimo do banco de um jogador aos amigos.** Serve N23.
-
-**Como é hoje.** O empréstimo cria o dinheiro sem credor (`receive_loan` em `simulation_engine.py`), e `loans` só guarda quem deve.
-
-**Decidido.**
-- A tela de Crédito mostra a oferta de hoje e a de cada banco, lado a lado, e quem pede escolhe.
-- O dono define um desconto sobre a taxa da nota, até o piso de SELIC mais 2 pontos.
-- O dinheiro sai do banco; parcela, multa e mora voltam para ele. O limite pelo patrimônio e pela nota continua o mesmo, somando todas as dívidas.
-- Cada pessoa pega no máximo 25% do capital do banco. O banco não empresta ao dono, à gestora que ele administra nem à equipe dele.
-- Parcela vencida há mais de 90 dias vira perda no balanço do banco. A dívida continua, e o que for pago depois volta como resultado.
-
-**Plano.** `loans` ganha o credor, vazio no empréstimo comum; a cotação devolve uma oferta por credor; a cobrança credita o banco; o balanço do banco soma o que tem a receber; a página Crédito compara as ofertas.
-
-**Aceite:** a soma do dinheiro dos dois lados fecha em contratar, pagar, atrasar, amortizar e quitar; o empréstimo ao dono e à gestora dele é recusado; os empréstimos das partidas salvas seguem iguais.
 
 <a id="f489"></a>
 **F489 — Ações do banco na bolsa e assembleia.** Serve N23.
@@ -337,6 +319,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 |
 | **F485** | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | N23 | D31 | M32 · 5.4 |
 | **F486** | Feature | Quebra de banco, corrida para sacar e FGC | N23, N41 | D29, D31 | M32 · 5.4 |
+| **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 |
 | **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 |
 | **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 |
 
@@ -423,6 +406,22 @@ Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `
 **Plano.** O saque diário e o prazo no fechamento do pregão; a liquidação pela parte comum das entidades de jogador; o pagamento do FGC gravado com a data; o aviso na tela de quem tem título do banco e na manchete do jornal; a docs com a Lei 6.024/1974 e o regulamento do FGC.
 
 **Aceite:** os dois degraus disparam nos limites exatos; o exemplo de R$ 400 mil paga R$ 310 mil; fechar e abrir a partida no meio da corrida ou da espera do FGC dá o mesmo resultado.
+
+<a id="f487"></a>
+**F487 — Empréstimo do banco de um jogador aos amigos.** Serve N23.
+
+**Como é hoje.** O empréstimo cria o dinheiro sem credor (`receive_loan` em `simulation_engine.py`), e `loans` só guarda quem deve.
+
+**Decidido.**
+- A tela de Crédito mostra a oferta de hoje e a de cada banco, lado a lado, e quem pede escolhe.
+- O dono define um desconto sobre a taxa da nota, até o piso de SELIC mais 2 pontos.
+- O dinheiro sai do banco; parcela, multa e mora voltam para ele. O limite pelo patrimônio e pela nota continua o mesmo, somando todas as dívidas.
+- Cada pessoa pega no máximo 25% do capital do banco. O banco não empresta ao dono, à gestora que ele administra nem à equipe dele.
+- Parcela vencida há mais de 90 dias vira perda no balanço do banco. A dívida continua, e o que for pago depois volta como resultado.
+
+**Plano.** `loans` ganha o credor, vazio no empréstimo comum; a cotação devolve uma oferta por credor; a cobrança credita o banco; o balanço do banco soma o que tem a receber; a página Crédito compara as ofertas.
+
+**Aceite:** a soma do dinheiro dos dois lados fecha em contratar, pagar, atrasar, amortizar e quitar; o empréstimo ao dono e à gestora dele é recusado; os empréstimos das partidas salvas seguem iguais.
 
 <a id="f488"></a>
 **F488 — Ranking dos bancos com os bancões e conquistas da expansão.** Serve N23 e N15.
