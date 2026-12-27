@@ -43,7 +43,7 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 | — | Médio | Alto | ⏳ |
+| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 | — | Baixo | Alto | ⏳ |
 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
 
 <details>
@@ -176,7 +176,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 · 18º | 1 | Médio | Alto | ⏳ |
+| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 · 18º | 1 | Baixo | Alto | ⏳ |
 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 · 20º | 0 | Médio | Alto | ⏳ |
 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 · 21º | 0 | Médio | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
@@ -201,7 +201,7 @@
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 | **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504), [F514](#f514) | Médio | Baixo | Alto | Alto |
 | **F513** | Feature | Investidores de fora compram a dívida da empresa | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Médio | Alto | Alto |
-| **F514** | Melhoria | Bot empresário recalibrado | N8, N23 | D31 | M33 · 5.5 | [F504](#f504) | Médio | Baixo | Alto | Alto |
+| **F514** | Melhoria | Bot empresário recalibrado | N8, N23 | D31 | M33 · 5.5 | [F504](#f504) | Baixo | Baixo | Alto | Alto |
 | **F515** | Melhoria | Acabamento da dívida das empresas | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Baixo | Médio | Médio |
 
 <a id="f176"></a>
@@ -284,24 +284,13 @@ A debênture paga o que captou e todo o juro no vencimento: `debt_due`, em `comp
 <a id="f514"></a>
 **F514 — Bot empresário recalibrado.** Serve N8 e N23.
 
-Os três estilos do bot foram ajustados com a primeira tabela de preços dos setores. A tabela atual, em `backend/features/companies/rules.py`, tem unidade mais barata, fábrica que produz mais, folha maior e pontos neutros novos, e um estilo passou a vencer quase sempre em alguns setores.
+Os três estilos do bot foram ajustados com a primeira tabela de preços dos setores. Com a atual, em `backend/features/companies/rules.py`, `test_three_bot_styles_run_ten_years_in_the_same_sector` falha: na economia sintética, um dos bots quebra antes dos 10 anos.
 
-**Medido com os três estilos juntos, 60 futuros de conferência na economia do jogo:**
+**Decidido.** A expansão ainda é um protótipo, e as regras vão mudar quando for jogada. Este card só deixa o bot funcionando: decisões coerentes com os preços atuais e o teste verde. O equilíbrio fino entre os três estilos espera as regras assentarem.
 
-| Setor | Retorno no ano normal | Quem termina na frente: preço, qualidade, cauteloso |
-| --- | --- | --- |
-| Varejo | 19% a 23% | 28%, 32%, 40% |
-| Construtora | 19% a 26% | 5%, 60%, 35% |
-| Exportadora | 6% a 23% | 98%, 2%, 0% |
-| Indústria | 15% a 21% | 72%, 22%, 7% |
+**Plano.** Um ajuste simples no bot ou nos parâmetros da economia sintética, que devem acompanhar os pontos neutros atuais dos setores. A tabela dos setores fica como está. Em `docs/docs/como-funciona/empresas.md`, a seção "Como os estilos se saem" sai até haver medida nova.
 
-O retorno está na meta, e nesses futuros os bots quase não quebram. O problema é o equilíbrio na exportadora e na indústria. Na economia sintética, a indústria também quebra em cerca de um quarto das recessões, e é isso que derruba `test_three_bot_styles_run_ten_years_in_the_same_sector`, o único teste vermelho da branch.
-
-**Plano.** Mexer nos estilos e no `SECTOR_QUALITY` de `backend/features/companies/manager.py`, e deixar a tabela dos setores como está. Os parâmetros da economia sintética acompanham os pontos neutros atuais. Atualizar em `docs/docs/como-funciona/empresas.md` a tabela dos três estilos, a de como eles se saem e o gasto de partida com qualidade.
-
-A economia do jogo lê o histórico do banco de dados. Sem ele, o ajuste sai na sintética, e a conferência na do jogo fica para a revisão do PR.
-
-**Aceite:** nenhum estilo termina na frente em mais de 60% dos futuros de conferência em nenhum setor; retorno de 15% a 25% em ano normal; a maioria das recessões atravessada sem quebrar; `pnpm run check` verde.
+**Aceite:** o bot toca a empresa por 10 anos sem decisão absurda (preço abaixo do custo, fábrica parada sem motivo, dívida que ele não paga) e `pnpm run check` verde.
 
 **Frente:** nuvem. Branch `web/company-manager-tuning`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
 
@@ -314,7 +303,6 @@ A dívida da empresa já emite, rende, vence e quebra com o pagamento aos credor
 - **Recompra de ações.** O caixa que a recompra pode gastar (`buyback_room`, em `backend/features/companies/book.py`) passa a descontar também a debênture que vence até o próximo fechamento, com o juro dela.
 - **Aviso do vencimento.** A empresa paga no pregão do vencimento, com o caixa que tem. No primeiro pregão do mês, isso vem antes de entrar o faturamento do mês que fechou. A aba Dívida mostra a data, o valor a pagar e quanto falta no caixa.
 - **Docs das debêntures.** `docs/docs/como-funciona/debentures.md` e `docs/docs/como-usar/debentures.md` ganham a dívida da empresa de jogador: o juro que se soma até o vencimento, a revenda, o teto de 2 vezes o patrimônio e o pagamento aos credores no dia da quebra.
-- **Contrato entre dois amigos.** Repetir em `scripts/calibrate_companies.py` a medida do ganho somado de uma indústria e um varejo combinados, com a regra atual do comprador sem caixa. A meta é até 1 vez a margem do fornecedor do computador.
 - **Peças comuns.** `cash-field.tsx` e o seletor de ticker, hoje em `frontend/features/banks/` e usados também por empresas, sobem para o ancestral comum. Vai num commit próprio.
 
 **Aceite:** a conquista sai no pagamento e não sai na quebra; a recompra nunca deixa a empresa sem caixa para a debênture do mês; `pnpm run check` e `pnpm --dir docs build` verdes.
