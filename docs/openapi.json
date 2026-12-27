@@ -27943,6 +27943,13 @@
             "title": "Bank Enabled",
             "default": false
           },
+          "bot_banks": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Banks",
+            "default": 0
+          },
           "life_enabled": {
             "type": "boolean",
             "title": "Life Enabled",
@@ -55557,6 +55564,13 @@
             "title": "Bank Enabled",
             "default": false
           },
+          "bot_banks": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Banks",
+            "default": 0
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -55731,6 +55745,7 @@
           "government_enabled",
           "funds_enabled",
           "bank_enabled",
+          "bot_banks",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -56944,6 +56959,13 @@
             "title": "Bank Enabled",
             "default": false
           },
+          "bot_banks": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Banks",
+            "default": 0
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -57045,6 +57067,7 @@
           "government_enabled",
           "funds_enabled",
           "bank_enabled",
+          "bot_banks",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -57332,6 +57355,13 @@
             "title": "Bank Enabled",
             "default": false
           },
+          "bot_banks": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Banks",
+            "default": 0
+          },
           "life_enabled": {
             "type": "boolean",
             "title": "Life Enabled",
@@ -57610,6 +57640,13 @@
             "title": "Bank Enabled",
             "default": false
           },
+          "bot_banks": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Banks",
+            "default": 0
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -57707,6 +57744,7 @@
           "government_enabled",
           "funds_enabled",
           "bank_enabled",
+          "bot_banks",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -64621,6 +64659,13 @@
             "type": "boolean",
             "title": "Bank Enabled",
             "default": false
+          },
+          "bot_banks": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Banks",
+            "default": 0
           },
           "life_enabled": {
             "type": "boolean",

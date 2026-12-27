@@ -360,6 +360,50 @@ $$
 
 Cada conta recebe do FGC até R$ 250 mil e, do rateio, a fração do que passar disso. O dono recebe a fração de tudo. O FGC ocupa o lugar de quem ele pagou e fica com a parte do rateio que caberia à quantia garantida. O público recebe a fração do que tinha aplicado. O exemplo está em [O FGC cobre](../como-usar/bancos.md#o-fgc-cobre).
 
+## Bancos de bot
+
+A regra **Bots fundam bancos** do [lobby](../como-usar/lobby.md) vai de 0 a 3. Os bots que viram banqueiros são sorteados entre os da sala com a semente da partida: a mesma partida sorteia sempre os mesmos.
+
+### A fundação
+
+Na primeira virada do mês, que é o primeiro pregão do segundo mês, cada bot sorteado funda um banco com o **capital mínimo**, metade do caixa inicial da sala. Até fundar, ele guarda esse valor fora da estratégia. Quem não tiver o caixa tenta de novo na virada seguinte, e quem perder o banco numa quebra espera 6 meses, como um jogador. Os nomes são inventados, de árvores, frutas e pássaros (Banco Jequitibá, Banco Sabiá).
+
+### As decisões do mês
+
+Em cada virada o banqueiro olha o próprio banco e a economia e refaz o plano, pelas mesmas operações e travas que um jogador usa:
+
+| O que ele vê | O que ele faz |
+| --- | --- |
+| Desemprego até 10% e sem subir | Notas 10% AAA, 15% AA, 25% A, 30% BBB, 20% BB |
+| Desemprego acima de 10%, ou mais de 0,5 ponto acima do de um ano antes | Só as melhores: 15% AAA, 20% AA, 30% A, 35% BBB |
+| Basileia abaixo de 15% | Não retira lucro |
+| Basileia abaixo de 12,5% | Aporta do caixa livre dele o que falta para voltar a 15%, no máximo 10% do capital mínimo por mês |
+| Crédito preso pela procura do público (sobra capital) | Retira todo o lucro |
+| Nenhum dos casos acima | Retira 30% do lucro |
+
+Ele sempre mira Basileia de 15%, guarda 25% do CDB de liquidez diária em caixa e divide o crédito em 40% pessoal, 40% imobiliário e 20% rural.
+
+A **captação** pede o crédito que cabe na meta de Basileia, menos o caixa que sobra: primeiro LCI e LCA, até o crédito que as lastreia, depois o CDB de liquidez diária (40% do que falta) e o de 24 meses, um cobrindo o que o outro não atrai. A taxa sobe 0,5 ponto do CDI quando o público traz pelo menos 10% menos do que o banco pediu, e desce 0,5 quando o caixa parado passa do dobro do guardado, sempre dentro da faixa:
+
+| Título | Faixa do banqueiro bot |
+| --- | --- |
+| CDB de liquidez diária | 97% a 103% do CDI |
+| CDB de 24 meses | 105% a 111% do CDI |
+| LCI e LCA | 88% a 93% do CDI |
+
+O banco de bot entra na lista, no ranking de crédito, no patrimônio do bot, no jornal e no FGC como qualquer outro, e pode quebrar. Ele não empresta a jogadores.
+
+## Os bots que aplicam em banco
+
+Um bot cuja estratégia aplica em renda fixa leva o dinheiro a um CDB, LCI ou LCA de banco da sala, de jogador ou de bot, quando o título rende mais, **depois do IR**, que a melhor oferta de CDI do mercado, sem prender o dinheiro por mais tempo que o título que a estratégia escolheu. Vale com a regra de bancos de bot em qualquer número, inclusive 0.
+
+- No máximo **R$ 250 mil por banco**, o que o FGC cobre.
+- Somados, os bots levam no máximo **20% de cada emissão**. Ex.: numa emissão de R$ 100.000, R$ 20.000.
+- Nunca no próprio banco, e só com o banco em **10,5% de Basileia ou mais**.
+- O que passar dos limites vai para o título do mercado.
+
+Com o banco abaixo de 10,5%, o bot resgata na hora o que tem liquidez diária, e o título com prazo espera o vencimento. As estratégias automáticas dos jogadores e das gestoras não compram título de banco.
+
 ## Valores em vigor
 
 | Regra | Valor |

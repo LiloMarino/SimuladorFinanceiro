@@ -174,6 +174,9 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
           },
         ]
       : []),
+    ...(rules.bankEnabled && rules.botBanks > 0
+      ? [{ label: "Bancos de bot", value: <span className="font-mono">até {rules.botBanks}</span> }]
+      : []),
     ...(rules.gameType === "FUND_TAKEOVER"
       ? [
           {

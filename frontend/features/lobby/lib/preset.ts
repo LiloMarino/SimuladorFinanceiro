@@ -173,7 +173,8 @@ export function presetIncludes(values: SimulationFormValues): { label: string; v
           values.governmentEnabled && EXPANSIONS.government.label,
           values.fundsEnabled && EXPANSIONS.funds.label,
           values.lifeEnabled && EXPANSIONS.life.label,
-          values.bankEnabled && EXPANSIONS.bank.label,
+          values.bankEnabled &&
+            (values.botBanks ? `${EXPANSIONS.bank.label} (${values.botBanks} de bot)` : EXPANSIONS.bank.label),
         ]
           .filter(Boolean)
           .join(" · ") || "Nenhuma",

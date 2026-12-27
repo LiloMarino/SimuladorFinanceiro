@@ -286,4 +286,8 @@ A meta da Corrida à meta não acompanha a inflação: ela é um valor em reais 
 
 ### Banco
 
-O interruptor **Ligar Banco** deixa cada jogador [fundar um banco](../como-usar/bancos.md), captar com CDB, LCI e LCA e emprestar ao público. Desligado por padrão, e não há outros campos: o capital mínimo sai do caixa inicial da sala (metade dele) e o tamanho do público, do que a sala aporta. Com a expansão desligada, a partida não tem bancos.
+O interruptor **Ligar Banco** deixa cada jogador [fundar um banco](../como-usar/bancos.md), captar com CDB, LCI e LCA e emprestar ao público. Desligado por padrão. O capital mínimo sai do caixa inicial da sala (metade dele) e o tamanho do público, do que a sala aporta. Com a expansão desligada, a partida não tem bancos.
+
+Com o banco ligado, há um campo:
+
+- **Bots fundam bancos**, de 0 (padrão) a 3: quantos bots da sala abrem um banco no segundo mês. Com menos bots que o número, fundam os que houver, e o lobby avisa. Ex.: com o campo em 3 e 1 bot na sala, nasce 1 banco. Partida salva sem o campo abre com 0. O que esses bancos fazem está em [Bancos de bot](../como-usar/bancos.md#bancos-de-bot).

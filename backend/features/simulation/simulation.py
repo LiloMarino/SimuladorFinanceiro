@@ -382,6 +382,8 @@ from backend.features.achievements.evaluator import (
     match_result,
     unlocked_event,
 )
+from backend.features.banks import banker
+from backend.features.banks import bots as bot_banks
 from backend.features.banks import views as bank_views
 from backend.features.banks.book import Bank, BankBook
 from backend.features.banks.ranking import credit_ranking
@@ -943,6 +945,11 @@ class Simulation:
             if settings.bank_enabled and backtest is None
             else None
         )
+        if self._banks is not None:
+            self._strategies.held_cash = self._bot_bank_capital
+            self._strategies.bank_desk = bot_banks.BotDesk(
+                self._banks, self._engine, self._participants
+            )
         # A estratégia de cada gestora volta com a carteira dela, antes do primeiro tick
         if self._funds is not None:
             self._strategies.load_funds(
@@ -2290,6 +2297,111 @@ class Simulation:
     def _bank_changed(self, bank: Bank) -> BankPanelDTO:
         self._notify_banks_update()
         return self._bank_panel(bank)
+
+    def _bots_without_bank(self, book: BankBook) -> list[PlayerDTO]:
+        """Os bots sorteados para banqueiro que podem fundar."""
+        return [bot for bot in self._drawn_bankers() if self._bot_can_found(book, bot)]
+
+    def _drawn_bankers(self) -> list[PlayerDTO]:
+        """Os bots que a semente sorteou para banqueiro, com ou sem banco."""
+        if not self.settings.bot_banks:
+            return []
+        bots = [p for p in self._participants() if p.kind == PlayerKind.BOT]
+        return bot_banks.founders(self._random_seed, bots, self.settings.bot_banks)
+
+    def _bot_can_found(self, book: BankBook, bot: PlayerDTO) -> bool:
+        """Sem banco de pé, no jogo, fora da presidência e fora do prazo de quem quebrou."""
+        if any(
+            bot.id in (bank.terms.founder_player_id, bank.terms.manager_player_id)
+            for bank in book.market.ventures.values()
+        ):
+            return False
+        eliminated = self._funds.eliminated if self._funds is not None else ()
+        return (
+            bot.id not in eliminated
+            and self._manager_frozen_until(bot.id) is None
+            and book.founding_blocked_until(bot.id) is None
+        )
+
+    def _bot_bank_capital(self, client_id: UUID) -> Decimal:
+        """O caixa que o bot sorteado guarda, fora da estratégia, até fundar o banco."""
+        book = self._banks
+        if book is None:
+            return Decimal(0)
+        waiting = any(
+            bot.client_id == client_id and self._bot_can_found(book, bot)
+            for bot in self._drawn_bankers()
+        )
+        return book.minimum_capital if waiting else Decimal(0)
+
+    def _run_bot_bankers(self, book: BankBook) -> None:
+        """Na virada do mês os bots sorteados fundam o banco com o capital mínimo, e cada
+        banco de bot recebe as decisões do mês pelas mesmas operações do dono jogador."""
+        names = bot_banks.bank_names(self._random_seed)
+        for bot in self._bots_without_bank(book):
+            if self._engine.get_cash(bot.client_id) < book.minimum_capital:
+                continue
+            free = next(
+                (
+                    (ticker, name)
+                    for ticker, name in names
+                    if ticker not in book.market.ventures
+                    and self._ticker_status(
+                        ticker, BANK_TICKER_PATTERN, AssetClass.BANK
+                    )
+                    == "free"
+                ),
+                None,
+            )
+            if free is None:
+                break
+            self.found_bank(
+                bot,
+                BankFoundRequest(
+                    ticker=free[0], name=free[1], capital=book.minimum_capital
+                ),
+            )
+
+        eliminated = self._funds.eliminated if self._funds is not None else ()
+        bots = {p.id: p for p in self._participants() if p.kind == PlayerKind.BOT}
+        for bank in list(book.market.ventures.values()):
+            bot = bots.get(bank.terms.manager_player_id)
+            if (
+                bot is None
+                or bot.id in eliminated
+                or self._manager_frozen_until(bot.id) is not None
+            ):
+                continue
+            self._apply_banker_decision(
+                bot,
+                bank,
+                banker.decide(
+                    book.banker_state(bank, self._engine.get_cash(bot.client_id))
+                ),
+            )
+
+    def _apply_banker_decision(
+        self, bot: PlayerDTO, bank: Bank, decision: banker.BankerDecision
+    ) -> None:
+        bank_id = bank.terms.id
+        self.change_bank_capture(
+            bot, bank_id, BankCaptureRequest(capture=decision.capture)
+        )
+        self.change_bank_credit(
+            bot,
+            bank_id,
+            BankCreditRequest(
+                grades=decision.grades,
+                lines=decision.lines,
+                target_basel=decision.target_basel,
+                cash_reserve=decision.cash_reserve,
+            ),
+        )
+        self.change_bank_payout(bot, bank_id, BankPayoutRequest(payout=decision.payout))
+        if decision.contribution:
+            self.contribute_to_bank(
+                bot, bank_id, BankContributionRequest(cash=decision.contribution)
+            )
 
     def _bank_summary(self, book: BankBook, bank: Bank) -> BankSummaryDTO:
         owner_id = bank.terms.manager_player_id
@@ -3966,6 +4078,10 @@ class Simulation:
             self._settle_credit(players, month_changed)
             # Vencimentos, acerto dos contratos futuros e garantia, ao preço de fechamento
             self._engine.derivatives.close_day(self._leverage_accounts(players))
+        # O banqueiro bot decide com o salário e o aporte do mês já no caixa
+        if self._banks is not None and month_changed:
+            with metrics.measure("engine", ENGINE_BANKS):
+                self._run_bot_bankers(self._banks)
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 reason = self._government.on_tick(

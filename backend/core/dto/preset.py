@@ -46,6 +46,7 @@ RULE_GROUP_FIELDS: dict[PresetRuleGroup, tuple[str, ...]] = {
         "government_enabled",
         "funds_enabled",
         "bank_enabled",
+        "bot_banks",
         "life_enabled",
         "fund_max_management_fee",
         "fund_max_performance_fee",

@@ -116,6 +116,25 @@ def test_a_preset_stores_the_government_intensity_in_the_expansions_group(
     )
 
 
+def test_the_bot_banks_go_with_the_expansions_and_stop_at_three(
+    api: TestClient,
+) -> None:
+    saved = api.post(
+        "/api/presets",
+        json={"name": "Bancos", "rules": rules(bank_enabled=True, bot_banks=2)},
+    ).json()
+
+    assert saved["config"]["bot_banks"] == 2
+    assert "bot_banks" in RULE_GROUP_FIELDS[PresetRuleGroup.EXPANSIONS]
+    loaded = api.post(f"/api/presets/{saved['id']}/load").json()
+    assert loaded["settings"]["bot_banks"] == 2
+    assert by_name(api, "Clássico")["config"].get("bot_banks", 0) == 0
+    too_many = api.post(
+        "/api/presets", json={"name": "Muitos", "rules": rules(bot_banks=4)}
+    )
+    assert too_many.status_code == 422
+
+
 def test_names_are_unique_ignoring_case_and_up_to_sixty_letters(
     api: TestClient,
 ) -> None:

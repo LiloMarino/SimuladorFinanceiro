@@ -22,7 +22,7 @@ Quem joga com a profissão **Bancário** recebe todo mês CDBs exclusivos, os CD
 
 ## Títulos dos bancos da sala
 
-Numa partida com a expansão [Banco](./bancos.md), os bancos que os jogadores fundam também vendem CDB, LCI e LCA. Eles aparecem na mesma lista, com o banco emissor, a Basileia dele e quanto ainda cabe aplicar.
+Numa partida com a expansão [Banco](./bancos.md), os bancos da sala, de jogadores e de [bots](./bancos.md#bancos-de-bot), também vendem CDB, LCI e LCA. Eles aparecem na mesma lista, com o banco emissor, a Basileia dele e quanto ainda cabe aplicar.
 
 A **Basileia** mede o colchão do banco: quanto há de dinheiro dos sócios para cada R$ 100 de crédito, pesado pelo risco. Com Basileia de 22%, são R$ 22 para cada R$ 100. Quanto maior, mais prejuízo o banco aguenta. O mínimo é 10,5%: abaixo dele o banco para de emprestar e de receber dinheiro novo, e o público começa a sacar, o que pode levar à quebra. A boleta avisa.
 

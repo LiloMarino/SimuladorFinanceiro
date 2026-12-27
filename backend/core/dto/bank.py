@@ -22,6 +22,8 @@ from backend.core.enum import (
 
 # Quatro letras e o 3 das ações ordinárias
 BANK_TICKER_PATTERN = r"^[A-Z]{4}3$"
+# Quantos bots da sala a regra da partida deixa fundar banco
+MAX_BOT_BANKS = 3
 BankTicker = Annotated[str, StringConstraints(pattern=BANK_TICKER_PATTERN)]
 BankName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=3, max_length=40)

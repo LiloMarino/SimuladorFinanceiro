@@ -70,6 +70,8 @@ O botão **Adicionar bot** abre um diálogo com duas abas:
 
 As estratégias disponíveis estão no [catálogo de estratégias](../referencia/catalogo-de-estrategias.md). A profissão do bot só aparece quando a sala usa profissões; como elas funcionam está em [Profissões](../como-funciona/profissoes.md).
 
+Com o [Banco](./bancos.md) ligado, os bots que aplicam em renda fixa também compram título dos bancos da sala, e a regra **Bots fundam bancos** põe até 3 deles para [abrir o próprio banco](./bancos.md#bancos-de-bot).
+
 ### Nova partida
 
 O cartão **Nova partida** é onde o host ou um promovido decide como a simulação será. As regras mudadas aparecem para todos na sala.

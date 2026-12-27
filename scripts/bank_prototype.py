@@ -23,8 +23,12 @@ dicionário troca só as chaves escritas nele).
 A política "Imóvel CCC" existe para testar o atalho: tudo no crédito imobiliário da pior
 nota. Se ela render muito sem quebrar, o balanço tem dinheiro fácil.
 
+A política "Adaptativa" é o banqueiro bot do jogo (`backend/features/banks/banker.py`), cuja
+calibração fica em `scripts/calibrate_banker.py`.
+
 O balanço anda de mês em mês, e a corrida aos saques vale pelos 21 dias úteis do mês. O
-dono não aporta capital depois da fundação, e há um banco só disputando o mercado.
+dono aporta capital depois da fundação só com o que poupa (`owner_savings`, zero no padrão),
+e há um banco só disputando o mercado.
 
 Como ler os números:
 
@@ -63,11 +67,11 @@ from typing import Any
 import numpy as np
 
 from backend.core import repository
-from backend.core.enum import CreditGrade, IndicatorSeries
+from backend.core.enum import BankProduct, CreditGrade, IndicatorSeries
 from backend.core.indicators import IPCA_WINDOW_MONTHS, annualize_daily
 from backend.core.rates import Percent, compose, from_percent
 from backend.core.utils import last_day_of_month
-from backend.features.banks import rules
+from backend.features.banks import banker, rules
 from backend.features.credit.rules import LADDER
 from backend.features.economy import growth
 from backend.features.funds.investor_pool import POOL_PER_CONTRIBUTED
@@ -159,6 +163,8 @@ class Tuning:
     # Sala: dinheiro aportado por todos, e o capital do banco fundado
     room_contributed: float = 400_000
     bank_capital: float = 50_000
+    # O caixa livre que o dono junta por mês, de onde saem os aportes
+    owner_savings: float = 0
     # Mercado: estoque máximo de crédito e de depósitos para cada real aportado
     credit_demand_multiple: float = float(rules.CREDIT_DEMAND_MULTIPLE)
     deposit_multiple: float = float(rules.DEPOSIT_MULTIPLE)
@@ -422,6 +428,18 @@ class State:
     rates: np.ndarray
     # O que limitou o crédito novo no mês passado; vazio quando o banco não emprestou
     last_limit: str
+    equity: float
+    risk_assets: float
+    # O que os títulos com prazo cobram do caixa na próxima virada
+    bill: float
+    # Quanto de LCI e de LCA ainda cabe no crédito que as lastreia
+    backing_room: dict[int, float]
+    # O crédito novo que o público pede no mês, por linha e nota
+    demand: np.ndarray
+    owner_cash: float
+    minimum_capital: float
+    # Quanto o público traz no mês em cada título, à taxa de hoje
+    public_offer: np.ndarray
 
 
 @dataclass(frozen=True)
@@ -440,6 +458,9 @@ class Decision:
     lend: bool = True
     # Capta tudo o que o público compra, mesmo sem a quem emprestar
     hoard: bool = False
+    # Quanto pedir de cada título no mês; nulo, o banco capta só o que o crédito pede
+    volumes: np.ndarray | None = None
+    contribution: float = 0.0
 
 
 Policy = Callable[[State], Decision]
@@ -509,41 +530,76 @@ def treasurer(_state: State) -> Decision:
     )
 
 
-# A adaptativa guarda em caixa 35% do CDB diário: um mês de corrida no primeiro degrau
-ADAPTIVE_RESERVE = 0.35
+def money(value: float) -> Decimal:
+    return Decimal(f"{value:.4f}")
 
 
-def adaptive(state: State) -> Decision:
-    """
-    Mira 15% de Basileia. O desemprego escolhe as notas, o índice decide se o banco
-    empresta e quanto o dono retira, e o caixa sobe ou desce a taxa da captação.
-    """
-    worsening = state.unemployment > state.unemployment_year_ago + 0.005
-    grades = SAFE_GRADES if state.unemployment > 0.10 or worsening else MIDDLE_GRADES
+def banker_policy(banker_rules: rules.BankerRules = rules.BANKER) -> Policy:
+    """O banqueiro bot do jogo (`banks/banker.py`) lido pelo balanço do protótipo."""
+    limits: dict[str, Any] = {
+        "basileia": "basel",
+        "demanda": "demand",
+        "deposito": "cash",
+    }
+    products: tuple[BankProduct, ...] = tuple(rules.PRODUCTS)
+    cells = [
+        ((line, grade), row, column)
+        for row, line in enumerate(rules.LINES)
+        for column, grade in enumerate(GRADES)
+    ]
 
-    # Sobrando capital, o dono retira tudo; a retirada em si só sai com o índice na meta
-    payout = 1.0 if state.last_limit == "demanda" else 0.3
+    def policy(state: State) -> Decision:
+        reserve = float(banker_rules.cash_reserve) * state.daily_deposits
+        decision = banker.decide(
+            banker.BankerState(
+                basel=None if state.index == float("inf") else money(state.index),
+                equity=money(state.equity),
+                risk_assets=money(state.risk_assets),
+                spare_cash=money(state.cash - reserve - state.bill),
+                daily_deposits=money(state.daily_deposits),
+                backing_room={
+                    products[product]: money(room)
+                    for product, room in state.backing_room.items()
+                },
+                demand={
+                    cell: money(state.demand[row, column])
+                    for cell, row, column in cells
+                },
+                public_offer={
+                    product: money(offer)
+                    for product, offer in zip(products, state.public_offer, strict=True)
+                },
+                unemployment=money(state.unemployment),
+                unemployment_year_ago=money(state.unemployment_year_ago),
+                rates={
+                    product: money(rate)
+                    for product, rate in zip(products, state.rates, strict=True)
+                },
+                limit=limits.get(state.last_limit),
+                owner_cash=money(state.owner_cash),
+                minimum_capital=money(state.minimum_capital),
+                share_price=Decimal(1),
+            ),
+            banker_rules,
+        )
+        return Decision(
+            target_index=float(decision.target_basel),
+            grades=np.array([float(decision.grades.get(g, 0)) for g in GRADES]),
+            lines=np.array([float(decision.lines.get(n, 0)) for n in rules.LINES]),
+            payout=float(decision.payout),
+            reserve=float(decision.cash_reserve),
+            rates=np.array([float(decision.capture[p].rate) for p in products]),
+            daily_share=float(banker_rules.daily_share),
+            volumes=np.array(
+                [float(decision.capture[p].monthly_volume) for p in products]
+            ),
+            contribution=float(decision.contribution),
+        )
 
-    # Faltou caixa para emprestar, paga mais; com o dobro da reserva parado, paga menos
-    reserve = ADAPTIVE_RESERVE * state.daily_deposits
-    step = 0.0
-    if state.last_limit == "deposito" or state.cash < 0.9 * reserve:
-        step = 0.005
-    elif state.cash > 2 * reserve:
-        step = -0.005
-    floor = np.array([0.97, 1.05, 0.88, 0.88])
-    ceiling = np.array([1.03, 1.11, 0.93, 0.93])
+    return policy
 
-    return Decision(
-        target_index=0.15,
-        grades=grades,
-        lines=BALANCED_LINES,
-        payout=payout,
-        reserve=ADAPTIVE_RESERVE,
-        rates=np.clip(state.rates + step, floor, ceiling),
-        daily_share=0.4,
-        lend=state.index >= 0.125,
-    )
+
+adaptive = banker_policy()
 
 
 def mortgage_ccc(state: State) -> Decision:
@@ -771,6 +827,34 @@ class Bank:
         cap = self.book.demand * self.market_scale
         return np.clip(cap - self.exposure(), 0, cap / self.t.origination_months)
 
+    def raise_volumes(
+        self,
+        volumes: np.ndarray,
+        rates: np.ndarray,
+        matured: dict[int, float],
+    ) -> None:
+        """Emite até o volume pedido de cada título, a LCI e a LCA até o lastro."""
+        backing = {LCI: MORTGAGE, LCA: RURAL}
+        for product in range(len(PRODUCT_NAMES)):
+            amount = min(
+                float(volumes[product]),
+                self.on_offer(product, rates[product], matured.get(product, 0)),
+            )
+            if product in backing:
+                room = float(self.loans[backing[product]].sum()) - self.stock(product)
+                amount = min(amount, room)
+            self.issue(product, amount, rates[product])
+
+    def maturing(self, product: int) -> float:
+        """O que um título devolve na próxima virada; a liquidez diária não vence."""
+        if product not in self.fixed:
+            return 0.0
+        return self.fixed[product][0] / self.t.product_months[PRODUCT_NAMES[product]]
+
+    def bill(self) -> float:
+        """O que os títulos com prazo cobram do caixa na próxima virada."""
+        return sum(self.maturing(product) for product in self.fixed)
+
     def plan(self, decision: Decision, amount: float) -> np.ndarray:
         """`amount` repartido como a política manda, até o que o público pede."""
         share = np.outer(decision.lines, decision.grades)
@@ -791,6 +875,9 @@ class Bank:
         """Empresta o que cabe na Basileia, no caixa e na demanda; devolve o que limitou."""
         by_capital = self.capital_room(decision)
         by_cash = max(0.0, self.cash - decision.reserve * self.daily)
+        if decision.volumes is not None:
+            # O motor guarda a conta da virada antes de emprestar
+            by_cash = max(0.0, by_cash - self.bill())
         wanted = min(by_capital, by_cash)
         new = self.plan(decision, wanted)
         self.loans += new
@@ -813,6 +900,7 @@ class Outcome:
     below_critical: int | None = None
     # O mês em que começou a sequência abaixo do mínimo que ainda está em curso
     run_since: int | None = None
+    contributed: float = 0.0
     lent_capital_month: int | None = None
     limits: dict[str, int] = field(
         default_factory=lambda: {"basileia": 0, "demanda": 0, "deposito": 0}
@@ -841,6 +929,8 @@ def simulate(scenario: Scenario, policy: Policy, t: Tuning, book: Book) -> Outco
     saver = t.bank_capital
     critical_months = 0
     last_limit = ""
+    owner_cash = 0.0
+    previous_payout: float | None = None
     year_profit = 0.0
     year_equity: list[float] = []
     for month in range(len(scenario)):
@@ -855,6 +945,7 @@ def simulate(scenario: Scenario, policy: Policy, t: Tuning, book: Book) -> Outco
         saver_rate = monthly(selic) * (1 - t.saver_tax_rate)
         saver *= 1 + saver_rate
         bank.paid_out *= 1 + saver_rate
+        owner_cash += t.owner_savings
 
         if outcome.broke_month is None:
             # O degrau vale pelo índice com que o mês começa
@@ -877,8 +968,34 @@ def simulate(scenario: Scenario, policy: Policy, t: Tuning, book: Book) -> Outco
                     ),
                     rates=rates,
                     last_limit=last_limit,
+                    equity=bank.equity,
+                    risk_assets=bank.risk_assets(),
+                    bill=bank.bill(),
+                    backing_room={
+                        product: float(bank.loans[backing].sum()) - bank.stock(product)
+                        for product, backing in ((LCI, MORTGAGE), (LCA, RURAL))
+                    },
+                    demand=bank.demand_room(),
+                    owner_cash=owner_cash,
+                    minimum_capital=t.bank_capital,
+                    public_offer=np.array(
+                        [
+                            bank.on_offer(
+                                product,
+                                rates[product],
+                                bank.maturing(product),
+                            )
+                            for product in range(len(PRODUCT_NAMES))
+                        ]
+                    ),
                 )
             )
+            if decision.contribution > 0:
+                bank.cash += decision.contribution
+                bank.equity += decision.contribution
+                owner_cash -= decision.contribution
+                saver += decision.contribution
+                outcome.contributed += decision.contribution
             rates = np.minimum(
                 decision.rates, [t.rate_cap[name] for name in PRODUCT_NAMES]
             )
@@ -906,18 +1023,37 @@ def simulate(scenario: Scenario, policy: Policy, t: Tuning, book: Book) -> Outco
                         amount = bank.capital_room(decision)
                         wanted = float(bank.plan(decision, amount).sum())
                     need = wanted + decision.reserve * bank.daily - bank.cash
-                bank.raise_funds(max(0.0, need), decision, rates, matured)
+                if decision.volumes is None:
+                    bank.raise_funds(max(0.0, need), decision, rates, matured)
+                else:
+                    bank.raise_volumes(decision.volumes, rates, matured)
 
             if bank.cash < -CENT or bank.equity <= 0:
                 outcome.broke_month = month
             else:
-                if healthy and profit > 0 and bank.index() >= decision.target_index:
+                if decision.volumes is None:
+                    share, spare = decision.payout, bank.cash
+                    pays = bank.index() >= decision.target_index
+                else:
+                    # O motor paga a retirada do plano do mês anterior, até onde o caixa e a
+                    # Basileia mínima deixam
+                    share = (
+                        float(rules.DEFAULT_PAYOUT)
+                        if previous_payout is None
+                        else previous_payout
+                    )
+                    spare = min(
+                        bank.cash - bank.bill(),
+                        bank.equity
+                        - t.basel_minimum * bank.risk_assets()
+                        + decision.reserve * bank.daily,
+                    )
+                    pays = bank.index() >= t.basel_minimum
+                previous_payout = decision.payout
+                if healthy and profit > 0 and pays:
                     paid = max(
                         0.0,
-                        min(
-                            profit * decision.payout,
-                            bank.cash - decision.reserve * bank.daily,
-                        ),
+                        min(profit * share, spare - decision.reserve * bank.daily),
                     )
                     bank.cash -= paid
                     bank.equity -= paid

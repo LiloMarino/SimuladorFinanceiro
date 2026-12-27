@@ -32,7 +32,15 @@ O capital vira **ações do seu banco**, a R$ 100 cada. Ex.: com R$ 10.000 você
 
 A ação não é negociada na bolsa. Ela fica na sua carteira e vale o **patrimônio por ação**: tudo o que o banco tem, menos o que deve, dividido pelas ações. Assim o banco conta no seu patrimônio e no ranking.
 
-Quem perde o banco numa [quebra](#quebra) só funda outro depois de 6 meses. Bots não fundam banco, e quem foi eliminado da partida também não.
+Quem perde o banco numa [quebra](#quebra) só funda outro depois de 6 meses. Quem foi eliminado da partida não funda.
+
+## Bancos de bot
+
+No lobby, o host escolhe em **Bots fundam bancos** quantos bots da sala viram banqueiros, de nenhum (o padrão) a 3. No segundo mês, cada um abre o banco com o capital mínimo, e quem não tiver o dinheiro tenta no mês seguinte. Numa sala com menos bots que o número, fundam os que houver.
+
+O banco de um bot é um banco como o seu: aparece na lista e no ranking, disputa o dinheiro e o crédito do público, vende título que você pode comprar e pode quebrar, com o FGC cobrindo até R$ 250 mil. A diferença é que ele não empresta a quem joga. Como o bot decide está em [Bancos, por dentro](../como-funciona/bancos.md#bancos-de-bot).
+
+Os bots que aplicam em renda fixa também compram título dos bancos da sala, inclusive do seu, quando ele paga mais depois do IR que as ofertas do mercado. Se o seu banco cair abaixo de 10,5% de Basileia, eles sacam o CDB de liquidez diária na hora.
 
 ## Aportar
 
@@ -166,7 +174,7 @@ Os títulos à venda dos bancos da sala aparecem na tela de [Renda fixa](./renda
 - A emissão acaba. Quando o que resta não cobre o seu valor, a tela diz quanto ainda cabe.
 - Na LCI e na LCA, a venda também para no lastro do banco.
 - O dono pode aplicar no próprio banco com a conta pessoal. A gestora não aplica no banco de quem a gere.
-- As estratégias automáticas e os bots não compram título de banco.
+- As estratégias automáticas dos jogadores e das gestoras não compram título de banco. Os [bots da sala](#bancos-de-bot) compram, com limites.
 
 Ex.: a Ana aplica R$ 1.000 no CDB de 24 meses do Banco Aurora, a 108% do CDI. Com o CDI parado em 11,9%, o título vale R$ 1.274,89 no vencimento. O IR de 15% sobre os R$ 274,89 de rendimento é R$ 41,23, e ela recebe R$ 1.233,65.
 

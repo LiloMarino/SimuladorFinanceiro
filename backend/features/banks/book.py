@@ -61,6 +61,7 @@ from backend.core.utils import (
 )
 from backend.features.banks import headlines
 from backend.features.banks.balance import BankBalance, Cell
+from backend.features.banks.banker import BankerState
 from backend.features.banks.day import (
     Rates,
     accrue_day,
@@ -71,11 +72,13 @@ from backend.features.banks.day import (
     deposits_of,
     lend,
     payout_amount,
+    unreserved_cash,
 )
 from backend.features.banks.estate import Estates, Settlement
 from backend.features.banks.lending import PlayerLending, ensure_player_reserve
 from backend.features.banks.market import (
     DepositOffer,
+    credit_cap,
     deposit_flows,
     deposit_targets,
     share_credit,
@@ -93,9 +96,11 @@ from backend.features.banks.rules import (
     DEFAULT_TARGET_BASEL,
     FGC_LIMIT,
     GRADES,
+    LINES,
     MATURITY_WINDOW,
     MAX_PLAYER_DISCOUNT,
     MIN_CAPITAL_SHARE,
+    ORIGINATION_MONTHS,
     PAYDAY_MONTHS,
     PRODUCTS,
     SESSIONS_PER_MONTH,
@@ -482,16 +487,22 @@ class BankBook:
         available = issuance.volume - issuance.sold
         line = BACKING_LINE.get(product)
         if line is not None:
-            backing = sum(
-                (
-                    cell.current + sum(cell.overdue, Decimal(0))
-                    for cell in bank.terms.state.cells
-                    if cell.line is line
-                ),
-                Decimal(0),
+            available = min(
+                available,
+                self._backing(bank, line) - self.outstanding(bank, product),
             )
-            available = min(available, backing - self.outstanding(bank, product))
         return max(Decimal(0), available).quantize(CENT, ROUND_DOWN)
+
+    def _backing(self, bank: Bank, line: BankCreditLine) -> Decimal:
+        """O crédito da linha que lastreia a LCI ou a LCA do banco."""
+        return sum(
+            (
+                cell.current + sum(cell.overdue, Decimal(0))
+                for cell in bank.terms.state.cells
+                if cell.line is line
+            ),
+            Decimal(0),
+        )
 
     # =========================
     # Venda dos títulos a jogadores
@@ -499,13 +510,17 @@ class BankBook:
 
     def offered_assets(self) -> list[FixedIncomeAssetDTO]:
         """Os títulos de banco à venda, fora do catálogo do mercado: não entram no piso do juro
-        do crédito nem nas estratégias automáticas."""
+        do crédito, e nas estratégias automáticas só os bots os compram, pela mesa deles."""
         return [
             issuance.asset
             for bank in self.market.ventures.values()
             for product in PRODUCTS
             if (issuance := self.open_issuance(bank, product)) is not None
         ]
+
+    def issuance_of(self, asset_uuid: str) -> BankIssuanceDTO | None:
+        """A emissão de banco do título, à venda ou encerrada."""
+        return self._issuances.get(asset_uuid)
 
     def offer_terms(self, asset: FixedIncomeAssetDTO) -> tuple[int, Decimal] | None:
         """O banco emissor e quanto ainda cabe no título; nulo no que não é de banco."""
@@ -792,6 +807,55 @@ class BankBook:
             target=target.quantize(CENT, ROUND_DOWN),
             held=held,
             first_month=offers[index].balance - held,
+        )
+
+    def banker_state(self, bank: Bank, owner_cash: Decimal) -> BankerState:
+        """O que o banqueiro bot vê do banco dele na virada do mês."""
+        today = self._engine.current_date
+        balance = self.balance(bank)
+        base = self.market_base()
+        outstanding = self.credit_outstanding()
+        demand: dict[Cell, Decimal] = {}
+        for line in LINES:
+            for grade in GRADES:
+                cap = credit_cap(base, (line, grade))
+                demand[line, grade] = max(
+                    Decimal(0),
+                    min(
+                        cap / ORIGINATION_MONTHS,
+                        cap - outstanding.get((line, grade), Decimal(0)),
+                    ),
+                )
+        rates = {
+            product: choice.rate for product, choice in bank.terms.plan.capture.items()
+        }
+        return BankerState(
+            basel=balance.basel,
+            equity=balance.equity,
+            risk_assets=balance.risk_assets,
+            spare_cash=unreserved_cash(
+                balance,
+                bank.terms.plan,
+                self.outstanding(bank, BankProduct.DAILY_CDB),
+                self.maturing(bank),
+            ),
+            daily_deposits=self.outstanding(bank, BankProduct.DAILY_CDB),
+            backing_room={
+                product: self._backing(bank, line) - self.outstanding(bank, product)
+                for product, line in BACKING_LINE.items()
+            },
+            demand=demand,
+            public_offer={
+                product: self.preview_capture(bank, product, rate).first_month
+                for product, rate in rates.items()
+            },
+            unemployment=self._macro(today).unemployment,
+            unemployment_year_ago=self._macro(add_months(today, -12)).unemployment,
+            rates=rates,
+            limit=bank.terms.state.limit,
+            owner_cash=owner_cash,
+            minimum_capital=self.minimum_capital,
+            share_price=bank.nav,
         )
 
     def change_credit(

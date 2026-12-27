@@ -2,19 +2,22 @@ from __future__ import annotations
 
 import logging
 import traceback
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID
 
 from fastapi import HTTPException
 
 from backend.core import repository
 from backend.core.dto.events.strategy import StrategyEventDTO
-from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
+from backend.core.dto.fixed_income_asset import (
+    FixedIncomeAssetDTO,
+    FixedIncomeOfferDTO,
+)
 from backend.core.dto.pending import PendingDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.strategy import (
@@ -96,6 +99,7 @@ from backend.features.strategy.context import (
 )
 from backend.features.strategy.fund_quotas import FundQuotas
 from backend.features.strategy.intents import Intent
+from backend.features.strategy.liquidity import redeem_liquid
 from backend.features.strategy.panel import build_panel
 from backend.features.strategy.price_history import PriceHistory
 from backend.features.strategy.registry import (
@@ -183,6 +187,22 @@ class ActiveStrategy:
     account: StrategyAccount
 
 
+class BankDesk(Protocol):
+    """O que o runner pede à mesa dos bots nos bancos."""
+
+    def serves(self, client_id: UUID) -> bool: ...
+
+    def weak_titles(self, client_id: UUID) -> Mapping[str, str]: ...
+
+    def split(
+        self,
+        client_id: UUID,
+        asset: FixedIncomeAssetDTO,
+        value: Decimal,
+        offers: Sequence[FixedIncomeOfferDTO],
+    ) -> Sequence[tuple[FixedIncomeAssetDTO, Decimal]]: ...
+
+
 class StrategyRunner:
     """
     Estratégias ligadas dos jogadores e das gestoras e a fase do dia em que elas operam.
@@ -217,6 +237,11 @@ class StrategyRunner:
         self.on_pending_changed: Callable[[UUID], None] | None = None
         # As operações de crédito que as estratégias pedem; cada uma passa pelas mesmas regras da tela de Crédito
         self.credit_actions: CreditActions | None = None
+        # O caixa da conta pessoal que a estratégia não enxerga, por client_id
+        self.held_cash: Callable[[UUID], Decimal] | None = None
+        # Leva as aplicações dos bots aos títulos de banco, que as demais contas não compram
+        # no automático
+        self.bank_desk: BankDesk | None = None
         # Os jogadores da partida, por id: de quem a conta age
         self._players: dict[int, PlayerDTO] = {}
         # As contas que mudaram desde a última entrega, por client_id
@@ -577,6 +602,23 @@ class StrategyRunner:
         account = active.account
         account_market = self._account_market(market, account)
         lines: list[StrategyOrderLineDTO] = []
+        desk = self._desk_of(account)
+        # O banco fraco devolve o que tem liquidez diária antes de o bot contar o caixa
+        if desk is not None and (weak := desk.weak_titles(account.client_id)):
+            exit_ctx = self._context(account, account_market, today, active.since)
+            for holding in exit_ctx.fixed_holdings:
+                bank = weak.get(str(holding.asset_uuid))
+                if bank is not None and holding.redeemable:
+                    redeem_liquid(
+                        exit_ctx,
+                        holding.redeemable,
+                        f"O {bank} ficou abaixo da Basileia mínima",
+                        [holding],
+                    )
+            lines += [
+                self._execute(account, active, intent, today)
+                for intent in exit_ctx.intents
+            ]
         # A política de crédito opera primeiro: a estratégia lê o caixa e a dívida já atualizados
         if _leverages(active):
             credit_ctx = self._context(account, account_market, today, active.since)
@@ -595,9 +637,14 @@ class StrategyRunner:
             active, today, lambda: active.cls().next(ctx, active.params)
         ):
             return
-        lines += [
-            self._execute(account, active, intent, today) for intent in ctx.intents
-        ]
+        intents = ctx.intents
+        if desk is not None:
+            intents = [
+                part
+                for intent in intents
+                for part in self._through_desk(desk, account, intent, ctx)
+            ]
+        lines += [self._execute(account, active, intent, today) for intent in intents]
 
         if lines:
             for client_id in self._engine.audience(account.client_id)[0]:
@@ -606,6 +653,49 @@ class StrategyRunner:
                     StrategyOrdersEventDTO(orders=lines).to_json(),
                     to=client_id,
                 )
+
+    def _desk_of(self, account: StrategyAccount) -> BankDesk | None:
+        """A mesa de banco da conta: só a pessoal de um bot tem."""
+        desk = self.bank_desk
+        if desk is None or account.fund_id is not None:
+            return None
+        return desk if desk.serves(account.client_id) else None
+
+    def _through_desk(
+        self,
+        desk: BankDesk,
+        account: StrategyAccount,
+        intent: Intent,
+        ctx: StrategyContext,
+    ) -> list[Intent]:
+        """A aplicação repartida entre os títulos de banco que a mesa indica e o título que a
+        estratégia escolheu, que fica com o resto."""
+        if (
+            intent.action is not StrategyAction.INVEST
+            or intent.asset_uuid is None
+            or intent.value is None
+        ):
+            return [intent]
+        asset = self._engine.fixed_income_market.get_asset(
+            account.client_id, str(intent.asset_uuid)
+        )
+        if asset is None:
+            return [intent]
+        parts = desk.split(account.client_id, asset, intent.value, ctx.fixed_offers)
+        routed = [
+            replace(
+                intent,
+                asset_uuid=title.asset_uuid,
+                value=amount,
+                reason=f"Aplicou em {title.name}, que paga mais depois do IR que as "
+                "ofertas do mercado",
+            )
+            for title, amount in parts
+        ]
+        rest = intent.value - sum((amount for _, amount in parts), Decimal(0))
+        if not parts:
+            return [intent]
+        return [*routed, replace(intent, value=rest)] if rest >= 1 else routed
 
     def _call_strategy(
         self, active: ActiveStrategy, today: date, call: Callable[[], object]
@@ -847,7 +937,11 @@ class StrategyRunner:
                 if asset is None:
                     raise ConflictError("O título não está mais disponível")
                 issuer = engine.fixed_broker.issuer
-                if issuer is not None and issuer.issues(asset):
+                if (
+                    issuer is not None
+                    and issuer.issues(asset)
+                    and self._desk_of(account) is None
+                ):
                     raise ConflictError(
                         "As estratégias automáticas não compram título de banco."
                     )
@@ -1104,6 +1198,8 @@ class StrategyRunner:
         # As parcelas dos próximos dias saem do caixa antes de qualquer estratégia contar com ele
         reserve = book.installments_due(client_id, today, INSTALLMENT_RESERVE_DAYS)
         gross_cash = engine.get_cash(client_id)
+        if account.fund_id is None and self.held_cash is not None:
+            gross_cash -= min(self.held_cash(client_id), max(gross_cash, Decimal(0)))
         fixed_positions = engine.fixed_broker.get_fixed_positions(client_id).values()
         # As cotações do dia valem para todas as posições da conta
         fixed_quotes = market.fixed_quotes if fixed_positions else NO_QUOTES

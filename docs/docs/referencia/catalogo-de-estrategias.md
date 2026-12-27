@@ -47,7 +47,7 @@ A escolha é feita uma vez, no primeiro dia de negociação. BOVA11 é um ETF, u
 | Indexador | CDI | CDI, SELIC (o Tesouro Selic), IPCA+, Prefixado |
 | Vencimento | Qualquer (a melhor taxa líquida de imposto) | Liquidez diária, 1, 2, 3, 5, 10 ou 20 anos |
 
-Sem oferta no dia, o caixa fica parado. Um título que vence devolve o dinheiro, que é reaplicado no dia seguinte. Com CDI e qualquer vencimento, é a régua de comparação das outras. Não aceita alavancagem.
+Sem oferta no dia, o caixa fica parado. Um título que vence devolve o dinheiro, que é reaplicado no dia seguinte. Numa partida com [Banco](../como-usar/bancos.md#bancos-de-bot), os bots que usam esta ou outra estratégia com renda fixa em CDI também compram título dos bancos da sala quando ele paga mais depois do IR. Com CDI e qualquer vencimento, é a régua de comparação das outras. Não aceita alavancagem.
 
 ### Rebalanceamento por meta
 

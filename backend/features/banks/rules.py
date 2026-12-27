@@ -7,7 +7,8 @@ Taxas e frações em fração (0.015 = 1,5%); o que é "ao ano" vira diária por
 compostos nos pregões do ano.
 """
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import timedelta
 from decimal import Decimal
 
@@ -254,3 +255,64 @@ DEFAULT_LINE_SPLIT: dict[BankCreditLine, Decimal] = {
     BankCreditLine.MORTGAGE: Decimal("0.4"),
     BankCreditLine.RURAL: Decimal("0.2"),
 }
+
+# Os bots somados compram no máximo esta fatia de cada emissão; por banco, cada um para no
+# limite do FGC
+BOT_ISSUANCE_SHARE = Decimal("0.2")
+
+
+@dataclass(frozen=True)
+class BankerRules:
+    """Como o banqueiro bot decide a cada virada de mês."""
+
+    target_basel: Decimal = DEFAULT_TARGET_BASEL
+    # Acima deste desemprego, ou quando ele sobe mais que isto em um ano, só notas melhores
+    high_unemployment: Decimal = Decimal("0.10")
+    unemployment_rise: Decimal = Decimal("0.005")
+    safe_grades: Mapping[CreditGrade, Decimal] = field(
+        default_factory=lambda: {
+            CreditGrade.AAA: Decimal("0.15"),
+            CreditGrade.AA: Decimal("0.20"),
+            CreditGrade.A: Decimal("0.30"),
+            CreditGrade.BBB: Decimal("0.35"),
+        }
+    )
+    normal_grades: Mapping[CreditGrade, Decimal] = field(
+        default_factory=lambda: DEFAULT_GRADE_SPLIT
+    )
+    lines: Mapping[BankCreditLine, Decimal] = field(
+        default_factory=lambda: DEFAULT_LINE_SPLIT
+    )
+    # Parte do lucro que o dono retira no mês comum; faltando capital ele guarda tudo, e
+    # sobrando tira tudo
+    payout: Decimal = Decimal("0.3")
+    cash_reserve: Decimal = Decimal("0.25")
+    # A faixa e o passo da taxa de cada título, em fração do CDI
+    rate_floor: Mapping[BankProduct, Decimal] = field(
+        default_factory=lambda: {
+            BankProduct.DAILY_CDB: Decimal("0.97"),
+            BankProduct.TERM_CDB: Decimal("1.05"),
+            BankProduct.LCI: Decimal("0.88"),
+            BankProduct.LCA: Decimal("0.88"),
+        }
+    )
+    rate_ceiling: Mapping[BankProduct, Decimal] = field(
+        default_factory=lambda: {
+            BankProduct.DAILY_CDB: Decimal("1.03"),
+            BankProduct.TERM_CDB: Decimal("1.11"),
+            BankProduct.LCI: Decimal("0.93"),
+            BankProduct.LCA: Decimal("0.93"),
+        }
+    )
+    rate_step: Decimal = Decimal("0.005")
+    # Falta de captação, em fração do que o banco pediu, a partir da qual ele paga mais
+    short_capture: Decimal = Decimal("0.1")
+    # Parte do CDB que se pede na liquidez diária
+    daily_share: Decimal = Decimal("0.4")
+    # Abaixo deste índice o dono aporta, até voltar à meta, no máximo esta fração do capital
+    # mínimo por mês
+    contribute_below: Decimal = Decimal("0.125")
+    contribution_cap: Decimal = Decimal("0.1")
+
+
+BANKER = BankerRules()

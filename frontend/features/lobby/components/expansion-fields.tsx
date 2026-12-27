@@ -438,7 +438,7 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
 
       <FundsCard form={form} readOnly={readOnly} onTurnOff={() => onExpansionOff("funds")} />
       <LifeExpansionCard form={form} readOnly={readOnly} onTurnOff={() => onExpansionOff("life")} />
-      <BankCard form={form} readOnly={readOnly} onTurnOff={() => onExpansionOff("bank")} />
+      <BankCard form={form} readOnly={readOnly} locked={locked} onTurnOff={() => onExpansionOff("bank")} />
     </div>
   );
 }

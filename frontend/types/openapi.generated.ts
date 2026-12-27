@@ -9165,6 +9165,11 @@ export interface components {
              */
             bank_enabled: boolean;
             /**
+             * Bot Banks
+             * @default 0
+             */
+            bot_banks: number;
+            /**
              * Life Enabled
              * @default false
              */
@@ -18659,6 +18664,11 @@ export interface components {
              */
             bank_enabled: boolean;
             /**
+             * Bot Banks
+             * @default 0
+             */
+            bot_banks: number;
+            /**
              * Fund Max Management Fee
              * @default 0.02
              */
@@ -19218,6 +19228,11 @@ export interface components {
              */
             bank_enabled: boolean;
             /**
+             * Bot Banks
+             * @default 0
+             */
+            bot_banks: number;
+            /**
              * Fund Max Management Fee
              * @default 0.02
              */
@@ -19401,6 +19416,11 @@ export interface components {
              */
             bank_enabled: boolean;
             /**
+             * Bot Banks
+             * @default 0
+             */
+            bot_banks: number;
+            /**
              * Life Enabled
              * @default false
              */
@@ -19558,6 +19578,11 @@ export interface components {
              * @default false
              */
             bank_enabled: boolean;
+            /**
+             * Bot Banks
+             * @default 0
+             */
+            bot_banks: number;
             /**
              * Fund Max Management Fee
              * @default 0.02
@@ -21872,6 +21897,11 @@ export interface components {
              * @default false
              */
             bank_enabled: boolean;
+            /**
+             * Bot Banks
+             * @default 0
+             */
+            bot_banks: number;
             /**
              * Life Enabled
              * @default false
