@@ -32,6 +32,7 @@ from backend.core.utils import next_business_day, required
 from backend.features.companies.book import Company, CompanyBook
 from backend.features.companies.market import (
     average_price,
+    demand_factor,
     factory_cost,
     factory_wages,
     quality_reference,
@@ -40,7 +41,7 @@ from backend.features.companies.market import (
 from backend.features.companies.rules import (
     FACTORY_BUILD_MONTHS,
     FACTORY_CLOSE_REFUND,
-    MARKET_REVENUE_SHARE,
+    SECTORS,
     SEVERANCE_WAGES,
 )
 from backend.features.simulation.simulation import Simulation
@@ -193,6 +194,15 @@ def test_every_refusal_of_the_founding_leaves_nothing_behind(room: Room):
         found(sim, beto)
 
 
+def test_a_room_too_small_for_a_factory_refuses_the_sector(room: Room):
+    sim, ana, _ = room
+    book(sim).factory_capacities[SECTOR] = 0
+
+    with pytest.raises(UnprocessableEntityError, match="saldo inicial"):
+        found(sim, ana)
+    assert not book(sim).market.ventures
+
+
 def test_the_contribution_issues_shares_at_the_equity_per_share(room: Room):
     sim, ana, _ = room
     company = found(sim, ana, Decimal(8000))
@@ -314,8 +324,12 @@ def test_the_companies_of_a_sector_dispute_the_same_market(
     company = found(sim, ana)
     units = capacity(sim)
     price = start_price(SECTOR, book(sim).start_dollar)
+    economy = book(sim).economy(sim._current_date)
+    demand = demand_factor(SECTOR, economy) * economy.real_index
     book(sim).public = CompanyMarketDTO(
-        total=(units + Decimal("0.5")) * price / MARKET_REVENUE_SHARE,
+        total=(units + Decimal("0.5"))
+        * price
+        / (SECTORS[SECTOR].market_revenue_share * demand),
         counted=dict(book(sim)._invested()),
     )
     plan = company.terms.plan

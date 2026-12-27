@@ -380,6 +380,10 @@ class CompanyBook:
                 "O capital mínimo de uma empresa é "
                 f"{format_money(self.minimum_capital)}"
             )
+        if self.factory_capacities[sector] <= 0:
+            raise UnprocessableEntityError(
+                "O saldo inicial desta partida é baixo demais para uma fábrica deste setor"
+            )
         if self._engine.get_cash(founder.client_id) < capital:
             raise UnprocessableEntityError("Caixa insuficiente para integralizar")
 

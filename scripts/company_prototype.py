@@ -44,8 +44,8 @@ from backend.features.companies.supply import Contract, market_price, settle
 
 YEARS = 10
 MONTHS = 12 * YEARS
-ROOM = Decimal(400_000)
-CAPITAL = Decimal(50_000)
+ROOM = Decimal(40_000)
+CAPITAL = Decimal(5_000)
 CHECK_SEED_OFFSET = 1000
 GROUPS = ("ajuste", "conferencia")
 GROUP_LABELS = {"ajuste": "Futuros de ajuste", "conferencia": "Futuros de conferência"}

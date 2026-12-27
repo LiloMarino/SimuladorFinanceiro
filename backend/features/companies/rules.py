@@ -27,7 +27,8 @@ LOSS_OFFSET_LIMIT = Decimal("0.3")
 class SectorRule:
     """Um setor: o que move a procura, o preço médio e como ele se divide em custo."""
 
-    # O preço médio da unidade na data-base; em dólar na exportadora
+    # O preço médio da unidade na data-base; em dólar na exportadora. Baixo o bastante para
+    # uma fábrica da sala padrão fazer várias unidades por mês, que são sempre inteiras
     average_price: Decimal
     # A parte do preço médio que é material, comprado do fornecedor do computador
     material_share: Decimal
@@ -54,7 +55,7 @@ class SectorRule:
 SECTORS: dict[CompanySector, SectorRule] = {
     # Desemprego: cada ponto acima de 8% tira 5% da procura
     CompanySector.RETAIL: SectorRule(
-        average_price=Decimal(100),
+        average_price=Decimal(20),
         material_share=Decimal("0.65"),
         wage_share=Decimal("0.20"),
         price_weight=Decimal(4),
@@ -67,7 +68,7 @@ SECTORS: dict[CompanySector, SectorRule] = {
     ),
     # Juro real (SELIC menos IPCA): cada ponto acima de 7% tira 6% da procura
     CompanySector.BUILDER: SectorRule(
-        average_price=Decimal(1000),
+        average_price=Decimal(50),
         material_share=Decimal("0.45"),
         wage_share=Decimal("0.28"),
         price_weight=Decimal("2.5"),
@@ -80,7 +81,7 @@ SECTORS: dict[CompanySector, SectorRule] = {
     ),
     # Dólar: vende sempre o mesmo volume, em dólar, e gasta em real
     CompanySector.EXPORTER: SectorRule(
-        average_price=Decimal(20),
+        average_price=Decimal(4),
         material_share=Decimal("0.40"),
         wage_share=Decimal("0.20"),
         price_weight=Decimal(6),
@@ -90,7 +91,7 @@ SECTORS: dict[CompanySector, SectorRule] = {
     ),
     # PIB de 12 meses: cada ponto acima de 1,5% soma 10% à procura
     CompanySector.INDUSTRY: SectorRule(
-        average_price=Decimal(40),
+        average_price=Decimal(10),
         material_share=Decimal("0.45"),
         wage_share=Decimal("0.30"),
         price_weight=Decimal(5),
