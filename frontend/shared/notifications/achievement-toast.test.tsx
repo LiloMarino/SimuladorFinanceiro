@@ -53,7 +53,7 @@ const hidden: Unlocked = {
   code: "empty_cash",
   name: "Caixa vazio",
   description: "Zere o caixa.",
-  icon: "WALLET",
+  icon: "SPADE",
   category: "SECRET",
   secret: true,
   goal: null,

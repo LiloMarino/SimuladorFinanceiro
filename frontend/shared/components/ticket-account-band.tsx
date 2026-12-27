@@ -1,10 +1,10 @@
-import { Briefcase, Landmark } from "lucide-react";
+import { ChartPie, Landmark } from "lucide-react";
 import type { ReactNode } from "react";
 import type { AccountTone } from "@/shared/lib/active-account";
 import { cn } from "@/shared/lib/utils";
 
 const BAND_COLORS = {
-  fund: { colors: "bg-fund-soft text-fund-strong", Icon: Briefcase },
+  fund: { colors: "bg-fund-soft text-fund-strong", Icon: ChartPie },
   government: { colors: "bg-expansion-government-soft text-expansion-government-strong", Icon: Landmark },
 } as const;
 

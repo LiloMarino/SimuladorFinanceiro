@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Briefcase, Lock } from "lucide-react";
+import { ChartPie, Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
@@ -49,7 +49,7 @@ export function FundTab(props: FundTabProps) {
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <Briefcase />
+              <ChartPie />
             </EmptyMedia>
             <EmptyTitle>Gestora só com a expansão Gestoras</EmptyTitle>
             <EmptyDescription>

@@ -6081,10 +6081,10 @@ export interface components {
         };
         /**
          * AchievementIcon
-         * @description Nomes dos ícones do `lucide-react`; o front tem um ícone para cada valor.
+         * @description O ícone da conquista; o front desenha cada valor com um ícone do `lucide-react` ou um próprio.
          * @enum {string}
          */
-        AchievementIcon: "SHOPPING_CART" | "LANDMARK" | "HAND_COINS" | "HAMMER" | "TRENDING_UP" | "PIGGY_BANK" | "GEM" | "CROWN" | "EGG" | "CLOUD_LIGHTNING" | "SNOWFLAKE" | "PERCENT" | "TARGET" | "SHIELD_CHECK" | "TROPHY" | "USERS" | "FLAG" | "ROCKET" | "HOURGLASS" | "SUNRISE" | "WALLET" | "FLAME" | "CHART_CANDLESTICK" | "RECEIPT" | "ZAP" | "LAYERS" | "ACTIVITY" | "MOUNTAIN" | "HANDSHAKE" | "TELESCOPE" | "MEDAL" | "FISH" | "SHIELD" | "BANKNOTE" | "EYE" | "SPARKLES" | "TRENDING_DOWN" | "SNAIL" | "VOTE" | "SKULL" | "HEART" | "BUILDING" | "BRIEFCASE" | "SWORDS" | "PALETTE" | "GRADUATION_CAP" | "TRIANGLE_ALERT" | "BABY" | "SCALE" | "MOON";
+        AchievementIcon: "SHOPPING_CART" | "LANDMARK" | "HAND_COINS" | "HAMMER" | "TRENDING_UP" | "GEM" | "CROWN" | "EGG" | "CLOUD_LIGHTNING" | "SNOWFLAKE" | "PERCENT" | "TARGET" | "SHIELD_CHECK" | "TROPHY" | "USERS" | "FLAG" | "ROCKET" | "HOURGLASS" | "SUNRISE" | "FLAME" | "CHART_CANDLESTICK" | "RECEIPT" | "ZAP" | "LAYERS" | "MOUNTAIN" | "HANDSHAKE" | "TELESCOPE" | "MEDAL" | "FISH" | "SHIELD" | "BANKNOTE" | "EYE" | "SPARKLES" | "TRENDING_DOWN" | "SNAIL" | "VOTE" | "SKULL" | "HEART" | "BUILDING" | "BRIEFCASE" | "SWORDS" | "GRADUATION_CAP" | "TRIANGLE_ALERT" | "BABY" | "SCALE" | "MOON" | "CHAMELEON" | "SNOWBALL" | "ROAD_ROLLER" | "TIGHTROPE" | "CHECKERED_FLAG" | "WHALE" | "UNICORN" | "WOLF" | "ROAD" | "SPADE" | "WAVES_LADDER" | "COINS" | "DROPLETS" | "BADGE_CHECK" | "BIKE" | "RADIO" | "CAT" | "WAREHOUSE" | "TICKET" | "CREDIT_CARD";
         /**
          * AchievementProgressDTO
          * @description Onde a conquista com meta numérica está: `current` de `goal`, na unidade `unit`.

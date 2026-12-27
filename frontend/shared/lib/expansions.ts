@@ -1,4 +1,4 @@
-import { Briefcase, HandCoins, Landmark, type LucideIcon } from "lucide-react";
+import { ChartPie, IdCardLanyard, Landmark, type LucideIcon } from "lucide-react";
 
 export type ExpansionKey = "government" | "funds" | "life";
 
@@ -41,7 +41,7 @@ export const EXPANSIONS: Record<ExpansionKey, ExpansionInfo> = {
       "Oferta pública: os amigos investem em você",
       "Taxas todo mês e assembleia: os cotistas votam a troca do gestor",
     ],
-    icon: Briefcase,
+    icon: ChartPie,
     variant: "fund",
     emblemClass: "bg-fund",
     bannerClass:
@@ -55,7 +55,7 @@ export const EXPANSIONS: Record<ExpansionKey, ExpansionInfo> = {
       "Imprevistos sorteados, iguais para todos",
       "Uma profissão por jogador, com 13º para quem tem direito, ou o mesmo salário para todos",
     ],
-    icon: HandCoins,
+    icon: IdCardLanyard,
     variant: "life",
     emblemClass: "bg-expansion-life",
     bannerClass:

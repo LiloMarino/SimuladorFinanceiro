@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Briefcase, Flag, IdCard, SlidersHorizontal } from "lucide-react";
+import { ChartPie, Flag, IdCard, SlidersHorizontal } from "lucide-react";
 import { ErrorState } from "@/shared/components/error-state";
 import { Badge } from "@/shared/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/ui/dialog";
@@ -121,7 +121,7 @@ function PreparationDialogContent({
             )}
           </TabsTrigger>
           <TabsTrigger value="fund" className="flex-none">
-            <Briefcase /> Gestora
+            <ChartPie /> Gestora
             {fundBadge && (
               <Badge variant={fundBadge.variant} size="sm" numeric={fundBadge.variant === "fund"}>
                 {fundBadge.label}

@@ -198,10 +198,16 @@ por digitação, ou quando quem valida é o servidor:
 
 - O ícone sai do `lucide-react`. Só quando o lucide não tem o desenho (marca de uma
   instituição, símbolo do design) entra um ícone próprio.
-- Ícone próprio é um componente em `frontend/shared/components/icons/`, um arquivo por
-  ícone, escrito como SVG dentro de um `forwardRef<SVGSVGElement, LucideProps>`. Com o
-  mesmo contrato do lucide ele entra em qualquer lugar que espera um `LucideIcon` (como
-  `icon` do `NavItem`), sem adaptador. Exemplo: `treasury-icon.tsx`.
+- Ícone próprio mora em `frontend/shared/components/icons/`. Com o mesmo contrato do
+  lucide ele entra em qualquer lugar que espera um `LucideIcon` (como `icon` do
+  `NavItem`), sem adaptador.
+- Desenho de traço no padrão do lucide (24×24, traço 2, `currentColor`) entra como dado
+  em `line-icons.ts`, com `createLucideIcon(nome, nós)`, que já devolve um `LucideIcon`.
+- Desenho com grade, máscara ou cores próprias é um componente num arquivo seu, escrito
+  como SVG dentro de um `forwardRef<SVGSVGElement, LucideProps>`. Exemplo:
+  `treasury-icon.tsx`.
+- Ícone trazido de outra coleção leva coleção, autoria, licença e link num comentário, e
+  o aviso de licença completo em `third-party-licenses.txt`, na mesma pasta.
 - O SVG vem do design ou da fonte externa e é colado como está, com estas trocas: o
   tamanho vem da prop `size`, a cor vem de `currentColor` (nada de hex, o oxlint barra),
   e o `id` de máscara, gradiente ou `clipPath` vem de `useId()`, porque dois ícones na
@@ -210,8 +216,9 @@ por digitação, ou quando quem valida é o servidor:
   colorido, quando existe, é do componente que usa o ícone.
 - Não há SVGR nem importação de `.svg` como componente: são poucos ícones e o arquivo
   `.tsx` já é o que o TypeScript, o oxlint e o Knip enxergam. Passou de uns 10 ícones
-  próprios, ou os SVGs começaram a chegar prontos de fora em volume, vale reavaliar o
-  `vite-plugin-svgr`, que converte cada `.svg` em componente sem copiar o desenho à mão.
+  próprios em arquivo separado, ou os SVGs começaram a chegar prontos de fora em volume,
+  vale reavaliar o `vite-plugin-svgr`, que converte cada `.svg` em componente sem copiar o
+  desenho à mão.
 - O `forwardRef` é o que mantém o ícone compatível com o tipo `LucideIcon`, que ainda é um
   `ForwardRefExoticComponent`. Quando o lucide trocar esse tipo, os ícones próprios trocam
   junto, um arquivo por vez.

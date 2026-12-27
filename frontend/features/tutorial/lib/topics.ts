@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Briefcase, Building2, ChartLine, CreditCard, Landmark, Sprout, TrendingUp, UserRound } from "lucide-react";
+import { Building2, ChartLine, ChartPie, CreditCard, IdCardLanyard, Landmark, Sprout, TrendingUp } from "lucide-react";
 import { TOPIC_IDS, type TopicId } from "@/shared/lib/tutorial-topic-ids";
 import { APPLY_TIMELINE, LATE_TAXES } from "./apply-timeline";
 import {
@@ -183,7 +183,7 @@ export const groups = {
   },
   funds: {
     label: "Fundos e gestoras",
-    icon: Briefcase,
+    icon: ChartPie,
     tracks: [
       { id: "quota", label: "Investir numa gestora" },
       { id: "manage", label: "Gerir uma gestora" },
@@ -207,7 +207,7 @@ export const groups = {
   },
   profession: {
     label: "Sua profissão",
-    icon: UserRound,
+    icon: IdCardLanyard,
     tracks: [
       { id: "common", label: "Em toda profissão" },
       { id: "jobs", label: "Empregados" },
