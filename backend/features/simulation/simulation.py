@@ -69,6 +69,7 @@ from backend.core.dto.company import (
     CompanyPlanDTO,
     CompanyPlanPreviewDTO,
     CompanyPlanRequest,
+    CompanyRankingDTO,
     CompanyRoomDTO,
     CompanySummaryDTO,
     SupplyContractRequest,
@@ -409,6 +410,13 @@ from backend.core.utils import (
 )
 from backend.core.welfare import course_concluded
 from backend.features.achievements.catalog import Achievement
+from backend.features.achievements.company_facts import (
+    NO_COMPANY_FACTS,
+    CompanyFacts,
+    CompanyRecord,
+    company_facts,
+    recession_months,
+)
 from backend.features.achievements.evaluator import (
     AchievementEvaluator,
     match_result,
@@ -423,6 +431,7 @@ from backend.features.banks.ranking import credit_ranking
 from backend.features.companies import contracts as supply_ledger
 from backend.features.companies import views as company_views
 from backend.features.companies.book import Company, CompanyBook
+from backend.features.companies.ranking import company_ranking
 from backend.features.companies.rules import CONTRACT_MONTHS
 from backend.features.credit.overview import (
     build_overview,
@@ -1115,6 +1124,7 @@ class Simulation:
             self._portfolio_starting_cash,
             tops_bank_ranking=self._tops_bank_ranking,
             passed_stress_test=self._passed_stress_test,
+            company_facts=self._company_facts,
             derivative_book=self._engine.derivatives.player_book,
         )
         # player_id -> o capital inicial do jogador; ele não muda depois que a carteira abre
@@ -2745,11 +2755,9 @@ class Simulation:
         book = self._ensure_companies()
         economy = book.economy(self._current_date)
         base = book.market_base(economy)
-        live = [company.terms for company in book.market.ventures.values()]
         return CompanyRoomDTO(
             companies=[
-                self._company_summary(book, terms, player)
-                for terms in [*live, *book.broken]
+                self._company_summary(book, terms, player) for terms in book.everyone
             ],
             sectors=[
                 company_views.sector_info(book, sector, economy, base)
@@ -2757,6 +2765,13 @@ class Simulation:
             ],
             min_capital=book.minimum_capital,
             blocked_until=book.founding_blocked_until(player.id),
+        )
+
+    @synchronized
+    def get_company_ranking(self, player: PlayerDTO) -> CompanyRankingDTO:
+        book = self._ensure_companies()
+        return company_ranking(
+            [self._company_summary(book, terms, player) for terms in book.everyone]
         )
 
     @synchronized
@@ -4664,6 +4679,29 @@ class Simulation:
     def _passed_stress_test(self, player_id: int) -> bool:
         return self._banks is not None and self._banks.passed_stress_test(
             player_id, self._macro.months_until(self._current_date)
+        )
+
+    def _company_facts(self, player_id: int) -> CompanyFacts:
+        """O que o jogador fez com as empresas que comanda, contado desde que assumiu cada uma."""
+        book = self._companies
+        if book is None:
+            return NO_COMPANY_FACTS
+        records = []
+        for terms in book.everyone:
+            since = terms.manager_since
+            if terms.manager_player_id != player_id or since is None:
+                continue
+            records.append(
+                CompanyRecord(
+                    terms.id,
+                    terms.sector,
+                    founded=since == terms.state.founded_on,
+                    months=[m for m in book.months(terms.id) if m.closed_on > since],
+                    sector_shares=book.sector_shares(terms.sector),
+                )
+            )
+        return company_facts(
+            records, recession_months(self._macro.months_until(self._current_date))
         )
 
     def _invested_by_player(self) -> dict[int, Decimal]:

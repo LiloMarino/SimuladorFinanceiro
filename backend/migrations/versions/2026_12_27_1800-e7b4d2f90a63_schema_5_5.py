@@ -28,7 +28,19 @@ ADDED: tuple[tuple[str, str, str | None], ...] = (
     ("news_type", "COMPANY_BROKE", "COMPANY_STOCK"),
     ("news_type", "DEBENTURE_GRADE", "COMPANY_BROKE"),
     ("news_type", "DEBENTURE_DEFAULT", "DEBENTURE_GRADE"),
+    ("achievement_code", "first_company", None),
+    ("achievement_code", "market_leader", None),
+    ("achievement_code", "crisis_proof", None),
+    ("achievement_code", "good_payer", None),
 )
+
+# As colunas dos tipos de `ADDED`
+ADDED_COLUMNS: dict[str, tuple[tuple[str, str], ...]] = {
+    "investment_type": (("fixed_income_assets", "investment_type"),),
+    "asset_class": (("stocks", "asset_class"),),
+    "news_type": (("news", "news_type"),),
+    "achievement_code": (("achievements", "code"), ("achievement_progress", "code")),
+}
 
 # Os lançamentos novos, pelo vizinho que os antecede no tipo (None = no fim), cada um com o
 # lançamento sem ativo que move o caixa do mesmo jeito, usado na descida
@@ -737,14 +749,11 @@ def downgrade() -> None:
     )
     _downgrade_cash()
 
-    # As manchetes que o tipo antigo não tem saem
-    removed = [value for _, value, _ in ADDED]
-    listed = ", ".join(f"'{value}'" for value in removed)
-    op.execute(f"DELETE FROM news WHERE news_type::text IN ({listed})")
-    for name, table, column in (
-        ("investment_type", "fixed_income_assets", "investment_type"),
-        ("asset_class", "stocks", "asset_class"),
-        ("news_type", "news", "news_type"),
-    ):
+    # As manchetes e as conquistas que o tipo antigo não tem saem
+    for name, columns in ADDED_COLUMNS.items():
+        removed = [value for type_name, value, _ in ADDED if type_name == name]
+        listed = ", ".join(f"'{value}'" for value in removed)
+        for table, column in columns:
+            op.execute(f"DELETE FROM {table} WHERE {column}::text IN ({listed})")
         kept = [value for value in _values(name) if value not in removed]
-        _recreate_type(name, kept, [(table, column)])
+        _recreate_type(name, kept, columns)

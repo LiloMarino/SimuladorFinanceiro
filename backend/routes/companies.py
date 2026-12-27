@@ -2,7 +2,7 @@
 setores e as ações dela; só o dono vê o painel, muda o plano, abre e fecha fábricas, fecha
 contratos, emite debêntures e opera as ações.
 
-O ranking, a dívida e as ações respondem 501 enquanto o servidor deles não existe."""
+A dívida e as ações respondem 501 enquanto o servidor deles não existe."""
 
 from decimal import Decimal
 from typing import Annotated
@@ -101,7 +101,7 @@ def check_company_ticker(
     description="A fatia de cada empresa no setor dela, com os concorrentes do computador. Qualquer jogador da partida consulta.",
 )
 def get_company_ranking(simulation: ActiveSimulation, player: CurrentPlayer):
-    raise NotImplementedYetError
+    return simulation.get_company_ranking(player)
 
 
 @companies_router.get(

@@ -249,9 +249,9 @@ class CompanyBook:
         self._fund_accounts = fund_accounts
         # O PIB real acumulado, com quantos meses fechados entraram nele
         self._real_index = (0, Decimal(1))
-        # As fábricas abertas de cada empresa e o último mês fechado dela, pelo id
+        # As fábricas abertas de cada empresa e os meses fechados dela, pelo id
         self._factories: dict[int, dict[int, CompanyFactoryRecordDTO]] = {}
-        self._last_months: dict[int, CompanyMonthRecordDTO] = {}
+        self._months: dict[int, list[CompanyMonthRecordDTO]] = {}
         self.market: VentureMarket[Company] = VentureMarket(
             simulation_id, engine, self, participants, publish
         )
@@ -259,9 +259,7 @@ class CompanyBook:
         self.contracts = SupplyLedger(simulation_id)
         self.public = repository.company.market(simulation_id) or CompanyMarketDTO()
         for terms in repository.company.of_simulation(simulation_id):
-            months = repository.company.months(terms.id)
-            if months:
-                self._last_months[terms.id] = months[-1]
+            self._months[terms.id] = repository.company.months(terms.id)
             if terms.broken_on is not None:
                 self.market.retire(terms)
                 continue
@@ -371,6 +369,14 @@ class CompanyBook:
             if isinstance(terms, CompanyDTO)
         ]
 
+    @property
+    def everyone(self) -> list[CompanyDTO]:
+        """As empresas em atividade e, depois delas, as que quebraram."""
+        return [
+            *(company.terms for company in self.market.ventures.values()),
+            *self.broken,
+        ]
+
     def runs_a_company(self, player_id: int) -> bool:
         return any(
             company.terms.manager_player_id == player_id
@@ -381,7 +387,21 @@ class CompanyBook:
         return self.market.founding.blocked_until(player_id, self._engine.current_date)
 
     def last_month(self, company_id: int) -> CompanyMonthRecordDTO | None:
-        return self._last_months.get(company_id)
+        months = self.months(company_id)
+        return months[-1] if months else None
+
+    def months(self, company_id: int) -> Sequence[CompanyMonthRecordDTO]:
+        """Os meses fechados da empresa, do mais antigo ao mais novo."""
+        return self._months.get(company_id, ())
+
+    def sector_shares(self, sector: CompanySector) -> dict[date, dict[int, Decimal]]:
+        """A fatia de cada empresa do setor em cada mês fechado, as quebradas incluídas."""
+        shares: dict[date, dict[int, Decimal]] = {}
+        for terms in self.everyone:
+            if terms.sector is sector:
+                for month in self.months(terms.id):
+                    shares.setdefault(month.month, {})[terms.id] = month.market_share
+        return shares
 
     def factories(self, company: Company) -> list[CompanyFactoryRecordDTO]:
         return list(self._factories[company.terms.id].values())
@@ -1003,7 +1023,7 @@ class CompanyBook:
             debt=state.debt,
         )
         repository.company.add_month(company.terms.id, record)
-        self._last_months[company.terms.id] = record
+        self._months.setdefault(company.terms.id, []).append(record)
 
     def _charge_dividend(self, client_id: UUID, amount: Decimal) -> None:
         self._move(client_id, -amount, CashflowEventType.COMPANY_DIVIDEND)

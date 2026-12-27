@@ -69,6 +69,7 @@ IMPLEMENTED = {
     "GET /api/companies",
     "POST /api/companies",
     "GET /api/companies/ticker-check",
+    "GET /api/companies/ranking",
     "GET /api/companies/{company_id}",
     "GET /api/companies/{company_id}/months",
     "POST /api/companies/{company_id}/contributions",

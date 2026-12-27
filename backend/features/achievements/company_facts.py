@@ -1,5 +1,5 @@
 """
-O que cada jogador fez com as empresas que fundou: a liderança do setor, o ano de recessão
+O que cada jogador fez com as empresas que comanda: a liderança do setor, o ano de recessão
 fechado no lucro e a debênture quitada no vencimento. Funções puras sobre os meses fechados
 das empresas, para que a retomada da partida chegue às mesmas contas.
 """
@@ -50,15 +50,17 @@ class OwnDebenture:
 
 @dataclass(frozen=True)
 class CompanyRecord:
-    """Uma empresa que o jogador fundou, com o que as conquistas leem dela."""
+    """Uma empresa que o jogador comanda, com o que as conquistas leem dela."""
 
     company_id: int
     sector: CompanySector
-    # Os meses fechados, do primeiro ao último
+    # Os meses fechados com o jogador no comando, do primeiro ao último
     months: Sequence[CompanyMonthDTO] = ()
     # A fatia que cada empresa da sala vendeu no setor, por mês fechado (no dia 1º)
     sector_shares: Mapping[date, Mapping[int, Decimal]] = field(default_factory=dict)
     debentures: Sequence[OwnDebenture] = ()
+    # Falso para quem assumiu a empresa de outro numa assembleia
+    founded: bool = True
 
 
 def recession_months(months: Sequence[MacroMonth]) -> frozenset[date]:
@@ -118,11 +120,12 @@ def paid_at_maturity(debenture: OwnDebenture) -> bool:
 def company_facts(
     records: Sequence[CompanyRecord], recession: frozenset[date]
 ) -> CompanyFacts:
-    """Os marcos do jogador somando todas as empresas que ele fundou na partida."""
+    """Os marcos do jogador somando todas as empresas que ele comanda ou comandava ao
+    quebrarem."""
     if not records:
         return NO_COMPANY_FACTS
     return CompanyFacts(
-        founded=True,
+        founded=any(record.founded for record in records),
         lead_streak=max(lead_streak(record) for record in records),
         profitable_recession_year=any(
             profitable_recession_year(record, recession) for record in records
