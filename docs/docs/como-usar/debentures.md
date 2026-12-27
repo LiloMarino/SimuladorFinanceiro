@@ -18,7 +18,7 @@ Todo mês saem três emissões novas de empresas da bolsa da partida, e, com a e
 - **o prazo**, de 2 a 5 anos;
 - **se é isenta** de imposto de renda: a incentivada é, a comum não;
 - **quanto resta** para comprar, porque o volume da emissão é dividido entre todos da sala;
-- **até quando** a oferta vale.
+- **até quando** a oferta vale: o fim do mês, se não esgotar antes.
 
 A área avisa que a debênture não tem FGC.
 
@@ -28,7 +28,7 @@ A **incentivada** só sai de empresas de energia, saneamento e transporte. Ela p
 
 ## Comprar
 
-Escolha a oferta e diga quanto quer aplicar. A prévia mostra o que acontece se você levar o título até o vencimento: o valor bruto, o imposto de renda e quanto você recebe. A compra sai do seu caixa, e a taxa fica travada até o fim.
+Escolha a oferta e diga quanto quer aplicar, a partir de R$ 1.000. A prévia mostra o que acontece se você levar o título até o vencimento: o valor bruto, o imposto de renda e quanto você recebe. A compra sai do seu caixa, e a taxa fica travada até o fim.
 
 Ex.: R$ 10.000 a CDI + 1,5% por dois anos, com o CDI a 12% o tempo todo, viram R$ 12.923,14. O imposto é R$ 438,47, e você recebe R$ 12.484,67.
 
@@ -58,7 +58,7 @@ O imposto de renda incide só sobre o ganho em relação ao que você aplicou. A
 
 ### Quando a nota cai
 
-A nota CCC é a única que pode dar calote, com chance de 2% ao mês na economia normal e até 5% ao mês na recessão. Quando um título seu chega a CCC, você escolhe entre dois riscos:
+A nota CCC é a única que pode dar calote. No primeiro mês em CCC o calote ainda não acontece: é o seu prazo para vender. A partir do segundo mês seguido, a chance é de 2% ao mês na economia normal e até 5% ao mês na recessão. Quando um título seu chega a CCC, você escolhe entre dois riscos:
 
 - **Vender agora**, pelo preço do dia, e aceitar a perda que a queda da nota já trouxe.
 - **Segurar**, e receber a curva inteira se a empresa pagar, ou cair no calote se ela não pagar.
@@ -76,7 +76,7 @@ Ex.: a empresa devia R$ 10.000. O cartão oferece:
 
 O acordo paga de 10% a 70% do que a empresa devia, com média de 40%, e sai 12 meses depois do calote. No exemplo, a média do acordo seria R$ 4.000, o dobro da oferta à vista, mas pode vir só R$ 1.000. Vender agora faz sentido quando você precisa do caixa ou não quer o risco; esperar, quando dá para deixar o dinheiro parado um ano.
 
-**Não escolher é esperar.** O cartão diz até quando a oferta à vista vale. Depois dessa data, só resta o acordo.
+**Não escolher é esperar.** A oferta à vista vale por um mês, e o cartão mostra a data. Até o acordo sair, o crédito conta no seu patrimônio pelo valor à vista. Depois dessa data, só resta o acordo.
 
 Na empresa de jogador que quebra, não há acordo nem oferta à vista: os bens dela são vendidos, e os credores recebem o que a venda render.
 
@@ -86,4 +86,4 @@ O calote de uma empresa real da bolsa é ficção da partida. Na vida real, o ca
 
 A página de cada ação mostra a nota da empresa e o histórico dela mês a mês. A dica ⓘ explica a leitura: a nota soma o quanto a ação oscila ao ano e o quanto ela está abaixo do maior preço dos últimos 12 meses. Ex.: uma ação que oscila 30% ao ano e está 15% abaixo do pico soma 45 pontos, nota A.
 
-Uma ação com menos de 6 meses de preço ainda não tem nota, e a empresa dela não emite debênture.
+Uma ação com menos de 6 meses de preço ainda não tem nota, e a empresa dela não emite debênture. O mesmo vale para as empresas de fora do Brasil, e a página delas não mostra o cartão da nota.

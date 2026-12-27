@@ -77,7 +77,7 @@ Os **pontos de risco** somam duas coisas, em pontos percentuais:
 
 Ex.: uma ação que oscila 30% ao ano e está 15% abaixo do pico soma 45 pontos, nota A. Uma que oscila 70% e caiu 60% soma 130, nota CCC.
 
-A nota se refaz na virada de cada mês. A ação com menos de 6 meses de preço não tem nota, e a empresa dela não emite debênture.
+A nota se refaz na virada de cada mês. A ação com menos de 6 meses de preço não tem nota, e a empresa dela não emite debênture. A ação de empresa de fora do Brasil também fica sem nota: debênture é título de companhia brasileira.
 
 ### A nota da empresa de jogador
 
@@ -159,7 +159,9 @@ A incentivada segue a mesma conta, com a taxa real dela no lugar da taxa da comu
 
 ### Quando acontece
 
-Só a empresa de nota **CCC** dá calote. A chance é de 2% ao mês na economia normal e sobe até 5% ao mês na recessão forte, pela mesma [força da recessão](bancos.md#recessão-e-bonança) do crédito dos bancos. Em 12 meses seguidos como CCC, 2% ao mês dão cerca de 21,5% de chance de calote no ano, e 5% ao mês, cerca de 46%.
+Só a empresa de nota **CCC** dá calote, e só depois de duas viradas de mês seguidas nessa nota: a primeira é o aviso, e quem tem o título ganha um mês para vender. As ações da mesma empresa contam juntas. Ex.: a Petrobras só pode dar calote com a PETR3 e a PETR4 em CCC, se as duas tiverem título em aberto.
+
+A chance é de 2% ao mês na economia normal e sobe até 5% ao mês na recessão forte, pela mesma [força da recessão](bancos.md#recessão-e-bonança) do crédito dos bancos. Em 12 meses seguidos como CCC, 2% ao mês dão cerca de 21,5% de chance de calote no ano, e 5% ao mês, cerca de 46%.
 
 O sorteio usa a semente da partida, a empresa e o mês. Refazer o mesmo mês dá o mesmo resultado.
 
@@ -193,11 +195,23 @@ Na virada de cada mês, saem **3 emissões** de empresas da bolsa da partida:
 
 - só empresas com nota de AAA a B;
 - sem repetir uma empresa que tenha título em aberto emitido nos últimos 12 meses;
+- uma empresa em calote só volta a emitir depois de pagar o acordo;
 - prazo de 2 a 5 anos;
-- volume somado de 5% a 15% do dinheiro que a sala aportou, dividido entre as três;
+- volume somado de 5% a 15% do dinheiro que a sala aportou, dividido entre as três, com pelo menos R$ 5.000 em cada uma;
+- à venda até o fim do mês, ou até esgotar, com compra mínima de R$ 1.000;
 - a incentivada só em empresas de energia, saneamento e transporte, pelo setor de cada uma.
 
 A empresa de jogador emite quando o dono decide, com prazo de 24 a 60 meses.
+
+## Os bots que compram debênture
+
+O bot que tem renda fixa na estratégia compara a debênture com o CDB que compraria e fica com o que rende mais ao ano depois do imposto. As travas:
+
+- só emissões de nota **BBB ou melhor**. Quando a nota cai abaixo disso, ele vende tudo daquele título pelo preço do dia;
+- cada bot põe até **10% do patrimônio** em debêntures;
+- somados, os bots levam no máximo **20% de cada emissão**. Ex.: numa emissão de R$ 50.000, R$ 10.000.
+
+No [backtest](../como-usar/backtest.md) não há debêntures.
 
 ## Valores em vigor
 
@@ -207,9 +221,11 @@ A empresa de jogador emite quando o dono decide, com prazo de 24 a 60 meses.
 | Notas que emitem | De AAA a B |
 | Prazo | De 2 a 5 anos na bolsa, de 24 a 60 meses na empresa de jogador |
 | Volume do mês | De 5% a 15% do que a sala aportou |
+| Compra mínima | R$ 1.000 |
 | Preço da ação para ter nota | Pelo menos 6 meses |
-| Nota que pode dar calote | Só CCC |
+| Nota que pode dar calote | Só CCC, na segunda virada de mês seguida |
 | Chance de calote | 2% ao mês na economia normal, até 5% na recessão forte |
+| Oferta à vista no calote | 20% do devido, por 1 mês |
 | Recuperação do acordo | De 10% a 70% do devido, com média de 40% |
 | Prazo do acordo | 12 meses |
 | Adicional da incentivada | 60% do adicional da nota |
