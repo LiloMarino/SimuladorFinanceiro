@@ -20,16 +20,16 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | — | — | — | — |
 | **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F347](#f347) | — | — | — |
-| **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397), [F504](#f504), [F510](#f510) | — | — | — |
+| **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397), [F504](#f504), [F510](#f510), [F514](#f514) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F492](#f492), [F494](#f494), [F499](#f499), [F500](#f500), [F503](#f503), [F511](#f511) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F454](#f454), [F492](#f492), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F454](#f454), [F492](#f492), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515) | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F493](#f493) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284) | — | — | — |
-| **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F493](#f493), [F495](#f495), [F496](#f496), [F497](#f497), [F498](#f498), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509), [F512](#f512), [F513](#f513) | — | — | — |
+| **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F493](#f493), [F495](#f495), [F496](#f496), [F497](#f497), [F498](#f498), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509), [F512](#f512), [F513](#f513), [F515](#f515) | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396) | — | — | — |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
@@ -43,6 +43,8 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
+| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 | — | Médio | Alto | ⏳ |
+| [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
@@ -78,8 +80,8 @@
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F493](#f493) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F504](#f504), [F506](#f506) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
-| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513) | — | — | ✅ |
-| **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508), [F513](#f513) | — | — | ✅ |
+| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F495](#f495), [F496](#f496), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515) | — | — | ✅ |
+| **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F497](#f497), [F498](#f498), [F499](#f499), [F506](#f506), [F508](#f508), [F513](#f513), [F515](#f515) | — | — | ✅ |
 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | ✅ |
 | [**F495**](#f495) | Manutenção | Tipos da API de debêntures e empresas | M33 · 5.5 | — | — | — | ✅ |
@@ -112,7 +114,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 17/19 concluídos
+> **Progresso:** 17/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -133,8 +135,10 @@
 | 15 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | — | ✅ Concluído |
 | 16 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | — | ✅ Concluído |
 | 17 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | — | ✅ Concluído |
-| 18 | [**F510**](#f510) | Feature | Bots que fundam empresas | [F508](#f508), [F509](#f509), [F504](#f504) | ⏳ Pendente |
-| 19 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | [F508](#f508) | ⏳ Pendente |
+| 18 | [**F514**](#f514) | Melhoria | Bot empresário recalibrado | [F504](#f504) | ⏳ Pendente |
+| 19 | [**F510**](#f510) | Feature | Bots que fundam empresas | [F508](#f508), [F509](#f509), [F504](#f504), [F514](#f514) | ⏳ Pendente |
+| 20 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | [F508](#f508) | ⏳ Pendente |
+| 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | [F508](#f508) | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -172,8 +176,9 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 · 18º | 0 | Médio | Alto | ⏳ |
-| [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 · 19º | 0 | Médio | Alto | ⏳ |
+| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 · 18º | 1 | Médio | Alto | ⏳ |
+| [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 · 20º | 0 | Médio | Alto | ⏳ |
+| [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 · 21º | 0 | Médio | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -194,8 +199,10 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
-| **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504) | Médio | Baixo | Alto | Alto |
+| **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504), [F514](#f514) | Médio | Baixo | Alto | Alto |
 | **F513** | Feature | Investidores de fora compram a dívida da empresa | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Médio | Alto | Alto |
+| **F514** | Melhoria | Bot empresário recalibrado | N8, N23 | D31 | M33 · 5.5 | [F504](#f504) | Médio | Baixo | Alto | Alto |
+| **F515** | Melhoria | Acabamento da dívida das empresas | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Baixo | Médio | Médio |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -252,6 +259,10 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** com a regra em 0, nenhum bot funda empresa; numa partida de 10 anos, a empresa do bot opera, capta e sobrevive ou quebra sem erro; o tempo do pregão não piora de forma perceptível, com a medida no commit.
 
+A debênture paga o que captou e todo o juro no vencimento: `debt_due`, em `companies/manager.py`, recebe a soma dos dois.
+
+**Frente:** nuvem. Branch `web/company-bots`, em cima de `web/company-manager-tuning`, PR para a `expansao-empresas`.
+
 <a id="f513"></a>
 **F513 — Investidores de fora compram a dívida da empresa.** Serve N23 e N41.
 
@@ -269,6 +280,46 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Aceite:** uma empresa AA vende mais que uma BB com o mesmo bolso; a compra não passa do volume à venda nem do bolso; a soma do dinheiro fecha na venda, no vencimento e na quebra; fechar e abrir a partida no meio da emissão dá o mesmo resultado; numa sala de dois jogadores sem bots, uma empresa de nota boa consegue captar.
 
 **Frente:** nuvem. Branch `web/debt-investors`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
+
+<a id="f514"></a>
+**F514 — Bot empresário recalibrado.** Serve N8 e N23.
+
+Os três estilos do bot foram ajustados com a primeira tabela de preços dos setores. A tabela atual, em `backend/features/companies/rules.py`, tem unidade mais barata, fábrica que produz mais, folha maior e pontos neutros novos, e um estilo passou a vencer quase sempre em alguns setores.
+
+**Medido com os três estilos juntos, 60 futuros de conferência na economia do jogo:**
+
+| Setor | Retorno no ano normal | Quem termina na frente: preço, qualidade, cauteloso |
+| --- | --- | --- |
+| Varejo | 19% a 23% | 28%, 32%, 40% |
+| Construtora | 19% a 26% | 5%, 60%, 35% |
+| Exportadora | 6% a 23% | 98%, 2%, 0% |
+| Indústria | 15% a 21% | 72%, 22%, 7% |
+
+O retorno está na meta, e nesses futuros os bots quase não quebram. O problema é o equilíbrio na exportadora e na indústria. Na economia sintética, a indústria também quebra em cerca de um quarto das recessões, e é isso que derruba `test_three_bot_styles_run_ten_years_in_the_same_sector`, o único teste vermelho da branch.
+
+**Plano.** Mexer nos estilos e no `SECTOR_QUALITY` de `backend/features/companies/manager.py`, e deixar a tabela dos setores como está. Os parâmetros da economia sintética acompanham os pontos neutros atuais. Atualizar em `docs/docs/como-funciona/empresas.md` a tabela dos três estilos, a de como eles se saem e o gasto de partida com qualidade.
+
+A economia do jogo lê o histórico do banco de dados. Sem ele, o ajuste sai na sintética, e a conferência na do jogo fica para a revisão do PR.
+
+**Aceite:** nenhum estilo termina na frente em mais de 60% dos futuros de conferência em nenhum setor; retorno de 15% a 25% em ano normal; a maioria das recessões atravessada sem quebrar; `pnpm run check` verde.
+
+**Frente:** nuvem. Branch `web/company-manager-tuning`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
+
+<a id="f515"></a>
+**F515 — Acabamento da dívida das empresas.** Serve N23 e N41.
+
+A dívida da empresa já emite, rende, vence e quebra com o pagamento aos credores. Faltam as pontas que dependiam dela.
+
+- **Conquista "Bom pagador".** Ligar as debêntures da empresa ao registro que as conquistas leem (`debentures` do `CompanyRecord`, com `OwnDebenture`): sai quando a empresa paga uma debênture inteira no vencimento.
+- **Recompra de ações.** O caixa que a recompra pode gastar (`buyback_room`, em `backend/features/companies/book.py`) passa a descontar também a debênture que vence até o próximo fechamento, com o juro dela.
+- **Aviso do vencimento.** A empresa paga no pregão do vencimento, com o caixa que tem. No primeiro pregão do mês, isso vem antes de entrar o faturamento do mês que fechou. A aba Dívida mostra a data, o valor a pagar e quanto falta no caixa.
+- **Docs das debêntures.** `docs/docs/como-funciona/debentures.md` e `docs/docs/como-usar/debentures.md` ganham a dívida da empresa de jogador: o juro que se soma até o vencimento, a revenda, o teto de 2 vezes o patrimônio e o pagamento aos credores no dia da quebra.
+- **Contrato entre dois amigos.** Repetir em `scripts/calibrate_companies.py` a medida do ganho somado de uma indústria e um varejo combinados, com a regra atual do comprador sem caixa. A meta é até 1 vez a margem do fornecedor do computador.
+- **Peças comuns.** `cash-field.tsx` e o seletor de ticker, hoje em `frontend/features/banks/` e usados também por empresas, sobem para o ancestral comum. Vai num commit próprio.
+
+**Aceite:** a conquista sai no pagamento e não sai na quebra; a recompra nunca deixa a empresa sem caixa para a debênture do mês; `pnpm run check` e `pnpm --dir docs build` verdes.
+
+**Frente:** nuvem. Branch `web/company-debt-finish`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
 
 ---
 
