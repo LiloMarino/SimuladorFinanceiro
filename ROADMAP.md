@@ -38,11 +38,10 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
-| [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -82,6 +81,7 @@
 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 | — | — | — | ✅ |
 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | — | — | ✅ |
 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | — | — | ✅ |
+| [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | — | — | ✅ |
 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | — | — | ✅ |
 
 </details>
@@ -98,7 +98,7 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 7/9 concluídos
+> **Progresso:** 8/9 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -108,7 +108,7 @@
 | 4 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | — | ✅ Concluído |
 | 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | — | ✅ Concluído |
 | 6 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | — | ✅ Concluído |
-| 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | [F485](#f485), [F453](#f453), [F486](#f486) | ⏳ Pendente |
+| 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | — | ✅ Concluído |
 | 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | ⏳ Pendente |
 | 9 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ✅ Concluído |
 
@@ -149,7 +149,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 · 7º | 1 | Médio | Bom | ⏳ |
+| [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 · 8º | 0 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -165,7 +165,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 | [F485](#f485), [F453](#f453), [F486](#f486) | Médio | Médio | Alto | Bom |
 | **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | Médio | Médio | Médio | Bom |
 
 <a id="f176"></a>
@@ -206,18 +205,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f489"></a>
-**F489 — Ações do banco na bolsa e assembleia.** Serve N23.
-
-**Decidido.**
-- O dono abre o capital do banco e emite ações novas para levantar capital, que sobe a Basileia e libera mais crédito. O preço disso é dividir o lucro e, talvez, o comando: em assembleia, os votos trocam o controlador, e o antigo dono fica com as ações dele e segue na partida. Quem já tem um banco não pode assumir outro.
-- De fora da sala compram os mesmos investidores do público das gestoras, com o mesmo dinheiro: o que uma gestora leva falta para o banco, e o contrário.
-- A ação vale o patrimônio por ação com um prêmio de duas vezes a distância entre o ROE de 12 meses e a SELIC, até 20% para cima ou para baixo. Patrimônio de R$ 100, ROE de 20% e SELIC de 12% dão R$ 116.
-
-**Plano.** O banco implementa o contrato da parte comum: preço de referência, dinheiro dos investidores, dividendo pela parcela do lucro que o dono distribui e pauta de trocar o comando. A tela Banco ganha a aba Ações, com os componentes das cotas de gestora numa pasta comum às duas.
-
-**Aceite:** os testes de contrato da parte comum passam para o banco; o capital de uma emissão sobe o índice de Basileia no mesmo dia; a troca de comando passa os controles ao novo dono.
 
 <a id="f490"></a>
 **F490 — Bots que fundam banco e compram os títulos dos jogadores.** Serve N8 e N23.
@@ -321,6 +308,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F486** | Feature | Quebra de banco, corrida para sacar e FGC | N23, N41 | D29, D31 | M32 · 5.4 |
 | **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 |
 | **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 |
+| **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 |
 | **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 |
 
 <a id="f453"></a>
@@ -431,6 +419,18 @@ Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `
 **Plano.** A lista de emissores (`ISSUERS`, repetida em `cdb_factory.py`, `lci_factory.py` e `lca_factory.py`) passa a morar num lugar só, com a proporção de cada um e a fonte na docs; o ranking entra na tela Banco; conquistas novas para fundar um banco, passar o primeiro do ranking e atravessar uma recessão sem cair abaixo de 10,5% de Basileia.
 
 **Aceite:** as fatias somam 100%; o banco de jogador que empresta mais que o maior bancão aparece em primeiro e ganha a conquista.
+
+<a id="f489"></a>
+**F489 — Ações do banco na bolsa e assembleia.** Serve N23.
+
+**Decidido.**
+- O dono abre o capital do banco e emite ações novas para levantar capital, que sobe a Basileia e libera mais crédito. O preço disso é dividir o lucro e, talvez, o comando: em assembleia, os votos trocam o controlador, e o antigo dono fica com as ações dele e segue na partida. Quem já tem um banco não pode assumir outro.
+- De fora da sala compram os mesmos investidores do público das gestoras, com o mesmo dinheiro: o que uma gestora leva falta para o banco, e o contrário.
+- A ação vale o patrimônio por ação com um prêmio de duas vezes a distância entre o ROE de 12 meses e a SELIC, até 20% para cima ou para baixo. Patrimônio de R$ 100, ROE de 20% e SELIC de 12% dão R$ 116.
+
+**Plano.** O banco implementa o contrato da parte comum: preço de referência, dinheiro dos investidores, dividendo pela parcela do lucro que o dono distribui e pauta de trocar o comando. A tela Banco ganha a aba Ações, com os componentes das cotas de gestora numa pasta comum às duas.
+
+**Aceite:** os testes de contrato da parte comum passam para o banco; o capital de uma emissão sobe o índice de Basileia no mesmo dia; a troca de comando passa os controles ao novo dono.
 
 <a id="f491"></a>
 **F491 — Conquistas de opções e futuros.**
