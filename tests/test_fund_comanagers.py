@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import date, timedelta
 from decimal import ROUND_DOWN, Decimal
 from types import SimpleNamespace
-from uuid import uuid4
 
 import pytest
 
@@ -14,7 +13,7 @@ from backend.core.dto.fund import (
     FundComanagerInviteRequest,
     FundComanagerShareRequest,
 )
-from backend.core.dto.player import BotSeatDTO, PlayerDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     CashflowEventType,
     FundComanagerStatus,
@@ -139,14 +138,7 @@ def test_only_the_principal_invites(match):
 
 
 def test_a_bot_is_not_invited(started):  # noqa: F811
-    sim, ana = empty_match("Bruno")
-    seat = BotSeatDTO(
-        client_id=uuid4(),
-        nickname="Robô",
-        color="chart-11",
-        starting_cash=Decimal(0),
-    )
-    repository.player.create(sim.settings.id, {ana.id: "chart-1"}, bots=[seat])
+    sim, ana = empty_match("Bruno", bots=("Robô",))
     fund_id = fund_with_cash(sim, ana)
 
     with pytest.raises(UnprocessableEntityError, match="jogador"):
