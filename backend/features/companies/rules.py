@@ -1,0 +1,132 @@
+"""
+Regras da empresa de jogador num lugar só: os setores, as fábricas, a qualidade, o mercado
+e o contrato de fornecimento. Os números daqui valem para o fechamento do mês, as telas e a
+calibração (`scripts/calibrate_companies.py`).
+
+Taxas e frações em fração (0.34 = 34%). Preços e custos em reais da data-base da partida,
+corrigidos pelo IPCA acumulado desde ela; a exportadora vende em dólar.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from backend.core.enum import CompanySector
+
+# Capital mínimo para fundar: fração do caixa inicial da sala, como no banco
+MIN_CAPITAL_SHARE = Decimal("0.5")
+
+# O imposto sobre o lucro do mês (IRPJ e CSLL do lucro real) e o quanto do lucro o prejuízo
+# de meses anteriores pode abater, como no banco
+TAX_RATE = Decimal("0.34")
+LOSS_OFFSET_LIMIT = Decimal("0.3")
+
+
+@dataclass(frozen=True)
+class SectorRule:
+    """Um setor: o que move a procura, o preço médio e como ele se divide em custo."""
+
+    # O preço médio da unidade na data-base; em dólar na exportadora
+    average_price: Decimal
+    # A parte do preço médio que é material, comprado do fornecedor do computador
+    material_share: Decimal
+    # A parte do preço médio que é folha, com a fábrica produzindo tudo o que pode
+    wage_share: Decimal
+    # Quanto o preço e a qualidade pesam na escolha de quem compra
+    price_weight: Decimal
+    quality_weight: Decimal
+    # A procura: o indicador no ponto neutro e quanto ela muda a cada ponto (0,01) acima
+    # dele; sem indicador, a procura é sempre a normal
+    driver_neutral: Decimal | None = None
+    demand_per_point: Decimal = Decimal(0)
+    # O que uma fábrica cheia fatura por mês, ao preço médio, para cada real que custou
+    factory_turnover: Decimal = Decimal("0.4")
+    # Compra o material da indústria: pode fechar contrato com ela
+    buys_from_industry: bool = False
+
+
+SECTORS: dict[CompanySector, SectorRule] = {
+    # Desemprego: cada ponto acima de 9% tira 3% da procura
+    CompanySector.RETAIL: SectorRule(
+        average_price=Decimal(100),
+        material_share=Decimal("0.65"),
+        wage_share=Decimal("0.12"),
+        price_weight=Decimal(4),
+        quality_weight=Decimal("0.5"),
+        driver_neutral=Decimal("0.09"),
+        demand_per_point=Decimal("-0.03"),
+        factory_turnover=Decimal("0.4"),
+        buys_from_industry=True,
+    ),
+    # Juro real (SELIC menos IPCA): cada ponto acima de 5% tira 6% da procura
+    CompanySector.BUILDER: SectorRule(
+        average_price=Decimal(1000),
+        material_share=Decimal("0.45"),
+        wage_share=Decimal("0.22"),
+        price_weight=Decimal(2),
+        quality_weight=Decimal(1),
+        driver_neutral=Decimal("0.05"),
+        demand_per_point=Decimal("-0.06"),
+        factory_turnover=Decimal("0.3"),
+        buys_from_industry=True,
+    ),
+    # Dólar: vende sempre o mesmo volume, em dólar, e gasta em real
+    CompanySector.EXPORTER: SectorRule(
+        average_price=Decimal(20),
+        material_share=Decimal("0.40"),
+        wage_share=Decimal("0.20"),
+        price_weight=Decimal(6),
+        quality_weight=Decimal("0.3"),
+        factory_turnover=Decimal("0.25"),
+    ),
+    # PIB de 12 meses: cada ponto acima de 2% soma 4% à procura
+    CompanySector.INDUSTRY: SectorRule(
+        average_price=Decimal(40),
+        material_share=Decimal("0.45"),
+        wage_share=Decimal("0.22"),
+        price_weight=Decimal(5),
+        quality_weight=Decimal("0.4"),
+        driver_neutral=Decimal("0.02"),
+        demand_per_point=Decimal("0.04"),
+        factory_turnover=Decimal("0.3"),
+    ),
+}
+
+# A procura fica entre 40% e 160% da normal
+MIN_DEMAND = Decimal("0.4")
+MAX_DEMAND = Decimal("1.6")
+
+# O mercado de cada setor fatura por mês, ao preço médio e na procura normal, esta fração
+# do que a sala aportou; o tamanho segue o PIB real, e o preço, o IPCA
+MARKET_REVENUE_SHARE = Decimal("0.25")
+# Os concorrentes do computador: o peso de quem vende ao preço médio com a qualidade média
+COMPUTER_WEIGHT = Decimal(10)
+
+# Fábrica: custa uma fração do capital mínimo, fica pronta em 6 meses e desgasta em 10
+# anos; fechar devolve metade do valor contábil e paga 3 folhas de rescisão
+FACTORY_COST_SHARE = Decimal("0.4")
+FACTORY_BUILD_MONTHS = 6
+FACTORY_LIFE_MONTHS = 120
+FACTORY_CLOSE_REFUND = Decimal("0.5")
+SEVERANCE_WAGES = 3
+
+# Qualidade: 1 é a média do setor. O gasto de referência, que sustenta 1, é uma fração do
+# que as fábricas cheias faturam ao preço médio. Sem gasto, a qualidade cai até o piso; o
+# teto segura o gasto sem fim. A qualidade anda esta fração por mês até o nível que o
+# gasto sustenta.
+QUALITY_BUDGET_SHARE = Decimal("0.04")
+QUALITY_FLOOR = Decimal("0.3")
+QUALITY_CEILING = Decimal(2)
+QUALITY_SPEED = Decimal("0.1")
+
+# Contrato de fornecimento: preço e quantidade fixos por 6 meses, o preço a até 30% do de
+# mercado; a entrega que falta paga 20% do que faltou, e romper, 20% do que falta entregar
+CONTRACT_MONTHS = 6
+CONTRACT_PRICE_BAND = Decimal("0.3")
+SHORTFALL_FINE = Decimal("0.2")
+BREAK_FINE = Decimal("0.2")
+# O fornecedor do computador cobra a mais que o preço médio, e nunca falta
+SUPPLIER_MARKUP = Decimal("0.08")
+
+INDUSTRY = SECTORS[CompanySector.INDUSTRY]
