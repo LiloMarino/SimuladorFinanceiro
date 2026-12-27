@@ -501,6 +501,7 @@ def _create_tables() -> None:
         sa.Column("asset_id", sa.BigInteger(), nullable=False),
         sa.Column("stock_id", sa.Integer(), nullable=True),
         sa.Column("company_id", sa.BigInteger(), nullable=True),
+        sa.Column("sales", postgresql.JSONB(), nullable=True),
         sa.Column(
             "kind",
             sa.Enum("COMMON", "INCENTIVIZED", name="debenture_kind"),

@@ -215,6 +215,8 @@ class CompanyStateDTO(BaseDTO):
     break_fines: Decimal = Decimal(0)
     # Quanto a operação do último mês fechado queimou do caixa; zero quando ela deu caixa
     burn: Decimal = Decimal(0)
+    # A nota de crédito, refeita no fechamento do mês e em cada emissão
+    grade: CreditGrade | None = None
 
 
 class CompanyDTO(VentureDTO):

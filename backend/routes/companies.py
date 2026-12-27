@@ -1,8 +1,6 @@
 """Rotas da expansão Empresas: a sala vê o que é público de cada empresa, o ranking dos
 setores e as ações dela; só o dono vê o painel, muda o plano, abre e fecha fábricas, fecha
-contratos, emite debêntures e opera as ações.
-
-A dívida responde 501 enquanto o servidor dela não existe."""
+contratos, emite debêntures e opera as ações."""
 
 from decimal import Decimal
 from typing import Annotated
@@ -43,15 +41,12 @@ from backend.core.dto.fund import (
     FundTickerCheckDTO,
 )
 from backend.core.dto.venture import FundBuybackDTO, FundIssuanceDTO
-from backend.core.exceptions.http_exceptions import NotImplementedYetError
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
-from backend.routes.error import ErrorResponse
 from backend.routes.tags import ApiTag
 
 companies_router = APIRouter(
     prefix="/api/companies",
     tags=[ApiTag.COMPANIES],
-    responses={status.HTTP_501_NOT_IMPLEMENTED: {"model": ErrorResponse}},
 )
 
 CompanyId = Annotated[int, Path(description="Identificador da empresa")]
@@ -302,7 +297,7 @@ def break_supply_contract(
 def get_company_debt(
     simulation: ActiveSimulation, player: CurrentPlayer, company_id: CompanyId
 ):
-    raise NotImplementedYetError
+    return simulation.get_company_debt(player, company_id)
 
 
 @companies_router.get(
@@ -320,7 +315,8 @@ def preview_company_debt(
         int, Query(ge=MIN_DEBENTURE_TERM_MONTHS, le=MAX_DEBENTURE_TERM_MONTHS)
     ],
 ):
-    raise NotImplementedYetError
+    # A nota, a taxa e os juros do mês saem iguais em qualquer prazo da faixa
+    return simulation.preview_company_debt(player, company_id, volume)
 
 
 @companies_router.post(
@@ -336,7 +332,7 @@ def issue_company_debentures(
     company_id: CompanyId,
     payload: CompanyDebentureRequest,
 ):
-    raise NotImplementedYetError
+    return simulation.issue_company_debentures(player, company_id, payload)
 
 
 # =========================

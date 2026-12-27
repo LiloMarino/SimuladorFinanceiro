@@ -63,6 +63,9 @@ from backend.core.dto.company import (
     CompanyContractsDTO,
     CompanyContributionRequest,
     CompanyContributionResponse,
+    CompanyDebentureRequest,
+    CompanyDebtDTO,
+    CompanyDebtPreviewDTO,
     CompanyDTO,
     CompanyFoundRequest,
     CompanyHistoryDTO,
@@ -1060,7 +1063,10 @@ class Simulation:
                 fund_accounts=lambda: self._funds.client_ids if self._funds else [],
                 investor_pool=required(investor_pool),
                 grows_investor_pool=not funds_pooled and not banking,
+                fund_operators=self._fund_operators,
+                desk=required(self._debentures),
                 publish=lambda day, headline: news.publish(settings.id, day, headline),
+                changed=self._companies_feed.mark,
             )
             if companying
             else None
@@ -2900,6 +2906,29 @@ class Simulation:
         EventManager.flush()
         self._notify_companies_update()
         return self._company_panel(player, company)
+
+    @synchronized
+    def get_company_debt(self, player: PlayerDTO, company_id: int) -> CompanyDebtDTO:
+        company = self._owned_company(player, company_id)
+        return self._ensure_companies().debt.view(company)
+
+    @synchronized
+    def preview_company_debt(
+        self, player: PlayerDTO, company_id: int, volume: Decimal
+    ) -> CompanyDebtPreviewDTO:
+        company = self._owned_company(player, company_id)
+        return self._ensure_companies().debt.preview(company, volume)
+
+    @synchronized
+    def issue_company_debentures(
+        self, player: PlayerDTO, company_id: int, request: CompanyDebentureRequest
+    ) -> CompanyDebtDTO:
+        company = self._managed_company(player, company_id)
+        debt = self._ensure_companies().debt
+        debt.issue(company, request.volume, request.term_months)
+        EventManager.flush()
+        self._notify_companies_update()
+        return debt.view(company)
 
     @synchronized
     def get_company_contracts(

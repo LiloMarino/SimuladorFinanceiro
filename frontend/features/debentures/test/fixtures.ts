@@ -68,8 +68,10 @@ export const PLAYER_COMPANY_CLAIM: DebentureClaim = {
   issuer: { name: "Padaria do Zé", ticker: null, company_id: 3 },
   cash_offer: null,
   cash_offer_until: null,
+  settles_on: "2020-03-12",
   min_recovery: null,
   max_recovery: null,
+  paid: "4000.00",
 };
 
 export const MARKET: DebentureMarket = {

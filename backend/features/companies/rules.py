@@ -120,6 +120,9 @@ SEVERANCE_WAGES = 3
 # Na quebra, o estoque e as fábricas se liquidam por esta fração do valor contábil
 LIQUIDATION_SHARE = Decimal("0.5")
 
+# O teto da dívida em debêntures, em vezes o patrimônio
+DEBT_LIMIT = Decimal(2)
+
 # Qualidade: 1 é a média do setor. O gasto de referência, que sustenta 1, é uma fração do
 # que as fábricas cheias faturam ao preço médio. Sem gasto, a qualidade cai até o piso; o
 # teto segura o gasto sem fim. A qualidade anda esta fração por mês até o nível que o
