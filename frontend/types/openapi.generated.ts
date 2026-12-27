@@ -5143,7 +5143,7 @@ export interface paths {
         put?: never;
         /**
          * Comprar uma debênture
-         * @description O valor sai do caixa pessoal, a partir do mínimo da oferta e até o que resta dela.
+         * @description O valor sai do caixa da conta que opera, a partir do mínimo da oferta e até o que resta dela.
          */
         post: operations["buy_debenture_api_debentures__asset_uuid__buy_post"];
         delete?: never;
@@ -11560,6 +11560,15 @@ export interface components {
             income_tax: string;
             /** Net */
             net: string;
+        };
+        /**
+         * DebentureUpdateEventDTO
+         * @description As ofertas do dia e a carteira de debêntures de uma conta do jogador.
+         */
+        DebentureUpdateEventDTO: {
+            market: components["schemas"]["DebentureMarketDTO"];
+            /** Account */
+            account: number | null;
         };
         /**
          * DebtCausesDTO
@@ -20103,7 +20112,7 @@ export interface components {
             bank_issuance_preview: components["schemas"]["BankIssuancePreviewEventDTO"];
             bank_subscription_preview: components["schemas"]["FundSubscriptionPreviewEventDTO"];
             bank_buyback_preview: components["schemas"]["BankBuybackPreviewEventDTO"];
-            debentures_update: components["schemas"]["DebentureMarketDTO"];
+            debentures_update: components["schemas"]["DebentureUpdateEventDTO"];
             companies_list_update: components["schemas"]["CompanyRoomDTO"];
             company_update: components["schemas"]["CompanyPanelDTO"];
             company_contracts_update: components["schemas"]["CompanyContractsDTO"];
@@ -36238,7 +36247,10 @@ export interface operations {
     get_debentures_api_debentures_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -36264,15 +36276,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -36324,21 +36327,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     buy_debenture_api_debentures__asset_uuid__buy_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
             path: {
                 /** @description Identificador da debênture */
                 asset_uuid: string;
@@ -36376,15 +36373,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     preview_debenture_sale_api_debentures__asset_uuid__sale_preview_get: {
@@ -36393,7 +36381,10 @@ export interface operations {
                 /** @description Valor em reais */
                 amount: number | string;
             };
-            header?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
             path: {
                 /** @description Identificador da debênture */
                 asset_uuid: string;
@@ -36429,21 +36420,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     sell_debenture_api_debentures__asset_uuid__sell_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
+                "x-account"?: number | null;
+            };
             path: {
                 /** @description Identificador da debênture */
                 asset_uuid: string;
@@ -36474,15 +36459,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -36571,15 +36547,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

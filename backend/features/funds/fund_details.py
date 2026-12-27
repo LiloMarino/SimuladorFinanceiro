@@ -496,7 +496,9 @@ class FundDetailsBuilder:
                 )
             )
         quotes = FixedIncomeQuotes(
-            engine.risk_premium_on(close.replace(day=1)), engine.dollar_on(close)
+            engine.risk_premium_on(close.replace(day=1)),
+            engine.dollar_on(close),
+            issuer_mark=engine.issuer_mark,
         )
         lines.extend(
             self._fixed_line(position, close, quotes)

@@ -28,7 +28,10 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import format_money, next_business_day
 from backend.core.utils.lazy_dict import LazyDict
-from backend.features.fixed_income.accrual import RedemptionBreakdown
+from backend.features.fixed_income.accrual import (
+    DEBENTURE_TYPES,
+    RedemptionBreakdown,
+)
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
 )
@@ -187,11 +190,19 @@ class FixedBroker:
         )
         # O id da linha do título vale enquanto a partida existe: o uuid leva o id da partida
         self._asset_ids: dict[UUID, int] = {}
+        # Os emissores de dentro da partida; cada título é de no máximo um deles
+        self._issuers: list[SecurityIssuer] = []
 
     # Quanto da renda fixa de liquidez diária a conta tem bloqueado como garantia de operação
     # alavancada: o bloqueio é um valor da conta, e o resgate só alcança o que passa dele
     blocked_source: Callable[[UUID], Decimal] | None = None
-    issuer: SecurityIssuer | None = None
+
+    def register_issuer(self, issuer: SecurityIssuer) -> None:
+        self._issuers.append(issuer)
+
+    def issuer_of(self, asset: FixedIncomeAssetDTO) -> SecurityIssuer | None:
+        """O emissor de dentro da partida que emitiu o título; nulo no título de fora."""
+        return next((i for i in self._issuers if i.issues(asset)), None)
 
     def _asset_id(self, asset: FixedIncomeAssetDTO) -> int:
         """O id da linha do título; o banco só é consultado na primeira vez que o título aparece."""
@@ -285,8 +296,8 @@ class FixedBroker:
                         f"Saldo insuficiente para investir em {asset.name}"
                     )
                 # O volume se confere e se reserva sob o mesmo lock da compra
-                if self.issuer:
-                    self.issuer.on_sale(client_id, asset, value)
+                if issuer := self.issuer_of(asset):
+                    issuer.on_sale(client_id, asset, value)
                 self._simulation_engine.add_cash(
                     client_id, -value, CashflowEventType.FIXED_INCOME_INVEST
                 )
@@ -328,9 +339,10 @@ class FixedBroker:
     def _repay(
         self, asset: FixedIncomeAssetDTO, breakdown: RedemptionBreakdown
     ) -> bool:
-        if self.issuer is None:
+        issuer = self.issuer_of(asset)
+        if issuer is None:
             return True
-        return self.issuer.on_repayment(asset, breakdown.net + _withheld(breakdown))
+        return issuer.on_repayment(asset, breakdown.net + _withheld(breakdown))
 
     def redeem(
         self,
@@ -427,6 +439,28 @@ class FixedBroker:
         """
         if asset.investment_type is not FixedIncomeType.TESOURO_DIRETO:
             raise ConflictError(f"{asset.name} não é um título do Tesouro")
+        return self._sell_marked(client_id, asset, gross, cash_type, covered_type)
+
+    def sell_debenture(
+        self, client_id: UUID, asset: FixedIncomeAssetDTO, gross: Decimal
+    ) -> Decimal:
+        """Vende uma debênture antes do vencimento, pelo preço do dia; `gross` é o valor
+        bruto vendido. Devolve o líquido creditado."""
+        if asset.investment_type not in DEBENTURE_TYPES:
+            raise ConflictError(f"{asset.name} não é uma debênture")
+        return self._sell_marked(
+            client_id, asset, gross, CashflowEventType.FIXED_INCOME_REDEEM, None
+        )
+
+    def _sell_marked(
+        self,
+        client_id: UUID,
+        asset: FixedIncomeAssetDTO,
+        gross: Decimal | None,
+        cash_type: CashflowEventType,
+        covered_type: CashflowEventType | None,
+    ) -> Decimal:
+        """A venda de um título pelo preço do dia."""
         if gross is not None:
             gross = gross.quantize(CENT, ROUND_HALF_EVEN)
             if gross <= 0:
@@ -594,8 +628,8 @@ class FixedBroker:
             quotes = self._simulation_engine.fixed_quotes()
             source_positions = self._assets[source]
             target_positions = self._assets[target]
-            if self.issuer:
-                self.issuer.on_transfer(source, target)
+            for issuer in self._issuers:
+                issuer.on_transfer(source, target)
             moved = list(source_positions.items())
             source_positions.clear()
             for asset_uuid, position in moved:
@@ -652,7 +686,8 @@ class FixedBroker:
                 # A quebra de um emissor no meio da lista leva os outros títulos dele
                 if positions.get(asset_uuid) is not position:
                     continue
-                if self.issuer and not self.issuer.on_repayment(
+                issuer = self.issuer_of(position.asset)
+                if issuer and not issuer.on_repayment(
                     position.asset, position.current_value
                 ):
                     continue

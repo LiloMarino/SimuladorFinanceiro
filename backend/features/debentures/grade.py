@@ -9,13 +9,17 @@ vezes o lucro operacional paga os juros.
 
 from __future__ import annotations
 
+import math
+import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from itertools import pairwise
 
 from backend.core.enum import CreditGrade
-from backend.core.volatility import annual_volatility
+from backend.core.money import to_decimal
+from backend.core.periods import BUSINESS_DAYS_PER_YEAR
+from backend.core.volatility import LOG_FLOOR
 from backend.features.debentures.rules import (
     COVERAGE_FLOORS,
     COVERAGE_MIN_MONTHS,
@@ -62,11 +66,20 @@ def stock_risk(closes: Sequence[Decimal]) -> StockRisk | None:
     if len(closes) < STOCK_MIN_SESSIONS:
         return None
     window = list(closes[-(STOCK_WINDOW_SESSIONS + 1) :])
-    returns = [today / before - 1 for before, today in pairwise(window) if before > 0]
-    volatility = annual_volatility(returns)
+    # A oscilação roda em float: a virada do mês a calcula para todas as ações com o lock da
+    # partida
+    floor = float(LOG_FLOOR)
+    log_returns = [
+        math.log(max(float(today) / float(before), floor))
+        for before, today in pairwise(window)
+        if before > 0
+    ]
     peak = max(window)
-    if volatility is None or peak <= 0:
+    if len(log_returns) < 2 or peak <= 0:
         return None
+    volatility = to_decimal(
+        statistics.stdev(log_returns) * math.sqrt(BUSINESS_DAYS_PER_YEAR)
+    )
     drawdown = max(Decimal(0), 1 - window[-1] / peak)
     return StockRisk(
         volatility=volatility,

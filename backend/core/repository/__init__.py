@@ -5,6 +5,7 @@ from backend.core.repository.chart_drawings import ChartDrawingsRepository
 from backend.core.repository.company import CompanyRepository
 from backend.core.repository.corporate_event import CorporateEventRepository
 from backend.core.repository.credit import CreditRepository
+from backend.core.repository.debenture import DebentureRepository
 from backend.core.repository.economic import EconomicRepository
 from backend.core.repository.event import EventRepository
 from backend.core.repository.fixed_income import FixedIncomeRepository
@@ -52,6 +53,7 @@ credit = CreditRepository()
 government = GovernmentRepository()
 venture = VentureRepository()
 bank = BankRepository()
+debenture = DebentureRepository()
 company = CompanyRepository()
 fund = FundRepository()
 fund_comanager = FundComanagerRepository()

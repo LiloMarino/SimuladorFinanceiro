@@ -1,5 +1,6 @@
 import threading
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from functools import cached_property
@@ -13,6 +14,7 @@ from backend.core.dto.candle import CandleDTO
 from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.events.cashflow import CashflowEventDTO, ProfessionDetailDTO
 from backend.core.dto.events.equity import EquityEventDTO
+from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
 from backend.core.dto.order_preview import LeveragePreviewDTO, OrderPreviewDTO
 from backend.core.dto.portfolio import (
@@ -294,9 +296,16 @@ class SimulationEngine:
         """O prêmio que o Tesouro cobra no mês corrente; é o que marca os títulos a mercado."""
         return self.risk_premium_on(self.current_date.replace(day=1))
 
+    # A marcação dos títulos de um emissor da partida (a debênture)
+    issuer_mark: Callable[[FixedIncomeAssetDTO, date], Decimal | None] | None = None
+
     def fixed_quotes(self) -> FixedIncomeQuotes:
-        """As cotações de hoje que marcam a renda fixa: o prêmio do Tesouro e o dólar da conta em dólar."""
-        return FixedIncomeQuotes(self.treasury_premium(), self.dollar_today())
+        """As cotações de hoje que marcam a renda fixa: o prêmio do Tesouro, o dólar da conta em dólar e o preço do dia do emissor."""
+        return FixedIncomeQuotes(
+            self.treasury_premium(),
+            self.dollar_today(),
+            issuer_mark=self.issuer_mark,
+        )
 
     # Os fatores de marcação valem para o dia e o prêmio em que foram calculados: todos
     # os jogadores e as estratégias do dia dividem a mesma memória, e ela recomeça quando
@@ -310,7 +319,7 @@ class SimulationEngine:
         if scope is None or scope[:2] != (self.current_date, quotes.premium):
             scope = (self.current_date, quotes.premium, {})
             self._day_marks = scope
-        return FixedIncomeQuotes(quotes.premium, quotes.dollar, scope[2])
+        return replace(quotes, marks=scope[2])
 
     # O dólar da partida em cada dia é o da história (a PTAX, ou a paridade onde ela não
     # cobre) vezes o fator do governo; sem a expansão o fator é 1 e o dólar é a história

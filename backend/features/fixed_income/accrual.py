@@ -45,6 +45,10 @@ IOF_TABLE: tuple[Decimal, ...] = tuple(
 )  # fmt: skip
 IOF_FREE_DAYS = len(IOF_TABLE) + 1
 
+# A debênture rende o índice mais um adicional composto com ele, tanto sobre o CDI quanto
+# sobre o IPCA; o `interest_rate` dela é o adicional ao ano
+DEBENTURE_TYPES = (FixedIncomeType.DEBENTURE, FixedIncomeType.INCENTIVIZED_DEBENTURE)
+
 
 INDEX_SERIES: dict[RateIndexType, IndicatorSeries] = {
     RateIndexType.CDI: IndicatorSeries.CDI,
@@ -67,9 +71,11 @@ def effective_annual_rate(asset: FixedIncomeAssetDTO, index_rate: Decimal) -> De
 
     - Prefixado: a própria taxa (0.12 = 12% a.a.).
     - CDI e Fed Funds: percentual do indexador (interest_rate 1.05 = 105% do CDI).
-    - IPCA/SELIC: spread composto sobre o índice, como no mercado:
+    - IPCA/SELIC e toda debênture: spread composto sobre o índice, como no mercado:
       (1 + índice) * (1 + spread) - 1.
     """
+    if asset.investment_type in DEBENTURE_TYPES:
+        return compose(index_rate, asset.interest_rate)
     match asset.rate_index:
         case RateIndexType.PREFIXADO:
             return asset.interest_rate
@@ -92,11 +98,13 @@ def daily_factor(asset: FixedIncomeAssetDTO, index_rate: Decimal | None) -> Deci
 
     - Prefixado: (1 + taxa) ^ (1/252).
     - CDI e Fed Funds: 1 + taxa do dia x percentual do indexador.
-    - IPCA/SELIC: (1 + índice do dia) x (1 + spread) ^ (1/252).
+    - IPCA/SELIC e toda debênture: (1 + índice do dia) x (1 + spread) ^ (1/252).
     """
     if index_rate is None:
         return Decimal(1)
 
+    if asset.investment_type in DEBENTURE_TYPES:
+        return (1 + index_rate) * annual_to_daily_factor(asset.interest_rate)
     match asset.rate_index:
         case RateIndexType.PREFIXADO:
             return annual_to_daily_factor(asset.interest_rate)
@@ -123,7 +131,9 @@ def income_tax_rate(
     days_held: int,
     policy: TaxPolicy = DEFAULT_TAX_POLICY,
 ) -> Decimal:
-    """Alíquota de IR pelos dias corridos de aplicação; LCI e LCA e a conta em dólar têm alíquota própria."""
+    """Alíquota de IR pelos dias corridos de aplicação; LCI e LCA e a conta em dólar têm alíquota própria, e a debênture incentivada é isenta."""
+    if investment_type is FixedIncomeType.INCENTIVIZED_DEBENTURE:
+        return Decimal(0)
     if investment_type is FixedIncomeType.DOLLAR_ACCOUNT:
         return policy.foreign_rate
     if investment_type in (FixedIncomeType.LCI, FixedIncomeType.LCA):
@@ -136,8 +146,12 @@ def income_tax_rate(
 
 
 def iof_rate(investment_type: FixedIncomeType, days_held: int) -> Decimal:
-    """Alíquota do IOF sobre o rendimento pelos dias corridos de aplicação; o dia da compra paga como o 1º. A conta em dólar paga o IOF só na entrada."""
-    if investment_type is FixedIncomeType.DOLLAR_ACCOUNT or days_held >= IOF_FREE_DAYS:
+    """Alíquota do IOF sobre o rendimento pelos dias corridos de aplicação; o dia da compra paga como o 1º. A conta em dólar paga o IOF só na entrada, e a debênture tem alíquota zero (Decreto 6.306/2007, art. 32, § 2º, VI)."""
+    if (
+        investment_type is FixedIncomeType.DOLLAR_ACCOUNT
+        or investment_type in DEBENTURE_TYPES
+        or days_held >= IOF_FREE_DAYS
+    ):
         return Decimal(0)
     return IOF_TABLE[max(days_held, 1) - 1]
 
@@ -278,6 +292,7 @@ def next_tax_drop(
         FixedIncomeType.LCI,
         FixedIncomeType.LCA,
         FixedIncomeType.DOLLAR_ACCOUNT,
+        FixedIncomeType.INCENTIVIZED_DEBENTURE,
     ):
         return None
 
@@ -292,10 +307,13 @@ def next_tax_drop(
     return None
 
 
-def iof_free_date(first_applied: date, today: date) -> date | None:
-    """Primeiro dia sem IOF; None quando o prazo de 30 dias já passou."""
-    free_on = first_applied + timedelta(days=IOF_FREE_DAYS)
-    return free_on if today < free_on else None
+def iof_free_date(
+    investment_type: FixedIncomeType, first_applied: date, today: date
+) -> date | None:
+    """Primeiro dia sem IOF; None quando o resgate de hoje já não paga IOF."""
+    if not iof_rate(investment_type, (today - first_applied).days):
+        return None
+    return first_applied + timedelta(days=IOF_FREE_DAYS)
 
 
 def project(
@@ -375,8 +393,11 @@ def offer(
         **asset.model_dump(),
         index_rate=index_rate,
         effective_annual_rate=effective_annual_rate(asset, index_rate),
-        tax_exempt=asset.investment_type in (FixedIncomeType.LCI, FixedIncomeType.LCA)
-        and policy.lci_lca_rate == 0,
+        tax_exempt=asset.investment_type is FixedIncomeType.INCENTIVIZED_DEBENTURE
+        or (
+            asset.investment_type in (FixedIncomeType.LCI, FixedIncomeType.LCA)
+            and policy.lci_lca_rate == 0
+        ),
         income_tax_rate_at_maturity=income_tax_rate(
             asset.investment_type,
             (redemption_date(asset.maturity_date) - on).days,

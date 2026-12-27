@@ -365,6 +365,14 @@ class CreditUpdateEventDTO(BaseDTO):
     account: int | None
 
 
+class DebentureUpdateEventDTO(BaseDTO):
+    """As ofertas do dia e a carteira de debêntures de uma conta do jogador."""
+
+    market: DebentureMarketDTO
+    # A gestora dona da carteira; nulo é a conta pessoal
+    account: int | None
+
+
 class TreasuryPositionsUpdateEventDTO(BaseDTO):
     """Os títulos do Tesouro de uma conta do jogador, marcados no preço do dia."""
 
@@ -823,7 +831,7 @@ class RealtimeEventCatalog(BaseDTO):
     bank_issuance_preview: BankIssuancePreviewEventDTO
     bank_subscription_preview: FundSubscriptionPreviewEventDTO
     bank_buyback_preview: BankBuybackPreviewEventDTO
-    debentures_update: DebentureMarketDTO
+    debentures_update: DebentureUpdateEventDTO
     companies_list_update: CompanyRoomDTO
     company_update: CompanyPanelDTO
     company_contracts_update: CompanyContractsDTO
