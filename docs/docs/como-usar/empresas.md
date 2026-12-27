@@ -23,10 +23,10 @@ A primeira fábrica vem com a fundação e já produz no primeiro mês. Ela cust
 
 | Setor | Vende menos quando | Compra o material de | Preço médio na data-base |
 | --- | --- | --- | --- |
-| Varejo | o desemprego sobe | a indústria | R$ 100 |
-| Construtora | o juro real (SELIC menos IPCA) sobe | a indústria | R$ 1.000 |
-| Exportadora | o dólar cai | fornecedor próprio | 20 dólares |
-| Indústria | o PIB cresce pouco | fornecedor próprio | R$ 40 |
+| Varejo | o desemprego sobe | a indústria | R$ 20 |
+| Construtora | o juro real (SELIC menos IPCA) sobe | a indústria | R$ 50 |
+| Exportadora | o dólar cai | fornecedor próprio | 4 dólares |
+| Indústria | o PIB cresce pouco | fornecedor próprio | R$ 10 |
 
 A exportadora vende sempre o mesmo volume, em dólar, e gasta em real. A indústria vende para o mercado e, por [contrato](#contratos-de-fornecimento), para o varejo e a construtora.
 
@@ -60,26 +60,33 @@ A aba **Resultado** traz a conta do mês linha a linha, da receita ao lucro, e o
 A indústria pode fornecer ao varejo ou à construtora de outro jogador. A exportadora não tem contratos.
 
 - Um lado propõe o **preço** e a **quantidade por mês**, e o outro aceita ou recusa. O contrato prende os dois por 6 meses.
-- O preço fica a até 30% do preço de mercado da indústria. Na data-base, entre R$ 28 e R$ 52.
-- O preço é fixo: se o mercado sobe de R$ 40 para R$ 46, o comprador ganhou a aposta.
+- O preço fica a até 30% do preço de mercado da indústria. Na data-base, entre R$ 7 e R$ 13.
+- O preço é fixo: se o mercado sobe de R$ 10 para R$ 11,50, o comprador ganhou a aposta.
 - **Entrega faltando:** a indústria paga 20% do que faltou, e o comprador completa no fornecedor do computador.
-- **Romper:** quem rompe paga 20% de tudo o que falta entregar. Ex.: 500 unidades por mês a R$ 40 com 4 meses pela frente dão R$ 16.000.
+- **Comprador sem caixa:** ele leva o que o caixa paga e deve 20% do resto. A mercadoria que sobrou fica com a indústria.
+- **Romper:** quem rompe paga 20% de tudo o que falta entregar. Ex.: 500 unidades por mês a R$ 10 com 4 meses pela frente dão R$ 4.000.
 
-Sem contrato, o varejo e a construtora compram do **fornecedor do computador**, que cobra o preço médio da indústria mais 8% e nunca falta. Um contrato a R$ 40 economiza R$ 3,20 por unidade contra ele.
+Sem contrato, o varejo e a construtora compram do **fornecedor do computador**, que cobra o preço médio da indústria mais 8% e nunca falta. Um contrato a R$ 10 economiza R$ 0,80 por unidade contra ele.
 
 ## Captar: dívida ou sócios
 
 Para crescer além do caixa, há três caminhos:
 
 - **Aportar:** pôr mais dinheiro do seu bolso, a qualquer hora.
-- **Dívida:** emitir uma debênture, que paga o CDI mais um adicional e devolve o dinheiro no vencimento, de 2 a 5 anos. O adicional sai da nota da empresa, que vem do balanço: quanto mais o lucro cobre os juros, menor ele é. A dívida vai até 2 vezes o patrimônio, e empresa com a nota CCC não emite. A aba **Dívida** mostra a nota, quanto ainda dá para dever e a prévia do juro antes de emitir.
+- **Dívida:** emitir uma debênture, que rende o CDI mais um adicional. O juro diminui o lucro todo mês e se soma à dívida, e a empresa paga tudo de uma vez no vencimento, de 2 a 5 anos depois. O adicional sai da nota da empresa, que vem do balanço: quanto mais o lucro cobre os juros, menor ele é. A dívida vai até 2 vezes o patrimônio, e empresa com a nota CCC não emite. A aba **Dívida** mostra a nota, quanto ainda dá para dever e a prévia do juro antes de emitir.
 - **Sócios:** abrir o capital na bolsa e vender ações novas. O dinheiro não vence, mas os sócios ficam com parte do lucro e do voto, e numa assembleia os votos podem trocar quem comanda.
 
-A dívida custa um juro fixo e precisa ser paga mesmo no ano ruim. Os sócios não cobram juro, mas levam parte de todo lucro que vier.
+A dívida cobra juro e precisa ser paga mesmo no ano ruim. Os sócios não cobram juro, mas levam parte de todo lucro que vier.
 
 ## Quebra
 
-A empresa que fecha o mês **sem caixa para pagar as contas** quebra, inclusive quando falta caixa para o juro ou o vencimento da debênture. As fábricas e o estoque são vendidos, e o que render vai para os credores na proporção do que cada um tem a receber. Ex.: com R$ 100.000 devidos e R$ 40.000 de liquidação, quem tem R$ 10.000 a receber leva R$ 4.000.
+A empresa quebra em três casos:
+
+- **Falta caixa para as contas do mês**, no fechamento dele.
+- **Falta caixa no vencimento da debênture.** Ou todos os credores recebem inteiro naquele dia, ou a empresa quebra antes de pagar o primeiro.
+- **O patrimônio fica negativo**, ou seja, ela deve mais do que tem. É conferido no fechamento de cada pregão.
+
+As fábricas e o estoque são vendidos por metade do valor no balanço, e o que render vai no mesmo dia para os credores, na proporção do que cada um tem a receber. Ex.: com R$ 100.000 devidos e R$ 40.000 de liquidação, quem tem R$ 10.000 a receber leva R$ 4.000.
 
 O dono perde o capital e espera 6 meses para fundar outra.
 

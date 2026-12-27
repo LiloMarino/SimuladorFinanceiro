@@ -26,24 +26,24 @@ O plano novo que o dono salva vale a partir do mês seguinte.
 | | Varejo | Construtora | Exportadora | Indústria |
 | --- | --- | --- | --- | --- |
 | Indicador que move a procura | desemprego | juro real (SELIC menos IPCA) | dólar | PIB de 12 meses |
-| Preço médio na data-base | R$ 100 | R$ 1.000 | 20 dólares | R$ 40 |
+| Preço médio na data-base | R$ 20 | R$ 50 | 4 dólares | R$ 10 |
 | Material no preço médio | 65% | 45% | 40% | 45% |
-| Folha no preço médio, com a fábrica cheia | 12% | 22% | 20% | 22% |
-| Peso do preço na escolha de quem compra | 4 | 2 | 6 | 5 |
+| Folha no preço médio, com a fábrica cheia | 20% | 28% | 20% | 30% |
+| Peso do preço na escolha de quem compra | 4 | 2,5 | 6 | 5 |
 | Peso da qualidade | 0,5 | 1 | 0,3 | 0,4 |
-| Unidades por mês de uma fábrica, na sala do exemplo | 72 | 4 | 38 | 117 |
-| Unidades por mês do setor inteiro, na procura normal | 216 | 11 | 114 | 350 |
+| Unidades por mês de uma fábrica, na sala do exemplo | 460 | 100 | 260 | 600 |
+| Unidades por mês do setor inteiro, na procura normal | 1.360 | 304 | 780 | 1.720 |
 
 **A procura** muda com o indicador, para cima e para baixo do ponto neutro, e fica entre 40% e 160% da normal:
 
-- **Varejo:** perde 3% a cada ponto de desemprego acima de 9%. Com desemprego de 12%, vende 91% do normal.
-- **Construtora:** perde 6% a cada ponto de juro real acima de 5%. Com a SELIC a 15% e o IPCA a 4,5%, o juro real é 10,5% e ela vende 67% do normal.
-- **Indústria:** ganha 4% a cada ponto de PIB acima de 2%.
+- **Varejo:** perde 5% a cada ponto de desemprego acima de 8%. Com desemprego de 12%, vende 80% do normal.
+- **Construtora:** perde 6% a cada ponto de juro real acima de 7%. Com a SELIC a 15% e o IPCA a 4,5%, o juro real é 10,5% e ela vende 79% do normal.
+- **Indústria:** ganha 10% a cada ponto de PIB acima de 1,5%, e perde o mesmo abaixo disso. Com o PIB crescendo 0,5%, vende 90% do normal.
 - **Exportadora:** vende sempre o mesmo volume, em dólar, e gasta em real. Com o dólar mais caro, cada unidade rende mais reais com o mesmo custo.
 
 O tamanho de cada setor acompanha o dinheiro que a sala pôs no jogo e o PIB real desde a data-base; a exportadora não cresce com o PIB.
 
-**O material.** O varejo e a construtora compram unidades da indústria. O fornecedor do computador cobra o preço médio da indústria mais 8%, R$ 43,20 na data-base, e nunca falta. Cada unidade do varejo gasta 1,5 unidade da indústria, e cada uma da construtora, 10,4. A exportadora e a indústria compram um material próprio, pelo preço médio vezes a parte do material.
+**O material.** O varejo e a construtora compram unidades da indústria. O fornecedor do computador cobra o preço médio da indústria mais 8%, R$ 10,80 na data-base, e nunca falta. Cada unidade do varejo gasta 1,2 unidade da indústria, e cada uma da construtora, 2,1. A exportadora e a indústria compram um material próprio, pelo preço médio vezes a parte do material.
 
 ## Preço e fatia do mercado
 
@@ -55,7 +55,7 @@ $$
 
 em que `q` e `e` são os pesos do setor. Os **concorrentes do computador** entram juntos com peso 2. A fatia de cada um é o peso dele sobre a soma.
 
-Ex.: no varejo, uma empresa sozinha com qualidade 1 cobrando o preço médio tem peso 1 e fica com 1 ÷ (1 + 2), um terço das 216 unidades: 72, a fábrica cheia. Se ela cobrar R$ 95, o peso vai a 1,23 e a fatia a 38%. Se cobrar R$ 105 com qualidade 1,2, o peso fica em 0,90.
+Ex.: no varejo, uma empresa sozinha com qualidade 1 cobrando o preço médio tem peso 1 e fica com 1 ÷ (1 + 2), um terço das 1.360 unidades: 453, a fábrica quase cheia. Se ela cobrar R$ 19, o peso vai a 1,23 e a fatia a 38%. Se cobrar R$ 21 com qualidade 1,2, o peso fica em 0,90.
 
 A procura que uma empresa não atende, por falta de estoque, vai para as outras. Os concorrentes do computador nunca faltam.
 
@@ -84,7 +84,7 @@ Sobram 100 unidades no estoque, que valem R$ 6.500.
 
 ## Qualidade
 
-Qualidade 1 é a média do setor. O **gasto de referência**, o que sustenta a qualidade 1, é 4% do que as fábricas cheias faturam ao preço médio. No varejo, com uma fábrica, R$ 288 por mês.
+Qualidade 1 é a média do setor. O **gasto de referência**, o que sustenta a qualidade 1, é 4% do que as fábricas cheias faturam ao preço médio. No varejo, com uma fábrica, R$ 368 por mês.
 
 $$
 \text{qualidade que o gasto sustenta} = 0{,}3 + 0{,}7 \times \frac{\text{gasto}}{\text{gasto de referência}}
@@ -104,13 +104,14 @@ Sem gasto, ela vai a 0,3, o piso, e o teto é 2. Ex.: gastar o dobro da referên
 
 A indústria pode fornecer ao varejo ou à construtora por um contrato com preço e quantidade fixos por 6 meses.
 
-- O preço fica a até 30% do **preço de mercado**, que é o preço médio da indústria. Na data-base, entre R$ 28 e R$ 52.
+- O preço fica a até 30% do **preço de mercado**, que é o preço médio da indústria. Na data-base, entre R$ 7 e R$ 13.
 - A indústria entrega do estoque no começo do mês. O comprador paga na entrega, e o material que sobra fica para o mês seguinte.
 - **Entrega faltando:** a indústria paga 20% do que faltou, pelo preço do contrato, e o comprador completa no fornecedor do computador.
-- **Romper:** quem rompe paga 20% de tudo o que falta entregar. Ex.: 500 unidades por mês a R$ 40 com 4 meses pela frente dão R$ 16.000 de multa.
+- **Comprador sem caixa:** ele leva o que o caixa paga e deve 20% do resto, e o material que falta vem do fornecedor do computador. A mercadoria que sobrou fica com a indústria. Quem não consegue pagar nem a multa quebra.
+- **Romper:** quem rompe paga 20% de tudo o que falta entregar. Ex.: 500 unidades por mês a R$ 10 com 4 meses pela frente dão R$ 4.000 de multa.
 - Se o fornecedor quebra, o contrato acaba sem multa, e o comprador volta ao fornecedor do computador no mês seguinte.
 
-Contra o fornecedor do computador, um contrato a R$ 40 economiza R$ 3,20 por unidade, R$ 1.600 por mês em 500 unidades.
+Contra o fornecedor do computador, um contrato a R$ 10 economiza R$ 0,80 por unidade, R$ 400 por mês em 500 unidades.
 
 ## Dívida ou sócios
 
@@ -118,7 +119,7 @@ Para crescer além do caixa, a empresa capta. Os dois caminhos têm preços dife
 
 ### Dívida: a debênture
 
-A empresa vende um título que paga o CDI mais um adicional e devolve o dinheiro no vencimento, de 2 a 5 anos. A dívida vai até **2 vezes o patrimônio**. O adicional sai da **nota**, que vem do balanço: quantas vezes o lucro operacional de 12 meses (antes dos juros e do imposto) paga os juros de 12 meses.
+A empresa vende um título que rende o CDI mais um adicional e vence em 2 a 5 anos. O juro de cada mês diminui o lucro e se soma à dívida, sem sair do caixa: a empresa paga o que captou e todo o juro de uma vez, no vencimento. A dívida vai até **2 vezes o patrimônio**. O adicional sai da **nota**, que vem do balanço: quantas vezes o lucro operacional de 12 meses (antes dos juros e do imposto) paga os juros de 12 meses.
 
 | Cobertura dos juros | Nota | Adicional ao ano sobre o CDI |
 | --- | --- | --- |
@@ -138,7 +139,7 @@ $$
 \text{juro ao ano} = (1 + \text{CDI}) \times (1 + \text{adicional}) - 1
 $$
 
-Ex.: com o CDI a 12% e a nota A, R$ 20.000 em debêntures custam 13,68% ao ano, cerca de R$ 215 por mês.
+Ex.: com o CDI a 12% e a nota A, R$ 20.000 em debêntures custam 13,68% ao ano, cerca de R$ 215 no primeiro mês. Em 2 anos, a empresa devolve cerca de R$ 25.850.
 
 ### Sócios: abrir o capital
 
@@ -146,7 +147,13 @@ A empresa vende ações novas na bolsa. O dinheiro entra no caixa e não vence, 
 
 ## Quebra
 
-A empresa que fecha o mês **sem caixa para pagar as contas** quebra, inclusive quando falta caixa para o juro ou o vencimento da debênture. As fábricas e o estoque são vendidos, e o que render vai para os credores na proporção do que cada um tem a receber. Ex.: com R$ 100.000 devidos e R$ 40.000 de liquidação, quem tem R$ 10.000 a receber leva R$ 4.000. O dono perde o capital e espera 6 meses para fundar outra.
+A empresa quebra em três casos:
+
+- **Falta caixa para as contas do mês**, no fechamento dele.
+- **Falta caixa no vencimento da debênture.** Ou todos os credores recebem inteiro naquele dia, ou a empresa quebra antes de pagar o primeiro.
+- **O patrimônio fica negativo**, ou seja, ela deve mais do que tem. É conferido no fechamento de cada pregão.
+
+As fábricas e o estoque são vendidos por metade do valor no balanço, e o que render vai no mesmo dia para os credores, na proporção do que cada um tem a receber. Ex.: com R$ 100.000 devidos e R$ 40.000 de liquidação, quem tem R$ 10.000 a receber leva R$ 4.000. O dono perde o capital e espera 6 meses para fundar outra.
 
 ## Empresas de bot
 
@@ -184,7 +191,7 @@ Um **mês de custo** é a folha e o material das fábricas cheias. Todos têm um
 | Proposta de contrato como comprador | Aceita se sai mais barata que o fornecedor do computador, até o material das fábricas cheias |
 | Proposta de contrato como fornecedor | Aceita se paga pelo menos o preço de mercado, até o que a fábrica produz além do que vendeu |
 
-**Abrir fábrica** pede, além da fábrica cheia e do preço do estilo, procura que encha a nova: o que a empresa venderia ao preço médio, pela força do preço no setor, precisa encher 90% das fábricas com a nova. Ex.: no varejo, vendendo as 72 unidades da fábrica a 120% do preço médio, a procura ao preço médio seria de 72 × 1,2⁴, cerca de 149 unidades, mais que os 130 que são 90% de duas fábricas: ela abre. Na construtora, com o preço pesando 2, vender tudo a 120% dá só 1,2², 1,44 vez a venda, e ela espera.
+**Abrir fábrica** pede, além da fábrica cheia e do preço do estilo, procura que encha a nova: o que a empresa venderia ao preço médio, pela força do preço no setor, precisa encher 90% das fábricas com a nova. Ex.: no varejo, vendendo as 460 unidades da fábrica a 120% do preço médio, a procura ao preço médio seria de 460 × 1,2⁴, cerca de 954 unidades, mais que as 828 que são 90% de duas fábricas: ela abre. Na construtora, com o preço pesando 2,5, vender tudo a 120% dá só 1,2 elevado a 2,5, que é 1,58 vez a venda, e ela espera.
 
 Na exportadora, que vende sempre o mesmo volume, a procura dessas contas é o dólar descontado o IPCA desde a data-base, porque é ele que dá a receita em reais.
 
@@ -213,7 +220,7 @@ Estes números não vêm da vida real. Eles existem para o mercado ter tamanho, 
 | Fornecedor do computador | preço médio da indústria mais 8%, e nunca falta | O contrato entre amigos ganha no máximo a margem dele |
 | Faixa do preço do contrato | até 30% do preço de mercado | Ninguém passa dinheiro ao amigo vendendo quase de graça |
 | Qualidade | piso 0,3, teto 2, anda um décimo por mês | Gastar sem fim não compra o mercado, e cortar não sai de graça |
-| Fábrica | 40% do capital mínimo, fatura por mês de 19% a 36% do que custou | A empresa cuidadosa rende perto de 20% ao ano |
+| Fábrica | 40% do capital mínimo, fatura por mês de 25% a 46% do que custou | A empresa cuidadosa rende perto de 20% ao ano |
 | Gasto de partida com qualidade do bot | 220% da referência no varejo e na construtora, 60% na exportadora, 120% na indústria | Os três estilos se equilibram no mesmo setor |
 | Bot só baixa o preço para encher a fábrica na exportadora | onde o preço pesa 6 | A unidade a mais só paga a baixa onde o preço decide a compra |
 
