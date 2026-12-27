@@ -39,13 +39,11 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | Médio | Bom | ⏳ |
-| [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | Médio | Bom | ⏳ |
-| [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (34 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -83,6 +81,8 @@
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | — | — | ✅ |
 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 | — | — | — | ✅ |
 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 | — | — | — | ✅ |
+| [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | — | — | ✅ |
+| [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | — | — | ✅ |
 
 </details>
 
@@ -98,7 +98,7 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 4/9 concluídos
+> **Progresso:** 6/9 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -106,8 +106,8 @@
 | 2 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | — | ✅ Concluído |
 | 3 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | — | ✅ Concluído |
 | 4 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | [F453](#f453) | ⏳ Pendente |
-| 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | [F453](#f453) | ⏳ Pendente |
-| 6 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | [F488](#f488) | ⏳ Pendente |
+| 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | — | ✅ Concluído |
+| 6 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | — | ✅ Concluído |
 | 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | [F485](#f485), [F453](#f453), [F486](#f486) | ⏳ Pendente |
 | 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | ⏳ Pendente |
 | 9 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ✅ Concluído |
@@ -150,7 +150,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 · 4º | 1 | Médio | Bom | ⏳ |
-| [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 · 5º | 2 | Médio | Bom | ⏳ |
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 · 7º | 1 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
@@ -168,10 +167,8 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
-| **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 | [F453](#f453) | Médio | Baixo | Médio | Bom |
 | **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 | [F485](#f485), [F453](#f453), [F486](#f486) | Médio | Médio | Alto | Bom |
 | **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | Médio | Médio | Médio | Bom |
-| **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 | [F488](#f488) | Baixo | Baixo | Médio | Bom |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -228,15 +225,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** a soma do dinheiro dos dois lados fecha em contratar, pagar, atrasar, amortizar e quitar; o empréstimo ao dono e à gestora dele é recusado; os empréstimos das partidas salvas seguem iguais.
 
-<a id="f488"></a>
-**F488 — Ranking dos bancos com os bancões e conquistas da expansão.** Serve N23 e N15.
-
-**Decidido.** O mercado de crédito da sala tem um tamanho que acompanha a economia. Os bancos dos jogadores ficam com a fatia do que emprestaram, e os bancões, com os nomes que já emitem CDB no jogo, dividem o resto em proporções próximas das reais. Eles não têm balanço nem quebram.
-
-**Plano.** A lista de emissores (`ISSUERS`, repetida em `cdb_factory.py`, `lci_factory.py` e `lca_factory.py`) passa a morar num lugar só, com a proporção de cada um e a fonte na docs; o ranking entra na tela Banco; conquistas novas para fundar um banco, passar o primeiro do ranking e atravessar uma recessão sem cair abaixo de 10,5% de Basileia.
-
-**Aceite:** as fatias somam 100%; o banco de jogador que empresta mais que o maior bancão aparece em primeiro e ganha a conquista.
-
 <a id="f489"></a>
 **F489 — Ações do banco na bolsa e assembleia.** Serve N23.
 
@@ -261,22 +249,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Plano.** A política como função pura, chamada todo mês pelo mesmo serviço da rota; calibração por script que compara variantes em muitos futuros gerados e separa os de ajuste dos de conferência.
 
 **Aceite:** nos futuros de conferência, o banco do bot rende de 15% a 25% ao ano sobre o capital em economia normal e sobrevive à maioria das recessões, com o tamanho da amostra registrado; com a regra desligada, nenhum bot funda banco.
-
-<a id="f491"></a>
-**F491 — Conquistas de opções e futuros.**
-
-**Como é hoje.** Opções e contratos futuros entraram no jogo sem nenhuma conquista ligada a eles.
-
-**Decidido.**
-- **Air bag:** ter ações de uma empresa e puts dela, e a put pagar no vencimento porque a ação caiu.
-- **Bilhete premiado:** uma opção comprada render 10 vezes o que custou.
-- **Pinga-pinga:** 12 calls cobertas vencerem sem ser exercidas.
-- **Virou pó** (secreta): uma opção comprada vencer valendo zero.
-- **Demônio de Laplace:** fechar 10 contratos futuros seguidos com lucro de pelo menos 2% do valor do contrato em cada um. Um prejuízo, ou um lucro menor que 2%, zera a conta.
-
-**Plano.** As cinco entram no catálogo e no avaliador, lidas dos lançamentos que as opções e os futuros já gravam (`event_derivative`), na mesma atualização do banco de dados das conquistas do Banco. Cada uma com um ícone do Lucide que não se repete, e a página do catálogo na docs com as contagens novas.
-
-**Aceite:** cada conquista sai no caso exato do critério e não sai logo abaixo dele; a sequência do Demônio de Laplace continua certa ao fechar e abrir a partida.
 
 ---
 
@@ -365,6 +337,8 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 |
 | **F485** | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | N23 | D31 | M32 · 5.4 |
 | **F486** | Feature | Quebra de banco, corrida para sacar e FGC | N23, N41 | D29, D31 | M32 · 5.4 |
+| **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 |
+| **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 |
 
 <a id="f453"></a>
 **F453 — Expansão Banco: fundar um banco, captar e emprestar ao público.** Serve N23 e N41. Ideia do playtest de 23/12, inspirada na expansão de bancos do Capitalism Lab, com o índice de Basileia, que lá não existe.
@@ -449,6 +423,31 @@ Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `
 **Plano.** O saque diário e o prazo no fechamento do pregão; a liquidação pela parte comum das entidades de jogador; o pagamento do FGC gravado com a data; o aviso na tela de quem tem título do banco e na manchete do jornal; a docs com a Lei 6.024/1974 e o regulamento do FGC.
 
 **Aceite:** os dois degraus disparam nos limites exatos; o exemplo de R$ 400 mil paga R$ 310 mil; fechar e abrir a partida no meio da corrida ou da espera do FGC dá o mesmo resultado.
+
+<a id="f488"></a>
+**F488 — Ranking dos bancos com os bancões e conquistas da expansão.** Serve N23 e N15.
+
+**Decidido.** O mercado de crédito da sala tem um tamanho que acompanha a economia. Os bancos dos jogadores ficam com a fatia do que emprestaram, e os bancões, com os nomes que já emitem CDB no jogo, dividem o resto em proporções próximas das reais. Eles não têm balanço nem quebram.
+
+**Plano.** A lista de emissores (`ISSUERS`, repetida em `cdb_factory.py`, `lci_factory.py` e `lca_factory.py`) passa a morar num lugar só, com a proporção de cada um e a fonte na docs; o ranking entra na tela Banco; conquistas novas para fundar um banco, passar o primeiro do ranking e atravessar uma recessão sem cair abaixo de 10,5% de Basileia.
+
+**Aceite:** as fatias somam 100%; o banco de jogador que empresta mais que o maior bancão aparece em primeiro e ganha a conquista.
+
+<a id="f491"></a>
+**F491 — Conquistas de opções e futuros.**
+
+**Como é hoje.** Opções e contratos futuros entraram no jogo sem nenhuma conquista ligada a eles.
+
+**Decidido.**
+- **Air bag:** ter ações de uma empresa e puts dela, e a put pagar no vencimento porque a ação caiu.
+- **Bilhete premiado:** uma opção comprada render 10 vezes o que custou.
+- **Pinga-pinga:** 12 calls cobertas vencerem sem ser exercidas.
+- **Virou pó** (secreta): uma opção comprada vencer valendo zero.
+- **Demônio de Laplace:** fechar 10 contratos futuros seguidos com lucro de pelo menos 2% do valor do contrato em cada um. Um prejuízo, ou um lucro menor que 2%, zera a conta.
+
+**Plano.** As cinco entram no catálogo e no avaliador, lidas dos lançamentos que as opções e os futuros já gravam (`event_derivative`), na mesma atualização do banco de dados das conquistas do Banco. Cada uma com um ícone do Lucide que não se repete, e a página do catálogo na docs com as contagens novas.
+
+**Aceite:** cada conquista sai no caso exato do critério e não sai logo abaixo dele; a sequência do Demônio de Laplace continua certa ao fechar e abrir a partida.
 
 ---
 
