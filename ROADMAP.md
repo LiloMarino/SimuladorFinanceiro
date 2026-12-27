@@ -40,7 +40,6 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | Médio | Bom | ⏳ |
-| [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 | — | Alto | Bom | ⏳ |
 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | Médio | Bom | ⏳ |
 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | Médio | Bom | ⏳ |
@@ -48,7 +47,7 @@
 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (30 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -82,6 +81,7 @@
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F453](#f453), [F455](#f455), [F486](#f486) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F489](#f489) | — | — | ✅ |
+| [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 | — | — | — | ✅ |
 
 </details>
 
@@ -97,11 +97,11 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 0/8 concluídos
+> **Progresso:** 1/8 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | — | ⏳ Pendente |
+| 1 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | — | ✅ Concluído |
 | 2 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | [F485](#f485) | ⏳ Pendente |
 | 3 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | [F453](#f453) | ⏳ Pendente |
 | 4 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | [F453](#f453) | ⏳ Pendente |
@@ -147,7 +147,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 · 1º | 7 | Alto | Bom | ⏳ |
+| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | M32 · 5.4 · 2º | 5 | Alto | Bom | ⏳ |
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 · 8º | 0 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
@@ -166,7 +166,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | N23, N41 | D29, D31 | M32 · 5.4 | [F485](#f485) | Alto | Alto | Alto | Bom |
 | **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 | — | Médio | Baixo | Médio | Bom |
-| **F485** | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | N23 | D31 | M32 · 5.4 | — | Alto | Alto | Alto | Bom |
 | **F486** | Feature | Quebra de banco, corrida para sacar e FGC | N23, N41 | D29, D31 | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
 | **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
 | **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 | [F453](#f453) | Médio | Baixo | Médio | Bom |
@@ -264,24 +263,6 @@ Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%,
 4. **Ícones das expansões na mesma passada.** Vida e profissão usa a mão com moedas (`HandCoins`), que conta o salário e não a vida nem o trabalho, e é a mesma da página Vida financeira. Gestoras (`Briefcase`) e Profissão (`BriefcaseBusiness`) são duas maletas quase iguais no menu. Escolher um ícone para cada uma que se reconheça sem ler o nome, já com o da expansão Banco, que entra no menu na mesma versão.
 
 **Aceite:** o camaleão aparece com um ícone de camaleão no estilo dos outros, e cada conquista da lista do passo 2 mostra um ícone que bate com o nome; no menu e no lobby, Vida, Profissão, Gestoras e Banco têm ícones que não se confundem.
-
-<a id="f485"></a>
-**F485 — Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra.** Serve N23.
-
-**Como é hoje.** A mecânica de abrir capital mora dentro das gestoras (`backend/features/funds/fund_book.py`, 3.538 linhas, e `fund_assembly.py`, 1.128), misturada com o que é só de fundo. O banco e a empresa precisam da mesma mecânica.
-
-**O que muda.** O módulo `backend/features/ventures/` passa a guardar o que vale para toda entidade de jogador: conta própria, fundação, aporte, oferta de abertura, emissão com preferência e sobra, recompra, formador de mercado, vela, preço de ranking, assembleia, troca de comando e quebra. Cada tipo implementa um contrato (`Protocol`) com o patrimônio líquido, o preço de referência, o fechamento do mês, as pautas próprias e o que se liquida na quebra. Na gestora ficam taxas, rendimento, desempenho contra o CDI, tipo de risco, fusão, cogestão e tomada hostil.
-
-**Plano.**
-
-1. Oferta de abertura, emissão, recompra, formador, vela e preço de ranking, com a tabela-base e a migration que leva as partidas salvas.
-2. Assembleia, com as pautas registradas por tipo: aumentar taxa é da gestora, trocar o comando é de todas.
-3. Fundação, aporte e quebra.
-4. Testes de contrato parametrizados por tipo de entidade.
-
-Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `ranking_price.py`. O jogador não vê diferença.
-
-**Aceite:** os testes de gestora passam sem mudar o que verificam; uma partida salva da 5.3 abre com as gestoras iguais; o tempo do pregão com gestoras não piora.
 
 <a id="f486"></a>
 **F486 — Quebra de banco, corrida para sacar e FGC.** Serve N23 e N41.
@@ -423,7 +404,27 @@ Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `
 
 ## ✅ Concluído
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve | D# | Marco |
+| --- | --- | --- | --- | --- | --- |
+| **F485** | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | N23 | D31 | M32 · 5.4 |
+
+<a id="f485"></a>
+**F485 — Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra.** Serve N23.
+
+**Como é hoje.** A mecânica de abrir capital mora dentro das gestoras (`backend/features/funds/fund_book.py`, 3.538 linhas, e `fund_assembly.py`, 1.128), misturada com o que é só de fundo. O banco e a empresa precisam da mesma mecânica.
+
+**O que muda.** O módulo `backend/features/ventures/` passa a guardar o que vale para toda entidade de jogador: conta própria, fundação, aporte, oferta de abertura, emissão com preferência e sobra, recompra, formador de mercado, vela, preço de ranking, assembleia, troca de comando e quebra. Cada tipo implementa um contrato (`Protocol`) com o patrimônio líquido, o preço de referência, o fechamento do mês, as pautas próprias e o que se liquida na quebra. Na gestora ficam taxas, rendimento, desempenho contra o CDI, tipo de risco, fusão, cogestão e tomada hostil.
+
+**Plano.**
+
+1. Oferta de abertura, emissão, recompra, formador, vela e preço de ranking, com a tabela-base e a migration que leva as partidas salvas.
+2. Assembleia, com as pautas registradas por tipo: aumentar taxa é da gestora, trocar o comando é de todas.
+3. Fundação, aporte e quebra.
+4. Testes de contrato parametrizados por tipo de entidade.
+
+Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `ranking_price.py`. O jogador não vê diferença.
+
+**Aceite:** os testes de gestora passam sem mudar o que verificam; uma partida salva da 5.3 abre com as gestoras iguais; o tempo do pregão com gestoras não piora.
 
 ---
 
