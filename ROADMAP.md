@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-26):** Escolhido o túnel da Cloudflare para o link pela internet, criadas as permissões por papel e descartado o modo servidor dedicado.
+> **Última mudança (2026-12-27):** Decidida a Expansão Banco, dividida em sete cards na 5.4, e registrada a parte comum de gestora, banco e empresa.
 
 ## Glossário
 
@@ -20,29 +20,35 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | — | — | — | — |
 | **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F347](#f347) | — | — | — |
-| **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397) | — | — | — |
+| **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397), [F490](#f490) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F483](#f483) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F453](#f453), [F454](#f454) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F483](#f483), [F488](#f488) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489), [F490](#f490) | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284) | — | — | — |
-| **N41** | — | Aprender como a economia real funciona, jogando | — | [F453](#f453), [F454](#f454), [F455](#f455) | — | — | — |
+| **N41** | — | Aprender como a economia real funciona, jogando | — | [F453](#f453), [F454](#f454), [F455](#f455), [F486](#f486) | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396) | — | — | — |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
-| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.4 | — | — | — | 🔍 |
+| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | M32 · 5.4 | — | Alto | Bom | ⏳ |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 | — | Médio | Bom | ⏳ |
+| [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 | — | Alto | Bom | ⏳ |
+| [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | M32 · 5.4 | — | Médio | Bom | ⏳ |
+| [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | Médio | Bom | ⏳ |
+| [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | Médio | Bom | ⏳ |
+| [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | Médio | Bom | ⏳ |
+| [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (29 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (30 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -73,8 +79,9 @@
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
 | **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | — | — | — | ✅ |
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | — | — | — | ✅ |
-| **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F453](#f453), [F455](#f455) | — | — | ✅ |
+| **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F453](#f453), [F455](#f455), [F486](#f486) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
+| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F489](#f489) | — | — | ✅ |
 
 </details>
 
@@ -86,16 +93,22 @@
 
 ### 5.4 — Expansão Banco (M32)
 
-> **Objetivo:** Dá para fundar um banco, captar dos amigos e emprestar, vivendo da diferença entre as taxas; e cada expansão e cada conquista tem um ícone que se reconhece sem ler o nome.
+> **Objetivo:** Dá para fundar um banco, captar com CDB, LCI e LCA, emprestar ao público e aos amigos respeitando a Basileia, abrir o capital dele na bolsa e disputar o ranking com os bancões e com bancos de bots; e cada expansão e cada conquista tem um ícone que se reconhece sem ler o nome.
 >
-> **Serve:** N23, N41, N15
+> **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 0/2 concluídos
+> **Progresso:** 0/8 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | 🔍 Em avaliação |
-| 2 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ⏳ Pendente |
+| 1 | [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | — | ⏳ Pendente |
+| 2 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | [F485](#f485) | ⏳ Pendente |
+| 3 | [**F486**](#f486) | Feature | Quebra de banco, corrida para sacar e FGC | [F453](#f453) | ⏳ Pendente |
+| 4 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | [F453](#f453) | ⏳ Pendente |
+| 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | [F453](#f453) | ⏳ Pendente |
+| 6 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | [F485](#f485), [F453](#f453), [F486](#f486) | ⏳ Pendente |
+| 7 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | [F486](#f486), [F487](#f487), [F488](#f488) | ⏳ Pendente |
+| 8 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ⏳ Pendente |
 
 ### 5.5 — Expansão Empresas e crédito privado (M33)
 
@@ -108,7 +121,7 @@
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | 🔍 Em avaliação |
-| 2 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | [F455](#f455) | 🔍 Em avaliação |
+| 2 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | [F455](#f455), [F485](#f485) | 🔍 Em avaliação |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -134,8 +147,8 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | M32 · 5.4 · 1º | 0 | — | — | 🔍 |
-| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 · 2º | 0 | Médio | Bom | ⏳ |
+| [**F485**](#f485) | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | M32 · 5.4 · 1º | 7 | Alto | Bom | ⏳ |
+| [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | M32 · 5.4 · 8º | 0 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -151,7 +164,14 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
+| **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar ao público | N23, N41 | D29, D31 | M32 · 5.4 | [F485](#f485) | Alto | Alto | Alto | Bom |
 | **F483** | Melhoria | Ícones das conquistas revisados, com desenho próprio | N15 | — | M32 · 5.4 | — | Médio | Baixo | Médio | Bom |
+| **F485** | Manutenção | Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra | N23 | D31 | M32 · 5.4 | — | Alto | Alto | Alto | Bom |
+| **F486** | Feature | Quebra de banco, corrida para sacar e FGC | N23, N41 | D29, D31 | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
+| **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
+| **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 | [F453](#f453) | Médio | Baixo | Médio | Bom |
+| **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 | [F485](#f485), [F453](#f453), [F486](#f486) | Médio | Médio | Alto | Bom |
+| **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 | [F486](#f486), [F487](#f487), [F488](#f488) | Médio | Médio | Médio | Bom |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -192,6 +212,42 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
+<a id="f453"></a>
+**F453 — Expansão Banco: fundar um banco, captar e emprestar ao público.** Serve N23 e N41. Ideia do playtest de 23/12, inspirada na expansão de bancos do Capitalism Lab, com o índice de Basileia, que lá não existe.
+
+**A ideia.** O jogador funda um banco com capital próprio, capta emitindo CDB, LCI e LCA, empresta a uma taxa maior e vive da diferença. São três alavancas: a taxa e o volume da captação, para quem emprestar, e quanto do lucro retirar.
+
+**Decidido.**
+- **Fundação:** um banco por jogador, com capital mínimo de metade do caixa inicial da sala e aporte a qualquer hora.
+- **Crédito ao público:** duas repartições, cada uma somando 100%. Por nota, com as 7 que o crédito já tem (AAA a CCC, `credit/rules.py`), e por linha: pessoal, imobiliário e rural. A carteira é um saldo por nota e linha, sem empréstimos individuais. O juro é a SELIC mais o spread da nota, ajustado pela linha.
+- **Captação:** CDB de liquidez diária, mais barato e sacável a qualquer dia; CDB de prazo, mais caro e preso até o vencimento; LCI até o valor do crédito imobiliário e LCA até o do rural. Cada emissão tem volume e esgota.
+- **Mercado finito:** a demanda de crédito e os depósitos do público são proporcionais ao que a sala aportou e crescem com o PIB nominal, no molde do dinheiro dos investidores das gestoras (`funds/investor_pool.py`).
+- **Basileia:** capital próprio dividido pelo crédito ponderado pelo risco, com mínimo de 10,5%. Abaixo disso, o banco não empresta nem distribui lucro.
+- **Contra dinheiro sem fim:** CDB até 130% do CDI, LCI e LCA até 110%; a taxa de título de jogador fica fora do piso do juro do crédito comum (`best_fixed_income_rate`); o banco não compra ações nem títulos de outro banco, e o caixa parado rende a SELIC.
+- **Cor da expansão:** grafite azulado (`#334155`), longe do azul do app e das três expansões de hoje, inclusive para quem confunde vermelho com verde.
+
+**Números de partida, a ajustar na medição.**
+
+| | Pessoal | Imobiliário | Rural |
+|---|---|---|---|
+| Peso na Basileia | 75% | 30% | 75% |
+| Spread, sobre a tabela da nota | 100% | 60% | 80% |
+| Calote, sobre a tabela da nota | 100% | 30% | 60% |
+| Prazo médio | 24 meses | 120 meses | 12 meses |
+
+Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%, B 7%, CCC 11%; numa recessão forte, até 2,5 vezes isso. Custo de operar de 1,5% ao ano sobre o crédito e imposto de 45% sobre o lucro.
+
+**Plano.**
+
+1. Protótipo em `scripts/` que roda o balanço do banco em muitos futuros gerados e ajusta os números ao alvo.
+2. A expansão ligada no lobby, nos presets, no menu e na docs (`bank_enabled` em `SimulationSettingsDTO`), desligada nas partidas salvas.
+3. O banco como entidade de jogador, com a carteira do público e o resultado do mês.
+4. Título com emissor, volume e reserva atômica na compra, gravado na emissão: o dinheiro entra no banco e sai dele no resgate.
+5. A tela Banco: visão geral com o balanço e a Basileia, crédito, captação e resultado.
+6. Página da docs com as normas e a data-base. Ficam ditos como simplificação: sem depósito compulsório, sem agências nem marketing.
+
+**Aceite:** o banco bem cuidado rende de 15% a 25% ao ano sobre o capital em economia normal e atravessa uma recessão; só com notas ruins rende mais na bonança e quebra na recessão forte; pegar empréstimo para comprar título não dá lucro certo; a soma do dinheiro de banco, compradores e público fecha em toda operação; uma emissão disputada por duas compras simultâneas não passa do volume.
+
 <a id="f483"></a>
 **F483 — Ícones das conquistas revisados, com desenho próprio onde o Lucide não tem o bicho ou o objeto.** Serve N15.
 
@@ -208,6 +264,83 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o camaleão aparece com um ícone de camaleão no estilo dos outros, e cada conquista da lista do passo 2 mostra um ícone que bate com o nome; no menu e no lobby, Vida, Profissão, Gestoras e Banco têm ícones que não se confundem.
 
+<a id="f485"></a>
+**F485 — Parte comum de gestora, banco e empresa: fundar, abrir capital, assembleia e quebra.** Serve N23.
+
+**Como é hoje.** A mecânica de abrir capital mora dentro das gestoras (`backend/features/funds/fund_book.py`, 3.538 linhas, e `fund_assembly.py`, 1.128), misturada com o que é só de fundo. O banco e a empresa precisam da mesma mecânica.
+
+**O que muda.** O módulo `backend/features/ventures/` passa a guardar o que vale para toda entidade de jogador: conta própria, fundação, aporte, oferta de abertura, emissão com preferência e sobra, recompra, formador de mercado, vela, preço de ranking, assembleia, troca de comando e quebra. Cada tipo implementa um contrato (`Protocol`) com o patrimônio líquido, o preço de referência, o fechamento do mês, as pautas próprias e o que se liquida na quebra. Na gestora ficam taxas, rendimento, desempenho contra o CDI, tipo de risco, fusão, cogestão e tomada hostil.
+
+**Plano.**
+
+1. Oferta de abertura, emissão, recompra, formador, vela e preço de ranking, com a tabela-base e a migration que leva as partidas salvas.
+2. Assembleia, com as pautas registradas por tipo: aumentar taxa é da gestora, trocar o comando é de todas.
+3. Fundação, aporte e quebra.
+4. Testes de contrato parametrizados por tipo de entidade.
+
+Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `ranking_price.py`. O jogador não vê diferença.
+
+**Aceite:** os testes de gestora passam sem mudar o que verificam; uma partida salva da 5.3 abre com as gestoras iguais; o tempo do pregão com gestoras não piora.
+
+<a id="f486"></a>
+**F486 — Quebra de banco, corrida para sacar e FGC.** Serve N23 e N41.
+
+**Decidido.**
+- **Dois degraus da Basileia.** Abaixo de 10,5%, o público e os bots sacam 2% por dia do CDB de liquidez diária. Abaixo de 8%, 10% por dia, e o dono tem 3 meses para recompor o capital, senão o Banco Central liquida o banco. Sem caixa para pagar um saque, o banco quebra na hora.
+- **FGC:** devolve até R$ 250 mil por pessoa em cada banco, 2 meses depois da quebra e sem juros no período. O que passa disso entra no rateio do que sobrou. Exemplo: R$ 400 mil no banco e sobra de 40% dão 250 + 60 = R$ 310 mil. Os títulos do dono não têm cobertura.
+- **Quem deve ao banco continua devendo,** e o que for pago vai para o rateio.
+- **O dono** perde o capital e fica 6 meses sem fundar outro banco, como na gestora.
+
+**Plano.** O saque diário e o prazo no fechamento do pregão; a liquidação pela parte comum das entidades de jogador; o pagamento do FGC gravado com a data; o aviso na tela de quem tem título do banco e na manchete do jornal; a docs com a Lei 6.024/1974 e o regulamento do FGC.
+
+**Aceite:** os dois degraus disparam nos limites exatos; o exemplo de R$ 400 mil paga R$ 310 mil; fechar e abrir a partida no meio da corrida ou da espera do FGC dá o mesmo resultado.
+
+<a id="f487"></a>
+**F487 — Empréstimo do banco de um jogador aos amigos.** Serve N23.
+
+**Como é hoje.** O empréstimo cria o dinheiro sem credor (`receive_loan` em `simulation_engine.py`), e `loans` só guarda quem deve.
+
+**Decidido.**
+- A tela de Crédito mostra a oferta de hoje e a de cada banco, lado a lado, e quem pede escolhe.
+- O dono define um desconto sobre a taxa da nota, até o piso de SELIC mais 2 pontos.
+- O dinheiro sai do banco; parcela, multa e mora voltam para ele. O limite pelo patrimônio e pela nota continua o mesmo, somando todas as dívidas.
+- Cada pessoa pega no máximo 25% do capital do banco. O banco não empresta ao dono, à gestora que ele administra nem à equipe dele.
+- Parcela vencida há mais de 90 dias vira perda no balanço do banco. A dívida continua, e o que for pago depois volta como resultado.
+
+**Plano.** `loans` ganha o credor, vazio no empréstimo comum; a cotação devolve uma oferta por credor; a cobrança credita o banco; o balanço do banco soma o que tem a receber; a página Crédito compara as ofertas.
+
+**Aceite:** a soma do dinheiro dos dois lados fecha em contratar, pagar, atrasar, amortizar e quitar; o empréstimo ao dono e à gestora dele é recusado; os empréstimos das partidas salvas seguem iguais.
+
+<a id="f488"></a>
+**F488 — Ranking dos bancos com os bancões e conquistas da expansão.** Serve N23 e N15.
+
+**Decidido.** O mercado de crédito da sala tem um tamanho que acompanha a economia. Os bancos dos jogadores ficam com a fatia do que emprestaram, e os bancões, com os nomes que já emitem CDB no jogo, dividem o resto em proporções próximas das reais. Eles não têm balanço nem quebram.
+
+**Plano.** A lista de emissores (`ISSUERS`, repetida em `cdb_factory.py`, `lci_factory.py` e `lca_factory.py`) passa a morar num lugar só, com a proporção de cada um e a fonte na docs; o ranking entra na tela Banco; conquistas novas para fundar um banco, passar o primeiro do ranking e atravessar uma recessão sem cair abaixo de 10,5% de Basileia.
+
+**Aceite:** as fatias somam 100%; o banco de jogador que empresta mais que o maior bancão aparece em primeiro e ganha a conquista.
+
+<a id="f489"></a>
+**F489 — Ações do banco na bolsa e assembleia.** Serve N23.
+
+**Decidido.** O dono abre o capital do banco e emite ações novas para levantar capital, que sobe a Basileia e libera mais crédito. O preço disso é dividir o lucro e, talvez, o comando: quem junta mais da metade dos votos troca o controlador em assembleia, e o antigo dono fica com as ações dele e segue na partida.
+
+**Plano.** O banco implementa o contrato da parte comum: patrimônio líquido por ação como referência, dividendo pela parcela do lucro que o dono distribui, pauta de trocar o comando. A tela Banco ganha a aba Ações, com os componentes das cotas de gestora.
+
+**Aceite:** os testes de contrato da parte comum passam para o banco; o capital de uma emissão sobe o índice de Basileia no mesmo dia; a troca de comando passa os controles ao novo dono.
+
+<a id="f490"></a>
+**F490 — Bots que fundam banco e compram os títulos dos jogadores.** Serve N8 e N23.
+
+**Decidido.**
+- Regra do lobby "Bots fundam bancos", que liga e desliga, com a quantidade de 0 a 3.
+- A política é adaptativa: mira um índice de Basileia acima do mínimo, vai para notas melhores quando o desemprego sobe, reduz o crédito e segura o lucro quando o índice cai, e ajusta a taxa da captação pelo caixa.
+- Os bots compram CDB, LCI e LCA de jogador até o limite do FGC por banco e no máximo 20% de cada emissão, e saem quando o banco fica abaixo da Basileia.
+
+**Plano.** A política como função pura, chamada todo mês pelo mesmo serviço da rota; calibração por script no molde de `scripts/calibrate_professions.py`, que compara variantes em muitos futuros gerados e separa os de treino dos de conferência.
+
+**Aceite:** nos futuros de conferência, o banco do bot rende de 15% a 25% ao ano sobre o capital em economia normal e sobrevive à maioria das recessões, com o tamanho da amostra registrado; com a regra desligada, nenhum bot funda banco.
+
 ---
 
 ## 🔍 Em avaliação
@@ -217,8 +350,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | M34 · 5.6 | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | M34 · 5.6 | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.6 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | D29 | M32 · 5.4 | — | Escolher as decisões do mês, quem pega emprestado, como o banco começa e como os bancões do jogo entram no ranking |
-| **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | M33 · 5.5 | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
+| **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | D31 | M33 · 5.5 | [F455](#f455), [F485](#f485) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | M33 · 5.5 | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
 
 <a id="f347"></a>
@@ -241,27 +373,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
-
-<a id="f453"></a>
-**F453 — Expansão Banco: fundar um banco, captar e emprestar.** Serve N23 e N41. Depende do dinheiro dos investidores com limite (F447), porque um banco que capta de um bolso infinito repete o ciclo da gestora. Ideia do playtest de 23/12, inspirada na expansão de bancos do Capitalism Lab.
-
-**A ideia.** O jogador funda um banco, capta emitindo CDB, LCI e LCA, empresta a uma taxa maior e vive da diferença. Os amigos compram os títulos dele e pegam crédito com ele. O jogo já tem a renda fixa, o crédito, a SELIC e o calote de que isso precisa.
-
-**As peças.**
-- **Emissão com volume:** o CDB do banco do jogador tem um valor total, visível na oferta, e esgota. Os CDBs de hoje não têm limite.
-- **Capital mínimo:** o banco precisa de dinheiro próprio para emprestar. No índice de Basileia real, o mínimo é de 10,5%, ou seja, R$ 10,50 próprios para cada R$ 100 emprestados.
-- **Risco:** calote de quem pegou emprestado, corrida para sacar e falência, com o FGC cobrindo parte dos títulos.
-- **Fontes na docs:** a regra de capital e a do FGC entram com a norma e a data-base.
-
-**Os bancões, em aberto.** Hoje o emissor do CDB é um nome sorteado numa lista fixa de dez bancos (`ISSUERS`, `backend/features/fixed_income/factory/cdb_factory.py`). Proposta: esses nomes viram bancos do jogo com um tamanho que segue a economia, sem simular o balanço deles. Eles emitem sempre e sem esgotar, e servem de régua para o ranking de bancos e para a conquista de virar o maior banco.
-
-**Também em aberto.**
-- O que o banco decide por mês (taxa da captação, taxa e rigor do crédito) sem virar planilha.
-- Quem pega emprestado além dos jogadores: os bots, as empresas ou um público genérico.
-- Como o banco começa: capital do próprio jogador, sócios ou cotas.
-- O nome dos bancões, se seguem com os nomes reais ou ganham nomes do jogo.
-
-**Cor da expansão, decidida.** Grafite azulado (`#334155`), no molde das outras em `frontend/shared/lib/expansions.ts` e `frontend/index.css`. Fica longe do azul do app e das três expansões de hoje (Governo ferrugem, Gestoras verde-petróleo, Vida ameixa), inclusive para quem confunde vermelho com verde.
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: criar uma empresa que produz de verdade.** Serve N23 e N41. Depende do crédito privado (F455), que entrega a debênture, a nota de risco e o calote de que a empresa do jogador precisa para captar com dívida. Ideia do playtest de 23/12, inspirada no Capitalism Lab: o jogador abre uma empresa com produção, preço e funcionários, e ela pode chegar à bolsa.

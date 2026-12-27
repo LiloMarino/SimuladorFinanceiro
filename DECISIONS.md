@@ -5,7 +5,7 @@
 > **IDs:** `N#` necessidade · `D#` decisão transversal · `F#` feature · `M#` marco.
 > **Sincronização:** criar ou alterar um `N#`/`D#` aqui exige espelhar no `ROADMAP.md` (`upsert-ref`) na mesma mudança.
 >
-> **Última mudança (2026-12-23):** Registrada a D29 (cada conceito real é explicado na docs com a fonte e a data-base) e ajustada a D23: as profissões viram expansão, junto com o salário e as despesas.
+> **Última mudança (2026-12-26):** Registrada a D31 (gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima).
 
 ---
 
@@ -451,3 +451,18 @@ Um mesmo assunto pode ter um pedaço em cada camada, e cada pedaço fica onde o 
 **Alternativas:** um segundo verificador ao lado do de host resolvia o caso de hoje e repetia o problema no papel seguinte. O segredo gerado a cada abertura, para reconhecer o host, permitia entrar de outro aparelho, mas mexia no login, no ambiente de desenvolvimento e nos scripts, e o endereço de origem se mostrou suficiente na medição do túnel.
 
 **Consequências:** o host não entra pelo celular nem por outro computador da rede. Quem usa um proxy próprio na frente do jogo precisa que ele mande o `X-Forwarded-For`; sem o cabeçalho, todo visitante parece local.
+
+### D31 — Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima
+**Status:** ✅ Decidida
+
+**Decisão:** tudo o que um jogador funda e pode levar à bolsa usa uma parte comum só: conta própria, fundação, aporte, oferta de abertura, emissão com direito de preferência, recompra, formador de mercado, assembleia, troca de comando e quebra. Cada tipo entrega por um contrato o que é dele: o patrimônio líquido, o preço de referência, o fechamento do mês, as pautas próprias da assembleia e o que se liquida na quebra.
+- Os testes da parte comum rodam para todos os tipos, e um tipo novo entra neles com uma linha.
+- Regra que só um tipo tem (taxa de administração, Basileia, produção) mora no módulo dele.
+
+**Por quê:**
+- As três expansões repetem a mesma mecânica de abrir capital, e três cópias pediriam três consertos a cada defeito.
+- O banco como um tipo de gestora herdaria taxa, fusão e tomada hostil que não são dele, com o código perguntando a cada passo de que tipo se trata.
+
+**Alternativas:** um livro próprio para o banco não tocava nas gestoras, mas copiava cerca de 1.500 linhas. Deixar a separação para a hora das ações faria o banco nascer com uma fundação e uma quebra próprias, refeitas em seguida.
+
+**Consequências:** as tabelas de oferta, emissão, recompra e assembleia passam a apontar para uma tabela-base comum, e a migration leva as partidas salvas. A expansão Empresas parte daqui.
