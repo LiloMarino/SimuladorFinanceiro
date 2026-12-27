@@ -109,7 +109,7 @@
 | 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | [F453](#f453) | ⏳ Pendente |
 | 6 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | [F488](#f488) | ⏳ Pendente |
 | 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | [F485](#f485), [F453](#f453), [F486](#f486) | ⏳ Pendente |
-| 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | [F486](#f486), [F487](#f487), [F488](#f488) | ⏳ Pendente |
+| 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | ⏳ Pendente |
 | 9 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ✅ Concluído |
 
 ### 5.5 — Expansão Empresas e crédito privado (M33)
@@ -171,7 +171,7 @@
 | **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 | [F453](#f453) | Médio | Alto | Alto | Bom |
 | **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 | [F453](#f453) | Médio | Baixo | Médio | Bom |
 | **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 | [F485](#f485), [F453](#f453), [F486](#f486) | Médio | Médio | Alto | Bom |
-| **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 | [F486](#f486), [F487](#f487), [F488](#f488) | Médio | Médio | Médio | Bom |
+| **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | Médio | Médio | Médio | Bom |
 | **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 | [F488](#f488) | Baixo | Baixo | Médio | Bom |
 
 <a id="f176"></a>
@@ -254,9 +254,12 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f489"></a>
 **F489 — Ações do banco na bolsa e assembleia.** Serve N23.
 
-**Decidido.** O dono abre o capital do banco e emite ações novas para levantar capital, que sobe a Basileia e libera mais crédito. O preço disso é dividir o lucro e, talvez, o comando: quem junta mais da metade dos votos troca o controlador em assembleia, e o antigo dono fica com as ações dele e segue na partida.
+**Decidido.**
+- O dono abre o capital do banco e emite ações novas para levantar capital, que sobe a Basileia e libera mais crédito. O preço disso é dividir o lucro e, talvez, o comando: em assembleia, os votos trocam o controlador, e o antigo dono fica com as ações dele e segue na partida. Quem já tem um banco não pode assumir outro.
+- De fora da sala compram os mesmos investidores do público das gestoras, com o mesmo dinheiro: o que uma gestora leva falta para o banco, e o contrário.
+- A ação vale o patrimônio por ação com um prêmio de duas vezes a distância entre o ROE de 12 meses e a SELIC, até 20% para cima ou para baixo. Patrimônio de R$ 100, ROE de 20% e SELIC de 12% dão R$ 116.
 
-**Plano.** O banco implementa o contrato da parte comum: patrimônio líquido por ação como referência, dividendo pela parcela do lucro que o dono distribui, pauta de trocar o comando. A tela Banco ganha a aba Ações, com os componentes das cotas de gestora.
+**Plano.** O banco implementa o contrato da parte comum: preço de referência, dinheiro dos investidores, dividendo pela parcela do lucro que o dono distribui e pauta de trocar o comando. A tela Banco ganha a aba Ações, com os componentes das cotas de gestora numa pasta comum às duas.
 
 **Aceite:** os testes de contrato da parte comum passam para o banco; o capital de uma emissão sobe o índice de Basileia no mesmo dia; a troca de comando passa os controles ao novo dono.
 
@@ -264,11 +267,12 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **F490 — Bots que fundam banco e compram os títulos dos jogadores.** Serve N8 e N23.
 
 **Decidido.**
-- Regra do lobby "Bots fundam bancos", que liga e desliga, com a quantidade de 0 a 3.
+- Regra do lobby "Bots fundam bancos", de 0 a 3. Quem funda são bots que já estão na sala, com parte do caixa, e o resto segue na estratégia deles. Com menos bots que o número, o lobby avisa.
 - A política é adaptativa: mira um índice de Basileia acima do mínimo, vai para notas melhores quando o desemprego sobe, reduz o crédito e segura o lucro quando o índice cai, e ajusta a taxa da captação pelo caixa.
-- Os bots compram CDB, LCI e LCA de jogador até o limite do FGC por banco e no máximo 20% de cada emissão, e saem quando o banco fica abaixo da Basileia.
+- O banco do bot abre o capital depois de um ano com lucro, e um jogador sem banco pode tomar o comando em assembleia.
+- Os bots compram CDB, LCI e LCA de banco da sala até o limite do FGC por banco e no máximo 20% de cada emissão, e saem quando o banco fica abaixo da Basileia.
 
-**Plano.** A política como função pura, chamada todo mês pelo mesmo serviço da rota; calibração por script no molde de `scripts/calibrate_professions.py`, que compara variantes em muitos futuros gerados e separa os de treino dos de conferência.
+**Plano.** A política como função pura, chamada todo mês pelo mesmo serviço da rota; calibração por script que compara variantes em muitos futuros gerados e separa os de ajuste dos de conferência.
 
 **Aceite:** nos futuros de conferência, o banco do bot rende de 15% a 25% ao ano sobre o capital em economia normal e sobrevive à maioria das recessões, com o tamanho da amostra registrado; com a regra desligada, nenhum bot funda banco.
 
