@@ -230,6 +230,8 @@ class CompanyContractsDTO(BaseDTO):
     contracts: list[SupplyContractDTO]
     partners: list[CompanyPartyDTO]
     market_price: Decimal
+    # O que o fornecedor do computador cobra hoje por unidade, a alternativa ao contrato
+    computer_price: Decimal
     min_price: Decimal
     max_price: Decimal
 

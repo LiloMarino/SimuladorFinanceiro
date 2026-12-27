@@ -574,6 +574,12 @@ PENDING: tuple[PendingSpec, ...] = (
         "Caixa da gestora não cobre o rendimento",
         "Só para o gestor; some quando o caixa passa a cobrir o rendimento projetado do mês",
     ),
+    PendingSpec(
+        PendingType.SUPPLY_CONTRACT_PROPOSAL,
+        PendingSeverity.WARNING,
+        "Proposta de contrato de fornecimento",
+        "Só para o dono da empresa que recebeu; some ao aceitar ou recusar a proposta",
+    ),
 )
 
 NEWS_BY_TYPE: dict[NewsType, NewsSpec] = {spec.type: spec for spec in NEWS}

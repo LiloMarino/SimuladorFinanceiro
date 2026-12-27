@@ -32169,6 +32169,10 @@
             "type": "string",
             "title": "Market Price"
           },
+          "computer_price": {
+            "type": "string",
+            "title": "Computer Price"
+          },
           "min_price": {
             "type": "string",
             "title": "Min Price"
@@ -32184,6 +32188,7 @@
           "contracts",
           "partners",
           "market_price",
+          "computer_price",
           "min_price",
           "max_price"
         ],
@@ -56765,7 +56770,8 @@
           "BANK_ASSEMBLY_VOTE",
           "COMANAGER_INVITE",
           "DIRECTED_ISSUANCE_OFFER",
-          "FUND_DISTRIBUTION_SHORT_CASH"
+          "FUND_DISTRIBUTION_SHORT_CASH",
+          "SUPPLY_CONTRACT_PROPOSAL"
         ],
         "title": "PendingType",
         "description": "Um tipo de pendência: o que pede ação do jogador e fica à vista até a condição acabar."
