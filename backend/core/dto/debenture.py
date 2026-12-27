@@ -1,0 +1,146 @@
+"""Debêntures: os títulos de dívida que as empresas da bolsa e as dos jogadores emitem, a
+carteira de quem aplica, os créditos de um calote e a nota de risco de uma ação.
+
+Taxas em fração ao ano (0,015 é 1,5%) e dinheiro em reais com 2 casas."""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+from typing import Annotated
+from uuid import UUID
+
+from pydantic import Field
+
+from backend.core.dto.base import BaseDTO
+from backend.core.enum import CreditGrade, DebentureKind, RateIndexType
+
+Amount = Annotated[Decimal, Field(gt=0, decimal_places=2)]
+
+
+class DebentureIssuerDTO(BaseDTO):
+    """Quem emitiu: uma empresa da bolsa (pelo ticker) ou a empresa de um jogador."""
+
+    name: str
+    ticker: str | None
+    company_id: int | None
+
+
+class DebentureOfferDTO(BaseDTO):
+    """Uma debênture à venda."""
+
+    asset_uuid: UUID
+    name: str
+    issuer: DebentureIssuerDTO
+    kind: DebentureKind
+    grade: CreditGrade
+    # CDI na comum e IPCA na incentivada
+    rate_index: RateIndexType
+    # O adicional ao ano sobre o índice
+    spread: Decimal
+    # A taxa ao ano que o título paga hoje, já com o índice; nula com a ajuda desligada
+    effective_annual_rate: Decimal | None
+    maturity_date: date
+    # O imposto de renda sobre o rendimento se levada ao vencimento; zero na incentivada
+    income_tax_rate_at_maturity: Decimal
+    volume: Decimal
+    available: Decimal
+    min_amount: Decimal
+    # O último dia da oferta
+    offered_until: date
+
+
+class DebentureHoldingDTO(BaseDTO):
+    """Uma debênture na carteira de quem consulta."""
+
+    asset_uuid: UUID
+    name: str
+    issuer: DebentureIssuerDTO
+    kind: DebentureKind
+    grade_at_purchase: CreditGrade
+    grade: CreditGrade
+    rate_index: RateIndexType
+    spread: Decimal
+    maturity_date: date
+    invested: Decimal
+    # O que vale pela taxa da compra: o que rende se levada ao fim
+    curve_value: Decimal
+    # O preço do dia, pela taxa que a nota de hoje paga
+    market_value: Decimal
+    # O que entra no caixa vendendo hoje, já sem o imposto
+    net_sale_value: Decimal
+
+
+class DebentureClaimDTO(BaseDTO):
+    """O que quem aplicou tem a receber de um emissor que deu calote.
+
+    No calote da empresa de um jogador, que paga o que a liquidação render, a oferta à
+    vista e a faixa de recuperação ficam vazias."""
+
+    claim_id: int
+    issuer: DebentureIssuerDTO
+    defaulted_on: date
+    # O que o título valia no dia do calote
+    owed: Decimal
+    # O que um comprador paga hoje pelo crédito, e até quando
+    cash_offer: Decimal | None
+    cash_offer_until: date | None
+    # O dia em que o acordo paga
+    settles_on: date
+    # A faixa do que o acordo deve pagar, em reais
+    min_recovery: Decimal | None
+    max_recovery: Decimal | None
+    # O que o acordo pagou; nulo antes do pagamento
+    paid: Decimal | None
+
+
+class DebentureMarketDTO(BaseDTO):
+    """As ofertas do dia, a carteira e os créditos de quem consulta."""
+
+    offers: list[DebentureOfferDTO]
+    holdings: list[DebentureHoldingDTO]
+    claims: list[DebentureClaimDTO]
+
+
+class DebentureQuoteDTO(BaseDTO):
+    """O que uma aplicação rende se levada ao vencimento."""
+
+    amount: Decimal
+    gross: Decimal
+    income_tax: Decimal
+    net: Decimal
+
+
+class DebentureSalePreviewDTO(BaseDTO):
+    """O que vender hoje faz: a curva, o preço do dia e o imposto."""
+
+    amount: Decimal
+    curve_value: Decimal
+    market_value: Decimal
+    income_tax: Decimal
+    net: Decimal
+
+
+class StockGradeMonthDTO(BaseDTO):
+    """A nota de uma ação na virada de um mês."""
+
+    # O primeiro dia do mês
+    month: date
+    grade: CreditGrade
+
+
+class StockGradeDTO(BaseDTO):
+    """A nota de risco de uma empresa da bolsa e as duas partes da conta dela."""
+
+    ticker: str
+    # Nulas com menos de 6 meses de preço: sem nota, a empresa não emite
+    grade: CreditGrade | None
+    # A oscilação anual dos últimos 12 meses, em fração
+    volatility: Decimal | None
+    # A queda desde o pico de 12 meses: 0,15 é 15% abaixo dele
+    drawdown: Decimal | None
+    history: list[StockGradeMonthDTO]
+
+
+class DebentureAmountRequest(BaseDTO):
+    amount: Amount

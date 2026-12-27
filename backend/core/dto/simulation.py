@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 from backend.core.dto.backtest import BacktestProgressDTO
 from backend.core.dto.bank import MAX_BOT_BANKS
 from backend.core.dto.base import BaseDTO
+from backend.core.dto.company import MAX_BOT_COMPANIES
 from backend.core.dto.fund import (
     DEFAULT_MAX_MANAGEMENT_FEE,
     DEFAULT_MAX_PERFORMANCE_FEE,
@@ -223,6 +224,10 @@ class SimulationSettingsDTO(BaseDTO):
     bank_enabled: bool = False
     # Quantos bots da sala fundam banco no segundo mês
     bot_banks: int = Field(default=0, ge=0, le=MAX_BOT_BANKS)
+    # Expansão Empresas: trava quando a partida começa
+    company_enabled: bool = False
+    # Quantos bots da sala fundam empresa
+    bot_companies: int = Field(default=0, ge=0, le=MAX_BOT_COMPANIES)
     # Os tetos das taxas que o gestor escolhe: administração e performance, por ano
     fund_max_management_fee: Decimal = Field(
         default=DEFAULT_MAX_MANAGEMENT_FEE, ge=0, le=1, decimal_places=4

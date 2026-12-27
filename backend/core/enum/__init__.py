@@ -969,6 +969,40 @@ class BigBank(StrEnum):
     PICPAY = "PicPay"
 
 
+class CompanySector(Enum):
+    """O setor da empresa de um jogador: decide o indicador que move a procura e os custos."""
+
+    RETAIL = "RETAIL"
+    BUILDER = "BUILDER"
+    EXPORTER = "EXPORTER"
+    INDUSTRY = "INDUSTRY"
+
+
+class CompanySalesLimit(Enum):
+    """O que segurou a venda do mês: a procura, a capacidade das fábricas ou o caixa."""
+
+    DEMAND = "DEMAND"
+    CAPACITY = "CAPACITY"
+    CASH = "CASH"
+
+
+class SupplyContractStatus(Enum):
+    """Onde está um contrato de fornecimento entre duas empresas."""
+
+    PROPOSED = "PROPOSED"
+    ACTIVE = "ACTIVE"
+    REFUSED = "REFUSED"
+    FINISHED = "FINISHED"
+    BROKEN = "BROKEN"
+
+
+class DebentureKind(Enum):
+    """A debênture comum, com imposto de renda, e a incentivada, isenta para quem aplica."""
+
+    COMMON = "COMMON"
+    INCENTIVIZED = "INCENTIVIZED"
+
+
 class PreparationKind(Enum):
     """O que o jogador prepara no lobby para a campanha: fundar um partido, entrar no de outro ou nada."""
 

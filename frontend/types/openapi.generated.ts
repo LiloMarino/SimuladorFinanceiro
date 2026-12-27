@@ -4472,6 +4472,766 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar as empresas da partida
+         * @description O que a sala vê de cada empresa (nome, dono, setor, fatia e nota), o mercado de cada setor, o capital mínimo para fundar e até quando quem consulta não pode fundar.
+         */
+        get: operations["get_companies_api_companies_get"];
+        put?: never;
+        /**
+         * Fundar uma empresa
+         * @description O ticker tem quatro letras e o 3. O capital sai do caixa pessoal, vira as ações do dono, e a primeira fábrica vem com a fundação, já funcionando.
+         */
+        post: operations["found_company_api_companies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/ticker-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Conferir a sigla de uma empresa
+         * @description Diz se a sigla está livre, fora do formato (quatro letras e 3) ou é de um ativo, o de outra empresa incluído. Não altera nada.
+         */
+        get: operations["check_company_ticker_api_companies_ticker_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/ranking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver o ranking dos setores
+         * @description A fatia de cada empresa no setor dela, com os concorrentes do computador. Qualquer jogador da partida consulta.
+         */
+        get: operations["get_company_ranking_api_companies_ranking_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler o painel da empresa
+         * @description O plano de agora e o do mês seguinte, a qualidade, o balanço, as fábricas, o último mês fechado e o mercado do setor. Só o dono.
+         */
+        get: operations["get_company_api_companies__company_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler o histórico mensal da empresa
+         * @description Os meses fechados, do mais antigo ao mais novo. Só o dono.
+         */
+        get: operations["get_company_months_api_companies__company_id__months_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aportar na empresa
+         * @description O dono passa caixa da própria carteira à empresa e recebe ações ao patrimônio por ação do dia.
+         */
+        post: operations["contribute_to_company_api_companies__company_id__contributions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mudar o plano
+         * @description O preço, a produção do mês, o gasto com qualidade e a retirada do lucro. Vale no mês seguinte.
+         */
+        put: operations["change_company_plan_api_companies__company_id__plan_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/plan-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simular um plano
+         * @description O que o plano venderia e lucraria no mês de hoje, o estoque que sobra e o que seguraria a venda. Não altera nada. Só o dono.
+         */
+        get: operations["preview_company_plan_api_companies__company_id__plan_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/factories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abrir uma fábrica
+         * @description A fábrica sai do caixa da empresa e fica pronta em 6 meses.
+         */
+        post: operations["open_company_factory_api_companies__company_id__factories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/factories/{factory_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Fechar uma fábrica
+         * @description Devolve metade do valor contábil ao caixa e paga 3 folhas de rescisão.
+         */
+        delete: operations["close_company_factory_api_companies__company_id__factories__factory_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os contratos de fornecimento
+         * @description Os contratos da empresa, as empresas com quem ela pode fechar um e a faixa do preço em torno do de mercado. Só o dono.
+         */
+        get: operations["get_company_contracts_api_companies__company_id__contracts_get"];
+        put?: never;
+        /**
+         * Propor um contrato de fornecimento
+         * @description Preço e quantidade fixos por 6 meses, entre a indústria e o varejo ou a construtora, com o preço a até 30% do de mercado. A outra ponta aceita ou recusa. Só o dono.
+         */
+        post: operations["propose_supply_contract_api_companies__company_id__contracts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/contracts/{contract_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceitar um contrato de fornecimento
+         * @description A outra ponta aceita a proposta, e o contrato começa. Só o dono.
+         */
+        post: operations["accept_supply_contract_api_companies__company_id__contracts__contract_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/contracts/{contract_id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recusar um contrato de fornecimento
+         * @description A outra ponta recusa a proposta, e ela se encerra. Só o dono.
+         */
+        post: operations["refuse_supply_contract_api_companies__company_id__contracts__contract_id__refuse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/contracts/{contract_id}/break": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Romper um contrato de fornecimento
+         * @description Quem rompe paga a multa de 20% de tudo o que falta entregar. Só o dono.
+         */
+        post: operations["break_supply_contract_api_companies__company_id__contracts__contract_id__break_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/debt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver a dívida da empresa
+         * @description A nota de risco, o que a empresa deve, o quanto ainda pode emitir, a taxa da nota de hoje e as emissões. Só o dono.
+         */
+        get: operations["get_company_debt_api_companies__company_id__debt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/debt/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever uma emissão de debêntures
+         * @description A nota depois da emissão, o adicional sobre o CDI que ela paga e os juros por mês. Não altera nada. Só o dono.
+         */
+        get: operations["preview_company_debt_api_companies__company_id__debt_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/debentures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Emitir debêntures
+         * @description Põe à venda um título de dívida da empresa, de 24 a 60 meses, a CDI mais o adicional da nota. Só o dono.
+         */
+        post: operations["issue_company_debentures_api_companies__company_id__debentures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver as ações de uma empresa
+         * @description O preço com a conta do prêmio (patrimônio por ação, retorno sobre o patrimônio e SELIC), quem tem as ações e a oferta, a emissão e a recompra em curso. Qualquer jogador da partida consulta.
+         */
+        get: operations["get_company_shares_api_companies__company_id__shares_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abrir o capital da empresa
+         * @description O dono põe ações novas à venda ao patrimônio por ação do dia, por 5 pregões. Abre uma vez só.
+         */
+        post: operations["open_company_offer_api_companies__company_id__offer_post"];
+        /**
+         * Encerrar a oferta da empresa
+         * @description O que não vendeu não é emitido. Só o dono.
+         */
+        delete: operations["close_company_offer_api_companies__company_id__offer_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/offer/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever a abertura de capital
+         * @description O que entra no caixa, o que o formador de mercado subscreve e o controle do dono depois. Só o dono consulta; não altera nada.
+         */
+        get: operations["preview_company_offer_api_companies__company_id__offer_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/issuance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Emitir ações
+         * @description Ações novas ao patrimônio por ação do dia: os acionistas compram primeiro e a sobra abre a todos. Só o dono.
+         */
+        post: operations["announce_company_issuance_api_companies__company_id__issuance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/issuance/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever uma emissão de ações
+         * @description O que entra no caixa, o controle do dono e quanto o público de fora compra da sobra. Só o dono consulta; não altera nada.
+         */
+        get: operations["preview_company_issuance_api_companies__company_id__issuance_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/issuance/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comprar ações com preferência
+         * @description O acionista compra dentro do direito que resta, ao preço fixo do anúncio, com o caixa pessoal.
+         */
+        post: operations["subscribe_company_issuance_api_companies__company_id__issuance_subscriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/issuance/subscription-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever a compra na preferência
+         * @description O custo, o teto que o caixa paga e a parte de quem consulta depois; não altera nada.
+         */
+        get: operations["preview_company_subscription_api_companies__company_id__issuance_subscription_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/buyback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abrir uma recompra de ações
+         * @description Uma ordem de compra da empresa no livro; as ações compradas deixam de existir. Só o dono.
+         */
+        post: operations["open_company_buyback_api_companies__company_id__buyback_post"];
+        /**
+         * Cancelar a recompra
+         * @description O caixa reservado volta; o que já foi comprado segue queimado. Só o dono.
+         */
+        delete: operations["cancel_company_buyback_api_companies__company_id__buyback_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/buyback/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever uma recompra de ações
+         * @description O custo ao preço máximo, o quanto a empresa pode gastar e o controle do dono. Só o dono consulta; não altera nada.
+         */
+        get: operations["preview_company_buyback_api_companies__company_id__buyback_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/assembly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convocar a assembleia de troca de dono
+         * @description Quem tem 10% ou mais das ações convoca, indicando a si mesmo ou um aliado jogador para o comando. Indicado o próprio convocador, a votação abre já por 5 pregões; um aliado tem 5 pregões para aceitar. Uma assembleia a cada 3 meses por empresa.
+         */
+        post: operations["convene_company_assembly_api_companies__company_id__assembly_post"];
+        /**
+         * Cancelar o convite da assembleia de uma empresa
+         * @description Quem convocou cancela o convite que o aliado ainda não respondeu. O cancelamento não conta no intervalo entre assembleias.
+         */
+        delete: operations["cancel_company_assembly_api_companies__company_id__assembly_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/assembly/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceitar o convite da assembleia de uma empresa
+         * @description O aliado indicado aceita e a votação abre, com quem convocou a favor.
+         */
+        post: operations["accept_company_assembly_invite_api_companies__company_id__assembly_acceptance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/assembly/refusal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recusar o convite da assembleia de uma empresa
+         * @description O aliado indicado recusa e a assembleia se encerra, sem contar no intervalo entre assembleias.
+         */
+        post: operations["refuse_company_assembly_invite_api_companies__company_id__assembly_refusal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/companies/{company_id}/assembly/vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Votar na assembleia de uma empresa
+         * @description O acionista vota a favor ou contra a troca de dono, e muda o voto até o fim da votação. O peso é o das ações dele no fechamento do último pregão. O dono não vota e as ações dele contam contra.
+         */
+        put: operations["vote_company_assembly_api_companies__company_id__assembly_vote_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/debentures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver o mercado de debêntures
+         * @description As debêntures à venda no dia, as que quem consulta tem na carteira, com o valor na curva e o preço do dia, e os créditos dos calotes.
+         */
+        get: operations["get_debentures_api_debentures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/debentures/{asset_uuid}/projection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simular uma aplicação em debênture
+         * @description O que a aplicação rende se levada ao vencimento: o bruto, o imposto de renda e o líquido. Não altera nada.
+         */
+        get: operations["project_debenture_api_debentures__asset_uuid__projection_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/debentures/{asset_uuid}/buy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comprar uma debênture
+         * @description O valor sai do caixa pessoal, a partir do mínimo da oferta e até o que resta dela.
+         */
+        post: operations["buy_debenture_api_debentures__asset_uuid__buy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/debentures/{asset_uuid}/sale-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prever a venda de uma debênture
+         * @description O valor na curva, o preço do dia pela taxa que a nota de hoje paga, o imposto e o que entra no caixa. Não altera nada.
+         */
+        get: operations["preview_debenture_sale_api_debentures__asset_uuid__sale_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/debentures/{asset_uuid}/sell": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vender uma debênture antes do vencimento
+         * @description Vende ao preço do dia, já sem o imposto de renda.
+         */
+        post: operations["sell_debenture_api_debentures__asset_uuid__sell_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/debentures/claims/{claim_id}/sell": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vender o crédito de um calote
+         * @description Aceita a oferta à vista pelo crédito e deixa de esperar o acordo. Só enquanto a oferta vale.
+         */
+        post: operations["sell_debenture_claim_api_debentures_claims__claim_id__sell_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/debentures/grades/{ticker}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver a nota de risco de uma ação
+         * @description A nota de uma empresa da bolsa, a oscilação anual e a queda desde o pico de 12 meses que a formam, e a nota de cada mês. Ação com menos de 6 meses de preço não tem nota.
+         */
+        get: operations["get_stock_grade_api_debentures_grades__ticker__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/strategies": {
         parameters: {
             query?: never;
@@ -9344,6 +10104,589 @@ export interface components {
         };
         /** @enum {string} */
         ComanagerEventKind: "invited" | "accepted" | "declined" | "left" | "removed" | "directed_offered" | "directed_accepted" | "directed_declined" | "directed_cancelled";
+        /**
+         * CompanyBalanceDTO
+         * @description O balanço de hoje.
+         */
+        CompanyBalanceDTO: {
+            /** Cash */
+            cash: string;
+            /** Stock Units */
+            stock_units: number;
+            /** Stock Value */
+            stock_value: string;
+            /** Factories Value */
+            factories_value: string;
+            /** Debt */
+            debt: string;
+            /** Equity */
+            equity: string;
+        };
+        /**
+         * CompanyBuybackPreviewDTO
+         * @description O que uma recompra da empresa faz e o quanto ela pode gastar.
+         */
+        CompanyBuybackPreviewDTO: {
+            /** Quantity */
+            quantity: string;
+            /** Max Price */
+            max_price: string;
+            /** Nav */
+            nav: string;
+            /** Premium */
+            premium: string;
+            /** Cost */
+            cost: string;
+            /** Premium Cost */
+            premium_cost: string;
+            /** Cash After */
+            cash_after: string;
+            /** Cash Enough */
+            cash_enough: boolean;
+            /** Nav After */
+            nav_after: string;
+            /** Total After */
+            total_after: string;
+            /** Share Now */
+            share_now: string;
+            /** Share After */
+            share_after: string;
+            /** Keeps Control After */
+            keeps_control_after: boolean;
+            /** Room */
+            room: string;
+            /** Within Room */
+            within_room: boolean;
+        };
+        /**
+         * CompanyContractsDTO
+         * @description Os contratos de uma empresa, com quem ela pode fechar um e a faixa do preço.
+         */
+        CompanyContractsDTO: {
+            /** Contracts */
+            contracts: components["schemas"]["SupplyContractDTO"][];
+            /** Partners */
+            partners: components["schemas"]["CompanyPartyDTO"][];
+            /** Market Price */
+            market_price: string;
+            /** Min Price */
+            min_price: string;
+            /** Max Price */
+            max_price: string;
+        };
+        /** CompanyContributionRequest */
+        CompanyContributionRequest: {
+            /** Amount */
+            amount: number | string;
+        };
+        /** CompanyContributionResponse */
+        CompanyContributionResponse: {
+            /** Quotas */
+            quotas: string;
+        };
+        /**
+         * CompanyDebentureIssuanceDTO
+         * @description Uma emissão de debêntures da empresa.
+         */
+        CompanyDebentureIssuanceDTO: {
+            /**
+             * Asset Uuid
+             * Format: uuid
+             */
+            asset_uuid: string;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /**
+             * Maturity Date
+             * Format: date
+             */
+            maturity_date: string;
+            /** Spread */
+            spread: string;
+            /** Volume */
+            volume: string;
+            /** Sold */
+            sold: string;
+        };
+        /** CompanyDebentureRequest */
+        CompanyDebentureRequest: {
+            /** Volume */
+            volume: number | string;
+            /** Term Months */
+            term_months: number;
+        };
+        /**
+         * CompanyDebtDTO
+         * @description A dívida da empresa: a nota, o quanto ela deve e o quanto ainda pode emitir.
+         */
+        CompanyDebtDTO: {
+            grade: components["schemas"]["CreditGrade"];
+            /** Debt */
+            debt: string;
+            /** Limit */
+            limit: string;
+            /** Available */
+            available: string;
+            /** Spread */
+            spread: string;
+            /** Issuances */
+            issuances: components["schemas"]["CompanyDebentureIssuanceDTO"][];
+        };
+        /**
+         * CompanyDebtPreviewDTO
+         * @description O que uma emissão faria com a nota, a taxa e os juros do mês.
+         */
+        CompanyDebtPreviewDTO: {
+            grade_after: components["schemas"]["CreditGrade"];
+            /** Spread */
+            spread: string;
+            /** Monthly Interest */
+            monthly_interest: string;
+        };
+        /**
+         * CompanyFactoryDTO
+         * @description Uma fábrica: quando abriu, quando fica pronta e o que vale no balanço.
+         */
+        CompanyFactoryDTO: {
+            /** Factory Id */
+            factory_id: number;
+            /**
+             * Opened On
+             * Format: date
+             */
+            opened_on: string;
+            /**
+             * Ready On
+             * Format: date
+             */
+            ready_on: string;
+            /** Book Value */
+            book_value: string;
+            /** Ready */
+            ready: boolean;
+        };
+        /** CompanyFoundRequest */
+        CompanyFoundRequest: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            sector: components["schemas"]["CompanySector"];
+            /** Capital */
+            capital: number | string;
+        };
+        /**
+         * CompanyHistoryDTO
+         * @description Os meses fechados de uma empresa, do mais antigo ao mais novo.
+         */
+        CompanyHistoryDTO: {
+            /** Months */
+            months: components["schemas"]["CompanyMonthDTO"][];
+        };
+        /**
+         * CompanyIssuancePreviewDTO
+         * @description O que uma emissão da empresa faz, com a procura do público de fora.
+         */
+        CompanyIssuancePreviewDTO: {
+            /** Quotas */
+            quotas: string;
+            /** Price */
+            price: string;
+            /** Raised */
+            raised: string;
+            /** Commission */
+            commission: string;
+            /** Total After */
+            total_after: string;
+            /** Limit */
+            limit: string;
+            /** Share Now */
+            share_now: string;
+            /** Share If Skip */
+            share_if_skip: string;
+            /** Keeps Control If Skip */
+            keeps_control_if_skip: boolean;
+            /** Share If Buy */
+            share_if_buy: string;
+            /** Keeps Control If Buy */
+            keeps_control_if_buy: boolean;
+            /** Manager Rights */
+            manager_rights: string;
+            /** Manager Cost */
+            manager_cost: string;
+            /** Public Quotas */
+            public_quotas: string;
+        };
+        /**
+         * CompanyMonthDTO
+         * @description O fechamento de um mês: produção, venda, custos e o lucro.
+         */
+        CompanyMonthDTO: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Produced */
+            produced: number;
+            /** Sold */
+            sold: number;
+            /** Stock Units */
+            stock_units: number;
+            /** Price */
+            price: string;
+            /** Material Cost Per Unit */
+            material_cost_per_unit: string;
+            /** Revenue */
+            revenue: string;
+            /** Cost Of Goods */
+            cost_of_goods: string;
+            /** Quality Cost */
+            quality_cost: string;
+            /** Depreciation */
+            depreciation: string;
+            /** Interest */
+            interest: string;
+            /** Fines */
+            fines: string;
+            /** Severance */
+            severance: string;
+            /** Tax */
+            tax: string;
+            /** Profit */
+            profit: string;
+            /** Cash Change */
+            cash_change: string;
+            /** Equity */
+            equity: string;
+            /** Market Share */
+            market_share: string;
+            limit: components["schemas"]["CompanySalesLimit"];
+        };
+        /**
+         * CompanyOfferPreviewDTO
+         * @description O que abrir o capital com `quotas` ações novas faz.
+         */
+        CompanyOfferPreviewDTO: {
+            /** Quotas */
+            quotas: string;
+            /** Price */
+            price: string;
+            /** Raised */
+            raised: string;
+            /** Commission */
+            commission: string;
+            /** Maker Quotas */
+            maker_quotas: string;
+            /** Maker Raised */
+            maker_raised: string;
+            /** Total After */
+            total_after: string;
+            /** Share Now */
+            share_now: string;
+            /** Share After */
+            share_after: string;
+            /** Keeps Control After */
+            keeps_control_after: boolean;
+        };
+        /**
+         * CompanyPanelDTO
+         * @description O painel do dono: o plano, a qualidade, o balanço, as fábricas e o último mês.
+         */
+        CompanyPanelDTO: {
+            /** Company Id */
+            company_id: number;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** Owner Nickname */
+            owner_nickname: string;
+            sector: components["schemas"]["CompanySector"];
+            /**
+             * Founded On
+             * Format: date
+             */
+            founded_on: string;
+            /** Listed */
+            listed: boolean;
+            /** Broken On */
+            broken_on: string | null;
+            /** Market Share */
+            market_share: string;
+            grade: components["schemas"]["CreditGrade"] | null;
+            /** Is Mine */
+            is_mine: boolean;
+            plan: components["schemas"]["CompanyPlanDTO"];
+            next_plan: components["schemas"]["CompanyPlanDTO"] | null;
+            /** Quality */
+            quality: string;
+            balance: components["schemas"]["CompanyBalanceDTO"];
+            /** Factories */
+            factories: components["schemas"]["CompanyFactoryDTO"][];
+            last_month: components["schemas"]["CompanyMonthDTO"] | null;
+            /** Months Of Cash */
+            months_of_cash: string | null;
+            sector_info: components["schemas"]["CompanySectorDTO"];
+        };
+        /**
+         * CompanyPartyDTO
+         * @description Uma das pontas de um contrato de fornecimento.
+         */
+        CompanyPartyDTO: {
+            /** Company Id */
+            company_id: number;
+            /** Name */
+            name: string;
+            /** Owner Nickname */
+            owner_nickname: string;
+        };
+        /**
+         * CompanyPlanDTO
+         * @description As alavancas do dono: o preço, a produção, o gasto com qualidade e a retirada.
+         */
+        CompanyPlanDTO: {
+            /** Price */
+            price: string;
+            /** Production */
+            production: number;
+            /** Quality Budget */
+            quality_budget: string;
+            /** Payout */
+            payout: string;
+        };
+        /**
+         * CompanyPlanPreviewDTO
+         * @description O que um plano faria no mês de hoje.
+         */
+        CompanyPlanPreviewDTO: {
+            /** Sold */
+            sold: number;
+            /** Stock Units */
+            stock_units: number;
+            /** Revenue */
+            revenue: string;
+            /** Profit */
+            profit: string;
+            /** Cash Change */
+            cash_change: string;
+            limit: components["schemas"]["CompanySalesLimit"];
+        };
+        /**
+         * CompanyPlanRequest
+         * @description O plano novo, que vale no mês seguinte.
+         */
+        CompanyPlanRequest: {
+            /** Price */
+            price: number | string;
+            /** Production */
+            production: number;
+            /** Quality Budget */
+            quality_budget: number | string;
+            /** Payout */
+            payout: number | string;
+        };
+        /**
+         * CompanyRankDTO
+         * @description Uma linha do ranking do setor: a empresa de um jogador ou os concorrentes do computador.
+         */
+        CompanyRankDTO: {
+            /** Position */
+            position: number;
+            /** Company Id */
+            company_id: number | null;
+            /** Name */
+            name: string;
+            /** Share */
+            share: string;
+            /** Is Mine */
+            is_mine: boolean;
+        };
+        /**
+         * CompanyRankingDTO
+         * @description O ranking de cada setor.
+         */
+        CompanyRankingDTO: {
+            /** Sectors */
+            sectors: components["schemas"]["CompanySectorRankingDTO"][];
+        };
+        /**
+         * CompanyRoomDTO
+         * @description As empresas da sala, os setores e o que vale para quem consulta fundar uma.
+         */
+        CompanyRoomDTO: {
+            /** Companies */
+            companies: components["schemas"]["CompanySummaryDTO"][];
+            /** Sectors */
+            sectors: components["schemas"]["CompanySectorDTO"][];
+            /** Min Capital */
+            min_capital: string;
+            /** Blocked Until */
+            blocked_until: string | null;
+        };
+        /**
+         * CompanySalesLimit
+         * @description O que segurou a venda do mês: a procura, a capacidade das fábricas ou o caixa.
+         * @enum {string}
+         */
+        CompanySalesLimit: "DEMAND" | "CAPACITY" | "CASH";
+        /**
+         * CompanySector
+         * @description O setor da empresa de um jogador: decide o indicador que move a procura e os custos.
+         * @enum {string}
+         */
+        CompanySector: "RETAIL" | "BUILDER" | "EXPORTER" | "INDUSTRY";
+        /**
+         * CompanySectorDTO
+         * @description O mercado de um setor hoje: o indicador, a procura, os preços e as fábricas.
+         */
+        CompanySectorDTO: {
+            sector: components["schemas"]["CompanySector"];
+            /** Driver Value */
+            driver_value: string;
+            /** Demand Factor */
+            demand_factor: string;
+            /** Market Units */
+            market_units: number;
+            /** Average Price */
+            average_price: string;
+            /** Material Price */
+            material_price: string;
+            /** Factory Cost */
+            factory_cost: string;
+            /** Factory Capacity */
+            factory_capacity: number;
+            /** Factory Wages */
+            factory_wages: string;
+            /** Computer Share */
+            computer_share: string;
+        };
+        /**
+         * CompanySectorRankingDTO
+         * @description O ranking de um setor.
+         */
+        CompanySectorRankingDTO: {
+            sector: components["schemas"]["CompanySector"];
+            /** Rows */
+            rows: components["schemas"]["CompanyRankDTO"][];
+        };
+        /**
+         * CompanyShareRulesDTO
+         * @description Os prazos da venda de ações e os números da conta do preço, que a tela explica.
+         */
+        CompanyShareRulesDTO: {
+            /** Offer Sessions */
+            offer_sessions: number;
+            /** Preference Sessions */
+            preference_sessions: number;
+            /** Leftover Sessions */
+            leftover_sessions: number;
+            /** Premium Factor */
+            premium_factor: string;
+            /** Premium Limit */
+            premium_limit: string;
+            /** Premium Min Months */
+            premium_min_months: number;
+        };
+        /**
+         * CompanySharesDTO
+         * @description As ações de uma empresa como quem consulta as vê.
+         */
+        CompanySharesDTO: {
+            /** Id */
+            id: number;
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Owner Player Id */
+            owner_player_id: number;
+            /** Owner */
+            owner: string;
+            /** Frozen Until */
+            frozen_until: string | null;
+            /** Quotas */
+            quotas: string;
+            /** Nav */
+            nav: string | null;
+            /** Price */
+            price: string | null;
+            /** Reference Price */
+            reference_price: string | null;
+            /** Contribution Price */
+            contribution_price: string | null;
+            /** Contribution Step */
+            contribution_step: string;
+            /** Roe */
+            roe: string | null;
+            /** Roe Months */
+            roe_months: number;
+            /** Selic */
+            selic: string;
+            /** Premium */
+            premium: string;
+            rules: components["schemas"]["CompanyShareRulesDTO"];
+            /** Holders */
+            holders: components["schemas"]["FundHolderDTO"][];
+            /** My Quotas */
+            my_quotas: string;
+            /** Listed On */
+            listed_on: string | null;
+            /** Offer Quotas */
+            offer_quotas: string | null;
+            /** Offer Sold */
+            offer_sold: string | null;
+            /** Offer Price */
+            offer_price: string | null;
+            /** Offer Raised */
+            offer_raised: string | null;
+            /** Offer Session */
+            offer_session: number | null;
+            /** Offer Ends On */
+            offer_ends_on: string | null;
+            /** Offer Closed On */
+            offer_closed_on: string | null;
+            /** Offer Buyers */
+            offer_buyers: components["schemas"]["FundOfferBuyerDTO"][] | null;
+            issuance: components["schemas"]["FundIssuanceStatusDTO"] | null;
+            buyback: components["schemas"]["FundBuybackDTO"] | null;
+            /** Buyback Room */
+            buyback_room: string;
+            investor_money: components["schemas"]["FundInvestorMoneyDTO"];
+            assembly: components["schemas"]["VentureAssemblyPanelDTO"];
+        };
+        /**
+         * CompanySummaryDTO
+         * @description O que a sala vê de uma empresa.
+         */
+        CompanySummaryDTO: {
+            /** Company Id */
+            company_id: number;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** Owner Nickname */
+            owner_nickname: string;
+            sector: components["schemas"]["CompanySector"];
+            /**
+             * Founded On
+             * Format: date
+             */
+            founded_on: string;
+            /** Listed */
+            listed: boolean;
+            /** Broken On */
+            broken_on: string | null;
+            /** Market Share */
+            market_share: string;
+            grade: components["schemas"]["CreditGrade"] | null;
+            /** Is Mine */
+            is_mine: boolean;
+        };
         /** CompleteNotificationSettings */
         CompleteNotificationSettings: {
             /** @default BOTTOM_LEFT */
@@ -9673,6 +11016,16 @@ export interface components {
              * @default 0
              */
             bot_banks: number;
+            /**
+             * Company Enabled
+             * @default false
+             */
+            company_enabled: boolean;
+            /**
+             * Bot Companies
+             * @default 0
+             */
+            bot_companies: number;
             /**
              * Life Enabled
              * @default false
@@ -10035,6 +11388,177 @@ export interface components {
          * @enum {string}
          */
         DealStatus: "PENDING" | "ACTIVE" | "DECLINED" | "WITHDRAWN" | "BROKEN" | "CUT";
+        /** DebentureAmountRequest */
+        DebentureAmountRequest: {
+            /** Amount */
+            amount: number | string;
+        };
+        /**
+         * DebentureClaimDTO
+         * @description O que quem aplicou tem a receber de um emissor que deu calote.
+         *
+         *     No calote da empresa de um jogador, que paga o que a liquidação render, a oferta à
+         *     vista e a faixa de recuperação ficam vazias.
+         */
+        DebentureClaimDTO: {
+            /** Claim Id */
+            claim_id: number;
+            issuer: components["schemas"]["DebentureIssuerDTO"];
+            /**
+             * Defaulted On
+             * Format: date
+             */
+            defaulted_on: string;
+            /** Owed */
+            owed: string;
+            /** Cash Offer */
+            cash_offer: string | null;
+            /** Cash Offer Until */
+            cash_offer_until: string | null;
+            /**
+             * Settles On
+             * Format: date
+             */
+            settles_on: string;
+            /** Min Recovery */
+            min_recovery: string | null;
+            /** Max Recovery */
+            max_recovery: string | null;
+            /** Paid */
+            paid: string | null;
+        };
+        /**
+         * DebentureHoldingDTO
+         * @description Uma debênture na carteira de quem consulta.
+         */
+        DebentureHoldingDTO: {
+            /**
+             * Asset Uuid
+             * Format: uuid
+             */
+            asset_uuid: string;
+            /** Name */
+            name: string;
+            issuer: components["schemas"]["DebentureIssuerDTO"];
+            kind: components["schemas"]["DebentureKind"];
+            grade_at_purchase: components["schemas"]["CreditGrade"];
+            grade: components["schemas"]["CreditGrade"];
+            rate_index: components["schemas"]["RateIndexType"];
+            /** Spread */
+            spread: string;
+            /**
+             * Maturity Date
+             * Format: date
+             */
+            maturity_date: string;
+            /** Invested */
+            invested: string;
+            /** Curve Value */
+            curve_value: string;
+            /** Market Value */
+            market_value: string;
+            /** Net Sale Value */
+            net_sale_value: string;
+        };
+        /**
+         * DebentureIssuerDTO
+         * @description Quem emitiu: uma empresa da bolsa (pelo ticker) ou a empresa de um jogador.
+         */
+        DebentureIssuerDTO: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string | null;
+            /** Company Id */
+            company_id: number | null;
+        };
+        /**
+         * DebentureKind
+         * @description A debênture comum, com imposto de renda, e a incentivada, isenta para quem aplica.
+         * @enum {string}
+         */
+        DebentureKind: "COMMON" | "INCENTIVIZED";
+        /**
+         * DebentureMarketDTO
+         * @description As ofertas do dia, a carteira e os créditos de quem consulta.
+         */
+        DebentureMarketDTO: {
+            /** Offers */
+            offers: components["schemas"]["DebentureOfferDTO"][];
+            /** Holdings */
+            holdings: components["schemas"]["DebentureHoldingDTO"][];
+            /** Claims */
+            claims: components["schemas"]["DebentureClaimDTO"][];
+        };
+        /**
+         * DebentureOfferDTO
+         * @description Uma debênture à venda.
+         */
+        DebentureOfferDTO: {
+            /**
+             * Asset Uuid
+             * Format: uuid
+             */
+            asset_uuid: string;
+            /** Name */
+            name: string;
+            issuer: components["schemas"]["DebentureIssuerDTO"];
+            kind: components["schemas"]["DebentureKind"];
+            grade: components["schemas"]["CreditGrade"];
+            rate_index: components["schemas"]["RateIndexType"];
+            /** Spread */
+            spread: string;
+            /** Effective Annual Rate */
+            effective_annual_rate: string | null;
+            /**
+             * Maturity Date
+             * Format: date
+             */
+            maturity_date: string;
+            /** Income Tax Rate At Maturity */
+            income_tax_rate_at_maturity: string;
+            /** Volume */
+            volume: string;
+            /** Available */
+            available: string;
+            /** Min Amount */
+            min_amount: string;
+            /**
+             * Offered Until
+             * Format: date
+             */
+            offered_until: string;
+        };
+        /**
+         * DebentureQuoteDTO
+         * @description O que uma aplicação rende se levada ao vencimento.
+         */
+        DebentureQuoteDTO: {
+            /** Amount */
+            amount: string;
+            /** Gross */
+            gross: string;
+            /** Income Tax */
+            income_tax: string;
+            /** Net */
+            net: string;
+        };
+        /**
+         * DebentureSalePreviewDTO
+         * @description O que vender hoje faz: a curva, o preço do dia e o imposto.
+         */
+        DebentureSalePreviewDTO: {
+            /** Amount */
+            amount: string;
+            /** Curve Value */
+            curve_value: string;
+            /** Market Value */
+            market_value: string;
+            /** Income Tax */
+            income_tax: string;
+            /** Net */
+            net: string;
+        };
         /**
          * DebtCausesDTO
          * @description A variação da dívida nos últimos meses fechados, em fração do PIB, por causa: o juro
@@ -18577,6 +20101,11 @@ export interface components {
             bank_issuance_preview: components["schemas"]["BankIssuancePreviewEventDTO"];
             bank_subscription_preview: components["schemas"]["FundSubscriptionPreviewEventDTO"];
             bank_buyback_preview: components["schemas"]["BankBuybackPreviewEventDTO"];
+            debentures_update: components["schemas"]["DebentureMarketDTO"];
+            companies_list_update: components["schemas"]["CompanyRoomDTO"];
+            company_update: components["schemas"]["CompanyPanelDTO"];
+            company_contracts_update: components["schemas"]["CompanyContractsDTO"];
+            company_shares_update: components["schemas"]["CompanySharesDTO"];
             fund_accounts_update: components["schemas"]["FundAccountsUpdateEventDTO"];
             funds_list_update: components["schemas"]["FundRoomUpdateEventDTO"];
             fund_offers_update: components["schemas"]["FundOffersDTO"];
@@ -19180,6 +20709,16 @@ export interface components {
              */
             bot_banks: number;
             /**
+             * Company Enabled
+             * @default false
+             */
+            company_enabled: boolean;
+            /**
+             * Bot Companies
+             * @default 0
+             */
+            bot_companies: number;
+            /**
              * Fund Max Management Fee
              * @default 0.02
              */
@@ -19744,6 +21283,16 @@ export interface components {
              */
             bot_banks: number;
             /**
+             * Company Enabled
+             * @default false
+             */
+            company_enabled: boolean;
+            /**
+             * Bot Companies
+             * @default 0
+             */
+            bot_companies: number;
+            /**
              * Fund Max Management Fee
              * @default 0.02
              */
@@ -19932,6 +21481,16 @@ export interface components {
              */
             bot_banks: number;
             /**
+             * Company Enabled
+             * @default false
+             */
+            company_enabled: boolean;
+            /**
+             * Bot Companies
+             * @default 0
+             */
+            bot_companies: number;
+            /**
              * Life Enabled
              * @default false
              */
@@ -20094,6 +21653,16 @@ export interface components {
              * @default 0
              */
             bot_banks: number;
+            /**
+             * Company Enabled
+             * @default false
+             */
+            company_enabled: boolean;
+            /**
+             * Bot Companies
+             * @default 0
+             */
+            bot_companies: number;
             /**
              * Fund Max Management Fee
              * @default 0.02
@@ -21059,6 +22628,33 @@ export interface components {
             /** Fund Id */
             fund_id: number | null;
         };
+        /**
+         * StockGradeDTO
+         * @description A nota de risco de uma empresa da bolsa e as duas partes da conta dela.
+         */
+        StockGradeDTO: {
+            /** Ticker */
+            ticker: string;
+            grade: components["schemas"]["CreditGrade"] | null;
+            /** Volatility */
+            volatility: string | null;
+            /** Drawdown */
+            drawdown: string | null;
+            /** History */
+            history: components["schemas"]["StockGradeMonthDTO"][];
+        };
+        /**
+         * StockGradeMonthDTO
+         * @description A nota de uma ação na virada de um mês.
+         */
+        StockGradeMonthDTO: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            grade: components["schemas"]["CreditGrade"];
+        };
         /** StockPriceHistoryDTO */
         StockPriceHistoryDTO: {
             /**
@@ -21514,6 +23110,48 @@ export interface components {
         };
         /** @enum {string} */
         SummaryVerdict: "strong_buy" | "buy" | "neutral" | "sell" | "strong_sell";
+        /**
+         * SupplyContractDTO
+         * @description Um contrato de fornecimento: preço e quantidade fixos por um prazo.
+         */
+        SupplyContractDTO: {
+            /** Contract Id */
+            contract_id: number;
+            supplier: components["schemas"]["CompanyPartyDTO"];
+            buyer: components["schemas"]["CompanyPartyDTO"];
+            /** Price */
+            price: string;
+            /** Units Per Month */
+            units_per_month: number;
+            /** Market Price */
+            market_price: string;
+            /** Starts On */
+            starts_on: string | null;
+            /** Ends On */
+            ends_on: string | null;
+            /** Months Left */
+            months_left: number;
+            status: components["schemas"]["SupplyContractStatus"];
+            /** Proposed By Me */
+            proposed_by_me: boolean;
+            /** Break Fine */
+            break_fine: string;
+        };
+        /** SupplyContractRequest */
+        SupplyContractRequest: {
+            /** Partner Id */
+            partner_id: number;
+            /** Price */
+            price: number | string;
+            /** Units Per Month */
+            units_per_month: number;
+        };
+        /**
+         * SupplyContractStatus
+         * @description Onde está um contrato de fornecimento entre duas empresas.
+         * @enum {string}
+         */
+        SupplyContractStatus: "PROPOSED" | "ACTIVE" | "REFUSED" | "FINISHED" | "BROKEN";
         /** SwitchSectorRequest */
         SwitchSectorRequest: {
             sector: components["schemas"]["Profession"];
@@ -22413,6 +24051,16 @@ export interface components {
              * @default 0
              */
             bot_banks: number;
+            /**
+             * Company Enabled
+             * @default false
+             */
+            company_enabled: boolean;
+            /**
+             * Bot Companies
+             * @default 0
+             */
+            bot_companies: number;
             /**
              * Life Enabled
              * @default false
@@ -32783,6 +34431,2153 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_companies_api_companies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyRoomDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    found_company_api_companies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyFoundRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_company_ticker_api_companies_ticker_check_get: {
+        parameters: {
+            query: {
+                ticker: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundTickerCheckDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_company_ranking_api_companies_ranking_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyRankingDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_company_api_companies__company_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_company_months_api_companies__company_id__months_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyHistoryDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    contribute_to_company_api_companies__company_id__contributions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyContributionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyContributionResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_company_plan_api_companies__company_id__plan_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_company_plan_api_companies__company_id__plan_preview_get: {
+        parameters: {
+            query: {
+                price: number | string;
+                production: number;
+                quality_budget: number | string;
+                payout: number | string;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPlanPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_company_factory_api_companies__company_id__factories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    close_company_factory_api_companies__company_id__factories__factory_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+                /** @description Identificador da fábrica */
+                factory_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_company_contracts_api_companies__company_id__contracts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyContractsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    propose_supply_contract_api_companies__company_id__contracts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyContractRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyContractsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    accept_supply_contract_api_companies__company_id__contracts__contract_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+                /** @description Identificador do contrato */
+                contract_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyContractsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    refuse_supply_contract_api_companies__company_id__contracts__contract_id__refuse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+                /** @description Identificador do contrato */
+                contract_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyContractsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    break_supply_contract_api_companies__company_id__contracts__contract_id__break_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+                /** @description Identificador do contrato */
+                contract_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyContractsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_company_debt_api_companies__company_id__debt_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDebtDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_company_debt_api_companies__company_id__debt_preview_get: {
+        parameters: {
+            query: {
+                volume: number | string;
+                term_months: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDebtPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    issue_company_debentures_api_companies__company_id__debentures_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyDebentureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDebtDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_company_shares_api_companies__company_id__shares_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanySharesDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_company_offer_api_companies__company_id__offer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundOfferRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanySharesDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    close_company_offer_api_companies__company_id__offer_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_company_offer_api_companies__company_id__offer_preview_get: {
+        parameters: {
+            query: {
+                quotas: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyOfferPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    announce_company_issuance_api_companies__company_id__issuance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundIssuanceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundIssuanceDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_company_issuance_api_companies__company_id__issuance_preview_get: {
+        parameters: {
+            query: {
+                quotas: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyIssuancePreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    subscribe_company_issuance_api_companies__company_id__issuance_subscriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundIssuanceSubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_company_subscription_api_companies__company_id__issuance_subscription_preview_get: {
+        parameters: {
+            query: {
+                quotas: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundIssuanceSubscriptionPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_company_buyback_api_companies__company_id__buyback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundBuybackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundBuybackDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_company_buyback_api_companies__company_id__buyback_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_company_buyback_api_companies__company_id__buyback_preview_get: {
+        parameters: {
+            query: {
+                quantity: number;
+                max_price: number | string;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyBuybackPreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    convene_company_assembly_api_companies__company_id__assembly_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundAssemblyConveneRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_company_assembly_api_companies__company_id__assembly_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    accept_company_assembly_invite_api_companies__company_id__assembly_acceptance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    refuse_company_assembly_invite_api_companies__company_id__assembly_refusal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    vote_company_assembly_api_companies__company_id__assembly_vote_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da empresa */
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundAssemblyVoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_debentures_api_debentures_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebentureMarketDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    project_debenture_api_debentures__asset_uuid__projection_get: {
+        parameters: {
+            query: {
+                /** @description Valor em reais */
+                amount: number | string;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador da debênture */
+                asset_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebentureQuoteDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    buy_debenture_api_debentures__asset_uuid__buy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da debênture */
+                asset_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DebentureAmountRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_debenture_sale_api_debentures__asset_uuid__sale_preview_get: {
+        parameters: {
+            query: {
+                /** @description Valor em reais */
+                amount: number | string;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador da debênture */
+                asset_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebentureSalePreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sell_debenture_api_debentures__asset_uuid__sell_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador da debênture */
+                asset_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DebentureAmountRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sell_debenture_claim_api_debentures_claims__claim_id__sell_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do crédito do calote */
+                claim_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_stock_grade_api_debentures_grades__ticker__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockGradeDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
                 headers: {
                     [name: string]: unknown;
                 };

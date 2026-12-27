@@ -79,6 +79,16 @@ class UnprocessableEntityError(HTTPException):
         super().__init__(status_code=422, detail=detail)
 
 
+class NotImplementedYetError(HTTPException):
+    """501 Not Implemented: a rota está declarada, mas o servidor dela ainda não entrou."""
+
+    def __init__(
+        self,
+        detail: str = "Ainda não disponível nesta versão.",
+    ):
+        super().__init__(status_code=501, detail=detail)
+
+
 class BadGatewayError(HTTPException):
     """502 Bad Gateway"""
 
