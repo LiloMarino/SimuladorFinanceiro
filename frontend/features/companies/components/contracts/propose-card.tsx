@@ -126,74 +126,79 @@ export function ProposeCard({ panel, range, side: role, lockReason }: ProposeCar
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-4">
-          <Field>
-            <FieldLabel htmlFor="contract-partner">Empresa</FieldLabel>
-            <OptionSelect
-              id="contract-partner"
-              options={options}
-              value={fields.partnerId === null ? null : String(fields.partnerId)}
-              onChange={(value) => update({ partnerId: Number(value) })}
-              placeholder="Escolha a empresa"
-              disabled={lockReason !== null}
-            />
-          </Field>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field data-invalid={priceReason !== null}>
-              <FieldLabel htmlFor="contract-price">Preço por unidade</FieldLabel>
-              <Input
-                id="contract-price"
-                numeric
-                inputMode="decimal"
-                placeholder="R$ 0,00"
-                value={fields.price}
-                disabled={lockReason !== null}
-                onChange={(event) => update({ price: formatMoney(event.target.value) })}
-              />
-              <FieldDescription>
-                {priceReason ?? `De ${displayMoney(range.min_price)} a ${displayMoney(range.max_price)}.`}
-              </FieldDescription>
-            </Field>
-
+        {/* Larga, abaixo das tabelas, a comparação vai para o lado; estreita, à direita delas, fica embaixo */}
+        <div className="grid gap-4 xl:max-2xl:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)] xl:max-2xl:gap-x-6">
+          <div className="grid content-start gap-4">
             <Field>
-              <FieldLabel htmlFor="contract-units">Unidades por mês</FieldLabel>
-              <Input
-                id="contract-units"
-                numeric
-                inputMode="numeric"
-                placeholder="0"
-                value={fields.units}
+              <FieldLabel htmlFor="contract-partner">Empresa</FieldLabel>
+              <OptionSelect
+                id="contract-partner"
+                options={options}
+                value={fields.partnerId === null ? null : String(fields.partnerId)}
+                onChange={(value) => update({ partnerId: Number(value) })}
+                placeholder="Escolha a empresa"
                 disabled={lockReason !== null}
-                onChange={(event) => update({ units: formatPositiveInteger(event.target.value) })}
               />
-              <FieldDescription>
-                {role === "buyer"
-                  ? "Em unidades do que a indústria vende. O que o contrato não cobre vem do computador."
-                  : `As suas fábricas prontas fazem ${displayNumber(capacityOf(panel), 0)} por mês.`}
-              </FieldDescription>
             </Field>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field data-invalid={priceReason !== null}>
+                <FieldLabel htmlFor="contract-price">Preço por unidade</FieldLabel>
+                <Input
+                  id="contract-price"
+                  numeric
+                  inputMode="decimal"
+                  placeholder="R$ 0,00"
+                  value={fields.price}
+                  disabled={lockReason !== null}
+                  onChange={(event) => update({ price: formatMoney(event.target.value) })}
+                />
+                <FieldDescription>
+                  {priceReason ?? `De ${displayMoney(range.min_price)} a ${displayMoney(range.max_price)}.`}
+                </FieldDescription>
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="contract-units">Unidades por mês</FieldLabel>
+                <Input
+                  id="contract-units"
+                  numeric
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={fields.units}
+                  disabled={lockReason !== null}
+                  onChange={(event) => update({ units: formatPositiveInteger(event.target.value) })}
+                />
+                <FieldDescription>
+                  {role === "buyer"
+                    ? "Em unidades do que a indústria vende. O que o contrato não cobre vem do computador."
+                    : `As suas fábricas prontas fazem ${displayNumber(capacityOf(panel), 0)} por mês.`}
+                </FieldDescription>
+              </Field>
+            </div>
           </div>
 
-          <ProposalComparison fields={fields} range={range} side={role} />
+          <div className="grid content-start gap-4">
+            <ProposalComparison fields={fields} range={range} side={role} />
 
-          <div className="grid justify-items-start gap-2">
-            <DisabledHint reason={block}>
-              <Button
-                variant="company"
-                disabled={block !== null || propose.isPending}
-                onClick={() => request && propose.mutate(request, { onSuccess: () => setFields(fresh) })}
-              >
-                {propose.isPending && <Spinner />}
-                Enviar a proposta
-              </Button>
-            </DisabledHint>
-            <p className="text-xs text-muted-foreground">
-              {role === "buyer"
-                ? "Se a indústria entregar menos que o combinado, paga multa de 20% do que faltou."
-                : "Se você entregar menos que o combinado, paga multa de 20% do que faltou."}{" "}
-              Quem rompe paga 20% de tudo o que falta entregar.
-            </p>
+            <div className="grid justify-items-start gap-2">
+              <DisabledHint reason={block}>
+                <Button
+                  variant="company"
+                  disabled={block !== null || propose.isPending}
+                  onClick={() => request && propose.mutate(request, { onSuccess: () => setFields(fresh) })}
+                >
+                  {propose.isPending && <Spinner />}
+                  Enviar a proposta
+                </Button>
+              </DisabledHint>
+              <p className="text-xs text-muted-foreground">
+                {role === "buyer"
+                  ? "Se a indústria entregar menos que o combinado, paga multa de 20% do que faltou."
+                  : "Se você entregar menos que o combinado, paga multa de 20% do que faltou."}{" "}
+                Quem rompe paga 20% de tudo o que falta entregar.
+              </p>
+            </div>
           </div>
         </div>
       </CardContent>
