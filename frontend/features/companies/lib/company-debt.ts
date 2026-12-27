@@ -51,3 +51,14 @@ export const DEBT_LIMIT: MetricInfo = {
   reading: "Sobe quando o patrimônio e o lucro crescem. Uma nota pior encolhe o limite.",
   format: (value) => displayMoney(value),
 };
+
+export const DEBT_OUTSIDE_INVESTORS: MetricInfo = {
+  label: "A investidores de fora",
+  description: "O que os investidores de fora da sala compraram da emissão",
+  definition:
+    "A sala compra primeiro. Até o fim do mês em que a emissão fica à venda, os investidores de fora levam, aos poucos, uma parte do que sobrou: quase tudo com nota boa, quase nada com nota ruim.",
+  example:
+    "Ex.: emissão de R$ 20.000 com R$ 5.000 vendidos à sala e nota A: eles levam cerca de R$ 10.500 até o fim do mês.",
+  reading: "O dinheiro deles é o mesmo que compra as ações das empresas: o que vai para a dívida não vai para elas.",
+  format: (value) => displayMoney(value),
+};

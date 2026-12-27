@@ -10212,6 +10212,10 @@ export interface components {
             volume: string;
             /** Sold */
             sold: string;
+            /** Sold To Room */
+            sold_to_room: string;
+            /** Sold To Investors */
+            sold_to_investors: string;
         };
         /** CompanyDebentureRequest */
         CompanyDebentureRequest: {

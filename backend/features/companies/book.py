@@ -273,7 +273,7 @@ class CompanyBook:
         repository.company.drop_months_from(simulation_id, self.market.resume_date())
         self.contracts = SupplyLedger(simulation_id)
         self.public = repository.company.market(simulation_id) or CompanyMarketDTO()
-        self.debt = CompanyDebt(self, desk, fund_operators)
+        self.debt = CompanyDebt(self, desk, fund_operators, investor_pool)
         for terms in repository.company.of_simulation(simulation_id):
             months = repository.company.months(terms.id)
             self._months[terms.id] = months
@@ -979,6 +979,8 @@ class CompanyBook:
             ],
             today,
         )
+        # Depois da sala, os investidores de fora compram das debêntures à venda
+        self.debt.on_close(today)
         candles: list[CandleDTO] = []
         leftovers = self.market.issuance.leftover_purchases(today)
         for company in list(self.market.ventures.values()):

@@ -184,7 +184,7 @@ def test_each_sale_pays_the_company_and_adds_to_its_debt(room: Room):
     # A sobra da oferta se cancela na virada do mês, e o vendido segue devido
     next_month(sim)
     view = book(sim).debt.view(company)
-    assert [i.sold for i in view.issuances] == [D(12_000)]
+    assert [i.sold_to_room for i in view.issuances] == [D(12_000)]
     assert abs(view.available - (view.limit - view.debt)) <= CENT
     assert sim.get_debentures(beto.client_id).offers == [] or all(
         offer.issuer.company_id is None
