@@ -303,6 +303,15 @@ def test_iof_table_is_regressive_for_thirty_days():
     assert iof_rate(FixedIncomeType.CDB, 0) == iof_rate(FixedIncomeType.CDB, 1)
 
 
+@pytest.mark.parametrize(
+    "investment_type",
+    [FixedIncomeType.DEBENTURE, FixedIncomeType.INCENTIVIZED_DEBENTURE],
+)
+def test_debentures_pay_no_iof(investment_type: FixedIncomeType):
+    assert iof_rate(investment_type, 1) == 0
+    assert iof_free_date(investment_type, date(2020, 1, 6), date(2020, 1, 10)) is None
+
+
 def test_partial_redemption_gives_the_exact_net_wanted():
     """Pedir 5.000 líquidos tira do título o bruto que paga os impostos e deixa 5.000 no caixa."""
     redemption = redemption_breakdown(
@@ -354,8 +363,9 @@ def test_next_tax_drop_and_iof_free_date():
     assert last is None
     assert next_tax_drop(FixedIncomeType.LCI, first, date(2020, 3, 1)) is None
 
-    assert iof_free_date(first, date(2020, 1, 10)) == date(2020, 2, 5)
-    assert iof_free_date(first, date(2020, 2, 5)) is None
+    cdb = FixedIncomeType.CDB
+    assert iof_free_date(cdb, first, date(2020, 1, 10)) == date(2020, 2, 5)
+    assert iof_free_date(cdb, first, date(2020, 2, 5)) is None
 
 
 def test_index_rate_on_annualizes_the_asset_index(indicators: SetIndicator):

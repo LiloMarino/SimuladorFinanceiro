@@ -17420,6 +17420,31 @@
         "summary": "Ver o mercado de debêntures",
         "description": "As debêntures à venda no dia, as que quem consulta tem na carteira, com o valor na curva e o preço do dia, e os créditos dos calotes.",
         "operationId": "get_debentures_api_debentures_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -17432,41 +17457,26 @@
             }
           },
           "422": {
-            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ValidationErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Unprocessable Content"
           },
           "500": {
-            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
+            },
+            "description": "Internal Server Error"
           }
-        },
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ]
+        }
       }
     },
     "/api/debentures/{asset_uuid}/projection": {
@@ -17545,16 +17555,6 @@
               }
             },
             "description": "Internal Server Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -17565,7 +17565,7 @@
           "Debêntures"
         ],
         "summary": "Comprar uma debênture",
-        "description": "O valor sai do caixa pessoal, a partir do mínimo da oferta e até o que resta dela.",
+        "description": "O valor sai do caixa da conta que opera, a partir do mínimo da oferta e até o que resta dela.",
         "operationId": "buy_debenture_api_debentures__asset_uuid__buy_post",
         "security": [
           {
@@ -17584,6 +17584,24 @@
               "title": "Asset Uuid"
             },
             "description": "Identificador da debênture"
+          },
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
           }
         ],
         "requestBody": {
@@ -17619,16 +17637,6 @@
               }
             },
             "description": "Internal Server Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -17677,6 +17685,24 @@
               "title": "Amount"
             },
             "description": "Valor em reais"
+          },
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
           }
         ],
         "responses": {
@@ -17709,16 +17735,6 @@
               }
             },
             "description": "Internal Server Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -17748,6 +17764,24 @@
               "title": "Asset Uuid"
             },
             "description": "Identificador da debênture"
+          },
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
           }
         ],
         "requestBody": {
@@ -17783,16 +17817,6 @@
               }
             },
             "description": "Internal Server Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -17914,16 +17938,6 @@
               }
             },
             "description": "Internal Server Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -36103,6 +36117,32 @@
         ],
         "title": "DebentureSalePreviewDTO",
         "description": "O que vender hoje faz: a curva, o preço do dia e o imposto."
+      },
+      "DebentureUpdateEventDTO": {
+        "properties": {
+          "market": {
+            "$ref": "#/components/schemas/DebentureMarketDTO"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "market",
+          "account"
+        ],
+        "title": "DebentureUpdateEventDTO",
+        "description": "As ofertas do dia e a carteira de debêntures de uma conta do jogador."
       },
       "DebtCausesDTO": {
         "properties": {
@@ -60946,7 +60986,7 @@
             "$ref": "#/components/schemas/BankBuybackPreviewEventDTO"
           },
           "debentures_update": {
-            "$ref": "#/components/schemas/DebentureMarketDTO"
+            "$ref": "#/components/schemas/DebentureUpdateEventDTO"
           },
           "companies_list_update": {
             "$ref": "#/components/schemas/CompanyRoomDTO"

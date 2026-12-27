@@ -1,6 +1,7 @@
 import math
 from bisect import bisect_left
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
 from typing import TypeVar
@@ -174,6 +175,32 @@ class PriceImpact:
             return dict.fromkeys(days, 1.0)
         orders = self._orders_factors(ticker, days)
         return {day: orders[day] * self._government_effect(ticker, day) for day in days}
+
+    def factors_for(
+        self, days_by_ticker: Mapping[str, list[date]]
+    ) -> dict[str, dict[date, float]]:
+        """O `factors_on` de vários ativos de uma vez: os fluxos das ordens saem numa leitura só."""
+        self._load_orders_factors(days_by_ticker)
+        return {
+            ticker: self.factors_on(ticker, days)
+            for ticker, days in days_by_ticker.items()
+        }
+
+    def _load_orders_factors(self, days_by_ticker: Mapping[str, list[date]]) -> None:
+        if not self.enabled:
+            return
+        flows_by_ticker: dict[str, list[DailyEquityFlowDTO]] = defaultdict(list)
+        for flow in repository.event.get_daily_equity_flow(self.simulation_id):
+            flows_by_ticker[flow.ticker].append(flow)
+        self._load_average_volumes(
+            [flow for flows in flows_by_ticker.values() for flow in flows]
+        )
+        for ticker, days in days_by_ticker.items():
+            earlier = self._earlier_days.setdefault(ticker, {})
+            flows = flows_by_ticker.get(ticker, [])
+            for day in days:
+                if day not in self._factors_by_day and day not in earlier:
+                    earlier[day] = self._factor_on(flows, day) if flows else 1.0
 
     def _orders_factors(self, ticker: str, days: list[date]) -> dict[date, float]:
         """Só o efeito das ordens: os dias sem refresh saem dos eventos, uma vez cada."""

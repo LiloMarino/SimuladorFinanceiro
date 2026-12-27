@@ -64,6 +64,14 @@ from backend.core.dto.credit import (
     PayrollQuoteDTO,
     PrepaymentPreviewDTO,
 )
+from backend.core.dto.debenture import (
+    DebentureIssuanceDTO,
+    DebentureMarketDTO,
+    DebentureQuoteDTO,
+    DebentureSalePreviewDTO,
+    StockGradeDTO,
+    StockGradeMonthDTO,
+)
 from backend.core.dto.derivative import (
     DerivativePositionsDTO,
     FutureContractOrderDTO,
@@ -324,6 +332,7 @@ from backend.core.metrics import (
     ENGINE_BANKS,
     ENGINE_BOTS,
     ENGINE_CONTRIBUTION,
+    ENGINE_DEBENTURES,
     ENGINE_FIXED_INCOME,
     ENGINE_FUNDS,
     ENGINE_GOAL,
@@ -405,6 +414,8 @@ from backend.features.credit.rules import (
     MIN_TERM_MONTHS,
     PAYROLL_MARGIN,
 )
+from backend.features.debentures import panel as debenture_panel
+from backend.features.debentures.book import DebentureBook
 from backend.features.derivatives import views as derivative_views
 from backend.features.economy.growth import (
     NEUTRAL_UNEMPLOYMENT,
@@ -591,6 +602,7 @@ from backend.features.simulation.asset_page_feed import AssetPageFeed
 from backend.features.simulation.banks_feed import BanksFeed
 from backend.features.simulation.cash_feed import CashFeed
 from backend.features.simulation.day_feed import DayFeed
+from backend.features.simulation.debenture_feed import DebentureFeed
 from backend.features.simulation.derivative_feed import DerivativeFeed
 from backend.features.simulation.fund_preview_feed import (
     FundPreviewFeed,
@@ -805,6 +817,7 @@ class Simulation:
         self._cash_feed = CashFeed(self)
         self._funds_feed = FundsFeed(self)
         self._banks_feed = BanksFeed(self)
+        self._debenture_feed = DebentureFeed(self)
         self._government_feed = GovernmentFeed(self)
         self._fund_preview_feed = FundPreviewFeed(self)
         self._engine = SimulationEngine(
@@ -903,6 +916,24 @@ class Simulation:
             else None
         )
 
+        # As debêntures das empresas da bolsa e as notas delas voltam dos registros gravados; o
+        # backtest roda sem elas
+        self._debentures = (
+            DebentureBook(
+                settings.id,
+                self._engine,
+                seed=random_seed,
+                price_factors=self._price_impact.factors_for,
+                room_capital=lambda: sum(
+                    self._invested_by_player().values(), Decimal(0)
+                ),
+                accounts=self._debenture_holders,
+                publish=lambda day, headline: news.publish(settings.id, day, headline),
+                changed=self._debenture_feed.mark,
+            )
+            if backtest is None
+            else None
+        )
         # Expansão Gestoras: as gestoras e as cotas delas voltam dos registros gravados
         self._funds = (
             FundBook(
@@ -3192,6 +3223,7 @@ class Simulation:
         try:
             self._funds_feed.flush()
             self._banks_feed.flush()
+            self._debenture_feed.flush()
             self._cash_feed.flush()
             self._fund_preview_feed.flush()
         finally:
@@ -4075,7 +4107,7 @@ class Simulation:
             remaining=redemption and redemption.remaining,
             full=redemption is not None and redemption.full,
             next_tax_drop=drop and NextTaxDropDTO(on=drop.on, rate=drop.rate),
-            iof_free_date=iof_free_date(first, today),
+            iof_free_date=iof_free_date(asset.investment_type, first, today),
         )
 
     @synchronized
@@ -4148,6 +4180,127 @@ class Simulation:
         asset = self._treasury_position(client_id, asset_uuid).asset
         self._engine.fixed_broker.sell_treasury(client_id, asset, gross)
         EventManager.flush()
+
+    def _debenture_holders(self) -> list[UUID]:
+        """As contas da sala que podem ter uma debênture na carteira."""
+        funds = self._funds.client_ids if self._funds is not None else []
+        return [player.client_id for player in self._participants()] + funds
+
+    def _debenture_issuance(
+        self, asset_uuid: UUID
+    ) -> tuple[DebentureBook, DebentureIssuanceDTO]:
+        book = self._debentures
+        issuance = None if book is None else book.find(asset_uuid)
+        if book is None or issuance is None:
+            raise NotFoundError("Debênture não encontrada")
+        return book, issuance
+
+    def _debenture_position(
+        self, client_id: UUID, asset_uuid: UUID
+    ) -> FixedIncomePosition:
+        self._debenture_issuance(asset_uuid)
+        position = self.get_fixed_positions(client_id).get(asset_uuid)
+        if position is None:
+            raise NotFoundError("Você não tem posição nesta debênture")
+        return position
+
+    @synchronized
+    def get_debentures(self, client_id: UUID) -> DebentureMarketDTO:
+        book = self._debentures
+        if book is None:
+            return DebentureMarketDTO(offers=[], holdings=[], claims=[])
+        today = self._current_date
+        policy = self._tax_policy()
+        quotes = self._engine.fixed_quotes()
+        return DebentureMarketDTO(
+            offers=[
+                debenture_panel.build_offer(
+                    issuance,
+                    book.issuer_of_title(issuance),
+                    today,
+                    policy,
+                    show_equivalent_rate=self.settings.show_equivalent_rate,
+                )
+                for issuance in book.offers()
+            ],
+            holdings=[
+                debenture_panel.build_holding(
+                    issuance,
+                    book.issuer_of_title(issuance),
+                    book.current_grade(issuance),
+                    position,
+                    today,
+                    quotes,
+                    policy,
+                )
+                for asset_uuid, position in self.get_fixed_positions(client_id).items()
+                if (issuance := book.find(asset_uuid)) is not None
+            ],
+            claims=[],
+        )
+
+    @synchronized
+    def get_stock_grade(self, ticker: str) -> StockGradeDTO:
+        stock = self._engine.stocks.get(ticker)
+        if stock is None:
+            raise NotFoundError(f"Ativo {ticker} não encontrado")
+        book = self._debentures
+        record = None if book is None else book.current_record(stock.id)
+        history = [] if book is None else book.grade_history(stock.id)
+        return StockGradeDTO(
+            ticker=ticker,
+            grade=record.grade if record else None,
+            volatility=record.volatility if record else None,
+            drawdown=record.drawdown if record else None,
+            history=[
+                StockGradeMonthDTO(month=month.month, grade=month.grade)
+                for month in history
+            ],
+        )
+
+    @synchronized
+    def quote_debenture(self, asset_uuid: UUID, amount: Decimal) -> DebentureQuoteDTO:
+        if not self.settings.show_maturity_projection:
+            raise ConflictError(
+                "A projeção no vencimento está desligada nesta partida."
+            )
+        book, issuance = self._debenture_issuance(asset_uuid)
+        if issuance not in book.offers():
+            raise ConflictError(
+                "Essa debênture saiu da venda. Escolha uma oferta atual."
+            )
+        return debenture_panel.build_quote(
+            issuance.asset, amount, self._current_date, self._tax_policy()
+        )
+
+    @synchronized
+    def buy_debenture(self, client_id: UUID, asset_uuid: UUID, amount: Decimal) -> None:
+        asset = self._debenture_issuance(asset_uuid)[1].asset
+        self._ensure_can_operate(client_id)
+        self._buy_fixed_income(client_id, asset, amount)
+
+    @synchronized
+    def preview_debenture_sale(
+        self, client_id: UUID, asset_uuid: UUID, amount: Decimal
+    ) -> DebentureSalePreviewDTO:
+        return debenture_panel.build_sale_preview(
+            self._debenture_position(client_id, asset_uuid),
+            amount,
+            self._current_date,
+            self._engine.fixed_quotes(),
+            self._tax_policy(),
+        )
+
+    @synchronized
+    def sell_debenture(
+        self, client_id: UUID, asset_uuid: UUID, amount: Decimal
+    ) -> None:
+        self._ensure_can_operate(client_id)
+        self._ensure_not_sovereign(client_id)
+        asset = self._debenture_position(client_id, asset_uuid).asset
+        self._engine.fixed_broker.sell_debenture(client_id, asset, amount)
+        EventManager.flush()
+        self._debenture_feed.mark()
 
     @synchronized
     def get_patrimonial_history(
@@ -4282,6 +4435,10 @@ class Simulation:
                 player.client_id for player in players
             )
             self._engine.leverage.charge_day(self._leverage_accounts(players))
+        # As notas e as emissões do mês saem antes de qualquer jogador ou bot operar
+        if self._debentures is not None:
+            with metrics.measure("engine", ENGINE_DEBENTURES):
+                self._debentures.on_open(self._current_date)
         # O PL e as ordens do formador e da oferta valem antes de qualquer jogador ou bot operar
         if self._funds is not None:
             with metrics.measure("engine", ENGINE_FUNDS):
@@ -4397,6 +4554,8 @@ class Simulation:
                 self._funds_feed.mark()
             if self._banks is not None:
                 self._banks_feed.mark()
+            if self._debentures is not None:
+                self._debenture_feed.mark()
             self._fund_preview_feed.day_passed()
             self._cash_feed.day_passed()
             self._day_feed.publish(month_changed=month_changed)

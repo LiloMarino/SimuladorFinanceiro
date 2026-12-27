@@ -1,7 +1,7 @@
 """Rotas das debêntures: as ofertas do dia, a carteira e os créditos de quem consulta, a
 compra, a venda antes do vencimento e a nota de risco das empresas da bolsa.
 
-Declaradas antes do servidor: até ele entrar, respondem 501."""
+A venda do crédito de um calote está declarada antes do servidor: responde 501."""
 
 from decimal import Decimal
 from typing import Annotated
@@ -17,15 +17,15 @@ from backend.core.dto.debenture import (
     StockGradeDTO,
 )
 from backend.core.exceptions.http_exceptions import NotImplementedYetError
-from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
+from backend.routes.dependencies import (
+    ActingClient,
+    ActiveSimulation,
+    CurrentPlayer,
+)
 from backend.routes.error import ErrorResponse
 from backend.routes.tags import ApiTag
 
-debentures_router = APIRouter(
-    prefix="/api/debentures",
-    tags=[ApiTag.DEBENTURES],
-    responses={status.HTTP_501_NOT_IMPLEMENTED: {"model": ErrorResponse}},
-)
+debentures_router = APIRouter(prefix="/api/debentures", tags=[ApiTag.DEBENTURES])
 
 AssetUuid = Annotated[UUID, Path(description="Identificador da debênture")]
 ClaimId = Annotated[int, Path(description="Identificador do crédito do calote")]
@@ -40,8 +40,8 @@ QueryAmount = Annotated[
     summary="Ver o mercado de debêntures",
     description="As debêntures à venda no dia, as que quem consulta tem na carteira, com o valor na curva e o preço do dia, e os créditos dos calotes.",
 )
-def get_debentures(simulation: ActiveSimulation, player: CurrentPlayer):
-    raise NotImplementedYetError
+def get_debentures(simulation: ActiveSimulation, client_id: ActingClient):
+    return simulation.get_debentures(client_id)
 
 
 @debentures_router.get(
@@ -56,22 +56,22 @@ def project_debenture(
     asset_uuid: AssetUuid,
     amount: QueryAmount,
 ):
-    raise NotImplementedYetError
+    return simulation.quote_debenture(asset_uuid, amount)
 
 
 @debentures_router.post(
     "/{asset_uuid}/buy",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Comprar uma debênture",
-    description="O valor sai do caixa pessoal, a partir do mínimo da oferta e até o que resta dela.",
+    description="O valor sai do caixa da conta que opera, a partir do mínimo da oferta e até o que resta dela.",
 )
 def buy_debenture(
     simulation: ActiveSimulation,
-    player: CurrentPlayer,
+    client_id: ActingClient,
     asset_uuid: AssetUuid,
     payload: DebentureAmountRequest,
 ):
-    raise NotImplementedYetError
+    simulation.buy_debenture(client_id, asset_uuid, payload.amount)
 
 
 @debentures_router.get(
@@ -82,11 +82,11 @@ def buy_debenture(
 )
 def preview_debenture_sale(
     simulation: ActiveSimulation,
-    player: CurrentPlayer,
+    client_id: ActingClient,
     asset_uuid: AssetUuid,
     amount: QueryAmount,
 ):
-    raise NotImplementedYetError
+    return simulation.preview_debenture_sale(client_id, asset_uuid, amount)
 
 
 @debentures_router.post(
@@ -97,16 +97,17 @@ def preview_debenture_sale(
 )
 def sell_debenture(
     simulation: ActiveSimulation,
-    player: CurrentPlayer,
+    client_id: ActingClient,
     asset_uuid: AssetUuid,
     payload: DebentureAmountRequest,
 ):
-    raise NotImplementedYetError
+    simulation.sell_debenture(client_id, asset_uuid, payload.amount)
 
 
 @debentures_router.post(
     "/claims/{claim_id}/sell",
     status_code=status.HTTP_204_NO_CONTENT,
+    responses={status.HTTP_501_NOT_IMPLEMENTED: {"model": ErrorResponse}},
     summary="Vender o crédito de um calote",
     description="Aceita a oferta à vista pelo crédito e deixa de esperar o acordo. Só enquanto a oferta vale.",
 )
@@ -123,4 +124,4 @@ def sell_debenture_claim(
     description="A nota de uma empresa da bolsa, a oscilação anual e a queda desde o pico de 12 meses que a formam, e a nota de cada mês. Ação com menos de 6 meses de preço não tem nota.",
 )
 def get_stock_grade(simulation: ActiveSimulation, player: CurrentPlayer, ticker: str):
-    raise NotImplementedYetError
+    return simulation.get_stock_grade(ticker)

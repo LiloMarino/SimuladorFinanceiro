@@ -1,5 +1,5 @@
-"""O contrato das debêntures e das empresas: as rotas existem, respondem 501 até o servidor
-entrar, e a partida salva antes da expansão abre com ela desligada."""
+"""O contrato das debêntures e das empresas: a rota sem servidor responde 501 e a partida
+salva antes da expansão abre com ela desligada."""
 
 from __future__ import annotations
 
@@ -36,8 +36,6 @@ SAMPLE_QUERY = {
     "max_price": "1",
 }
 SAMPLE_BODIES = {
-    "/api/debentures/{asset_uuid}/buy": {"amount": "100"},
-    "/api/debentures/{asset_uuid}/sell": {"amount": "100"},
     "/api/companies": {
         "name": "Aura",
         "ticker": "AURA3",
@@ -69,6 +67,11 @@ SAMPLE_BODIES = {
 }
 
 
+def declared_only(path: str) -> bool:
+    """As rotas declaradas antes do servidor: as das empresas e a venda do crédito do calote."""
+    return not path.startswith("/api/debentures") or "/claims/" in path
+
+
 def test_saved_match_without_the_expansion_opens_with_it_off():
     saved = simulation_settings().model_dump(mode="json")
     saved.pop("company_enabled")
@@ -89,7 +92,7 @@ def test_every_declared_route_answers_not_implemented():
         (method, route)
         for router in (debentures_router, companies_router)
         for route in router.routes
-        if isinstance(route, APIRoute)
+        if isinstance(route, APIRoute) and declared_only(route.path)
         for method in route.methods or ()
     ]
 
@@ -100,5 +103,5 @@ def test_every_declared_route_answers_not_implemented():
         response = http.request(method, url, params=SAMPLE_QUERY, json=body)
         answered[f"{method} {route.path}"] = response.status_code
 
-    assert len(routes) > 40
+    assert len(routes) > 35
     assert {k: v for k, v in answered.items() if v != 501} == {}
