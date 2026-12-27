@@ -388,18 +388,26 @@ Na primeira virada do mês, que é o primeiro pregão do segundo mês, cada bot 
 
 ### As decisões do mês
 
-Em cada virada o banqueiro olha o próprio banco e a economia e refaz o plano, pelas mesmas operações e travas que um jogador usa:
+Em cada virada o banqueiro olha o próprio banco e a economia e refaz o plano, pelas mesmas operações e travas que um jogador usa. Cada um tem um estilo, pela ordem do sorteio: o primeiro é o equilibrado, o segundo o cauteloso e o terceiro o ousado.
+
+| | Equilibrado | Cauteloso | Ousado |
+| --- | --- | --- | --- |
+| Basileia que mira | 15% | 17% | 13% |
+| Notas com desemprego até 10% e sem subir | até BB | até BBB | até BB |
+| Notas com desemprego acima de 10%, ou mais de 0,5 ponto acima do de um ano antes | até BBB | até BBB | até BB |
+| Caixa guardado, sobre o CDB de liquidez diária | 25% | 35% | 25% |
+| Aporta quando a Basileia cai abaixo de | 12,5% | 12,5% | 11,5% |
+
+O crédito **até BB** se divide em 10% AAA, 15% AA, 25% A, 30% BBB e 20% BB. O crédito **até BBB** fica só nas melhores notas: 15% AAA, 20% AA, 30% A e 35% BBB.
 
 | O que ele vê | O que ele faz |
 | --- | --- |
-| Desemprego até 10% e sem subir | Notas 10% AAA, 15% AA, 25% A, 30% BBB, 20% BB |
-| Desemprego acima de 10%, ou mais de 0,5 ponto acima do de um ano antes | Só as melhores: 15% AAA, 20% AA, 30% A, 35% BBB |
-| Basileia abaixo de 15% | Não retira lucro |
-| Basileia abaixo de 12,5% | Aporta do caixa livre dele o que falta para voltar a 15%, no máximo 10% do capital mínimo por mês |
+| Basileia abaixo da que mira | Não retira lucro |
+| Basileia abaixo do ponto de aporte, com o banco fora da bolsa | Aporta do caixa livre dele o que falta para voltar à meta, no máximo 10% do capital mínimo por mês |
 | Crédito preso pela procura do público (sobra capital) | Retira todo o lucro |
 | Nenhum dos casos acima | Retira 30% do lucro |
 
-Ele sempre mira Basileia de 15%, guarda 25% do CDB de liquidez diária em caixa e divide o crédito em 40% pessoal, 40% imobiliário e 20% rural.
+Os três dividem o crédito em 40% pessoal, 40% imobiliário e 20% rural.
 
 A **captação** pede o crédito que cabe na meta de Basileia, menos o caixa que sobra: primeiro LCI e LCA, até o crédito que as lastreia, depois o CDB de liquidez diária (40% do que falta) e o de 24 meses, um cobrindo o que o outro não atrai. A taxa sobe 0,5 ponto do CDI quando o público traz pelo menos 10% menos do que o banco pediu, e desce 0,5 quando o caixa parado passa do dobro do guardado, sempre dentro da faixa:
 
@@ -410,6 +418,16 @@ A **captação** pede o crédito que cabe na meta de Basileia, menos o caixa que
 | LCI e LCA | 88% a 93% do CDI |
 
 O banco de bot entra na lista, no ranking de crédito, no patrimônio do bot, no jornal e no FGC como qualquer outro, e pode quebrar. Ele não empresta a jogadores.
+
+### As ações do banco de bot
+
+Com 12 meses fechados e lucro somado positivo nos últimos 12, o banco **abre o capital**: põe à venda ações novas que são 40% do total com elas, e o bot segue com a maioria. Ex.: num banco de 500 ações vão à venda 333, e o formador de mercado subscreve a parte dele como em qualquer abertura.
+
+Na bolsa, o dono deixa de aportar e o dinheiro novo vem de **emissão**. Ela sai quando, na virada do mês, falta dinheiro para o crédito: havia procura, e o último pregão emprestou menos porque faltou capital (a Basileia) ou caixa. A emissão traz os dois, porque o que os compradores pagam vira caixa para emprestar e capital que sustenta o crédito. Quando o que falta é procura, a emissão espera: o dinheiro novo ficaria parado. Ela vale um quarto das ações em circulação e acontece no máximo uma vez a cada 12 meses, contando a abertura.
+
+O bot não compra ações da própria emissão, e a parte dele no banco encolhe. Ex.: 500 ações de 916 são 54,6% do banco; depois de uma emissão de 229 que o bot não compra, as mesmas 500 de 1.145 são 43,7%.
+
+Um jogador sem banco pode tomar o comando numa [assembleia](../como-usar/bancos.md#assembleia-trocar-o-dono), quando os votos a favor passam das ações do bot, que contam contra. O bot começa com a maioria, então a tomada só cabe depois que uma emissão levar a parte dele abaixo da metade. Com a troca, o banco passa a seguir só as decisões do novo dono. O bot fica com as ações que tinha e, sem esperar, funda outro banco na virada seguinte em que tiver o capital mínimo.
 
 ## Os bots que aplicam em banco
 

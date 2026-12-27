@@ -579,6 +579,13 @@ def banker_policy(banker_rules: rules.BankerRules = rules.BANKER) -> Policy:
                 owner_cash=money(state.owner_cash),
                 minimum_capital=money(state.minimum_capital),
                 share_price=Decimal(1),
+                # O protótipo mede o banco fora da bolsa
+                closed_months=0,
+                yearly_profit=Decimal(0),
+                shares=Decimal(0),
+                listed=False,
+                months_since_sale=0,
+                can_issue=False,
             ),
             banker_rules,
         )

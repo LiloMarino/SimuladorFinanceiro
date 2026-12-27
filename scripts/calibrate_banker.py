@@ -39,9 +39,11 @@ ROOMS = (100_000, 1_600_000)
 OWNER_SAVINGS = 1_000
 GROUPS = ("historia", "ajuste", "conferencia")
 
-CHOSEN = "escolhida"
+CHOSEN = "equilibrado"
 VARIANTS: dict[str, rules.BankerRules] = {
     CHOSEN: rules.BANKER,
+    "cauteloso": rules.CAUTIOUS_BANKER,
+    "ousado": rules.BOLD_BANKER,
     "reserva de 35%": replace(rules.BANKER, cash_reserve=Decimal("0.35")),
     "reserva de 50%": replace(rules.BANKER, cash_reserve=Decimal("0.5")),
     "Basileia 13%": replace(
@@ -187,7 +189,7 @@ def main(argv: list[str]) -> None:
         for name in VARIANTS:
             print(line(name, results[(name, DEFAULT_ROOM, 0)][group]))
 
-    print("\nA escolhida em outras salas e com o dono poupando")
+    print("\nO equilibrado em outras salas e com o dono poupando")
     for key, label in (
         *(((CHOSEN, room, 0), f"sala de R$ {room // 1000} mil") for room in ROOMS),
         (

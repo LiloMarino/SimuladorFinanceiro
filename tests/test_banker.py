@@ -9,7 +9,15 @@ import pytest
 
 from backend.core.enum import BankProduct, CreditGrade
 from backend.features.banks.banker import BankerState, decide
-from backend.features.banks.rules import BACKING_LINE, BANKER, LINES, PRODUCTS
+from backend.features.banks.rules import (
+    BACKING_LINE,
+    BANKER,
+    BANKER_STYLES,
+    BOLD_BANKER,
+    CAUTIOUS_BANKER,
+    LINES,
+    PRODUCTS,
+)
 
 # Um banco em equilíbrio: índice na folga, economia calma e público pedindo crédito
 CALM = BankerState(
@@ -28,6 +36,12 @@ CALM = BankerState(
     owner_cash=Decimal(100_000),
     minimum_capital=Decimal(200_000),
     share_price=Decimal(100),
+    closed_months=6,
+    yearly_profit=Decimal(1_000),
+    shares=Decimal(1_000),
+    listed=False,
+    months_since_sale=0,
+    can_issue=False,
 )
 
 
@@ -105,3 +119,74 @@ def test_the_capture_uses_the_backed_securities_first_and_covers_the_need():
     assert capture[BankProduct.TERM_CDB].monthly_volume > 0
     # O que se capta é o crédito que cabe na meta de Basileia
     assert wanted < CALM.equity / BANKER.target_basel
+
+
+@pytest.mark.parametrize(
+    ("closed_months", "profit", "listed", "offer"),
+    [
+        (11, "1000", False, 0),
+        (12, "1000", False, 666),
+        (12, "0", False, 0),
+        (12, "-1000", False, 0),
+        (12, "1000", True, 0),
+    ],
+    ids=["11 meses", "12 meses", "sem lucro", "prejuízo somado", "já na bolsa"],
+)
+def test_a_year_of_profit_opens_the_capital(closed_months, profit, listed, offer):
+    state = replace(
+        CALM,
+        closed_months=closed_months,
+        yearly_profit=Decimal(profit),
+        listed=listed,
+    )
+
+    assert decide(state).offer == offer
+
+
+@pytest.mark.parametrize(
+    ("changes", "issuance"),
+    [
+        ({}, 250),
+        ({"limit": "cash"}, 250),
+        ({"limit": "demand"}, 0),
+        ({"limit": None}, 0),
+        ({"months_since_sale": 11}, 0),
+        ({"can_issue": False}, 0),
+        ({"listed": False}, 0),
+    ],
+    ids=[
+        "falta capital",
+        "falta caixa",
+        "falta procura",
+        "sem limite registrado",
+        "já vendeu no ano",
+        "algo em andamento",
+        "fora da bolsa",
+    ],
+)
+def test_the_listed_bank_issues_when_money_is_short_for_the_credit(changes, issuance):
+    ready = replace(
+        CALM, listed=True, limit="basel", months_since_sale=12, can_issue=True
+    )
+
+    assert decide(replace(ready, **changes)).issuance == issuance
+
+
+def test_the_listed_bank_takes_no_contribution_from_the_owner():
+    low = replace(CALM, basel=Decimal("0.11"), equity=Decimal(66_000))
+
+    assert decide(replace(low, listed=True)).contribution == 0
+
+
+@pytest.mark.parametrize(
+    "style", BANKER_STYLES, ids=["equilibrado", "cauteloso", "ousado"]
+)
+def test_each_style_aims_at_its_own_basel(style):
+    assert decide(CALM, style).target_basel == style.target_basel
+
+
+def test_the_cautious_keeps_the_good_grades_and_the_bold_the_middle_ones():
+    worse = replace(CALM, unemployment=Decimal("0.12"))
+
+    assert decide(CALM, CAUTIOUS_BANKER).grades == BANKER.safe_grades
+    assert decide(worse, BOLD_BANKER).grades == BANKER.normal_grades

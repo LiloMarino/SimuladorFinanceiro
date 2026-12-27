@@ -20,7 +20,12 @@ from backend.core.dto.player import PlayerDTO
 from backend.core.enum import PlayerKind, RateIndexType
 from backend.core.money import CENT
 from backend.core.utils import required
-from backend.features.banks.rules import BOT_ISSUANCE_SHARE, FGC_LIMIT
+from backend.features.banks.rules import (
+    BANKER_STYLES,
+    BOT_ISSUANCE_SHARE,
+    FGC_LIMIT,
+    BankerRules,
+)
 from backend.features.fixed_income.accrual import income_tax_rate, redemption_date
 
 if TYPE_CHECKING:
@@ -49,6 +54,14 @@ def founders(seed: int, bots: Sequence[PlayerDTO], count: int) -> list[PlayerDTO
     """Os bots que fundam banco nesta partida: o sorteio sai da semente, e o bot que entra
     depois não muda a ordem dos que já estavam."""
     return sorted(bots, key=lambda bot: _draw(seed, bot.nickname))[:count]
+
+
+def styles(seed: int, bots: Sequence[PlayerDTO]) -> dict[int, BankerRules]:
+    """O estilo de banqueiro de cada bot, por id: a ordem do sorteio os reveza."""
+    return {
+        bot.id: BANKER_STYLES[index % len(BANKER_STYLES)]
+        for index, bot in enumerate(founders(seed, bots, len(bots)))
+    }
 
 
 def bank_names(seed: int) -> list[tuple[str, str]]:

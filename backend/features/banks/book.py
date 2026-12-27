@@ -905,6 +905,7 @@ class BankBook:
     def banker_state(self, bank: Bank, owner_cash: Decimal) -> BankerState:
         """O que o banqueiro bot vê do banco dele na virada do mês."""
         today = self._engine.current_date
+        months = repository.bank.months(bank.terms.id)
         balance = self.balance(bank)
         base = self.market_base()
         outstanding = self.credit_outstanding()
@@ -949,7 +950,27 @@ class BankBook:
             owner_cash=owner_cash,
             minimum_capital=self.minimum_capital,
             share_price=bank.nav,
+            closed_months=len(months),
+            yearly_profit=sum(
+                (month.profit for month in months[-ROE_MONTHS:]), Decimal(0)
+            ),
+            shares=bank.account.quotas,
+            listed=bank.listed,
+            months_since_sale=self._months_since_sale(bank, today),
+            can_issue=bank.account.offer_remaining is None
+            and bank.issuance is None
+            and bank.buyback is None
+            and FundAssemblyAgenda.REPLACE_MANAGER not in bank.assemblies,
         )
+
+    def _months_since_sale(self, bank: Bank, today: date) -> int:
+        """Os meses desde a última venda de ações novas do banco listado; zero fora da bolsa."""
+        listed_on = bank.terms.listed_on
+        if listed_on is None:
+            return 0
+        issued = repository.venture.issuances(bank.terms.id)
+        last = issued[-1].announced_on if issued else listed_on
+        return (today.year - last.year) * 12 + today.month - last.month
 
     def change_credit(
         self,

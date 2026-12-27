@@ -38,7 +38,9 @@ Quem perde o banco numa [quebra](#quebra) só funda outro depois de 6 meses; que
 
 No lobby, o host escolhe em **Bots fundam bancos** quantos bots da sala viram banqueiros, de nenhum (o padrão) a 3. No segundo mês, cada um abre o banco com o capital mínimo, e quem não tiver o dinheiro tenta no mês seguinte. Numa sala com menos bots que o número, fundam os que houver.
 
-O banco de um bot é um banco como o seu: aparece na lista e no ranking, disputa o dinheiro e o crédito do público, vende título que você pode comprar e pode quebrar, com o FGC cobrindo até R$ 250 mil. A diferença é que ele não empresta a quem joga. Como o bot decide está em [Bancos, por dentro](../como-funciona/bancos.md#bancos-de-bot).
+O banco de um bot é um banco como o seu: aparece na lista e no ranking, disputa o dinheiro e o crédito do público, vende título que você pode comprar e pode quebrar, com o FGC cobrindo até R$ 250 mil. A diferença é que ele não empresta a quem joga.
+
+Cada bot banqueiro tem um estilo (equilibrado, cauteloso ou ousado), que muda a folga de capital que ele guarda e o risco do crédito que dá. Depois de um ano de lucro, o banco abre o capital e você pode comprar [ações](#ações-na-bolsa) dele. Com ações que bastem, e sem ter banco, você toma o comando numa [assembleia](#assembleia-trocar-o-dono). Como o bot decide está em [Bancos, por dentro](../como-funciona/bancos.md#bancos-de-bot).
 
 Os bots que aplicam em renda fixa também compram título dos bancos da sala, inclusive do seu, quando ele paga mais depois do IR que as ofertas do mercado. Se o seu banco cair abaixo de 10,5% de Basileia, eles sacam o CDB de liquidez diária na hora.
 

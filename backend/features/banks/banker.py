@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from decimal import ROUND_DOWN, Decimal
+from decimal import ROUND_DOWN, ROUND_FLOOR, Decimal
 
 from backend.core.dto.bank import BankCaptureDTO, BankLendingLimit
 from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
@@ -51,6 +51,16 @@ class BankerState:
     owner_cash: Decimal
     minimum_capital: Decimal
     share_price: Decimal | None
+    # Os meses fechados e o lucro somado dos últimos doze
+    closed_months: int
+    yearly_profit: Decimal
+    # As ações em circulação e se o banco já está na bolsa
+    shares: Decimal
+    listed: bool
+    # Os meses desde a última venda de ações novas (abertura ou emissão), e se não há
+    # oferta, recompra nem votação de troca de dono que segure uma emissão
+    months_since_sale: int
+    can_issue: bool
 
 
 @dataclass(frozen=True)
@@ -63,13 +73,17 @@ class BankerDecision:
     payout: Decimal
     # O aporte do dono; zero quando ele não aporta
     contribution: Decimal
+    # As ações novas da oferta de abertura e as da emissão; zero quando o banco não vende
+    offer: Decimal
+    issuance: Decimal
 
 
 def decide(state: BankerState, rules: BankerRules = BANKER) -> BankerDecision:
     """
     Mira um índice acima do mínimo. O desemprego escolhe as notas; o índice abaixo da meta
     segura o lucro e, bem abaixo, pede aporte; o caixa sobe ou desce a taxa da captação, e o
-    crédito que cabe diz quanto captar.
+    crédito que cabe diz quanto captar. Um ano de lucro abre o capital; na bolsa, o dinheiro
+    novo vem de emissão, quando falta dinheiro para o crédito.
     """
     worsening = (
         state.unemployment > state.unemployment_year_ago + rules.unemployment_rise
@@ -94,6 +108,8 @@ def decide(state: BankerState, rules: BankerRules = BANKER) -> BankerDecision:
         cash_reserve=rules.cash_reserve,
         payout=payout,
         contribution=_contribution(state, rules),
+        offer=_offer(state, rules),
+        issuance=_issuance(state, rules),
     )
 
 
@@ -184,7 +200,8 @@ def _capture(
 def _contribution(state: BankerState, rules: BankerRules) -> Decimal:
     """O que o dono aporta para o índice voltar à meta, até o caixa dele e o teto do mês."""
     price = state.share_price
-    if state.basel is None or state.basel >= rules.contribute_below:
+    # Na bolsa o banco levanta capital por emissão
+    if state.listed or state.basel is None or state.basel >= rules.contribute_below:
         return Decimal(0)
     gap = rules.target_basel * state.risk_assets - state.equity
     amount = min(
@@ -192,3 +209,29 @@ def _contribution(state: BankerState, rules: BankerRules) -> Decimal:
     ).quantize(CENT, ROUND_DOWN)
     # Um aporte compra pelo menos uma ação
     return amount if price is not None and amount >= price > 0 else Decimal(0)
+
+
+def _offer(state: BankerState, rules: BankerRules) -> Decimal:
+    """As ações novas da abertura de capital: a fatia `offer_share` do total com elas."""
+    if (
+        state.listed
+        or state.closed_months < rules.offer_after_months
+        or state.yearly_profit <= 0
+    ):
+        return Decimal(0)
+    size = state.shares * rules.offer_share / (1 - rules.offer_share)
+    return size.to_integral_value(ROUND_FLOOR)
+
+
+def _issuance(state: BankerState, rules: BankerRules) -> Decimal:
+    """As ações novas da emissão, que sai quando falta dinheiro para o crédito, de
+    capital ou de caixa: ela traz os dois. Faltando procura, o dinheiro novo ficaria
+    parado."""
+    if (
+        not state.listed
+        or not state.can_issue
+        or state.limit not in ("basel", "cash")
+        or state.months_since_sale < rules.issuance_interval_months
+    ):
+        return Decimal(0)
+    return (state.shares * rules.issuance_share).to_integral_value(ROUND_FLOOR)

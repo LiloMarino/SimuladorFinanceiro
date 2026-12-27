@@ -2526,9 +2526,10 @@ class Simulation:
         return bot_banks.founders(self._random_seed, bots, self.settings.bot_banks)
 
     def _bot_can_found(self, book: BankBook, bot: PlayerDTO) -> bool:
-        """Sem banco de pé, no jogo, fora da presidência e fora do prazo de quem quebrou."""
+        """Sem banco no comando, no jogo, fora da presidência e fora do prazo de quem
+        quebrou."""
         if any(
-            bot.id in (bank.terms.founder_player_id, bank.terms.manager_player_id)
+            bank.terms.manager_player_id == bot.id
             for bank in book.market.ventures.values()
         ):
             return False
@@ -2580,6 +2581,7 @@ class Simulation:
 
         eliminated = self._funds.eliminated if self._funds is not None else ()
         bots = {p.id: p for p in self._participants() if p.kind == PlayerKind.BOT}
+        styles = bot_banks.styles(self._random_seed, list(bots.values()))
         for bank in list(book.market.ventures.values()):
             bot = bots.get(bank.terms.manager_player_id)
             if (
@@ -2592,31 +2594,40 @@ class Simulation:
                 bot,
                 bank,
                 banker.decide(
-                    book.banker_state(bank, self._engine.get_cash(bot.client_id))
+                    book.banker_state(bank, self._engine.get_cash(bot.client_id)),
+                    styles[bot.id],
                 ),
             )
 
     def _apply_banker_decision(
         self, bot: PlayerDTO, bank: Bank, decision: banker.BankerDecision
     ) -> None:
+        # As alavancas entram direto no livro, com as travas do dono: o painel que as
+        # operações dele devolvem é a tela de uma pessoa
         bank_id = bank.terms.id
-        self.change_bank_capture(
-            bot, bank_id, BankCaptureRequest(capture=decision.capture)
+        bank = self._managed_bank(bot, bank_id)
+        book = self._ensure_banks()
+        book.change_capture(bank, decision.capture)
+        book.change_credit(
+            bank,
+            grades=decision.grades,
+            lines=decision.lines,
+            target_basel=decision.target_basel,
+            cash_reserve=decision.cash_reserve,
         )
-        self.change_bank_credit(
-            bot,
-            bank_id,
-            BankCreditRequest(
-                grades=decision.grades,
-                lines=decision.lines,
-                target_basel=decision.target_basel,
-                cash_reserve=decision.cash_reserve,
-            ),
-        )
-        self.change_bank_payout(bot, bank_id, BankPayoutRequest(payout=decision.payout))
+        book.change_payout(bank, decision.payout)
+        self._notify_banks_update()
         if decision.contribution:
             self.contribute_to_bank(
                 bot, bank_id, BankContributionRequest(cash=decision.contribution)
+            )
+        if decision.offer:
+            self.open_bank_offer(
+                bot, bank_id, FundOfferRequest(quotas=int(decision.offer))
+            )
+        if decision.issuance:
+            self.announce_bank_issuance(
+                bot, bank_id, FundIssuanceRequest(quotas=int(decision.issuance))
             )
 
     def _bank_summary(self, book: BankBook, bank: Bank) -> BankSummaryDTO:
@@ -4296,8 +4307,13 @@ class Simulation:
             self._settle_credit(players, month_changed)
             # Vencimentos, acerto dos contratos futuros e garantia, ao preço de fechamento
             self._engine.derivatives.close_day(self._leverage_accounts(players))
-        # O banqueiro bot decide com o salário e o aporte do mês já no caixa
-        if self._banks is not None and month_changed:
+        # O banqueiro bot decide com o salário e o aporte do mês já no caixa. A virada dele
+        # fica entre dois pregões da partida: a primeira é a do segundo mês
+        if (
+            self._banks is not None
+            and month_changed
+            and previous_date >= self.settings.start_date
+        ):
             with metrics.measure("engine", ENGINE_BANKS):
                 self._run_bot_bankers(self._banks)
         if self._government is not None:

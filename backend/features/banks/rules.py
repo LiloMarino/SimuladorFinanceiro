@@ -324,6 +324,28 @@ class BankerRules:
     # mínimo por mês
     contribute_below: Decimal = Decimal("0.125")
     contribution_cap: Decimal = Decimal("0.1")
+    # Com tantos meses fechados e lucro somado positivo, o banco abre o capital
+    offer_after_months: int = 12
+    # Parte das ações que a oferta de abertura põe à venda, contando as novas: o dono segue
+    # com a maioria
+    offer_share: Decimal = Decimal("0.4")
+    # A emissão, como fração das ações em circulação, e os meses entre uma venda de ações
+    # novas e a seguinte
+    issuance_share: Decimal = Decimal("0.25")
+    issuance_interval_months: int = 12
 
 
+# Os três estilos de banqueiro: o equilibrado, o cauteloso e o ousado
 BANKER = BankerRules()
+CAUTIOUS_BANKER = BankerRules(
+    normal_grades=BANKER.safe_grades,
+    target_basel=Decimal("0.17"),
+    cash_reserve=Decimal("0.35"),
+)
+BOLD_BANKER = BankerRules(
+    safe_grades=DEFAULT_GRADE_SPLIT,
+    target_basel=Decimal("0.13"),
+    contribute_below=Decimal("0.115"),
+)
+# Os bots sorteados recebem os estilos pela ordem do sorteio
+BANKER_STYLES = (BANKER, CAUTIOUS_BANKER, BOLD_BANKER)
