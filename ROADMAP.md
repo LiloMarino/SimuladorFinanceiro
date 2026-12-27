@@ -38,10 +38,9 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
-| [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -82,6 +81,7 @@
 | [**F487**](#f487) | Feature | Empréstimo do banco de um jogador aos amigos | M32 · 5.4 | — | — | — | ✅ |
 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | M32 · 5.4 | — | — | — | ✅ |
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | — | — | ✅ |
+| [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | — | — | ✅ |
 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | — | — | ✅ |
 
 </details>
@@ -98,7 +98,7 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 8/9 concluídos
+> **Progresso:** 9/9 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -109,7 +109,7 @@
 | 5 | [**F488**](#f488) | Feature | Ranking dos bancos com os bancões e conquistas da expansão | — | ✅ Concluído |
 | 6 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | — | ✅ Concluído |
 | 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | — | ✅ Concluído |
-| 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | ⏳ Pendente |
+| 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | — | ✅ Concluído |
 | 9 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ✅ Concluído |
 
 ### 5.5 — Expansão Empresas e crédito privado (M33)
@@ -149,7 +149,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 · 8º | 0 | Médio | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -165,7 +164,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 | [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489) | Médio | Médio | Médio | Bom |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -205,19 +203,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f490"></a>
-**F490 — Bots que fundam banco e compram os títulos dos jogadores.** Serve N8 e N23.
-
-**Decidido.**
-- Regra do lobby "Bots fundam bancos", de 0 a 3. Quem funda são bots que já estão na sala, com parte do caixa, e o resto segue na estratégia deles. Com menos bots que o número, o lobby avisa.
-- A política é adaptativa: mira um índice de Basileia acima do mínimo, vai para notas melhores quando o desemprego sobe, reduz o crédito e segura o lucro quando o índice cai, e ajusta a taxa da captação pelo caixa.
-- O banco do bot abre o capital depois de um ano com lucro, e um jogador sem banco pode tomar o comando em assembleia.
-- Os bots compram CDB, LCI e LCA de banco da sala até o limite do FGC por banco e no máximo 20% de cada emissão, e saem quando o banco fica abaixo da Basileia.
-
-**Plano.** A política como função pura, chamada todo mês pelo mesmo serviço da rota; calibração por script que compara variantes em muitos futuros gerados e separa os de ajuste dos de conferência.
-
-**Aceite:** nos futuros de conferência, o banco do bot rende de 15% a 25% ao ano sobre o capital em economia normal e sobrevive à maioria das recessões, com o tamanho da amostra registrado; com a regra desligada, nenhum bot funda banco.
 
 ---
 
@@ -309,6 +294,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F487** | Feature | Empréstimo do banco de um jogador aos amigos | N23 | — | M32 · 5.4 |
 | **F488** | Feature | Ranking dos bancos com os bancões e conquistas da expansão | N23, N15 | — | M32 · 5.4 |
 | **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 |
+| **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 |
 | **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 |
 
 <a id="f453"></a>
@@ -431,6 +417,19 @@ Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `
 **Plano.** O banco implementa o contrato da parte comum: preço de referência, dinheiro dos investidores, dividendo pela parcela do lucro que o dono distribui e pauta de trocar o comando. A tela Banco ganha a aba Ações, com os componentes das cotas de gestora numa pasta comum às duas.
 
 **Aceite:** os testes de contrato da parte comum passam para o banco; o capital de uma emissão sobe o índice de Basileia no mesmo dia; a troca de comando passa os controles ao novo dono.
+
+<a id="f490"></a>
+**F490 — Bots que fundam banco e compram os títulos dos jogadores.** Serve N8 e N23.
+
+**Decidido.**
+- Regra do lobby "Bots fundam bancos", de 0 a 3. Quem funda são bots que já estão na sala, com parte do caixa, e o resto segue na estratégia deles. Com menos bots que o número, o lobby avisa.
+- A política é adaptativa: mira um índice de Basileia acima do mínimo, vai para notas melhores quando o desemprego sobe, reduz o crédito e segura o lucro quando o índice cai, e ajusta a taxa da captação pelo caixa.
+- O banco do bot abre o capital depois de um ano com lucro, e um jogador sem banco pode tomar o comando em assembleia.
+- Os bots compram CDB, LCI e LCA de banco da sala até o limite do FGC por banco e no máximo 20% de cada emissão, e saem quando o banco fica abaixo da Basileia.
+
+**Plano.** A política como função pura, chamada todo mês pelo mesmo serviço da rota; calibração por script que compara variantes em muitos futuros gerados e separa os de ajuste dos de conferência.
+
+**Aceite:** nos futuros de conferência, o banco do bot rende de 15% a 25% ao ano sobre o capital em economia normal e sobrevive à maioria das recessões, com o tamanho da amostra registrado; com a regra desligada, nenhum bot funda banco.
 
 <a id="f491"></a>
 **F491 — Conquistas de opções e futuros.**
