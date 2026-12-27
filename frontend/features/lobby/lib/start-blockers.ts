@@ -41,6 +41,8 @@ const FIELD_LABELS: Record<keyof SimulationFormValues, string> = {
   lifeEnabled: "Vida e profissão",
   bankEnabled: "Banco",
   botBanks: "Bots fundam bancos",
+  companyEnabled: "Empresas",
+  botCompanies: "Bots fundam empresas",
   fundMaxManagementFee: "Taxa de administração máx.",
   fundMaxPerformanceFee: "Taxa de performance máx.",
   fundGraceMonths: "Carência",
