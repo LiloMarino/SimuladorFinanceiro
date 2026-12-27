@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from functools import cache
 
@@ -12,8 +12,10 @@ from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.enum import AchievementCode, GameType, GovernmentIntensity
+from backend.core.money import to_decimal
 from backend.core.runtime.event_manager import EventManager
 from backend.features.achievements.catalog import CATALOG, Achievement
+from backend.features.achievements.derivative_facts import DerivativeFactsCache
 from backend.features.achievements.government_facts import GovernmentFactsCache
 from backend.features.achievements.metrics import (
     METRICS,
@@ -21,13 +23,29 @@ from backend.features.achievements.metrics import (
     MatchResult,
     Sources,
     Trigger,
+    never,
     no_income_tax,
     no_starting_cash,
 )
+from backend.features.derivatives.book import DerivativeBook
 from backend.features.statistics.report import build_overview_report
 from backend.features.variable_income.income_tax import MonthlyTax
 
 ALL_TRIGGERS = frozenset(Trigger)
+# Dias corridos lidos para trás ao procurar o fechamento de um pregão
+CLOSE_LOOK_BACK = timedelta(days=15)
+
+
+def no_derivative_book(_player_id: int) -> DerivativeBook:
+    return DerivativeBook()
+
+
+def _close_on(simulation_id: int, ticker: str, day: date) -> Decimal | None:
+    """O último fechamento do ativo até `day`, na série que a partida vê."""
+    closes = repository.stock.get_closes_between(
+        [ticker], day - CLOSE_LOOK_BACK, day, simulation_id
+    )[ticker]
+    return to_decimal(closes[max(closes)]) if closes else None
 
 
 class AchievementEvaluator:
@@ -43,6 +61,10 @@ class AchievementEvaluator:
         settings: SimulationDTO,
         income_tax: Callable[[int], list[MonthlyTax]] | None = None,
         starting_cash: Callable[[int], Decimal] = no_starting_cash,
+        *,
+        tops_bank_ranking: Callable[[int], bool] = never,
+        passed_stress_test: Callable[[int], bool] = never,
+        derivative_book: Callable[[int], DerivativeBook] = no_derivative_book,
     ):
         self._settings = settings
         self._counts = settings.government_intensity is GovernmentIntensity.REAL
@@ -53,6 +75,15 @@ class AchievementEvaluator:
             government_facts=GovernmentFactsCache(),
             market_real_end=cache(
                 lambda: repository.achievements.real_market_end(settings.id)
+            ),
+            tops_bank_ranking=tops_bank_ranking,
+            passed_stress_test=passed_stress_test,
+            derivative_facts=DerivativeFactsCache(
+                derivative_book,
+                lambda ticker, day: _close_on(settings.id, ticker, day),
+                lambda player_id, ticker, day: repository.achievements.held_shares(
+                    settings.id, player_id, ticker, day
+                ),
             ),
         )
         # Conquistas já desbloqueadas de cada jogador, lidas do banco uma vez por partida

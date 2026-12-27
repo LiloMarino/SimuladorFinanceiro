@@ -5,7 +5,7 @@ from functools import partial
 from backend.core.dto.fixed_income_asset import (
     FixedIncomeAssetDTO,
 )
-from backend.core.enum import FixedIncomeType, IndicatorSeries, RateIndexType
+from backend.core.enum import BigBank, FixedIncomeType, IndicatorSeries, RateIndexType
 from backend.core.indicators import annual_index_rate
 from backend.features.fixed_income.factory.abstract_factory import (
     AbstractFixedIncomeFactory,
@@ -13,17 +13,20 @@ from backend.features.fixed_income.factory.abstract_factory import (
 )
 
 # Bancos que emitem CDB; o emissor entra no nome do título
-ISSUERS = (
-    "Banco Inter",
-    "XP",
-    "Nubank",
-    "PicPay",
-    "Itaú",
-    "Bradesco",
-    "Santander",
-    "BTG Pactual",
-    "C6 Bank",
-    "Banco Pan",
+ISSUERS = tuple(
+    bank.value
+    for bank in (
+        BigBank.INTER,
+        BigBank.XP,
+        BigBank.NUBANK,
+        BigBank.PICPAY,
+        BigBank.ITAU,
+        BigBank.BRADESCO,
+        BigBank.SANTANDER,
+        BigBank.BTG_PACTUAL,
+        BigBank.C6,
+        BigBank.PAN,
+    )
 )
 
 

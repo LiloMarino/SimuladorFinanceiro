@@ -382,6 +382,7 @@ from backend.features.achievements.evaluator import (
 )
 from backend.features.banks import views as bank_views
 from backend.features.banks.book import Bank, BankBook
+from backend.features.banks.ranking import credit_ranking
 from backend.features.credit.overview import (
     build_overview,
     build_payroll_loan,
@@ -988,6 +989,9 @@ class Simulation:
             settings,
             self._engine.assess_income_tax,
             self._portfolio_starting_cash,
+            tops_bank_ranking=self._tops_bank_ranking,
+            passed_stress_test=self._passed_stress_test,
+            derivative_book=self._engine.derivatives.player_book,
         )
         # player_id -> o capital inicial do jogador; ele não muda depois que a carteira abre
         self._portfolio_cash: dict[int, Decimal] = {}
@@ -2155,10 +2159,12 @@ class Simulation:
     @synchronized
     def get_banks(self, player: PlayerDTO) -> BankRoomDTO:
         book = self._ensure_banks()
+        banks = [
+            self._bank_summary(book, bank) for bank in book.market.ventures.values()
+        ]
         return BankRoomDTO(
-            banks=[
-                self._bank_summary(book, bank) for bank in book.market.ventures.values()
-            ],
+            banks=banks,
+            ranking=credit_ranking(book.market_base(), banks),
             minimum_capital=book.minimum_capital,
             blocked_until=book.founding_blocked_until(player.id),
             broken=book.broken_banks(),
@@ -3763,6 +3769,14 @@ class Simulation:
         dinheiro de fora da sala cresce."""
         return self._macro.latest(day).growth + annual_index_rate(
             IndicatorSeries.IPCA, day
+        )
+
+    def _tops_bank_ranking(self, player_id: int) -> bool:
+        return self._banks is not None and self._banks.tops_ranking(player_id)
+
+    def _passed_stress_test(self, player_id: int) -> bool:
+        return self._banks is not None and self._banks.passed_stress_test(
+            player_id, self._macro.months_until(self._current_date)
         )
 
     def _invested_by_player(self) -> dict[int, Decimal]:

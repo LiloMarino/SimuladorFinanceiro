@@ -1,21 +1,22 @@
 ---
-description: A lista completa das 84 conquistas, por categoria, com o que cada uma pede.
+description: A lista completa das 92 conquistas, por categoria, com o que cada uma pede.
 ---
 
 # Catálogo de conquistas
 
-São 84 conquistas: 62 do jogo base (Primeiros passos, Patrimônio, Mercado, Partida, Carreira e Secretas) e 22 das expansões (Governo & Política e Gestoras). Como ver o progresso, as notificações e a busca está em [Conquistas](../como-usar/conquistas.md).
+São 92 conquistas: 67 do jogo base (Primeiros passos, Patrimônio, Mercado, Partida, Carreira e Secretas) e 25 das expansões (Governo & Política, Gestoras e Banco). Como ver o progresso, as notificações e a busca está em [Conquistas](../como-usar/conquistas.md).
 
 | Categoria | Conquistas |
 | --- | --- |
 | Primeiros passos | 9 |
 | Patrimônio | 10 |
-| Mercado | 16 |
+| Mercado | 20 |
 | Partida | 9 |
 | Carreira | 13 |
-| Secretas | 5 |
+| Secretas | 6 |
 | Governo & Política (expansão) | 13 |
 | Gestoras (expansão) | 9 |
+| Banco (expansão) | 3 |
 
 As conquistas das expansões aparecem sempre na lista, com o emblema da expansão, mas só saem nas partidas com a expansão ligada. Nenhuma conquista sai em partida com a intensidade do governo fora do Real nem na partida guiada.
 
@@ -68,6 +69,10 @@ As conquistas das expansões aparecem sempre na lista, com o emblema da expansã
 | Nome limpo | Quite um empréstimo antes do prazo. |
 | Arquimedes | Feche uma compra com margem com R$ 100.000 de lucro. |
 | Na corda bamba | Fique 12 meses seguidos com uma operação alavancada aberta, sem sofrer corte forçado. |
+| Air bag | Tenha ações de uma empresa e puts dela, e receba da put no vencimento porque a ação caiu. |
+| Bilhete premiado | Receba por uma opção comprada 10 vezes o que ela custou. |
+| Pinga-pinga | Veja 12 calls cobertas vencerem sem serem exercidas. |
+| Demônio de Laplace | Encerre 10 posições seguidas em contratos futuros, cada uma com lucro de pelo menos 2% do valor dela. |
 
 ## Partida
 
@@ -103,7 +108,7 @@ As conquistas das expansões aparecem sempre na lista, com o emblema da expansã
 
 ## Secretas
 
-São 5 conquistas escondidas. O que cada uma pede só aparece depois de desbloqueada, e por isso elas ficam fora desta lista.
+São 6 conquistas escondidas. O que cada uma pede só aparece depois de desbloqueada, e por isso elas ficam fora desta lista.
 
 ## Governo & Política
 
@@ -134,9 +139,30 @@ Conquistas da expansão Gestoras.
 | Gestora de garagem | Funde uma gestora. |
 | Fã-clube | Tenha 3 ou mais jogadores com cotas do seu fundo. |
 | Faria Limer | Receba taxa de performance de um fundo com 3 ou mais cotistas. |
-| Too big to fail | Leve o patrimônio do seu fundo a mais de R$ 1.000.000.000. |
+| Clube do bilhão | Leve o patrimônio do seu fundo a mais de R$ 1.000.000.000. |
 | Alta demanda | Venda inteira uma oferta de cotas do seu fundo. |
 | FUUUUUUUUUUSÃO | Aprove a fusão de dois fundos. |
 | Motim | Seja tirado do comando do seu fundo pela assembleia de cotistas. |
 | Bárbaros no portão | Vença uma partida de aquisição hostil. |
 | Tirando uma lasquinha | Receba R$ 1.000.000 em comissões de ofertas na partida. |
+
+## Como as de opções e contratos futuros contam
+
+Valem as regras de [Opções e contratos futuros](../como-usar/opcoes-e-futuros.md), com estes detalhes:
+
+- **Air bag**: a put comprada vence pagando, a ação fecha abaixo de onde estava no dia em que você abriu a posição, e você tem ações da empresa no dia do vencimento. Desdobramento e dividendo ajustam a comparação.
+- **Bilhete premiado**: vale na venda e no vencimento. Uma opção que custou R$ 100 e devolve R$ 1.000 ou mais conta.
+- **Pinga-pinga**: cada série conta uma vez no vencimento, com qualquer quantidade de calls. Só a parte coberta por ações conta, e os 12 vencimentos não precisam ser seguidos.
+- **Demônio de Laplace**: a operação é a posição inteira de um vencimento, do zero ao zero. Fechar 10 contratos um por um é uma operação só, com os resultados somados. O valor dela é preço de entrada × multiplicador × quantidade: num valor de R$ 24.000, o lucro precisa ser de R$ 480 ou mais. Lucro menor ou prejuízo zera a contagem. O vencimento e o corte por falta de garantia também encerram.
+
+## Banco
+
+Conquistas da expansão Banco.
+
+| Conquista | O que fazer |
+| --- | --- |
+| Banqueiro de primeira viagem | Funde um banco. |
+| Grande demais para quebrar | Leve o seu banco ao 1º lugar do ranking de crédito, acima do maior bancão. |
+| Teste de estresse | Atravesse uma recessão inteira com a Basileia do seu banco em 10,5% ou mais. |
+
+As três saem na virada do mês. Para o **Teste de estresse**, a recessão é uma sequência de 3 meses ou mais com o PIB de 12 meses negativo, e acaba no primeiro mês fechado sem PIB negativo, quando a conquista sai. O banco precisa ser seu desde antes do primeiro mês, ter crédito dado em todos eles e fechar cada um com a [Basileia](../como-funciona/bancos.md#basileia-passo-a-passo) em 10,5% ou mais.

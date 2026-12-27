@@ -14,6 +14,7 @@ from decimal import Decimal
 from backend.core.enum import (
     BankCreditLine,
     BankProduct,
+    BigBank,
     CreditGrade,
     FixedIncomeType,
 )
@@ -30,6 +31,8 @@ ROE_MONTHS = 12
 # Basileia: o patrimônio sobre o crédito pesado pelo risco. Abaixo do mínimo o banco não
 # empresta, não distribui e não recebe dinheiro novo do público
 BASEL_MINIMUM = Decimal("0.105")
+# Meses seguidos com o PIB de 12 meses negativo que fazem uma recessão
+RECESSION_MIN_MONTHS = 3
 
 # Os dois degraus do fechamento: abaixo do mínimo e abaixo do crítico o público saca, por medo,
 # esta fração ao dia do CDB de liquidez diária que tem no banco
@@ -166,6 +169,26 @@ DEPOSIT_MULTIPLE = 5
 # Meses para o banco originar do zero a procura inteira de uma nota e linha
 ORIGINATION_MONTHS = 12
 ORIGINATION_SESSIONS = ORIGINATION_MONTHS * SESSIONS_PER_MONTH
+
+# A carteira de crédito real de cada banco grande, em bilhões de reais (IF.data do Banco
+# Central, setembro de 2026). No ranking da sala eles dividem, nesta proporção, o crédito
+# do mercado que os bancos dos jogadores não emprestaram
+BIG_BANK_CREDIT: dict[BigBank, Decimal] = {
+    BigBank.CAIXA: Decimal("1412.32"),
+    BigBank.ITAU: Decimal("1259.92"),
+    BigBank.BANCO_DO_BRASIL: Decimal("1119.63"),
+    BigBank.BRADESCO: Decimal("942.40"),
+    BigBank.SANTANDER: Decimal("552.07"),
+    BigBank.SICREDI: Decimal("283.37"),
+    BigBank.BTG_PACTUAL: Decimal("194.72"),
+    BigBank.NUBANK: Decimal("159.68"),
+    BigBank.SAFRA: Decimal("130.40"),
+    BigBank.C6: Decimal("105.31"),
+    BigBank.INTER: Decimal("48.83"),
+    BigBank.XP: Decimal("43.59"),
+    BigBank.PAN: Decimal("34.63"),
+    BigBank.PICPAY: Decimal("29.19"),
+}
 
 # Custo de operar, ao ano, sobre o crédito
 OPERATING_COST = Decimal("0.015")

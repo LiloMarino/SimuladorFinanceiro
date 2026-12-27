@@ -163,9 +163,11 @@ class BankMarketDTO(BaseDTO):
     counted: dict[int, Decimal] = Field(default_factory=dict)
 
 
-# =========================
+# ==================
+
 # Rotas e tempo real
-# =========================
+# ==================
+
 
 Amount = Annotated[Decimal, Field(gt=0, decimal_places=2)]
 
@@ -278,10 +280,26 @@ class BankGuaranteeQuoteDTO(BaseDTO):
     at_risk: bool
 
 
+class BankRankDTO(BaseDTO):
+    """Uma linha do ranking de crédito: o banco de um jogador ou um bancão."""
+
+    position: int
+    name: str
+    # Nulos no bancão, que não tem balanço nem dono
+    bank_id: int | None
+    owner_player_id: int | None
+    owner: str | None
+    # O crédito dado, na escala da sala
+    credit: Decimal
+    # A fatia do mercado de crédito da sala, em fração
+    share: Decimal
+
+
 class BankRoomDTO(BaseDTO):
     """Os bancos da sala e o que vale para quem consulta fundar um."""
 
     banks: list[BankSummaryDTO]
+    ranking: list[BankRankDTO]
     minimum_capital: Decimal
     # O último dia em que quem consulta ainda não pode fundar; nulo quando pode
     blocked_until: date | None = None

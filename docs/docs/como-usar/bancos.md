@@ -10,6 +10,16 @@ Os bancos existem na partida com a expansão **Banco**, ligada pelo host no [lob
 
 O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito dado e o que cada um paga. Os que [quebraram](#quebra) aparecem embaixo até pagar quem aplicou neles. O seu vem primeiro, e a página dele tem quatro abas: **Visão geral**, **Crédito**, **Captação** e **Resultado**. Só o dono entra nela e mexe no banco.
 
+## Ranking de crédito
+
+Abaixo da lista, o **ranking de crédito** põe os bancos da sala ao lado de 14 **bancões**, os grandes bancos do Brasil, do maior crédito para o menor. Cada linha mostra a posição, o nome, o crédito dado em reais, no tamanho da sua sala, e a **fatia**: quanto do mercado da sala está com aquele banco. O seu banco aparece destacado, e o dos amigos leva o nome do dono.
+
+Ex.: numa sala de 4 jogadores com R$ 10.000 cada, o mercado é de R$ 400.000. Um banco com R$ 20.000 emprestados tem 5% de fatia e fica em 6º. Para passar a Caixa, a maior, ele precisa emprestar cerca de R$ 73.100, pouco mais de 18% do mercado.
+
+Os bancões dividem o que os bancos da sala não emprestaram. Eles não têm balanço, não quebram e não têm página. Empatados dividem a mesma posição. A conta está em [Bancos, por dentro](../como-funciona/bancos.md#o-ranking-de-crédito).
+
+Três [conquistas](../referencia/catalogo-de-conquistas.md#banco) saem dos bancos: fundar um, chegar ao 1º lugar do ranking e atravessar uma recessão inteira com a Basileia em dia.
+
 ## Fundar um banco
 
 Cada jogador tem um banco por vez. Para fundar, escolha:

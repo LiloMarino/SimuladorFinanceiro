@@ -115,6 +115,35 @@ def test_issuers_come_from_a_real_bank_pool_and_name_the_asset():
         assert "XPTO" not in asset.issuer
 
 
+def test_the_saved_match_sees_the_same_month_offers():
+    """A ordem das listas de emissores entra no sorteio com semente: o catálogo de um mês
+    da semente 42 é sempre este."""
+    rng = FixedIncomeFactory.month_rng(42, TODAY)
+
+    offers = FixedIncomeFactory.generate_assets(TODAY, n=18, rng=rng)
+
+    assert [asset.name for asset in offers.values()] == [
+        "CDB Nubank",
+        "CDB Nubank",
+        "CDB IPCA+ Santander",
+        "CDB IPCA+ C6 Bank",
+        "CDB Prefixado Santander",
+        "CDB Prefixado Nubank",
+        "LCI Banco do Brasil",
+        "LCI Banco do Brasil",
+        "LCI IPCA+ Bradesco",
+        "LCI IPCA+ Bradesco",
+        "LCI Prefixado Caixa",
+        "LCI Prefixado Banco do Brasil",
+        "LCA Bradesco",
+        "LCA Itaú",
+        "LCA IPCA+ Banco Safra",
+        "LCA IPCA+ Banco do Brasil",
+        "LCA Prefixado Sicredi",
+        "LCA Prefixado Santander",
+    ]
+
+
 def test_banks_never_issue_treasury_titles():
     """O Tesouro tem catálogo próprio: a vitrine dos bancos não sorteia título do governo."""
     for seed in range(20):

@@ -25,6 +25,7 @@ from backend.core.enum import (
 from backend.core.models.models import (
     AchievementProgress,
     Achievements,
+    Banks,
     EventCashflow,
     EventCredit,
     EventEquity,
@@ -621,6 +622,45 @@ class AchievementsRepository:
             )
             or 0
         )
+
+    @transactional
+    def founded_banks(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> int:
+        return (
+            session.scalar(
+                select(func.count())
+                .select_from(Ventures)
+                .join(Banks, Banks.id == Ventures.id)
+                .where(
+                    Ventures.simulation_id == simulation_id,
+                    Ventures.founder_player_id == player_id,
+                )
+            )
+            or 0
+        )
+
+    @transactional
+    def held_shares(
+        self,
+        session: Session,
+        simulation_id: int,
+        player_id: int,
+        ticker: str,
+        day: date,
+    ) -> Decimal:
+        """Quantas ações de `ticker` a carteira tinha no fim do pregão `day`."""
+        return session.scalar(
+            select(func.sum(_signed_quantity()))
+            .select_from(EventEquity)
+            .join(Stock, Stock.id == EventEquity.stock_id)
+            .where(
+                EventEquity.simulation_id == simulation_id,
+                EventEquity.player_id == player_id,
+                EventEquity.event_date <= day,
+                Stock.ticker == ticker,
+            )
+        ) or Decimal(0)
 
     @transactional
     def fund_holder_counts(

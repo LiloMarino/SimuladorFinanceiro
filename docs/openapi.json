@@ -19620,6 +19620,7 @@
           "CAREER",
           "GOVERNMENT",
           "FUNDS",
+          "BANK",
           "SECRET"
         ],
         "title": "AchievementCategory"
@@ -19710,7 +19711,15 @@
           "unicorn",
           "value_your_work",
           "over_and_out",
-          "employee_of_the_month"
+          "employee_of_the_month",
+          "first_time_banker",
+          "too_big_to_break",
+          "stress_test",
+          "air_bag",
+          "winning_ticket",
+          "drip_drip",
+          "turned_to_dust",
+          "laplace_demon"
         ],
         "title": "AchievementCode",
         "description": "O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration que acrescenta o código dela ao tipo do banco, na mesma ordem desta lista."
@@ -19868,7 +19877,15 @@
           "CAT",
           "WAREHOUSE",
           "TICKET",
-          "CREDIT_CARD"
+          "CREDIT_CARD",
+          "VAULT",
+          "CASTLE",
+          "HEART_PULSE",
+          "LIFE_BUOY",
+          "PARTY_POPPER",
+          "PIGGY_BANK",
+          "WIND",
+          "ORBIT"
         ],
         "title": "AchievementIcon",
         "description": "O ícone da conquista; o front desenha cada valor com um ícone do `lucide-react` ou um próprio."
@@ -19910,7 +19927,12 @@
           "hostile_takeover",
           "performance_fee",
           "sale_tax_exemption",
-          "margin_buy"
+          "margin_buy",
+          "basel",
+          "recession",
+          "put",
+          "covered_call",
+          "future_contract"
         ],
         "title": "AchievementTerm",
         "description": "Termo do jogo que a descrição de uma conquista cita e a tela explica; o front tem a explicação de cada um."
@@ -22982,6 +23004,72 @@
         "title": "BankProductViewDTO",
         "description": "O que as regras fixam de um título."
       },
+      "BankRankDTO": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "bank_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Id"
+          },
+          "owner_player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Player Id"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          },
+          "share": {
+            "type": "string",
+            "title": "Share"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "position",
+          "name",
+          "bank_id",
+          "owner_player_id",
+          "owner",
+          "credit",
+          "share"
+        ],
+        "title": "BankRankDTO",
+        "description": "Uma linha do ranking de crédito: o banco de um jogador ou um bancão."
+      },
       "BankRoomDTO": {
         "properties": {
           "banks": {
@@ -22990,6 +23078,13 @@
             },
             "type": "array",
             "title": "Banks"
+          },
+          "ranking": {
+            "items": {
+              "$ref": "#/components/schemas/BankRankDTO"
+            },
+            "type": "array",
+            "title": "Ranking"
           },
           "minimum_capital": {
             "type": "string",
@@ -23019,6 +23114,7 @@
         "type": "object",
         "required": [
           "banks",
+          "ranking",
           "minimum_capital",
           "blocked_until",
           "broken"

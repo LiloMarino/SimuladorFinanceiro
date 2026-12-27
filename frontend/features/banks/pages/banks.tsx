@@ -4,6 +4,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useBanks } from "@/shared/hooks/queries/useBanks";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { BankRanking } from "../components/bank-ranking";
 import { BankRoomList } from "../components/bank-room-list";
 
 /** Os bancos da sala, o de quem vê primeiro. */
@@ -29,5 +30,10 @@ export default function BanksPage() {
     );
   }
 
-  return <BankRoomList room={room} playerId={playerId} gone={gone} />;
+  return (
+    <>
+      <BankRoomList room={room} playerId={playerId} gone={gone} />
+      <BankRanking ranking={room.ranking} playerId={playerId} />
+    </>
+  );
 }

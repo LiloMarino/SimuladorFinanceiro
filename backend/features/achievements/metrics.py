@@ -32,6 +32,10 @@ from backend.core.freelancer import at_max_price
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.volatility import DailyReturns, daily_returns
 from backend.core.welfare import course_concluded
+from backend.features.achievements.derivative_facts import (
+    NO_FACTS,
+    DerivativeFacts,
+)
 from backend.features.achievements.government_facts import (
     GovernmentFacts,
     government_facts,
@@ -119,6 +123,14 @@ def no_starting_cash(_player_id: int) -> Decimal:
     return ZERO
 
 
+def never(_player_id: int) -> bool:
+    return False
+
+
+def no_derivative_facts(_player_id: int) -> DerivativeFacts:
+    return NO_FACTS
+
+
 def read_government_facts(simulation_id: int, _day: date) -> dict[int, GovernmentFacts]:
     return government_facts(simulation_id)
 
@@ -137,6 +149,12 @@ class Sources:
     government_facts: Callable[[int, date], dict[int, GovernmentFacts]] = (
         read_government_facts
     )
+    # Se o banco do jogador é o 1º do ranking de crédito, acima do maior bancão
+    tops_bank_ranking: Callable[[int], bool] = never
+    # Se o banco do jogador atravessou inteira uma recessão com a Basileia em dia
+    passed_stress_test: Callable[[int], bool] = never
+    # Os marcos do jogador com opções e contratos futuros
+    derivative_facts: Callable[[int], DerivativeFacts] = no_derivative_facts
 
 
 NO_SOURCES = Sources()
@@ -731,6 +749,51 @@ def senior_sectors(ctx: Context) -> Decimal:
             1 for months in state.experience.values() if administrator.is_senior(months)
         )
     )
+
+
+@metric("founded_bank", Trigger.MONTH)
+def founded_bank(ctx: Context) -> Decimal:
+    if not ctx.settings.bank_enabled:
+        return ZERO
+    return _flag(
+        repository.achievements.founded_banks(ctx.settings.id, ctx.player_id) > 0
+    )
+
+
+@metric("tops_bank_ranking", Trigger.MONTH)
+def tops_bank_ranking(ctx: Context) -> Decimal:
+    return _flag(ctx.sources.tops_bank_ranking(ctx.player_id))
+
+
+@metric("bank_stress_test", Trigger.MONTH)
+def bank_stress_test(ctx: Context) -> Decimal:
+    return _flag(ctx.sources.passed_stress_test(ctx.player_id))
+
+
+# O vencimento encerra posição sem ordem do jogador: as medidas olham todo pregão
+@metric("put_protection", Trigger.TICK)
+def put_protection(ctx: Context) -> Decimal:
+    return _flag(ctx.sources.derivative_facts(ctx.player_id).put_protected)
+
+
+@metric("winning_ticket", Trigger.TICK)
+def winning_ticket(ctx: Context) -> Decimal:
+    return _flag(ctx.sources.derivative_facts(ctx.player_id).winning_ticket)
+
+
+@metric("worthless_option", Trigger.TICK)
+def worthless_option(ctx: Context) -> Decimal:
+    return _flag(ctx.sources.derivative_facts(ctx.player_id).worthless_option)
+
+
+@metric("covered_calls_expired", Trigger.TICK)
+def covered_calls_expired(ctx: Context) -> Decimal:
+    return Decimal(ctx.sources.derivative_facts(ctx.player_id).covered_calls_expired)
+
+
+@metric("future_streak", Trigger.TICK)
+def future_streak(ctx: Context) -> Decimal:
+    return Decimal(ctx.sources.derivative_facts(ctx.player_id).future_streak)
 
 
 @metric("founded_fund", Trigger.MONTH)

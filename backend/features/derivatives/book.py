@@ -130,6 +130,8 @@ class ClosedDerivative(NamedTuple):
     result: Decimal
     # O jogo fechou porque o caixa não cobria a garantia pedida na chamada
     margin_cut: bool = False
+    # As ações presas à call vendida que o encerramento soltou
+    covered: Decimal = ZERO
 
 
 class DerivativeBook:
@@ -180,6 +182,7 @@ class DerivativeBook:
                     # O fechamento que zera uma chamada em aberto é o corte dela
                     margin_cut=event.event_type in _FORCED_TYPES
                     and event.shortfall < 0,
+                    covered=abs(event.covered),
                 )
             )
         if state.closed:

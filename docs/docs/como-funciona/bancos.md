@@ -120,6 +120,8 @@ Na **bonança** o calote cai. Com desemprego de 6% ou menos e PIB crescendo 4% o
 
 O desemprego e o PIB são os da tela [Economia](../como-usar/economia.md).
 
+Para a conquista **Teste de estresse**, **recessão** é uma sequência de pelo menos 3 meses fechados com o PIB de 12 meses negativo, e acaba no primeiro mês fechado sem PIB negativo.
+
 ### Juro contra calote
 
 A tabela abaixo mostra o que sobra, ao ano, de cada R$ 100 emprestados no pessoal, depois da perda com o calote (o que não se recupera) e do custo de operar de 1,5%. A SELIC está em 12%.
@@ -186,6 +188,39 @@ Com mais de um banco, o total que o público quer é o da melhor taxa, dividido 
 A cada mês ele fecha cerca de um quarto da distância entre o que tem e o que quer. A aplicação para no volume da emissão e, na LCI e na LCA, no lastro. No CDB de liquidez diária o público também saca quando quer ter menos, e a taxa de agora vale para todo o saldo. Nos títulos com prazo não há saque antecipado: vence 1/24 do saldo por mês no CDB e 1/12 na LCI e na LCA. A taxa deles é a média das contratadas.
 
 O banco abaixo da Basileia mínima não recebe dinheiro novo do público. Ele ainda paga a corrida: por pregão, 1% do saldo do CDB de liquidez diária abaixo de 10,5% e 5% abaixo de 8%, somados ao que o público já sacaria pela taxa, até o saldo acabar.
+
+## O ranking de crédito
+
+O **mercado** do ranking é o máximo que o público pode dever, 10 vezes a base da sala. Se os bancos da sala emprestarem mais que isso, o mercado passa a ser a soma do que emprestaram.
+
+$$
+\text{fatia do banco} = \frac{\text{crédito em dia} + \text{atrasado}}{\text{mercado}}
+$$
+
+O que os bancos da sala não emprestaram é dividido entre os 14 bancões, cada um na proporção da carteira de crédito que tem de verdade. O jogo usa estes valores, de setembro de 2026:
+
+| Banco | Carteira de crédito real | Parte do que sobra |
+| --- | --- | --- |
+| Caixa | R$ 1.412,32 bi | 22,4% |
+| Itaú | R$ 1.259,92 bi | 19,9% |
+| Banco do Brasil | R$ 1.119,63 bi | 17,7% |
+| Bradesco | R$ 942,40 bi | 14,9% |
+| Santander | R$ 552,07 bi | 8,7% |
+| Sicredi | R$ 283,37 bi | 4,5% |
+| BTG Pactual | R$ 194,72 bi | 3,1% |
+| Nubank | R$ 159,68 bi | 2,5% |
+| Banco Safra | R$ 130,40 bi | 2,1% |
+| C6 Bank | R$ 105,31 bi | 1,7% |
+| Banco Inter | R$ 48,83 bi | 0,8% |
+| XP | R$ 43,59 bi | 0,7% |
+| Banco Pan | R$ 34,63 bi | 0,5% |
+| PicPay | R$ 29,19 bi | 0,5% |
+
+Os dados são do [IF.data](https://www3.bcb.gov.br/ifdata/), do Banco Central, relatório Resumo, conta Carteira de Crédito, por conglomerado. Dois ajustes: o Banco Pan faz parte do conglomerado do BTG Pactual, e o jogo os mostra separados, com o valor do Pan tirado do total do BTG; o Sicredi é a soma do banco cooperativo com as cooperativas que levam o nome Sicredi.
+
+Ex.: numa sala com base de R$ 40.000, o mercado é de R$ 400.000. Um banco com R$ 20.000 emprestados tem 5%. Sobram R$ 380.000 para os bancões, e a Caixa fica com 380.000 × 1.412,32 ÷ 6.316,06 = R$ 84.970,94, 21,2% do mercado.
+
+O banco do jogador leva a conquista **Grande demais para quebrar** quando, na virada do mês, está em 1º no ranking e com mais crédito que o maior bancão. As fatias aparecem arredondadas de forma que a soma continua em 100%.
 
 ## Os títulos dos jogadores
 
@@ -311,6 +346,7 @@ Cada conta recebe do FGC até R$ 250 mil e, do rateio, a fração do que passar 
 | Prazo do FGC | A norma fala em até três dias úteis depois do decreto, e o FGC informa até 48 horas úteis após o pedido assinado | 2 meses |
 | Quebra | O Banco Central decreta a liquidação, e os bens dos administradores ficam indisponíveis | O banco fecha por falta de caixa, prazo vencido ou patrimônio negativo, e o dono perde só o que pôs |
 | Imposto | IRPJ de 15%, mais 10% sobre o lucro que passa de R$ 20 mil por mês, e CSLL de 20% | 45% sobre o lucro inteiro |
+| Participação no crédito | Os 14 bancos do ranking têm cerca de 85% do crédito do país | Eles ficam com tudo o que os bancos da sala não emprestaram |
 | Depósito compulsório | Parte dos depósitos fica presa no Banco Central | Não existe |
 | Agências e marketing | Custam dinheiro e atraem clientes | Não existem: só o custo de 1,5% sobre o crédito |
 | Crédito | Um contrato por cliente, com limite para cada um | Um saldo por linha e nota |

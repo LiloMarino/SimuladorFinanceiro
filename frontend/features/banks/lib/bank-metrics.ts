@@ -14,6 +14,16 @@ export const ROE: MetricInfo = {
   format: percent,
 };
 
+export const MARKET_SHARE: MetricInfo = {
+  label: "Fatia",
+  description: "Quanto do crédito da sala está em cada banco",
+  definition: "É o crédito do banco dividido por tudo o que o público da sala pode dever.",
+  example: "Ex.: o público pode dever R$ 200.000 e o seu banco emprestou R$ 10.000: a fatia é de 5%.",
+  reading:
+    "Quanto maior, mais alto no ranking. A fatia dos bancões encolhe a cada real que os bancos da sala emprestam.",
+  format: percent,
+};
+
 export const CDI_SHARE: MetricInfo = {
   label: "% do CDI",
   description: "Quanto o título paga em comparação com o CDI",

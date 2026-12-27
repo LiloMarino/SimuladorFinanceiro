@@ -70,6 +70,36 @@ export const ACHIEVEMENT_TERMS = {
       "A corretora empresta metade do dinheiro, com juros: com R$ 2.500 você compra R$ 5.000 em ações. Se elas caem 20%, você perde R$ 1.000, 40% do que era seu. Se a sua parte ficar abaixo de 30% do valor das ações, a corretora pode vender tudo.",
     topic: "margin-buy",
   },
+  basel: {
+    name: "Basileia",
+    summary:
+      "Quanto do que o banco emprestou é dinheiro dele mesmo, pesado pelo risco. R$ 150 de patrimônio para R$ 1.000 de crédito pesado é Basileia de 15%. Abaixo de 10,5% o banco para de emprestar.",
+    docs: "como-funciona/bancos",
+  },
+  recession: {
+    name: "Recessão",
+    summary:
+      "Três meses ou mais seguidos com o PIB, a soma de tudo o que o país produz, menor que o de um ano antes. Ela acaba no primeiro mês sem essa queda, e é quando mais gente deixa de pagar o banco.",
+    docs: "como-funciona/bancos",
+  },
+  put: {
+    name: "Put",
+    summary:
+      "O direito de vender uma ação por um preço combinado até o vencimento. Com preço combinado de R$ 30 e a ação a R$ 24 no vencimento, cada put paga R$ 6.",
+    topic: "call-put",
+  },
+  covered_call: {
+    name: "Call coberta",
+    summary:
+      "Você vende a outra pessoa o direito de comprar ações que já tem, por um preço combinado, e recebe um prêmio na hora. Se a ação não passar do preço, ela não exerce: você fica com as ações e o prêmio.",
+    topic: "write-options",
+  },
+  future_contract: {
+    name: "Contrato futuro",
+    summary:
+      "Um acordo sobre o preço do índice ou do dólar numa data. Você põe só uma garantia e ganha ou perde a cada pregão sobre o valor inteiro do contrato: num de R$ 24.000, 2% são R$ 480.",
+    topic: "futures-settlement",
+  },
 } as const satisfies Record<Term, Explanation>;
 
 /** Um pedaço da descrição; com `term`, é o trecho que a tela explica. */

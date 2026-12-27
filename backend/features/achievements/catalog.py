@@ -10,9 +10,9 @@ existe, uma função `@metric` nova em `metrics.py`. O `code` é o valor de
 podem mudar quando quiser.
 
 A descrição diz o que fazer e o valor, numa frase em texto corrido; o termo do jogo que
-ela cita entra em `terms`, com o trecho como a frase o escreve. As conquistas de Governo & Política
-e de Gestoras ficam no catálogo mesmo para quem nunca ligou a expansão: a medida só
-cresce numa partida com a expansão ligada.
+ela cita entra em `terms`, com o trecho como a frase o escreve. As conquistas de Governo &
+Política, de Gestoras e de Banco ficam no catálogo mesmo para quem nunca ligou a expansão: a
+medida só cresce numa partida com a expansão ligada.
 """
 
 from dataclasses import dataclass
@@ -384,6 +384,45 @@ CATALOG: tuple[Achievement, ...] = (
         Decimal(12),
         Unit.MONTHS,
     ),
+    Achievement(
+        AchievementCode.AIR_BAG,
+        "Air bag",
+        "Tenha ações de uma empresa e puts dela, e receba da put no vencimento porque a ação caiu.",
+        Icon.LIFE_BUOY,
+        Category.MARKET,
+        "put_protection",
+        terms=(TermMention("puts", Term.PUT),),
+    ),
+    Achievement(
+        AchievementCode.WINNING_TICKET,
+        "Bilhete premiado",
+        "Receba por uma opção comprada 10 vezes o que ela custou.",
+        Icon.PARTY_POPPER,
+        Category.MARKET,
+        "winning_ticket",
+    ),
+    Achievement(
+        AchievementCode.DRIP_DRIP,
+        "Pinga-pinga",
+        "Veja 12 calls cobertas vencerem sem serem exercidas.",
+        Icon.PIGGY_BANK,
+        Category.MARKET,
+        "covered_calls_expired",
+        Decimal(12),
+        Unit.COUNT,
+        terms=(TermMention("calls cobertas", Term.COVERED_CALL),),
+    ),
+    Achievement(
+        AchievementCode.LAPLACE_DEMON,
+        "Demônio de Laplace",
+        "Encerre 10 posições seguidas em contratos futuros, cada uma com lucro de pelo menos 2% do valor dela.",
+        Icon.ORBIT,
+        Category.MARKET,
+        "future_streak",
+        Decimal(10),
+        Unit.COUNT,
+        terms=(TermMention("contratos futuros", Term.FUTURE_CONTRACT),),
+    ),
     # Partida
     Achievement(
         AchievementCode.FIRST_WIN,
@@ -722,7 +761,7 @@ CATALOG: tuple[Achievement, ...] = (
     ),
     Achievement(
         AchievementCode.TOO_BIG_TO_FAIL,
-        "Too big to fail",
+        "Clube do bilhão",
         "Leve o patrimônio do seu fundo a mais de R$ 1.000.000.000.",
         Icon.BUILDING,
         Category.FUNDS,
@@ -773,6 +812,35 @@ CATALOG: tuple[Achievement, ...] = (
         Decimal(1_000_000),
         Unit.BRL,
     ),
+    # Banco
+    Achievement(
+        AchievementCode.FIRST_TIME_BANKER,
+        "Banqueiro de primeira viagem",
+        "Funde um banco.",
+        Icon.VAULT,
+        Category.BANK,
+        "founded_bank",
+    ),
+    Achievement(
+        AchievementCode.TOO_BIG_TO_BREAK,
+        "Grande demais para quebrar",
+        "Leve o seu banco ao 1º lugar do ranking de crédito, acima do maior bancão.",
+        Icon.CASTLE,
+        Category.BANK,
+        "tops_bank_ranking",
+    ),
+    Achievement(
+        AchievementCode.STRESS_TEST,
+        "Teste de estresse",
+        "Atravesse uma recessão inteira com a Basileia do seu banco em 10,5% ou mais.",
+        Icon.HEART_PULSE,
+        Category.BANK,
+        "bank_stress_test",
+        terms=(
+            TermMention("recessão", Term.RECESSION),
+            TermMention("Basileia", Term.BASEL),
+        ),
+    ),
     # Secretas
     Achievement(
         AchievementCode.MONK_PATIENCE,
@@ -818,6 +886,15 @@ CATALOG: tuple[Achievement, ...] = (
         Icon.RECEIPT,
         Category.SECRET,
         "debt_above_networth",
+        secret=True,
+    ),
+    Achievement(
+        AchievementCode.TURNED_TO_DUST,
+        "Virou pó",
+        "Deixe uma opção comprada vencer valendo zero.",
+        Icon.WIND,
+        Category.SECRET,
+        "worthless_option",
         secret=True,
     ),
 )

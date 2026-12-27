@@ -5,7 +5,7 @@ from functools import partial
 from backend.core.dto.fixed_income_asset import (
     FixedIncomeAssetDTO,
 )
-from backend.core.enum import FixedIncomeType, IndicatorSeries, RateIndexType
+from backend.core.enum import BigBank, FixedIncomeType, IndicatorSeries, RateIndexType
 from backend.core.indicators import annual_index_rate
 from backend.features.fixed_income.factory.abstract_factory import (
     AbstractFixedIncomeFactory,
@@ -13,13 +13,16 @@ from backend.features.fixed_income.factory.abstract_factory import (
 )
 
 # Bancos que emitem LCI; o emissor entra no nome do título
-ISSUERS = (
-    "Itaú",
-    "Caixa",
-    "Bradesco",
-    "Banco do Brasil",
-    "Santander",
-    "Banco Inter",
+ISSUERS = tuple(
+    bank.value
+    for bank in (
+        BigBank.ITAU,
+        BigBank.CAIXA,
+        BigBank.BRADESCO,
+        BigBank.BANCO_DO_BRASIL,
+        BigBank.SANTANDER,
+        BigBank.INTER,
+    )
 )
 
 

@@ -15,6 +15,7 @@ export const CATEGORY_LABELS: Record<AchievementCategory, string> = {
   CAREER: "Carreira",
   GOVERNMENT: "Governo & Política",
   FUNDS: "Gestoras",
+  BANK: "Banco",
   SECRET: "Secretas",
 };
 
@@ -27,6 +28,7 @@ export const CATEGORY_COLORS: Record<AchievementCategory, string> = {
   CAREER: "var(--cat-career)",
   GOVERNMENT: "var(--cat-government)",
   FUNDS: "var(--cat-funds)",
+  BANK: "var(--cat-bank)",
   SECRET: "var(--cat-secret)",
 };
 
@@ -39,6 +41,7 @@ export const CATEGORY_INK: Record<AchievementCategory, string> = {
   CAREER: "var(--cat-career-ink)",
   GOVERNMENT: "var(--cat-government-ink)",
   FUNDS: "var(--cat-funds-ink)",
+  BANK: "var(--cat-bank-ink)",
   SECRET: "var(--cat-secret-ink)",
 };
 
@@ -46,6 +49,7 @@ export const CATEGORY_INK: Record<AchievementCategory, string> = {
 export const CATEGORY_EXPANSION: Partial<Record<AchievementCategory, ExpansionKey>> = {
   GOVERNMENT: "government",
   FUNDS: "funds",
+  BANK: "bank",
 };
 
 /** A ordem das seções na tela: as categorias do jogo base, depois as das expansões. */
@@ -58,6 +62,7 @@ export const CATEGORY_ORDER: AchievementCategory[] = [
   "SECRET",
   "GOVERNMENT",
   "FUNDS",
+  "BANK",
 ];
 
 export const BASE_CATEGORIES = CATEGORY_ORDER.filter((category) => !CATEGORY_EXPANSION[category]);

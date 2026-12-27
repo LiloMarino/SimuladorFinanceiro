@@ -158,6 +158,11 @@ class DerivativesDesk:
                 return DerivativeBook()
             return self._books[UserManager.get_player_id(client_id)]
 
+    def player_book(self, player_id: int) -> DerivativeBook:
+        """O livro da carteira de um jogador; vazio sem derivativos na partida."""
+        with self._lock:
+            return self._books[player_id] if self.enabled else DerivativeBook()
+
     # =========================
     # O que a conta tem
     # =========================

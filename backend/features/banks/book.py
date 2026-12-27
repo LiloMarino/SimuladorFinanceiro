@@ -79,6 +79,7 @@ from backend.features.banks.market import (
     deposit_targets,
     share_credit,
 )
+from backend.features.banks.ranking import tops_ranking
 from backend.features.banks.rules import (
     BACKING_LINE,
     BASEL_CRITICAL,
@@ -97,6 +98,7 @@ from backend.features.banks.rules import (
     PRODUCTS,
     SESSIONS_PER_MONTH,
 )
+from backend.features.banks.stress import ended_recessions, withstood
 from backend.features.fixed_income.accrual import index_daily_rate_on
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
@@ -342,6 +344,39 @@ class BankBook:
 
     def founding_blocked_until(self, player_id: int) -> date | None:
         return self.market.founding.blocked_until(player_id, self._engine.current_date)
+
+    def market_base(self) -> Decimal:
+        """A base do mercado do público agora: a contada no último fechamento e o que a sala
+        aportou depois dele."""
+        new, _ = count_contributions(self.public.counted, self._invested())
+        return self.public.total + new
+
+    def tops_ranking(self, player_id: int) -> bool:
+        """Se o banco do jogador é o 1º do ranking de crédito, acima do maior bancão."""
+        credits = {}
+        for bank in self.market.ventures.values():
+            balance = self.balance(bank)
+            credits[bank.terms.manager_player_id] = (
+                balance.total_current + balance.total_overdue
+            )
+        return tops_ranking(self.market_base(), credits, player_id)
+
+    def passed_stress_test(self, player_id: int, months: Sequence[MacroMonth]) -> bool:
+        """Se o banco do jogador atravessou inteira uma das recessões que já acabaram em
+        `months`."""
+        recessions = ended_recessions(months)
+        if not recessions:
+            return False
+        for bank in self.market.ventures.values():
+            since = bank.terms.manager_since
+            if bank.terms.manager_player_id != player_id or since is None:
+                continue
+            closed = {
+                month.month: month for month in repository.bank.months(bank.terms.id)
+            }
+            if any(withstood(recession, since, closed) for recession in recessions):
+                return True
+        return False
 
     def multipliers(self, today: date) -> dict[CreditGrade, Decimal]:
         """Quantas vezes o calote normal de cada nota vale na economia de `today`."""

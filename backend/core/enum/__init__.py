@@ -657,6 +657,7 @@ class AchievementCategory(Enum):
     CAREER = "CAREER"
     GOVERNMENT = "GOVERNMENT"
     FUNDS = "FUNDS"
+    BANK = "BANK"
     SECRET = "SECRET"  # noqa: S105
 
 
@@ -729,6 +730,14 @@ class AchievementIcon(Enum):
     WAREHOUSE = "WAREHOUSE"
     TICKET = "TICKET"
     CREDIT_CARD = "CREDIT_CARD"
+    VAULT = "VAULT"
+    CASTLE = "CASTLE"
+    HEART_PULSE = "HEART_PULSE"
+    LIFE_BUOY = "LIFE_BUOY"
+    PARTY_POPPER = "PARTY_POPPER"
+    PIGGY_BANK = "PIGGY_BANK"
+    WIND = "WIND"
+    ORBIT = "ORBIT"
 
 
 class AchievementUnit(Enum):
@@ -755,6 +764,11 @@ class AchievementTerm(Enum):
     PERFORMANCE_FEE = "performance_fee"
     SALE_TAX_EXEMPTION = "sale_tax_exemption"
     MARGIN_BUY = "margin_buy"
+    BASEL = "basel"
+    RECESSION = "recession"
+    PUT = "put"
+    COVERED_CALL = "covered_call"
+    FUTURE_CONTRACT = "future_contract"
 
 
 class LifeEventEffect(Enum):
@@ -921,6 +935,26 @@ class BankProduct(Enum):
     TERM_CDB = "TERM_CDB"
     LCI = "LCI"
     LCA = "LCA"
+
+
+class BigBank(StrEnum):
+    """Os bancos de verdade do país, que emitem títulos de renda fixa e disputam o ranking
+    de crédito com os bancos dos jogadores."""
+
+    CAIXA = "Caixa"
+    ITAU = "Itaú"
+    BANCO_DO_BRASIL = "Banco do Brasil"
+    BRADESCO = "Bradesco"
+    SANTANDER = "Santander"
+    SICREDI = "Sicredi"
+    BTG_PACTUAL = "BTG Pactual"
+    NUBANK = "Nubank"
+    SAFRA = "Banco Safra"
+    C6 = "C6 Bank"
+    INTER = "Banco Inter"
+    XP = "XP"
+    PAN = "Banco Pan"
+    PICPAY = "PicPay"
 
 
 class PreparationKind(Enum):
@@ -2255,6 +2289,14 @@ class AchievementCode(Enum):
     VALUE_YOUR_WORK = "value_your_work"
     OVER_AND_OUT = "over_and_out"
     EMPLOYEE_OF_THE_MONTH = "employee_of_the_month"
+    FIRST_TIME_BANKER = "first_time_banker"
+    TOO_BIG_TO_BREAK = "too_big_to_break"
+    STRESS_TEST = "stress_test"
+    AIR_BAG = "air_bag"
+    WINNING_TICKET = "winning_ticket"
+    DRIP_DRIP = "drip_drip"
+    TURNED_TO_DUST = "turned_to_dust"
+    LAPLACE_DEMON = "laplace_demon"
 
 
 class DrawingKind(Enum):
