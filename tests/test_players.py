@@ -155,6 +155,8 @@ def test_a_fund_only_takes_the_id_of_a_fund_player(database: Engine, matches):
         database.begin() as connection,
         pytest.raises(IntegrityError, match="funds_player_kind_fkey"),
     ):
+        # A chave do subtipo sai nesta transação, que se desfaz: sobra a do tipo de jogador
+        connection.execute(text("ALTER TABLE funds DROP CONSTRAINT funds_venture_fkey"))
         connection.execute(
             text("UPDATE funds SET id = :human WHERE id = :fund"),
             {"human": human, "fund": fund.id},

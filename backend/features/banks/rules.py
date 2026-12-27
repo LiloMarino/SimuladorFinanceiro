@@ -1,0 +1,191 @@
+"""
+Regras do banco de jogador num lugar só: o capital, a Basileia, o crédito por linha e
+nota, o calote, a captação e o mercado do público. Os números daqui valem para o pregão,
+as telas e o protótipo de calibração.
+
+Taxas e frações em fração (0.015 = 1,5%); o que é "ao ano" vira diária por juros
+compostos nos pregões do ano.
+"""
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from backend.core.enum import (
+    BankCreditLine,
+    BankProduct,
+    CreditGrade,
+    FixedIncomeType,
+)
+from backend.core.periods import BUSINESS_DAYS_PER_YEAR, MONTHS_PER_YEAR
+from backend.features.credit.rules import LADDER
+
+SESSIONS_PER_MONTH = BUSINESS_DAYS_PER_YEAR // MONTHS_PER_YEAR
+
+# Capital mínimo para fundar: fração do caixa inicial da sala
+MIN_CAPITAL_SHARE = Decimal("0.5")
+# Os meses fechados que entram no retorno sobre o patrimônio
+ROE_MONTHS = 12
+
+# Basileia: o patrimônio sobre o crédito pesado pelo risco. Abaixo do mínimo o banco não
+# empresta, não distribui e não recebe dinheiro novo do público
+BASEL_MINIMUM = Decimal("0.105")
+
+
+@dataclass(frozen=True)
+class LineRule:
+    # Quanto de cada real emprestado pesa na Basileia
+    risk_weight: Decimal
+    # Multiplicam o spread e o calote da nota
+    spread_factor: Decimal
+    default_factor: Decimal
+    # Prazo médio, que dá o ritmo da amortização
+    term_months: int
+    # Fatia da procura de crédito do público
+    demand_share: Decimal
+    # Quanto do calote volta quando ele vira perda
+    recovery: Decimal
+
+
+LINES: dict[BankCreditLine, LineRule] = {
+    BankCreditLine.PERSONAL: LineRule(
+        risk_weight=Decimal("0.75"),
+        spread_factor=Decimal("1.0"),
+        default_factor=Decimal("1.0"),
+        term_months=24,
+        demand_share=Decimal("0.4"),
+        recovery=Decimal("0.3"),
+    ),
+    BankCreditLine.MORTGAGE: LineRule(
+        risk_weight=Decimal("0.30"),
+        spread_factor=Decimal("0.6"),
+        default_factor=Decimal("0.3"),
+        term_months=120,
+        demand_share=Decimal("0.4"),
+        recovery=Decimal("0.7"),
+    ),
+    BankCreditLine.RURAL: LineRule(
+        risk_weight=Decimal("0.75"),
+        spread_factor=Decimal("0.8"),
+        default_factor=Decimal("0.6"),
+        term_months=12,
+        demand_share=Decimal("0.2"),
+        recovery=Decimal("0.5"),
+    ),
+}
+
+# O crédito dado a jogadores pesa como o crédito pessoal
+PLAYER_LOAN_WEIGHT = LINES[BankCreditLine.PERSONAL].risk_weight
+
+
+@dataclass(frozen=True)
+class GradeRule:
+    # Calote por ano em economia normal, e quantas vezes ele fica na recessão forte
+    default_rate: Decimal
+    recession_peak: Decimal
+    # Fatia da procura de crédito do público
+    demand_share: Decimal
+
+
+GRADES: dict[CreditGrade, GradeRule] = {
+    CreditGrade.AAA: GradeRule(Decimal("0.003"), Decimal("1.5"), Decimal("0.10")),
+    CreditGrade.AA: GradeRule(Decimal("0.007"), Decimal("1.65"), Decimal("0.12")),
+    CreditGrade.A: GradeRule(Decimal("0.013"), Decimal("1.8"), Decimal("0.18")),
+    CreditGrade.BBB: GradeRule(Decimal("0.025"), Decimal("1.95"), Decimal("0.22")),
+    CreditGrade.BB: GradeRule(Decimal("0.045"), Decimal("2.15"), Decimal("0.18")),
+    CreditGrade.B: GradeRule(Decimal("0.08"), Decimal("2.3"), Decimal("0.12")),
+    CreditGrade.CCC: GradeRule(Decimal("0.14"), Decimal("2.5"), Decimal("0.08")),
+}
+
+# O spread ao ano de cada nota é o da escada do crédito comum
+GRADE_SPREAD: dict[CreditGrade, Decimal] = {
+    tier.grade: tier.spread for tier in LADDER if tier.spread is not None
+}
+
+
+@dataclass(frozen=True)
+class ProductRule:
+    # Fatia do bolso do público que o título disputa
+    pool_share: Decimal
+    # Taxa (fração do CDI) em que o público quer metade do que pode
+    rate_midpoint: Decimal
+    # Teto da taxa, em fração do CDI
+    rate_cap: Decimal
+    # Prazo em meses; nulo no título de liquidez diária
+    term_months: int | None
+    # O tipo do título na renda fixa, que dá o imposto dele
+    investment_type: FixedIncomeType
+
+
+PRODUCTS: dict[BankProduct, ProductRule] = {
+    BankProduct.DAILY_CDB: ProductRule(
+        Decimal("0.35"), Decimal("1.00"), Decimal("1.30"), None, FixedIncomeType.CDB
+    ),
+    BankProduct.TERM_CDB: ProductRule(
+        Decimal("0.35"), Decimal("1.08"), Decimal("1.30"), 24, FixedIncomeType.CDB
+    ),
+    BankProduct.LCI: ProductRule(
+        Decimal("0.15"), Decimal("0.90"), Decimal("1.10"), 12, FixedIncomeType.LCI
+    ),
+    BankProduct.LCA: ProductRule(
+        Decimal("0.15"), Decimal("0.90"), Decimal("1.10"), 12, FixedIncomeType.LCA
+    ),
+}
+
+# A linha cujo crédito lastreia o título: só se emite até o saldo dela
+BACKING_LINE: dict[BankProduct, BankCreditLine] = {
+    BankProduct.LCI: BankCreditLine.MORTGAGE,
+    BankProduct.LCA: BankCreditLine.RURAL,
+}
+
+# Suavidade da curva de procura dos títulos, em fração do CDI
+RATE_WIDTH = Decimal("0.05")
+# Fração do que falta (ou sobra) que o público compra (ou saca) por mês
+DEPOSIT_SPEED = Decimal("0.25")
+
+# O mercado do público: o estoque máximo de crédito e o bolso dos depósitos para cada real
+# aportado na sala
+CREDIT_DEMAND_MULTIPLE = 10
+DEPOSIT_MULTIPLE = 5
+# Meses para o banco originar do zero a procura inteira de uma nota e linha
+ORIGINATION_MONTHS = 12
+ORIGINATION_SESSIONS = ORIGINATION_MONTHS * SESSIONS_PER_MONTH
+
+# Custo de operar, ao ano, sobre o crédito
+OPERATING_COST = Decimal("0.015")
+# Imposto sobre o lucro do mês, e a parte dele que o prejuízo acumulado abate
+TAX_RATE = Decimal("0.45")
+LOSS_OFFSET_LIMIT = Decimal("0.3")
+# Meses que o calote fica em atraso antes de virar perda
+WRITE_OFF_MONTHS = 3
+
+# A recessão forte: o desemprego e o PIB em que o calote chega ao pico, e o peso do
+# desemprego nela
+PEAK_UNEMPLOYMENT = Decimal("0.14")
+PEAK_GDP = Decimal("-0.04")
+UNEMPLOYMENT_WEIGHT = Decimal("0.6")
+# A bonança: quanto o calote cai, e a distância do desemprego e do PIB em relação ao
+# normal em que ela é plena
+BOOM_RELIEF = Decimal("0.2")
+BOOM_UNEMPLOYMENT_SPAN = Decimal("0.03")
+BOOM_GDP_SPAN = Decimal("0.02")
+
+# As escolhas com que o banco nasce
+DEFAULT_TARGET_BASEL = Decimal("0.15")
+# Caixa guardado, em fração do CDB de liquidez diária
+DEFAULT_CASH_RESERVE = Decimal("0.35")
+# Parte do lucro do mês que o dono retira
+DEFAULT_PAYOUT = Decimal("0.4")
+DEFAULT_GRADE_SPLIT: dict[CreditGrade, Decimal] = {
+    CreditGrade.AAA: Decimal("0.10"),
+    CreditGrade.AA: Decimal("0.15"),
+    CreditGrade.A: Decimal("0.25"),
+    CreditGrade.BBB: Decimal("0.30"),
+    CreditGrade.BB: Decimal("0.20"),
+    CreditGrade.B: Decimal(0),
+    CreditGrade.CCC: Decimal(0),
+}
+DEFAULT_LINE_SPLIT: dict[BankCreditLine, Decimal] = {
+    BankCreditLine.PERSONAL: Decimal("0.4"),
+    BankCreditLine.MORTGAGE: Decimal("0.4"),
+    BankCreditLine.RURAL: Decimal("0.2"),
+}

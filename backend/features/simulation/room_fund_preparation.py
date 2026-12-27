@@ -28,7 +28,11 @@ from backend.core.dto.preparation import (
     PreparationsDTO,
 )
 from backend.core.dto.user import UserDTO
-from backend.core.enum import FundPreparationComanagerStatus, FundPreparationKind
+from backend.core.enum import (
+    AssetClass,
+    FundPreparationComanagerStatus,
+    FundPreparationKind,
+)
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
@@ -299,7 +303,7 @@ class RoomFundPreparation:
         elif takeover:
             messages.extend(_takeover_conflicts(humans, founding))
         for index, (user, identity) in enumerate(founding):
-            if repository.fund.letters_taken_by_asset(identity.ticker):
+            if repository.venture.letters_taken(identity.ticker, AssetClass.FUND):
                 messages.append(
                     f"{user.nickname}: as letras {identity.ticker[:4]} da sigla "
                     f"{identity.ticker} já são de um ativo."

@@ -1,0 +1,158 @@
+"""Os bancos como as telas os veem: o que a sala enxerga de cada um e o painel do dono."""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import ROUND_DOWN, Decimal
+from typing import TYPE_CHECKING
+
+from backend.core.dto.bank import (
+    BankCellViewDTO,
+    BankHistoryDTO,
+    BankIssuanceViewDTO,
+    BankMonthDTO,
+    BankPanelDTO,
+    BankProductViewDTO,
+    BankSummaryDTO,
+)
+from backend.core.enum import BankProduct, IndicatorSeries
+from backend.core.indicators import annual_index_rate
+from backend.core.money import CENT
+from backend.features.banks.balance import month_result
+from backend.features.banks.day import (
+    cells_of,
+    credit_rate,
+    default_rate,
+    deposits_of,
+)
+from backend.features.banks.market import credit_cap
+from backend.features.banks.rules import (
+    BACKING_LINE,
+    BASEL_MINIMUM,
+    GRADES,
+    LINES,
+    PRODUCTS,
+    ROE_MONTHS,
+)
+from backend.features.ventures.room_money import STORED
+
+if TYPE_CHECKING:
+    from backend.features.banks.book import Bank, BankBook
+
+
+def _ratio(basel: Decimal | None) -> Decimal | None:
+    # Para baixo: o índice mostrado só alcança um degrau quando o balanço alcança
+    return None if basel is None else basel.quantize(STORED, ROUND_DOWN)
+
+
+def summary(
+    book: BankBook, bank: Bank, owner: str, frozen_until: date | None
+) -> BankSummaryDTO:
+    balance = book.balance(bank)
+    return BankSummaryDTO(
+        id=bank.terms.id,
+        ticker=bank.terms.ticker,
+        name=bank.terms.name,
+        owner_player_id=bank.terms.manager_player_id,
+        owner=owner,
+        basel=_ratio(balance.basel),
+        credit=balance.total_current + balance.total_overdue,
+        capture=bank.terms.plan.capture,
+        frozen_until=frozen_until,
+    )
+
+
+def history(months: list[BankMonthDTO]) -> BankHistoryDTO:
+    """Os meses fechados, do mais antigo ao mais novo, com o retorno dos mais recentes."""
+    recent = months[-ROE_MONTHS:]
+    roe = None
+    if recent:
+        equity = sum((month.equity for month in recent), Decimal(0)) / len(recent)
+        if equity > 0:
+            profit = sum((month.profit for month in recent), Decimal(0))
+            roe = (profit / equity).quantize(STORED)
+    return BankHistoryDTO(months=months, roe=roe, roe_months=len(recent))
+
+
+def panel(
+    book: BankBook, bank: Bank, today: date, header: BankSummaryDTO
+) -> BankPanelDTO:
+    """O painel do dono, com os juros e o calote do crédito na economia de `today`."""
+    terms = bank.terms
+    balance = book.balance(bank)
+    selic = annual_index_rate(IndicatorSeries.SELIC, today)
+    cells = cells_of(terms.state)
+    lent_by_all = book.credit_outstanding()
+    multipliers = book.multipliers(today)
+    views: list[BankCellViewDTO] = []
+    for line in LINES:
+        for grade in GRADES:
+            cell = cells.get((line, grade))
+            room = credit_cap(book.public.total, (line, grade)) - lent_by_all.get(
+                (line, grade), Decimal(0)
+            )
+            views.append(
+                BankCellViewDTO(
+                    line=line,
+                    grade=grade,
+                    current=cell.current if cell else Decimal(0),
+                    overdue=sum(cell.overdue, Decimal(0)) if cell else Decimal(0),
+                    rate=credit_rate(line, grade, selic).quantize(STORED),
+                    default_rate=default_rate(line, grade, multipliers[grade]).quantize(
+                        STORED
+                    ),
+                    market_room=max(Decimal(0), room).quantize(CENT, ROUND_DOWN),
+                )
+            )
+
+    deposits = deposits_of(terms.state)
+    held = book.held(bank)
+    return BankPanelDTO(
+        **dict(header),
+        plan=terms.plan,
+        cash=balance.cash,
+        free_cash=balance.free_cash,
+        reserved_cash=(
+            terms.plan.cash_reserve * book.outstanding(bank, BankProduct.DAILY_CDB)
+        ).quantize(CENT),
+        credit_current=balance.total_current,
+        credit_overdue=balance.total_overdue,
+        public_deposits={
+            product: deposits[product].balance if product in deposits else Decimal(0)
+            for product in PRODUCTS
+        },
+        player_securities={
+            product: held.get(product, Decimal(0)) for product in PRODUCTS
+        },
+        securities=balance.securities,
+        tax=balance.tax,
+        equity=balance.equity,
+        risk_assets=balance.risk_assets,
+        minimum_basel=BASEL_MINIMUM,
+        equity_above_minimum=balance.spare_equity.quantize(STORED, ROUND_DOWN),
+        cells=views,
+        products=[
+            BankProductViewDTO(
+                product=product,
+                rate_cap=rules.rate_cap,
+                term_months=rules.term_months,
+                backing_line=BACKING_LINE.get(product),
+            )
+            for product, rules in PRODUCTS.items()
+        ],
+        issuances=[
+            BankIssuanceViewDTO(
+                product=product,
+                issued_on=issuance.issued_on,
+                rate=issuance.rate,
+                volume=issuance.volume,
+                sold=issuance.sold,
+                available=book.available(bank, product),
+            )
+            for product in PRODUCTS
+            if (issuance := book.open_issuance(bank, product)) is not None
+        ],
+        month=terms.state.month,
+        month_result=month_result(terms.state.month),
+        limit=terms.state.limit,
+    )

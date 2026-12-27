@@ -6,12 +6,12 @@ from decimal import Decimal
 from backend.core.dto.fund import FundDistributionDTO
 from backend.features.funds.distribution import (
     drained_since,
-    holder_payment,
     paid_since,
     payout_per_quota,
     realized_profit,
     settle_month,
 )
+from backend.features.ventures.payout import holder_payment
 
 
 def _settle(

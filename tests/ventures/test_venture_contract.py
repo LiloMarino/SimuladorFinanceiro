@@ -14,6 +14,7 @@ from backend.core.enum import FundAssemblyStatus, OrderAction
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import next_business_day, required
+from backend.features.banks.book import BankBook
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.variable_income.entities.order import MarketOrder
@@ -27,24 +28,45 @@ from tests.ventures.contract import VentureKit
 class FundKit(VentureKit):
     name = "fund"
     match_rules: ClassVar = {"funds_enabled": True}
+    ticker = "AURA11"
 
     def market(self, sim: Simulation) -> VentureMarket[Any]:
         return required(sim._funds).market
 
     def found(
-        self, sim: Simulation, founder: PlayerDTO, ticker: str
+        self, sim: Simulation, founder: PlayerDTO, capital: Decimal
     ) -> Venture[Any, Any]:
-        return required(sim._funds).found(
-            ticker=ticker,
+        book = required(sim._funds)
+        fund = book.found(
+            ticker=self.ticker,
             name="Aura",
             founder_player_id=founder.id,
             manager_player_id=founder.id,
             management_fee=Decimal("0.02"),
             performance_fee=Decimal("0.20"),
         )
+        book.market.founding.contribute(fund, founder.client_id, capital, {})
+        return fund
 
 
-TICKER = "AURA11"
+class BankKit(VentureKit):
+    name = "bank"
+    match_rules: ClassVar = {"bank_enabled": True}
+    ticker = "AURA3"
+
+    def market(self, sim: Simulation) -> VentureMarket[Any]:
+        return required(sim._banks).market
+
+    def stop_business(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(BankBook, "_run_day", lambda self, today: None)
+        monkeypatch.setattr(BankBook, "_close_month", lambda self, bank, today: None)
+
+    def found(
+        self, sim: Simulation, founder: PlayerDTO, capital: Decimal
+    ) -> Venture[Any, Any]:
+        return required(sim._banks).found(
+            ticker=self.ticker, name="Aura", founder=founder, capital=capital
+        )
 
 
 @dataclass
@@ -63,7 +85,7 @@ class Room:
 
     @property
     def venture(self) -> Venture[Any, Any]:
-        return self.market.get(TICKER)
+        return self.market.get(self.kit.ticker)
 
     def cash(self, player: PlayerDTO) -> Decimal:
         engine = self.sim._engine
@@ -86,14 +108,16 @@ class Room:
         return self.cash(self.ana) + self.cash(self.beto) + self.venture_money()
 
     def held(self, player: PlayerDTO) -> Decimal:
-        position = self.sim._engine.broker.get_positions(player.client_id).get(TICKER)
+        position = self.sim._engine.broker.get_positions(player.client_id).get(
+            self.kit.ticker
+        )
         return position.size if position else Decimal(0)
 
     def trade(self, player: PlayerDTO, action: OrderAction, size: int) -> None:
         self.sim._engine.matching_engine.submit(
             MarketOrder(
                 client_id=player.client_id,
-                ticker=TICKER,
+                ticker=self.kit.ticker,
                 size=Decimal(size),
                 action=action,
                 placed_on=self.sim._current_date,
@@ -122,9 +146,14 @@ class Room:
         self.sim = SimulationManager.get_active_simulation()
 
 
-@pytest.fixture(params=[FundKit()], ids=lambda kit: kit.name)
-def room(request: pytest.FixtureRequest, started) -> Room:  # noqa: F811
+@pytest.fixture(params=[FundKit(), BankKit()], ids=lambda kit: kit.name)
+def room(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    started,  # noqa: F811
+) -> Room:
     kit: VentureKit = request.param
+    kit.stop_business(monkeypatch)
     sim, ana = empty_match("Beto", rules=kit.match_rules)
     beto = next(
         player
@@ -132,8 +161,7 @@ def room(request: pytest.FixtureRequest, started) -> Room:  # noqa: F811
         if player.nickname == "Beto"
     )
     room = Room(kit, sim, ana, beto)
-    venture = kit.found(sim, ana, TICKER)
-    kit.contribute(sim, venture, ana, Decimal(10000))
+    kit.found(sim, ana, Decimal(10000))
     kit.give_cash(sim, beto.client_id, Decimal(40000))
     return room
 
@@ -249,7 +277,7 @@ def test_the_broken_venture_zeroes_the_quotas_of_the_holders(room: Room):
 
     room.sim.next_tick()
 
-    assert room.market.find(TICKER) is None
+    assert room.market.find(room.kit.ticker) is None
     assert room.market.closed[venture.terms.id].broken_on == room.sim._current_date
     assert room.held(room.ana) == room.held(room.beto) == 0
     # O cotista perde o que pôs na cota e nada além disso

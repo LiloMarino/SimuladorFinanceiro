@@ -1,0 +1,306 @@
+"""O banco de um jogador: o plano do dono, o balanço, as emissões e o fechamento de cada mês."""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+from typing import Annotated, Literal
+
+from pydantic import Field, StringConstraints
+
+from backend.core.dto.base import BaseDTO
+from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
+from backend.core.dto.venture import VentureDTO
+from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
+
+# Quatro letras e o 3 das ações ordinárias
+BANK_TICKER_PATTERN = r"^[A-Z]{4}3$"
+BankTicker = Annotated[str, StringConstraints(pattern=BANK_TICKER_PATTERN)]
+BankName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=3, max_length=40)
+]
+# Fração entre 0 e 1: 0,40 é 40%
+Share = Annotated[Decimal, Field(ge=0, le=1, decimal_places=4)]
+
+# O que prende o crédito novo do pregão: a Basileia, o caixa livre ou a procura
+type BankLendingLimit = Literal["basel", "cash", "demand"]
+
+
+class BankCaptureDTO(BaseDTO):
+    """A captação de um título: se está à venda, quanto paga e quanto pode entrar por mês."""
+
+    enabled: bool
+    # Fração do CDI: 1,10 é 110%
+    rate: Annotated[Decimal, Field(ge=0, decimal_places=4)]
+    # Em reais
+    monthly_volume: Annotated[Decimal, Field(ge=0, decimal_places=2)]
+
+
+class BankPlanDTO(BaseDTO):
+    """As três alavancas do dono: a captação, o crédito e a retirada do lucro."""
+
+    capture: dict[BankProduct, BankCaptureDTO]
+    # A parte do crédito novo em cada nota e em cada linha
+    grades: dict[CreditGrade, Share]
+    lines: dict[BankCreditLine, Share]
+    target_basel: Share
+    # O caixa que fica guardado, em fração do CDB de liquidez diária
+    cash_reserve: Share
+    # A parte do lucro do mês que o dono tira
+    payout: Share
+
+
+class BankCellDTO(BaseDTO):
+    """O crédito de uma linha a uma nota: o que está em dia e o atrasado por idade."""
+
+    line: BankCreditLine
+    grade: CreditGrade
+    current: Decimal = Decimal(0)
+    # O atrasado em meses de atraso, do mais antigo ao mais novo
+    overdue: list[Decimal] = Field(default_factory=list)
+
+
+class BankDepositDTO(BaseDTO):
+    """O que o público de fora da sala tem aplicado num título."""
+
+    product: BankProduct
+    balance: Decimal = Decimal(0)
+    # Fração do CDI
+    rate: Decimal = Decimal(0)
+
+
+class BankMonthTotalsDTO(BaseDTO):
+    """O que o mês corrente já somou."""
+
+    interest_income: Decimal = Decimal(0)
+    cash_interest: Decimal = Decimal(0)
+    operating_cost: Decimal = Decimal(0)
+    # Juros ao público de fora e aos títulos em carteira de jogador
+    deposit_interest: Decimal = Decimal(0)
+    securities_interest: Decimal = Decimal(0)
+    losses: Decimal = Decimal(0)
+    lent: Decimal = Decimal(0)
+    raised: Decimal = Decimal(0)
+    withdrawn: Decimal = Decimal(0)
+
+
+class BankStateDTO(BaseDTO):
+    """O balanço do banco e o que o mês corrente já somou; o caixa mora na conta dele."""
+
+    cells: list[BankCellDTO] = Field(default_factory=list)
+    deposits: list[BankDepositDTO] = Field(default_factory=list)
+    # Quanto os títulos em carteira de jogador valem hoje, para o banco
+    securities: Decimal = Decimal(0)
+    # O prejuízo acumulado que abate o imposto dos lucros seguintes
+    tax_loss: Decimal = Decimal(0)
+    month: BankMonthTotalsDTO = Field(default_factory=BankMonthTotalsDTO)
+    limit: BankLendingLimit | None = None
+
+
+class BankDTO(VentureDTO):
+    """Um banco da partida, como `ventures` e `banks` o guardam."""
+
+    plan: BankPlanDTO
+    # A captação mudou desde a última emissão
+    capture_changed: bool = False
+    state: BankStateDTO
+
+
+class BankIssuanceDTO(BaseDTO):
+    """A emissão de um título: o volume que o público e os jogadores disputam."""
+
+    id: int
+    bank_id: int
+    product: BankProduct
+    asset: FixedIncomeAssetDTO
+    issued_on: date
+    # Fração do CDI
+    rate: Decimal
+    volume: Decimal
+    sold: Decimal = Decimal(0)
+    # O pregão em que saiu da venda; nulo na que está à venda
+    closed_on: date | None = None
+
+
+class BankMonthDTO(BankMonthTotalsDTO):
+    """O fechamento de um mês de um banco."""
+
+    # O primeiro dia do mês fechado e o pregão do fechamento
+    month: date
+    closed_on: date
+    tax: Decimal
+    # O lucro do mês já sem o imposto
+    profit: Decimal
+    payout: Decimal
+    # O balanço depois do fechamento
+    credit: Decimal
+    deposits: Decimal
+    securities: Decimal
+    equity: Decimal
+    cash: Decimal
+    basel: Decimal | None
+
+
+class BankMarketDTO(BaseDTO):
+    """O tamanho do mercado do público dos bancos e o aportado de cada jogador já contado nele."""
+
+    total: Decimal = Decimal(0)
+    counted: dict[int, Decimal] = Field(default_factory=dict)
+
+
+# =========================
+# Rotas e tempo real
+# =========================
+
+Amount = Annotated[Decimal, Field(gt=0, decimal_places=2)]
+
+
+class BankFoundRequest(BaseDTO):
+    ticker: BankTicker
+    name: BankName
+    # O capital inicial, que sai do caixa pessoal do dono
+    capital: Amount
+
+
+class BankContributionRequest(BaseDTO):
+    cash: Amount
+
+
+class BankContributionResponse(BaseDTO):
+    # As ações emitidas ao dono
+    quotas: Decimal
+
+
+class BankCaptureRequest(BaseDTO):
+    capture: dict[BankProduct, BankCaptureDTO]
+
+
+class BankCreditRequest(BaseDTO):
+    grades: dict[CreditGrade, Share]
+    lines: dict[BankCreditLine, Share]
+    target_basel: Share
+    cash_reserve: Share
+
+
+class BankPayoutRequest(BaseDTO):
+    payout: Share
+
+
+class BankSummaryDTO(BaseDTO):
+    """O que a sala vê de um banco."""
+
+    id: int
+    ticker: str
+    name: str
+    owner_player_id: int
+    owner: str
+    # O índice de Basileia; nulo sem crédito dado
+    basel: Decimal | None
+    # O crédito dado, atrasado incluído
+    credit: Decimal
+    capture: dict[BankProduct, BankCaptureDTO]
+    # O último dia do mandato do dono, quando ele governa: o banco segue no automático e as
+    # alavancas e o aporte voltam no dia seguinte; nulo fora do mandato
+    frozen_until: date | None = None
+
+
+class BankRoomDTO(BaseDTO):
+    """Os bancos da sala e o que vale para quem consulta fundar um."""
+
+    banks: list[BankSummaryDTO]
+    minimum_capital: Decimal
+    # O último dia em que quem consulta ainda não pode fundar; nulo quando pode
+    blocked_until: date | None = None
+
+
+class BankCellViewDTO(BaseDTO):
+    """O crédito de uma linha a uma nota, como o dono o vê."""
+
+    line: BankCreditLine
+    grade: CreditGrade
+    current: Decimal
+    overdue: Decimal
+    # Os juros ao ano cobrados hoje
+    rate: Decimal
+    # O calote esperado ao ano na economia de hoje, em fração
+    default_rate: Decimal
+    # Quanto o público ainda toma, somando todos os bancos
+    market_room: Decimal
+
+
+class BankIssuanceViewDTO(BaseDTO):
+    """A emissão à venda de um título."""
+
+    product: BankProduct
+    issued_on: date
+    rate: Decimal
+    volume: Decimal
+    sold: Decimal
+    # Quanto ainda se pode aplicar: na LCI e na LCA, limitado pelo crédito que as lastreia
+    available: Decimal
+
+
+class BankProductViewDTO(BaseDTO):
+    """O que as regras fixam de um título."""
+
+    product: BankProduct
+    # O teto da taxa, em fração do CDI
+    rate_cap: Decimal
+    # O prazo; nulo na liquidez diária
+    term_months: int | None
+    # A linha de crédito que lastreia a LCI e a LCA; nulo nos CDBs
+    backing_line: BankCreditLine | None
+
+
+class BankPanelDTO(BankSummaryDTO):
+    """O painel do dono: o balanço de agora, o crédito, a captação e o mês corrente."""
+
+    plan: BankPlanDTO
+    cash: Decimal
+    # O caixa que as ordens de recompra deixam livre
+    free_cash: Decimal
+    # O caixa que o plano manda guardar, em reais
+    reserved_cash: Decimal
+    credit_current: Decimal
+    credit_overdue: Decimal
+    # O que o público de fora tem aplicado e o que os jogadores e as gestoras têm, por título
+    public_deposits: dict[BankProduct, Decimal]
+    player_securities: dict[BankProduct, Decimal]
+    securities: Decimal
+    # O imposto sobre o resultado do mês até agora
+    tax: Decimal
+    equity: Decimal
+    risk_assets: Decimal
+    minimum_basel: Decimal
+    # Quanto o patrimônio pode cair antes de a Basileia ficar abaixo do mínimo
+    equity_above_minimum: Decimal
+    cells: list[BankCellViewDTO]
+    products: list[BankProductViewDTO]
+    issuances: list[BankIssuanceViewDTO]
+    month: BankMonthTotalsDTO
+    # O lucro do mês até agora, antes do imposto
+    month_result: Decimal
+    # O que prende o crédito novo; nulo antes do primeiro pregão do banco
+    limit: BankLendingLimit | None
+
+
+class BankCapturePreviewDTO(BaseDTO):
+    """O que uma taxa traria do público de fora a um título, sem contar o volume do plano."""
+
+    # Quanto o público quer ter no título a esta taxa, com os outros bancos de hoje disputando
+    target: Decimal
+    # Quanto ele já tem
+    held: Decimal
+    # O que entra (positivo) ou sai (negativo) em um mês a esse ritmo
+    first_month: Decimal
+
+
+class BankHistoryDTO(BaseDTO):
+    """Os meses fechados de um banco e o retorno sobre o patrimônio deles."""
+
+    months: list[BankMonthDTO]
+    # O lucro dos últimos meses fechados dividido pelo patrimônio médio deles, sem anualizar;
+    # nulo sem mês fechado
+    roe: Decimal | None
+    # Quantos meses entram no retorno
+    roe_months: int

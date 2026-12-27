@@ -28,6 +28,7 @@ import {
   Megaphone,
   Newspaper,
   ReceiptText,
+  Vault,
 } from "lucide-react";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import type { NavItem } from "@/types";
@@ -37,6 +38,9 @@ import EconomyPage from "./features/economy/pages/economy";
 import ElectionPage from "./features/government/pages/election";
 import GovernmentPage from "./features/government/pages/government";
 import MapPage from "./features/government/pages/map";
+import BankDetailsPage from "./features/banks/pages/bank-details";
+import BankFoundPage from "./features/banks/pages/bank-found";
+import BanksPage from "./features/banks/pages/banks";
 import FundDetailsPage from "./features/funds/pages/fund-details";
 import FundFoundPage from "./features/funds/pages/fund-found";
 import FundOffersPage from "./features/funds/pages/fund-offers";
@@ -156,6 +160,7 @@ const navItems: NavItem[] = [
     expansion: "funds",
     offersCount: true,
   },
+  { key: "banks", label: "Bancos", endpoint: "/banks", icon: Vault, group: "Banco", expansion: "bank" },
   {
     key: "life",
     label: "Vida financeira",
@@ -259,6 +264,9 @@ export default function App() {
                               <Route path="/election" element={<ElectionPage />} />
                               <Route path="/map" element={<MapPage />} />
                               <Route path="/government" element={<GovernmentPage />} />
+                              <Route path="/banks" element={<BanksPage />} />
+                              <Route path="/banks/new" element={<BankFoundPage />} />
+                              <Route path="/banks/:bankId" element={<BankDetailsPage />} />
                               <Route path="/funds" element={<FundsPage />} />
                               <Route path="/funds/new" element={<FundFoundPage />} />
                               <Route path="/funds/:fundId" element={<FundDetailsPage />} />

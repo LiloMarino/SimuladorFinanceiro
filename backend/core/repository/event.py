@@ -41,6 +41,7 @@ from backend.core.models.models import (
     StrategyLog,
 )
 from backend.core.repository.copy_rows import copy_rows
+from backend.core.repository.stock_scope import outside_ventures
 from backend.core.repository.stock_scope import stock_ids as resolve_stock_ids
 from backend.core.repository.strategy import log_rows
 
@@ -245,7 +246,7 @@ class EventRepository:
             select(Stock.ticker, EventEquity.event_date, quantity)
             .join(Stock, Stock.id == EventEquity.stock_id)
             .where(EventEquity.simulation_id == simulation_id)
-            .where(Stock.asset_class != AssetClass.FUND.value)
+            .where(outside_ventures())
             .group_by(Stock.ticker, EventEquity.event_date)
             .order_by(EventEquity.event_date)
         )

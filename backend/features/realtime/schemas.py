@@ -18,6 +18,7 @@ from backend.core.dto.backtest import (
     BacktestProgressEventDTO,
     BacktestStatusDTO,
 )
+from backend.core.dto.bank import BankPanelDTO, BankRoomDTO
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.budget import BudgetDTO
 from backend.core.dto.campaign import CampaignHistoryDTO, CampaignPanelDTO
@@ -299,6 +300,8 @@ class StateCompanyUpdateEventDTO(BaseDTO):
 
 class FixedAssetsUpdateEventDTO(BaseDTO):
     assets: list[FixedIncomeAssetDTO]
+    # Os títulos de banco à venda, com o que resta de cada um; nulo quando só o catálogo mudou
+    bank_offers: list[FixedIncomeOfferDTO] | None = None
 
 
 class ImportAssetsUpdateEventDTO(BaseDTO):
@@ -762,6 +765,8 @@ class RealtimeEventCatalog(BaseDTO):
     life_status_update: LifeStatusUpdateEventDTO
     pending_update: PendingUpdateEventDTO
     statement_update: StatementUpdateEventDTO
+    banks_list_update: BankRoomDTO
+    bank_update: BankPanelDTO
     fund_accounts_update: FundAccountsUpdateEventDTO
     funds_list_update: FundRoomUpdateEventDTO
     fund_offers_update: FundOffersDTO

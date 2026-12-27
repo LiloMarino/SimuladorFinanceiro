@@ -102,7 +102,7 @@ A aba Mandato mostra, em resumo, o que a presidência paga:
 - Legado: um bônus pago no fim do mandato, que cresce com cada mês de aprovação acima de 40 e se perde no impeachment.
 - Obra com endereço: as ações do setor que recebe a obra sobem, e apontar a obra para um setor em que o presidente tem ações custa aprovação.
 
-Os números, as rampas e o teto de alta por setor estão em [O que o presidente ganha](../como-funciona/governo-congresso-e-impeachment.md#o-que-o-presidente-ganha). Enquanto governa, a carteira do presidente fica congelada e pública, e o cartão da carteira na aba Mandato mostra os ativos parados.
+Os números, as rampas e o teto de alta por setor estão em [O que o presidente ganha](../como-funciona/governo-congresso-e-impeachment.md#o-que-o-presidente-ganha). Enquanto governa, a carteira do presidente fica congelada e pública, e o cartão da carteira na aba Mandato mostra os ativos parados. Se o presidente tem [banco](./bancos.md#dono-que-vira-presidente), ele segue no automático, com o último plano, e as alavancas e o aporte ficam travados.
 
 ## A profissão de Comissionado
 

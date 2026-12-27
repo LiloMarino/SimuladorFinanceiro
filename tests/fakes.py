@@ -36,6 +36,7 @@ from backend.features.economy.growth import MacroMonth, aim_from
 from backend.features.fixed_income.fixed_broker import CoverSale
 from backend.features.profession.profession_book import ProfessionBook
 from backend.features.profession.real_estate_book import PropertyBook
+from backend.features.simulation.banks_feed import BanksFeed
 from backend.features.simulation.cash_feed import CashFeed
 from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.fund_preview_feed import FundPreviewFeed
@@ -60,11 +61,13 @@ def bare_simulation() -> Simulation:
     simulation._day_feed = DayFeed(simulation)
     simulation._cash_feed = CashFeed(simulation)
     simulation._funds_feed = FundsFeed(simulation)
+    simulation._banks_feed = BanksFeed(simulation)
     simulation._fund_preview_feed = FundPreviewFeed(simulation)
     simulation._profession_book = ProfessionBook(0)
     simulation._property_book = PropertyBook(0)
-    # Sem as expansões: nenhuma conta é do Fundo Soberano
+    # Sem as expansões: nenhuma conta é do Fundo Soberano nem de banco
     simulation._government = None
+    simulation._banks = None
     return simulation
 
 
@@ -276,7 +279,8 @@ class FakeSimulationEngine(SimulationEngine):
         self.prices = PriceCatalog(self.simulation_id)
         self.event_log = CorporateEventLog(self.simulation_id)
         self.equity_log = EquityEventLog(self.simulation_id)
-        self.fund_fee_payable: dict[uuid.UUID, Decimal] = {}
+        self.venture_payables: dict[uuid.UUID, Decimal] = {}
+        self.venture_receivables: dict[uuid.UUID, Decimal] = {}
         # Sem empréstimos: o livro de crédito em memória não deve dívida a ninguém
         self.credit_book: Any = SimpleNamespace(
             loan_debt=lambda *_args: Decimal(0), transfer_loans=lambda *_args: []
@@ -329,7 +333,11 @@ class FakeSimulationEngine(SimulationEngine):
         self.cash[client_id] += cash
 
     def transfer_cash(
-        self, source: uuid.UUID, target: uuid.UUID, amount: Decimal
+        self,
+        source: uuid.UUID,
+        target: uuid.UUID,
+        amount: Decimal,
+        events: object,
     ) -> None:
         self.cash[source] -= amount
         self.cash[target] += amount

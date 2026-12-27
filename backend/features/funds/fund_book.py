@@ -87,7 +87,6 @@ from backend.core.utils import (
 from backend.features.funds import headlines
 from backend.features.funds.distribution import (
     drained_since,
-    holder_payment,
     payout_per_quota,
     realized_profit,
     settle_month,
@@ -309,6 +308,11 @@ class FundBook:
     asset_class = AssetClass.FUND
     words = WORDS
     assembly_dto = FundAssemblyDTO
+    contributes_when_listed = False
+    capital_events: tuple[CashflowEventType, CashflowEventType] = (
+        CashflowEventType.FUND_TRANSFER_OUT,
+        CashflowEventType.FUND_TRANSFER_IN,
+    )
 
     def __init__(
         self,
@@ -935,7 +939,9 @@ class FundBook:
         if engine.get_cash(buyer.client_id) < cost:
             raise ConflictError("Caixa insuficiente para comprar as cotas")
 
-        engine.transfer_cash(buyer.client_id, fund.account.client_id, cost)
+        engine.transfer_cash(
+            buyer.client_id, fund.account.client_id, cost, self.capital_events
+        )
         fund.account.subscribe(quotas)
         engine.broker.receive_position(buyer.client_id, fund.ticker, quotas, price)
         self.settle_payable(fund)
@@ -1502,7 +1508,7 @@ class FundBook:
 
         # Os cotistas da incorporada trocam as cotas; o que não fecha uma cota inteira vem em dinheiro
         issued = Decimal(0)
-        for holder, quotas in self._holders(daughter):
+        for holder, quotas in self.market.holders(daughter):
             converted = converted_quotas(quotas, plan.ratio)
             remainder = conversion_remainder(
                 quotas, plan.daughter_nav, converted, plan.mother_nav
@@ -1530,8 +1536,8 @@ class FundBook:
                 "performance_fee_payable": Decimal(0),
             }
         )
-        self.market.publish_payable(daughter)
-        self.market.publish_payable(mother)
+        self.market.publish_balances(daughter)
+        self.market.publish_balances(mother)
 
         self._drop_invites(daughter)
 
@@ -2151,16 +2157,6 @@ class FundBook:
             }
         )
 
-    def _holders(self, fund: Fund) -> list[tuple[UUID, Decimal]]:
-        """Quem tem cota na corretora, com a posição de cada um. O formador não tem posição: as cotas dele moram na conta da gestora."""
-        positions = self._engine.broker
-        holders: list[tuple[UUID, Decimal]] = []
-        for client_id in self.market.holding_accounts(fund):
-            position = positions.get_positions(client_id).get(fund.ticker)
-            if position is not None and position.size > 0:
-                holders.append((client_id, position.size))
-        return holders
-
     def _pay_distribution(self, fund: Fund, today: date) -> None:
         """Paga o rendimento apurado na última data-com, no primeiro pregão depois dela.
 
@@ -2180,21 +2176,12 @@ class FundBook:
         )
         cash = self._engine.get_cash(account.client_id)
         paid_per_quota = payout_per_quota(pending.per_quota, account.quotas, cash)
-        payments = [
-            (client_id, holder_payment(quotas, paid_per_quota))
-            for client_id, quotas in self._holders(fund)
-        ]
-        maker_payment = holder_payment(account.maker_quotas, paid_per_quota)
-        total = sum((amount for _, amount in payments), maker_payment)
+        total, maker_payment = self.market.pay_per_quota(
+            fund, paid_per_quota, self._engine.charge_fund_distribution
+        )
+        if self._investor_pool is not None and maker_payment > 0:
+            self._investor_pool.receive(maker_payment)
         if total > 0:
-            # O caixa da gestora paga o total de uma vez: os cotistas e o formador
-            self._engine.charge_fund_distribution(account.client_id, total)
-            account.receive_yield(maker_payment)
-            if self._investor_pool is not None and maker_payment > 0:
-                self._investor_pool.receive(maker_payment)
-            for client_id, amount in payments:
-                if amount > 0:
-                    self._engine.pay_dividend(client_id, fund.ticker, amount)
             self.market.save(fund)
         paid = pending.model_copy(
             update={"paid_per_quota": paid_per_quota, "paid": total, "paid_on": today}
@@ -2463,6 +2450,9 @@ class FundBook:
 
     def payable(self, fund: Fund) -> Decimal:
         return fund.terms.fee_payable
+
+    def receivables(self, fund: Fund) -> Decimal:
+        return Decimal(0)
 
     def issuance_block(self, fund: Fund) -> str | None:
         return assembly_running(self.words) if MERGE in fund.assemblies else None

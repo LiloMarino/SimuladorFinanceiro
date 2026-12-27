@@ -226,8 +226,10 @@ class SimulationEngine:
         self.equity_log = EquityEventLog(simulation_id)
         EventManager.track(self.equity_log)
         self.ranking_prices: dict[str, Decimal] = {}
-        # A taxa a pagar de cada gestora, por conta: dívida dela, somada à dos empréstimos
-        self.fund_fee_payable: dict[UUID, Decimal] = {}
+        # O que cada entidade de jogador deve e o que tem a receber fora da carteira, por
+        # conta: a dívida soma à dos empréstimos, e o direito soma à renda fixa no balanço
+        self.venture_payables: dict[UUID, Decimal] = {}
+        self.venture_receivables: dict[UUID, Decimal] = {}
         # A referência de negociação de cada cota listada, refeita a cada abertura de pregão
         self.fund_references: dict[str, FundReference] = {}
         # O valor justo por ação de cada estatal fundada, refeito a cada abertura de pregão
@@ -652,6 +654,13 @@ class SimulationEngine:
             client_id, delta, event_type, ticker=ticker, derivative_code=code
         )
 
+    def move_bank_cash(
+        self, client_id: UUID, delta: Decimal, event_type: CashflowEventType
+    ) -> None:
+        """O caixa do negócio de um banco com o público, o governo e os donos das ações dele."""
+        if delta:
+            self._move_cash(client_id, delta, event_type)
+
     def record_leverage(
         self,
         client_id: UUID,
@@ -769,10 +778,18 @@ class SimulationEngine:
             else CashflowEventType.FUND_MANAGEMENT_FEE_INCOME,
         )
 
-    def transfer_cash(self, source: UUID, target: UUID, amount: Decimal) -> None:
-        """A integralização em caixa: sai da carteira do gestor e entra na da gestora."""
-        self._move_cash(source, -amount, CashflowEventType.FUND_TRANSFER_OUT)
-        self._move_cash(target, amount, CashflowEventType.FUND_TRANSFER_IN)
+    def transfer_cash(
+        self,
+        source: UUID,
+        target: UUID,
+        amount: Decimal,
+        events: tuple[CashflowEventType, CashflowEventType],
+    ) -> None:
+        """A integralização em caixa: sai da carteira do gestor e entra na da entidade, com os
+        lançamentos de saída e de entrada do tipo dela."""
+        outgoing, incoming = events
+        self._move_cash(source, -amount, outgoing)
+        self._move_cash(target, amount, incoming)
 
     def add_contribution(self, client_id: UUID, amount: Decimal) -> None:
         """Adiciona aporte mensal (não conta como retorno de investimento)"""
@@ -1487,7 +1504,8 @@ class SimulationEngine:
             )
         return BalanceSheet(
             total_equity=self._equity_term(client_id, equity),
-            total_fixed=self.fixed_market_value(fixed, quotes),
+            total_fixed=self.fixed_market_value(fixed, quotes)
+            + self.receivables(client_id),
             total_cash=cash,
             total_debt=self.credit_book.debt(client_id, self.current_date),
             equity_by_class=equity_by_class,
@@ -1520,13 +1538,17 @@ class SimulationEngine:
         """O saldo travado do jogador, que conta no patrimônio: a soma dos patrimônios travados."""
         return sum((asset.value for asset in self.locked_assets(client_id)), Decimal(0))
 
+    def receivables(self, client_id: UUID) -> Decimal:
+        """O que a conta tem a receber fora da carteira: o crédito que um banco deu."""
+        return self.venture_receivables.get(client_id, Decimal(0))
+
     def assets_value(self, client_id: UUID) -> Decimal:
         """Caixa, ações, renda fixa e saldo travado, sem descontar a dívida."""
         equity, fixed, cash = self._holdings(client_id)
         return assets_of(
             cash=cash,
             equity=self._equity_term(client_id, equity),
-            fixed=self.fixed_market_value(fixed),
+            fixed=self.fixed_market_value(fixed) + self.receivables(client_id),
             locked=self.locked_value(client_id),
         )
 
@@ -1543,7 +1565,7 @@ class SimulationEngine:
         return networth_of(
             cash=cash,
             equity=self._equity_term(client_id, equity),
-            fixed=self.fixed_market_value(fixed),
+            fixed=self.fixed_market_value(fixed) + self.receivables(client_id),
             locked=self.locked_value(client_id),
             debt=debt,
         )

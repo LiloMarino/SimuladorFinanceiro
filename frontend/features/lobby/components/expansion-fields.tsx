@@ -30,6 +30,7 @@ import {
 } from "../lib/government-rules";
 import { useInitialAccount } from "../hooks/queries/useInitialAccount";
 import type { SimulationFormValues } from "../lib/simulation-form";
+import { BankCard } from "./bank-card";
 import { ExpansionIntro } from "./expansion-intro";
 import { FundsCard } from "./funds-card";
 import { LifeExpansionCard } from "./life-expansion-card";
@@ -50,7 +51,7 @@ type ExpansionFieldsProps = {
 
 /** A aba "Expansões" das regras: um cartão por expansão, com as chaves e as regras de cada uma. */
 export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpansionOff }: ExpansionFieldsProps) {
-  const [enabled, startDate, endDate, firstElection, difficulty, fundsEnabled, lifeEnabled] = useWatch({
+  const [enabled, startDate, endDate, firstElection, difficulty, fundsEnabled, lifeEnabled, bankEnabled] = useWatch({
     control: form.control,
     name: [
       "governmentEnabled",
@@ -60,9 +61,15 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
       "computerDifficulty",
       "fundsEnabled",
       "lifeEnabled",
+      "bankEnabled",
     ],
   });
-  const expansionsOn: Record<ExpansionKey, boolean> = { government: enabled, funds: fundsEnabled, life: lifeEnabled };
+  const expansionsOn: Record<ExpansionKey, boolean> = {
+    government: enabled,
+    funds: fundsEnabled,
+    life: lifeEnabled,
+    bank: bankEnabled,
+  };
   const lockedExpansions = (Object.keys(EXPANSIONS) as ExpansionKey[]).filter((key) => expansionsOn[key]);
   const longEnough = spansYears(startDate, endDate, GOVERNMENT_MIN_YEARS);
   const initialAccount = useInitialAccount(startDate, { enabled: enabled && isIsoDate(startDate) });
@@ -99,8 +106,8 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
             )}
           </span>
           <span className="text-xs text-muted-foreground">
-            A partida já começou: as expansões ficam como estão até o fim, porque a gestora, o governo e o salário
-            guardam histórico desde o primeiro dia.
+            A partida já começou: as expansões ficam como estão até o fim, porque a gestora, o governo, o salário e o
+            banco guardam histórico desde o primeiro dia.
           </span>
         </div>
       )}
@@ -431,6 +438,7 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
 
       <FundsCard form={form} readOnly={readOnly} onTurnOff={() => onExpansionOff("funds")} />
       <LifeExpansionCard form={form} readOnly={readOnly} onTurnOff={() => onExpansionOff("life")} />
+      <BankCard form={form} readOnly={readOnly} onTurnOff={() => onExpansionOff("bank")} />
     </div>
   );
 }

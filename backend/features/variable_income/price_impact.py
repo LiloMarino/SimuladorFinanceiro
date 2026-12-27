@@ -9,7 +9,7 @@ from backend.core import repository
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.daily_equity_flow import DailyEquityFlowDTO
 from backend.core.dto.stock_price_history import StockPriceHistoryDTO
-from backend.core.enum import AssetClass
+from backend.core.enum import VENTURE_ASSET_CLASSES, AssetClass
 from backend.core.utils import business_days_between, subtract_business_days
 from backend.features.variable_income.price_catalog import (
     AVERAGE_VOLUME_WINDOW,
@@ -117,7 +117,7 @@ class PriceImpact:
 
     def record(self, ticker: str, day: date, quantity: Decimal) -> None:
         """A execução de `day` entra na quantidade líquida do ativo: a compra soma e a venda subtrai."""
-        if not self.enabled or self._is_fund_quota(ticker):
+        if not self.enabled or self._is_venture_quota(ticker):
             return
         days = self._flows.setdefault(ticker, {})
         days[day] = days.get(day, Decimal(0)) + quantity
@@ -201,16 +201,16 @@ class PriceImpact:
         }
 
     def priced_by_book(self, ticker: str) -> bool:
-        """O preço nasce do livro de ofertas (estatal fundada e cota de gestora): o fator das ordens e o do governo valem 1."""
+        """O preço nasce do livro de ofertas (estatal fundada e papel de entidade de jogador): o fator das ordens e o do governo valem 1."""
         return repository.economic.is_founded(
             self.simulation_id, ticker
-        ) or self._is_fund_quota(ticker)
+        ) or self._is_venture_quota(ticker)
 
-    def _is_fund_quota(self, ticker: str) -> bool:
+    def _is_venture_quota(self, ticker: str) -> bool:
         # A cota nasce no meio da partida: o ticker fora do mapa pede uma releitura
         if ticker not in self._asset_classes:
             self._asset_classes = repository.stock.get_asset_classes(self.simulation_id)
-        return self._asset_classes.get(ticker) is AssetClass.FUND
+        return self._asset_classes.get(ticker) in VENTURE_ASSET_CLASSES
 
     def _market(self, ticker: str, day: date) -> float:
         """O efeito das medidas do governo na bolsa vale com o impacto das ordens ligado ou não."""

@@ -10,3 +10,6 @@ export const moneyToBody = (field: string) => toCentsString(normalizeNumberStrin
 
 /** Uma fração do total como o campo mostra, truncada nos centavos para nunca passar do total: (1000.01, 0.25) → "R$ 250,00". */
 export const shareToField = (total: string | number, share: number) => moneyToField(String(Number(total) * share));
+
+/** O valor digitado no campo, em reais. */
+export const amountOf = (field: string) => Number(normalizeNumberString(field)) || 0;

@@ -8,7 +8,9 @@ Consulta rápida das métricas das abas Rentabilidade, Risco, Composição e Ope
 
 A nota geral, que junta várias destas métricas num número só, está em [Nota da partida](../como-funciona/nota-da-partida.md).
 
-Todas as métricas partem do patrimônio de cada dia útil (pregão) da partida. Dentro do jogo, cada uma tem um ícone ⓘ com esta mesma definição.
+As duas métricas do painel do [banco](../como-usar/bancos.md), Basileia e ROE, estão em [Banco](#banco), no fim da página.
+
+Todas as métricas das Estatísticas partem do patrimônio de cada dia útil (pregão) da partida. Dentro do jogo, cada uma tem um ícone ⓘ com esta mesma definição.
 
 ## Rentabilidade
 
@@ -259,3 +261,31 @@ Com o impacto de preço ligado, uma ordem grande move o preço dos pregões segu
 Exemplo: você compra 2.000 ações, 25% do volume do dia, e o preço do pregão seguinte sobe 1%. Mais 1.000 ações nesse pregão saem por R$ 10.129 em vez de R$ 10.029: R$ 100 de custo de impacto.
 
 Como ler: quanto menor, melhor. Aparece vazio quando o impacto de preço está desligado.
+
+## Banco
+
+Com a expansão [Banco](../como-usar/bancos.md), a página de cada banco traz duas métricas.
+
+### Basileia
+
+Quanto há de dinheiro do próprio banco para cada R$ 100 de crédito, pesado pelo risco:
+
+$$
+\text{Basileia} = \frac{\text{patrimônio}}{\text{crédito pesado pelo risco}}
+$$
+
+Cada linha de crédito pesa uma fração do valor emprestado: crédito pessoal 75%, imobiliário 30% e rural 75%. O **crédito pesado** (ativo ponderado) é a soma dos valores já multiplicados. Ex.: patrimônio de R$ 10.000 e crédito pesado de R$ 45.600 dão 10.000 ÷ 45.600 = 21,9%.
+
+Como ler: quanto maior, mais prejuízo o banco aguenta antes de quebrar. De 15% para cima há folga; entre 10,5% e 15% está apertado; abaixo de 10,5%, o mínimo, o banco para de emprestar, de retirar lucro e de receber dinheiro novo do público. Uma Basileia muito alta também diz que há dinheiro dos sócios parado, sem virar crédito. A conta passo a passo está em [Banco](../como-funciona/bancos.md#basileia-passo-a-passo).
+
+### ROE
+
+Quanto o banco lucra, depois do imposto, para cada R$ 100 do dono (do inglês *return on equity*, retorno sobre o patrimônio):
+
+$$
+\text{ROE} = \frac{\text{lucro dos meses fechados, até 12}}{\text{patrimônio médio desses meses}}
+$$
+
+Ex.: R$ 1.700 de lucro em 12 meses sobre um patrimônio médio de R$ 10.000 dá 17%.
+
+Como ler: quanto maior, melhor. Perto de 17% ao ano é o de um banco grande; abaixo do CDI, o dinheiro renderia mais numa aplicação; negativo é prejuízo. Amostra: a conta soma só os meses que já fecharam, sem levar para um ano, e a tela diz quantos entraram. Um ROE de 5% em 3 meses não se compara com 5% em 12 meses. Sem mês fechado, não há número.

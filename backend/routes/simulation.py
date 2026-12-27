@@ -154,6 +154,7 @@ class SimulationRulesRequest(BaseModel):
     derivatives_enabled: bool = False
     government_enabled: bool = False
     funds_enabled: bool = False
+    bank_enabled: bool = False
     life_enabled: bool = False
     fund_max_management_fee: Decimal = Field(
         default=Decimal("0.02"), ge=0, le=1, decimal_places=4

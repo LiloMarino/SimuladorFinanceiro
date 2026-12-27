@@ -218,6 +218,8 @@ class SimulationSettingsDTO(BaseDTO):
     government_enabled: bool = False
     # Expansão Gestoras: trava quando a partida começa
     funds_enabled: bool = False
+    # Expansão Banco: trava quando a partida começa
+    bank_enabled: bool = False
     # Os tetos das taxas que o gestor escolhe: administração e performance, por ano
     fund_max_management_fee: Decimal = Field(
         default=DEFAULT_MAX_MANAGEMENT_FEE, ge=0, le=1, decimal_places=4

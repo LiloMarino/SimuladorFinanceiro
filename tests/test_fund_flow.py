@@ -131,11 +131,12 @@ def test_the_ticker_of_another_match_is_free_and_the_catalog_one_is_not(flow):
     )
     repository.stock.add_stock("PETR4", "Importado", AssetClass.STOCK)
 
-    assert not repository.fund.letters_taken_by_asset("ZETA11", other_match)
+    taken = repository.venture.letters_taken
+    assert not taken("ZETA11", AssetClass.FUND, other_match)
     # A cota nova convive com a de outra gestora; as letras de um ativo, não
-    assert not repository.fund.letters_taken_by_asset(TICKER, other_match)
-    assert repository.fund.letters_taken_by_asset("PETR11", other_match)
-    assert repository.fund.letters_taken_by_asset("PETR11")
+    assert not taken(TICKER, AssetClass.FUND, other_match)
+    assert taken("PETR11", AssetClass.FUND, other_match)
+    assert taken("PETR11", AssetClass.FUND)
 
 
 def test_cash_contribution_moves_the_money_and_issues_quotas_to_the_manager(flow):

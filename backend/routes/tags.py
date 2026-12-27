@@ -12,6 +12,7 @@ class ApiBlock(StrEnum):
     PORTFOLIO = "Carteira"
     GOVERNMENT = "Governo"
     FUNDS = "Gestoras"
+    BANKS = "Bancos"
     SYSTEM = "Sistema"
 
 
@@ -53,6 +54,7 @@ class ApiTag(StrEnum):
     GOVERNMENT = "Governo e eleição", ApiBlock.GOVERNMENT
 
     FUNDS = "Gestoras", ApiBlock.FUNDS
+    BANKS = "Bancos", ApiBlock.BANKS
 
     DATA_CENTER = "Central de dados", ApiBlock.SYSTEM
     REALTIME = "Eventos em tempo real", ApiBlock.SYSTEM

@@ -4,9 +4,7 @@ from datetime import date
 from decimal import ROUND_DOWN, Decimal
 
 from backend.core.dto.fund import FundDistributionDTO
-from backend.core.money import CENT
-
-PER_QUOTA_STEP = Decimal("0.000001")
+from backend.features.ventures.payout import PER_QUOTA_STEP
 
 
 @dataclass(frozen=True)
@@ -66,11 +64,6 @@ def payout_per_quota(per_quota: Decimal, quotas: Decimal, cash: Decimal) -> Deci
     if cash >= owed:
         return per_quota
     return (cash / quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN)
-
-
-def holder_payment(quotas: Decimal, paid_per_quota: Decimal) -> Decimal:
-    """O rendimento de um cotista em reais, arredondado para baixo no centavo."""
-    return (quotas * paid_per_quota).quantize(CENT, ROUND_DOWN)
 
 
 def paid_since(

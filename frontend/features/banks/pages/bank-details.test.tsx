@@ -1,0 +1,100 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { BankPanel } from "@/types";
+import { BankDetailsContent } from "./bank-details";
+
+vi.mock("@/shared/hooks/useRealtime", () => ({ useRealtime: () => {} }));
+vi.mock("@/shared/hooks/usePageLabel", () => ({ default: () => ({ label: "" }) }));
+vi.mock("@/shared/hooks/queries/usePortfolio", () => ({ usePortfolio: () => ({ data: undefined }) }));
+
+const queryClient = new QueryClient();
+afterEach(() => queryClient.clear());
+
+const panel: BankPanel = {
+  id: 1,
+  ticker: "BNCA3",
+  name: "Banco Aurora",
+  owner_player_id: 7,
+  owner: "Ana",
+  basel: "0.16",
+  credit: "8000",
+  capture: {},
+  frozen_until: null,
+  plan: {
+    capture: {},
+    grades: { AAA: "1.0000" },
+    lines: { PERSONAL: "1.0000" },
+    target_basel: "0.1500",
+    cash_reserve: "0.2000",
+    payout: "0.5000",
+  },
+  cash: "3000",
+  free_cash: "1000",
+  reserved_cash: "2000",
+  credit_current: "7800",
+  credit_overdue: "200",
+  public_deposits: {},
+  player_securities: {},
+  securities: "0",
+  tax: "10",
+  equity: "2500",
+  risk_assets: "8000",
+  minimum_basel: "0.105",
+  equity_above_minimum: "900",
+  cells: [],
+  products: [],
+  issuances: [],
+  month: {
+    interest_income: "100",
+    cash_interest: "0",
+    operating_cost: "10",
+    deposit_interest: "20",
+    securities_interest: "0",
+    losses: "5",
+    lent: "0",
+    raised: "0",
+    withdrawn: "0",
+  },
+  month_result: "65",
+  limit: "basel",
+};
+
+const render = (data: BankPanel, tab: string) =>
+  renderToStaticMarkup(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[`/banks/1?tab=${tab}`]}>
+        <BankDetailsContent panel={data} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+
+/** A abertura do botão com o rótulo pedido, onde fica o `disabled`. */
+const buttonTag = (html: string, label: string) =>
+  html.slice(0, html.indexOf(label)).split("<button").at(-1)?.split(">")[0] ?? "";
+
+describe("painel do banco de quem governa", () => {
+  const frozen = { ...panel, frozen_until: "2015-12-31" };
+
+  it("avisa até quando o banco segue sozinho e quando as decisões voltam, com os números à vista", () => {
+    const html = render(frozen, "overview");
+
+    expect(html).toContain("o banco segue sozinho com o último plano até 31/12.");
+    expect(html).toContain("As decisões voltam em 01/01.");
+    expect(html).toContain("Patrimônio");
+    expect(buttonTag(html, "Aportar dinheiro")).toContain("disabled");
+  });
+
+  it("desliga as alavancas", () => {
+    expect(buttonTag(render(frozen, "credit"), "Salvar crédito")).toContain("disabled");
+    expect(buttonTag(render(frozen, "result"), "Salvar retirada")).toContain("disabled");
+  });
+
+  it("fora do mandato o dono decide", () => {
+    const html = render(panel, "overview");
+
+    expect(html).not.toContain("segue sozinho");
+    expect(buttonTag(html, "Aportar dinheiro")).not.toContain("disabled=");
+  });
+});

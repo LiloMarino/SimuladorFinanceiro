@@ -23,6 +23,8 @@ const offer: FixedIncomeOffer = {
   fx_rate: null,
   fx_iof_rate: null,
   profession_offer: true,
+  bank_id: null,
+  available: null,
 };
 
 function render(value: FixedIncomeOffer) {

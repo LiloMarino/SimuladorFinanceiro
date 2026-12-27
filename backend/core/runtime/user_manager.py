@@ -493,6 +493,9 @@ class UserManager:
         bot = SimulationManager.find_bot(client_id)
         if bot is not None:
             return bot
+        # A conta de gestora ou de banco não é de ninguém: fora do cache de usuários, que iria ao banco a cada pergunta
+        if SimulationManager.find_fund_player(client_id) is not None:
+            return None
         user = cls.get_user(client_id)
         if user is None:
             return None

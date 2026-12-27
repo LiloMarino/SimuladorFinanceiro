@@ -72,7 +72,10 @@ class DayFeed:
             notify(event, events.to_json(), to=client_id)
 
     def _publish_fixed_income(self) -> None:
-        for asset in self._simulation.get_fixed_assets():
+        for asset in [
+            *self._simulation.get_fixed_assets(),
+            *self._simulation.get_bank_assets(),
+        ]:
             event = f"{FIXED_INCOME_OFFER_EVENT}:{asset.asset_uuid}"
             if not subscribed_clients(event):
                 continue

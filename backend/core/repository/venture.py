@@ -6,6 +6,7 @@ parte comum e mantém as duas linhas na mesma transação.
 """
 
 import uuid
+from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -29,6 +30,7 @@ from backend.core.dto.stock import StockDTO
 from backend.core.dto.venture import (
     FundBuybackDTO,
     FundIssuanceDTO,
+    VentureAssemblyDTO,
     VentureAssemblyVoteDTO,
     VentureDayDTO,
     VentureIssuanceRightDTO,
@@ -38,6 +40,7 @@ from backend.core.dto.venture import (
 from backend.core.enum import (
     AssetClass,
     DataOrigin,
+    FundAssemblyAgenda,
     FundAssemblyStatus,
     FundBuybackState,
     PlayerKind,
@@ -57,7 +60,7 @@ from backend.core.models.models import (
     Ventures,
 )
 from backend.core.repository.player import add_account_player
-from backend.core.repository.ticker_claim import claim_stock
+from backend.core.repository.ticker_claim import claim_stock, letters_taken
 
 # Colunas da linha de `ventures` que mudam depois de a entidade nascer
 _MUTABLE = (
@@ -101,13 +104,75 @@ def add_venture(
     return row
 
 
-def update_venture(session: Session, venture: VentureTermsDTO) -> None:
+def update_ventures(session: Session, ventures: Sequence[VentureTermsDTO]) -> None:
     """Grava as colunas comuns que mudam: comando, cotas, formador e quebra."""
     session.execute(
-        update(Ventures)
-        .where(Ventures.id == venture.id)
-        .values({column: getattr(venture, column) for column in _MUTABLE})
+        update(Ventures),
+        [
+            {
+                "id": venture.id,
+                **{column: getattr(venture, column) for column in _MUTABLE},
+            }
+            for venture in ventures
+        ],
     )
+
+
+def add_assembly(
+    session: Session,
+    venture_id: int,
+    assembly: VentureAssemblyDTO,
+    terms: frozenset[str] = frozenset(),
+) -> VentureAssemblies:
+    """Grava a parte comum da assembleia recém-convocada; `terms` são os campos que o tipo
+    guarda na tabela dele."""
+    values = assembly.model_dump(exclude={"id", *terms})
+    values["status"] = assembly.status.value
+    values["agenda"] = assembly.agenda.value
+    row = VentureAssemblies(
+        simulation_id=venture_simulation(session, venture_id),
+        venture_id=venture_id,
+        **values,
+    )
+    session.add(row)
+    session.flush()
+    return row
+
+
+def update_assembly(session: Session, assembly: VentureAssemblyDTO) -> None:
+    """Grava o que muda na assembleia: estado, datas e o placar."""
+    session.execute(
+        update(VentureAssemblies)
+        .where(VentureAssemblies.id == assembly.id)
+        .values(
+            status=assembly.status.value,
+            started_on=assembly.started_on,
+            ends_on=assembly.ends_on,
+            closed_on=assembly.closed_on,
+            in_favor_quotas=assembly.in_favor_quotas,
+            against_quotas=assembly.against_quotas,
+            abstention_quotas=assembly.abstention_quotas,
+        )
+    )
+
+
+def assembly_values(row: VentureAssemblies) -> dict[str, Any]:
+    """Os campos comuns do DTO da assembleia."""
+    return {
+        "id": row.id,
+        "agenda": FundAssemblyAgenda(row.agenda),
+        "convener_player_id": row.convener_player_id,
+        "candidate_player_id": row.candidate_player_id,
+        "previous_manager_player_id": row.previous_manager_player_id,
+        "status": FundAssemblyStatus(row.status),
+        "called_on": row.called_on,
+        "started_on": row.started_on,
+        "ends_on": row.ends_on,
+        "closed_on": row.closed_on,
+        "in_favor_quotas": row.in_favor_quotas,
+        "against_quotas": row.against_quotas,
+        "abstention_quotas": row.abstention_quotas,
+    }
 
 
 def select_ventures(
@@ -254,6 +319,19 @@ class VentureRepository:
     ) -> StockDTO | None:
         """A linha de `stock` da cota de uma entidade da partida; None quando as letras são de um ativo."""
         return claim_stock(session, ticker, name, asset_class, simulation_id)
+
+    @transactional
+    def letters_taken(
+        self,
+        session: Session,
+        ticker: str,
+        asset_class: AssetClass,
+        simulation_id: int | None = None,
+    ) -> bool:
+        """A conferência de `claim_stock` sem gravar: as quatro letras já são de um ativo do
+        catálogo ou da partida. Sem `simulation_id` (a sala ainda não tem partida) vale só o
+        catálogo."""
+        return letters_taken(session, ticker, asset_class, simulation_id)
 
     @transactional
     def save_day(self, session: Session, venture_id: int, day: VentureDayDTO) -> None:

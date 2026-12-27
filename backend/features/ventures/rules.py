@@ -13,6 +13,7 @@ from uuid import UUID
 from backend.core.dto.venture import FundAssemblyBlock, VentureAssemblyDTO
 from backend.core.enum import (
     AssetClass,
+    CashflowEventType,
     FundAssemblyAgenda,
     FundAssemblyStatus,
     FundInvestorGroup,
@@ -232,6 +233,10 @@ class VentureRules[V: Venture](Protocol):
     # A classe do papel dela na bolsa
     asset_class: AssetClass
     words: VentureWords
+    # O aporte segue aberto com o papel na bolsa
+    contributes_when_listed: bool
+    # Os lançamentos do aporte em caixa: a saída do gestor e a entrada na entidade
+    capital_events: tuple[CashflowEventType, CashflowEventType]
 
     @property
     def assembly_dto(self) -> type[VentureAssemblyDTO]:
@@ -270,6 +275,10 @@ class VentureRules[V: Venture](Protocol):
 
     def payable(self, venture: V, /) -> Decimal:
         """O que a entidade deve e o caixa não cobriu."""
+        ...
+
+    def receivables(self, venture: V, /) -> Decimal:
+        """O que a entidade tem a receber e não está na carteira dela."""
         ...
 
     def issuance_block(self, venture: V, /) -> str | None:

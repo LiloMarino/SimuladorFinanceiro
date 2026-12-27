@@ -14,6 +14,21 @@ export type Trade = components["schemas"]["TradeDTO"];
 export type StockCandle = components["schemas"]["StockPriceHistoryDTO"];
 export type StockDetails = Omit<components["schemas"]["StockDetailsDTO"], "id">;
 
+// Banco
+export type BankRoom = components["schemas"]["BankRoomDTO"];
+export type BankPanel = components["schemas"]["BankPanelDTO"];
+export type BankPlan = components["schemas"]["BankPlanDTO"];
+export type BankProduct = components["schemas"]["BankProduct"];
+export type BankCreditLine = components["schemas"]["BankCreditLine"];
+export type BankHistory = components["schemas"]["BankHistoryDTO"];
+export type BankCapturePreview = components["schemas"]["BankCapturePreviewDTO"];
+export type BankFoundRequest = components["schemas"]["BankFoundRequest"];
+export type BankContributionRequest = components["schemas"]["BankContributionRequest"];
+export type BankContributionResponse = components["schemas"]["BankContributionResponse"];
+export type BankCaptureRequest = components["schemas"]["BankCaptureRequest"];
+export type BankCreditRequest = components["schemas"]["BankCreditRequest"];
+export type BankPayoutRequest = components["schemas"]["BankPayoutRequest"];
+
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];
 export type FundIdentity = components["schemas"]["FundIdentityDTO-Output"];

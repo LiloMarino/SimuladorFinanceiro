@@ -8,7 +8,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
 from functools import partial, wraps
-from typing import TYPE_CHECKING, Any, Concatenate, ParamSpec, TypeVar
+from typing import TYPE_CHECKING, Any, Concatenate, Literal, ParamSpec, TypeVar
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -27,6 +27,20 @@ from backend.core.decorators.transactional_method import (
     on_rollback,
     savepoint,
     unit_of_work,
+)
+from backend.core.dto.bank import (
+    BANK_TICKER_PATTERN,
+    BankCapturePreviewDTO,
+    BankCaptureRequest,
+    BankContributionRequest,
+    BankContributionResponse,
+    BankCreditRequest,
+    BankFoundRequest,
+    BankHistoryDTO,
+    BankPanelDTO,
+    BankPayoutRequest,
+    BankRoomDTO,
+    BankSummaryDTO,
 )
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.budget import BudgetDTO
@@ -241,6 +255,7 @@ from backend.core.entrepreneur import BOT_SELL_SHARE, negative_quarters
 from backend.core.enum import (
     AcademicStep,
     AssetClass,
+    BankProduct,
     CashflowEventType,
     FixedIncomeType,
     FundAssemblyAgenda,
@@ -298,6 +313,7 @@ from backend.core.locked_assets import LOCKED_EXITS, PROPERTY_COST_RATE
 from backend.core.metrics import (
     ENGINE_ACHIEVEMENTS,
     ENGINE_BACKTEST_DAY,
+    ENGINE_BANKS,
     ENGINE_BOTS,
     ENGINE_CONTRIBUTION,
     ENGINE_FIXED_INCOME,
@@ -363,6 +379,8 @@ from backend.features.achievements.evaluator import (
     match_result,
     unlocked_event,
 )
+from backend.features.banks import views as bank_views
+from backend.features.banks.book import Bank, BankBook
 from backend.features.credit.overview import (
     build_overview,
     build_payroll_loan,
@@ -555,6 +573,7 @@ from backend.features.realtime.schemas import (
     ThirteenthSalaryEventDTO,
 )
 from backend.features.simulation.asset_page_feed import AssetPageFeed
+from backend.features.simulation.banks_feed import BanksFeed
 from backend.features.simulation.cash_feed import CashFeed
 from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.derivative_feed import DerivativeFeed
@@ -765,6 +784,7 @@ class Simulation:
         self._day_feed = DayFeed(self)
         self._cash_feed = CashFeed(self)
         self._funds_feed = FundsFeed(self)
+        self._banks_feed = BanksFeed(self)
         self._government_feed = GovernmentFeed(self)
         self._fund_preview_feed = FundPreviewFeed(self)
         self._engine = SimulationEngine(
@@ -879,17 +899,32 @@ class Simulation:
                 investor_pool=InvestorPool(
                     settings.id,
                     self._invested_by_player,
-                    # O PIB em 4 trimestres mais o IPCA em 12 meses
-                    lambda day: (
-                        self._macro.latest(day).growth
-                        + annual_index_rate(IndicatorSeries.IPCA, day)
-                    ),
+                    self._nominal_growth,
                     lambda: selic_income_share(self._engine.current_date),
                 )
                 if settings.fund_investor_pool_enabled
                 else None,
             )
             if settings.funds_enabled
+            else None
+        )
+        # Expansão Banco: os bancos e as ações deles voltam dos registros gravados; o backtest roda sem banco
+        self._banks = (
+            BankBook(
+                settings.id,
+                self._engine,
+                starting_cash=settings.starting_cash,
+                end_date=settings.end_date,
+                participants=self._participants,
+                invested=self._invested_by_player,
+                macro=self._macro.latest,
+                nominal_growth=self._nominal_growth,
+                fund_accounts=lambda: self._funds.client_ids if self._funds else [],
+                fund_operators=self._fund_operators,
+                publish=lambda day, headline: news.publish(settings.id, day, headline),
+                changed=self._banks_feed.mark,
+            )
+            if settings.bank_enabled and backtest is None
             else None
         )
         # A estratégia de cada gestora volta com a carteira dela, antes do primeiro tick
@@ -1044,6 +1079,8 @@ class Simulation:
         if self._funds is not None and (closed := self._funds.closed(order.ticker)):
             what = "quebrou" if closed.broken_on else "foi incorporada"
             raise ConflictError(f"A gestora {what} e a cota deixou o mercado.")
+        if self._banks is not None and self._banks.closed(order.ticker):
+            raise ConflictError("O banco quebrou e a ação deixou o mercado.")
         if (
             order.action is OrderAction.BUY
             and self._funds is not None
@@ -1134,8 +1171,10 @@ class Simulation:
     ) -> None:
         """A compra de renda fixa das rotas dos jogadores e da política do bot, com as mesmas travas de conta e de teto."""
         self._ensure_not_sovereign(client_id)
-        self._engine.fixed_broker.buy(client_id, asset, value)
-        EventManager.flush()
+        # A reserva do volume de um título de banco é gravada junto com a compra
+        with unit_of_work():
+            self._engine.fixed_broker.buy(client_id, asset, value)
+            EventManager.flush()
 
     @synchronized
     def redeem_fixed_income(
@@ -1923,7 +1962,11 @@ class Simulation:
         return government.sovereign_fund().client_id
 
     def _account_route(self, client_id: UUID) -> tuple[tuple[UUID, ...], int] | None:
-        """Quem recebe o tempo real de uma conta de gestora ou do Fundo Soberano; nulo nas demais."""
+        """Quem recebe o tempo real de uma conta de gestora, de banco ou do Fundo Soberano; nulo
+        nas demais."""
+        banks = self._banks
+        if banks is not None and (route := banks.audience_of(client_id)) is not None:
+            return route
         government = self._government
         if government is not None and (
             client_id == government.sovereign_fund().client_id
@@ -1986,16 +2029,26 @@ class Simulation:
             )
         return accounts
 
+    def _ticker_status(
+        self, ticker: str, pattern: str, asset_class: AssetClass
+    ) -> Literal["free", "format", "asset"]:
+        """O que vale para a sigla de qualquer entidade de jogador: o formato dela e as quatro
+        letras livres no catálogo, na partida e nas estatais ainda por nascer."""
+        if re.fullmatch(pattern, ticker) is None:
+            return "format"
+        if repository.venture.letters_taken(ticker, asset_class, self.settings.id) or (
+            self._government is not None and self._government.founding_reserves(ticker)
+        ):
+            return "asset"
+        return "free"
+
     @synchronized
     def check_fund_ticker(self, player: PlayerDTO, ticker: str) -> FundTickerCheckDTO:
         """Confere a sigla de uma gestora sem alterar nada: formato, ativo (as quatro letras), gestora de outro jogador da partida ou livre."""
         book = self._ensure_funds()
-        if re.fullmatch(FUND_TICKER_PATTERN, ticker) is None:
-            return FundTickerCheckDTO(ticker=ticker, status="format", owner_name=None)
-        if repository.fund.letters_taken_by_asset(ticker, self.settings.id) or (
-            self._government is not None and self._government.founding_reserves(ticker)
-        ):
-            return FundTickerCheckDTO(ticker=ticker, status="asset", owner_name=None)
+        status = self._ticker_status(ticker, FUND_TICKER_PATTERN, AssetClass.FUND)
+        if status != "free":
+            return FundTickerCheckDTO(ticker=ticker, status=status, owner_name=None)
         founder_id = book.founder_of(ticker)
         if founder_id is not None and founder_id != player.id:
             return FundTickerCheckDTO(
@@ -2091,6 +2144,120 @@ class Simulation:
             fund.terms.id, last_month_turn(self._engine.current_date)
         )
         return fund_results.fund_returns(fund.terms, fund.distributions, month_ends)
+
+    @synchronized
+    def get_banks(self, player: PlayerDTO) -> BankRoomDTO:
+        book = self._ensure_banks()
+        return BankRoomDTO(
+            banks=[
+                self._bank_summary(book, bank) for bank in book.market.ventures.values()
+            ],
+            minimum_capital=book.minimum_capital,
+            blocked_until=book.founding_blocked_until(player.id),
+        )
+
+    @synchronized
+    def get_bank(self, player: PlayerDTO, bank_id: int) -> BankPanelDTO:
+        return self._bank_panel(self._owned_bank(player, bank_id))
+
+    @synchronized
+    def get_bank_months(self, player: PlayerDTO, bank_id: int) -> BankHistoryDTO:
+        bank = self._owned_bank(player, bank_id)
+        return bank_views.history(repository.bank.months(bank.terms.id))
+
+    @synchronized
+    def preview_bank_capture(
+        self, player: PlayerDTO, bank_id: int, product: BankProduct, rate: Decimal
+    ) -> BankCapturePreviewDTO:
+        bank = self._owned_bank(player, bank_id)
+        return self._ensure_banks().preview_capture(bank, product, rate)
+
+    @synchronized
+    def check_bank_ticker(self, player: PlayerDTO, ticker: str) -> FundTickerCheckDTO:
+        """Confere a sigla de um banco sem alterar nada: formato, ativo (as quatro letras) ou
+        livre."""
+        self._ensure_banks()
+        status = self._ticker_status(ticker, BANK_TICKER_PATTERN, AssetClass.BANK)
+        return FundTickerCheckDTO(ticker=ticker, status=status, owner_name=None)
+
+    @synchronized
+    def found_bank(self, player: PlayerDTO, request: BankFoundRequest) -> BankPanelDTO:
+        self._ensure_not_eliminated(player)
+        book = self._ensure_banks()
+        if self._government is not None and self._government.founding_reserves(
+            request.ticker
+        ):
+            raise ConflictError("As quatro letras deste ticker já são de um ativo")
+        bank = book.found(
+            ticker=request.ticker,
+            name=request.name,
+            founder=player,
+            capital=request.capital,
+        )
+        EventManager.flush()
+        self._notify_banks_update()
+        return self._bank_panel(bank)
+
+    @synchronized
+    def contribute_to_bank(
+        self, player: PlayerDTO, bank_id: int, request: BankContributionRequest
+    ) -> BankContributionResponse:
+        bank = self._managed_bank(player, bank_id)
+        quotas = self._ensure_banks().contribute(
+            bank.ticker, player.client_id, request.cash
+        )
+        EventManager.flush()
+        self._notify_banks_update()
+        return BankContributionResponse(quotas=quotas)
+
+    @synchronized
+    def change_bank_capture(
+        self, player: PlayerDTO, bank_id: int, request: BankCaptureRequest
+    ) -> BankPanelDTO:
+        bank = self._managed_bank(player, bank_id)
+        self._ensure_banks().change_capture(bank, request.capture)
+        return self._bank_changed(bank)
+
+    @synchronized
+    def change_bank_credit(
+        self, player: PlayerDTO, bank_id: int, request: BankCreditRequest
+    ) -> BankPanelDTO:
+        bank = self._managed_bank(player, bank_id)
+        self._ensure_banks().change_credit(
+            bank,
+            grades=request.grades,
+            lines=request.lines,
+            target_basel=request.target_basel,
+            cash_reserve=request.cash_reserve,
+        )
+        return self._bank_changed(bank)
+
+    @synchronized
+    def change_bank_payout(
+        self, player: PlayerDTO, bank_id: int, request: BankPayoutRequest
+    ) -> BankPanelDTO:
+        bank = self._managed_bank(player, bank_id)
+        self._ensure_banks().change_payout(bank, request.payout)
+        return self._bank_changed(bank)
+
+    def _bank_changed(self, bank: Bank) -> BankPanelDTO:
+        self._notify_banks_update()
+        return self._bank_panel(bank)
+
+    def _bank_summary(self, book: BankBook, bank: Bank) -> BankSummaryDTO:
+        owner_id = bank.terms.manager_player_id
+        return bank_views.summary(
+            book,
+            bank,
+            self._nickname_of(owner_id) or "",
+            self._manager_frozen_until(owner_id),
+        )
+
+    def _bank_panel(self, bank: Bank) -> BankPanelDTO:
+        book = self._ensure_banks()
+        return bank_views.panel(
+            book, bank, self._current_date, self._bank_summary(book, bank)
+        )
 
     @synchronized
     def found_fund(
@@ -2566,6 +2733,14 @@ class Simulation:
         self._notify_funds_update()
         return book.summary(fund)
 
+    def _notify_banks_update(self) -> None:
+        """Marca que os bancos mudaram pela ação de um dono; a publicação sai como a das
+        gestoras."""
+        with self.lock:
+            self._banks_feed.mark()
+            if self._sync_depth == 0:
+                self._publish_changed_screens()
+
     def _notify_funds_update(self) -> None:
         """Marca que as páginas das gestoras mudaram: toda mudança de gestora (pregão, negócio
         da cota, oferta, taxas, congelamento) passa por aqui. A publicação sai ao fechar a
@@ -2629,6 +2804,7 @@ class Simulation:
         self._sync_depth += 1
         try:
             self._funds_feed.flush()
+            self._banks_feed.flush()
             self._cash_feed.flush()
             self._fund_preview_feed.flush()
         finally:
@@ -2659,6 +2835,31 @@ class Simulation:
         if self._funds is None:
             raise ConflictError("Esta partida não usa a expansão Gestoras.")
         return self._funds
+
+    def _ensure_banks(self) -> BankBook:
+        if self._banks is None:
+            raise ConflictError("Esta partida não usa a expansão Banco.")
+        return self._banks
+
+    def _managed_bank(self, player: PlayerDTO, bank_id: int) -> Bank:
+        """O banco de `bank_id` para o dono operar. Durante o mandato dele o banco segue no
+        automático, com o último plano, e as alavancas e o aporte voltam depois."""
+        bank = self._owned_bank(player, bank_id)
+        until = self._manager_frozen_until(player.id)
+        if until is not None:
+            raise ConflictError(
+                "O banco segue no automático enquanto o dono governa: você volta a operar "
+                f"nele em {short_date(until + timedelta(days=1))}."
+            )
+        return bank
+
+    def _owned_bank(self, player: PlayerDTO, bank_id: int) -> Bank:
+        """O banco de `bank_id`, que só o dono vê por dentro e opera."""
+        self._ensure_not_eliminated(player)
+        bank = self._ensure_banks().market.by_id(bank_id)
+        if bank.terms.manager_player_id != player.id:
+            raise ForbiddenError("Só o dono vê e opera este banco.")
+        return bank
 
     def _ensure_not_eliminated(self, player: PlayerDTO) -> None:
         """Quem perdeu a assembleia da própria gestora no modo aquisição hostil só assiste."""
@@ -2747,6 +2948,8 @@ class Simulation:
         if self._funds is not None:
             self._funds.on_office(president.id)
             self._notify_funds_update()
+        if self._banks is not None:
+            self._notify_banks_update()
         self._strategies.set_mode(
             StrategyAccount.of_player(president),
             None,
@@ -2764,6 +2967,8 @@ class Simulation:
         if self._funds is not None:
             self._funds.on_leave_office(president.id)
             self._notify_funds_update()
+        if self._banks is not None:
+            self._notify_banks_update()
 
     def _presidential_pay(
         self, player: PlayerDTO, multiple: Decimal, day: date
@@ -3317,13 +3522,22 @@ class Simulation:
 
     @synchronized
     def get_fixed_offers(self, client_id: UUID) -> list[FixedIncomeOfferDTO]:
-        """As ofertas do catálogo público e, para o Bancário, os CDBs da casa dele."""
+        """As ofertas do catálogo público, os títulos dos bancos da sala e, para o Bancário, os
+        CDBs da casa dele."""
         market = self._engine.fixed_income_market
         return [
             self.offer_of(a)
             for a in [*self.get_fixed_assets(), *market.get_house_assets(client_id)]
             if a.investment_type is not FixedIncomeType.TESOURO_DIRETO
-        ]
+        ] + self.get_bank_offers()
+
+    @synchronized
+    def get_bank_assets(self) -> list[FixedIncomeAssetDTO]:
+        return [] if self._banks is None else self._banks.offered_assets()
+
+    @synchronized
+    def get_bank_offers(self) -> list[FixedIncomeOfferDTO]:
+        return [self.offer_of(asset) for asset in self.get_bank_assets()]
 
     @synchronized
     def get_fixed_offer(
@@ -3345,12 +3559,15 @@ class Simulation:
             ),
             self.settings,
         )
+        bank = self._banks.offer_terms(asset) if self._banks else None
         # O selo da profissão marca o CDB da casa, que o jogador só recebe pela profissão dele
         return dto.model_copy(
             update={
                 "profession_offer": self._engine.fixed_income_market.is_house_asset(
                     str(asset.asset_uuid)
-                )
+                ),
+                "bank_id": bank[0] if bank else None,
+                "available": bank[1] if bank else None,
             }
         )
 
@@ -3375,6 +3592,9 @@ class Simulation:
             max_amount = min(cash, max(asset.player_cap - applied, Decimal(0)))
         if asset.offered_until is not None and self._current_date > asset.offered_until:
             max_amount = Decimal(0)
+        bank = self._banks.offer_terms(asset) if self._banks else None
+        if bank is not None:
+            max_amount = min(max_amount, bank[1])
         return build_quote(
             project(asset, amount, self._current_date, self._tax_policy()),
             self.settings,
@@ -3527,6 +3747,13 @@ class Simulation:
             )
         ]
 
+    def _nominal_growth(self, day: date) -> Decimal:
+        """O PIB em 4 trimestres mais o IPCA em 12 meses, em fração ao ano: o ritmo em que o
+        dinheiro de fora da sala cresce."""
+        return self._macro.latest(day).growth + annual_index_rate(
+            IndicatorSeries.IPCA, day
+        )
+
     def _invested_by_player(self) -> dict[int, Decimal]:
         """O aportado de cada pessoa e bot da partida: o capital inicial mais o que recebeu depois."""
         return {
@@ -3637,6 +3864,9 @@ class Simulation:
         if self._funds is not None:
             with metrics.measure("engine", ENGINE_FUNDS):
                 self._funds.on_open(self._current_date)
+        if self._banks is not None:
+            with metrics.measure("engine", ENGINE_BANKS):
+                self._banks.on_open(self._current_date)
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 self._government.open_state_market(self._current_date)
@@ -3684,7 +3914,11 @@ class Simulation:
             with metrics.measure("engine", ENGINE_FUNDS):
                 fund_candles = self._funds.on_close(self._current_date)
             self._advance_eliminations(players)
-        created_candles = list(fund_candles)
+        bank_candles: list[CandleDTO] = []
+        if self._banks is not None:
+            with metrics.measure("engine", ENGINE_BANKS):
+                bank_candles = self._banks.on_close(self._current_date)
+        created_candles = [*fund_candles, *bank_candles]
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 created_candles += self._government.close_state_market(
@@ -3721,13 +3955,17 @@ class Simulation:
                 "simulation_update",
                 SimulationTickUpdateEventDTO(current_date=self._current_date).to_json(),
             )
-            # As cotas listadas andam junto das ações; as estatais seguem só no evento do ativo
+            # As cotas e as ações de banco listadas andam junto das ações; as estatais seguem só no evento do ativo
             notify(
                 "stocks_update",
-                StocksUpdateEventDTO(stocks=[*stocks, *fund_candles]).to_json(),
+                StocksUpdateEventDTO(
+                    stocks=[*stocks, *fund_candles, *bank_candles]
+                ).to_json(),
             )
             if self._funds is not None:
                 self._funds_feed.mark()
+            if self._banks is not None:
+                self._banks_feed.mark()
             self._fund_preview_feed.day_passed()
             self._cash_feed.day_passed()
             self._day_feed.publish(month_changed=month_changed)
@@ -3836,12 +4074,21 @@ class Simulation:
         else:
             self._last_standing = len(active) <= 1
 
+    def _fund_operators(self, client_id: UUID) -> list[int]:
+        """Quem opera a gestora dona da conta; vazio quando a conta não é de gestora."""
+        fund = self._funds.of_client(client_id) if self._funds else None
+        return self._funds.operators(fund) if self._funds and fund else []
+
     def _account_owners(self, client_id: UUID) -> frozenset[int] | None:
         """Os user_ids donos da conta `client_id`: quem opera a gestora para a conta de uma gestora, o próprio jogador para a pessoal."""
         if self._funds is not None:
             fund = self._funds.of_client(client_id)
             if fund is not None:
                 return frozenset(self._funds.operators(fund))
+        if self._banks is not None:
+            bank = self._banks.of_client(client_id)
+            if bank is not None:
+                return frozenset({bank.terms.manager_player_id})
         player = UserManager.get_player(client_id)
         return frozenset({player.id}) if player is not None else None
 
@@ -6068,6 +6315,9 @@ class Simulation:
         quotes.extend(
             quote_of(candle, fund=True) for candle in self._listed_fund_candles()
         )
+        quotes.extend(
+            quote_of(candle, fund=False) for candle in self._listed_bank_candles()
+        )
         return quotes
 
     def _listed_fund_candles(self) -> list[CandleDTO]:
@@ -6076,11 +6326,20 @@ class Simulation:
             return []
         return self._funds.listed_candles(self._current_date)
 
+    def _listed_bank_candles(self) -> list[CandleDTO]:
+        """A última vela de cada ação de banco listada."""
+        if self._banks is None:
+            return []
+        return self._banks.listed_candles(self._current_date)
+
     @synchronized
     def get_stock_details(self, ticker: str) -> StockDetailsDTO | None:
         fund = self._funds.find(ticker) if self._funds is not None else None
         # A cota só existe para a partida depois que a gestora abre a oferta
         if fund is not None and not fund.listed:
+            return None
+        bank = self._banks.market.find(ticker) if self._banks is not None else None
+        if bank is not None and not bank.listed:
             return None
         # A cota da gestora encerrada leva à página de consulta dela
         closed = self._funds.closed(ticker) if self._funds is not None else None
@@ -6091,9 +6350,17 @@ class Simulation:
         if details is None:
             return None
         # A cota no pregão da estreia ainda não tem vela salva: o preço é o da vela plana do motor
-        if fund is not None and not details.history:
+        if (fund is not None or bank is not None) and not details.history:
             listed = next(
-                (c for c in self._listed_fund_candles() if c.ticker == ticker), None
+                (
+                    c
+                    for c in [
+                        *self._listed_fund_candles(),
+                        *self._listed_bank_candles(),
+                    ]
+                    if c.ticker == ticker
+                ),
+                None,
             )
             if listed is not None:
                 details = details.model_copy(update=listed.model_dump())

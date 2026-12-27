@@ -61,6 +61,9 @@ class FakeSimulation:
     def get_fixed_assets(self) -> list[Any]:
         return [SimpleNamespace(asset_uuid=self.asset_id)]
 
+    def get_bank_assets(self) -> list[Any]:
+        return []
+
     def offer_of(self, _asset: Any) -> Payload:
         self.offer_calls += 1
         return Payload({"rate": "0.1"})

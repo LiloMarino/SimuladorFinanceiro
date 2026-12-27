@@ -8,6 +8,7 @@ import { DailyLiquidityBadge } from "@/shared/components/daily-liquidity-badge";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { useEconomicIndicators } from "@/shared/hooks/queries/useEconomicIndicators";
+import { BASEL } from "@/shared/lib/bank-metrics";
 import {
   displayDate,
   displayMoney,
@@ -16,7 +17,7 @@ import {
   displayRateLabel,
   parseLocalDate,
 } from "@/shared/lib/utils/display";
-import type { FixedIncomeOffer, PortfolioState } from "@/types";
+import type { BankRoom, FixedIncomeOffer, PortfolioState } from "@/types";
 import { breakEvenDollarRise } from "../lib/carry";
 import { displayCap, isDollarAccount, isRareOffer } from "../lib/daily-liquidity";
 import { BREAK_EVEN, DOLLAR_ACCOUNT_TAX, FED_RATE } from "../lib/dollar-account-metrics";
@@ -33,10 +34,12 @@ type OfferRowProps = {
   /** A maior taxa equivalente das linhas visíveis: dá o comprimento da barra */
   topRate: number;
   today: string | undefined;
+  /** O banco da sala que emite o título; ausente nos do catálogo */
+  bank?: BankRoom["banks"][number] | undefined;
 };
 
 /** Linha de uma oferta do mês. */
-export function OfferRow({ offer, position, showApplied, showRate, topRate, today }: OfferRowProps) {
+export function OfferRow({ offer, position, showApplied, showRate, topRate, today, bank }: OfferRowProps) {
   return (
     <OfferRowShell offer={offer}>
       <TableCell wrap>
@@ -54,6 +57,17 @@ export function OfferRow({ offer, position, showApplied, showRate, topRate, toda
           <span className="max-w-[300px] text-xs text-muted-foreground">
             {INVESTMENT_TYPE_LABELS[offer.investment_type]} · {offer.issuer}
           </span>
+          {offer.available !== null && (
+            <span className="max-w-[300px] text-xs text-muted-foreground">
+              {bank && (
+                <>
+                  Basileia do banco {bank.basel === null ? "sem crédito" : BASEL.format(bank.basel)}{" "}
+                  <MetricHint metric={BASEL} /> ·{" "}
+                </>
+              )}
+              restam {displayMoney(offer.available)}
+            </span>
+          )}
           {isRareOffer(offer) && offer.offered_until && offer.player_cap && (
             <span className="max-w-[300px] text-xs font-medium text-warning">
               oferta do catálogo de {displayMonthName(offer.offered_until)} · até {displayCap(offer.player_cap)} por
@@ -96,7 +110,13 @@ export function OfferRow({ offer, position, showApplied, showRate, topRate, toda
 }
 
 /** Linha de uma oferta permanente (CDB de 100% do CDI ou conta em dólar), do grupo "Sempre disponíveis". */
-export function PinnedOfferRow({ offer, position, showApplied, showRate, topRate }: Omit<OfferRowProps, "today">) {
+export function PinnedOfferRow({
+  offer,
+  position,
+  showApplied,
+  showRate,
+  topRate,
+}: Omit<OfferRowProps, "today" | "bank">) {
   const { data: indicators } = useEconomicIndicators();
   const dollar = isDollarAccount(offer);
   // A conta em dólar leva o nome do tipo: o emissor não faz parte do título da linha

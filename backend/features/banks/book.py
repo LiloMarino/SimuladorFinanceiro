@@ -1,0 +1,975 @@
+"""Os bancos da partida: o que é deles sobre o `VentureMarket`, que toca o PL do dia, o
+formador de mercado, a oferta, a emissão, a recompra e a vela da ação."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Generator, Mapping, Sequence
+from contextlib import contextmanager
+from dataclasses import replace
+from datetime import date
+from decimal import ROUND_DOWN, Decimal
+from typing import TYPE_CHECKING
+from uuid import UUID, uuid4
+
+from backend.core import repository
+from backend.core.dates import add_months
+from backend.core.decorators.transactional_method import unit_of_work
+from backend.core.dto.bank import (
+    BANK_TICKER_PATTERN,
+    BankCaptureDTO,
+    BankCapturePreviewDTO,
+    BankDTO,
+    BankIssuanceDTO,
+    BankMarketDTO,
+    BankMonthDTO,
+    BankPlanDTO,
+    BankStateDTO,
+)
+from backend.core.dto.candle import CandleDTO
+from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
+from backend.core.dto.player import PlayerDTO
+from backend.core.dto.venture import FundAssemblyBlock, VentureAssemblyDTO
+from backend.core.enum import (
+    AssetClass,
+    BankCreditLine,
+    BankProduct,
+    CashflowEventType,
+    CreditGrade,
+    FundAssemblyAgenda,
+    IndicatorSeries,
+    OrderAction,
+    PlayerKind,
+    RateIndexType,
+)
+from backend.core.exceptions.http_exceptions import (
+    ConflictError,
+    UnprocessableEntityError,
+)
+from backend.core.indicators import annual_index_rate
+from backend.core.money import CENT
+from backend.core.utils import format_money, format_quantity, subtract_business_days
+from backend.features.banks import headlines
+from backend.features.banks.balance import BankBalance, Cell
+from backend.features.banks.day import (
+    Rates,
+    accrue_day,
+    close_month,
+    credit_wish,
+    default_multipliers,
+    deposit,
+    deposits_of,
+    lend,
+    payout_amount,
+)
+from backend.features.banks.market import (
+    DepositOffer,
+    deposit_flows,
+    deposit_targets,
+    share_credit,
+)
+from backend.features.banks.rules import (
+    BACKING_LINE,
+    BASEL_MINIMUM,
+    DEFAULT_CASH_RESERVE,
+    DEFAULT_GRADE_SPLIT,
+    DEFAULT_LINE_SPLIT,
+    DEFAULT_PAYOUT,
+    DEFAULT_TARGET_BASEL,
+    GRADES,
+    MIN_CAPITAL_SHARE,
+    PRODUCTS,
+    SESSIONS_PER_MONTH,
+)
+from backend.features.fixed_income.accrual import index_daily_rate_on
+from backend.features.fixed_income.factory import DAILY_LIQUIDITY_MATURITY_AFTER_END
+from backend.features.notifications.news import Headline
+from backend.features.ventures.assembly import block_message
+from backend.features.ventures.founding import FIRST_NAV
+from backend.features.ventures.market import VentureMarket
+from backend.features.ventures.payout import PER_QUOTA_STEP
+from backend.features.ventures.room_money import (
+    STORED,
+    count_contributions,
+    grow_for_month,
+)
+from backend.features.ventures.rules import (
+    AgendaRules,
+    AssemblyStore,
+    LeftoverClaim,
+    Noun,
+    QuotaGrant,
+    VentureHeadlines,
+    VentureWords,
+)
+from backend.features.ventures.venture import Venture
+
+if TYPE_CHECKING:
+    from backend.features.economy.growth import MacroMonth
+    from backend.features.simulation.simulation_engine import SimulationEngine
+
+WORDS = VentureWords(
+    venture=Noun("banco", feminine=False),
+    manager=Noun("dono", feminine=False),
+    quota="ação",
+    quotas="ações",
+)
+
+type Bank = Venture[BankDTO, VentureAssemblyDTO]
+
+
+def default_plan() -> BankPlanDTO:
+    """O plano de um banco novo: nenhum título à venda até o dono ligar a captação."""
+    return BankPlanDTO(
+        capture={
+            product: BankCaptureDTO(
+                enabled=False, rate=rules.rate_midpoint, monthly_volume=Decimal(0)
+            )
+            for product, rules in PRODUCTS.items()
+        },
+        grades=dict(DEFAULT_GRADE_SPLIT),
+        lines=dict(DEFAULT_LINE_SPLIT),
+        target_basel=DEFAULT_TARGET_BASEL,
+        cash_reserve=DEFAULT_CASH_RESERVE,
+        payout=DEFAULT_PAYOUT,
+    )
+
+
+def _ensure_rate(product: BankProduct, rate: Decimal) -> None:
+    """A taxa de um título cabe no teto dele."""
+    rules = PRODUCTS[product]
+    if rate > rules.rate_cap:
+        raise UnprocessableEntityError(
+            f"A taxa de {rules.investment_type.value} vai até "
+            f"{format_quantity(rules.rate_cap * 100)}% do CDI"
+        )
+
+
+class BankBook:
+    """Os bancos dos jogadores. A ação negocia pelo patrimônio por ação, e o ativo e o
+    passivo que não passam pela carteira (crédito, depósitos e títulos) entram no balanço da
+    conta pelo que o banco tem a receber e a pagar."""
+
+    kind = PlayerKind.BANK
+    asset_class = AssetClass.BANK
+    words = WORDS
+    assembly_dto = VentureAssemblyDTO
+    contributes_when_listed = True
+    capital_events: tuple[CashflowEventType, CashflowEventType] = (
+        CashflowEventType.BANK_CAPITAL_OUT,
+        CashflowEventType.BANK_CAPITAL_IN,
+    )
+
+    def __init__(
+        self,
+        simulation_id: int,
+        engine: SimulationEngine,
+        *,
+        starting_cash: Decimal,
+        end_date: date,
+        participants: Callable[[], list[PlayerDTO]],
+        invested: Callable[[], Mapping[int, Decimal]],
+        macro: Callable[[date], MacroMonth],
+        nominal_growth: Callable[[date], Decimal],
+        fund_accounts: Callable[[], list[UUID]],
+        fund_operators: Callable[[UUID], list[int]],
+        publish: Callable[[date, Headline], None] | None = None,
+        changed: Callable[[], None] | None = None,
+    ) -> None:
+        self._simulation_id = simulation_id
+        self._engine = engine
+        self._starting_cash = starting_cash
+        self._end_date = end_date
+        # O aportado de cada pessoa e bot, que dá o tamanho do mercado do público
+        self._invested = invested
+        self._macro = macro
+        # O PIB em 4 trimestres mais o IPCA em 12 meses, em fração ao ano
+        self._nominal_growth = nominal_growth
+        self._fund_accounts = fund_accounts
+        # Quem opera a gestora dona da conta; vazio quando a conta não é de gestora
+        self._fund_operators = fund_operators
+        self._participants = participants
+        # Avisa que um título foi comprado ou pago
+        self._changed = changed
+        # O balanço sem o caixa de cada banco, com o estado de que ele saiu
+        self._positions: dict[int, tuple[BankStateDTO, BankBalance]] = {}
+        # O que o pregão mudou e vai ao banco de dados no fim dele, pelo id
+        self._unsaved_issuances: dict[int, BankIssuanceDTO] = {}
+        # Os bancos a gravar no fim do fechamento; nulo fora dele, quando a gravação é na hora
+        self._unsaved_banks: dict[int, Bank] | None = None
+        engine.fixed_broker.issuer = self
+        self.market: VentureMarket[Bank] = VentureMarket(
+            simulation_id, engine, self, participants, publish
+        )
+        after = self.market.resume_date()
+        repository.bank.drop_months_from(simulation_id, after)
+        repository.bank.drop_issuances_from(simulation_id, after)
+        self.public = repository.bank.market(simulation_id) or BankMarketDTO()
+        # Todas as emissões da partida, pelo id do título: o encerrado segue na carteira de quem comprou
+        self._issuances = {
+            str(issuance.asset.asset_uuid): issuance
+            for issuance in repository.bank.issuances(simulation_id)
+        }
+        for terms in repository.bank.of_simulation(simulation_id):
+            if terms.broken_on is not None:
+                self.market.retire(terms)
+                continue
+            self._load(terms)
+
+    # =========================
+    # Consultas
+    # =========================
+
+    @property
+    def client_ids(self) -> list[UUID]:
+        return self.market.client_ids
+
+    @property
+    def minimum_capital(self) -> Decimal:
+        """O capital mínimo para fundar: uma parte do caixa inicial da sala, e pelo menos uma ação."""
+        return max(MIN_CAPITAL_SHARE * self._starting_cash, FIRST_NAV)
+
+    def audience_of(self, client_id: UUID) -> tuple[tuple[UUID, ...], int] | None:
+        """A conta de um banco é do negócio dele, e não a carteira de alguém: o dono a
+        acompanha pelo painel, e o caixa dela não tem destinatário; nulo nas demais contas."""
+        bank = self.market.of_client(client_id)
+        return None if bank is None else ((), bank.terms.id)
+
+    def of_client(self, client_id: UUID) -> Bank | None:
+        return self.market.of_client(client_id)
+
+    def closed(self, ticker: str) -> BankDTO | None:
+        """O banco que quebrou e tinha este ticker."""
+        return next(
+            (
+                terms
+                for terms in self.market.closed.values()
+                if isinstance(terms, BankDTO) and terms.ticker == ticker
+            ),
+            None,
+        )
+
+    def listed_candles(self, today: date) -> list[CandleDTO]:
+        return self.market.listed_candles(today)
+
+    def balance(self, bank: Bank) -> BankBalance:
+        """O balanço de agora, com o caixa que as ordens de recompra seguram."""
+        client_id = bank.account.client_id
+        held = self._engine.broker.reserved_cash_of(client_id)
+        return replace(
+            self._position(bank),
+            cash=self._engine.get_cash(client_id) + held,
+            held=held,
+        )
+
+    def _position(self, bank: Bank) -> BankBalance:
+        """O balanço sem o caixa, montado uma vez a cada estado do banco."""
+        state = bank.terms.state
+        cached = self._positions.get(bank.terms.id)
+        if cached is None or cached[0] is not state:
+            cached = (state, BankBalance.of(Decimal(0), state))
+            self._positions[bank.terms.id] = cached
+        return cached[1]
+
+    def founding_blocked_until(self, player_id: int) -> date | None:
+        return self.market.founding.blocked_until(player_id, self._engine.current_date)
+
+    def multipliers(self, today: date) -> dict[CreditGrade, Decimal]:
+        """Quantas vezes o calote normal de cada nota vale na economia de `today`."""
+        macro = self._macro(today)
+        return default_multipliers(macro.unemployment, macro.growth)
+
+    def credit_outstanding(self) -> dict[Cell, Decimal]:
+        """O crédito que o público deve a todos os bancos, por célula, atrasado incluído."""
+        outstanding: dict[Cell, Decimal] = {}
+        for bank in self.market.ventures.values():
+            for cell in bank.terms.state.cells:
+                key = (cell.line, cell.grade)
+                outstanding[key] = (
+                    outstanding.get(key, Decimal(0))
+                    + cell.current
+                    + sum(cell.overdue, Decimal(0))
+                )
+        return outstanding
+
+    def open_issuance(self, bank: Bank, product: BankProduct) -> BankIssuanceDTO | None:
+        """A emissão do título que está à venda."""
+        return next(
+            (
+                issuance
+                for issuance in self._issuances.values()
+                if issuance.bank_id == bank.terms.id
+                and issuance.product is product
+                and issuance.closed_on is None
+            ),
+            None,
+        )
+
+    def held(self, bank: Bank) -> dict[BankProduct, Decimal]:
+        """O que os títulos do banco em carteira de jogador e de gestora valem hoje."""
+        accounts = [
+            *(player.client_id for player in self._participants()),
+            *self._fund_accounts(),
+        ]
+        held: dict[BankProduct, Decimal] = {}
+        for client_id in accounts:
+            positions = self._engine.fixed_broker.get_fixed_positions(client_id)
+            for asset_uuid, position in positions.items():
+                issuance = self._issuances.get(str(asset_uuid))
+                if issuance is not None and issuance.bank_id == bank.terms.id:
+                    held[issuance.product] = (
+                        held.get(issuance.product, Decimal(0)) + position.current_value
+                    )
+        return held
+
+    def outstanding(self, bank: Bank, product: BankProduct) -> Decimal:
+        """O que o banco deve num título, ao público e a quem o tem em carteira."""
+        public = deposits_of(bank.terms.state).get(product)
+        owed = public.balance if public else Decimal(0)
+        return owed + self.held(bank).get(product, Decimal(0))
+
+    def available(self, bank: Bank, product: BankProduct) -> Decimal:
+        """Quanto ainda se pode aplicar no título: o que sobra da emissão e, na LCI e na LCA, só
+        até o crédito que as lastreia."""
+        issuance = self.open_issuance(bank, product)
+        if issuance is None:
+            return Decimal(0)
+        available = issuance.volume - issuance.sold
+        line = BACKING_LINE.get(product)
+        if line is not None:
+            backing = sum(
+                (
+                    cell.current + sum(cell.overdue, Decimal(0))
+                    for cell in bank.terms.state.cells
+                    if cell.line is line
+                ),
+                Decimal(0),
+            )
+            available = min(available, backing - self.outstanding(bank, product))
+        return max(Decimal(0), available).quantize(CENT, ROUND_DOWN)
+
+    # =========================
+    # Venda dos títulos a jogadores
+    # =========================
+
+    def offered_assets(self) -> list[FixedIncomeAssetDTO]:
+        """Os títulos de banco à venda, fora do catálogo do mercado: não entram no piso do juro
+        do crédito nem nas estratégias automáticas."""
+        return [
+            issuance.asset
+            for bank in self.market.ventures.values()
+            for product in PRODUCTS
+            if (issuance := self.open_issuance(bank, product)) is not None
+        ]
+
+    def offer_terms(self, asset: FixedIncomeAssetDTO) -> tuple[int, Decimal] | None:
+        """O banco emissor e quanto ainda cabe no título; nulo no que não é de banco."""
+        issuance = self._issuances.get(str(asset.asset_uuid))
+        if issuance is None:
+            return None
+        bank = self.market.find_by_id(issuance.bank_id)
+        if bank is None or issuance.closed_on is not None:
+            return issuance.bank_id, Decimal(0)
+        return issuance.bank_id, self.available(bank, issuance.product)
+
+    def issues(self, asset: FixedIncomeAssetDTO) -> bool:
+        return str(asset.asset_uuid) in self._issuances
+
+    def on_sale(
+        self, client_id: UUID, asset: FixedIncomeAssetDTO, value: Decimal
+    ) -> None:
+        issuance = self._issuances.get(str(asset.asset_uuid))
+        if issuance is None:
+            return
+        bank = self.market.find_by_id(issuance.bank_id)
+        if bank is None or issuance.closed_on is not None:
+            raise ConflictError("Essa emissão saiu da venda. Escolha a oferta atual.")
+        if bank.terms.manager_player_id in self._fund_operators(client_id):
+            raise ConflictError("A gestora não aplica no banco de quem a gere.")
+        left = issuance.volume - issuance.sold
+        if left <= 0:
+            raise UnprocessableEntityError("Essa emissão esgotou.")
+        if value > left:
+            raise UnprocessableEntityError(
+                f"Restam {format_money(left)} nesta emissão."
+            )
+        available = self.available(bank, issuance.product)
+        if value > available:
+            raise UnprocessableEntityError(
+                f"O banco só tem lastro para mais {format_money(available)} neste título."
+            )
+        with unit_of_work():
+            if not repository.bank.sell_issuance(issuance.id, value):
+                raise UnprocessableEntityError("Essa emissão esgotou.")
+            self._issuances[str(asset.asset_uuid)] = issuance.model_copy(
+                update={"sold": issuance.sold + value}
+            )
+            self._engine.move_bank_cash(
+                bank.account.client_id, value, CashflowEventType.BANK_DEPOSIT_RECEIVED
+            )
+            self._recognize(bank, value)
+        self._notify_change()
+
+    def on_repayment(self, asset: FixedIncomeAssetDTO, gross: Decimal) -> None:
+        issuance = self._issuances.get(str(asset.asset_uuid))
+        if issuance is None:
+            return
+        bank = self.market.find_by_id(issuance.bank_id)
+        if bank is None:
+            return
+        self._engine.move_bank_cash(
+            bank.account.client_id, -gross, CashflowEventType.BANK_DEPOSIT_PAID
+        )
+        self._recognize(bank, -gross)
+        self._notify_change()
+
+    def _notify_change(self) -> None:
+        if self._changed is not None:
+            self._changed()
+
+    def _recognize(self, bank: Bank, delta: Decimal) -> None:
+        """A dívida com quem tem o título anda com o dinheiro, e os juros entram no fim do
+        pregão."""
+        state = bank.terms.state
+        securities = (state.securities + delta).quantize(STORED)
+        self._set_state(bank, state.model_copy(update={"securities": securities}))
+        self.market.save(bank)
+
+    def _accrue_securities(self, bank: Bank) -> None:
+        """O que os títulos em carteira renderam desde a última conta vira dívida e despesa."""
+        state = bank.terms.state
+        value = sum(self.held(bank).values(), Decimal(0)).quantize(STORED)
+        earned = value - state.securities
+        if not earned:
+            return
+        month = state.month.model_copy(
+            update={"securities_interest": state.month.securities_interest + earned}
+        )
+        self._set_state(
+            bank, state.model_copy(update={"securities": value, "month": month})
+        )
+
+    # =========================
+    # Fundação e aporte
+    # =========================
+
+    def found(
+        self, *, ticker: str, name: str, founder: PlayerDTO, capital: Decimal
+    ) -> Bank:
+        """Funda o banco com o capital do dono numa operação só: toda recusa vem antes de o
+        primeiro registro nascer."""
+        if not re.fullmatch(BANK_TICKER_PATTERN, ticker):
+            raise UnprocessableEntityError("O ticker de um banco é quatro letras e o 3")
+        if any(
+            bank.terms.manager_player_id == founder.id
+            for bank in self.market.ventures.values()
+        ):
+            raise ConflictError("Você já tem um banco")
+        today = self._engine.current_date
+        until = self.founding_blocked_until(founder.id)
+        if until is not None:
+            raise ConflictError(f"Você só pode fundar outro banco em {until:%d/%m/%Y}")
+        if capital < self.minimum_capital:
+            raise UnprocessableEntityError(
+                f"O capital mínimo de um banco é {format_money(self.minimum_capital)}"
+            )
+        if self._engine.get_cash(founder.client_id) < capital:
+            raise UnprocessableEntityError("Caixa insuficiente para integralizar")
+
+        with unit_of_work():
+            stock = self.market.founding.claim_stock(ticker, name)
+            terms = repository.bank.create(
+                simulation_id=self._simulation_id,
+                stock=stock,
+                client_id=uuid4(),
+                founder_player_id=founder.id,
+                manager_since=today,
+                plan=default_plan(),
+                state=BankStateDTO(),
+            )
+            bank = self._load(terms)
+            self.market.founding.contribute(bank, founder.client_id, capital, {})
+        return bank
+
+    def contribute(self, ticker: str, manager: UUID, cash: Decimal) -> Decimal:
+        """O aporte em caixa do dono, a qualquer momento; devolve as ações emitidas a ele."""
+        return self.market.founding.contribute(
+            self.market.get(ticker), manager, cash, {}
+        )
+
+    # =========================
+    # Plano do dono
+    # =========================
+
+    def change_capture(
+        self, bank: Bank, capture: Mapping[BankProduct, BankCaptureDTO]
+    ) -> None:
+        """A captação nova vale a partir do próximo pregão, com emissão nova."""
+        if set(capture) != set(PRODUCTS):
+            raise UnprocessableEntityError("Informe a captação dos quatro títulos")
+        for product, choice in capture.items():
+            _ensure_rate(product, choice.rate)
+        if dict(capture) != bank.terms.plan.capture:
+            self._change_plan(bank, {"capture": dict(capture)}, capture_changed=True)
+
+    def preview_capture(
+        self, bank: Bank, product: BankProduct, rate: Decimal
+    ) -> BankCapturePreviewDTO:
+        """O que a taxa `rate` traria do público a este título em um mês de pregões, com os
+        outros bancos como estão hoje e sem o teto do volume do plano."""
+        _ensure_rate(product, rate)
+        banks = list(self.market.ventures.values())
+        index = banks.index(bank)
+        offers = [self._deposit_offer(other, product) for other in banks]
+        held = offers[index].balance
+        offers[index] = DepositOffer(rate=rate, balance=held, room=Decimal("Infinity"))
+        total = self.public.total
+        target = deposit_targets(total, product, offers)[index]
+        for _ in range(SESSIONS_PER_MONTH):
+            flow = deposit_flows(total, product, offers)[index]
+            offers[index] = replace(offers[index], balance=offers[index].balance + flow)
+        return BankCapturePreviewDTO(
+            target=target.quantize(CENT, ROUND_DOWN),
+            held=held,
+            first_month=offers[index].balance - held,
+        )
+
+    def change_credit(
+        self,
+        bank: Bank,
+        *,
+        grades: Mapping[CreditGrade, Decimal],
+        lines: Mapping[BankCreditLine, Decimal],
+        target_basel: Decimal,
+        cash_reserve: Decimal,
+    ) -> None:
+        if not set(grades) <= set(GRADES):
+            raise UnprocessableEntityError("Não há crédito para quem tem a nota D")
+        if sum(grades.values()) != 1:
+            raise UnprocessableEntityError(
+                "A divisão entre as notas precisa somar 100%"
+            )
+        if sum(lines.values()) != 1:
+            raise UnprocessableEntityError(
+                "A divisão entre as linhas precisa somar 100%"
+            )
+        if target_basel < BASEL_MINIMUM:
+            raise UnprocessableEntityError(
+                f"A Basileia mirada começa em {format_quantity(BASEL_MINIMUM * 100)}%"
+            )
+        self._change_plan(
+            bank,
+            {
+                "grades": dict(grades),
+                "lines": dict(lines),
+                "target_basel": target_basel,
+                "cash_reserve": cash_reserve,
+            },
+        )
+
+    def change_payout(self, bank: Bank, payout: Decimal) -> None:
+        self._change_plan(bank, {"payout": payout})
+
+    def _change_plan(
+        self,
+        bank: Bank,
+        changes: Mapping[str, object],
+        capture_changed: bool = False,
+    ) -> None:
+        bank.terms = bank.terms.model_copy(
+            update={
+                "plan": bank.terms.plan.model_copy(update=dict(changes)),
+                "capture_changed": capture_changed or bank.terms.capture_changed,
+            }
+        )
+        self.market.save(bank)
+
+    # =========================
+    # Pregão
+    # =========================
+
+    def on_open(self, today: date) -> None:
+        """A virada do mês fecha o anterior, e a captação nova entra à venda antes de o PL do
+        dia ser calculado."""
+        turned = subtract_business_days(today, 1).month != today.month
+        if turned:
+            total = grow_for_month(self.public.total, self._nominal_growth(today))
+            self.public = self.public.model_copy(update={"total": total})
+        for bank in self.market.ventures.values():
+            if turned:
+                self._close_month(bank, today)
+            if turned or bank.terms.capture_changed:
+                self._issue(bank, today, turned)
+            self._apply_daily_rate(bank)
+            self.market.open_day(bank, today)
+
+    def on_close(self, today: date) -> list[CandleDTO]:
+        """Roda o dia dos bancos, fecha o pregão das ações listadas e grava tudo; devolve as
+        velas do dia."""
+        # A quebra é decidida antes de tudo: o quebrado não conclui votação hoje
+        self.market.bankruptcy.close_broken(today)
+        candles: list[CandleDTO] = []
+        with self._writing_once():
+            self._run_day(today)
+            leftovers = self.market.issuance.leftover_purchases(today)
+            for bank in self.market.ventures.values():
+                if bank.nav is not None and bank.listed:
+                    self.market.issuance.buy_leftover(
+                        bank, leftovers.get(bank.ticker, QuotaGrant(Decimal(0)))
+                    )
+                    candles.append(self.market.close_day(bank, bank.nav, today))
+                    self.market.end_day(bank, today)
+                self.market.save(bank)
+        repository.bank.save_market(self._simulation_id, self.public)
+        return candles
+
+    @contextmanager
+    def _writing_once(self) -> Generator[None]:
+        """Junta numa escrita só, no fim, o que o bloco muda nos bancos e o que o pregão
+        mudou nas emissões."""
+        banks = self._unsaved_banks = {}
+        try:
+            yield
+            repository.bank.save(
+                [bank.terms for bank in banks.values()],
+                list(self._unsaved_issuances.values()),
+            )
+            self._unsaved_issuances.clear()
+        finally:
+            self._unsaved_banks = None
+
+    def _count_contributions(self) -> None:
+        new, counted = count_contributions(self.public.counted, self._invested())
+        self.public = BankMarketDTO(total=self.public.total + new, counted=counted)
+
+    def _run_day(self, today: date) -> None:
+        """Os juros, o calote e a amortização de cada banco e, depois, a captação e o crédito,
+        que os bancos disputam no mesmo mercado."""
+        self._count_contributions()
+        banks = list(self.market.ventures.values())
+        if not banks:
+            return
+        previous = subtract_business_days(today, 1)
+        rates = Rates(
+            selic=annual_index_rate(IndicatorSeries.SELIC, previous),
+            selic_day=index_daily_rate_on(RateIndexType.SELIC, previous) or Decimal(0),
+            cdi_day=index_daily_rate_on(RateIndexType.CDI, previous) or Decimal(0),
+        )
+        multipliers = self.multipliers(today)
+        for bank in banks:
+            self._accrue_securities(bank)
+            state, flows = accrue_day(
+                bank.terms.state, self.balance(bank).cash, rates, multipliers
+            )
+            self._set_state(bank, state)
+            client_id = bank.account.client_id
+            self._engine.move_bank_cash(
+                client_id, flows.interest, CashflowEventType.BANK_INTEREST_INCOME
+            )
+            self._engine.move_bank_cash(
+                client_id,
+                -flows.operating_cost,
+                CashflowEventType.BANK_OPERATING_COST,
+            )
+            self._engine.move_bank_cash(
+                client_id, flows.repaid, CashflowEventType.BANK_LOAN_REPAID
+            )
+        self._capture(banks)
+        self._grant_credit(banks)
+
+    def _deposit_offer(self, bank: Bank, product: BankProduct) -> DepositOffer:
+        """Como o banco disputa hoje o dinheiro do público num título."""
+        issuance = self.open_issuance(bank, product)
+        held = deposits_of(bank.terms.state).get(product)
+        return DepositOffer(
+            rate=issuance.rate if issuance else bank.terms.plan.capture[product].rate,
+            balance=held.balance if held else Decimal(0),
+            # O banco abaixo da Basileia mínima não capta do público
+            room=self.available(bank, product)
+            if self.balance(bank).healthy
+            else Decimal(0),
+        )
+
+    def _capture(self, banks: list[Bank]) -> None:
+        """O que o público aplica e saca em cada título."""
+        for product in PRODUCTS:
+            offers = [self._deposit_offer(bank, product) for bank in banks]
+            flows = deposit_flows(self.public.total, product, offers)
+            for bank, offer, flow in zip(banks, offers, flows, strict=True):
+                if not flow:
+                    continue
+                self._set_state(
+                    bank, deposit(bank.terms.state, product, offer.rate, flow)
+                )
+                self._engine.move_bank_cash(
+                    bank.account.client_id,
+                    flow,
+                    CashflowEventType.BANK_DEPOSIT_RECEIVED
+                    if flow > 0
+                    else CashflowEventType.BANK_DEPOSIT_PAID,
+                )
+                issuance = self.open_issuance(bank, product)
+                if flow > 0 and issuance is not None:
+                    self._change_issuance(
+                        issuance.model_copy(update={"sold": issuance.sold + flow})
+                    )
+
+    def _grant_credit(self, banks: list[Bank]) -> None:
+        """O crédito novo de cada banco, até onde a Basileia, o caixa e a procura deixam."""
+        wishes = [
+            credit_wish(
+                self.balance(bank),
+                bank.terms.plan,
+                self.outstanding(bank, BankProduct.DAILY_CDB),
+            )
+            for bank in banks
+        ]
+        grants = share_credit(
+            self.public.total,
+            self.credit_outstanding(),
+            [wish.cells for wish in wishes],
+        )
+        for bank, wish, granted in zip(banks, wishes, grants, strict=True):
+            total = sum(granted.values(), Decimal(0))
+            state = lend(bank.terms.state, granted)
+            self._set_state(bank, state.model_copy(update={"limit": wish.limit(total)}))
+            self._engine.move_bank_cash(
+                bank.account.client_id, -total, CashflowEventType.BANK_LOAN_GRANTED
+            )
+
+    def _close_month(self, bank: Bank, today: date) -> None:
+        """Fecha o mês que acabou: perdas, vencimentos, imposto e a retirada do dono."""
+        close = close_month(bank.terms.state)
+        self._set_state(bank, close.state)
+        client_id = bank.account.client_id
+        self._engine.move_bank_cash(
+            client_id, close.recovered, CashflowEventType.BANK_LOAN_REPAID
+        )
+        self._engine.move_bank_cash(
+            client_id, -close.matured, CashflowEventType.BANK_DEPOSIT_PAID
+        )
+        self._engine.move_bank_cash(client_id, -close.tax, CashflowEventType.BANK_TAX)
+        amount = payout_amount(
+            close,
+            self.balance(bank),
+            bank.terms.plan,
+            self.outstanding(bank, BankProduct.DAILY_CDB),
+        )
+        paid = Decimal(0)
+        if amount > 0 and bank.account.quotas > 0:
+            paid, _ = self.market.pay_per_quota(
+                bank,
+                (amount / bank.account.quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN),
+                self._charge_dividend,
+            )
+        after = self.balance(bank)
+        repository.bank.add_month(
+            bank.terms.id,
+            BankMonthDTO(
+                **close.totals.model_dump(),
+                month=subtract_business_days(today, 1).replace(day=1),
+                closed_on=today,
+                tax=close.tax,
+                profit=close.profit - close.tax,
+                payout=paid,
+                credit=after.total_current + after.total_overdue,
+                deposits=after.total_deposits,
+                securities=after.securities,
+                equity=after.equity,
+                cash=after.cash,
+                basel=after.basel,
+            ),
+        )
+
+    def _charge_dividend(self, client_id: UUID, amount: Decimal) -> None:
+        self._engine.move_bank_cash(client_id, -amount, CashflowEventType.BANK_DIVIDEND)
+
+    def _issue(self, bank: Bank, today: date, turned: bool) -> None:
+        """Encerra a emissão à venda e abre a de cada título ligado, com o volume do mês que
+        ainda não saiu."""
+        for issuance in list(self._issuances.values()):
+            if issuance.bank_id == bank.terms.id and issuance.closed_on is None:
+                self._change_issuance(issuance.model_copy(update={"closed_on": today}))
+        for product, choice in bank.terms.plan.capture.items():
+            if not choice.enabled:
+                continue
+            sold = Decimal(0)
+            if not turned:
+                sold = sum(
+                    (
+                        issuance.sold
+                        for issuance in self._issuances.values()
+                        if issuance.bank_id == bank.terms.id
+                        and issuance.product is product
+                        and (issuance.issued_on.year, issuance.issued_on.month)
+                        == (today.year, today.month)
+                    ),
+                    Decimal(0),
+                )
+            volume = choice.monthly_volume - sold
+            if volume <= 0:
+                continue
+            issuance = repository.bank.add_issuance(
+                self._simulation_id,
+                bank_id=bank.terms.id,
+                product=product,
+                asset=self._security(bank, product, choice.rate, today),
+                issued_on=today,
+                volume=volume,
+            )
+            self._issuances[str(issuance.asset.asset_uuid)] = issuance
+        bank.terms = bank.terms.model_copy(update={"capture_changed": False})
+
+    def _security(
+        self, bank: Bank, product: BankProduct, rate: Decimal, today: date
+    ) -> FixedIncomeAssetDTO:
+        rules = PRODUCTS[product]
+        kind = rules.investment_type
+        return FixedIncomeAssetDTO(
+            name=f"{kind.value} {bank.terms.name} {format_quantity(rate * 100)}% do CDI",
+            issuer=bank.terms.name,
+            investment_type=kind,
+            rate_index=RateIndexType.CDI,
+            maturity_date=self._end_date + DAILY_LIQUIDITY_MATURITY_AFTER_END
+            if rules.term_months is None
+            else add_months(today, rules.term_months),
+            interest_rate=rate,
+            daily_liquidity=rules.term_months is None,
+        )
+
+    def _change_issuance(self, issuance: BankIssuanceDTO) -> None:
+        """A emissão nova vale já na memória e é gravada no fim do pregão."""
+        self._issuances[str(issuance.asset.asset_uuid)] = issuance
+        self._unsaved_issuances[issuance.id] = issuance
+
+    def _apply_daily_rate(self, bank: Bank) -> None:
+        """A liquidez diária paga a todos a taxa de agora."""
+        state = bank.terms.state
+        rate = bank.terms.plan.capture[BankProduct.DAILY_CDB].rate
+        if all(
+            held.rate == rate
+            for held in state.deposits
+            if held.product is BankProduct.DAILY_CDB
+        ):
+            return
+        self._set_state(
+            bank,
+            state.model_copy(
+                update={
+                    "deposits": [
+                        held.model_copy(update={"rate": rate})
+                        if held.product is BankProduct.DAILY_CDB
+                        else held
+                        for held in state.deposits
+                    ]
+                }
+            ),
+        )
+
+    def _set_state(self, bank: Bank, state: BankStateDTO) -> None:
+        """Troca o balanço e leva o ativo e o passivo novos à conta do banco."""
+        bank.terms = bank.terms.model_copy(update={"state": state})
+        self.market.publish_balances(bank)
+
+    # =========================
+    # Regra do tipo
+    # =========================
+
+    def reference_price(self, venture: Bank, nav: Decimal, today: date) -> Decimal:
+        return nav
+
+    def opening_grant(self, venture: Bank, wanted: Decimal, nav: Decimal) -> QuotaGrant:
+        return QuotaGrant(wanted)
+
+    def leftover_grants(
+        self, claims: Sequence[LeftoverClaim[Bank]]
+    ) -> list[QuotaGrant]:
+        return [QuotaGrant(claim.quotas) for claim in claims]
+
+    def grant_paid(self, grant: QuotaGrant) -> None:
+        pass
+
+    def on_maker_trade(
+        self, venture: Bank, action: OrderAction, value: Decimal
+    ) -> None:
+        pass
+
+    def on_listed(self, venture: Bank, nav: Decimal, today: date) -> None:
+        pass
+
+    def payable(self, venture: Bank) -> Decimal:
+        return self._position(venture).payable
+
+    def receivables(self, venture: Bank) -> Decimal:
+        return self._position(venture).receivables
+
+    def issuance_block(self, venture: Bank) -> str | None:
+        return None
+
+    def buyback_block(self, venture: Bank) -> str | None:
+        return None
+
+    def agendas(
+        self,
+    ) -> Mapping[FundAssemblyAgenda, AgendaRules[Bank, VentureAssemblyDTO]]:
+        return {}
+
+    def assembly_store(self) -> AssemblyStore[VentureAssemblyDTO]:
+        return repository.bank
+
+    def block_message(self, block: FundAssemblyBlock, next_allowed: date | None) -> str:
+        return block_message(WORDS, block, next_allowed)
+
+    def before_control_change(self, venture: Bank, new_manager_id: int) -> None:
+        pass
+
+    def after_assembly_replacement(
+        self, venture: Bank, previous_manager_id: int, today: date
+    ) -> None:
+        pass
+
+    def outside_holders(self) -> Sequence[UUID]:
+        """As gestoras compram ação de banco."""
+        return self._fund_accounts()
+
+    def before_liquidation(self, venture: Bank) -> None:
+        pass
+
+    def settle_debts(self, venture: Bank) -> None:
+        """Os depósitos, os títulos e o imposto morrem com o banco, e o crédito vai junto."""
+        venture.terms = venture.terms.model_copy(update={"state": BankStateDTO()})
+
+    def after_break(self, venture: Bank, today: date) -> None:
+        pass
+
+    def on_leave(self, venture: Bank) -> None:
+        pass
+
+    def save(self, venture: Bank) -> None:
+        if self._unsaved_banks is None:
+            repository.bank.save([venture.terms])
+        else:
+            self._unsaved_banks[venture.terms.id] = venture
+
+    def headlines(self) -> VentureHeadlines:
+        return headlines
+
+    # =========================
+    # Apoio
+    # =========================
+
+    def _load(self, terms: BankDTO) -> Bank:
+        """Põe o banco no motor, com o que é dele lido do banco de dados."""
+        days = self.market.rewind(terms, 0)
+        assemblies, assembly_votes, assembly_history = self.market.assemblies.load(
+            terms.id
+        )
+        bank: Bank = Venture(
+            terms=terms,
+            account=self.market.account_of(terms),
+            assemblies=assemblies,
+            assembly_votes=assembly_votes,
+            assembly_history=assembly_history,
+        )
+        self.market.register(bank, days)
+        return bank

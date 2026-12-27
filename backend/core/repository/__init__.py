@@ -1,4 +1,5 @@
 from backend.core.repository.achievements import AchievementsRepository
+from backend.core.repository.bank import BankRepository
 from backend.core.repository.candle_challenge import CandleChallengeRepository
 from backend.core.repository.chart_drawings import ChartDrawingsRepository
 from backend.core.repository.corporate_event import CorporateEventRepository
@@ -49,6 +50,7 @@ fixed_income = FixedIncomeRepository()
 credit = CreditRepository()
 government = GovernmentRepository()
 venture = VentureRepository()
+bank = BankRepository()
 fund = FundRepository()
 fund_comanager = FundComanagerRepository()
 fund_directed_issuance = FundDirectedIssuanceRepository()

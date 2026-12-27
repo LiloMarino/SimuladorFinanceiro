@@ -13,6 +13,7 @@ import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { ErrorState } from "@/shared/components/error-state";
 import { useDerivativePositions } from "@/shared/hooks/queries/useDerivativePositions";
+import { useOwnBank } from "@/shared/hooks/useOwnBank";
 import { useSimulation } from "@/shared/hooks/useSimulation";
 import { DIVIDEND_YIELD, YIELD_ON_COST } from "@/shared/lib/dividend-metrics";
 import { OWN_SHARE_METRIC } from "@/shared/lib/leverage-metrics";
@@ -131,7 +132,7 @@ function DividendsCell({ position }: { position: StockPosition }) {
   );
 }
 
-/** As posições em abas por tipo; a linha leva à negociação. */
+/** As posições em abas por tipo; a linha leva à negociação, e a do próprio banco ao painel dele. */
 export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
   const navigate = useNavigate();
   const stockSort = useTableSort(portfolio.variable_income, {
@@ -166,6 +167,7 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
   const { simulation } = useSimulation();
   const derivativesOn = !!simulation?.simulation?.derivatives_enabled;
   const derivatives = useDerivativePositions({ enabled: derivativesOn });
+  const ownBank = useOwnBank({ enabled: !!simulation?.simulation?.bank_enabled });
   const openDerivatives = derivatives.data ? derivatives.data.options.length + derivatives.data.futures.length : 0;
   const lendingHint = lendingIncomeRate !== undefined && (
     <InfoHint label="Como funciona o empréstimo das ações">
@@ -261,12 +263,24 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
               </TableHeader>
               <TableBody>
                 {stocks.map((p) => (
-                  <TableRow key={p.ticker} onActivate={() => void navigate(`/variable-income/${p.ticker}`)}>
+                  <TableRow
+                    key={p.ticker}
+                    onActivate={() =>
+                      void navigate(
+                        p.ticker === ownBank?.ticker ? `/banks/${ownBank.id}` : `/variable-income/${p.ticker}`,
+                      )
+                    }
+                  >
                     <TableCell>
                       <div className="grid">
                         <span className="flex items-center gap-1.5">
                           <span className="font-mono font-semibold">{p.ticker}</span>
                           <LeverageMarker leverage={p.leverage} />
+                          {p.ticker === ownBank?.ticker && (
+                            <Badge variant="bank" size="sm">
+                              Seu banco
+                            </Badge>
+                          )}
                         </span>
                         <span
                           title={p.name}

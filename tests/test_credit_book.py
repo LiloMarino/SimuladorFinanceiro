@@ -634,7 +634,7 @@ def test_standing_reads_debt_delinquency_and_interest_from_the_events(
 def test_the_payable_fee_is_debt_of_the_fund_account_and_weighs_on_the_limit(engine):
     book = engine.credit_book
     engine.cash[FUND] = Decimal(10000)
-    engine.fund_fee_payable[FUND] = Decimal(1000)
+    engine.venture_payables[FUND] = Decimal(1000)
 
     assert book.fee_payable(FUND) == Decimal(1000)
     assert book.loan_debt(FUND, START) == 0
@@ -664,7 +664,7 @@ def test_a_personal_account_has_no_payable_fee(engine):
 def test_quote_of_a_fund_settles_the_payable_fee_with_the_new_money(engine):
     book = engine.credit_book
     engine.cash[FUND] = Decimal(100)
-    engine.fund_fee_payable[FUND] = Decimal(300)
+    engine.venture_payables[FUND] = Decimal(300)
 
     quote = build_quote(book, FUND, START, Decimal(1000), 12, Decimal(50))
 

@@ -122,6 +122,17 @@ Os débitos cobertos são: despesa mensal, imprevisto, imposto de renda, parcela
 
 Quem tem a profissão **Bancário** recebe todo mês três CDBs prefixados exclusivos, de 1, 2 e 3 anos, que pagam 1 ponto acima do Tesouro Prefixado do mesmo prazo, sem liquidez diária e com teto de um salário líquido mensal por CDB. Mais em [Profissão](../como-usar/profissao.md).
 
+## Títulos de banco da sala
+
+Com a expansão [Banco](../como-usar/bancos.md), os bancos dos jogadores emitem CDB, LCI e LCA em % do CDI. O rendimento segue a mesma conta dos outros pós-fixados. O que muda é a emissão:
+
+- cada título ligado tem um volume por mês, escolhido pelo dono e disputado pelos jogadores e pelo público;
+- a taxa vai até 130% do CDI no CDB e 110% na LCI e na LCA;
+- LCI e LCA só se vendem até o lastro, que é o crédito imobiliário ou rural do banco;
+- quem paga o resgate e o vencimento é o caixa do banco.
+
+As contas estão em [Banco](./bancos.md#os-títulos-dos-jogadores).
+
 ## Referências
 
 Conferidas em 23/12/2026.

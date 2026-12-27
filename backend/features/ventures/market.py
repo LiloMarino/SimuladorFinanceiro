@@ -33,6 +33,7 @@ from backend.features.ventures.buyback import Buybacks
 from backend.features.ventures.founding import Founding
 from backend.features.ventures.issuance import Issuances
 from backend.features.ventures.offer import OfferOrders, OpeningOffer
+from backend.features.ventures.payout import holder_payment
 from backend.features.ventures.ranking_price import (
     RANKING_WINDOW,
     TradedDay,
@@ -127,6 +128,41 @@ class VentureMarket[V: Venture]:
         accounts += [c for c in self.client_ids if c != venture.account.client_id]
         accounts += self.rules.outside_holders()
         return accounts
+
+    def holders(self, venture: V) -> list[tuple[UUID, Decimal]]:
+        """Quem tem cota na corretora, com a posição de cada um. O formador não tem posição: as
+        cotas dele moram na conta da entidade."""
+        broker = self.engine.broker
+        holders: list[tuple[UUID, Decimal]] = []
+        for client_id in self.holding_accounts(venture):
+            position = broker.get_positions(client_id).get(venture.ticker)
+            if position is not None and position.size > 0:
+                holders.append((client_id, position.size))
+        return holders
+
+    def pay_per_quota(
+        self,
+        venture: V,
+        per_quota: Decimal,
+        charge: Callable[[UUID, Decimal], None],
+    ) -> tuple[Decimal, Decimal]:
+        """Paga `per_quota` a cada cota: provento aos cotistas e caixa sintético ao formador,
+        com o total tirado por `charge` do caixa da entidade. Devolve o total e a parte do
+        formador."""
+        account = venture.account
+        payments = [
+            (client_id, holder_payment(quotas, per_quota))
+            for client_id, quotas in self.holders(venture)
+        ]
+        maker_payment = holder_payment(account.maker_quotas, per_quota)
+        total = sum((amount for _, amount in payments), maker_payment)
+        if total > 0:
+            charge(account.client_id, total)
+            account.receive_yield(maker_payment)
+            for client_id, amount in payments:
+                if amount > 0:
+                    self.engine.pay_dividend(client_id, venture.ticker, amount)
+        return total, maker_payment
 
     def net_worth(self, client_id: UUID) -> Decimal:
         """O patrimônio líquido da conta; o caixa que as ordens pendentes seguram é dela."""
@@ -259,7 +295,7 @@ class VentureMarket[V: Venture]:
                 update={"offer_remaining": account.offer_remaining}
             )
         self.ventures[terms.ticker] = venture
-        self.publish_payable(venture)
+        self.publish_balances(venture)
         self.accounts[terms.ticker] = account
         self.engine.broker.maker_accounts[terms.ticker] = account
         SimulationManager.add_fund_players({terms.client_id: terms.player_id})
@@ -430,11 +466,11 @@ class VentureMarket[V: Venture]:
             self.offer.mark_closed(venture, today)
         self.save(venture)
 
-    def publish_payable(self, venture: V) -> None:
-        """O que a entidade deve é dívida da conta dela no motor, e o balanço da carteira a soma."""
-        self.engine.fund_fee_payable[venture.account.client_id] = self.rules.payable(
-            venture
-        )
+    def publish_balances(self, venture: V) -> None:
+        """O que a entidade deve e o que tem a receber fora da carteira entram na conta dela no motor, e o balanço os soma."""
+        client_id = venture.account.client_id
+        self.engine.venture_payables[client_id] = self.rules.payable(venture)
+        self.engine.venture_receivables[client_id] = self.rules.receivables(venture)
 
     def save(self, venture: V) -> None:
         """Passa a conta aos termos e grava a entidade."""
@@ -447,7 +483,7 @@ class VentureMarket[V: Venture]:
                 "offer_remaining": account.offer_remaining,
             }
         )
-        self.publish_payable(venture)
+        self.publish_balances(venture)
         self.rules.save(venture)
 
     def announce(self, day: date, headline: Headline) -> None:

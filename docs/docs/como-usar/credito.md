@@ -35,7 +35,7 @@ A alavancagem e a volatilidade são recalculadas no fim de cada mês. Uma parcel
 | CCC | 30 a 39 | Selic + 13 | 10% |
 | D | 0 a 29 | sem crédito novo | 0% |
 
-A **Selic** é a taxa básica de juros da economia, definida pelo Banco Central ([como ela se move](../como-funciona/governo-medidas-e-economia.md#a-selic-no-copom)). O "+ 3", "+ 5" e os demais são pontos percentuais por ano somados a ela. Ex.: nota A com a Selic em 4,25% paga 4,25% + 5 = **9,25% ao ano**. Se a renda fixa mais cara do dia rende mais que isso, o juro sobe para essa taxa mais 0,5 ponto, para que pegar emprestado e aplicar em renda fixa nunca seja ganho garantido.
+A **Selic** é a taxa básica de juros da economia, definida pelo Banco Central ([como ela se move](../como-funciona/governo-medidas-e-economia.md#a-selic-no-copom)). O "+ 3", "+ 5" e os demais são pontos percentuais por ano somados a ela. Ex.: nota A com a Selic em 4,25% paga 4,25% + 5 = **9,25% ao ano**. Se a renda fixa mais cara do dia rende mais que isso, o juro sobe para essa taxa mais 0,5 ponto, para que pegar emprestado e aplicar em renda fixa nunca seja ganho garantido. Os títulos dos [bancos da sala](./bancos.md) não entram nessa comparação.
 
 ## Contratar um empréstimo
 

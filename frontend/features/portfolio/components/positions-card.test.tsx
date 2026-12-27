@@ -39,6 +39,7 @@ const portfolio = (positions: StockPosition[]) => ({ variable_income: positions,
 vi.mock("@/shared/hooks/queries/useSimulationSettings", () => ({ useSimulationSettings: () => ({ data: undefined }) }));
 // Sem partida em andamento, a aba de opções e futuros fica de fora
 vi.mock("@/shared/hooks/useSimulation", () => ({ useSimulation: () => ({ simulation: undefined }) }));
+vi.mock("@/shared/hooks/useOwnBank", () => ({ useOwnBank: () => null }));
 vi.mock("@/shared/hooks/queries/useDerivativePositions", () => ({
   useDerivativePositions: () => ({ data: undefined }),
 }));

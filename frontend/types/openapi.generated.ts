@@ -3976,6 +3976,190 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar os bancos da partida
+         * @description O que a sala vê de cada banco (nome, dono, Basileia, crédito e captação), o capital mínimo para fundar e até quando quem consulta não pode fundar.
+         */
+        get: operations["get_banks_api_banks_get"];
+        put?: never;
+        /**
+         * Fundar um banco
+         * @description O ticker tem quatro letras e o 3. O capital sai do caixa pessoal e vira as ações do dono na mesma operação. Um banco por jogador.
+         */
+        post: operations["found_bank_api_banks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/ticker-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Conferir a sigla de um banco
+         * @description Diz se a sigla está livre, fora do formato (quatro letras e 3) ou é de um ativo, o de outro banco incluído. Não altera nada.
+         */
+        get: operations["check_bank_ticker_api_banks_ticker_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler o painel do banco
+         * @description Balanço, Basileia, crédito por linha e nota com os juros de hoje, emissões, mês corrente e o que prende o crédito novo. Só o dono.
+         */
+        get: operations["get_bank_api_banks__bank_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler o histórico mensal do banco
+         * @description Os meses fechados, do mais antigo ao mais novo, e o retorno sobre o patrimônio dos últimos 12 deles, sem anualizar. Só o dono.
+         */
+        get: operations["get_bank_months_api_banks__bank_id__months_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/capture-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simular a taxa de um título
+         * @description Quanto o público de fora quer ter no título a esta taxa, quanto já tem e quanto entraria ou sairia em um mês, com os outros bancos de hoje disputando e sem contar o volume do plano, o lastro nem a Basileia do banco. Não altera nada. Só o dono.
+         */
+        get: operations["preview_bank_capture_api_banks__bank_id__capture_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aportar no banco
+         * @description O dono passa caixa da própria carteira ao banco e recebe ações ao patrimônio por ação do dia. Recusado enquanto o dono governa.
+         */
+        post: operations["contribute_to_bank_api_banks__bank_id__contributions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/capture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mudar a captação
+         * @description Os quatro títulos: à venda ou não, taxa em fração do CDI (CDB até 1,30; LCI e LCA até 1,10) e volume por mês. Vale do próximo pregão em diante, com emissão nova. Recusado enquanto o dono governa.
+         */
+        put: operations["change_bank_capture_api_banks__bank_id__capture_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mudar o crédito
+         * @description A divisão do crédito novo por nota e por linha (cada uma soma 1), a Basileia mirada (a partir de 0,105) e o caixa guardado em fração do CDB diário. Recusado enquanto o dono governa.
+         */
+        put: operations["change_bank_credit_api_banks__bank_id__credit_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/banks/{bank_id}/payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mudar a retirada do lucro
+         * @description A fração do lucro de cada mês que o dono retira, de 0 a 1. Recusado enquanto o dono governa.
+         */
+        put: operations["change_bank_payout_api_banks__bank_id__payout_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/strategies": {
         parameters: {
             query?: never;
@@ -6446,7 +6630,7 @@ export interface components {
          * AssetClass
          * @enum {string}
          */
-        AssetClass: "STOCK" | "FII" | "ETF" | "BDR" | "CRYPTO" | "FUND";
+        AssetClass: "STOCK" | "FII" | "ETF" | "BDR" | "CRYPTO" | "FUND" | "BANK";
         /** AssetClassRequest */
         AssetClassRequest: {
             asset_class: components["schemas"]["AssetClass"];
@@ -6850,6 +7034,423 @@ export interface components {
             middle: components["schemas"]["IndicatorPointDTO"][];
             /** Lower */
             lower: components["schemas"]["IndicatorPointDTO"][];
+        };
+        /**
+         * BankCaptureDTO
+         * @description A captação de um título: se está à venda, quanto paga e quanto pode entrar por mês.
+         */
+        "BankCaptureDTO-Input": {
+            /** Enabled */
+            enabled: boolean;
+            /** Rate */
+            rate: number | string;
+            /** Monthly Volume */
+            monthly_volume: number | string;
+        };
+        /**
+         * BankCaptureDTO
+         * @description A captação de um título: se está à venda, quanto paga e quanto pode entrar por mês.
+         */
+        "BankCaptureDTO-Output": {
+            /** Enabled */
+            enabled: boolean;
+            /** Rate */
+            rate: string;
+            /** Monthly Volume */
+            monthly_volume: string;
+        };
+        /**
+         * BankCapturePreviewDTO
+         * @description O que uma taxa traria do público de fora a um título, sem contar o volume do plano.
+         */
+        BankCapturePreviewDTO: {
+            /** Target */
+            target: string;
+            /** Held */
+            held: string;
+            /** First Month */
+            first_month: string;
+        };
+        /** BankCaptureRequest */
+        BankCaptureRequest: {
+            /** Capture */
+            capture: {
+                [key: string]: components["schemas"]["BankCaptureDTO-Input"];
+            };
+        };
+        /**
+         * BankCellViewDTO
+         * @description O crédito de uma linha a uma nota, como o dono o vê.
+         */
+        BankCellViewDTO: {
+            line: components["schemas"]["BankCreditLine"];
+            grade: components["schemas"]["CreditGrade"];
+            /** Current */
+            current: string;
+            /** Overdue */
+            overdue: string;
+            /** Rate */
+            rate: string;
+            /** Default Rate */
+            default_rate: string;
+            /** Market Room */
+            market_room: string;
+        };
+        /** BankContributionRequest */
+        BankContributionRequest: {
+            /** Cash */
+            cash: number | string;
+        };
+        /** BankContributionResponse */
+        BankContributionResponse: {
+            /** Quotas */
+            quotas: string;
+        };
+        /**
+         * BankCreditLine
+         * @description A linha do crédito que o banco de um jogador dá ao público.
+         * @enum {string}
+         */
+        BankCreditLine: "PERSONAL" | "MORTGAGE" | "RURAL";
+        /** BankCreditRequest */
+        BankCreditRequest: {
+            /** Grades */
+            grades: {
+                [key: string]: number | string;
+            };
+            /** Lines */
+            lines: {
+                [key: string]: number | string;
+            };
+            /** Target Basel */
+            target_basel: number | string;
+            /** Cash Reserve */
+            cash_reserve: number | string;
+        };
+        /** BankFoundRequest */
+        BankFoundRequest: {
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Capital */
+            capital: number | string;
+        };
+        /**
+         * BankHistoryDTO
+         * @description Os meses fechados de um banco e o retorno sobre o patrimônio deles.
+         */
+        BankHistoryDTO: {
+            /** Months */
+            months: components["schemas"]["BankMonthDTO"][];
+            /** Roe */
+            roe: string | null;
+            /** Roe Months */
+            roe_months: number;
+        };
+        /**
+         * BankIssuanceViewDTO
+         * @description A emissão à venda de um título.
+         */
+        BankIssuanceViewDTO: {
+            product: components["schemas"]["BankProduct"];
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /** Rate */
+            rate: string;
+            /** Volume */
+            volume: string;
+            /** Sold */
+            sold: string;
+            /** Available */
+            available: string;
+        };
+        /** @enum {string} */
+        BankLendingLimit: "basel" | "cash" | "demand";
+        /**
+         * BankMonthDTO
+         * @description O fechamento de um mês de um banco.
+         */
+        BankMonthDTO: {
+            /**
+             * Interest Income
+             * @default 0
+             */
+            interest_income: string;
+            /**
+             * Cash Interest
+             * @default 0
+             */
+            cash_interest: string;
+            /**
+             * Operating Cost
+             * @default 0
+             */
+            operating_cost: string;
+            /**
+             * Deposit Interest
+             * @default 0
+             */
+            deposit_interest: string;
+            /**
+             * Securities Interest
+             * @default 0
+             */
+            securities_interest: string;
+            /**
+             * Losses
+             * @default 0
+             */
+            losses: string;
+            /**
+             * Lent
+             * @default 0
+             */
+            lent: string;
+            /**
+             * Raised
+             * @default 0
+             */
+            raised: string;
+            /**
+             * Withdrawn
+             * @default 0
+             */
+            withdrawn: string;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /**
+             * Closed On
+             * Format: date
+             */
+            closed_on: string;
+            /** Tax */
+            tax: string;
+            /** Profit */
+            profit: string;
+            /** Payout */
+            payout: string;
+            /** Credit */
+            credit: string;
+            /** Deposits */
+            deposits: string;
+            /** Securities */
+            securities: string;
+            /** Equity */
+            equity: string;
+            /** Cash */
+            cash: string;
+            /** Basel */
+            basel: string | null;
+        };
+        /**
+         * BankMonthTotalsDTO
+         * @description O que o mês corrente já somou.
+         */
+        BankMonthTotalsDTO: {
+            /**
+             * Interest Income
+             * @default 0
+             */
+            interest_income: string;
+            /**
+             * Cash Interest
+             * @default 0
+             */
+            cash_interest: string;
+            /**
+             * Operating Cost
+             * @default 0
+             */
+            operating_cost: string;
+            /**
+             * Deposit Interest
+             * @default 0
+             */
+            deposit_interest: string;
+            /**
+             * Securities Interest
+             * @default 0
+             */
+            securities_interest: string;
+            /**
+             * Losses
+             * @default 0
+             */
+            losses: string;
+            /**
+             * Lent
+             * @default 0
+             */
+            lent: string;
+            /**
+             * Raised
+             * @default 0
+             */
+            raised: string;
+            /**
+             * Withdrawn
+             * @default 0
+             */
+            withdrawn: string;
+        };
+        /**
+         * BankPanelDTO
+         * @description O painel do dono: o balanço de agora, o crédito, a captação e o mês corrente.
+         */
+        BankPanelDTO: {
+            /** Id */
+            id: number;
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Owner Player Id */
+            owner_player_id: number;
+            /** Owner */
+            owner: string;
+            /** Basel */
+            basel: string | null;
+            /** Credit */
+            credit: string;
+            /** Capture */
+            capture: {
+                [key: string]: components["schemas"]["BankCaptureDTO-Output"];
+            };
+            /** Frozen Until */
+            frozen_until: string | null;
+            plan: components["schemas"]["BankPlanDTO"];
+            /** Cash */
+            cash: string;
+            /** Free Cash */
+            free_cash: string;
+            /** Reserved Cash */
+            reserved_cash: string;
+            /** Credit Current */
+            credit_current: string;
+            /** Credit Overdue */
+            credit_overdue: string;
+            /** Public Deposits */
+            public_deposits: {
+                [key: string]: string;
+            };
+            /** Player Securities */
+            player_securities: {
+                [key: string]: string;
+            };
+            /** Securities */
+            securities: string;
+            /** Tax */
+            tax: string;
+            /** Equity */
+            equity: string;
+            /** Risk Assets */
+            risk_assets: string;
+            /** Minimum Basel */
+            minimum_basel: string;
+            /** Equity Above Minimum */
+            equity_above_minimum: string;
+            /** Cells */
+            cells: components["schemas"]["BankCellViewDTO"][];
+            /** Products */
+            products: components["schemas"]["BankProductViewDTO"][];
+            /** Issuances */
+            issuances: components["schemas"]["BankIssuanceViewDTO"][];
+            month: components["schemas"]["BankMonthTotalsDTO"];
+            /** Month Result */
+            month_result: string;
+            limit: components["schemas"]["BankLendingLimit"] | null;
+        };
+        /** BankPayoutRequest */
+        BankPayoutRequest: {
+            /** Payout */
+            payout: number | string;
+        };
+        /**
+         * BankPlanDTO
+         * @description As três alavancas do dono: a captação, o crédito e a retirada do lucro.
+         */
+        BankPlanDTO: {
+            /** Capture */
+            capture: {
+                [key: string]: components["schemas"]["BankCaptureDTO-Output"];
+            };
+            /** Grades */
+            grades: {
+                [key: string]: string;
+            };
+            /** Lines */
+            lines: {
+                [key: string]: string;
+            };
+            /** Target Basel */
+            target_basel: string;
+            /** Cash Reserve */
+            cash_reserve: string;
+            /** Payout */
+            payout: string;
+        };
+        /**
+         * BankProduct
+         * @description O título que o banco de um jogador emite para captar.
+         * @enum {string}
+         */
+        BankProduct: "DAILY_CDB" | "TERM_CDB" | "LCI" | "LCA";
+        /**
+         * BankProductViewDTO
+         * @description O que as regras fixam de um título.
+         */
+        BankProductViewDTO: {
+            product: components["schemas"]["BankProduct"];
+            /** Rate Cap */
+            rate_cap: string;
+            /** Term Months */
+            term_months: number | null;
+            backing_line: components["schemas"]["BankCreditLine"] | null;
+        };
+        /**
+         * BankRoomDTO
+         * @description Os bancos da sala e o que vale para quem consulta fundar um.
+         */
+        BankRoomDTO: {
+            /** Banks */
+            banks: components["schemas"]["BankSummaryDTO"][];
+            /** Minimum Capital */
+            minimum_capital: string;
+            /** Blocked Until */
+            blocked_until: string | null;
+        };
+        /**
+         * BankSummaryDTO
+         * @description O que a sala vê de um banco.
+         */
+        BankSummaryDTO: {
+            /** Id */
+            id: number;
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Owner Player Id */
+            owner_player_id: number;
+            /** Owner */
+            owner: string;
+            /** Basel */
+            basel: string | null;
+            /** Credit */
+            credit: string;
+            /** Capture */
+            capture: {
+                [key: string]: components["schemas"]["BankCaptureDTO-Output"];
+            };
+            /** Frozen Until */
+            frozen_until: string | null;
         };
         /**
          * BankerMechanicDTO
@@ -7617,7 +8218,7 @@ export interface components {
          * CashflowEventType
          * @enum {string}
          */
-        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "OPTION_BUY" | "OPTION_SELL" | "OPTION_BUY_FORCED" | "OPTION_EXPIRY_RECEIVED" | "OPTION_EXPIRY_PAID" | "DERIVATIVE_GUARANTEE_LOCK" | "DERIVATIVE_GUARANTEE_RELEASE" | "FUTURE_GAIN" | "FUTURE_LOSS" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED";
+        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "THIRTEENTH_SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "OPTION_BUY" | "OPTION_SELL" | "OPTION_BUY_FORCED" | "OPTION_EXPIRY_RECEIVED" | "OPTION_EXPIRY_PAID" | "DERIVATIVE_GUARANTEE_LOCK" | "DERIVATIVE_GUARANTEE_RELEASE" | "FUTURE_GAIN" | "FUTURE_LOSS" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN" | "FUND_DEBT_ABSORBED" | "FUND_CASH_SEIZED" | "BANK_INTEREST_INCOME" | "BANK_OPERATING_COST" | "BANK_LOAN_GRANTED" | "BANK_LOAN_REPAID" | "BANK_DEPOSIT_RECEIVED" | "BANK_DEPOSIT_PAID" | "BANK_TAX" | "BANK_DIVIDEND" | "BANK_CAPITAL_OUT" | "BANK_CAPITAL_IN";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -8285,6 +8886,11 @@ export interface components {
              * @default false
              */
             funds_enabled: boolean;
+            /**
+             * Bank Enabled
+             * @default false
+             */
+            bank_enabled: boolean;
             /**
              * Life Enabled
              * @default false
@@ -9542,6 +10148,8 @@ export interface components {
         FixedAssetsUpdateEventDTO: {
             /** Assets */
             assets: components["schemas"]["FixedIncomeAssetDTO"][];
+            /** Bank Offers */
+            bank_offers: components["schemas"]["FixedIncomeOfferDTO"][] | null;
         };
         /** FixedIncomeAssetDTO */
         FixedIncomeAssetDTO: {
@@ -9626,6 +10234,10 @@ export interface components {
              * @default false
              */
             profession_offer: boolean;
+            /** Bank Id */
+            bank_id: number | null;
+            /** Available */
+            available: string | null;
         };
         /** FixedIncomePositionDTO */
         FixedIncomePositionDTO: {
@@ -14729,7 +15341,7 @@ export interface components {
          * @description Um tipo de manchete do jornal; cada um tem seção, texto e nível padrão no registro.
          * @enum {string}
          */
-        NewsType: "ELECTION_CALENDAR" | "CAMPAIGN_OPENED" | "ELECTION_RESULT" | "CAMPAIGN_ACTION" | "NAMED_PROGRAM" | "PARTY_RUPTURE" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_VOTED" | "PARTY_LIFE" | "CAMPAIGN" | "COPOM_DECISION" | "MONTHLY_INFLATION" | "IBOVESPA_EXTREME" | "STRONG_MOVE" | "WEEK_HIGH" | "HISTORICAL_MILESTONE" | "FUND_FEE_CHANGED" | "FUND_RISK_TYPE_CHANGED" | "FUND_OFFER_OPENED" | "FUND_ISSUANCE_OPENED" | "FUND_ISSUANCE_CLOSED" | "FUND_BUYBACK_OPENED" | "FUND_ASSEMBLY_CALLED" | "FUND_ASSEMBLY_REPLACED" | "FUND_ASSEMBLY_KEPT" | "FUND_MERGED" | "FUND_BROKE" | "STATE_COMPANY_FOUNDED" | "STATE_PRIVATIZATION_OPENED" | "STATE_PRIVATIZATION_CLOSED" | "STATE_CONTROL_IN_FORCE" | "STATE_CONTROL_RELEASED" | "STATE_DIVIDEND_POLICY_CHANGED" | "SOVEREIGN_FUND_FUNDED" | "SOVEREIGN_FUND_BOUGHT" | "SOVEREIGN_FUND_SOLD" | "SOVEREIGN_FUND_FAVORITISM" | "RUMOR";
+        NewsType: "ELECTION_CALENDAR" | "CAMPAIGN_OPENED" | "ELECTION_RESULT" | "CAMPAIGN_ACTION" | "NAMED_PROGRAM" | "PARTY_RUPTURE" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_VOTED" | "PARTY_LIFE" | "CAMPAIGN" | "COPOM_DECISION" | "MONTHLY_INFLATION" | "IBOVESPA_EXTREME" | "STRONG_MOVE" | "WEEK_HIGH" | "HISTORICAL_MILESTONE" | "FUND_FEE_CHANGED" | "FUND_RISK_TYPE_CHANGED" | "FUND_OFFER_OPENED" | "FUND_ISSUANCE_OPENED" | "FUND_ISSUANCE_CLOSED" | "FUND_BUYBACK_OPENED" | "FUND_ASSEMBLY_CALLED" | "FUND_ASSEMBLY_REPLACED" | "FUND_ASSEMBLY_KEPT" | "FUND_MERGED" | "FUND_BROKE" | "BANK_STOCK" | "BANK_BROKE" | "STATE_COMPANY_FOUNDED" | "STATE_PRIVATIZATION_OPENED" | "STATE_PRIVATIZATION_CLOSED" | "STATE_CONTROL_IN_FORCE" | "STATE_CONTROL_RELEASED" | "STATE_DIVIDEND_POLICY_CHANGED" | "SOVEREIGN_FUND_FUNDED" | "SOVEREIGN_FUND_BOUGHT" | "SOVEREIGN_FUND_SOLD" | "SOVEREIGN_FUND_FAVORITISM" | "RUMOR";
         /** NewsTypeInfo */
         NewsTypeInfo: {
             type: components["schemas"]["NewsType"];
@@ -17122,6 +17734,8 @@ export interface components {
             life_status_update: components["schemas"]["LifeStatusUpdateEventDTO"];
             pending_update: components["schemas"]["PendingUpdateEventDTO"];
             statement_update: components["schemas"]["StatementUpdateEventDTO"];
+            banks_list_update: components["schemas"]["BankRoomDTO"];
+            bank_update: components["schemas"]["BankPanelDTO"];
             fund_accounts_update: components["schemas"]["FundAccountsUpdateEventDTO"];
             funds_list_update: components["schemas"]["FundRoomUpdateEventDTO"];
             fund_offers_update: components["schemas"]["FundOffersDTO"];
@@ -17714,6 +18328,11 @@ export interface components {
              */
             funds_enabled: boolean;
             /**
+             * Bank Enabled
+             * @default false
+             */
+            bank_enabled: boolean;
+            /**
              * Fund Max Management Fee
              * @default 0.02
              */
@@ -18268,6 +18887,11 @@ export interface components {
              */
             funds_enabled: boolean;
             /**
+             * Bank Enabled
+             * @default false
+             */
+            bank_enabled: boolean;
+            /**
              * Fund Max Management Fee
              * @default 0.02
              */
@@ -18446,6 +19070,11 @@ export interface components {
              */
             funds_enabled: boolean;
             /**
+             * Bank Enabled
+             * @default false
+             */
+            bank_enabled: boolean;
+            /**
              * Life Enabled
              * @default false
              */
@@ -18598,6 +19227,11 @@ export interface components {
              * @default false
              */
             funds_enabled: boolean;
+            /**
+             * Bank Enabled
+             * @default false
+             */
+            bank_enabled: boolean;
             /**
              * Fund Max Management Fee
              * @default 0.02
@@ -20907,6 +21541,11 @@ export interface components {
              * @default false
              */
             funds_enabled: boolean;
+            /**
+             * Bank Enabled
+             * @default false
+             */
+            bank_enabled: boolean;
             /**
              * Life Enabled
              * @default false
@@ -29981,6 +30620,433 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StrategyLogPageDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_banks_api_banks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankRoomDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    found_bank_api_banks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankFoundRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_bank_ticker_api_banks_ticker_check_get: {
+        parameters: {
+            query: {
+                ticker: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundTickerCheckDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_bank_api_banks__bank_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_bank_months_api_banks__bank_id__months_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankHistoryDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_bank_capture_api_banks__bank_id__capture_preview_get: {
+        parameters: {
+            query: {
+                product: components["schemas"]["BankProduct"];
+                /** @description Fração do CDI */
+                rate: number | string;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankCapturePreviewDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    contribute_to_bank_api_banks__bank_id__contributions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankContributionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankContributionResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_bank_capture_api_banks__bank_id__capture_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankCaptureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_bank_credit_api_banks__bank_id__credit_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankCreditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_bank_payout_api_banks__bank_id__payout_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankPayoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPanelDTO"];
                 };
             };
             /** @description Unprocessable Content */

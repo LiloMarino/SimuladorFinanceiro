@@ -12912,6 +12912,653 @@
         }
       }
     },
+    "/api/banks": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Listar os bancos da partida",
+        "description": "O que a sala vê de cada banco (nome, dono, Basileia, crédito e captação), o capital mínimo para fundar e até quando quem consulta não pode fundar.",
+        "operationId": "get_banks_api_banks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankRoomDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Fundar um banco",
+        "description": "O ticker tem quatro letras e o 3. O capital sai do caixa pessoal e vira as ações do dono na mesma operação. Um banco por jogador.",
+        "operationId": "found_bank_api_banks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankFoundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/banks/ticker-check": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Conferir a sigla de um banco",
+        "description": "Diz se a sigla está livre, fora do formato (quatro letras e 3) ou é de um ativo, o de outro banco incluído. Não altera nada.",
+        "operationId": "check_bank_ticker_api_banks_ticker_check_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundTickerCheckDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Ler o painel do banco",
+        "description": "Balanço, Basileia, crédito por linha e nota com os juros de hoje, emissões, mês corrente e o que prende o crédito novo. Só o dono.",
+        "operationId": "get_bank_api_banks__bank_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/months": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Ler o histórico mensal do banco",
+        "description": "Os meses fechados, do mais antigo ao mais novo, e o retorno sobre o patrimônio dos últimos 12 deles, sem anualizar. Só o dono.",
+        "operationId": "get_bank_months_api_banks__bank_id__months_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankHistoryDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/capture-preview": {
+      "get": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Simular a taxa de um título",
+        "description": "Quanto o público de fora quer ter no título a esta taxa, quanto já tem e quanto entraria ou sairia em um mês, com os outros bancos de hoje disputando e sem contar o volume do plano, o lastro nem a Basileia do banco. Não altera nada. Só o dono.",
+        "operationId": "preview_bank_capture_api_banks__bank_id__capture_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BankProduct"
+            }
+          },
+          {
+            "name": "rate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "Fração do CDI",
+              "title": "Rate"
+            },
+            "description": "Fração do CDI"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankCapturePreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/contributions": {
+      "post": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Aportar no banco",
+        "description": "O dono passa caixa da própria carteira ao banco e recebe ações ao patrimônio por ação do dia. Recusado enquanto o dono governa.",
+        "operationId": "contribute_to_bank_api_banks__bank_id__contributions_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankContributionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankContributionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/capture": {
+      "put": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Mudar a captação",
+        "description": "Os quatro títulos: à venda ou não, taxa em fração do CDI (CDB até 1,30; LCI e LCA até 1,10) e volume por mês. Vale do próximo pregão em diante, com emissão nova. Recusado enquanto o dono governa.",
+        "operationId": "change_bank_capture_api_banks__bank_id__capture_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankCaptureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/credit": {
+      "put": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Mudar o crédito",
+        "description": "A divisão do crédito novo por nota e por linha (cada uma soma 1), a Basileia mirada (a partir de 0,105) e o caixa guardado em fração do CDB diário. Recusado enquanto o dono governa.",
+        "operationId": "change_bank_credit_api_banks__bank_id__credit_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankCreditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/banks/{bank_id}/payout": {
+      "put": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Mudar a retirada do lucro",
+        "description": "A fração do lucro de cada mês que o dono retira, de 0 a 1. Recusado enquanto o dono governa.",
+        "operationId": "change_bank_payout_api_banks__bank_id__payout_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankPayoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/strategies": {
       "get": {
         "tags": [
@@ -20160,7 +20807,8 @@
           "ETF",
           "BDR",
           "CRYPTO",
-          "FUND"
+          "FUND",
+          "BANK"
         ],
         "title": "AssetClass"
       },
@@ -21232,6 +21880,1040 @@
           "lower"
         ],
         "title": "BandsSeriesDTO"
+      },
+      "BankCaptureDTO-Input": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Rate"
+          },
+          "monthly_volume": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Monthly Volume"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "rate",
+          "monthly_volume"
+        ],
+        "title": "BankCaptureDTO",
+        "description": "A captação de um título: se está à venda, quanto paga e quanto pode entrar por mês."
+      },
+      "BankCaptureDTO-Output": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "monthly_volume": {
+            "type": "string",
+            "title": "Monthly Volume"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "rate",
+          "monthly_volume"
+        ],
+        "title": "BankCaptureDTO",
+        "description": "A captação de um título: se está à venda, quanto paga e quanto pode entrar por mês."
+      },
+      "BankCapturePreviewDTO": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "held": {
+            "type": "string",
+            "title": "Held"
+          },
+          "first_month": {
+            "type": "string",
+            "title": "First Month"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target",
+          "held",
+          "first_month"
+        ],
+        "title": "BankCapturePreviewDTO",
+        "description": "O que uma taxa traria do público de fora a um título, sem contar o volume do plano."
+      },
+      "BankCaptureRequest": {
+        "properties": {
+          "capture": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BankCaptureDTO-Input"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/BankProduct"
+            },
+            "type": "object",
+            "title": "Capture"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "capture"
+        ],
+        "title": "BankCaptureRequest"
+      },
+      "BankCellViewDTO": {
+        "properties": {
+          "line": {
+            "$ref": "#/components/schemas/BankCreditLine"
+          },
+          "grade": {
+            "$ref": "#/components/schemas/CreditGrade"
+          },
+          "current": {
+            "type": "string",
+            "title": "Current"
+          },
+          "overdue": {
+            "type": "string",
+            "title": "Overdue"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "default_rate": {
+            "type": "string",
+            "title": "Default Rate"
+          },
+          "market_room": {
+            "type": "string",
+            "title": "Market Room"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line",
+          "grade",
+          "current",
+          "overdue",
+          "rate",
+          "default_rate",
+          "market_room"
+        ],
+        "title": "BankCellViewDTO",
+        "description": "O crédito de uma linha a uma nota, como o dono o vê."
+      },
+      "BankContributionRequest": {
+        "properties": {
+          "cash": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cash"
+        ],
+        "title": "BankContributionRequest"
+      },
+      "BankContributionResponse": {
+        "properties": {
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas"
+        ],
+        "title": "BankContributionResponse"
+      },
+      "BankCreditLine": {
+        "type": "string",
+        "enum": [
+          "PERSONAL",
+          "MORTGAGE",
+          "RURAL"
+        ],
+        "title": "BankCreditLine",
+        "description": "A linha do crédito que o banco de um jogador dá ao público."
+      },
+      "BankCreditRequest": {
+        "properties": {
+          "grades": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/CreditGrade"
+            },
+            "type": "object",
+            "title": "Grades"
+          },
+          "lines": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/BankCreditLine"
+            },
+            "type": "object",
+            "title": "Lines"
+          },
+          "target_basel": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Target Basel"
+          },
+          "cash_reserve": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cash Reserve"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grades",
+          "lines",
+          "target_basel",
+          "cash_reserve"
+        ],
+        "title": "BankCreditRequest"
+      },
+      "BankFoundRequest": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "pattern": "^[A-Z]{4}3$",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 3,
+            "title": "Name"
+          },
+          "capital": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Capital"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "name",
+          "capital"
+        ],
+        "title": "BankFoundRequest"
+      },
+      "BankHistoryDTO": {
+        "properties": {
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/BankMonthDTO"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "roe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roe"
+          },
+          "roe_months": {
+            "type": "integer",
+            "title": "Roe Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "months",
+          "roe",
+          "roe_months"
+        ],
+        "title": "BankHistoryDTO",
+        "description": "Os meses fechados de um banco e o retorno sobre o patrimônio deles."
+      },
+      "BankIssuanceViewDTO": {
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/BankProduct"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued On"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "volume": {
+            "type": "string",
+            "title": "Volume"
+          },
+          "sold": {
+            "type": "string",
+            "title": "Sold"
+          },
+          "available": {
+            "type": "string",
+            "title": "Available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "product",
+          "issued_on",
+          "rate",
+          "volume",
+          "sold",
+          "available"
+        ],
+        "title": "BankIssuanceViewDTO",
+        "description": "A emissão à venda de um título."
+      },
+      "BankLendingLimit": {
+        "type": "string",
+        "enum": [
+          "basel",
+          "cash",
+          "demand"
+        ]
+      },
+      "BankMonthDTO": {
+        "properties": {
+          "interest_income": {
+            "type": "string",
+            "title": "Interest Income",
+            "default": "0"
+          },
+          "cash_interest": {
+            "type": "string",
+            "title": "Cash Interest",
+            "default": "0"
+          },
+          "operating_cost": {
+            "type": "string",
+            "title": "Operating Cost",
+            "default": "0"
+          },
+          "deposit_interest": {
+            "type": "string",
+            "title": "Deposit Interest",
+            "default": "0"
+          },
+          "securities_interest": {
+            "type": "string",
+            "title": "Securities Interest",
+            "default": "0"
+          },
+          "losses": {
+            "type": "string",
+            "title": "Losses",
+            "default": "0"
+          },
+          "lent": {
+            "type": "string",
+            "title": "Lent",
+            "default": "0"
+          },
+          "raised": {
+            "type": "string",
+            "title": "Raised",
+            "default": "0"
+          },
+          "withdrawn": {
+            "type": "string",
+            "title": "Withdrawn",
+            "default": "0"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "closed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Closed On"
+          },
+          "tax": {
+            "type": "string",
+            "title": "Tax"
+          },
+          "profit": {
+            "type": "string",
+            "title": "Profit"
+          },
+          "payout": {
+            "type": "string",
+            "title": "Payout"
+          },
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          },
+          "deposits": {
+            "type": "string",
+            "title": "Deposits"
+          },
+          "securities": {
+            "type": "string",
+            "title": "Securities"
+          },
+          "equity": {
+            "type": "string",
+            "title": "Equity"
+          },
+          "cash": {
+            "type": "string",
+            "title": "Cash"
+          },
+          "basel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "interest_income",
+          "cash_interest",
+          "operating_cost",
+          "deposit_interest",
+          "securities_interest",
+          "losses",
+          "lent",
+          "raised",
+          "withdrawn",
+          "month",
+          "closed_on",
+          "tax",
+          "profit",
+          "payout",
+          "credit",
+          "deposits",
+          "securities",
+          "equity",
+          "cash",
+          "basel"
+        ],
+        "title": "BankMonthDTO",
+        "description": "O fechamento de um mês de um banco."
+      },
+      "BankMonthTotalsDTO": {
+        "properties": {
+          "interest_income": {
+            "type": "string",
+            "title": "Interest Income",
+            "default": "0"
+          },
+          "cash_interest": {
+            "type": "string",
+            "title": "Cash Interest",
+            "default": "0"
+          },
+          "operating_cost": {
+            "type": "string",
+            "title": "Operating Cost",
+            "default": "0"
+          },
+          "deposit_interest": {
+            "type": "string",
+            "title": "Deposit Interest",
+            "default": "0"
+          },
+          "securities_interest": {
+            "type": "string",
+            "title": "Securities Interest",
+            "default": "0"
+          },
+          "losses": {
+            "type": "string",
+            "title": "Losses",
+            "default": "0"
+          },
+          "lent": {
+            "type": "string",
+            "title": "Lent",
+            "default": "0"
+          },
+          "raised": {
+            "type": "string",
+            "title": "Raised",
+            "default": "0"
+          },
+          "withdrawn": {
+            "type": "string",
+            "title": "Withdrawn",
+            "default": "0"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "interest_income",
+          "cash_interest",
+          "operating_cost",
+          "deposit_interest",
+          "securities_interest",
+          "losses",
+          "lent",
+          "raised",
+          "withdrawn"
+        ],
+        "title": "BankMonthTotalsDTO",
+        "description": "O que o mês corrente já somou."
+      },
+      "BankPanelDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owner_player_id": {
+            "type": "integer",
+            "title": "Owner Player Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "basel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel"
+          },
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          },
+          "capture": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BankCaptureDTO-Output"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/BankProduct"
+            },
+            "type": "object",
+            "title": "Capture"
+          },
+          "frozen_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen Until"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/BankPlanDTO"
+          },
+          "cash": {
+            "type": "string",
+            "title": "Cash"
+          },
+          "free_cash": {
+            "type": "string",
+            "title": "Free Cash"
+          },
+          "reserved_cash": {
+            "type": "string",
+            "title": "Reserved Cash"
+          },
+          "credit_current": {
+            "type": "string",
+            "title": "Credit Current"
+          },
+          "credit_overdue": {
+            "type": "string",
+            "title": "Credit Overdue"
+          },
+          "public_deposits": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/BankProduct"
+            },
+            "type": "object",
+            "title": "Public Deposits"
+          },
+          "player_securities": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/BankProduct"
+            },
+            "type": "object",
+            "title": "Player Securities"
+          },
+          "securities": {
+            "type": "string",
+            "title": "Securities"
+          },
+          "tax": {
+            "type": "string",
+            "title": "Tax"
+          },
+          "equity": {
+            "type": "string",
+            "title": "Equity"
+          },
+          "risk_assets": {
+            "type": "string",
+            "title": "Risk Assets"
+          },
+          "minimum_basel": {
+            "type": "string",
+            "title": "Minimum Basel"
+          },
+          "equity_above_minimum": {
+            "type": "string",
+            "title": "Equity Above Minimum"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/BankCellViewDTO"
+            },
+            "type": "array",
+            "title": "Cells"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/BankProductViewDTO"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "issuances": {
+            "items": {
+              "$ref": "#/components/schemas/BankIssuanceViewDTO"
+            },
+            "type": "array",
+            "title": "Issuances"
+          },
+          "month": {
+            "$ref": "#/components/schemas/BankMonthTotalsDTO"
+          },
+          "month_result": {
+            "type": "string",
+            "title": "Month Result"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BankLendingLimit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ticker",
+          "name",
+          "owner_player_id",
+          "owner",
+          "basel",
+          "credit",
+          "capture",
+          "frozen_until",
+          "plan",
+          "cash",
+          "free_cash",
+          "reserved_cash",
+          "credit_current",
+          "credit_overdue",
+          "public_deposits",
+          "player_securities",
+          "securities",
+          "tax",
+          "equity",
+          "risk_assets",
+          "minimum_basel",
+          "equity_above_minimum",
+          "cells",
+          "products",
+          "issuances",
+          "month",
+          "month_result",
+          "limit"
+        ],
+        "title": "BankPanelDTO",
+        "description": "O painel do dono: o balanço de agora, o crédito, a captação e o mês corrente."
+      },
+      "BankPayoutRequest": {
+        "properties": {
+          "payout": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Payout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "payout"
+        ],
+        "title": "BankPayoutRequest"
+      },
+      "BankPlanDTO": {
+        "properties": {
+          "capture": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BankCaptureDTO-Output"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/BankProduct"
+            },
+            "type": "object",
+            "title": "Capture"
+          },
+          "grades": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/CreditGrade"
+            },
+            "type": "object",
+            "title": "Grades"
+          },
+          "lines": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/BankCreditLine"
+            },
+            "type": "object",
+            "title": "Lines"
+          },
+          "target_basel": {
+            "type": "string",
+            "title": "Target Basel"
+          },
+          "cash_reserve": {
+            "type": "string",
+            "title": "Cash Reserve"
+          },
+          "payout": {
+            "type": "string",
+            "title": "Payout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "capture",
+          "grades",
+          "lines",
+          "target_basel",
+          "cash_reserve",
+          "payout"
+        ],
+        "title": "BankPlanDTO",
+        "description": "As três alavancas do dono: a captação, o crédito e a retirada do lucro."
+      },
+      "BankProduct": {
+        "type": "string",
+        "enum": [
+          "DAILY_CDB",
+          "TERM_CDB",
+          "LCI",
+          "LCA"
+        ],
+        "title": "BankProduct",
+        "description": "O título que o banco de um jogador emite para captar."
+      },
+      "BankProductViewDTO": {
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/BankProduct"
+          },
+          "rate_cap": {
+            "type": "string",
+            "title": "Rate Cap"
+          },
+          "term_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Term Months"
+          },
+          "backing_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BankCreditLine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "product",
+          "rate_cap",
+          "term_months",
+          "backing_line"
+        ],
+        "title": "BankProductViewDTO",
+        "description": "O que as regras fixam de um título."
+      },
+      "BankRoomDTO": {
+        "properties": {
+          "banks": {
+            "items": {
+              "$ref": "#/components/schemas/BankSummaryDTO"
+            },
+            "type": "array",
+            "title": "Banks"
+          },
+          "minimum_capital": {
+            "type": "string",
+            "title": "Minimum Capital"
+          },
+          "blocked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "banks",
+          "minimum_capital",
+          "blocked_until"
+        ],
+        "title": "BankRoomDTO",
+        "description": "Os bancos da sala e o que vale para quem consulta fundar um."
+      },
+      "BankSummaryDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owner_player_id": {
+            "type": "integer",
+            "title": "Owner Player Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "basel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basel"
+          },
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          },
+          "capture": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BankCaptureDTO-Output"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/BankProduct"
+            },
+            "type": "object",
+            "title": "Capture"
+          },
+          "frozen_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ticker",
+          "name",
+          "owner_player_id",
+          "owner",
+          "basel",
+          "credit",
+          "capture",
+          "frozen_until"
+        ],
+        "title": "BankSummaryDTO",
+        "description": "O que a sala vê de um banco."
       },
       "BankerMechanicDTO": {
         "properties": {
@@ -23614,7 +25296,17 @@
           "SOVEREIGN_FUND_CONTRIBUTION",
           "SOVEREIGN_FUND_RETURN",
           "FUND_DEBT_ABSORBED",
-          "FUND_CASH_SEIZED"
+          "FUND_CASH_SEIZED",
+          "BANK_INTEREST_INCOME",
+          "BANK_OPERATING_COST",
+          "BANK_LOAN_GRANTED",
+          "BANK_LOAN_REPAID",
+          "BANK_DEPOSIT_RECEIVED",
+          "BANK_DEPOSIT_PAID",
+          "BANK_TAX",
+          "BANK_DIVIDEND",
+          "BANK_CAPITAL_OUT",
+          "BANK_CAPITAL_IN"
         ],
         "title": "CashflowEventType"
       },
@@ -25451,6 +27143,11 @@
           "funds_enabled": {
             "type": "boolean",
             "title": "Funds Enabled",
+            "default": false
+          },
+          "bank_enabled": {
+            "type": "boolean",
+            "title": "Bank Enabled",
             "default": false
           },
           "life_enabled": {
@@ -28955,12 +30652,27 @@
             },
             "type": "array",
             "title": "Assets"
+          },
+          "bank_offers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FixedIncomeOfferDTO"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Offers"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "assets"
+          "assets",
+          "bank_offers"
         ],
         "title": "FixedAssetsUpdateEventDTO"
       },
@@ -29169,6 +30881,28 @@
             "type": "boolean",
             "title": "Profession Offer",
             "default": false
+          },
+          "bank_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Id"
+          },
+          "available": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
           }
         },
         "additionalProperties": false,
@@ -29191,7 +30925,9 @@
           "income_tax_rate_at_maturity",
           "fx_rate",
           "fx_iof_rate",
-          "profession_offer"
+          "profession_offer",
+          "bank_id",
+          "available"
         ],
         "title": "FixedIncomeOfferDTO",
         "description": "O título com o que ele rende hoje e o IR que paga se levado ao vencimento."
@@ -44139,6 +45875,8 @@
           "FUND_ASSEMBLY_KEPT",
           "FUND_MERGED",
           "FUND_BROKE",
+          "BANK_STOCK",
+          "BANK_BROKE",
           "STATE_COMPANY_FOUNDED",
           "STATE_PRIVATIZATION_OPENED",
           "STATE_PRIVATIZATION_CLOSED",
@@ -51185,6 +52923,12 @@
           "statement_update": {
             "$ref": "#/components/schemas/StatementUpdateEventDTO"
           },
+          "banks_list_update": {
+            "$ref": "#/components/schemas/BankRoomDTO"
+          },
+          "bank_update": {
+            "$ref": "#/components/schemas/BankPanelDTO"
+          },
           "fund_accounts_update": {
             "$ref": "#/components/schemas/FundAccountsUpdateEventDTO"
           },
@@ -51501,6 +53245,8 @@
           "life_status_update",
           "pending_update",
           "statement_update",
+          "banks_list_update",
+          "bank_update",
           "fund_accounts_update",
           "funds_list_update",
           "fund_offers_update",
@@ -52828,6 +54574,11 @@
             "title": "Funds Enabled",
             "default": false
           },
+          "bank_enabled": {
+            "type": "boolean",
+            "title": "Bank Enabled",
+            "default": false
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -53001,6 +54752,7 @@
           "derivatives_enabled",
           "government_enabled",
           "funds_enabled",
+          "bank_enabled",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -54209,6 +55961,11 @@
             "title": "Funds Enabled",
             "default": false
           },
+          "bank_enabled": {
+            "type": "boolean",
+            "title": "Bank Enabled",
+            "default": false
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -54309,6 +56066,7 @@
           "derivatives_enabled",
           "government_enabled",
           "funds_enabled",
+          "bank_enabled",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -54591,6 +56349,11 @@
             "title": "Funds Enabled",
             "default": false
           },
+          "bank_enabled": {
+            "type": "boolean",
+            "title": "Bank Enabled",
+            "default": false
+          },
           "life_enabled": {
             "type": "boolean",
             "title": "Life Enabled",
@@ -54864,6 +56627,11 @@
             "title": "Funds Enabled",
             "default": false
           },
+          "bank_enabled": {
+            "type": "boolean",
+            "title": "Bank Enabled",
+            "default": false
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -54960,6 +56728,7 @@
           "derivatives_enabled",
           "government_enabled",
           "funds_enabled",
+          "bank_enabled",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -61870,6 +63639,11 @@
             "title": "Funds Enabled",
             "default": false
           },
+          "bank_enabled": {
+            "type": "boolean",
+            "title": "Bank Enabled",
+            "default": false
+          },
           "life_enabled": {
             "type": "boolean",
             "title": "Life Enabled",
@@ -62791,6 +64565,9 @@
       "name": "Gestoras"
     },
     {
+      "name": "Bancos"
+    },
+    {
       "name": "Central de dados"
     },
     {
@@ -62855,6 +64632,12 @@
       "name": "Gestoras",
       "tags": [
         "Gestoras"
+      ]
+    },
+    {
+      "name": "Bancos",
+      "tags": [
+        "Bancos"
       ]
     },
     {

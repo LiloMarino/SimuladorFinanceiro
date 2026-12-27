@@ -9,6 +9,7 @@ export type StatementGroupId =
   | "CREDIT"
   | "LEVERAGE"
   | "MANAGER"
+  | "BANK"
   | "OTHER";
 
 /** Os grupos do filtro de tipo, na ordem em que aparecem na coluna. */
@@ -20,6 +21,7 @@ export const STATEMENT_GROUP_LABELS: Record<StatementGroupId, string> = {
   CREDIT: "Crédito e cheque especial",
   LEVERAGE: "Alavancagem",
   MANAGER: "Gestora e profissão",
+  BANK: "Banco",
   OTHER: "Outros",
 };
 
@@ -118,6 +120,17 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   CAMPAIGN_DONATION: { label: "Doação de campanha", group: "MANAGER" },
   CAMPAIGN_ACTION: { label: "Ação de campanha", group: "MANAGER" },
   PRESIDENT_LEGACY: { label: "Legado da presidência", group: "MANAGER" },
+
+  BANK_CAPITAL_OUT: { label: "Aporte no seu banco", group: "BANK" },
+  BANK_CAPITAL_IN: { label: "Aporte recebido pelo banco", group: "BANK" },
+  BANK_DEPOSIT_RECEIVED: { label: "Dinheiro captado do público", group: "BANK" },
+  BANK_DEPOSIT_PAID: { label: "Resgate pago ao público", group: "BANK" },
+  BANK_LOAN_GRANTED: { label: "Empréstimo concedido pelo banco", group: "BANK" },
+  BANK_LOAN_REPAID: { label: "Empréstimo devolvido ao banco", group: "BANK" },
+  BANK_INTEREST_INCOME: { label: "Juro recebido pelo banco", group: "BANK" },
+  BANK_OPERATING_COST: { label: "Custo de funcionamento do banco", group: "BANK" },
+  BANK_TAX: { label: "Imposto sobre o lucro do banco", group: "BANK" },
+  BANK_DIVIDEND: { label: "Lucro pago pelo banco aos sócios", group: "BANK" },
 
   DEBUG_DEPOSIT: { label: "Ajuste do modo debug", group: "OTHER" },
   DEBUG_WITHDRAW: { label: "Ajuste do modo debug", group: "OTHER" },

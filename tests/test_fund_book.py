@@ -52,7 +52,7 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import next_business_day
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds import fund_book as fund_book_module
-from backend.features.funds.distribution import drained_since, holder_payment
+from backend.features.funds.distribution import drained_since
 from backend.features.funds.fund_book import FundBook, cdi_growth
 from backend.features.funds.investor_pool import InvestorPool
 from backend.features.funds.performance import NAV_HISTORY, PREMIUM_SESSIONS
@@ -73,6 +73,7 @@ from backend.features.variable_income.entities.order import (
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.matching_engine import MatchingEngine
 from backend.features.ventures.offer import offer_ends_on, offer_session
+from backend.features.ventures.payout import holder_payment
 from backend.features.ventures.ranking_price import RANKING_WINDOW
 from backend.features.ventures.registry import Ventures
 from backend.features.ventures.venture import nav_per_quota
@@ -108,7 +109,7 @@ class FundEngine(FakeSimulationEngine):
             self.parked.get(client_id, Decimal(0)),
             Decimal(0),
             self.cash[client_id],
-            self.fund_fee_payable.get(client_id, Decimal(0)),
+            self.venture_payables.get(client_id, Decimal(0)),
             {},
             Decimal(0),
             Decimal(0),

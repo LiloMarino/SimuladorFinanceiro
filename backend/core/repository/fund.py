@@ -17,7 +17,6 @@ from backend.core.dto.fund import (
 )
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import (
-    AssetClass,
     EquityEventType,
     FundAssemblyAgenda,
     FundAssemblyStatus,
@@ -38,12 +37,13 @@ from backend.core.models.models import (
     Ventures,
 )
 from backend.core.repository.player_nickname import HAS_NICKNAME, PLAYER_NICKNAME
-from backend.core.repository.ticker_claim import letters_taken
 from backend.core.repository.venture import (
+    add_assembly,
     add_venture,
+    assembly_values,
     select_ventures,
-    update_venture,
-    venture_simulation,
+    update_assembly,
+    update_ventures,
     venture_values,
 )
 
@@ -117,22 +117,7 @@ def _assembly_dto(
             "absorbed": terms.absorbed,
             "merge_shortfall": terms.merge_shortfall,
         }
-    return FundAssemblyDTO(
-        id=row.id,
-        agenda=FundAssemblyAgenda(row.agenda),
-        convener_player_id=row.convener_player_id,
-        candidate_player_id=row.candidate_player_id,
-        previous_manager_player_id=row.previous_manager_player_id,
-        status=FundAssemblyStatus(row.status),
-        called_on=row.called_on,
-        started_on=row.started_on,
-        ends_on=row.ends_on,
-        closed_on=row.closed_on,
-        in_favor_quotas=row.in_favor_quotas,
-        against_quotas=row.against_quotas,
-        abstention_quotas=row.abstention_quotas,
-        **fees_and_partner,
-    )
+    return FundAssemblyDTO(**assembly_values(row), **fees_and_partner)
 
 
 def _equity_event(event: EventEquity, ticker: str) -> EquityEventDTO:
@@ -149,16 +134,6 @@ def _equity_event(event: EventEquity, ticker: str) -> EquityEventDTO:
 
 
 class FundRepository:
-    @transactional
-    def letters_taken_by_asset(
-        self, session: Session, ticker: str, simulation_id: int | None = None
-    ) -> bool:
-        """A conferência de `claim_stock` sem gravar: as quatro letras já são de um ativo do catálogo ou da partida.
-
-        Sem `simulation_id` (a sala ainda não tem partida) vale só o catálogo.
-        """
-        return letters_taken(session, ticker, AssetClass.FUND, simulation_id)
-
     @transactional
     def create(
         self,
@@ -240,7 +215,7 @@ class FundRepository:
     @transactional
     def save(self, session: Session, fund: FundDTO) -> None:
         """Grava o que muda na gestora: a parte comum e as taxas, o rendimento e a marca d'água."""
-        update_venture(session, fund)
+        update_ventures(session, [fund])
         session.execute(
             update(Funds)
             .where(Funds.id == fund.id)
@@ -311,16 +286,7 @@ class FundRepository:
         self, session: Session, fund_id: int, assembly: FundAssemblyDTO
     ) -> FundAssemblyDTO:
         """Grava a assembleia recém-convocada e, nas pautas da gestora, o que ela leva a votação; devolve com o id."""
-        values = assembly.model_dump(exclude={"id", *_TERM_FIELDS})
-        values["status"] = assembly.status.value
-        values["agenda"] = assembly.agenda.value
-        row = VentureAssemblies(
-            simulation_id=venture_simulation(session, fund_id),
-            venture_id=fund_id,
-            **values,
-        )
-        session.add(row)
-        session.flush()
+        row = add_assembly(session, fund_id, assembly, frozenset(_TERM_FIELDS))
         terms = None
         if assembly.agenda != FundAssemblyAgenda.REPLACE_MANAGER:
             values = assembly.model_dump(include=set(_TERM_FIELDS))
@@ -340,19 +306,7 @@ class FundRepository:
     @transactional
     def save_assembly(self, session: Session, assembly: FundAssemblyDTO) -> None:
         """Grava o que muda na assembleia: estado, datas, o placar e o que faltou na fusão."""
-        session.execute(
-            update(VentureAssemblies)
-            .where(VentureAssemblies.id == assembly.id)
-            .values(
-                status=assembly.status.value,
-                started_on=assembly.started_on,
-                ends_on=assembly.ends_on,
-                closed_on=assembly.closed_on,
-                in_favor_quotas=assembly.in_favor_quotas,
-                against_quotas=assembly.against_quotas,
-                abstention_quotas=assembly.abstention_quotas,
-            )
-        )
+        update_assembly(session, assembly)
         session.execute(
             update(FundAssemblyTerms)
             .where(FundAssemblyTerms.assembly_id == assembly.id)

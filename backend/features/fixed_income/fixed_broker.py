@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID
 
 from backend.core import repository
@@ -125,6 +125,21 @@ def load_fixed_assets(
     return positions
 
 
+class SecurityIssuer(Protocol):
+    """O emissor de dentro da partida, que tem o volume limitado e o caixa movido a cada compra
+    e resgate. O título de fora passa por ele sem efeito."""
+
+    def issues(self, asset: FixedIncomeAssetDTO) -> bool: ...
+
+    def on_sale(
+        self, client_id: UUID, asset: FixedIncomeAssetDTO, value: Decimal
+    ) -> None:
+        """Reserva o volume e recebe o dinheiro, ou recusa a compra com uma exceção."""
+
+    def on_repayment(self, asset: FixedIncomeAssetDTO, gross: Decimal) -> None:
+        """Paga o bruto que sai da carteira: o líquido ao dono e o imposto."""
+
+
 class FixedBroker:
     """
     Gerenciador de operações e posições de renda fixa.
@@ -154,6 +169,7 @@ class FixedBroker:
     # Quanto da renda fixa de liquidez diária a conta tem bloqueado como garantia de operação
     # alavancada: o bloqueio é um valor da conta, e o resgate só alcança o que passa dele
     blocked_source: Callable[[UUID], Decimal] | None = None
+    issuer: SecurityIssuer | None = None
 
     def _asset_id(self, asset: FixedIncomeAssetDTO) -> int:
         """O id da linha do título; o banco só é consultado na primeira vez que o título aparece."""
@@ -246,6 +262,9 @@ class FixedBroker:
                     raise InsufficentCashError(
                         f"Saldo insuficiente para investir em {asset.name}"
                     )
+                # O volume se confere e se reserva sob o mesmo lock da compra
+                if self.issuer:
+                    self.issuer.on_sale(client_id, asset, value)
                 self._simulation_engine.add_cash(
                     client_id, -value, CashflowEventType.FIXED_INCOME_INVEST
                 )
@@ -283,6 +302,12 @@ class FixedBroker:
             "interest",
             breakdown.yield_amount - breakdown.iof - breakdown.income_tax,
         )
+
+    def _repay(
+        self, asset: FixedIncomeAssetDTO, breakdown: RedemptionBreakdown
+    ) -> None:
+        if self.issuer:
+            self.issuer.on_repayment(asset, breakdown.net + _withheld(breakdown))
 
     def redeem(
         self,
@@ -334,6 +359,7 @@ class FixedBroker:
                 del positions[asset.asset_uuid]
             else:
                 position.withdraw(units)
+            self._repay(asset, breakdown)
             self._simulation_engine.add_cash(
                 client_id, breakdown.net, cash_type, covered_type=covered_type
             )
@@ -592,6 +618,8 @@ class FixedBroker:
             quotes = self._simulation_engine.fixed_quotes()
             positions = self._assets[client_id]
             for position in positions.values():
+                if self.issuer:
+                    self.issuer.on_repayment(position.asset, position.current_value)
                 EventManager.push_event(
                     FixedIncomeEventDTO(
                         simulation_id=self._simulation_engine.simulation_id,
@@ -633,6 +661,7 @@ class FixedBroker:
             quotes,
         )
 
+        self._repay(position.asset, breakdown)
         self._simulation_engine.add_cash(
             client_id, breakdown.net, CashflowEventType.FIXED_INCOME_MATURITY
         )

@@ -80,6 +80,20 @@ Ex.: um título que rendeu R$ 10 e é resgatado no 1º dia perde R$ 9,60 de IOF.
 
 Como ler o empate entre a conta em dólar e o CDI está em [Renda fixa](../como-usar/renda-fixa.md#conta-em-dólar).
 
+## Bancos
+
+Com a expansão [Banco](../como-usar/bancos.md), o banco paga o imposto dele e o dono e os clientes pagam o deles.
+
+**O banco** paga **45%** sobre o resultado de cada mês que deu lucro, com o dinheiro do próprio caixa, na virada do mês. Um mês de prejuízo não paga, e o prejuízo fica guardado para abater os lucros seguintes, até 30% do lucro de cada mês.
+
+Ex.: o banco tem R$ 500 de prejuízo guardado e lucra R$ 1.000. Abate R$ 300 (30% de 1.000) e paga 45% de R$ 700, ou R$ 315. Sobram R$ 200 de prejuízo para depois. Outro exemplo está em [Banco](../como-funciona/bancos.md#imposto-e-prejuízo-acumulado).
+
+**O dono e os clientes:**
+
+- A parte do lucro que o dono retira é um dividendo e não paga IR.
+- Os títulos dos bancos da sala seguem a [renda fixa](#renda-fixa): o CDB paga a tabela regressiva, a LCI e a LCA são isentas.
+- Se o banco quebra, as ações do dono saem a R$ 0,00 e contam como uma venda a zero. O prejuízo entra na conta do mês junto com o das ações.
+
 ## Onde o imposto aparece
 
 - No resgate de renda fixa e do Tesouro, a conta mostra o IOF e o IR antes de você confirmar.

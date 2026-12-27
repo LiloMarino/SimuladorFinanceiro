@@ -7,6 +7,7 @@ como o Banco Central publica, e `from_percent` o leva para fração.
 """
 
 from decimal import Decimal
+from functools import lru_cache
 from math import prod
 from typing import NewType
 
@@ -27,6 +28,8 @@ def compound(rate: Decimal, periods: Decimal | int) -> Decimal:
     return (1 + rate) ** periods - 1
 
 
+# As mesmas poucas taxas voltam a cada pregão, e a raiz em Decimal é a parte cara da conta
+@lru_cache(maxsize=4096)
 def period_rate(rate: Decimal, periods: Decimal | int) -> Decimal:
     """A taxa de um período que, composta por `periods` períodos, rende `rate`: (1 + rate)^(1/periods) - 1."""
     return compound(rate, Decimal(1) / periods)

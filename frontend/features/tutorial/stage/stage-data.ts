@@ -318,6 +318,8 @@ const offerOf = (
     fx_rate: null,
     fx_iof_rate: null,
     profession_offer: false,
+    bank_id: null,
+    available: null,
     ...rest,
   };
 };

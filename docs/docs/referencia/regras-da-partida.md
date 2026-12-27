@@ -172,7 +172,7 @@ Desligado por padrão. Ligado, a partida ganha as [opções e os contratos futur
 
 ## Expansões
 
-A aba **Expansões** liga as três expansões do jogo. Todas começam desligadas e travam quando a partida começa.
+A aba **Expansões** liga as quatro expansões do jogo. Todas começam desligadas e travam quando a partida começa.
 
 ### Governo & Política
 
@@ -283,3 +283,7 @@ O IPCA é o índice oficial de inflação: mede a alta média dos preços para o
 Sem a correção, o Autônomo some da escolha e do sorteio dos bots, e quem estava com ele volta a ser CLT.
 
 A meta da Corrida à meta não acompanha a inflação: ela é um valor em reais do dia em que a partida começa.
+
+### Banco
+
+O interruptor **Ligar Banco** deixa cada jogador [fundar um banco](../como-usar/bancos.md), captar com CDB, LCI e LCA e emprestar ao público. Desligado por padrão, e não há outros campos: o capital mínimo sai do caixa inicial da sala (metade dele) e o tamanho do público, do que a sala aporta. Com a expansão desligada, a partida não tem bancos.

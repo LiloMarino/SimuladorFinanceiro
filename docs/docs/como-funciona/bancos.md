@@ -1,0 +1,306 @@
+---
+description: "A conta do banco por dentro: o que acontece a cada pregão e na virada do mês, juros, calote, recessão, o mercado do público, Basileia, imposto e o que muda em relação à vida real."
+---
+
+# Bancos, por dentro
+
+Esta página traz as contas e os números do banco de jogador. Para aprender a usar a tela, comece em [Bancos](../como-usar/bancos.md).
+
+As contas abaixo usam um ano de 252 pregões e um mês de 21. Uma taxa anual vira diária por juros compostos:
+
+$$
+\text{taxa do dia} = (1 + \text{taxa do ano})^{1/252} - 1
+$$
+
+## O que acontece quando
+
+**No fim de cada pregão**, nesta ordem:
+
+1. O banco com patrimônio negativo [quebra](../como-usar/bancos.md#quebra).
+2. O crédito em dia paga juros e custa para operar. Uma parte dele atrasa e outra volta como amortização.
+3. O dinheiro aplicado no banco rende, e o caixa dele rende a SELIC.
+4. O público aplica ou saca.
+5. O banco empresta o que couber.
+
+Os juros usam a SELIC e o CDI do pregão anterior.
+
+**Na virada do mês**, antes do primeiro pregão:
+
+1. O atraso mais antigo vira perda, e a parte recuperada volta ao caixa.
+2. Vence uma fatia dos títulos com prazo que o público tem no banco.
+3. O banco paga o imposto do mês.
+4. O dono recebe a retirada.
+5. Cada título ligado ganha uma emissão nova, com o volume do mês.
+
+## Crédito
+
+### As linhas
+
+Cada linha tem o seu risco, o seu preço e o seu ritmo:
+
+| | Pessoal | Imobiliário | Rural |
+| --- | --- | --- | --- |
+| Peso na Basileia | 75% | 30% | 75% |
+| Spread, sobre o da nota | 100% | 60% | 80% |
+| Calote, sobre o da nota | 100% | 30% | 60% |
+| Prazo médio | 24 meses | 120 meses | 12 meses |
+| Volta ao caixa por mês, sobre o saldo | 4,2% | 0,8% | 8,3% |
+| Recuperado do calote | 30% | 70% | 50% |
+| Fatia da procura do público | 40% | 40% | 20% |
+
+### As notas
+
+| Nota | Spread ao ano | Calote por ano, economia normal | Calote multiplicado na recessão forte | Fatia da procura |
+| --- | --- | --- | --- | --- |
+| AAA | 3 pontos | 0,3% | 1,5 | 10% |
+| AA | 4 pontos | 0,7% | 1,65 | 12% |
+| A | 5 pontos | 1,3% | 1,8 | 18% |
+| BBB | 6,5 pontos | 2,5% | 1,95 | 22% |
+| BB | 8 pontos | 4,5% | 2,15 | 18% |
+| B | 10 pontos | 8% | 2,3 | 12% |
+| CCC | 13 pontos | 14% | 2,5 | 8% |
+
+Os spreads são os mesmos do [crédito](../como-usar/credito.md) que os jogadores tomam. Ninguém empresta a quem tem a nota D.
+
+### O juro cobrado
+
+$$
+\text{juro ao ano} = \text{SELIC} + \text{spread da nota} \times \text{parte da linha}
+$$
+
+A taxa acompanha a SELIC, inclusive no que já foi emprestado. Com a SELIC a 12% ao ano:
+
+| Nota | Pessoal | Imobiliário | Rural |
+| --- | --- | --- | --- |
+| AAA | 15% | 13,8% | 14,4% |
+| AA | 16% | 14,4% | 15,2% |
+| A | 17% | 15% | 16% |
+| BBB | 18,5% | 15,9% | 17,2% |
+| BB | 20% | 16,8% | 18,4% |
+| B | 22% | 18% | 20% |
+| CCC | 25% | 19,8% | 22,4% |
+
+Ex.: R$ 9.600 emprestados no pessoal a BBB, a 18,5% ao ano, rendem R$ 6,47 por pregão.
+
+### O calote
+
+O **calote esperado** é a parte do crédito que deixa de ser paga em um ano. Ex.: 2,5% quer dizer que, de cada R$ 100 emprestados, R$ 2,50 costumam não voltar. Na economia normal, por linha:
+
+| Nota | Pessoal | Imobiliário | Rural |
+| --- | --- | --- | --- |
+| AAA | 0,3% | 0,09% | 0,18% |
+| AA | 0,7% | 0,21% | 0,42% |
+| A | 1,3% | 0,39% | 0,78% |
+| BBB | 2,5% | 0,75% | 1,5% |
+| BB | 4,5% | 1,35% | 2,7% |
+| B | 8% | 2,4% | 4,8% |
+| CCC | 14% | 4,2% | 8,4% |
+
+A cada pregão, uma fração do crédito em dia passa para o atraso. O atrasado não paga juros. Depois de três meses inteiros em atraso ele vira perda, e o banco recupera uma parte pela linha. Ex.: de R$ 100 em atraso no pessoal, voltam R$ 30 e os outros R$ 70 são perda.
+
+### Recessão e bonança
+
+O calote muda com a economia. A **força da recessão** vai de 0 (normal) a 1 (forte) e vem 60% do desemprego e 40% do PIB:
+
+| | Sem efeito | Força máxima |
+| --- | --- | --- |
+| Desemprego | 9% ou menos | 14% ou mais |
+| Crescimento do PIB em 12 meses | 2% ou mais | −4% ou menos |
+
+$$
+\text{calote de hoje} = \text{calote normal} \times \big(1 + (\text{multiplicador da nota} - 1) \times \text{força}\big)
+$$
+
+Ex.: com desemprego de 11,5% e PIB de −1%, a força é 0,5. O calote de um BBB pessoal vai de 2,5% para cerca de 3,7% ao ano. Na recessão forte ele chega a 4,9%, e o de um CCC a 35%.
+
+Na **bonança** o calote cai. Com desemprego de 6% ou menos e PIB crescendo 4% ou mais, ele fica 20% menor.
+
+O desemprego e o PIB são os da tela [Economia](../como-usar/economia.md).
+
+### Juro contra calote
+
+A tabela abaixo mostra o que sobra, ao ano, de cada R$ 100 emprestados no pessoal, depois da perda com o calote (o que não se recupera) e do custo de operar de 1,5%. A SELIC está em 12%.
+
+| Nota | Economia normal | Recessão forte, com a mesma SELIC |
+| --- | --- | --- |
+| AAA | R$ 13,29 | R$ 13,19 |
+| BBB | R$ 15,25 | R$ 13,59 |
+| CCC | R$ 13,70 | −R$ 1,00 |
+
+Dessa sobra o banco ainda paga quem aplicou nele, perto de R$ 12 por R$ 100 quando a captação custa 100% do CDI. Por isso uma carteira de notas ruins rende mais na bonança e dá prejuízo na recessão.
+
+### Quanto o banco empresta em um pregão
+
+O banco empresta até o primeiro destes limites:
+
+1. **A Basileia.** O crédito que ainda cabe sem passar da Basileia mirada.
+2. **O caixa.** O caixa livre menos o que o banco guarda do CDB de liquidez diária.
+3. **A procura** do público.
+
+O valor é repartido pelas notas e linhas do plano. O banco com a Basileia abaixo de 10,5% não empresta.
+
+## O mercado do público
+
+Os bancos da sala disputam um só público, e ele tem tamanho.
+
+A **base** é o dinheiro que a sala aportou: o caixa inicial e os aportes de jogadores e bots, ou o salário menos a despesa na partida com [Vida e profissão](../como-usar/profissao.md). Na virada do mês ela cresce um doze avos do PIB em 4 trimestres somado ao IPCA em 12 meses, entre 0% e 15% ao ano.
+
+### A procura de crédito
+
+O máximo que o público deve, somando todos os bancos, é 10 vezes a base. Essa procura se divide pelas linhas e notas das tabelas acima:
+
+$$
+\text{teto da célula} = \text{base} \times 10 \times \text{fatia da linha} \times \text{fatia da nota}
+$$
+
+Ex.: numa sala de 4 jogadores com R$ 10.000 cada, a base é R$ 40.000. O pessoal a BBB vai até 40.000 × 10 × 40% × 22% = R$ 35.200.
+
+O público não toma tudo de uma vez: a cada pregão pede no máximo um 252 avos do teto (R$ 139,68 no exemplo). Quando os bancos querem emprestar mais do que ele pede, cada um leva a parte proporcional ao que queria.
+
+### Os depósitos
+
+O bolso do público é 5 vezes a base, repartido entre os títulos:
+
+| Título | Fatia do bolso | Taxa em que o público quer metade dela |
+| --- | --- | --- |
+| CDB de liquidez diária | 35% | 100% do CDI |
+| CDB de 24 meses | 35% | 108% do CDI |
+| LCI | 15% | 90% do CDI |
+| LCA | 15% | 90% do CDI |
+
+Quanto maior a taxa, mais ele quer:
+
+| Taxa em relação à do meio | Quanto da fatia o público quer |
+| --- | --- |
+| 10 pontos abaixo | 12% |
+| 5 pontos abaixo | 27% |
+| Na do meio | 50% |
+| 5 pontos acima | 73% |
+| 10 pontos acima | 88% |
+
+Com mais de um banco, o total que o público quer é o da melhor taxa, dividido conforme o que cada taxa atrai. Ex.: a base é R$ 40.000, a fatia do CDB diário é R$ 70.000, um banco paga 100% e outro 105% do CDI. O público quer 73% de R$ 70.000, cerca de R$ 51.174: R$ 20.785 no primeiro e R$ 30.389 no segundo.
+
+A cada mês ele fecha cerca de um quarto da distância entre o que tem e o que quer. A aplicação para no volume da emissão e, na LCI e na LCA, no lastro. No CDB de liquidez diária o público também saca quando quer ter menos, e a taxa de agora vale para todo o saldo. Nos títulos com prazo não há saque antecipado: vence 1/24 do saldo por mês no CDB e 1/12 na LCI e na LCA. A taxa deles é a média das contratadas.
+
+O banco abaixo da Basileia mínima não recebe dinheiro novo do público.
+
+## Os títulos dos jogadores
+
+Cada título ligado tem uma emissão por mês, com o volume que o dono escolheu. O público e os jogadores disputam o mesmo volume. Mudar a captação no meio do mês abre outra emissão, com o que ainda não foi vendido no mês.
+
+- O dinheiro da compra entra no caixa do banco, e o resgate ou o vencimento sai dele, com o imposto junto.
+- O que o título rende a cada pregão é despesa do banco.
+- A taxa da compra vale até o fim.
+- LCI e LCA só se emitem até o crédito da linha (em dia mais atrasado) menos o que o banco já deve naquele título.
+
+### Tetos de taxa
+
+| Título | Teto |
+| --- | --- |
+| CDB | 130% do CDI |
+| LCI e LCA | 110% do CDI |
+
+Os tetos impedem que um banco pague qualquer taxa para atrair dinheiro. Pelo mesmo motivo, a taxa de um banco da sala não muda o juro dos empréstimos dos jogadores, o banco não compra ações nem títulos de outro banco, e o caixa parado rende só a SELIC.
+
+## Basileia, passo a passo
+
+$$
+\text{Basileia} = \frac{\text{patrimônio}}{\text{ativo ponderado}}
+$$
+
+1. **Patrimônio**: o caixa mais o crédito (em dia e atrasado), menos os depósitos do público, os títulos em mãos de jogadores e o imposto do mês até agora.
+2. **Ativo ponderado**: cada real emprestado vezes o peso da linha. O caixa pesa zero.
+3. **Basileia**: um dividido pelo outro. A tela arredonda para baixo.
+
+No exemplo de [Bancos](../como-usar/bancos.md#um-exemplo-do-começo-ao-fim), o patrimônio é R$ 10.000 e o ativo ponderado R$ 45.600:
+
+| Conta | Valor |
+| --- | --- |
+| Basileia: 10.000 ÷ 45.600 | 21,9% |
+| Patrimônio exigido no mínimo: 10,5% de 45.600 | R$ 4.788 |
+| Folga antes de ficar abaixo do mínimo | R$ 5.212 |
+| Ativo ponderado que caberia na mirada de 15%: 10.000 ÷ 15% | R$ 66.667 |
+| Crédito novo que a Basileia deixa: (66.667 − 45.600) ÷ 0,57 | R$ 36.959 |
+| Crédito novo que o caixa deixa: 10.000 − 35% de 25.000 | R$ 1.250 |
+
+O 0,57 é o peso médio da divisão 40% pessoal, 40% imobiliário e 20% rural. Neste banco, quem segura o crédito é o caixa: para emprestar mais, ele precisa captar mais.
+
+Trazer mais dinheiro custa. Emprestar R$ 110.000 em vez de R$ 80.000, pagando 111% do CDI no CDB de 24 meses e 100% na LCI, leva o lucro do mês de R$ 105,98 para R$ 119,08 e a Basileia de 21,9% para 15,9%: o crédito cresce quase 40%, e o lucro, 12%.
+
+## A conta do mês
+
+$$
+\text{resultado} = \text{juros do crédito} + \text{rendimento do caixa} - \text{custo} - \text{juros pagos} - \text{perdas}
+$$
+
+O custo de operar é de 1,5% ao ano sobre o crédito em dia.
+
+### Imposto e prejuízo acumulado
+
+O banco paga **45%** sobre o resultado de cada mês que deu lucro. Mês com prejuízo não paga, e o prejuízo fica guardado para abater os lucros seguintes, até 30% do lucro de cada mês.
+
+Ex.: o banco perdeu R$ 1.000 em um mês e lucrou R$ 600 no seguinte. O abatimento vai até 30% de 600, ou R$ 180. O imposto é 45% de 420, ou R$ 189, em vez de R$ 270. Sobram R$ 820 de prejuízo para os próximos meses.
+
+### A retirada
+
+O dono escolhe a parte do lucro depois do imposto que quer retirar. O banco paga o menor destes três valores:
+
+- a parte escolhida do lucro;
+- o caixa acima do que o plano manda guardar;
+- o patrimônio acima de 10,5% do ativo ponderado.
+
+A retirada é um dividendo, pago por ação e sem imposto.
+
+## Ações, aporte e quebra
+
+O banco emite ações ao patrimônio por ação: R$ 100 na fundação e o do dia no aporte. Só se emitem ações inteiras, e o troco fica no banco. A ação não é negociada na bolsa.
+
+O banco quebra quando o patrimônio fica negativo. A ação sai a zero, e a perda entra no [imposto de renda](../referencia/impostos.md#bancos) do dono como uma venda a zero. O crédito, os depósitos do público e o imposto a pagar somem com o banco. Os títulos que jogadores compraram continuam na carteira deles, rendendo e sendo pagos.
+
+## Valores em vigor
+
+| Regra | Valor |
+| --- | --- |
+| Capital mínimo para fundar | metade do caixa inicial da sala, e pelo menos R$ 100 |
+| Bancos por jogador | 1 |
+| Espera para fundar de novo depois de uma quebra | 6 meses |
+| Basileia mínima | 10,5% |
+| Basileia mirada de um banco novo | 15% |
+| Caixa guardado de um banco novo | 35% do CDB de liquidez diária |
+| Retirada do lucro de um banco novo | 40% |
+| Divisão por nota de um banco novo | 10% AAA, 15% AA, 25% A, 30% BBB, 20% BB |
+| Divisão por linha de um banco novo | 40% pessoal, 40% imobiliário, 20% rural |
+| Custo de operar | 1,5% ao ano sobre o crédito em dia |
+| Imposto sobre o lucro | 45% |
+| Abatimento do prejuízo | até 30% do lucro do mês |
+| Procura de crédito e bolso dos depósitos | 10 e 5 vezes a base da sala |
+
+## Na vida real e no jogo
+
+| Assunto | Na vida real | No jogo |
+| --- | --- | --- |
+| Basileia mínima | 8% de capital regulatório mais um adicional de conservação de 2,5% | 10,5%, em um degrau só |
+| Abaixo do adicional | O dividendo fica restrito em faixas, de 40% a 100% do valor | Nada é pago, e o banco também para de emprestar e de receber do público |
+| Peso no imobiliário | De 20% a 70% em imóvel residencial, conforme o quanto o empréstimo cobre do valor do imóvel (30% quando cobre de 60% a 80%) | 30% fixo |
+| Peso no rural | A norma não tem peso próprio para crédito rural | 75%, o do varejo |
+| Tipos de capital | O capital é separado em níveis, e há outros adicionais | Uma conta só: o patrimônio |
+| LCI e LCA | Prazo mínimo de 6 meses, ou mais quando corrigidas por índice de preços | Prazo de 12 meses |
+| FGC | Cobre CDB, LCI e LCA até R$ 250 mil por pessoa em cada instituição ou grupo financeiro, com teto de R$ 1 milhão a cada 4 anos | Não se aplica aos títulos de banco da sala |
+| Quebra | O Banco Central decreta a liquidação, e os bens dos administradores ficam indisponíveis | O banco fecha quando o patrimônio fica negativo, e o dono perde só o que pôs |
+| Imposto | IRPJ de 15%, mais 10% sobre o lucro que passa de R$ 20 mil por mês, e CSLL de 20% | 45% sobre o lucro inteiro |
+| Depósito compulsório | Parte dos depósitos fica presa no Banco Central | Não existe |
+| Agências e marketing | Custam dinheiro e atraem clientes | Não existem: só o custo de 1,5% sobre o crédito |
+| Crédito | Um contrato por cliente, com limite para cada um | Um saldo por linha e nota |
+
+## Referências
+
+Conferidas em 26/12/2026. O banco do jogo é uma versão simplificada, com os números de calote, procura e captação próprios do jogo.
+
+- Conselho Monetário Nacional. *Resolução CMN 4.958/2021*, arts. 4º, 8º e 9º. [Banco Central](https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=Resolu%C3%A7%C3%A3o%20CMN&p2=4958). O mínimo de 8%, o adicional de 2,5% e as restrições a dividendos de quem fica abaixo dele.
+- Banco Central do Brasil. *Resolução BCB 229/2022*, arts. 23, 46, 48 e 50. [Banco Central](https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=Resolu%C3%A7%C3%A3o%20BCB&p2=229). Os pesos de risco. O jogo usa o do varejo no crédito pessoal e no rural, e zero no caixa.
+- Conselho Monetário Nacional. *Resolução CMN 4.222/2013*, Anexo II, art. 2º. [FGC](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/48942/Res_4222_v19_L.pdf). A cobertura do Fundo Garantidor de Créditos.
+- Conselho Monetário Nacional. *Resolução CMN 4.410/2015*, art. 4º (LCI). [Texto](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/48547/Res_4410_v7_P.pdf).
+- Conselho Monetário Nacional. *Resolução CMN 5.006/2022*, art. 2º (LCA). [Texto](https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=Resolu%C3%A7%C3%A3o%20CMN&p2=5006).
+- Brasil. *Lei 6.024/1974*, arts. 1º, 15 e 36. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l6024.htm). A intervenção e a liquidação de instituições financeiras.
+- Brasil. *Lei 9.249/1995*, art. 3º. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l9249.htm). A alíquota e o adicional do IRPJ.
+- Brasil. *Lei 7.689/1988*, art. 3º, inciso II-A, com a redação da *Lei Complementar 224/2025*. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm). A CSLL de 20% dos bancos.

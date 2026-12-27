@@ -16,6 +16,7 @@ const CLASS_LABELS: Record<StockDetails["asset_class"], string> = {
   BDR: "BDR",
   CRYPTO: "Cripto",
   FUND: "Cota",
+  BANK: "Ação de banco",
 };
 
 type StockHeaderProps = {
@@ -53,7 +54,9 @@ export function StockHeader({ stock, stateCompany, fund, housePick }: StockHeade
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-mono text-[28px] font-semibold">{stock.ticker}</h1>
           <span className="text-muted-foreground">{stock.name}</span>
-          <Badge variant={stock.fund_id === null ? "secondary" : "fund"}>{CLASS_LABELS[stock.asset_class]}</Badge>
+          <Badge variant={stock.asset_class === "BANK" ? "bank" : stock.fund_id === null ? "secondary" : "fund"}>
+            {CLASS_LABELS[stock.asset_class]}
+          </Badge>
           {stateCompany && <Badge variant="state-soft">Estatal</Badge>}
           {housePick && <HousePickBadge side={housePick} size="default" />}
         </div>

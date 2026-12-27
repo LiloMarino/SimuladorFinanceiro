@@ -11,7 +11,7 @@ from backend.core.models.models import (
 )
 
 
-def _to_asset_dto(asset: FixedIncomeAsset) -> FixedIncomeAssetDTO:
+def to_asset_dto(asset: FixedIncomeAsset) -> FixedIncomeAssetDTO:
     return FixedIncomeAssetDTO(
         asset_uuid=asset.asset_uuid,
         name=asset.name,
@@ -70,7 +70,7 @@ class FixedIncomeRepository:
         if not asset:
             return None
 
-        return _to_asset_dto(asset)
+        return to_asset_dto(asset)
 
     @transactional
     def get_events(
@@ -89,7 +89,7 @@ class FixedIncomeRepository:
 
         return [
             (
-                _to_asset_dto(asset),
+                to_asset_dto(asset),
                 FixedIncomeEventDTO(
                     simulation_id=event.simulation_id,
                     player_id=event.player_id,

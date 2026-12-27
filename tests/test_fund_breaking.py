@@ -210,14 +210,14 @@ def test_the_broker_absorbs_the_fee_the_portfolio_does_not_cover(
     move_cash(sim._engine, account, -sim._engine.get_cash(account))
     fund = match.fund()
     fund.terms = fund.terms.model_copy(update={"management_fee_payable": held * 2})
-    sim._engine.fund_fee_payable[account] = held * 2
+    sim._engine.venture_payables[account] = held * 2
     manager_cash = sim._engine.get_cash(match.ana.client_id)
 
     sim.next_tick()
 
     terms = required(_book(sim).closed(TICKER))
     assert terms.management_fee_payable == 0
-    assert account not in sim._engine.fund_fee_payable
+    assert account not in sim._engine.venture_payables
     assert match.position(account, STOCK) == 0
     balance = sim._engine.balance_sheet(account)
     assert balance.total_cash == balance.total_equity == balance.total_debt == 0

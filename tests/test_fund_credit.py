@@ -67,14 +67,14 @@ def test_the_new_money_settles_the_payable_fee_at_once(match):
     sim, ana, _bruno, fund_client = match
     fund = book_of(sim).get(TICKER)
     fund.terms = fund.terms.model_copy(update={"management_fee_payable": Decimal(300)})
-    sim._engine.fund_fee_payable[fund_client] = Decimal(300)
+    sim._engine.venture_payables[fund_client] = Decimal(300)
     cash = sim._engine.get_cash(fund_client)
     personal = sim._engine.get_cash(ana.client_id)
 
     sim.contract_loan(ana, fund_client, Decimal(2000), 12)
 
     assert fund.terms.fee_payable == 0
-    assert sim._engine.fund_fee_payable[fund_client] == 0
+    assert sim._engine.venture_payables[fund_client] == 0
     assert sim._engine.get_cash(fund_client) == cash + 2000 - 300
     assert sim._engine.get_cash(ana.client_id) == personal + 300
 

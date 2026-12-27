@@ -171,6 +171,7 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
       governmentEnabled: z.boolean(),
       fundsEnabled: z.boolean(),
       lifeEnabled: z.boolean(),
+      bankEnabled: z.boolean(),
       // Tetos de taxa das gestoras: o formulário só os carrega, o back valida
       // Teto de cada taxa em percentual, como o host digita ("2" é 2% ao ano)
       fundMaxManagementFee: z.string().refine(isFeeCap, FUND_FEE_CAP_MESSAGE),
@@ -313,6 +314,7 @@ export function toFormValues(settings: SimulationSettingsData): SimulationFormVa
     governmentEnabled: settings.government_enabled,
     fundsEnabled: settings.funds_enabled,
     lifeEnabled: settings.life_enabled,
+    bankEnabled: settings.bank_enabled,
     fundMaxManagementFee: feeCapToField(settings.fund_max_management_fee),
     fundMaxPerformanceFee: feeCapToField(settings.fund_max_performance_fee),
     fundGraceMonths: String(settings.fund_grace_months),
@@ -374,6 +376,7 @@ export function toSettingsBody(values: SimulationFormValues): CreateSimulationRe
     derivatives_enabled: values.derivativesEnabled,
     government_enabled: values.governmentEnabled,
     funds_enabled: values.fundsEnabled,
+    bank_enabled: values.bankEnabled,
     fund_max_management_fee: feeCapToBody(values.fundMaxManagementFee),
     fund_max_performance_fee: feeCapToBody(values.fundMaxPerformanceFee),
     fund_grace_months: Number(values.fundGraceMonths),

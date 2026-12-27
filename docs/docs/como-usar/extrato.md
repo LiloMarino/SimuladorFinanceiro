@@ -4,7 +4,7 @@ description: O histórico do caixa da partida, com cada entrada e saída de dinh
 
 # Extrato
 
-O **Extrato** é o histórico do seu caixa: cada vez que o dinheiro entrou ou saiu da sua conta aparece como uma linha, com a data do pregão, o que aconteceu e quanto sobrou no caixa depois. Ele mostra só a sua carteira pessoal, e o caixa de uma gestora que você administra fica de fora.
+O **Extrato** é o histórico do seu caixa: cada vez que o dinheiro entrou ou saiu da sua conta aparece como uma linha, com a data do pregão, o que aconteceu e quanto sobrou no caixa depois. Ele mostra só a sua carteira pessoal, e o caixa de uma gestora que você administra e o do seu [banco](./bancos.md) ficam de fora.
 
 ![O Extrato, com o total que entrou e saiu, os filtros e a tabela de lançamentos](/demo/screens/statement.png)
 
@@ -36,6 +36,7 @@ Os lançamentos se dividem em grupos, que são também as opções do filtro de 
 | **Crédito e cheque especial** | Empréstimo recebido, parcelas do empréstimo e do consignado, juro do cheque especial |
 | **Alavancagem** | Garantia, empréstimo e juro da margem, aluguel das ações e cortes forçados |
 | **Gestora e profissão** | Taxas, ofertas e fusões de gestora, e o que vem da profissão, da campanha e do capital da empresa |
+| **Banco** | O capital que você põe no seu banco, na fundação e nos aportes |
 | **Outros** | Ajustes do modo debug e movimentos do fundo soberano |
 
 O imposto de renda sobre as vendas aparece como um lançamento mensal, **Imposto de renda**, no grupo Vida, no dia em que sai do caixa. A regra de cálculo está em [Impostos](../referencia/impostos.md).

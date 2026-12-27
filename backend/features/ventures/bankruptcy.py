@@ -81,7 +81,8 @@ class Bankruptcy[V: Venture]:
         venture.account.quotas = Decimal(0)
         venture.account.maker_quotas = Decimal(0)
         market.save(venture)
-        engine.fund_fee_payable.pop(client_id, None)
+        engine.venture_payables.pop(client_id, None)
+        engine.venture_receivables.pop(client_id, None)
         market.leave(venture)
         market.announce(
             today, rules.headlines().broke(venture.terms.name, venture.ticker)

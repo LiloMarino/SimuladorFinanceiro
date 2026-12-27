@@ -50,7 +50,12 @@ from backend.core.repository.generated_swap import (
 )
 from backend.core.repository.memory_future import MemoryFuture
 from backend.core.repository.series_version import series_view
-from backend.core.repository.stock_scope import catalog_only, visible_in, visible_to
+from backend.core.repository.stock_scope import (
+    catalog_only,
+    outside_ventures,
+    visible_in,
+    visible_to,
+)
 
 
 def _price_bars(rows: Sequence[Row[Stock, StockPriceHistory]]) -> list[PriceBar]:
@@ -84,7 +89,7 @@ def _memory_stocks(
     stocks = session.scalars(
         select(Stock).where(
             Stock.id.in_(list(memory.stock_ids.values())),
-            Stock.asset_class != AssetClass.FUND.value,
+            outside_ventures(),
             visible_to(simulation_id),
         )
     )
@@ -188,7 +193,7 @@ class StockRepository:
             select(Stock, StockPriceHistory)
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
             .where(
-                Stock.asset_class != AssetClass.FUND.value,
+                outside_ventures(),
                 visible_to(simulation_id),
                 StockPriceHistory.price_date >= start,
                 StockPriceHistory.price_date <= end,
@@ -228,9 +233,7 @@ class StockRepository:
             select(Stock, price)
             .select_from(Stock)
             .join(latest, true())
-            .where(
-                Stock.asset_class != AssetClass.FUND.value, visible_to(simulation_id)
-            )
+            .where(outside_ventures(), visible_to(simulation_id))
             .order_by(Stock.id)
         ).all()
         bars = _price_bars(rows)
@@ -737,7 +740,7 @@ class StockRepository:
         stocks = (
             session.execute(
                 select(Stock)
-                .where(Stock.asset_class != AssetClass.FUND.value, catalog_only())
+                .where(outside_ventures(), catalog_only())
                 .order_by(Stock.ticker)
             )
             .scalars()

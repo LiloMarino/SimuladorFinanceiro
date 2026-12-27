@@ -63,9 +63,10 @@ def empty_match(
     bots: tuple[str, ...] = (),
     start: date = START,
     rules: Mapping[str, object] | None = None,
+    host: str = "Ana",
 ) -> tuple[Simulation, PlayerDTO]:
-    """Partida com a expansão das gestoras e a jogadora Ana, mais os jogadores de `others` e os bots de `bots`, ainda sem gestora."""
-    ana = new_user("Ana")
+    """Partida com a expansão das gestoras e a jogadora Ana (ou `host`), mais os jogadores de `others` e os bots de `bots`, ainda sem gestora."""
+    ana = new_user(host)
     humans = [ana, *(new_user(nickname) for nickname in others)]
     for player in humans:
         UserManager.player_auth(player.client_id)
@@ -111,7 +112,7 @@ def empty_match(
     assert summary is not None
     SimulationLoader.load(summary)
     sim = SimulationManager.get_active_simulation()
-    assert sim._funds is not None
+    assert (sim._funds is not None) == sim.settings.funds_enabled
     return sim, in_match(ana)
 
 

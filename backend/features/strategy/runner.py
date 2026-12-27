@@ -846,6 +846,11 @@ class StrategyRunner:
                 )
                 if asset is None:
                     raise ConflictError("O título não está mais disponível")
+                issuer = engine.fixed_broker.issuer
+                if issuer is not None and issuer.issues(asset):
+                    raise ConflictError(
+                        "As estratégias automáticas não compram título de banco."
+                    )
                 engine.fixed_broker.buy(account.client_id, asset, intent.value)
                 return row.model_copy(
                     update={

@@ -11,6 +11,8 @@ import { DailyLiquidityBadge } from "@/shared/components/daily-liquidity-badge";
 import { ErrorState } from "@/shared/components/error-state";
 import { MetricHint } from "@/shared/components/metric-hint";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { useBanks } from "@/shared/hooks/queries/useBanks";
+import { BASEL } from "@/shared/lib/bank-metrics";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import type { MetricInfo } from "@/shared/lib/metric-info";
@@ -93,6 +95,8 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
   const [amountText, setAmountText] = useState(formatMoney("0"));
   const { data: quote, error, isLoading, refetch } = useFixedIncomeProjection(id, normalizeNumberString(amountText));
   const { data: offers } = useFixedIncomeAssets();
+  const { data: room } = useBanks({ enabled: offer.bank_id !== null });
+  const bank = room?.banks.find((item) => item.id === offer.bank_id);
   const { data: portfolio } = usePortfolio({ activeAccount: true });
   const position = portfolio?.fixed_income.find((p) => p.asset.asset_uuid === id);
   const daysToRedeem = quote
@@ -190,11 +194,19 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
           </Badge>
           {liquid && (
             <DailyLiquidityBadge>
-              Liquidez diária · {isRareOffer(offer) ? "oferta rara" : "sempre disponível"}
+              Liquidez diária
+              {offer.bank_id === null && ` · ${isRareOffer(offer) ? "oferta rara" : "sempre disponível"}`}
             </DailyLiquidityBadge>
           )}
           <span className="text-muted-foreground">emitido por {offer.issuer}</span>
         </div>
+        {/* Banco da sala que emite o título */}
+        {bank && offer.available !== null && (
+          <p className="text-[13px] text-muted-foreground">
+            Banco de {bank.owner} · Basileia {bank.basel === null ? "sem crédito" : BASEL.format(bank.basel)}{" "}
+            <MetricHint metric={BASEL} /> · restam {displayMoney(offer.available)} nesta emissão
+          </p>
+        )}
       </header>
 
       {/* Os números do título */}
@@ -389,7 +401,9 @@ function LiquidityInfo({ offer, alternatives }: { offer: FixedIncomeOffer; alter
         ? {
             label: "O custo",
             value: "rende menos",
-            detail: `o ${locked.name}, que trava até ${parseLocalDate(locked.maturity_date).getFullYear()}, paga ${displayRateLabel(locked.rate_index, locked.interest_rate)}. Liquidez diária acima de 100% só em oferta rara, com teto`,
+            detail: `o ${locked.name}, que trava até ${parseLocalDate(locked.maturity_date).getFullYear()}, paga ${displayRateLabel(locked.rate_index, locked.interest_rate)}${
+              offer.bank_id === null ? ". Liquidez diária acima de 100% só em oferta rara, com teto" : ""
+            }`,
           }
         : {
             label: "O custo",

@@ -39,6 +39,7 @@ const FIELD_LABELS: Record<keyof SimulationFormValues, string> = {
   governmentEnabled: "Governo & Política",
   fundsEnabled: "Gestoras",
   lifeEnabled: "Vida e profissão",
+  bankEnabled: "Banco",
   fundMaxManagementFee: "Taxa de administração máx.",
   fundMaxPerformanceFee: "Taxa de performance máx.",
   fundGraceMonths: "Carência",

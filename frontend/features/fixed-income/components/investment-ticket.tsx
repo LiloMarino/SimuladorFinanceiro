@@ -29,6 +29,7 @@ import type { FixedIncomeOffer, FixedIncomeQuote } from "@/types";
 import { guidedTransport } from "@/shared/lib/guided-transport";
 import { useBuyFixedIncome } from "@/shared/hooks/mutations/useBuyFixedIncome";
 import { dollarPurchase } from "../lib/carry";
+import { issuanceRefusal, purchaseRoom } from "../lib/purchase-room";
 
 type InvestmentTicketProps = {
   assetId: string;
@@ -47,8 +48,8 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
   const zero = amount <= 0;
   const cap = offer.player_cap === null ? null : Number(offer.player_cap);
   const applied = Number(quote.cap_used ?? 0);
-  // Quanto ainda cabe no teto da oferta; sem teto, cabe tudo
-  const room = cap === null ? Infinity : Math.max(cap - applied, 0);
+  // Quanto ainda cabe no teto da oferta e no que resta da emissão do banco; sem os dois, cabe tudo
+  const { room, limitedBy } = purchaseRoom(offer, applied);
   const overCap = amount > room;
   // Só a conta em dólar converte: o IOF do câmbio sai do valor e o resto compra dólares ao dólar de hoje
   const dollarBuy =
@@ -91,11 +92,14 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
   const invalid = touched && (zero || overCap || overCash);
   const errorText = zero
     ? "Digite quanto quer investir."
-    : overCap
-      ? `Seu teto nesta oferta é ${displayMoney(cap ?? 0)} e você já aplicou ${displayMoney(applied)}: cabem mais ${displayMoney(room)}.`
-      : `Você tem ${displayMoney(quote.cash_before)} em caixa.`;
-  // Sem o teto, o atalho "Tudo" leva ao caixa; com ele, "Máx" leva ao que cabe
-  const maxLabel = cap === null ? "Tudo" : "Máx";
+    : overCap && limitedBy === "issuance"
+      ? issuanceRefusal(room)
+      : overCap
+        ? `Seu teto nesta oferta é ${displayMoney(cap ?? 0)} e você já aplicou ${displayMoney(applied)}: cabem mais ${displayMoney(room)}.`
+        : `Você tem ${displayMoney(quote.cash_before)} em caixa.`;
+  // Sem limite na oferta, o atalho "Tudo" leva ao caixa; com ele, "Máx" leva ao que cabe
+  const maxLabel = limitedBy === null ? "Tudo" : "Máx";
+  const limit = { cap: "teto", issuance: "emissão" } as const;
 
   // No tutorial guiado o roteiro diz se este valor serve neste título
   const guidedRefusal =
@@ -113,6 +117,12 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
       {tradeLock && <TradeLockNotice lock={tradeLock} />}
       <div inert={locked} className={cn("grid gap-4", locked && "opacity-55")}>
         {!locked && <AccountOriginNotice />}
+        {offer.available !== null && (
+          <p className="rounded-lg bg-subtle px-3 py-2.5 text-xs text-muted-foreground">
+            Restam <b className="font-mono text-foreground">{displayMoney(offer.available)}</b> nesta emissão: o banco
+            vende um volume por vez.
+          </p>
+        )}
         {cap !== null && offer.offered_until && (
           <RareOfferCap cap={cap} applied={applied} room={room} offeredUntil={offer.offered_until} />
         )}
@@ -139,7 +149,7 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
                 onAmountChange(formatMoney(e.target.value));
               }}
             />
-            {/* Atalhos: o máximo é o que cabe no caixa e no teto da oferta */}
+            {/* Atalhos: o máximo é o que cabe no caixa e no limite da oferta */}
             <AmountShortcuts
               kind="fixed-income-invest"
               defaultMode="money"
@@ -149,8 +159,10 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
                 onAmountChange(text);
               }}
               max={Number(quote.max_amount)}
-              baseLabel={cap === null ? "do caixa" : "do que cabe no teto"}
-              limitLabel={cap === null ? "caixa" : "teto"}
+              baseLabel={
+                limitedBy === null ? "do caixa" : `do que cabe ${limitedBy === "cap" ? "no teto" : "na emissão"}`
+              }
+              limitLabel={limitedBy === null ? "caixa" : limit[limitedBy]}
               fixed={[1000, 5000, 10000]}
               maxLabel={maxLabel}
               disabled={locked}

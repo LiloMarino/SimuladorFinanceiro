@@ -13,16 +13,15 @@ from backend.core import repository
 from backend.core.dto.fund import FundInvestorPoolDTO
 from backend.core.enum import FundInvestorGroup, FundRiskType
 from backend.core.fund_reference import group_weights, reached_groups
-from backend.core.periods import MONTHS_PER_YEAR
+from backend.features.ventures.room_money import (
+    STORED,
+    count_contributions,
+    grow_for_month,
+)
 from backend.features.ventures.rules import QuotaGrant
 
 # O bolso recebe este tanto para cada real que as pessoas e os bots da partida aportam
 POOL_PER_CONTRIBUTED = Decimal(2)
-# O teto do crescimento ao ano; o piso é zero
-MAX_YEARLY_GROWTH = Decimal("0.15")
-# As casas em que o banco guarda o bolso: a conta em memória é a mesma que volta na retomada
-_STORED = Decimal("0.000001")
-
 # O preço da cota e o dinheiro que um pedido quer de cada grupo
 type Claim = tuple[Decimal, Mapping[FundInvestorGroup, Decimal]]
 
@@ -43,7 +42,7 @@ def _split(
     if amount <= 0 or total <= 0:
         return {}
     shares = {
-        group: (amount * weight / total).quantize(_STORED, rounding=ROUND_FLOOR)
+        group: (amount * weight / total).quantize(STORED, rounding=ROUND_FLOOR)
         for group, weight in weights.items()
     }
     largest = max(weights, key=lambda group: weights[group])
@@ -72,9 +71,9 @@ def split_pool(
             else free[group] * money / wanted[group]
             for group, money in claim.items()
         }
-        total = sum(granted.values(), Decimal(0)).quantize(_STORED)
+        total = sum(granted.values(), Decimal(0)).quantize(STORED)
         quotas = (total / price).to_integral_value(rounding=ROUND_FLOOR)
-        cost = (quotas * price).quantize(_STORED, rounding=ROUND_FLOOR)
+        cost = (quotas * price).quantize(STORED, rounding=ROUND_FLOOR)
         grants.append(QuotaGrant(quotas, _split(cost, granted)))
     return grants
 
@@ -128,7 +127,7 @@ class InvestorPool:
         total = max(Decimal(0), state.total + state.returned)
         groups: dict[FundInvestorGroup, GroupMoney] = {}
         for group, weight in group_weights(self._income_share()).items():
-            share = (total * weight).quantize(_STORED, rounding=ROUND_FLOOR)
+            share = (total * weight).quantize(STORED, rounding=ROUND_FLOOR)
             groups[group] = GroupMoney(
                 share, max(Decimal(0), share - state.used[group])
             )
@@ -151,7 +150,7 @@ class InvestorPool:
         if price > 0:
             affordable = sum(free.values(), Decimal(0)) / price
             quotas = min(quotas, affordable.to_integral_value(rounding=ROUND_FLOOR))
-        cost = (quotas * price).quantize(_STORED, rounding=ROUND_FLOOR)
+        cost = (quotas * price).quantize(STORED, rounding=ROUND_FLOOR)
         return QuotaGrant(quotas, _split(cost, free))
 
     def settle(self) -> None:
@@ -162,9 +161,7 @@ class InvestorPool:
 
     def close_month(self, today: date) -> None:
         """Na virada do mês o que já tinha entrado cresce 1/12 do PIB mais o IPCA; o aporte do mês entra depois."""
-        rate = max(Decimal(0), min(MAX_YEARLY_GROWTH, self._economy(today)))
-        gain = max(Decimal(0), self._state.total) * rate / MONTHS_PER_YEAR
-        total = (self._state.total + gain).quantize(_STORED)
+        total = grow_for_month(self._state.total, self._economy(today))
         self._save(self._state.model_copy(update={"total": total}))
         self.settle()
 
@@ -176,7 +173,7 @@ class InvestorPool:
 
     def receive(self, amount: Decimal) -> None:
         """O rendimento das cotas do formador de mercado volta para o bolso."""
-        returned = (self._state.returned + amount).quantize(_STORED)
+        returned = (self._state.returned + amount).quantize(STORED)
         self._save(self._state.model_copy(update={"returned": returned}))
 
     def maker_bought(self, risk_type: FundRiskType, amount: Decimal) -> None:
@@ -185,7 +182,7 @@ class InvestorPool:
         A compra do dia a dia é sempre inteira: o que passa do livre se divide pelo peso dos
         grupos, e o aplicado deles fica acima da fatia até o dinheiro voltar.
         """
-        amount = amount.quantize(_STORED)
+        amount = amount.quantize(STORED)
         free = self._free_of(risk_type)
         covered = min(amount, sum(free.values(), Decimal(0)))
         weights = group_weights(self._income_share())
@@ -200,7 +197,7 @@ class InvestorPool:
 
     def maker_sold(self, risk_type: FundRiskType, amount: Decimal) -> None:
         """O formador vendeu cotas: o valor volta aos grupos que o tipo alcança, na proporção do aplicado, e o que passa dele entra em `returned`."""
-        amount = amount.quantize(_STORED)
+        amount = amount.quantize(STORED)
         used = {group: self._state.used[group] for group in reached_groups(risk_type)}
         back = min(amount, sum(used.values(), Decimal(0)))
         self._use({group: -share for group, share in _split(back, used).items()})
@@ -220,12 +217,7 @@ class InvestorPool:
 
     def _current(self) -> FundInvestorPoolDTO:
         """O bolso com o aportado de agora."""
-        counted = dict(self._state.counted)
-        new = Decimal(0)
-        for player_id, invested in self._invested().items():
-            amount = invested.quantize(_STORED)
-            new += amount - counted.get(player_id, Decimal(0))
-            counted[player_id] = amount
+        new, counted = count_contributions(self._state.counted, self._invested())
         return self._state.model_copy(
             update={
                 "total": self._state.total + new * POOL_PER_CONTRIBUTED,

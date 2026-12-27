@@ -7,7 +7,7 @@ from backend.core import repository
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.price_bar import PriceBar
 from backend.core.dto.stock import StockDTO
-from backend.core.enum import AssetClass
+from backend.core.enum import VENTURE_ASSET_CLASSES
 from backend.core.money import to_decimal
 
 # Pregões usados na média de volume que serve de régua para o tamanho da ordem
@@ -48,8 +48,8 @@ class PriceCatalog:
         return candles
 
     def add(self, candle: CandleDTO) -> None:
-        """A vela gravada na série da partida; a cota de gestora não faz parte do catálogo de ações."""
-        if candle.asset_class is AssetClass.FUND or self._covered_to is None:
+        """A vela gravada na série da partida; o papel de entidade de jogador não faz parte do catálogo de ações."""
+        if candle.asset_class in VENTURE_ASSET_CLASSES or self._covered_to is None:
             return
         if candle.price_date > self._covered_to:
             return

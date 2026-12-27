@@ -41,3 +41,6 @@ class FixedIncomeOfferDTO(FixedIncomeAssetDTO):
     fx_iof_rate: Decimal | None = None
     # A oferta é da profissão de quem a vê (o CDB da casa do Bancário), e só ele a recebe
     profession_offer: bool = False
+    # Só o título de banco da sala: quem o emitiu e quanto ainda cabe aplicar nele
+    bank_id: int | None = None
+    available: Decimal | None = None

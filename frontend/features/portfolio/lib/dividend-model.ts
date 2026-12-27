@@ -11,6 +11,7 @@ export const DIVIDEND_CLASS_COLORS: Record<AssetClass, string> = {
   BDR: "bg-dividend-bar-bdr",
   CRYPTO: "bg-dividend-bar",
   FUND: "bg-dividend-bar-soft",
+  BANK: "bg-dividend-bar",
 };
 
 const STEPS = [1, 2, 2.5, 5, 10];

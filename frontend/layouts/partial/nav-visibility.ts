@@ -3,7 +3,13 @@ import { hasGoal, hasIndependenceGoal, hasProfessions } from "@/shared/lib/game-
 
 type NavMatch = Pick<
   SimulationData,
-  "game_type" | "salary_mode" | "life_enabled" | "government_enabled" | "funds_enabled" | "derivatives_enabled"
+  | "game_type"
+  | "salary_mode"
+  | "life_enabled"
+  | "government_enabled"
+  | "funds_enabled"
+  | "bank_enabled"
+  | "derivatives_enabled"
 >;
 
 /** Se o item do menu aparece na partida em andamento. */
@@ -11,7 +17,12 @@ export function isNavItemVisible(item: NavItem, match: NavMatch | null | undefin
   if (item.debugOnly && !showDebugTools) return false;
   if (!match) return !item.goalOnly && !item.professionsOnly && !item.expansion && !item.derivativesOnly;
 
-  const expansionOn = { government: match.government_enabled, funds: match.funds_enabled, life: match.life_enabled };
+  const expansionOn = {
+    government: match.government_enabled,
+    funds: match.funds_enabled,
+    life: match.life_enabled,
+    bank: match.bank_enabled,
+  };
   return (
     (!item.goalOnly || hasGoal(match.game_type)) &&
     (!item.professionsOnly || hasProfessions(match)) &&

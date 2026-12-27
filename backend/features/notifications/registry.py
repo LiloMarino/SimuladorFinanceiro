@@ -165,6 +165,21 @@ NEWS: tuple[NewsSpec, ...] = (
         NewsLevel.JOURNAL,
     ),
     NewsSpec(
+        NewsType.BANK_STOCK,
+        NewsSection.COMPANIES,
+        "Ações de um banco de jogador",
+        "“AURA3 emite 5 mil ações a R$ 104,30”",
+        NewsLevel.JOURNAL,
+        portfolio_filter=True,
+    ),
+    NewsSpec(
+        NewsType.BANK_BROKE,
+        NewsSection.COMPANIES,
+        "Quebra de um banco",
+        "“Banco Aurora (AURA3) quebrou: a ação passa a valer zero”",
+        NewsLevel.JOURNAL,
+    ),
+    NewsSpec(
         NewsType.FUND_BUYBACK_OPENED,
         NewsSection.COMPANIES,
         "Recompra de cotas de uma gestora",

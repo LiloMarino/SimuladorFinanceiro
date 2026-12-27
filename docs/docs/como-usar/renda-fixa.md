@@ -20,6 +20,19 @@ Na vida real os três têm a proteção do FGC (Fundo Garantidor de Créditos) a
 
 Quem joga com a profissão **Bancário** recebe todo mês CDBs exclusivos, os CDBs da casa, descritos em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md#cdb-da-casa).
 
+## Títulos dos bancos da sala
+
+Numa partida com a expansão [Banco](./bancos.md), os bancos que os jogadores fundam também vendem CDB, LCI e LCA. Eles aparecem na mesma lista, com o banco emissor, a Basileia dele e quanto ainda cabe aplicar.
+
+A **Basileia** mede o colchão do banco: quanto há de dinheiro dos sócios para cada R$ 100 de crédito, pesado pelo risco. Com Basileia de 22%, são R$ 22 para cada R$ 100. Quanto maior, mais prejuízo o banco aguenta. O mínimo é 10,5%, e abaixo dele o banco para de emprestar e de receber dinheiro novo do público.
+
+- O dono escolhe a taxa, em % do CDI, até 130% no CDB e 110% na LCI e na LCA. Um CDB de 108% com o CDI a 10% ao ano rende cerca de 10,8% ao ano.
+- O volume é limitado, e o público disputa o mesmo. Se restam R$ 3.000, você aplica no máximo isso.
+- A taxa da compra vale até o fim, mesmo que o dono mude a dele.
+- O CDB de liquidez diária se resgata em qualquer pregão. Os outros pagam no vencimento.
+
+O que acontece quando o banco quebra está em [Banco](./bancos.md#comprar-título-do-banco-de-um-amigo).
+
 ## Como o título rende
 
 A forma de remuneração é o que mais diferencia um título do outro.

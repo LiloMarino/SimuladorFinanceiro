@@ -13,6 +13,7 @@ const match = {
   life_enabled: true,
   government_enabled: false,
   funds_enabled: false,
+  bank_enabled: false,
   derivatives_enabled: false,
 } as const;
 
@@ -44,5 +45,15 @@ describe("menu dos contratos futuros", () => {
   it("aparece só com a regra de opções e futuros ligada", () => {
     expect(visible(futures)).toBe(false);
     expect(visible(futures, { derivatives_enabled: true })).toBe(true);
+  });
+});
+
+describe("menu do banco", () => {
+  const bank: NavItem = { ...base, key: "banks", expansion: "bank" };
+
+  it("aparece só com a Expansão Banco ligada", () => {
+    expect(visible(bank)).toBe(false);
+    expect(visible(bank, { bank_enabled: true })).toBe(true);
+    expect(isNavItemVisible(bank, null, false)).toBe(false);
   });
 });

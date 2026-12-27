@@ -63,6 +63,7 @@ from backend.core.enum import (
     AchievementCode,
     AssetClass,
     AssetOrigin,
+    BankProduct,
     CashflowEventType,
     CorporateEventKind,
     CreditEventType,
@@ -509,7 +510,7 @@ def _kind_in(kinds: frozenset[PlayerKind]) -> str:
 
 
 class Players(Base):
-    """Quem joga uma partida: a pessoa, o bot, a gestora ou o Fundo Soberano; dono da carteira, dos eventos e dos snapshots."""
+    """Quem joga uma partida: a pessoa, o bot, a gestora, o banco ou o Fundo Soberano; dono da carteira, dos eventos e dos snapshots."""
 
     __tablename__ = "players"
     __table_args__ = (
@@ -573,7 +574,7 @@ class Players(Base):
         _native_enum(PlayerKind, "player_kind"),
         nullable=False,
     )
-    # A conta da pessoa; nulo no bot, na gestora e no Fundo Soberano
+    # A conta da pessoa; nulo no bot, na gestora, no banco e no Fundo Soberano
     user_id: Mapped[int | None] = mapped_column(Integer)
     # O apelido do bot; o da pessoa mora no usuário
     nickname: Mapped[str | None] = mapped_column(Text)
@@ -1368,6 +1369,9 @@ class Snapshots(Base):
     equity_fund: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
+    equity_bank: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(20, 6), nullable=False, server_default=text("0")
+    )
     # O valor das posições vendidas a descoberto, negativo
     short_value: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
@@ -1864,7 +1868,7 @@ class TickerProfile(Base):
 
 
 class Ventures(Base):
-    """Uma entidade-jogador numa partida (a gestora): subtipo do jogador (o `id` é o do jogador), com o capital dividido em cotas negociadas na bolsa e quem a comanda; o caixa e as posições moram na carteira dela."""
+    """Uma entidade-jogador numa partida (a gestora ou o banco): subtipo do jogador (o `id` é o do jogador), com o capital dividido em cotas negociadas na bolsa e quem a comanda; o caixa e as posições moram na carteira dela."""
 
     __tablename__ = "ventures"
     __table_args__ = (
@@ -1915,7 +1919,9 @@ class Ventures(Base):
             "quotas >= 0 AND maker_quotas >= 0", name="ventures_balances_check"
         ),
         # Os tipos de jogador que são entidade, cada um com a sua tabela de subtipo
-        CheckConstraint(_in("kind", (PlayerKind.FUND,)), name="ventures_kind_check"),
+        CheckConstraint(
+            _in("kind", (PlayerKind.FUND, PlayerKind.BANK)), name="ventures_kind_check"
+        ),
         UniqueConstraint(
             "simulation_id", "stock_id", name="ventures_simulation_stock_key"
         ),
@@ -2664,6 +2670,161 @@ class FundDirectedIssuances(Base):
     # O preço e o dia da liquidação; nulos enquanto a oferta espera ou se ela não liquidou
     price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
     settled_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
+def _money_column() -> MappedColumn[decimal.Decimal]:
+    return mapped_column(Numeric(20, 6), nullable=False, server_default=text("0"))
+
+
+class Banks(Base):
+    """O que é só do banco, subtipo da entidade em `ventures`: o plano do dono e o balanço."""
+
+    __tablename__ = "banks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "id"],
+            ["ventures.simulation_id", "ventures.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="banks_venture_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["id", "kind"],
+            ["players.id", "players.kind"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="banks_player_kind_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="banks_pkey"),
+        CheckConstraint(f"kind = '{PlayerKind.BANK.value}'", name="banks_kind_check"),
+        # Alvo das chaves compostas das tabelas do banco
+        UniqueConstraint("simulation_id", "id", name="banks_simulation_id_id_key"),
+    )
+
+    # O id do jogador do banco
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    kind: Mapped[str] = mapped_column(
+        Enum(*(kind.value for kind in PlayerKind), name="player_kind"),
+        nullable=False,
+        default=PlayerKind.BANK.value,
+    )
+    # `BankPlanDTO`: a captação de cada título, o crédito e a retirada que o dono pediu
+    plan: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    # A captação mudou desde a última emissão: o próximo pregão abre outra
+    capture_changed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    # `BankStateDTO`: o crédito por célula, o saldo com o público e o mês corrente
+    state: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class BankMonths(Base):
+    """O fechamento de um mês de um banco: o que entrou, o que saiu e como o balanço ficou."""
+
+    __tablename__ = "bank_months"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "bank_id"],
+            ["banks.simulation_id", "banks.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="bank_months_bank_fkey",
+        ),
+        PrimaryKeyConstraint("bank_id", "month", name="bank_months_pkey"),
+    )
+
+    bank_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    # O primeiro dia do mês fechado
+    month: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # O pregão do fechamento, o primeiro do mês seguinte
+    closed_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # O resultado do mês, parcela por parcela
+    interest_income: Mapped[decimal.Decimal] = _money_column()
+    cash_interest: Mapped[decimal.Decimal] = _money_column()
+    operating_cost: Mapped[decimal.Decimal] = _money_column()
+    deposit_interest: Mapped[decimal.Decimal] = _money_column()
+    securities_interest: Mapped[decimal.Decimal] = _money_column()
+    losses: Mapped[decimal.Decimal] = _money_column()
+    tax: Mapped[decimal.Decimal] = _money_column()
+    profit: Mapped[decimal.Decimal] = _money_column()
+    payout: Mapped[decimal.Decimal] = _money_column()
+    # O movimento do mês
+    raised: Mapped[decimal.Decimal] = _money_column()
+    withdrawn: Mapped[decimal.Decimal] = _money_column()
+    lent: Mapped[decimal.Decimal] = _money_column()
+    # O balanço depois do fechamento
+    credit: Mapped[decimal.Decimal] = _money_column()
+    deposits: Mapped[decimal.Decimal] = _money_column()
+    securities: Mapped[decimal.Decimal] = _money_column()
+    equity: Mapped[decimal.Decimal] = _money_column()
+    cash: Mapped[decimal.Decimal] = _money_column()
+    # Índice de Basileia; nulo sem ativo de risco
+    basel: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+
+
+class BankIssuances(Base):
+    """A emissão de um título de banco: o volume à venda e o quanto já saiu."""
+
+    __tablename__ = "bank_issuances"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "bank_id"],
+            ["banks.simulation_id", "banks.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="bank_issuances_bank_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "asset_id"],
+            ["fixed_income_assets.simulation_id", "fixed_income_assets.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="bank_issuances_asset_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="bank_issuances_pkey"),
+        CheckConstraint("sold >= 0 AND sold <= volume", name="bank_issuances_check"),
+        Index("bank_issuances_bank_idx", "simulation_id", "bank_id"),
+    )
+
+    id: Mapped[int] = _identity_key(BigInteger)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    bank_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    product: Mapped[str] = mapped_column(
+        _native_enum(BankProduct, "bank_product"), nullable=False
+    )
+    asset_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    issued_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # Fração do CDI
+    rate: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    volume: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    sold: Mapped[decimal.Decimal] = _money_column()
+    # O pregão em que a emissão saiu da venda; nulo na que está à venda
+    closed_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
+class BankMarkets(Base):
+    """O tamanho do mercado do público que os bancos da partida disputam."""
+
+    __tablename__ = "bank_markets"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="bank_markets_simulation_id_fkey",
+        ),
+        PrimaryKeyConstraint("simulation_id", name="bank_markets_pkey"),
+    )
+
+    simulation_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=False
+    )
+    total: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    # O aportado já contado no total, `{id do jogador: valor}`, com o valor em texto
+    counted: Mapped[dict[str, str]] = mapped_column(JSONB, nullable=False)
 
 
 class FundInvestorPools(Base):

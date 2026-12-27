@@ -94,6 +94,7 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
     government: rules.governmentEnabled,
     funds: rules.fundsEnabled,
     life: rules.lifeEnabled,
+    bank: rules.bankEnabled,
   };
   const expansionsOn = (Object.keys(EXPANSIONS) as ExpansionKey[]).filter((key) => enabled[key]);
 

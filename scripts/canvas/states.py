@@ -6617,6 +6617,112 @@ def life_statement_thirteenth(page: Page) -> None:
     dismiss_topic(page)
 
 
+BANK_NAME = "Banco Aurora"
+BANK_TICKER = "AURO3"
+# Meses de banco antes do retrato: o bastante para haver crédito, emissão e mês fechado
+BANK_HISTORY_UNTIL = "2012-05-10"
+
+
+def bank_match(page: Page) -> int:
+    """
+    Leva o host a uma partida com a Expansão Banco, o banco dele fundado e alguns meses de
+    operação, e devolve o id do banco. A partida que já tem o banco é reaproveitada.
+    """
+    host_login(page)
+    nickname = demo_settings()["host"]["nickname"]
+    running = api_json(page, "/api/simulation/status").get("simulation")
+    if running:
+        if not running["bank_enabled"]:
+            raise RuntimeError(
+                "Há uma partida aberta sem a Expansão Banco: encerre antes."
+            )
+    else:
+        page.goto("/lobby")
+        page.get_by_role("button", name="Minha preparação").wait_for()
+        rules = api_json(page, "/api/simulation/settings")["simulation"] | {
+            "game_type": "CLASSIC",
+            "bank_enabled": True,
+            "funds_enabled": False,
+            "government_enabled": False,
+            "life_enabled": False,
+            "derivatives_enabled": False,
+            "first_election": None,
+            "start_date": "2012-01-02",
+            "end_date": "2022-01-03",
+            "starting_cash": "1000000",
+        }
+        api_send(page, "PUT", "/api/simulation/settings", rules)
+        api_send(page, "POST", "/api/simulation/create", rules)
+    mine = [
+        bank
+        for bank in api_json(page, "/api/banks")["banks"]
+        if bank["owner"] == nickname
+    ]
+    if not mine:
+        api_send(
+            page,
+            "POST",
+            "/api/banks",
+            {"name": BANK_NAME, "ticker": BANK_TICKER, "capital": "500000"},
+        )
+        mine = api_json(page, "/api/banks")["banks"]
+        raise_on_every_product(page, mine[0]["id"])
+        run_until(page, BANK_HISTORY_UNTIL)
+    page.goto("/")
+    page.get_by_role("heading", name="Carteira").wait_for()
+    dismiss_topic(page)
+    return mine[0]["id"]
+
+
+def raise_on_every_product(page: Page, bank_id: int) -> None:
+    """Põe os quatro títulos à venda no teto da taxa, para o banco ter o que o público aplicou."""
+    products = api_json(page, f"/api/banks/{bank_id}")["products"]
+    api_send(
+        page,
+        "PUT",
+        f"/api/banks/{bank_id}/capture",
+        {
+            "capture": {
+                rule["product"]: {
+                    "enabled": True,
+                    "rate": rule["rate_cap"],
+                    "monthly_volume": "200000",
+                }
+                for rule in products
+            }
+        },
+    )
+
+
+def run_until(page: Page, day: str) -> None:
+    """Deixa a partida correr até o pregão `day` e pausa."""
+    deadline = time.monotonic() + 200
+    api_send(page, "POST", "/api/set-speed", {"speed": 10})
+    while api_json(page, "/api/get-simulation-state")["current_date"] < day:
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"A partida não chegou a {day}.")
+        page.wait_for_timeout(200)
+    api_send(page, "POST", "/api/set-speed", {"speed": 0})
+
+
+def bank_panel(page: Page, tab: str, ready: str) -> None:
+    """O painel do banco do host na aba `tab`."""
+    page.goto(f"/banks/{bank_match(page)}?tab={tab}")
+    page.get_by_text(ready).first.wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def bank_overview(page: Page) -> None:
+    """A visão geral do banco: os números de hoje, o balanço e o que segura o crédito."""
+    bank_panel(page, "overview", "O que segura o crédito hoje")
+
+
+def bank_credit(page: Page) -> None:
+    """A aba de crédito: as divisões por nota e por linha e a tabela do que foi emprestado."""
+    bank_panel(page, "credit", "Salvar crédito")
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "lobby/expansao-vida": lobby_life_expansion,
     "lobby/regras-vida": lobby_life_rules,
@@ -6853,4 +6959,6 @@ STATES: dict[str, Callable[[Page], None]] = {
     "derivativos/futuros-com-posicao": futures_position,
     "derivativos/futuros-sem-caixa": futures_short_of_cash,
     "derivativos/carteira": portfolio_derivatives,
+    "banco-visao": bank_overview,
+    "banco-credito": bank_credit,
 }

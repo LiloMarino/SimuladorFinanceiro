@@ -8,6 +8,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from backend.routes.achievements import achievements_router
 from backend.routes.auth import auth_router
 from backend.routes.backtest import backtest_router
+from backend.routes.banks import banks_router
 from backend.routes.candle_challenge import candle_challenge_router
 from backend.routes.chart import chart_router
 from backend.routes.correlation import correlation_router
@@ -72,6 +73,7 @@ def register_routes(app: FastAPI):
     app.include_router(state_companies_router, responses=ERROR_RESPONSES)
     app.include_router(sovereign_fund_router, responses=ERROR_RESPONSES)
     app.include_router(funds_router, responses=ERROR_RESPONSES)
+    app.include_router(banks_router, responses=ERROR_RESPONSES)
     app.include_router(strategy_router, responses=ERROR_RESPONSES)
     app.include_router(simulation_router, responses=ERROR_RESPONSES)
     app.include_router(candle_challenge_router, responses=ERROR_RESPONSES)

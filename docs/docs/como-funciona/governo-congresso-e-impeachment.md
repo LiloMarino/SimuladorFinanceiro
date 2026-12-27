@@ -73,6 +73,8 @@ Com o pedido aprovado, o presidente sofre o impeachment. Quem assume é o vice, 
 
 Enquanto governa, o presidente não compra nem vende: a carteira fica congelada até o fim do mandato, e a boleta mostra o aviso. A única conta em que ele opera é a do [Fundo Soberano](./governo-medidas-e-economia.md#o-fundo-soberano). A carteira é pública: todos os jogadores veem os ativos que o presidente tem e a fatia de cada um, para que ninguém governe em causa própria sem a sala saber. A prévia de uma medida setorial também mostra quanto cada jogador tem naquele setor.
 
+Com a expansão [Banco](../como-usar/bancos.md), o banco do presidente fica no automático até o fim do mandato. Ele segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. As três alavancas (captação, crédito e retirada do lucro) e o aporte ficam travados. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment.
+
 ## O que o presidente ganha
 
 Governar paga de quatro jeitos.

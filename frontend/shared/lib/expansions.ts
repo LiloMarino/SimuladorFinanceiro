@@ -1,6 +1,6 @@
-import { ChartPie, IdCardLanyard, Landmark, type LucideIcon } from "lucide-react";
+import { ChartPie, IdCardLanyard, Landmark, Vault, type LucideIcon } from "lucide-react";
 
-export type ExpansionKey = "government" | "funds" | "life";
+export type ExpansionKey = "government" | "funds" | "life" | "bank";
 
 type ExpansionInfo = {
   label: string;
@@ -9,7 +9,7 @@ type ExpansionInfo = {
   highlights: string[];
   icon: LucideIcon;
   /** A variante das peças do design system na cor da expansão */
-  variant: "government" | "fund" | "life";
+  variant: "government" | "fund" | "life" | "bank";
   /** Classe do fundo do emblema; literal para o Tailwind enxergar */
   emblemClass: string;
   /** Classe do fundo da faixa do cartão: a cor da expansão escurecendo para o fim */
@@ -60,5 +60,20 @@ export const EXPANSIONS: Record<ExpansionKey, ExpansionInfo> = {
     emblemClass: "bg-expansion-life",
     bannerClass:
       "bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_2px,transparent_2px_14px),linear-gradient(120deg,var(--expansion-life),var(--expansion-life-strong))]",
+  },
+  bank: {
+    label: "Banco",
+    description:
+      "Cada jogador pode abrir um banco, captar dinheiro da sala e do público, emprestar e viver da diferença.",
+    highlights: [
+      "Fundar o banco com dinheiro próprio e captar vendendo CDB, LCI e LCA",
+      "Escolher para quem emprestar: quem paga mais juro também dá mais calote",
+      "Retirar parte do lucro ou deixar no banco para emprestar mais",
+    ],
+    icon: Vault,
+    variant: "bank",
+    emblemClass: "bg-expansion-bank",
+    bannerClass:
+      "bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_2px,transparent_2px_14px),linear-gradient(120deg,var(--expansion-bank),var(--expansion-bank-strong))]",
   },
 };

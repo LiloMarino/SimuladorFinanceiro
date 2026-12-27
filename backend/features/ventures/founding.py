@@ -62,7 +62,7 @@ class Founding[V: Venture]:
         ações vai junto e as cotas nascem com o custo contábil do que foi levado, de modo que a
         integralização não gera venda nem DARF.
         """
-        if venture.listed:
+        if venture.listed and not self.market.rules.contributes_when_listed:
             raise ConflictError("A integralização só vale antes da oferta pública")
         if cash <= 0 and not stocks:
             raise UnprocessableEntityError("Informe o que integralizar")
@@ -105,7 +105,7 @@ class Founding[V: Venture]:
 
         client_id = venture.account.client_id
         if cash > 0:
-            engine.transfer_cash(manager, client_id, cash)
+            engine.transfer_cash(manager, client_id, cash, rules.capital_events)
         for held_ticker, quantity in stocks.items():
             engine.broker.transfer_position(manager, client_id, held_ticker, quantity)
         venture.account.quotas += issued

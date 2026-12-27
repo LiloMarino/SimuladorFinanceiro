@@ -42,6 +42,7 @@ const CLASS_LABELS: Record<MarketQuote["asset_class"], string | null> = {
   BDR: "BDR",
   CRYPTO: "Cripto",
   FUND: null,
+  BANK: "Banco",
 };
 
 /** Onde o fechamento ficou entre a mínima e a máxima do dia. */

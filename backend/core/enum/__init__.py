@@ -132,6 +132,19 @@ class CashflowEventType(Enum):
     # recolhe o que sobrou
     FUND_DEBT_ABSORBED = "FUND_DEBT_ABSORBED"
     FUND_CASH_SEIZED = "FUND_CASH_SEIZED"
+    # O dia do banco de um jogador: os juros que entram, o custo de operar, o crédito dado e
+    # devolvido, o dinheiro captado e devolvido, o imposto e o lucro pago aos acionistas
+    BANK_INTEREST_INCOME = "BANK_INTEREST_INCOME"
+    BANK_OPERATING_COST = "BANK_OPERATING_COST"
+    BANK_LOAN_GRANTED = "BANK_LOAN_GRANTED"
+    BANK_LOAN_REPAID = "BANK_LOAN_REPAID"
+    BANK_DEPOSIT_RECEIVED = "BANK_DEPOSIT_RECEIVED"
+    BANK_DEPOSIT_PAID = "BANK_DEPOSIT_PAID"
+    BANK_TAX = "BANK_TAX"
+    BANK_DIVIDEND = "BANK_DIVIDEND"
+    # O aporte do dono no banco: sai do caixa pessoal e entra no do banco
+    BANK_CAPITAL_OUT = "BANK_CAPITAL_OUT"
+    BANK_CAPITAL_IN = "BANK_CAPITAL_IN"
 
     @property
     def sign(self) -> int:
@@ -224,6 +237,16 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.SOVEREIGN_FUND_RETURN: -1,
     CashflowEventType.FUND_DEBT_ABSORBED: 1,
     CashflowEventType.FUND_CASH_SEIZED: -1,
+    CashflowEventType.BANK_INTEREST_INCOME: 1,
+    CashflowEventType.BANK_OPERATING_COST: -1,
+    CashflowEventType.BANK_LOAN_GRANTED: -1,
+    CashflowEventType.BANK_LOAN_REPAID: 1,
+    CashflowEventType.BANK_DEPOSIT_RECEIVED: 1,
+    CashflowEventType.BANK_DEPOSIT_PAID: -1,
+    CashflowEventType.BANK_TAX: -1,
+    CashflowEventType.BANK_DIVIDEND: -1,
+    CashflowEventType.BANK_CAPITAL_OUT: -1,
+    CashflowEventType.BANK_CAPITAL_IN: 1,
 }
 
 # Os lançamentos que a operação alavancada de um ativo grava; o livro dela se refaz deles
@@ -534,6 +557,13 @@ class AssetClass(Enum):
     CRYPTO = "CRYPTO"
     # Cota de gestora
     FUND = "FUND"
+    # Ação do banco de um jogador
+    BANK = "BANK"
+
+    @property
+    def tax_class(self) -> "AssetClass":
+        """A classe cujas regras de imposto o papel segue: a ação de banco é ação."""
+        return AssetClass.STOCK if self is AssetClass.BANK else self
 
     @property
     def fractional(self) -> bool:
@@ -549,6 +579,10 @@ class AssetClass(Enum):
             AssetClass.ETF,
             AssetClass.BDR,
         )
+
+
+# As classes do papel das entidades de jogador: nascem na partida, sem série no mercado real
+VENTURE_ASSET_CLASSES = frozenset({AssetClass.FUND, AssetClass.BANK})
 
 
 class SimulationStatus(Enum):
@@ -840,12 +874,13 @@ class PlayerGrouping(Enum):
 
 
 class PlayerKind(Enum):
-    """Quem está por trás de um jogador da partida: uma pessoa, um bot, uma gestora ou o Fundo Soberano."""
+    """Quem está por trás de um jogador da partida: uma pessoa, um bot, uma gestora, um banco ou o Fundo Soberano."""
 
     HUMAN = "HUMAN"
     BOT = "BOT"
     FUND = "FUND"
     SOVEREIGN_FUND = "SOVEREIGN_FUND"
+    BANK = "BANK"
 
 
 # A pessoa é o único jogador com usuário (conta)
@@ -854,8 +889,25 @@ PLAYER_KINDS_WITH_USER = frozenset({PlayerKind.HUMAN})
 # O bot é o único jogador com apelido próprio; o da pessoa mora no usuário
 PLAYER_KINDS_WITH_OWN_NICKNAME = frozenset({PlayerKind.BOT})
 
-# Os jogadores que têm cor, equipe e partido; a gestora e o Fundo Soberano não têm
+# Os jogadores que têm cor, equipe e partido; a gestora, o banco e o Fundo Soberano não têm
 PLAYER_KINDS_WITH_COLOR = frozenset({PlayerKind.HUMAN, PlayerKind.BOT})
+
+
+class BankCreditLine(Enum):
+    """A linha do crédito que o banco de um jogador dá ao público."""
+
+    PERSONAL = "PERSONAL"
+    MORTGAGE = "MORTGAGE"
+    RURAL = "RURAL"
+
+
+class BankProduct(Enum):
+    """O título que o banco de um jogador emite para captar."""
+
+    DAILY_CDB = "DAILY_CDB"
+    TERM_CDB = "TERM_CDB"
+    LCI = "LCI"
+    LCA = "LCA"
 
 
 class PreparationKind(Enum):
@@ -1832,6 +1884,9 @@ class NewsType(Enum):
     FUND_ASSEMBLY_KEPT = "FUND_ASSEMBLY_KEPT"
     FUND_MERGED = "FUND_MERGED"
     FUND_BROKE = "FUND_BROKE"
+    # A oferta, a emissão, a recompra e a assembleia da ação de um banco, e a quebra dele
+    BANK_STOCK = "BANK_STOCK"
+    BANK_BROKE = "BANK_BROKE"
     STATE_COMPANY_FOUNDED = "STATE_COMPANY_FOUNDED"
     STATE_PRIVATIZATION_OPENED = "STATE_PRIVATIZATION_OPENED"
     STATE_PRIVATIZATION_CLOSED = "STATE_PRIVATIZATION_CLOSED"

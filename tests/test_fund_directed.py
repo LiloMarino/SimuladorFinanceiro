@@ -118,14 +118,14 @@ def test_the_payable_fee_is_settled_by_the_new_money_at_once(match):
     fund = book_of(sim).get(TICKER)
     client = fund.account.client_id
     fund.terms = fund.terms.model_copy(update={"management_fee_payable": Decimal(500)})
-    sim._engine.fund_fee_payable[client] = Decimal(500)
+    sim._engine.venture_payables[client] = Decimal(500)
     fund_cash = sim._engine.get_cash(client)
     ana_cash = sim._engine.get_cash(ana.client_id)
 
     sim.issue_fund_directed(ana, fund_id, request(10))
 
     assert fund.terms.fee_payable == 0
-    assert sim._engine.fund_fee_payable[client] == 0
+    assert sim._engine.venture_payables[client] == 0
     # O PL por cota já descontava a taxa (R$ 90); o preço é o do ranking, de R$ 100
     assert sim._engine.get_cash(client) == fund_cash + 1000 - 500
     # A taxa vai ao gestor principal, que é dono de toda a parte

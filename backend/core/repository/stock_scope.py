@@ -3,6 +3,7 @@
 from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
+from backend.core.enum import VENTURE_ASSET_CLASSES
 from backend.core.models.models import Stock
 from backend.core.repository.series_version import reading_version
 
@@ -10,6 +11,11 @@ from backend.core.repository.series_version import reading_version
 def catalog_only() -> ColumnElement[bool]:
     """Só o catálogo real: a ação criada numa partida não aparece."""
     return Stock.simulation_id.is_(None)
+
+
+def outside_ventures() -> ColumnElement[bool]:
+    """Os ativos com série de preço do mercado: o papel das entidades de jogador fica fora."""
+    return Stock.asset_class.not_in([c.value for c in VENTURE_ASSET_CLASSES])
 
 
 def visible_in(simulation_id: int) -> ColumnElement[bool]:

@@ -353,7 +353,7 @@ def _run(
     by_month = defaultdict(dict)
 
     def category(day: date, ticker: str, day_trade: bool) -> _Category:
-        key = (asset_classes[ticker], day_trade)
+        key = (asset_classes[ticker].tax_class, day_trade)
         return by_month[(day.year, day.month)].setdefault(key, _Category())
 
     def add(

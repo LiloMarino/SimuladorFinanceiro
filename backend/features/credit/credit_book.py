@@ -489,8 +489,8 @@ class CreditBook:
         return sum((loan.debt_on(day) for loan in client.open_contracts()), ZERO)
 
     def fee_payable(self, client_id: UUID) -> Decimal:
-        """A taxa a pagar da gestora: dívida da conta dela, fora dos empréstimos; zero nas demais contas."""
-        return self._engine.fund_fee_payable.get(client_id, ZERO)
+        """O que a entidade de jogador deve fora dos empréstimos, como a taxa a pagar da gestora; zero nas demais contas."""
+        return self._engine.venture_payables.get(client_id, ZERO)
 
     def debt(self, client_id: UUID, day: date) -> Decimal:
         """A dívida total da conta no dia: os empréstimos mais a taxa a pagar da gestora."""
