@@ -4711,7 +4711,7 @@ export interface paths {
         put?: never;
         /**
          * Aceitar um contrato de fornecimento
-         * @description A outra ponta aceita a proposta, e o contrato começa. Só o dono.
+         * @description A outra ponta aceita a proposta, e o contrato começa no primeiro dia do mês seguinte. Só o dono.
          */
         post: operations["accept_supply_contract_api_companies__company_id__contracts__contract_id__accept_post"];
         delete?: never;
@@ -4731,7 +4731,7 @@ export interface paths {
         put?: never;
         /**
          * Recusar um contrato de fornecimento
-         * @description A outra ponta recusa a proposta, e ela se encerra. Só o dono.
+         * @description A outra ponta recusa a proposta, ou quem propôs a retira, e ela se encerra. Só o dono.
          */
         post: operations["refuse_supply_contract_api_companies__company_id__contracts__contract_id__refuse_post"];
         delete?: never;
@@ -10358,6 +10358,8 @@ export interface components {
             tax: string;
             /** Profit */
             profit: string;
+            /** Payout */
+            payout: string;
             /** Cash Change */
             cash_change: string;
             /** Equity */
@@ -18722,7 +18724,7 @@ export interface components {
          * @description Um tipo de pendência: o que pede ação do jogador e fica à vista até a condição acabar.
          * @enum {string}
          */
-        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "DERIVATIVE_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "BANK_ASSEMBLY_INVITE" | "BANK_ASSEMBLY_VOTE" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
+        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "DERIVATIVE_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "BANK_ASSEMBLY_INVITE" | "BANK_ASSEMBLY_VOTE" | "SUPPLY_PROPOSAL" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
         /**
          * PendingUpdateEventDTO
          * @description As pendências do jogador, das graves para as de aviso.

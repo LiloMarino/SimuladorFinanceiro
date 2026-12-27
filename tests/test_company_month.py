@@ -413,12 +413,27 @@ def test_break_fine_example() -> None:
 
 def test_missing_delivery_pays_a_fine() -> None:
     contract = Contract(units_per_month=500, price=Decimal(40), months_left=6)
-    settlement = settle(contract, 300)
+    settlement = settle(contract, 300, Decimal(12_000))
     assert settlement.delivered == 300
     assert settlement.missing == 200
     assert settlement.fine == Decimal(1_600)
     assert settlement.contract.months_left == 5
-    assert settle(contract, 900).fine == 0
+    assert settlement.buyer_fine == 0
+    assert settle(contract, 900, Decimal(20_000)).fine == 0
+
+
+def test_the_buyer_pays_the_delivery_with_the_cash_it_has() -> None:
+    contract = Contract(units_per_month=500, price=Decimal(40), months_left=6)
+    # R$ 12 mil compram 250 unidades e pagam os 20% das outras 250
+    short = settle(contract, 900, Decimal(12_000))
+    assert (short.delivered, short.buyer_fine) == (250, Decimal(2_000))
+    assert short.paid == Decimal(12_000)
+    assert (short.missing, short.fine, short.buyer_broke) == (0, Decimal(0), False)
+    # R$ 1 mil não paga nem a multa de R$ 4 mil: vai tudo ao fornecedor
+    broke = settle(contract, 900, Decimal(1_000))
+    assert (broke.delivered, broke.buyer_fine) == (0, Decimal(1_000))
+    assert broke.buyer_broke
+    assert settle(contract, 900, Decimal(-5)).paid == 0
 
 
 def test_contract_saving_against_the_computer() -> None:

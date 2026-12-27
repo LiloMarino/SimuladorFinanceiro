@@ -79,6 +79,11 @@ IMPLEMENTED = {
     "GET /api/companies/{company_id}/plan-preview",
     "POST /api/companies/{company_id}/factories",
     "DELETE /api/companies/{company_id}/factories/{factory_id}",
+    "GET /api/companies/{company_id}/contracts",
+    "POST /api/companies/{company_id}/contracts",
+    "POST /api/companies/{company_id}/contracts/{contract_id}/accept",
+    "POST /api/companies/{company_id}/contracts/{contract_id}/refuse",
+    "POST /api/companies/{company_id}/contracts/{contract_id}/break",
 }
 
 
@@ -114,5 +119,5 @@ def test_every_declared_route_answers_not_implemented():
         response = http.request(method, url, params=SAMPLE_QUERY, json=body)
         answered[f"{method} {route.path}"] = response.status_code
 
-    assert len(routes) > 30
+    assert len(routes) + len(IMPLEMENTED) > 40
     assert {k: v for k, v in answered.items() if v != 501} == {}

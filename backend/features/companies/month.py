@@ -147,7 +147,10 @@ class MonthCharges:
     """Os custos do mês fora do estoque. As multas são as pagas menos as recebidas."""
 
     interest: Decimal = Decimal(0)
+    # As multas de entrega, que se pagam no fechamento
     fines: Decimal = Decimal(0)
+    # As multas de rompimento, já pagas no dia: entram no lucro, fora do caixa do fechamento
+    break_fines: Decimal = Decimal(0)
     # O valor contábil que se perde ao fechar fábrica, e a rescisão
     write_off: Decimal = Decimal(0)
     severance: Decimal = Decimal(0)
@@ -369,6 +372,7 @@ def close_month(
         - depreciation
         - charges.interest
         - charges.fines
+        - charges.break_fines
         - charges.severance
     )
     tax, tax_loss = company_tax(pretax, state.tax_loss)
@@ -398,10 +402,11 @@ def close_month(
         quality_cost=quality_cost,
         depreciation=depreciation,
         interest=charges.interest,
-        fines=charges.fines,
+        fines=charges.fines + charges.break_fines,
         severance=charges.severance,
         tax=tax,
         profit=profit,
+        payout=payout,
         cash_change=state.cash - opening.cash,
         equity=state.equity,
         market_share=market_share,
