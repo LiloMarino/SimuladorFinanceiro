@@ -48,7 +48,8 @@ NORMAL = Economy(
     dollar=Decimal(5),
     start_dollar=Decimal(5),
 )
-# Desemprego de 12%: a procura do varejo cai 9%
+AVERAGE = average_price(RETAIL, NORMAL)
+# Desemprego de 12%: a procura do varejo cai a 80% da normal
 BAD_RETAIL = replace(NORMAL, unemployment=Decimal("0.12"))
 
 # Uma regra simples para ler os passos sem os detalhes de cada estilo
@@ -66,7 +67,7 @@ def costs(sector: CompanySector = RETAIL) -> MonthCosts:
 
 
 def month(
-    produced: int, sold: int, stock: int, price: Decimal = Decimal(100)
+    produced: int, sold: int, stock: int, price: Decimal = AVERAGE
 ) -> CompanyMonthDTO:
     zero = Decimal(0)
     return CompanyMonthDTO(
@@ -87,6 +88,7 @@ def month(
         profit=zero,
         cash_change=zero,
         equity=zero,
+        payout=zero,
         market_share=zero,
         limit=CompanySalesLimit.DEMAND,
     )
@@ -128,7 +130,7 @@ def state(
 
 
 def full_months(
-    count: int, price: Decimal = Decimal(125)
+    count: int, price: Decimal = AVERAGE * Decimal("1.25")
 ) -> tuple[CompanyMonthDTO, ...]:
     capacity = costs().factory_capacity
     return tuple(month(capacity, capacity, 0, price) for _ in range(count))
@@ -139,7 +141,7 @@ def test_first_month_starts_at_the_style_price_and_a_full_factory() -> None:
     for rules in MANAGER_STYLES:
         decision = decide(state(), rules)
         assert decision.plan.production == capacity
-        assert decision.plan.price == (Decimal(100) * rules.start_ratio).quantize(
+        assert decision.plan.price == (AVERAGE * rules.start_ratio).quantize(
             Decimal("0.01")
         )
     assert (
@@ -148,21 +150,21 @@ def test_first_month_starts_at_the_style_price_and_a_full_factory() -> None:
 
 
 def test_price_rises_when_the_full_factory_sells_out() -> None:
-    decision = decide(state(history=full_months(1, Decimal(100))), PLAIN)
-    assert decision.plan.price == Decimal("102.00")
+    decision = decide(state(history=full_months(1, AVERAGE)), PLAIN)
+    assert decision.plan.price == AVERAGE * Decimal("1.02")
 
 
 def test_price_falls_with_stock_left_over() -> None:
     capacity = costs().factory_capacity
     history = (month(capacity, 50, 25),)
     decision = decide(state(history=history, stock=25), PLAIN)
-    assert decision.plan.price == Decimal("98.00")
+    assert decision.plan.price == AVERAGE * Decimal("0.98")
 
 
 def test_price_holds_with_a_little_stock_left() -> None:
     capacity = costs().factory_capacity
     history = (month(capacity, 50, 15),)
-    assert decide(state(history=history, stock=15), PLAIN).plan.price == Decimal(100)
+    assert decide(state(history=history, stock=15), PLAIN).plan.price == AVERAGE
 
 
 def test_where_price_weighs_most_an_idle_factory_lowers_the_price() -> None:
@@ -174,12 +176,12 @@ def test_where_price_weighs_most_an_idle_factory_lowers_the_price() -> None:
     # No varejo a unidade a mais quase não paga o material: o preço fica
     capacity = costs().factory_capacity
     history = (month(capacity - 5, capacity - 5, 0),)
-    assert decide(state(RETAIL, history), PLAIN).plan.price == Decimal(100)
+    assert decide(state(RETAIL, history), PLAIN).plan.price == AVERAGE
 
 
 def test_price_never_falls_below_the_unit_cost() -> None:
     floor = unit_cost(costs()) * (1 + PLAIN.min_margin)
-    history = (month(100, 100, 90, Decimal(70)),)
+    history = (month(100, 100, 90, AVERAGE * Decimal("0.7")),)
     decision = decide(
         state(history=history, stock=90), replace(PLAIN, min_ratio=Decimal("0.5"))
     )
@@ -205,7 +207,7 @@ def test_worse_sector_holds_cash_and_produces_only_what_sold() -> None:
 
 
 def test_demand_falling_in_the_year_counts_as_worse() -> None:
-    # Desemprego de 9% hoje e de 7% um ano atrás: a procura caiu de 106% para 100%
+    # Desemprego de 9% hoje e de 7% um ano atrás: a procura caiu de 105% para 95%
     year_ago = replace(NORMAL, unemployment=Decimal("0.07"))
     history = (month(costs().factory_capacity, 50, 15),)
     decision = decide(state(history=history, stock=15, year_ago=year_ago), PLAIN)
@@ -236,7 +238,7 @@ def test_new_factory_only_with_the_current_one_full_for_months() -> None:
 
 def test_new_factory_needs_demand_to_fill_it() -> None:
     # Vendendo tudo a 2% acima do médio, a procura ao preço médio não enche duas fábricas
-    history = full_months(3, Decimal(100))
+    history = full_months(3, AVERAGE)
     rules = replace(PLAIN, price_step=Decimal(0))
     assert not decide(state(history=history, cash=Decimal(40_000)), rules).open_factory
 
@@ -247,9 +249,9 @@ def test_new_factory_waits_when_the_sector_gets_worse() -> None:
 
 
 def test_styles_pay_the_factory_from_cash_debt_or_partners() -> None:
-    # Com R$ 10 mil, o caixa não paga a fábrica e guarda a reserva
-    history = full_months(12, Decimal(130))
-    poor = Decimal(10_000)
+    # Com R$ 12 mil, o caixa não paga a fábrica e guarda a reserva
+    history = full_months(12, AVERAGE * Decimal("1.3"))
+    poor = Decimal(12_000)
     fighter = decide(
         state(history=history, cash=poor), replace(PRICE_FIGHTER, expand_after_months=3)
     )
@@ -266,9 +268,9 @@ def test_styles_pay_the_factory_from_cash_debt_or_partners() -> None:
 
 
 def test_debt_stays_within_the_leverage_and_the_rate() -> None:
-    history = full_months(12, Decimal(130))
+    history = full_months(12, AVERAGE * Decimal("1.3"))
     rules = replace(PRICE_FIGHTER, expand_after_months=3)
-    cash = Decimal(10_000)
+    cash = Decimal(12_000)
     assert decide(state(history=history, cash=cash), rules).debenture > 0
     dear = decide(state(history=history, cash=cash, debt_rate=Decimal("0.25")), rules)
     assert dear.debenture == 0 and not dear.open_factory
@@ -277,7 +279,7 @@ def test_debt_stays_within_the_leverage_and_the_rate() -> None:
 
 
 def test_listed_company_or_one_without_a_year_of_profit_does_not_open_capital() -> None:
-    history = full_months(12, Decimal(130))
+    history = full_months(12, AVERAGE * Decimal("1.3"))
     listed = decide(
         state(history=history, cash=Decimal(5_000), listed=True), QUALITY_BUILDER
     )
@@ -342,7 +344,7 @@ def test_every_style_rolls_the_debt_the_cash_does_not_pay() -> None:
         )
         assert decision.debenture == (Decimal(20_000) - spare).quantize(Decimal("0.01"))
     # Com caixa para o vencimento, nada a rolar; sem espaço na dívida, também não
-    paid = state(history=history, stock=15, cash=Decimal(50_000))
+    paid = state(history=history, stock=15, cash=Decimal(60_000))
     assert decide(replace(paid, debt_due=Decimal(20_000)), CAUTIOUS).debenture == 0
     full = state(history=history, stock=15, cash=Decimal(15_000), debt_room=Decimal(0))
     assert decide(replace(full, debt_due=Decimal(20_000)), CAUTIOUS).debenture == 0

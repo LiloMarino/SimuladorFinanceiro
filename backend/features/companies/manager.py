@@ -170,7 +170,7 @@ class ManagerState:
     # que ela pagaria hoje
     debt_room: Decimal
     debt_rate: Decimal
-    # O principal das debêntures que vencem nos próximos meses
+    # O que as debêntures que vencem nos próximos meses pagam, com o juro
     debt_due: Decimal = Decimal(0)
 
 
