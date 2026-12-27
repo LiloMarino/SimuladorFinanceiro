@@ -1,10 +1,13 @@
 import type {
   CompanyContracts,
+  CompanyDebt,
   CompanyMonth,
   CompanyPanel,
   CompanyRoom,
   CompanySectorInfo,
   SupplyContract,
+  CompanyShares,
+  DebentureClaim,
 } from "@/types";
 
 /** O mercado do varejo num mês de procura um pouco abaixo da normal. */
@@ -177,4 +180,98 @@ export const contracts: CompanyContracts = {
   computer_price: "43.20",
   min_price: "28.00",
   max_price: "52.00",
+};
+
+/** O jogador dono da empresa do painel. */
+export const OWNER_ID = 7;
+
+/** As ações da empresa do painel antes de abrir o capital: o dono tem tudo. */
+export const shares: CompanyShares = {
+  id: 3,
+  ticker: "LIPE3",
+  name: "Lojas Ipê",
+  owner_player_id: OWNER_ID,
+  owner: "Ana",
+  frozen_until: null,
+  quotas: "1000",
+  nav: "108.23",
+  price: null,
+  reference_price: null,
+  contribution_price: "108.23",
+  contribution_step: "0.00",
+  roe: null,
+  roe_months: 2,
+  selic: "0.1225",
+  premium: "0",
+  rules: {
+    offer_sessions: 10,
+    preference_sessions: 5,
+    leftover_sessions: 5,
+    premium_factor: "2",
+    premium_limit: "0.5",
+    premium_min_months: 6,
+  },
+  holders: [{ kind: "player", player_id: OWNER_ID, nickname: "Ana", color: null, quotas: "1000", share: "1" }],
+  my_quotas: "1000",
+  listed_on: null,
+  offer_quotas: null,
+  offer_sold: null,
+  offer_price: null,
+  offer_raised: null,
+  offer_session: null,
+  offer_ends_on: null,
+  offer_closed_on: null,
+  offer_buyers: null,
+  issuance: null,
+  buyback: null,
+  buyback_room: "0.00",
+  investor_money: {
+    total: "500000.00",
+    free: "500000.00",
+    offer_quotas_covered: null,
+    groups: [],
+    bank_shares: false,
+    company_shares: false,
+  },
+  assembly: {
+    options: [],
+    convene_quotas: "0",
+    my_quotas: "1000",
+    blocked_founding_until: null,
+    current: [],
+    history: [],
+  },
+};
+
+/** A dívida da empresa do painel: uma emissão de R$ 50.000 e R$ 150.000 de folga. */
+export const debt: CompanyDebt = {
+  grade: "BBB",
+  debt: "50000.00",
+  limit: "200000.00",
+  available: "150000.00",
+  spread: "0.025",
+  issuances: [
+    {
+      asset_uuid: "5c1b4f1e-2f43-4a77-9d3a-6f1f3c8d2a10",
+      issued_on: "2015-02-02",
+      maturity_date: "2018-02-01",
+      spread: "0.025",
+      volume: "50000.00",
+      sold: "50000.00",
+    },
+  ],
+};
+
+/** O que um credor tinha a receber da Aço Serra, antes e depois de a liquidação pagar. */
+export const claim: DebentureClaim = {
+  claim_id: 21,
+  issuer: { name: "Aço Serra", ticker: null, company_id: 4 },
+  defaulted_on: "2015-06-30",
+  owed: "10000.00",
+  cash_offer: null,
+  cash_offer_until: null,
+  settles_on: "2016-06-30",
+  min_recovery: null,
+  max_recovery: null,
+  paid: null,
 };

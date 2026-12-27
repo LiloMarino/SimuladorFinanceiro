@@ -231,9 +231,7 @@ export function ProposalsCard({ companyId, received, sent, lockReason }: Proposa
                 <EdgeCell contract={contract} companyId={companyId} />
                 <TableCell>
                   {contract.proposed_by_me ? (
-                    <div className="flex justify-end">
-                      <WithdrawButton companyId={companyId} contract={contract} lockReason={lockReason} />
-                    </div>
+                    <WithdrawButton companyId={companyId} contract={contract} lockReason={lockReason} />
                   ) : (
                     <AnswerButtons companyId={companyId} contract={contract} lockReason={lockReason} />
                   )}
@@ -280,7 +278,9 @@ export function ClosedContractsCard({ companyId, contracts }: Omit<ListProps, "l
                   <div className="text-right">
                     {CLOSED[contract.status]}
                     {contract.closed_on && (
-                      <span className="block text-xs text-muted-foreground">em {displayIsoDate(contract.closed_on)}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        em {displayIsoDate(contract.closed_on)}
+                      </span>
                     )}
                   </div>
                 </TableCell>

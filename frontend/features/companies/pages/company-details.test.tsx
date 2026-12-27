@@ -7,7 +7,7 @@ import { BreakContractSummary } from "../components/contracts/break-contract-dia
 import { ProposalComparison } from "../components/contracts/propose-card";
 import { CompanyVisitor } from "../components/company-visitor";
 import { companyKeys } from "../hooks/company-keys";
-import { activeContract, contracts, panel, room } from "../lib/company.fixture";
+import { OWNER_ID, activeContract, contracts, panel, room } from "../lib/company.fixture";
 import { CompanyDetailsContent } from "./company-details";
 
 vi.mock("@/shared/hooks/useRealtime", () => ({ useRealtime: () => {} }));
@@ -25,7 +25,7 @@ const render = (data: CompanyPanel, tab: string) =>
     renderToStaticMarkup(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={[`/companies/3?tab=${tab}`]}>
-          <CompanyDetailsContent panel={data} />
+          <CompanyDetailsContent panel={data} playerId={OWNER_ID} blockedUntil={null} />
         </MemoryRouter>
       </QueryClientProvider>,
     ),
@@ -95,9 +95,11 @@ describe("empresa quebrada", () => {
 describe("empresa de outro jogador", () => {
   const other = room.companies[1]!;
   const html = renderToStaticMarkup(
-    <MemoryRouter>
-      <CompanyVisitor company={other} sector={null} />
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <CompanyVisitor company={other} sector={null} playerId={OWNER_ID} />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
   it("mostra o que é público, sem as decisões do dono", () => {

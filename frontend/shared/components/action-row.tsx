@@ -17,7 +17,7 @@ type ActionRowProps = {
   /** O tom do chip: aviso para o que tem prazo, informação para o estado de uma ação, sucesso para o que já foi feito */
   chipVariant?: "warning" | "info" | "success";
   /** O tom da linha: a gestora e o banco usam a cor deles no ícone e no botão principal */
-  tone?: "primary" | "fund" | "bank";
+  tone?: "primary" | "fund" | "bank" | "company";
   /** Uma segunda ação ao lado da principal ("Recusar" ao lado de "Aceitar") */
   secondaryLabel?: string;
   onSecondary?: () => void;
@@ -33,6 +33,7 @@ const TONE_ICON = {
   primary: "bg-primary/10 text-primary",
   fund: "bg-fund-soft text-fund",
   bank: "bg-expansion-bank-soft text-expansion-bank",
+  company: "bg-expansion-company-soft text-expansion-company",
 } as const;
 
 /** Uma ação do jogador: o que faz, onde mais ela aparece e o botão que a abre ou leva até ela. */
