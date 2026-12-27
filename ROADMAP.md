@@ -221,12 +221,13 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Fundação:** um banco por jogador, com capital mínimo de metade do caixa inicial da sala e aporte a qualquer hora.
 - **Crédito ao público:** duas repartições, cada uma somando 100%. Por nota, com as 7 que o crédito já tem (AAA a CCC, `credit/rules.py`), e por linha: pessoal, imobiliário e rural. A carteira é um saldo por nota e linha, sem empréstimos individuais. O juro é a SELIC mais o spread da nota, ajustado pela linha.
 - **Captação:** CDB de liquidez diária, mais barato e sacável a qualquer dia; CDB de prazo, mais caro e preso até o vencimento; LCI até o valor do crédito imobiliário e LCA até o do rural. Cada emissão tem volume e esgota.
-- **Mercado finito:** a demanda de crédito e os depósitos do público são proporcionais ao que a sala aportou e crescem com o PIB nominal, no molde do dinheiro dos investidores das gestoras (`funds/investor_pool.py`).
+- **Mercado finito:** a demanda de crédito e os depósitos do público são proporcionais ao que a sala aportou (5 vezes nos depósitos, 10 vezes no crédito) e crescem com o PIB nominal, no molde do dinheiro dos investidores das gestoras (`funds/investor_pool.py`).
+- **Clientes de cada tipo têm limite.** Por nota: AAA 10%, AA 12%, A 18%, BBB 22%, BB 18%, B 12%, CCC 8% da demanda. Por linha: pessoal 40%, imobiliário 40%, rural 20%. Sem esse limite, emprestar só imóvel para CCC rendia 26% ao ano sem quebrar.
 - **Basileia:** capital próprio dividido pelo crédito ponderado pelo risco, com mínimo de 10,5%. Abaixo disso, o banco não empresta nem distribui lucro.
 - **Contra dinheiro sem fim:** CDB até 130% do CDI, LCI e LCA até 110%; a taxa de título de jogador fica fora do piso do juro do crédito comum (`best_fixed_income_rate`); o banco não compra ações nem títulos de outro banco, e o caixa parado rende a SELIC.
 - **Cor da expansão:** grafite azulado (`#334155`), longe do azul do app e das três expansões de hoje, inclusive para quem confunde vermelho com verde.
 
-**Números de partida, a ajustar na medição.**
+**Números, já ajustados pelo protótipo** (um banco, sala com R$ 400 mil aportados, 200 futuros de 10 anos). O banco cuidadoso lucra 17% ao ano sobre o capital e não quebra; o que só empresta a notas ruins rende 23% na bonança, perde 10% na recessão e quebra em 26 dos 200. Falta medir vários bancos dividindo o mercado e a sala grande, na calibração dos bots.
 
 | | Pessoal | Imobiliário | Rural |
 |---|---|---|---|
@@ -235,7 +236,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | Calote, sobre a tabela da nota | 100% | 30% | 60% |
 | Prazo médio | 24 meses | 120 meses | 12 meses |
 
-Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%, B 7%, CCC 11%; numa recessão forte, até 2,5 vezes isso. Custo de operar de 1,5% ao ano sobre o crédito e imposto de 45% sobre o lucro.
+Calote por ano em economia normal: AAA 0,3%, AA 0,7%, A 1,3%, BBB 2,5%, BB 4,5%, B 8%, CCC 14%. Numa recessão forte, o calote se multiplica por 1,5 no AAA e sobe nota a nota (1,65, 1,8, 1,95, 2,15, 2,3) até 2,5 no CCC; a força da recessão vem 60% do desemprego e 40% do PIB. Na bonança, cai até 20%. Custo de operar de 1,5% ao ano sobre o crédito e imposto de 45% sobre o lucro.
 
 **Plano.**
 
@@ -286,7 +287,7 @@ Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `
 **F486 — Quebra de banco, corrida para sacar e FGC.** Serve N23 e N41.
 
 **Decidido.**
-- **Dois degraus da Basileia.** Abaixo de 10,5%, o público e os bots sacam 2% por dia do CDB de liquidez diária. Abaixo de 8%, 10% por dia, e o dono tem 3 meses para recompor o capital, senão o Banco Central liquida o banco. Sem caixa para pagar um saque, o banco quebra na hora.
+- **Dois degraus da Basileia.** Abaixo de 10,5%, o público e os bots sacam 1% por dia do CDB de liquidez diária. Abaixo de 8%, 5% por dia, e o dono tem 3 meses para recompor o capital, senão o Banco Central liquida o banco. Sem caixa para pagar um saque, o banco quebra na hora. Na medição, com 2% e 10% o banco quebrava em 1 a 3 meses; com 1% e 5%, leva de 2 a 5, e o dono tem tempo de aportar.
 - **FGC:** devolve até R$ 250 mil por pessoa em cada banco, 2 meses depois da quebra e sem juros no período. O que passa disso entra no rateio do que sobrou. Exemplo: R$ 400 mil no banco e sobra de 40% dão 250 + 60 = R$ 310 mil. Os títulos do dono não têm cobertura.
 - **Quem deve ao banco continua devendo,** e o que for pago vai para o rateio.
 - **O dono** perde o capital e fica 6 meses sem fundar outro banco, como na gestora.
