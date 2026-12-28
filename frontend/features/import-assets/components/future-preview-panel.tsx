@@ -177,7 +177,7 @@ export function FuturePreviewPanel({ query, tickers, ticker, onTickerChange }: F
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <h3 className="text-[15px] font-semibold">Prévia</h3>
-          <Badge variant="secondary">não grava nada</Badge>
+          <Badge variant="secondary">Não grava nada</Badge>
           {status}
         </div>
         <ToggleGroup

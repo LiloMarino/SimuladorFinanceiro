@@ -135,7 +135,7 @@ export function CorrelationTool({ assets, lastDate, endFixed }: CorrelationToolP
         {endFixed ? (
           <Badge variant="secondary">
             <Clock />
-            <span className="font-mono">até {showDate(lastDate)}</span> · data da simulação
+            <span className="font-mono">Até {showDate(lastDate)}</span> · data da simulação
           </Badge>
         ) : (
           <label className="flex items-center gap-2 text-[13px] text-muted-foreground">

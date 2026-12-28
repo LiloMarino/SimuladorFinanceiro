@@ -28,7 +28,7 @@ function VoterRow({ voter, chief, chiefVotes }: VoterRowProps) {
       <span className="font-mono text-muted-foreground">{displayQuantity(voter.quotas)}</span>
       <span className="w-14 text-right font-mono text-muted-foreground">{displayPercent(voter.share, 1)}</span>
       <Badge variant={badge.variant} size="tag" className="w-20">
-        {countsAgainst ? "conta contra" : badge.label}
+        {countsAgainst ? "Conta contra" : badge.label}
       </Badge>
     </li>
   );

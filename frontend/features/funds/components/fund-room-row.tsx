@@ -121,7 +121,7 @@ export function FundRoomRow({ fund, playerId, pendingCount }: FundRoomRowProps) 
           {onLeave && (
             <Badge variant="note" size="tag">
               <Lock />
-              volta no fim do mandato
+              Volta no fim do mandato
             </Badge>
           )}
         </div>

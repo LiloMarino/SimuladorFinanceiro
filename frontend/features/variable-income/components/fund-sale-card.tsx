@@ -21,7 +21,7 @@ function openSaleOf(fund: FundDetails): SaleCardView | null {
   if (fundStage(fund) === "offer" && fund.offer_quotas !== null && fund.offer_price !== null) {
     return {
       title: "Oferta pública em andamento",
-      badge: `pregão ${fund.offer_session ?? 1} de 5`,
+      badge: `Pregão ${fund.offer_session ?? 1} de 5`,
       price: fund.offer_price,
       sold: Number(fund.offer_sold ?? 0),
       total: Number(fund.offer_quotas),
@@ -32,7 +32,7 @@ function openSaleOf(fund: FundDetails): SaleCardView | null {
   if (issuance !== null && issuance.closed_on === null && issuance.phase === "leftover") {
     return {
       title: "Sobra da emissão em andamento",
-      badge: "sobra aberta",
+      badge: "Sobra aberta",
       price: issuance.price,
       sold: Number(issuance.sold),
       total: Number(issuance.quotas),

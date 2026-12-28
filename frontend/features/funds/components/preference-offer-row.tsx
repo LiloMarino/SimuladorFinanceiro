@@ -24,7 +24,7 @@ export function PreferenceOfferRow({ offer, onBuy }: PreferenceOfferRowProps) {
         {offer.name} · emissão de {displayQuantity(offer.issuance_quotas)} cotas
         <Badge variant="warning" size="tag">
           <Clock />
-          até {endsOn}
+          Até {endsOn}
         </Badge>
       </div>
       <p className="col-start-2 text-[13px] text-muted-foreground">

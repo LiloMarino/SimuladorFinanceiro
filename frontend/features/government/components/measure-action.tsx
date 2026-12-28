@@ -15,8 +15,8 @@ export function MeasureAction({ pending, isPresident, onPropose }: MeasureAction
     return (
       <Badge variant="warning" size="sm">
         {pending.status === "QUEUED" || !pending.effective
-          ? "na fila"
-          : `vale em ${displayDayMonth(pending.effective)}`}
+          ? "Na fila"
+          : `Vale em ${displayDayMonth(pending.effective)}`}
       </Badge>
     );
   }

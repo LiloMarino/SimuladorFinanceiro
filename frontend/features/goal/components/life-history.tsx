@@ -146,7 +146,7 @@ export function LifeHistory({ life }: LifeHistoryProps) {
                       {lifeRowText(row)}
                       {isNew && (
                         <Badge variant="info" size="sm">
-                          novo
+                          Novo
                         </Badge>
                       )}
                     </span>

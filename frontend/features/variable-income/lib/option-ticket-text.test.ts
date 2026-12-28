@@ -114,8 +114,8 @@ describe("optionBadge e isNakedCallSale", () => {
     const covered = preview({ kind: "CALL", action: "sell" }, { covered: "400" });
     const naked = preview({ kind: "CALL", action: "sell" }, { naked: "400" });
 
-    expect(optionBadge(covered)?.label).toBe("coberta");
-    expect(optionBadge(naked)?.label).toBe("descoberta");
+    expect(optionBadge(covered)?.label).toBe("Coberta");
+    expect(optionBadge(naked)?.label).toBe("Descoberta");
     expect(isNakedCallSale(covered)).toBe(false);
     expect(isNakedCallSale(naked)).toBe(true);
   });

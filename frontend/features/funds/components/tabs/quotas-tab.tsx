@@ -205,7 +205,7 @@ function IssuancesCard({ fund }: { fund: FundDetails }) {
                 <span className="flex items-center gap-2">
                   {row.how}
                   <Badge variant={row.inProgress ? "success" : "secondary"} size="tag">
-                    {row.inProgress ? "em andamento" : "encerrada"}
+                    {row.inProgress ? "Em andamento" : "Encerrada"}
                   </Badge>
                 </span>
               </TableCell>

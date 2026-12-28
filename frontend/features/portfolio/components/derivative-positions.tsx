@@ -251,7 +251,7 @@ function PositionRow({ row, deadline, disabled }: PositionRowProps) {
             <span className="font-mono font-semibold">{row.code}</span>
             {deadline && (
               <Badge variant="destructive" size="sm">
-                fecha em {displayDayMonth(deadline)}
+                Fecha em {displayDayMonth(deadline)}
               </Badge>
             )}
           </span>

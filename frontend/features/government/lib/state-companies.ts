@@ -171,8 +171,8 @@ export const reservedShare = (offer: StateOffer) => (offer.shares > 0 ? Number(o
 /** Os dias que restam à oferta pelo relógio da partida: "faltam 3 dias", "falta 1 dia" ou "último dia". */
 export function offerDaysLabel(offer: StateOffer, today: string) {
   const days = daysUntil(today, offer.ends_on);
-  if (days === 0) return "último dia";
-  return days === 1 ? "falta 1 dia" : `faltam ${days} dias`;
+  if (days === 0) return "Último dia";
+  return days === 1 ? "Falta 1 dia" : `Faltam ${days} dias`;
 }
 
 /** Reais por ação com centavos; sem preço, o traço. */

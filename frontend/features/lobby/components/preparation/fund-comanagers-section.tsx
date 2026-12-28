@@ -64,17 +64,17 @@ export function FundComanagersSection({ comanagers, humans, nickname }: FundComa
             <b className="font-bold">{comanager.nickname}</b>
             {comanager.status === "INVITED" && (
               <Badge variant="warning" size="tag">
-                <Clock /> convite enviado
+                <Clock /> Convite enviado
               </Badge>
             )}
             {comanager.status === "ACCEPTED" && (
               <Badge variant="success" size="tag">
-                <UserCheck /> aceitou
+                <UserCheck /> Aceitou
               </Badge>
             )}
             {comanager.status === "DECLINED" && (
               <Badge variant="secondary" size="tag">
-                <UserX /> recusou
+                <UserX /> Recusou
               </Badge>
             )}
             <span className="font-mono text-xs text-muted-foreground">{sharePercent(comanager.share)} das taxas</span>

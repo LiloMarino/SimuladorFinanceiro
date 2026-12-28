@@ -575,7 +575,7 @@ def profession_screens(director: Director, page: Page) -> None:
         wait_toasts(page)
         director.shot("profession")
         visit(director, page, "/credit")
-        page.get_by_text("da sua profissão").first.click()
+        page.get_by_text("Da sua profissão").first.click()
         loans = page.locator("[data-slot=card]").filter(has_text="Novo empréstimo")
         tall_shot(director, page, "credit-payroll", loans.last)
         visit(director, page, "/goal")

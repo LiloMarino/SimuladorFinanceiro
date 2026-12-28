@@ -404,7 +404,7 @@ function WithoutLiquidity({ offer }: { offer: FixedIncomeOffer }) {
       </span>
       <span className="text-muted-foreground">
         Pra ter dinheiro que sai em qualquer dia, procure os títulos com{" "}
-        <DailyLiquidityBadge size="sm">liquidez diária</DailyLiquidityBadge>.
+        <DailyLiquidityBadge size="sm">Liquidez diária</DailyLiquidityBadge>.
       </span>
       <Button variant="outline" nativeButton={false} render={<Link to="/fixed-income?liquidity=daily" />}>
         Ver títulos com liquidez diária

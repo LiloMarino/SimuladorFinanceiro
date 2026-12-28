@@ -172,7 +172,7 @@ export function PlayerCell({
       {/* Entre partidas o nome já diz "Você · A" */}
       {isYou && !label.startsWith("Você") && (
         <Badge variant="info" size="sm">
-          você
+          Você
         </Badge>
       )}
       {teamNaming && player.team && <TeamBadge team={player.team} naming={teamNaming} name={teamName} size="sm" />}

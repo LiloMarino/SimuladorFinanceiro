@@ -33,7 +33,7 @@ export function GovernmentHeader({ panel }: GovernmentHeaderProps) {
               <b className="text-xl">{president ? `Governo ${president.name}` : "Governo neutro do computador"}</b>
               {president &&
                 (isComputerGovernment(president) ? (
-                  <Badge variant="secondary">computador</Badge>
+                  <Badge variant="secondary">Computador</Badge>
                 ) : (
                   <Badge variant="info">{term.consecutive}º mandato</Badge>
                 ))}
@@ -41,7 +41,7 @@ export function GovernmentHeader({ panel }: GovernmentHeaderProps) {
               {term.vice && (
                 <Badge variant="secondary">
                   <PersonMark person={term.vice} />
-                  vice: {term.vice.name}
+                  Vice: {term.vice.name}
                 </Badge>
               )}
               {term.succession && <Badge variant="warning">Assumiu por impeachment</Badge>}

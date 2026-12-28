@@ -152,12 +152,12 @@ function KindCard({ kind, row, selected, onSelect }: KindCardProps) {
         <span className="text-xs text-muted-foreground">Hoje: {spendingValue(kind, row.value)}</span>
         {queued && row.pending && (
           <Badge variant="warning" size="sm" className="w-fit">
-            na fila{row.pending.vote_date ? ` · vota em ${displayDayMonth(row.pending.vote_date)}` : ""}
+            Na fila{row.pending.vote_date ? ` · vota em ${displayDayMonth(row.pending.vote_date)}` : ""}
           </Badge>
         )}
         {!queued && atFloor && (
           <Badge variant="secondary" size="sm" className="w-fit">
-            no piso: só dá para subir
+            No piso: só dá para subir
           </Badge>
         )}
       </span>

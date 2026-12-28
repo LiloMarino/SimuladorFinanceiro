@@ -304,7 +304,7 @@ function BaseContent({ base }: { base: CongressBase }) {
                           <PartyMark abbr={deal.abbr} color={partyColor(deal)} />
                           {deal.centrao && (
                             <Badge variant="secondary" size="sm">
-                              centrão
+                              Centrão
                             </Badge>
                           )}
                         </span>
@@ -348,7 +348,7 @@ function BaseContent({ base }: { base: CongressBase }) {
                           <PartyMark abbr={deal.abbr} color={partyColor(deal)} />
                           {deal.centrao && (
                             <Badge variant="secondary" size="sm">
-                              centrão
+                              Centrão
                             </Badge>
                           )}
                         </span>

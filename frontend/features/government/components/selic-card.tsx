@@ -36,7 +36,7 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
             <span className="text-xs font-semibold tracking-[.06em] text-faint-foreground uppercase">Juros</span>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-[15px] font-semibold">Selic no Copom</h2>
-              {plan !== null && <Badge variant="info">decisão marcada: {displayPercent(plan)}</Badge>}
+              {plan !== null && <Badge variant="info">Decisão marcada: {displayPercent(plan)}</Badge>}
             </div>
             <span className="text-[13px] text-muted-foreground">
               {monetary.by_government ? (

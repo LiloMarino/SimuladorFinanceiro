@@ -123,7 +123,7 @@ describe("conflitos da sala", () => {
 
 describe("selo e escolha da aba", () => {
   it("expansão desligada: o selo diz que está desligada", () => {
-    expect(fundTabBadge(false, base([]), "Ana")).toEqual({ label: "desligada nas regras", variant: "outline" });
+    expect(fundTabBadge(false, base([]), "Ana")).toEqual({ label: "Desligada nas regras", variant: "outline" });
   });
 
   it("gestora preparada sem conflito mostra a sigla", () => {
@@ -132,7 +132,7 @@ describe("selo e escolha da aba", () => {
 
   it("gestora em conflito mostra o conflito", () => {
     const funds = [aurora, { ...bia, ticker: "AURO11" }];
-    expect(fundTabBadge(true, base(funds), "Ana")).toEqual({ label: "em conflito", variant: "destructive" });
+    expect(fundTabBadge(true, base(funds), "Ana")).toEqual({ label: "Em conflito", variant: "destructive" });
   });
 
   it("sem gestora preparada não há selo, e a aba abre em Sem gestora", () => {

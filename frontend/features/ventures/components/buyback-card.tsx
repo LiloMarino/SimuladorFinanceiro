@@ -8,7 +8,7 @@ import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
 import { capitalize, type VentureWords } from "../lib/words";
 
-const STATE_LABEL = { open: "em aberto", done: "concluída", canceled: "cancelada" } as const;
+const STATE_LABEL = { open: "Em aberto", done: "Concluída", canceled: "Cancelada" } as const;
 
 type BuybackCardProps = {
   words: VentureWords;

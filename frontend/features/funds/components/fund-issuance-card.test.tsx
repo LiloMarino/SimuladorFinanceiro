@@ -100,6 +100,6 @@ describe("FundIssuanceCard", () => {
 
     expect(content).toContain("compre pelo livro de ofertas, ao preço fixo");
     expect(content).not.toContain("Comprar com preferência");
-    expect(content).toContain("sobra aberta a todos");
+    expect(content).toContain("Sobra aberta a todos");
   });
 });

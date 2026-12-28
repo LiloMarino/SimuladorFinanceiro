@@ -334,9 +334,9 @@ export const PATTERN_INFO: Record<CandlePatternCode, PatternInfo> = {
 
 /** O lado em palavras curtas, para o chip ao lado do nome. */
 export const SIDE_LABEL: Record<PatternSide, { card: string; list: string }> = {
-  up: { card: "sugere alta", list: "alta" },
-  down: { card: "sugere baixa", list: "baixa" },
-  neutral: { card: "indecisão", list: "indecisão" },
+  up: { card: "Sugere alta", list: "Alta" },
+  down: { card: "Sugere baixa", list: "Baixa" },
+  neutral: { card: "Indecisão", list: "Indecisão" },
 };
 
 export const RELIABILITY_LABEL: Record<PatternReliability, string> = { high: "alta", medium: "média", low: "baixa" };

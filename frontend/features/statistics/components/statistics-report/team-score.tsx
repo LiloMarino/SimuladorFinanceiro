@@ -274,7 +274,7 @@ function TeamMembersAxes({
                         <span className="truncate">{member.player_nickname}</span>
                         {member.player_nickname === currentPlayerName && (
                           <Badge variant="info" size="sm">
-                            você
+                            Você
                           </Badge>
                         )}
                       </span>

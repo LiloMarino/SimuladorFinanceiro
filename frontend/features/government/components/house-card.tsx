@@ -117,7 +117,7 @@ export function HouseCard({ house }: HouseCardProps) {
                           </span>
                           {bloc.governing && (
                             <Badge variant="info" size="sm">
-                              governo
+                              Governo
                             </Badge>
                           )}
                           {followsPartner(bloc) && (

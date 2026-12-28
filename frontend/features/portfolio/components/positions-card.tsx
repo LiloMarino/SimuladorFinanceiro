@@ -86,11 +86,11 @@ function LeverageMarker({ leverage }: { leverage: StockPosition["leverage"] }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       <Badge variant={leverage.side === "short" ? "warning" : "info"} size="sm">
-        {leverage.side === "short" ? "vendida" : "com margem"}
+        {leverage.side === "short" ? "Vendida" : "Com margem"}
       </Badge>
       {leverage.called && leverage.deadline && (
         <Badge variant="destructive" size="sm">
-          fecha em {displayIsoDate(leverage.deadline)}
+          Fecha em {displayIsoDate(leverage.deadline)}
         </Badge>
       )}
     </span>
@@ -381,7 +381,7 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                           {p.usd_amount && <FlagUs size={16} />}
                           {p.asset.name}
                           {p.asset.daily_liquidity && (
-                            <DailyLiquidityBadge size="sm">liquidez diária</DailyLiquidityBadge>
+                            <DailyLiquidityBadge size="sm">Liquidez diária</DailyLiquidityBadge>
                           )}
                         </span>
                         <span className="text-xs text-muted-foreground">{p.asset.issuer}</span>

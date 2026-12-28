@@ -63,7 +63,7 @@ export function RunningRanking({ participants, strategies, point, failures }: Ru
                 {failedOn && (
                   <Badge variant="destructive" size="tag">
                     <TriangleAlert />
-                    parou
+                    Parou
                   </Badge>
                 )}
               </span>

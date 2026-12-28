@@ -48,7 +48,7 @@ export function OfferRow({ offer, position, showApplied, showRate, topRate, toda
             <span className="line-clamp-2 max-w-[300px]">{offer.name}</span>
             {offer.profession_offer && (
               <Badge variant="profession" size="sm">
-                da sua profissão
+                Da sua profissão
               </Badge>
             )}
             {position && <HeldBadge />}
@@ -234,7 +234,7 @@ function OfferRowShell({ offer, children }: { offer: FixedIncomeOffer; children:
 function HeldBadge() {
   return (
     <Badge variant="info" size="sm">
-      na carteira
+      Na carteira
     </Badge>
   );
 }

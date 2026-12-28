@@ -70,7 +70,7 @@ function SimulationSummary({ simulationIds, simulationId, currentPlayerName }: S
             </span>
           </CardTitle>
           <CardAction>
-            <Badge variant="secondary">vitória por {criterionLabel(data)}</Badge>
+            <Badge variant="secondary">Vitória por {criterionLabel(data)}</Badge>
           </CardAction>
         </CardHeader>
         <CardContent>

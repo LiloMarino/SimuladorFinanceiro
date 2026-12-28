@@ -52,7 +52,7 @@ export function StateCompaniesTable({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <h2 className="text-[15px] font-semibold">Estatais do governo</h2>
-              {!panel.is_president && <Badge variant="secondary">só leitura</Badge>}
+              {!panel.is_president && <Badge variant="secondary">Só leitura</Badge>}
             </div>
             {panel.is_president && companies.length > 0 && (
               <Button size="sm" onClick={onFound}>

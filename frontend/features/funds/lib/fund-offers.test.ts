@@ -75,16 +75,16 @@ describe("sessionsLeftLabel", () => {
 
 describe("openOfferBadge", () => {
   it("mostra o pregão da oferta de abertura sobre o total de pregões", () => {
-    expect(openOfferBadge(open())).toBe("pregão 3 de 5");
+    expect(openOfferBadge(open())).toBe("Pregão 3 de 5");
   });
 
   it("chama de sobra aberta a venda da emissão a todos", () => {
-    expect(openOfferBadge(open({ kind: "leftover", session: null }))).toBe("sobra aberta");
+    expect(openOfferBadge(open({ kind: "leftover", session: null }))).toBe("Sobra aberta");
   });
 
   it("chama de esgotada a venda sem cota, que só encerra no prazo", () => {
     const sold = open({ remaining: "0" });
-    expect(openOfferBadge(sold)).toBe("esgotada");
+    expect(openOfferBadge(sold)).toBe("Esgotada");
     expect(openOfferDeadline(sold)).toBe("encerra no prazo");
     expect(openOfferDeadline(open())).toBe("faltam 2 pregões");
   });

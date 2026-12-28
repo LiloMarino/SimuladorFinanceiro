@@ -13,9 +13,9 @@ export type AssemblyVoter = AssemblyCurrent["voters"][number];
 
 /** O selo de cada posição no placar. */
 export const STANCE_BADGE = {
-  favor: { variant: "success", label: "a favor" },
-  against: { variant: "destructive", label: "contra" },
-  abstain: { variant: "secondary", label: "não votou" },
+  favor: { variant: "success", label: "A favor" },
+  against: { variant: "destructive", label: "Contra" },
+  abstain: { variant: "secondary", label: "Não votou" },
 } as const;
 
 /** O peso de cada lado entre os votos dados (frações de 0 a 1). */

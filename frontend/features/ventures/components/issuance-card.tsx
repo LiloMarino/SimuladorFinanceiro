@@ -42,10 +42,10 @@ export function IssuanceCard({ words, issuance, preferenceMetric, onBuyPreferenc
             </b>
             <Badge variant={closed ? "secondary" : "success"} size="tag">
               {closed
-                ? `em ${displayIsoDate(issuance.closed_on ?? issuance.ends_on)}`
+                ? `Em ${displayIsoDate(issuance.closed_on ?? issuance.ends_on)}`
                 : preference
-                  ? `preferência dos ${holders}`
-                  : "sobra aberta a todos"}
+                  ? `Preferência dos ${holders}`
+                  : "Sobra aberta a todos"}
             </Badge>
           </div>
 

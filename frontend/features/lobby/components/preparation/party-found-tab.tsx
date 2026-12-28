@@ -338,7 +338,7 @@ function SharedVoters({ flags, rivals }: { flags: VoterValue[]; rivals: Rival[] 
             )}
           </div>
           <Badge variant={shared.length === 0 ? "success" : shared.length === 1 ? "secondary" : "warning"} size="sm">
-            {shared.length === 0 ? "nenhuma" : shared.length === 1 ? "1 bandeira" : `${shared.length} bandeiras`}
+            {shared.length === 0 ? "Nenhuma" : shared.length === 1 ? "1 bandeira" : `${shared.length} bandeiras`}
           </Badge>
         </div>
       ))}

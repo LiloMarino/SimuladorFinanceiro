@@ -129,8 +129,8 @@ export function optionMeaning(goal: OptionGoal, preview: OptionPreview) {
 /** O selo da venda: coberta pelas ações, descoberta ou com garantia em dinheiro; a compra não leva selo. */
 export function optionBadge(preview: OptionPreview) {
   if (preview.order.action === "buy" || preview.payoff === null) return null;
-  if (Number(preview.naked) === 0) return { label: "coberta", variant: "success" as const };
-  return { label: preview.order.kind === "CALL" ? "descoberta" : "com garantia", variant: "warning" as const };
+  if (Number(preview.naked) === 0) return { label: "Coberta", variant: "success" as const };
+  return { label: preview.order.kind === "CALL" ? "Descoberta" : "Com garantia", variant: "warning" as const };
 }
 
 /** A venda de call que deixa opções sem ações por trás: a perda não tem teto e pede confirmação. */

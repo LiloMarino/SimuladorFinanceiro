@@ -105,7 +105,7 @@ function PreparationDialogContent({
             <IdCard /> Profissão
             {!professions && (
               <Badge variant="outline" size="sm">
-                desligada nas regras
+                Desligada nas regras
               </Badge>
             )}
           </TabsTrigger>

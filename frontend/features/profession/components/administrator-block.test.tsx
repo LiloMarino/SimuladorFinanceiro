@@ -60,7 +60,7 @@ describe("AdministratorBlock", () => {
       "Você leva a renda do setor onde trabalha. A experiência em cada um sobe em 12 meses e não se perde ao sair.",
     );
     expect(html).toContain("Renda hoje");
-    expect(html).toContain("atual");
+    expect(html).toContain("Atual");
     expect(html).toContain("14 meses · sênior");
     expect(html).toContain("9 meses · júnior");
     expect(html).toContain("0 meses · júnior");

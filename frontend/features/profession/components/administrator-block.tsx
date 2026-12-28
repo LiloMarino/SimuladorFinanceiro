@@ -142,7 +142,7 @@ function SectorLine({ row, seniorMonths }: { row: SectorRow; seniorMonths: numbe
         {PROFESSIONS[row.sector].name}
         {row.current && (
           <Badge variant="info" size="tag" className="ml-1.5">
-            atual
+            Atual
           </Badge>
         )}
       </TableCell>

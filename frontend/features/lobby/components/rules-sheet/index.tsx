@@ -234,7 +234,7 @@ export function RulesSheet({
                 Expansões
                 <Badge variant={enabledExpansions > 0 ? "info" : "secondary"} size="tag">
                   {enabledExpansions === 0
-                    ? "nenhuma ligada"
+                    ? "Nenhuma ligada"
                     : `${enabledExpansions} ${enabledExpansions === 1 ? "ligada" : "ligadas"}`}
                 </Badge>
               </TabsTrigger>

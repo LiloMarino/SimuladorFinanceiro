@@ -34,7 +34,7 @@ export function MeasureSummary({ measure, onOpen }: MeasureSummaryProps) {
         )}
         {measure.fulfills_promise && (
           <Badge variant="info" size="sm">
-            cumpre a promessa
+            Cumpre a promessa
           </Badge>
         )}
       </div>

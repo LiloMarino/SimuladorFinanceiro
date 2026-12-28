@@ -60,7 +60,7 @@ export function RankingCard({ panel }: RankingCardProps) {
                 <MetricLabel metric={POLITICAL_CAPITAL} />
                 {panel.decides_match && (
                   <Badge variant="info" size="sm">
-                    decide esta partida
+                    Decide esta partida
                   </Badge>
                 )}
               </span>

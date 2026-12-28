@@ -99,7 +99,7 @@ export function ApprovalCard({ panel }: ApprovalCardProps) {
                   </>
                 )}
                 <Badge variant={TREND_VARIANT[trend]} size="sm">
-                  alvo {series.target}%: {TREND_LABEL[trend]}
+                  Alvo {series.target}%: {TREND_LABEL[trend]}
                 </Badge>
               </div>
             )}

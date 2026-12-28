@@ -62,7 +62,7 @@ function StatementLine({ row }: { row: StatementRow }) {
       <TableCell wrap>
         <span className="flex flex-wrap items-center gap-2">
           {statementDescription(row, displayQuantity)}
-          {isForcedCut(row.event_type) && <Badge variant="destructive">corte forçado</Badge>}
+          {isForcedCut(row.event_type) && <Badge variant="destructive">Corte forçado</Badge>}
         </span>
         {note && <span className="block text-xs text-muted-foreground">{note}</span>}
       </TableCell>

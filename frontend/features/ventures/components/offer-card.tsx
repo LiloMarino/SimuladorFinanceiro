@@ -48,10 +48,10 @@ export function OfferCard({ words, offer, open, sessions, action }: OfferCardPro
               </b>
               <Badge variant={open ? "success" : "secondary"} size="tag">
                 {open
-                  ? `pregão ${offer.offer_session ?? 1} de ${sessions}`
+                  ? `Pregão ${offer.offer_session ?? 1} de ${sessions}`
                   : offer.offer_closed_on
-                    ? `em ${displayIsoDate(offer.offer_closed_on)}`
-                    : "encerrada"}
+                    ? `Em ${displayIsoDate(offer.offer_closed_on)}`
+                    : "Encerrada"}
               </Badge>
             </div>
             {action}

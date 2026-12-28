@@ -288,8 +288,8 @@ describe("oferta de privatização", () => {
   });
 
   it("os dias que faltam contam do relógio da partida", () => {
-    expect(offerDaysLabel(offer({}), "2016-10-18")).toBe("faltam 3 dias");
-    expect(offerDaysLabel(offer({}), "2016-10-20")).toBe("falta 1 dia");
-    expect(offerDaysLabel(offer({}), "2016-10-21")).toBe("último dia");
+    expect(offerDaysLabel(offer({}), "2016-10-18")).toBe("Faltam 3 dias");
+    expect(offerDaysLabel(offer({}), "2016-10-20")).toBe("Falta 1 dia");
+    expect(offerDaysLabel(offer({}), "2016-10-21")).toBe("Último dia");
   });
 });

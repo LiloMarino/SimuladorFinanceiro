@@ -123,7 +123,7 @@ function TeamPullerCard({
                     <span className="truncate">{m.player_nickname}</span>
                     {m.player_nickname === currentPlayerName && (
                       <Badge variant="info" size="sm">
-                        você
+                        Você
                       </Badge>
                     )}
                   </span>

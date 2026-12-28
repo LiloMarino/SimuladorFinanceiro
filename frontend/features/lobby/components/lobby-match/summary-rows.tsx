@@ -108,7 +108,7 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
                 <Badge variant="info" className="min-w-0">
                   <span className="truncate">{preset.name}</span>
                 </Badge>
-                {preset.changed.length > 0 && <Badge variant="warning">modificado</Badge>}
+                {preset.changed.length > 0 && <Badge variant="warning">Modificado</Badge>}
               </span>
             ),
           },

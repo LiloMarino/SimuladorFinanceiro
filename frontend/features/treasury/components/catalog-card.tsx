@@ -109,7 +109,7 @@ export function CatalogCard({ catalog, today, onInvest }: CatalogCardProps) {
                         </span>
                         {title.replacement_name && (
                           <Badge variant="warning" size="sm" className="w-fit">
-                            sai no fechamento de dezembro · entra o {shortTitleName(title.replacement_name)}
+                            Sai no fechamento de dezembro · entra o {shortTitleName(title.replacement_name)}
                           </Badge>
                         )}
                       </div>

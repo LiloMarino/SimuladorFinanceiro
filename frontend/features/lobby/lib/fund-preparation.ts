@@ -87,11 +87,11 @@ export type FundTabBadge = { label: string; variant: "outline" | "destructive" |
 
 /** O selo da aba Gestora: a expansão desligada, o conflito ou a sigla preparada; sem selo quando nada foi escolhido. */
 export function fundTabBadge(enabled: boolean, preparations: Preparations, nickname: string): FundTabBadge | null {
-  if (!enabled) return { label: "desligada nas regras", variant: "outline" };
+  if (!enabled) return { label: "Desligada nas regras", variant: "outline" };
   const mine = preparations.funds.find((fund) => fund.nickname === nickname);
   if (!mine) return null;
   return hasFundConflict(preparations, nickname)
-    ? { label: "em conflito", variant: "destructive" }
+    ? { label: "Em conflito", variant: "destructive" }
     : { label: mine.ticker, variant: "fund" };
 }
 

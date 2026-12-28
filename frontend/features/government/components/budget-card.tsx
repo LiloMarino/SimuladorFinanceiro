@@ -103,7 +103,7 @@ function ClosedMonth({ budget, unit }: { budget: Budget; unit: BudgetUnit }) {
       {/* Emendas à base dentro do gasto */}
       {Number(budget.amendments_amount) > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Badge variant="info">inclui {yearShare(budget.amendments_ratio)} de emendas à base</Badge>
+          <Badge variant="info">Inclui {yearShare(budget.amendments_ratio)} de emendas à base</Badge>
           {budget.amendments.map((line) => `${line.abbr} ${monthlyLabel(line.amount)}`).join(" + ")} em {monthName}. A
           emenda é gasto como outro qualquer: soma ao déficit e vira dívida.
         </div>

@@ -41,10 +41,10 @@ function render(value: FixedIncomeOffer) {
 
 describe("OfferRow", () => {
   it("marca com o selo da profissão o CDB que só o Bancário recebe", () => {
-    expect(render(offer)).toContain("da sua profissão");
+    expect(render(offer)).toContain("Da sua profissão");
   });
 
   it("não põe o selo na oferta do catálogo público", () => {
-    expect(render({ ...offer, name: "CDB 110% CDI", profession_offer: false })).not.toContain("da sua profissão");
+    expect(render({ ...offer, name: "CDB 110% CDI", profession_offer: false })).not.toContain("Da sua profissão");
   });
 });

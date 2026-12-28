@@ -379,7 +379,7 @@ function TeamRows({
                   </span>
                   {isYou && (
                     <Badge variant="info" size="sm">
-                      você
+                      Você
                     </Badge>
                   )}
                   {m.delinquent && (

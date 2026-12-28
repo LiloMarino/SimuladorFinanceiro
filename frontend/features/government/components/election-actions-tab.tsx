@@ -61,7 +61,7 @@ export function ElectionActionsTab({ panel, party, mine, onDialog, onCampaign }:
           {pending.vice && (
             <ActionRow
               title={`A chapa do ${abbr} está sem vice`}
-              chip={`até ${deadline}`}
+              chip={`Até ${deadline}`}
               description="Convide um jogador da sala; ele precisa aceitar o convite."
               alsoIn="o aviso no topo da Eleição"
               actionLabel="Convidar vice"
@@ -72,7 +72,7 @@ export function ElectionActionsTab({ panel, party, mine, onDialog, onCampaign }:
           {pending.promises && (
             <ActionRow
               title="A chapa ainda não prometeu nada"
-              chip={`até ${deadline}`}
+              chip={`Até ${deadline}`}
               description={`${rivalsWithPromises.length > 0 ? `${displayList(rivalsWithPromises)} já ${rivalsWithPromises.length === 1 ? "prometeu" : "prometeram"} medidas. ` : ""}Promessa mexe na intenção de voto dos grupos.`}
               alsoIn={`Campanha do ${abbr} › Seu partido`}
               actionLabel="Escolher promessas"

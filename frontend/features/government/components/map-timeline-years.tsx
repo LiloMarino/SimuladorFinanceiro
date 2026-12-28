@@ -35,7 +35,7 @@ export function MapTimelineYears({ years, year, onChange }: MapTimelineYearsProp
         <span className="text-sm font-semibold">{item.year}</span>
         {item.status === "CURRENT" ? (
           <Badge variant="info" size="sm">
-            em curso
+            Em curso
           </Badge>
         ) : item.winner ? (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">

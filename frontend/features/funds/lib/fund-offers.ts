@@ -16,9 +16,9 @@ export const isSoldOut = (offer: OpenOffer): boolean => Number(offer.remaining) 
 
 /** O selo do cartão: o pregão da oferta de abertura, a sobra aberta ou a venda esgotada. */
 export function openOfferBadge(offer: OpenOffer): string {
-  if (isSoldOut(offer)) return "esgotada";
-  if (offer.kind === "leftover" || offer.session === null) return "sobra aberta";
-  return `pregão ${offer.session} de ${offer.session + offer.sessions_left}`;
+  if (isSoldOut(offer)) return "Esgotada";
+  if (offer.kind === "leftover" || offer.session === null) return "Sobra aberta";
+  return `Pregão ${offer.session} de ${offer.session + offer.sessions_left}`;
 }
 
 /** Quanto falta para o prazo, ou o aviso de que a venda esgotada só encerra no fim dele. */

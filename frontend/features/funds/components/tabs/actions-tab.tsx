@@ -50,7 +50,7 @@ function InviteRow({ fund, invite }: { fund: FundDetails; invite: Comanager }) {
     <ActionRow
       tone="fund"
       title={`Convite de co-gestão da ${fund.name}`}
-      chip={invite.expires_on ? `até ${displayShortDate(invite.expires_on)}` : undefined}
+      chip={invite.expires_on ? `Até ${displayShortDate(invite.expires_on)}` : undefined}
       description={`${fund.manager_nickname ?? "O gestor"} chama você para operar a carteira junto e dividir as taxas: ${displayPercent(Number(invite.pending_share ?? 0), 0)} delas, a partir do mês seguinte ao aceite.`}
       secondaryLabel="Recusar"
       onSecondary={() => answer.mutate(false)}
@@ -70,7 +70,7 @@ function DirectedRow({ fund, offer }: { fund: FundDetails; offer: DirectedOffer 
     <ActionRow
       tone="fund"
       title="Oferta de cotas novas"
-      chip={`até ${displayShortDate(offer.expires_on)}`}
+      chip={`Até ${displayShortDate(offer.expires_on)}`}
       description={`${fund.manager_nickname ?? "O gestor"} oferece ${displayQuantity(offer.quotas)} cotas novas da ${fund.name}, pagas do seu caixa pessoal ao preço e dentro do teto do dia em que você aceita.`}
       secondaryLabel="Recusar"
       onSecondary={() => answer.mutate(false)}
@@ -139,7 +139,7 @@ export function ActionsTab({ fund, playerId, actions }: ActionsTabProps) {
             <ActionRow
               tone="fund"
               title={`Preferência na emissão: até ${displayQuantity(String(pending.preferenceLeft))} cotas`}
-              chip={`até ${displayShortDate(issuance.preference_ends_on)}`}
+              chip={`Até ${displayShortDate(issuance.preference_ends_on)}`}
               description={`A ${fund.name} emitiu ${displayQuantity(issuance.quotas)} cotas novas a ${displayMoney(issuance.price)}. Com ${displayPercent(share, 1)} das cotas, você compra até ${displayQuantity(String(pending.preferenceLeft))} antes de todos; depois, a sobra abre a qualquer investidor. Sem comprar, sua fatia cai.`}
               alsoIn="Cotas"
               actionLabel="Comprar com preferência"
@@ -152,7 +152,7 @@ export function ActionsTab({ fund, playerId, actions }: ActionsTabProps) {
               key={vote.id}
               tone="fund"
               title={`Votação: ${currentTitle(vote)}`}
-              chip={`até ${displayShortDate(vote.ends_on)}`}
+              chip={`Até ${displayShortDate(vote.ends_on)}`}
               description={`Os cotistas votam até ${displayShortDate(vote.ends_on)}. Você tem ${displayQuantity(fund.my_quotas)} cotas e ainda não votou; o voto pode ser mudado até o fim.`}
               alsoIn="Assembleia"
               actionLabel="Votar"
@@ -174,7 +174,7 @@ export function ActionsTab({ fund, playerId, actions }: ActionsTabProps) {
             tone="fund"
             icon={Coins}
             title="1. Levar da carteira"
-            chip={total > 0 ? "feito" : undefined}
+            chip={total > 0 ? "Feito" : undefined}
             chipVariant="success"
             description={
               total > 0

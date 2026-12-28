@@ -54,7 +54,7 @@ function GuestPresetBar({ applied }: { applied: AppliedPreset }) {
           <b className="truncate font-semibold">{applied.name}</b>
           {applied.changed.length > 0 && (
             <Badge variant="warning" size="sm">
-              modificado
+              Modificado
             </Badge>
           )}
         </span>
@@ -129,7 +129,7 @@ function EditorPresetBar({ form, locked, applied, onApplyLoaded }: EditorPresetB
                 <b className="truncate font-semibold">{applied.name}</b>
                 {changed.length > 0 && (
                   <Badge variant="warning" size="sm">
-                    modificado
+                    Modificado
                   </Badge>
                 )}
               </>

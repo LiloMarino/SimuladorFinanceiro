@@ -369,7 +369,7 @@ function RankingTable({ rows, references, strategies, measure, onMeasureChange, 
                         {row.failedOn && (
                           <Badge variant="destructive" size="tag">
                             <TriangleAlert />
-                            parou em {displayDate(parseLocalDate(row.failedOn))}
+                            Parou em {displayDate(parseLocalDate(row.failedOn))}
                           </Badge>
                         )}
                       </span>

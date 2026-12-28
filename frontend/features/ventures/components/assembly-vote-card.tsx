@@ -23,7 +23,7 @@ export function AssemblyVoteCard({ title, playerId, assembly, children }: Assemb
           <span className="flex items-center gap-2">
             {title}
             <Badge variant="success" size="tag">
-              aberta
+              Aberta
             </Badge>
           </span>
         </CardTitle>
@@ -33,7 +33,7 @@ export function AssemblyVoteCard({ title, playerId, assembly, children }: Assemb
         </CardDescription>
         <CardAction>
           <Badge variant="warning" size="tag">
-            fecha em {ends}
+            Fecha em {ends}
           </Badge>
         </CardAction>
       </CardHeader>

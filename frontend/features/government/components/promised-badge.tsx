@@ -12,7 +12,7 @@ type PromisedBadgeProps = {
 export function PromisedBadge({ kind, target }: PromisedBadgeProps) {
   const badge = (
     <Badge variant="info" size="sm">
-      prometido
+      Prometido
     </Badge>
   );
   if (target === null) return badge;

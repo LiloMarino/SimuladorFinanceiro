@@ -53,7 +53,7 @@ export function PositionCard({
         <CardTitle>{fund ? positionTitle(fund) : "Sua posição"}</CardTitle>
         {fund && (
           <Badge variant={isSovereignAccount(fund) ? "government" : "fund"} size="tag" className="justify-self-start">
-            conta: {fund.name}
+            Conta: {fund.name}
           </Badge>
         )}
       </CardHeader>
@@ -66,7 +66,7 @@ export function PositionCard({
           <dl>
             {leverage && (
               <Badge variant={leverage.side === "short" ? "warning" : "info"} className="mb-1 justify-self-start">
-                {leverage.side === "short" ? "vendida a descoberto" : "comprada com margem"}
+                {leverage.side === "short" ? "Vendida a descoberto" : "Comprada com margem"}
               </Badge>
             )}
             <PositionRow label="Quantidade">

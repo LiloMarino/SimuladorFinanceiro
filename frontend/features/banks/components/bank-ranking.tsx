@@ -48,7 +48,7 @@ export function BankRanking({ ranking, playerId }: BankRankingProps) {
                   <TableCell>
                     {row.owner === null ? (
                       <Badge variant="secondary" size="sm">
-                        bancão
+                        Bancão
                       </Badge>
                     ) : mine ? (
                       `${row.owner} (você)`

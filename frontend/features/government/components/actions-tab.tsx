@@ -128,7 +128,7 @@ function ActionsContent({ panel, election, onPropose, onGo }: ActionsContentProp
                   ? "Medida a caminho do plenário sem orientação"
                   : `${pending.unguided.count} medidas a caminho do plenário sem orientação`
               }
-              chip={pending.unguided.date ? `vota em ${displayDayMonth(pending.unguided.date)}` : undefined}
+              chip={pending.unguided.date ? `Vota em ${displayDayMonth(pending.unguided.date)}` : undefined}
               description={`Sem orientação, a bancada do ${party.abbr} vota pela orientação padrão.`}
               alsoIn="Congresso › Medidas a caminho"
               actionLabel="Orientar a bancada"
@@ -143,7 +143,7 @@ function ActionsContent({ panel, election, onPropose, onGo }: ActionsContentProp
                   ? "1 promessa da chapa sem andar"
                   : `${pending.idlePromises.titles.length} promessas da chapa sem andar`
               }
-              chip={`até ${displayDayMonth(pending.idlePromises.lastVote)}`}
+              chip={`Até ${displayDayMonth(pending.idlePromises.lastVote)}`}
               description={`${pending.idlePromises.titles.join(", ")}. A votação de ${displayDayMonth(pending.idlePromises.lastVote)} é a última que conta para elas.`}
               alsoIn="Mandato › Promessas da chapa"
               actionLabel="Propor a medida"
@@ -343,7 +343,7 @@ function StateCompaniesActions({ panel, onGo }: StateCompaniesActionsProps) {
         <ActionRow
           icon={Building2}
           title="Fundar uma estatal"
-          chip="vai a votação"
+          chip="Vai a votação"
           chipVariant="info"
           description="Cria uma empresa do governo num setor e num porte; o Congresso vota."
           alsoIn="Estatais"
@@ -354,7 +354,7 @@ function StateCompaniesActions({ panel, onGo }: StateCompaniesActionsProps) {
         <ActionRow
           icon={Scale}
           title="Comandar uma estatal"
-          chip={commandChip(companies) ?? "ordem sua"}
+          chip={commandChip(companies) ?? "Ordem sua"}
           chipVariant="info"
           description="Segura o preço do setor e define quanto a empresa paga de dividendos; vale sem votação."
           alsoIn="Estatais"
@@ -364,7 +364,7 @@ function StateCompaniesActions({ panel, onGo }: StateCompaniesActionsProps) {
         <ActionRow
           icon={Gavel}
           title="Privatizar uma estatal"
-          chip={privatizeChip(companies, panel.queue) ?? "vai a votação"}
+          chip={privatizeChip(companies, panel.queue) ?? "Vai a votação"}
           chipVariant="info"
           description="Vende a fatia do governo à sala numa oferta pública; o Congresso vota."
           alsoIn="Estatais"
@@ -374,7 +374,7 @@ function StateCompaniesActions({ panel, onGo }: StateCompaniesActionsProps) {
         <ActionRow
           icon={Landmark}
           title="Aportar no Fundo Soberano"
-          chip="vai a votação"
+          chip="Vai a votação"
           chipVariant="info"
           description="Põe dinheiro no caixa do fundo, que compra ações e cotas de gestora; o aporte entra na dívida e o Congresso vota."
           alsoIn="Estatais"

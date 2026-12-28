@@ -251,7 +251,7 @@ function HistoryRow({ entry, party }: { entry: CampaignEntry; party: ElectionPar
           {entry.newsworthy && (
             <Badge variant="secondary" size="sm">
               <Newspaper />
-              jornal
+              Jornal
             </Badge>
           )}
         </span>

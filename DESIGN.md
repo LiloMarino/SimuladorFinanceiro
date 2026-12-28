@@ -33,5 +33,7 @@ ligada, parcela chegando) vive no item dela no menu lateral e nos toasts.
 - Texto tem no mínimo 12 px (`text-xs`), no app e nos boards do canvas.
 - Componentes: `frontend/shared/components/ui/`. Quando falta uma forma, ela nasce como
   variante do componente.
+- Selo (`Badge` e pílulas) começa com maiúscula: "Você", "Bancão", "Menor custo". O que abre
+  com número ou sigla fica como é: "3 para decidir", "FGC".
 - No canvas de design, o `<helmet>` dos boards traz as mesmas cores e classes; board novo
   começa copiando o de um board existente.

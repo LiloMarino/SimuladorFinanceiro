@@ -218,7 +218,7 @@ function PartyCard({ party, members, humans, state, onPick }: PartyCardProps) {
         </div>
         {state && (
           <Badge variant={state === "here" ? "success" : "info"} size="sm">
-            {state === "here" ? "você está aqui" : "você entra"}
+            {state === "here" ? "Você está aqui" : "Você entra"}
           </Badge>
         )}
       </div>

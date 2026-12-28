@@ -142,12 +142,12 @@ export function TimeTable({ rows, id }: TimeTableProps) {
                   <span className="truncate">{row.label}</span>
                   {row.flag === "slow" && (
                     <Badge variant="destructive" size="sm" className="ml-2">
-                      lenta
+                      Lenta
                     </Badge>
                   )}
                   {row.flag === "stall" && (
                     <Badge variant="warning" size="sm" className="ml-2">
-                      trava às vezes
+                      Trava às vezes
                     </Badge>
                   )}
                 </span>

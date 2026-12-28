@@ -83,7 +83,7 @@ export function AssetPicker({ assets, held, selected, onToggle, onReplace }: Ass
                         <span className="font-mono text-[13px] font-medium">{a.ticker}</span>
                         {held.includes(a.ticker) && (
                           <Badge variant="info" size="sm">
-                            na carteira
+                            Na carteira
                           </Badge>
                         )}
                       </label>

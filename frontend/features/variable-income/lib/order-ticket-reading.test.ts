@@ -471,7 +471,7 @@ describe("selos do cabeçalho", () => {
   });
 
   it("a compra com margem leva o selo, e os dois aparecem juntos", () => {
-    expect(badges([{ type: "toggleMargin", margin: true }], true)).toEqual(["com margem"]);
+    expect(badges([{ type: "toggleMargin", margin: true }], true)).toEqual(["Com margem"]);
     expect(
       badges(
         [
@@ -480,7 +480,7 @@ describe("selos do cabeçalho", () => {
         ],
         true,
       ),
-    ).toEqual(["Stop", "com margem"]);
+    ).toEqual(["Stop", "Com margem"]);
   });
 
   it("a venda a descoberto não leva o selo de margem", () => {

@@ -23,7 +23,7 @@ export function ticketBadgesOf({
   if (oco) badges.push({ label: OCO_LABEL, variant: "info" });
   if (triggered) badges.push({ label: execution === "limit" ? "Stop limitada" : "Stop", variant: "info" });
   // A prévia só é alavancada na compra quando a margem está ligada
-  if (leveraged && action === "buy") badges.push({ label: "com margem", variant: "warning" });
+  if (leveraged && action === "buy") badges.push({ label: "Com margem", variant: "warning" });
   return badges;
 }
 

@@ -91,7 +91,7 @@ function BalanceView({ balance }: { balance: PromiseBalance }) {
         </b>
         {balance.impeached && (
           <Badge variant="destructive" size="sm">
-            terminou em impeachment
+            Terminou em impeachment
           </Badge>
         )}
       </div>

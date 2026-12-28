@@ -116,7 +116,7 @@ export function LoanOfferCard({
             <ToggleGroupItem value="payroll">
               Consignado
               <Badge variant="profession" size="tag">
-                da sua profissão
+                Da sua profissão
               </Badge>
             </ToggleGroupItem>
           </ToggleGroup>

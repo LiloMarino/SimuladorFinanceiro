@@ -98,7 +98,7 @@ function Row({ player, state, mine, vote }: RowProps) {
       </span>
       {state.phase === "reveal" &&
         (vote ? (
-          <Badge variant={vote === "up" ? "success" : "destructive"}>{vote === "up" ? "▲ sobe" : "▼ desce"}</Badge>
+          <Badge variant={vote === "up" ? "success" : "destructive"}>{vote === "up" ? "▲ Sobe" : "▼ Desce"}</Badge>
         ) : (
           <span />
         ))}
