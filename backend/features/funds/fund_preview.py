@@ -58,9 +58,12 @@ class FundPreviewBuilder:
         total_after = total + quotas
         cost = price * quotas
         cash = self._engine.get_cash(self._manager.client_id)
-        fund_cash = max(self._engine.get_cash(fund.account.client_id), Decimal(0))
+        fund_cash = self._engine.get_cash(fund.account.client_id)
         payable = fund.terms.fee_payable
-        to_payable = min(payable, fund_cash + cost) - min(payable, fund_cash)
+        # A taxa sai só do caixa positivo: o dinheiro novo cobre antes o que está negativo
+        to_payable = min(payable, max(fund_cash + cost, Decimal(0))) - min(
+            payable, max(fund_cash, Decimal(0))
+        )
         room = self._book.directed_room(fund)
         # Sem teto (`room` infinito) o limite é só o caixa
         affordable = (

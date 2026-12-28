@@ -30,6 +30,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import required
 from backend.features.banks.book import Bank
+from backend.features.banks.rules import PRODUCTS, SESSIONS_PER_MONTH
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from tests.fakes import move_cash
@@ -432,6 +433,21 @@ def test_closing_during_the_run_keeps_the_deadline(room):
     assert resumed.terms.state.minimum_reported
     assert resumed.terms.state.critical_reported
     assert book(sim).balance(resumed).run_rate == Decimal("0.05")
+
+
+def test_the_capture_preview_of_a_bank_in_a_run_only_loses_money(room):
+    sim, *_, bank = room
+    deposits = at_basel(sim, bank, "0.05")
+    book(sim).public = BankMarketDTO(total=Decimal(10**12))
+    cap = PRODUCTS[DAILY].rate_cap
+
+    daily = book(sim).preview_capture(bank, DAILY, cap)
+    lci = book(sim).preview_capture(bank, BankProduct.LCI, Decimal("0.9"))
+
+    # 5% do saldo por pregão, em 21 pregões
+    left = deposits * Decimal("0.95") ** SESSIONS_PER_MONTH
+    assert abs(daily.first_month - (left - deposits)) < 1
+    assert lci.first_month == 0
 
 
 def test_closing_while_waiting_and_on_the_payday_pays_once(room):

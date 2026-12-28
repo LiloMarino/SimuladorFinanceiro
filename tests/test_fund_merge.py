@@ -528,6 +528,20 @@ def test_the_fraction_that_does_not_fill_a_quota_comes_in_cash(memory: MemoryFun
     assert setup.engine.cash[ANA.client_id] == cash + 50
 
 
+def test_the_preview_counts_whole_quotas_of_each_holder(memory: MemoryFunds):
+    """301 e 201 cotas viram 150 e 100: a soma das frações não faz uma cota a mais."""
+    setup = _two_funds(memory)
+    _give_daughter(setup, ANA, 1)
+    _give_daughter(setup, BETO, 1)
+    mother, daughter = _propose(setup)
+
+    preview = setup.book.merge_preview(mother.terms.id, daughter.terms.id)
+    _close_all_sessions(setup)
+
+    assert setup.book.closed(DAUGHTER) is not None
+    assert preview.quotas_after == mother.account.quotas
+
+
 def test_a_rejection_in_one_assembly_keeps_both_funds(memory: MemoryFunds):
     """Na Boreal Ana (300) vota contra e o gestor (que passa a ter 100) perde: as duas seguem separadas."""
     published: list[Headline] = []

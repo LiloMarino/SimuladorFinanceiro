@@ -347,6 +347,25 @@ def test_the_preview_is_the_view_of_the_buyer_who_asks(match):
         sim.preview_fund_directed(bruno, fund_id, 10)
 
 
+def test_the_new_money_covers_the_negative_cash_before_the_payable_fee(
+    match, monkeypatch: pytest.MonkeyPatch
+):
+    sim, ana, _bruno, fund_id = match
+    set_ranking_price(sim, "120")
+    # A carteira sustenta o PL por cota mesmo com o caixa no vermelho
+    monkeypatch.setattr(book_of(sim).market, "nav", lambda _fund: Decimal(100))
+    fund = book_of(sim).get(TICKER)
+    client = fund.account.client_id
+    fund.terms = fund.terms.model_copy(update={"management_fee_payable": Decimal(500)})
+    move_cash(sim._engine, client, -1000 - sim._engine.get_cash(client))
+
+    # R$ 1.200 cobrem os R$ 1.000 negativos, e só os R$ 200 que sobram pagam a taxa
+    preview = sim.preview_fund_directed(ana, fund_id, 10)
+    assert (preview.to_payable, preview.to_cash) == (200, 1000)
+    # R$ 600 não tiram o caixa do negativo
+    assert sim.preview_fund_directed(ana, fund_id, 5).to_payable == 0
+
+
 def test_the_max_quotas_is_the_lower_of_the_ceiling_and_what_the_cash_pays(match):
     sim, ana, _bruno, fund_id = match
     set_ranking_price(sim, "120")

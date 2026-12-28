@@ -887,18 +887,21 @@ class BankBook:
         self, bank: Bank, product: BankProduct, rate: Decimal
     ) -> BankCapturePreviewDTO:
         """O que a taxa `rate` traria do público a este título em um mês de pregões, com os
-        outros bancos como estão hoje e sem o teto do volume do plano."""
+        outros bancos como estão hoje e sem o teto do volume do plano. Abaixo da Basileia
+        mínima nada entra, e o público ainda saca por medo."""
         _ensure_rate(product, rate)
         banks = list(self.market.ventures.values())
         index = banks.index(bank)
         offers = [self._deposit_offer(other, product) for other in banks]
         held = offers[index].balance
-        offers[index] = DepositOffer(rate=rate, balance=held, room=Decimal("Infinity"))
+        room = Decimal("Infinity") if self.balance(bank).healthy else Decimal(0)
+        offers[index] = DepositOffer(rate=rate, balance=held, room=room)
         total = self.public.total
         target = deposit_targets(total, product, offers)[index]
         for _ in range(SESSIONS_PER_MONTH):
             flow = deposit_flows(total, product, offers)[index]
-            offers[index] = replace(offers[index], balance=offers[index].balance + flow)
+            net = self._with_run(bank, product, offers[index].balance, flow)
+            offers[index] = replace(offers[index], balance=offers[index].balance + net)
         return BankCapturePreviewDTO(
             target=target.quantize(CENT, ROUND_DOWN),
             held=held,
@@ -1172,9 +1175,18 @@ class BankBook:
             else Decimal(0),
         )
 
+    def _with_run(
+        self, bank: Bank, product: BankProduct, balance: Decimal, flow: Decimal
+    ) -> Decimal:
+        """O fluxo do pregão com a corrida: da liquidez diária de um banco abaixo da Basileia
+        mínima o público ainda saca por medo, até o saldo."""
+        if product is not BankProduct.DAILY_CDB:
+            return flow
+        feared = self.balance(bank).run_rate * balance
+        return max(flow - feared.quantize(CENT, ROUND_DOWN), -balance)
+
     def _capture(self, banks: list[Bank]) -> None:
-        """O que o público aplica e saca em cada título. Da liquidez diária de um banco abaixo
-        da Basileia mínima ele ainda saca por medo, até o saldo."""
+        """O que o público aplica e saca em cada título."""
         for product in PRODUCTS:
             banks = [bank for bank in banks if self._alive(bank)]
             offers = [self._deposit_offer(bank, product) for bank in banks]
@@ -1182,10 +1194,7 @@ class BankBook:
             for bank, offer, flow in zip(banks, offers, flows, strict=True):
                 if not self._alive(bank):
                     continue
-                net = flow
-                if product is BankProduct.DAILY_CDB:
-                    feared = self.balance(bank).run_rate * offer.balance
-                    net = max(flow - feared.quantize(CENT, ROUND_DOWN), -offer.balance)
+                net = self._with_run(bank, product, offer.balance, flow)
                 if not net:
                     continue
                 if net > 0:

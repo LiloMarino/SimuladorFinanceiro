@@ -1227,15 +1227,25 @@ class FundBook:
         daughter = self.by_id(daughter_id)
         valuation = self._merge_valuation(mother, daughter)
         ratio = self._merge_ratio(valuation.mother_nav, valuation.daughter_nav)
-        quotas_after = (
-            mother.account.quotas
-            - valuation.cancelled_mother_quotas
-            + converted_quotas(
-                daughter.account.quotas - valuation.cancelled_daughter_quotas, ratio
+        quotas_after: Decimal | None = None
+        if ratio is not None:
+            # Cada cotista troca as cotas dele e só recebe cotas inteiras
+            exchanged = [
+                quotas
+                for client_id, quotas in self.market.holders(daughter)
+                if client_id != mother.account.client_id
+            ]
+            quotas_after = (
+                mother.account.quotas
+                - valuation.cancelled_mother_quotas
+                + sum(
+                    (
+                        converted_quotas(quotas, ratio)
+                        for quotas in (*exchanged, daughter.account.maker_quotas)
+                    ),
+                    Decimal(0),
+                )
             )
-            if ratio is not None
-            else None
-        )
         return FundMergePreviewDTO(
             mother=self._merge_side(mother, valuation.mother_nav),
             daughter=self._merge_side(daughter, valuation.daughter_nav),
