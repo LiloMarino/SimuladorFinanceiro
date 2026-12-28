@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | Médio | Médio | ⏳ |
@@ -54,7 +53,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (61 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (62 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,6 +111,7 @@
 | [**F519**](#f519) | Docs | Debêntures na documentação | M33 · 5.5 | — | — | — | ✅ |
 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 | — | — | — | ✅ |
 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | — | — | ✅ |
+| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 | — | — | — | ✅ |
 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 | — | — | — | ✅ |
 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | M33 · 5.5 | — | — | — | ✅ |
 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 30/44 concluídos
+> **Progresso:** 31/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -162,7 +162,7 @@
 | 22 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | — | ✅ Concluído |
 | 23 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | — | ✅ Concluído |
 | 24 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | ✅ Concluído |
-| 25 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | ⏳ Pendente |
+| 25 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | ✅ Concluído |
 | 26 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | ⏳ Pendente |
 | 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ⏳ Pendente |
 | 28 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | ⏳ Pendente |
@@ -216,7 +216,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 · 25º | 0 | Médio | Bom | ⏳ |
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 · 26º | 0 | Médio | Médio | ⏳ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 · 27º | 0 | Baixo | Bom | ⏳ |
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 · 28º | 0 | Baixo | Bom | ⏳ |
@@ -246,7 +245,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
 | **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | M33 · 5.5 | — | Baixo | Médio | Médio | Bom |
 | **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 | — | Médio | Médio | Médio | Médio |
@@ -299,16 +297,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f522"></a>
-**F522 — Falha no meio de uma operação não deixa rastro.** Quatro pontos do backend com a mesma causa: a operação falha no meio, e o banco e a memória param em lugares diferentes. Achado na varredura de dívida técnica, lendo o código; nenhum foi reproduzido em partida.
-
-1. **`savepoint()` desfaz só o banco.** Os callbacks de `on_rollback` registrados dentro dele só rodam quando a unidade inteira cai (`core/decorators/transactional_method.py`). O bloco passa a guardar em que ponto da lista entrou: a exceção roda e retira os callbacks registrados depois dele, e descarta os avisos de `after_commit` do mesmo trecho.
-2. **Conquista dada como salva.** `AchievementEvaluator._evaluate` e `unlock` põem o código no conjunto em memória, e a gravação pode ser desfeita depois: a conquista não é testada de novo naquela partida. O conjunto passa a se registrar em `on_rollback`. A falha de um jogador também cancela a avaliação dos outros naquele pregão: cada jogador ganha o próprio `savepoint`.
-3. **Governo grava antes de aplicar.** `GovernmentBook._emit` insere o evento e só depois chama `apply`. Se o `apply` falhar fora do pregão, o evento fica no banco, e a partida refaz os eventos ao abrir: ela pode não abrir mais. As duas etapas passam a rodar na mesma `unit_of_work()`, para a falha do `apply` desfazer a gravação.
-4. **Importação em gravações separadas.** `upsert_dataframe` confirma a moeda antes dos preços. Se a gravação dos preços falha, a importação seguinte acha a moeda certa, não sobrescreve e mistura duas moedas no histórico. A parte que grava passa a uma `unit_of_work()`, com as buscas na internet feitas antes dela.
-
-Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falha provocada no meio, comparando o banco e a memória com o estado de antes.
 
 <a id="f524"></a>
 **F524 — Manutenções pequenas da varredura do backend.** Três ajustes que não mudam nada para o jogador:
@@ -502,6 +490,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F519** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 |
 | **F520** | Correção | Fim da partida gravado inteiro ou não gravado | — | — | M33 · 5.5 |
 | **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 |
+| **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | M33 · 5.5 |
 | **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | M33 · 5.5 |
 | **F530** | Correção | Botões e telas que respondem com a partida rápida | N15 | — | M33 · 5.5 |
 | **F531** | Correção | Consertos pequenos da varredura do frontend | — | — | M33 · 5.5 |
@@ -920,6 +909,16 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 3. **Tela Vida lida no meio do pregão.** `get_life_status` ganha `@synchronized`, como as outras leituras da partida.
 4. **Fundar gestora em várias gravações.** `FundBook.found` passa a usar uma `unit_of_work()`, como já fazem o banco e a empresa: a falha no meio não deixa o ticker ocupado.
 5. **Erro ao iniciar sem explicação.** O `main.py` só trata dois tipos de erro na subida. Qualquer outro passa a ir para o log com a mensagem no terminal, e o executável espera o Enter antes de fechar a janela.
+
+<a id="f522"></a>
+**F522 — Falha no meio de uma operação não deixa rastro.** Quatro pontos do backend com a mesma causa: a operação falha no meio, e o banco e a memória param em lugares diferentes. Achado na varredura de dívida técnica, lendo o código; nenhum foi reproduzido em partida.
+
+1. **`savepoint()` desfaz só o banco.** Os callbacks de `on_rollback` registrados dentro dele só rodam quando a unidade inteira cai (`core/decorators/transactional_method.py`). O bloco passa a guardar em que ponto da lista entrou: a exceção roda e retira os callbacks registrados depois dele, e descarta os avisos de `after_commit` do mesmo trecho.
+2. **Conquista dada como salva.** `AchievementEvaluator._evaluate` e `unlock` põem o código no conjunto em memória, e a gravação pode ser desfeita depois: a conquista não é testada de novo naquela partida. O conjunto passa a se registrar em `on_rollback`. A falha de um jogador também cancela a avaliação dos outros naquele pregão: cada jogador ganha o próprio `savepoint`.
+3. **Governo grava antes de aplicar.** `GovernmentBook._emit` insere o evento e só depois chama `apply`. Se o `apply` falhar fora do pregão, o evento fica no banco, e a partida refaz os eventos ao abrir: ela pode não abrir mais. As duas etapas passam a rodar na mesma `unit_of_work()`, para a falha do `apply` desfazer a gravação.
+4. **Importação em gravações separadas.** `upsert_dataframe` confirma a moeda antes dos preços. Se a gravação dos preços falha, a importação seguinte acha a moeda certa, não sobrescreve e mistura duas moedas no histórico. A parte que grava passa a uma `unit_of_work()`, com as buscas na internet feitas antes dela.
+
+Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falha provocada no meio, comparando o banco e a memória com o estado de antes.
 
 <a id="f523"></a>
 **F523 — Gestora, banco e empresa sem código repetido.** Condicionado por D31. A base comum mora em `features/ventures/`, e sobrou regra copiada fora dela: cada mudança precisa ser feita duas ou três vezes, e as cópias podem divergir caladas.
