@@ -859,7 +859,9 @@ class StrategyRunner:
         match intent.action:
             case StrategyAction.BUY | StrategyAction.SELL:
                 if not intent.ticker or not intent.quantity:
-                    raise ValueError("Compra e venda precisam de ativo e quantidade")
+                    raise UnprocessableEntityError(
+                        "Compra e venda precisam de ativo e quantidade"
+                    )
                 quantity = self._quantity_allowed(account, intent)
                 # Toda compra de cota de gestora respeita o teto de preço sobre o PL por cota
                 reference = engine.fund_references.get(intent.ticker)
@@ -902,7 +904,7 @@ class StrategyRunner:
                 )
             case StrategyAction.CANCEL:
                 if not intent.order_id:
-                    raise ValueError("Cancelamento precisa da ordem")
+                    raise UnprocessableEntityError("Cancelamento precisa da ordem")
                 resting = engine.matching_engine.order_book.find(intent.order_id)
                 if resting is None or not engine.matching_engine.cancel(
                     order_id=intent.order_id, client_id=account.client_id
@@ -919,7 +921,9 @@ class StrategyRunner:
                 )
             case StrategyAction.INVEST:
                 if not intent.asset_uuid or not intent.value:
-                    raise ValueError("Aplicação e resgate precisam de título e valor")
+                    raise UnprocessableEntityError(
+                        "Aplicação e resgate precisam de título e valor"
+                    )
                 asset = engine.fixed_income_market.get_asset(
                     account.client_id, str(intent.asset_uuid)
                 )
@@ -951,7 +955,9 @@ class StrategyRunner:
                 return self._submit_credit(account, intent, row)
             case StrategyAction.REDEEM:
                 if not intent.asset_uuid or not intent.value:
-                    raise ValueError("Aplicação e resgate precisam de título e valor")
+                    raise UnprocessableEntityError(
+                        "Aplicação e resgate precisam de título e valor"
+                    )
                 asset = engine.fixed_income_market.get_asset(
                     account.client_id, str(intent.asset_uuid)
                 )

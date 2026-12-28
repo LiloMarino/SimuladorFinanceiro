@@ -323,6 +323,21 @@ def test_a_refused_order_is_logged_and_the_strategy_keeps_running(match):
     assert (panel.orders_total, panel.refused, panel.executed) == (2, 2, 0)
 
 
+def test_an_incomplete_order_is_refused_and_the_match_goes_on(match, monkeypatch):
+    sim, ana, _ = match
+    monkeypatch.setattr(
+        BuyEverything, "next", lambda _self, ctx, _params: ctx.buy("BANK_A", 0, "Zero")
+    )
+    sim.set_my_strategy(ana, "rsi", {})
+
+    sim.next_tick()
+
+    [order] = [r for r in log_of(sim, ana) if r.kind is StrategyLogKind.ORDER]
+    assert order.status is StrategyOrderStatus.REFUSED
+    assert order.detail == "Compra e venda precisam de ativo e quantidade"
+    assert sim.get_my_strategy(ana).active is not None
+
+
 def test_a_buy_the_cash_cannot_pay_at_the_book_price_waits_instead_of_repeating(match):
     sim, ana, _ = match
     engine = sim._engine
