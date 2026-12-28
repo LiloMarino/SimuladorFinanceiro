@@ -48,6 +48,7 @@ from backend.core.enum import (
     CreditGrade,
     FundAssemblyAgenda,
     IndicatorSeries,
+    NewsType,
     OrderAction,
     PlayerKind,
     RateIndexType,
@@ -56,7 +57,6 @@ from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
 )
-from backend.core.fund_reference import income_share
 from backend.core.indicators import annual_index_rate
 from backend.core.money import CENT
 from backend.core.runtime.realtime import notify
@@ -114,17 +114,7 @@ from backend.features.banks.rules import (
     ORIGINATION_MONTHS,
     PAYDAY_MONTHS,
     PRODUCTS,
-    ROE_MONTHS,
     SESSIONS_PER_MONTH,
-    SHARE_INVESTOR_RISK,
-)
-from backend.features.banks.shares import (
-    annual_roe,
-    contribution_price,
-    contribution_step,
-    leftover_demand,
-    share_premium,
-    share_price,
 )
 from backend.features.banks.stress import ended_recessions, withstood
 from backend.features.fixed_income.accrual import index_daily_rate_on
@@ -153,6 +143,8 @@ from backend.features.ventures.rules import (
     VentureHeadlines,
     VentureWords,
 )
+from backend.features.ventures.share_headlines import ShareHeadlines
+from backend.features.ventures.shares import ROE_MONTHS, ShareListing
 from backend.features.ventures.venture import Venture
 
 if TYPE_CHECKING:
@@ -260,9 +252,11 @@ class BankBook:
         # O dinheiro dos investidores de fora da sala, o mesmo das gestoras da partida; sem
         # gestoras que o façam crescer na virada do mês, são os bancos que fazem
         self._investor_pool = investor_pool
+        self.shares = ShareListing[Bank](
+            investor_pool, lambda: engine.current_date, repository.bank.months
+        )
         self._grows_investor_pool = grows_investor_pool
         # O ROE anualizado de cada banco e os meses fechados que entram nele
-        self._roes: dict[int, tuple[Decimal | None, int]] = {}
         # O balanço sem o caixa de cada banco, com o estado de que ele saiu
         self._positions: dict[int, tuple[BankStateDTO, BankBalance]] = {}
         # O que o pregão mudou e vai ao banco de dados no fim dele, pelo id
@@ -863,21 +857,16 @@ class BankBook:
     def cancel_buyback(self, ticker: str) -> None:
         self.market.buyback.cancel(self.market.get(ticker))
 
-    def has_listed_bank(self) -> bool:
-        return any(bank.listed for bank in self.market.ventures.values())
-
     def investor_money(self, bank: Bank) -> FundInvestorMoneyDTO:
         """O dinheiro dos investidores que o banco alcança."""
-        return self._investor_pool.view(
-            SHARE_INVESTOR_RISK,
-            bank.account.quotas,
-            None if bank.listed else self.market.nav(bank),
+        return self.shares.investor_money(
+            bank, None if bank.listed else self.market.nav(bank)
         )
 
     def public_demand(self, bank: Bank, quotas: Decimal, price: Decimal) -> Decimal:
         """Quantas de `quotas` ações da sobra o público de fora compra a `price`, se ninguém da
         sala comprar."""
-        return self.leftover_grants([LeftoverClaim(bank, quotas, price)])[0].quotas
+        return self.shares.public_demand(bank, quotas, price)
 
     # =========================
     # Plano do dono
@@ -1282,7 +1271,7 @@ class BankBook:
             if maker_payment > 0:
                 self._investor_pool.receive(maker_payment)
         after = self.balance(bank)
-        self._roes.pop(bank.terms.id, None)
+        self.shares.forget(bank)
         repository.bank.add_month(
             bank.terms.id,
             BankMonthDTO(
@@ -1396,90 +1385,32 @@ class BankBook:
     # Regra do tipo
     # =========================
 
-    def roe(self, bank: Bank) -> Decimal | None:
-        """O retorno anualizado sobre o patrimônio nos meses fechados; nulo sem meses que
-        bastem."""
-        return self._roe_of(bank)[0]
-
-    def roe_months(self, bank: Bank) -> int:
-        """Quantos meses fechados entram no retorno de hoje."""
-        return self._roe_of(bank)[1]
-
-    def _roe_of(self, bank: Bank) -> tuple[Decimal | None, int]:
-        bank_id = bank.terms.id
-        if bank_id not in self._roes:
-            months = repository.bank.months(bank_id)
-            self._roes[bank_id] = annual_roe(months), min(len(months), ROE_MONTHS)
-        return self._roes[bank_id]
-
-    def share_premium(self, bank: Bank, today: date) -> Decimal:
-        selic = annual_index_rate(IndicatorSeries.SELIC, today)
-        return share_premium(self.roe(bank), selic)
-
     def reference_price(self, venture: Bank, nav: Decimal, today: date) -> Decimal:
-        return share_price(nav, self.share_premium(venture, today))
+        return self.shares.reference_price(venture, nav, today)
 
     def contribution_price(
         self, venture: Bank, nav: Decimal, value: Decimal, today: date
     ) -> Decimal:
-        """Com a ação na bolsa, o aporte paga o prêmio do dia, e os acionistas não se diluem."""
-        if not venture.listed:
-            return nav
-        return contribution_price(
-            nav, venture.account.quotas, self.share_premium(venture, today), value
-        )
-
-    def contribution_step(self, venture: Bank, today: date) -> Decimal:
-        """Quanto cada real aportado sobe o preço das ações novas."""
-        if not venture.listed:
-            return Decimal(0)
-        return contribution_step(
-            venture.account.quotas, self.share_premium(venture, today)
-        )
+        return self.shares.contribution_price(venture, nav, value, today)
 
     def opening_grant(self, venture: Bank, wanted: Decimal, nav: Decimal) -> QuotaGrant:
-        """O formador subscreve o que o dinheiro dos investidores paga."""
-        return self._investor_pool.draw(SHARE_INVESTOR_RISK, wanted, nav)
+        return self.shares.opening_grant(wanted, nav)
 
     def leftover_grants(
         self, claims: Sequence[LeftoverClaim[Bank]]
     ) -> list[QuotaGrant]:
-        """As sobras que fecham no mesmo dia dividem o dinheiro dos investidores."""
-        today = self._engine.current_date
-        selic = annual_index_rate(IndicatorSeries.SELIC, today)
-        income = income_share(float(selic))
-        return self._investor_pool.allot(
-            [
-                (
-                    claim.price,
-                    {
-                        group: quotas * claim.price
-                        for group, quotas in leftover_demand(
-                            claim.quotas,
-                            self.share_premium(claim.venture, today),
-                            income,
-                        ).items()
-                    },
-                )
-                for claim in claims
-            ]
-        )
+        return self.shares.leftover_grants(claims)
 
     def grant_paid(self, grant: QuotaGrant) -> None:
-        self._investor_pool.spend(grant.paid)
+        self.shares.grant_paid(grant)
 
     def on_maker_trade(
         self, venture: Bank, action: OrderAction, value: Decimal
     ) -> None:
-        if action == OrderAction.BUY:
-            self._investor_pool.maker_bought(SHARE_INVESTOR_RISK, value)
-        else:
-            self._investor_pool.maker_sold(SHARE_INVESTOR_RISK, value)
+        self.shares.maker_traded(action, value)
 
     def maker_budget(self, venture: Bank) -> Decimal:
-        """O dinheiro livre dos investidores, dividido entre os bancos listados."""
-        listed = sum(bank.listed for bank in self.market.ventures.values())
-        return self._investor_pool.free(SHARE_INVESTOR_RISK) / max(1, listed)
+        return self.shares.maker_budget()
 
     def on_listed(self, venture: Bank, nav: Decimal, today: date) -> None:
         pass
@@ -1595,7 +1526,7 @@ class BankBook:
             self._unsaved_banks[venture.terms.id] = venture
 
     def headlines(self) -> VentureHeadlines:
-        return headlines
+        return ShareHeadlines(NewsType.BANK_STOCK, WORDS)
 
     # =========================
     # Apoio

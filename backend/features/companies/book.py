@@ -16,6 +16,7 @@ from uuid import UUID, uuid4
 from backend.core import repository
 from backend.core.dates import add_months
 from backend.core.decorators.transactional_method import unit_of_work
+from backend.core.dto.candle import CandleDTO
 from backend.core.dto.company import (
     COMPANY_TICKER_PATTERN,
     CompanyDTO,
@@ -36,6 +37,7 @@ from backend.core.enum import (
     CompanySector,
     FundAssemblyAgenda,
     IndicatorSeries,
+    NewsType,
     OrderAction,
     PlayerKind,
     SupplyContractStatus,
@@ -43,7 +45,6 @@ from backend.core.enum import (
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     NotFoundError,
-    NotImplementedYetError,
     UnprocessableEntityError,
 )
 from backend.core.indicators import annual_index_rate, monthly_inflation_factor
@@ -102,6 +103,7 @@ from backend.features.companies.supply import (
 )
 from backend.features.ventures.assembly import block_message
 from backend.features.ventures.founding import FIRST_NAV
+from backend.features.ventures.investor_pool import InvestorPool
 from backend.features.ventures.market import VentureMarket
 from backend.features.ventures.payout import PER_QUOTA_STEP
 from backend.features.ventures.room_money import STORED, count_contributions
@@ -114,6 +116,8 @@ from backend.features.ventures.rules import (
     VentureHeadlines,
     VentureWords,
 )
+from backend.features.ventures.share_headlines import ShareHeadlines
+from backend.features.ventures.shares import ShareListing
 from backend.features.ventures.venture import Venture
 
 if TYPE_CHECKING:
@@ -132,9 +136,6 @@ type Company = Venture[CompanyDTO, VentureAssemblyDTO]
 
 # Acima disto a quantidade do contrato não cabe na coluna do banco
 _MAX_CONTRACT_UNITS = 10**12
-
-# O que só existe com a ação à venda na bolsa
-_SHARES_UNAVAILABLE = "A empresa ainda não vende ações na bolsa."
 
 
 @dataclass(frozen=True)
@@ -237,6 +238,8 @@ class CompanyBook:
         invested: Callable[[], Mapping[int, Decimal]],
         macro: MacroCourse,
         fund_accounts: Callable[[], list[UUID]],
+        investor_pool: InvestorPool,
+        grows_investor_pool: bool,
         publish: Callable[[date, Headline], None] | None = None,
     ) -> None:
         self._simulation_id = simulation_id
@@ -247,6 +250,13 @@ class CompanyBook:
         self._invested = invested
         self._macro = macro
         self._fund_accounts = fund_accounts
+        # O dinheiro dos investidores de fora da sala, que cresce na virada do mês por quem
+        # roda primeiro: as gestoras, senão os bancos, senão as empresas
+        self._investor_pool = investor_pool
+        self._grows_investor_pool = grows_investor_pool
+        self.shares = ShareListing[Company](
+            investor_pool, lambda: engine.current_date, self.months
+        )
         # O PIB real acumulado, com quantos meses fechados entraram nele
         self._real_index = (0, Decimal(1))
         # As fábricas abertas de cada empresa e os meses fechados dela, pelo id
@@ -715,6 +725,15 @@ class CompanyBook:
         fundação no mês em que a empresa nasce."""
         return max(day.replace(day=1), company.terms.state.founded_on)
 
+    def _month_costs(self, sector: CompanySector, economy: Economy) -> MonthCosts:
+        capacity = self.factory_capacities[sector]
+        return MonthCosts(
+            material_ratio=material_ratio(sector),
+            material_price=material_price(sector, economy),
+            factory_wages=factory_wages(sector, capacity, economy),
+            factory_capacity=capacity,
+        )
+
     def _contender(
         self, company: Company, plan: CompanyPlanDTO, day: date
     ) -> _Contender:
@@ -749,7 +768,6 @@ class CompanyBook:
     ) -> dict[int, _Outcome]:
         """O mês de cada empresa, pelo id: cada setor produz, entrega os contratos em vigor em
         `day`, divide o mercado dele com o que sobra e fecha."""
-        capacities = self.factory_capacities
         outcomes: dict[int, _Outcome] = {}
         present = {c.company_id for c in contenders}
         contracts = [
@@ -772,12 +790,7 @@ class CompanyBook:
             rivals = [c for c in contenders if c.sector is sector]
             if not rivals:
                 continue
-            costs = MonthCosts(
-                material_ratio=material_ratio(sector),
-                material_price=material_price(sector, economy),
-                factory_wages=factory_wages(sector, capacities[sector], economy),
-                factory_capacity=capacities[sector],
-            )
+            costs = self._month_costs(sector, economy)
             made = [
                 produce(c.state, c.plan, costs, c.on, deliveries[c.company_id])
                 for c in rivals
@@ -911,9 +924,41 @@ class CompanyBook:
         """A virada do mês fecha o anterior; todo pregão leva o patrimônio por ação ao dia."""
         previous = subtract_business_days(today, 1)
         if previous.month != today.month:
+            if self._grows_investor_pool:
+                self._investor_pool.close_month(today)
             self._close_month(previous, today)
         for company in list(self.market.ventures.values()):
             self.market.open_day(company, today)
+
+    def on_close(self, today: date) -> list[CandleDTO]:
+        """Fecha o pregão das ações listadas, com a sobra das emissões, a assembleia e a
+        recompra, e grava o bolso dos investidores; devolve as velas do dia."""
+        # A empresa sem patrimônio sai antes: a quebrada não conclui votação hoje
+        self._break(
+            [
+                company
+                for company in self.market.ventures.values()
+                if self.market.bankruptcy.insolvent(company)
+            ],
+            today,
+        )
+        candles: list[CandleDTO] = []
+        leftovers = self.market.issuance.leftover_purchases(today)
+        for company in list(self.market.ventures.values()):
+            if not company.listed:
+                continue
+            self.market.revalue(company)
+            if company.nav is None:
+                continue
+            self.market.issuance.buy_leftover(
+                company, leftovers.get(company.ticker, QuotaGrant(Decimal(0)))
+            )
+            candles.append(self.market.close_day(company, company.nav, today))
+            self.market.end_day(company, today)
+            self.market.save(company)
+        # O que o formador negociou no livro muda o bolso em memória até aqui
+        self._investor_pool.settle()
+        return candles
 
     def _close_month(self, last_day: date, today: date) -> None:
         """Fecha o mês que terminou em `last_day`: todas disputam o mercado antes de qualquer
@@ -973,13 +1018,15 @@ class CompanyBook:
         )
         paid = Decimal(0)
         if close.payout > 0 and company.account.quotas > 0:
-            paid, _ = self.market.pay_per_quota(
+            paid, maker_payment = self.market.pay_per_quota(
                 company,
                 (close.payout / company.account.quotas).quantize(
                     PER_QUOTA_STEP, ROUND_DOWN
                 ),
                 self._charge_dividend,
             )
+            if maker_payment > 0:
+                self._investor_pool.receive(maker_payment)
         # O centavo que o arredondamento por ação não distribuiu fica na empresa
         left = close.payout - paid
         state = close.state
@@ -1024,6 +1071,7 @@ class CompanyBook:
         )
         repository.company.add_month(company.terms.id, record)
         self._months.setdefault(company.terms.id, []).append(record)
+        self.shares.forget(company)
 
     def _charge_dividend(self, client_id: UUID, amount: Decimal) -> None:
         self._move(client_id, -amount, CashflowEventType.COMPANY_DIVIDEND)
@@ -1074,6 +1122,9 @@ class CompanyBook:
             return
         paid = per_quota * company.account.maker_quotas
         company.account.receive_yield(paid)
+        # As ações do formador são dos investidores de fora, e o que elas rendem volta a eles
+        if paid > 0:
+            self.shares.maker_traded(OrderAction.SELL, paid)
         for holder, size in self.market.holders(company):
             self._engine.broker.sell_to_fund(holder, ticker, size, per_quota)
             paid += per_quota * size
@@ -1125,12 +1176,12 @@ class CompanyBook:
     # =========================
 
     def reference_price(self, venture: Company, nav: Decimal, today: date) -> Decimal:
-        return nav
+        return self.shares.reference_price(venture, nav, today)
 
     def contribution_price(
         self, venture: Company, nav: Decimal, value: Decimal, today: date
     ) -> Decimal:
-        return nav
+        return self.shares.contribution_price(venture, nav, value, today)
 
     def payable(self, venture: Company) -> Decimal:
         return Decimal(0)
@@ -1147,35 +1198,67 @@ class CompanyBook:
     def opening_grant(
         self, venture: Company, wanted: Decimal, nav: Decimal
     ) -> QuotaGrant:
-        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+        return self.shares.opening_grant(wanted, nav)
 
     def leftover_grants(
         self, claims: Sequence[LeftoverClaim[Company]]
     ) -> list[QuotaGrant]:
-        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+        return self.shares.leftover_grants(claims)
 
     def grant_paid(self, grant: QuotaGrant) -> None:
-        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+        self.shares.grant_paid(grant)
 
     def on_maker_trade(
         self, venture: Company, action: OrderAction, value: Decimal
     ) -> None:
-        pass
+        self.shares.maker_traded(action, value)
 
     def maker_budget(self, venture: Company) -> Decimal | None:
-        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+        return self.shares.maker_budget()
 
     def on_listed(self, venture: Company, nav: Decimal, today: date) -> None:
         pass
 
     def issuance_block(self, venture: Company) -> str | None:
-        return _SHARES_UNAVAILABLE
+        return None
 
     def buyback_block(self, venture: Company) -> str | None:
-        return _SHARES_UNAVAILABLE
+        return None
+
+    def buyback_room(self, company: Company) -> Decimal:
+        """Até quanto uma recompra gasta: o caixa que sobra das contas do próximo fechamento,
+        sem contar a receita, que são as entregas dos contratos, o material, a folha e a
+        qualidade do plano. A rescisão e a multa de rompimento saem no dia em que nascem."""
+        today = self._engine.current_date
+        sector = company.terms.sector
+        contender = self._contender(company, company.terms.plan, today)
+        deliveries = [
+            Delivery(record.units_per_month, record.price)
+            for record in self.contracts.in_force(today)
+            if record.buyer_id == company.terms.id
+        ]
+        # Com caixa de sobra, o que a produção gasta é a conta inteira do plano
+        ample = Decimal(10) ** 12
+        after, _ = produce(
+            replace(contender.state, cash=ample),
+            contender.plan,
+            self._month_costs(sector, self.economy(today)),
+            contender.on,
+            deliveries,
+        )
+        bills = ample - after.cash + contender.plan.quality_budget
+        room = contender.state.cash - bills
+        return max(Decimal(0), room).quantize(CENT, ROUND_DOWN)
 
     def buyback_cost_block(self, venture: Company, cost: Decimal) -> str | None:
-        return _SHARES_UNAVAILABLE
+        room = self.buyback_room(venture)
+        if cost <= room:
+            return None
+        return (
+            f"A empresa pode gastar até {format_money(room)} numa recompra agora: o resto é "
+            "o caixa guardado para o material, a folha, a qualidade e as entregas do "
+            "próximo fechamento"
+        )
 
     def agendas(
         self,
@@ -1227,4 +1310,4 @@ class CompanyBook:
         repository.company.save([venture.terms])
 
     def headlines(self) -> VentureHeadlines:
-        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+        return ShareHeadlines(NewsType.COMPANY_STOCK, WORDS)

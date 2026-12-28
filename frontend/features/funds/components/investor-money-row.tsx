@@ -4,7 +4,7 @@ import { INVESTOR_MONEY } from "@/shared/lib/fund-metrics";
 import { RISK_TYPE_LABEL } from "@/shared/lib/fund-risk";
 import { displayMoneyCompact } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
-import { INVESTOR_MONEY_COLORS, investorMoneyAccount } from "../lib/fund-audiences";
+import { INVESTOR_MONEY_COLORS, investedPlaces, investorMoneyAccount } from "../lib/fund-audiences";
 
 type InvestorMoneyRowProps = {
   money: NonNullable<FundDetails["investor_money"]>;
@@ -15,11 +15,7 @@ type InvestorMoneyRowProps = {
 export function InvestorMoneyRow({ money, riskType }: InvestorMoneyRowProps) {
   const { total, free, invested, refused } = investorMoneyAccount(money);
   const elsewhere = [
-    ...(invested > 0
-      ? [
-          `${displayMoneyCompact(invested)} já em ${money.bank_shares ? "cotas de gestoras e ações de bancos" : "cotas de gestoras"}`,
-        ]
-      : []),
+    ...(invested > 0 ? [`${displayMoneyCompact(invested)} já em ${investedPlaces(money).holdings}`] : []),
     ...(refused > 0 ? [`${displayMoneyCompact(refused)} de quem não aceita ${RISK_TYPE_LABEL[riskType]}`] : []),
   ];
   const fraction = (value: number) => (total > 0 ? value / total : 0);

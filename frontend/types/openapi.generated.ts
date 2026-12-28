@@ -8854,8 +8854,6 @@ export interface components {
             owner: string;
             /** Frozen Until */
             frozen_until: string | null;
-            /** Basel */
-            basel: string | null;
             /** Quotas */
             quotas: string;
             /** Nav */
@@ -8876,7 +8874,6 @@ export interface components {
             selic: string;
             /** Premium */
             premium: string;
-            rules: components["schemas"]["BankShareRulesDTO"];
             /** Holders */
             holders: components["schemas"]["FundHolderDTO"][];
             /** My Quotas */
@@ -8903,12 +8900,15 @@ export interface components {
             buyback: components["schemas"]["FundBuybackDTO"] | null;
             /** Buyback Room */
             buyback_room: string;
+            investor_money: components["schemas"]["FundInvestorMoneyDTO"];
+            assembly: components["schemas"]["VentureAssemblyPanelDTO"];
+            /** Basel */
+            basel: string | null;
+            rules: components["schemas"]["BankShareRulesDTO"];
             /** Minimum Basel */
             minimum_basel: string;
             /** Credit Paused */
             credit_paused: boolean;
-            investor_money: components["schemas"]["FundInvestorMoneyDTO"];
-            assembly: components["schemas"]["VentureAssemblyPanelDTO"];
         };
         /**
          * BankSummaryDTO
@@ -10632,7 +10632,6 @@ export interface components {
             selic: string;
             /** Premium */
             premium: string;
-            rules: components["schemas"]["CompanyShareRulesDTO"];
             /** Holders */
             holders: components["schemas"]["FundHolderDTO"][];
             /** My Quotas */
@@ -10661,6 +10660,7 @@ export interface components {
             buyback_room: string;
             investor_money: components["schemas"]["FundInvestorMoneyDTO"];
             assembly: components["schemas"]["VentureAssemblyPanelDTO"];
+            rules: components["schemas"]["CompanyShareRulesDTO"];
         };
         /**
          * CompanySummaryDTO
@@ -13885,6 +13885,8 @@ export interface components {
             groups: components["schemas"]["FundInvestorGroupDTO"][];
             /** Bank Shares */
             bank_shares: boolean;
+            /** Company Shares */
+            company_shares: boolean;
         };
         /**
          * FundIssuanceDTO
@@ -18773,7 +18775,7 @@ export interface components {
          * @description Um tipo de pendência: o que pede ação do jogador e fica à vista até a condição acabar.
          * @enum {string}
          */
-        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "DERIVATIVE_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "BANK_ASSEMBLY_INVITE" | "BANK_ASSEMBLY_VOTE" | "SUPPLY_PROPOSAL" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
+        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "DERIVATIVE_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "BANK_ASSEMBLY_INVITE" | "BANK_ASSEMBLY_VOTE" | "COMPANY_ASSEMBLY_INVITE" | "COMPANY_ASSEMBLY_VOTE" | "SUPPLY_PROPOSAL" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
         /**
          * PendingUpdateEventDTO
          * @description As pendências do jogador, das graves para as de aviso.

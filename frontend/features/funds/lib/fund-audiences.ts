@@ -1,5 +1,5 @@
 import { capitalize } from "@/shared/lib/utils";
-import { displayPercent } from "@/shared/lib/utils/display";
+import { displayList, displayPercent } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
 
 type Audiences = NonNullable<FundDetails["audiences"]>;
@@ -26,6 +26,19 @@ export const INVESTOR_GROUP_COLORS: Record<InvestorGroup["group"], string> = {
   INCOME_STOCK: "color-mix(in srgb, var(--chart-2) 72%, var(--card))",
   INCOME_CONSERVATIVE: "color-mix(in srgb, var(--chart-2) 46%, var(--card))",
 };
+
+/**
+ * Onde está o dinheiro que os investidores já aplicaram: as gestoras e, com ação na bolsa, os bancos e as empresas.
+ * `names` diz quem recebeu, `holdings` o que eles têm na mão.
+ */
+export function investedPlaces({ bank_shares, company_shares }: Pick<InvestorMoney, "bank_shares" | "company_shares">) {
+  const issuers = [...(bank_shares ? ["bancos"] : []), ...(company_shares ? ["empresas"] : [])];
+  return {
+    shares: issuers.length > 0,
+    names: displayList(["gestoras", ...issuers]),
+    holdings: issuers.length > 0 ? `cotas de gestoras e ações de ${displayList(issuers)}` : "cotas de gestoras",
+  };
+}
 
 const percent = (value: string | number, digits = 1) => displayPercent(value, digits, { trim: true });
 

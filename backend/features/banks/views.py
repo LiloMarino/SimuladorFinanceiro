@@ -42,11 +42,11 @@ from backend.features.banks.rules import (
     MATURITY_WINDOW,
     MAX_CREDIT_ADJUSTMENT,
     PRODUCTS,
-    ROE_MONTHS,
 )
 from backend.features.ventures import views as venture_views
 from backend.features.ventures.offer import offer_ends_on
 from backend.features.ventures.room_money import STORED
+from backend.features.ventures.shares import ROE_MONTHS
 
 if TYPE_CHECKING:
     from backend.features.banks.book import Bank, BankBook

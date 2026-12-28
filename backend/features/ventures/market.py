@@ -121,6 +121,11 @@ class VentureMarket[V: Venture]:
         """As contas das entidades no motor."""
         return [venture.account.client_id for venture in self.ventures.values()]
 
+    @property
+    def listed_count(self) -> int:
+        """Quantas entidades do livro têm a cota na bolsa."""
+        return sum(venture.listed for venture in self.ventures.values())
+
     def holding_accounts(self, venture: V) -> list[UUID]:
         """As contas que podem ter cota da entidade: jogadores, bots, as outras entidades do
         livro e as de fora que o tipo aponta."""

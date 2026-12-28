@@ -15,6 +15,7 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import next_business_day, required
 from backend.features.banks.book import BankBook
+from backend.features.companies.book import CompanyBook
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.variable_income.entities.order import MarketOrder
@@ -79,6 +80,9 @@ class CompanyKit(VentureKit):
 
     def market(self, sim: Simulation) -> VentureMarket[Any]:
         return required(sim._companies).market
+
+    def stop_business(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(CompanyBook, "_close_month", lambda self, last, today: None)
 
     def found(
         self, sim: Simulation, founder: PlayerDTO, capital: Decimal
@@ -189,7 +193,7 @@ def open_room(kit: VentureKit, monkeypatch: pytest.MonkeyPatch) -> Room:
 
 
 @pytest.fixture(params=[FundKit(), BankKit(), CompanyKit()], ids=lambda kit: kit.name)
-def founded_room(
+def room(
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,
     started,  # noqa: F811
@@ -198,18 +202,7 @@ def founded_room(
     return open_room(request.param, monkeypatch)
 
 
-@pytest.fixture(params=[FundKit(), BankKit()], ids=lambda kit: kit.name)
-def room(
-    request: pytest.FixtureRequest,
-    monkeypatch: pytest.MonkeyPatch,
-    started,  # noqa: F811
-) -> Room:
-    """A entidade dos tipos que vendem cotas: oferta, emissão, recompra e assembleia."""
-    return open_room(request.param, monkeypatch)
-
-
-def test_founding_and_contributing_turn_the_cash_into_quotas(founded_room: Room):
-    room = founded_room
+def test_founding_and_contributing_turn_the_cash_into_quotas(room: Room):
     venture = room.venture
 
     assert venture.account.quotas == room.held(room.ana) == 100

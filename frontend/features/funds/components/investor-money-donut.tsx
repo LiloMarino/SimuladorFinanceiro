@@ -8,6 +8,7 @@ import {
   INVESTOR_GROUP_COLORS,
   INVESTOR_GROUP_LABELS,
   INVESTOR_MONEY_COLORS,
+  investedPlaces,
   investorMoneyAccount,
   investorReach,
   refusingGroupsText,
@@ -26,11 +27,12 @@ const percent = (fraction: number) => displayPercent(fraction, 1, { trim: true }
 export function FreeMoneyDonut({ money, riskType, mine }: InvestorMoneyDonutProps) {
   const [hovered, setHovered] = useState<"growth" | "income" | "invested" | "refused" | null>(null);
   const account = investorMoneyAccount(money);
+  const places = investedPlaces(money);
   const refusesType = `Não aceita ${RISK_TYPE_LABEL[riskType]}`;
   const slices = [
     { key: "growth" as const, name: "Crescimento", value: account.growth },
     { key: "income" as const, name: "Renda", value: account.income },
-    { key: "invested" as const, name: money.bank_shares ? "Já aplicado" : "Já em cotas", value: account.invested },
+    { key: "invested" as const, name: places.shares ? "Já aplicado" : "Já em cotas", value: account.invested },
     { key: "refused" as const, name: "Não aceita", value: account.refused },
   ];
   const focus = slices.find((slice) => slice.key === hovered);
@@ -62,7 +64,7 @@ export function FreeMoneyDonut({ money, riskType, mine }: InvestorMoneyDonutProp
       <MoneyLine label="Dinheiro dos investidores" value={displayMoneyWhole(account.total)} />
       <MoneyLine
         {...line("invested")}
-        label={money.bank_shares ? "Já em gestoras e bancos" : "Já em cotas de gestoras"}
+        label={places.shares ? `Já em ${places.names}` : "Já em cotas de gestoras"}
         value={`− ${displayMoneyWhole(account.invested)}`}
       />
       {account.refused > 0 && (
