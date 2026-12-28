@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import date
 from typing import Any
 
@@ -10,6 +11,7 @@ import pytest
 from sqlalchemy import Engine
 
 from backend.core import repository
+from backend.core.dto.sector import StockSegmentDTO
 from backend.core.enum import AssetClass, Currency, IndicatorSeries
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.features.import_data import importer_service
@@ -164,6 +166,83 @@ def test_reimport_with_another_currency_rewrites_the_whole_history(
     assert repository.stock.get_currency("AAPL") is Currency.USD
     history = repository.stock.get_real_history(stock.id)
     assert [row.close for row in history] == [494.9, 494.9, 494.9, 505.0]
+
+
+def _fail_after_writing(
+    monkeypatch: pytest.MonkeyPatch, target: object, method: str
+) -> None:
+    original = getattr(target, method)
+
+    def broken(*args, **kwargs) -> None:
+        original(*args, **kwargs)
+        raise RuntimeError("falha de propósito")
+
+    monkeypatch.setattr(target, method, broken)
+
+
+def _stored_asset(ticker: str) -> tuple[object, ...]:
+    stock = repository.stock.get_by_ticker(ticker)
+    assert stock is not None
+    return (
+        repository.stock.get_currency(ticker),
+        [row.close for row in repository.stock.get_real_history(stock.id)],
+        repository.stock.get_classification(),
+        repository.corporate_event.get_real(),
+    )
+
+
+@pytest.mark.parametrize(
+    ("table", "write"),
+    [("stock", "save_real_prices"), ("corporate_event", "replace_real")],
+)
+def test_an_import_that_fails_keeps_the_stored_asset_whole(
+    database: Engine, monkeypatch: pytest.MonkeyPatch, table: str, write: str
+) -> None:
+    monkeypatch.setattr(importer_service, "fetch_info", lambda _ticker: {})
+    repository.stock.add_stock("AAPL", "Apple", AssetClass.STOCK)
+    importer_service.upsert_dataframe(_frame(DAYS, dividends=1.0), "AAPL")
+    before = _stored_asset("AAPL")
+    monkeypatch.setattr(
+        importer_service,
+        "suggest_segment",
+        lambda _info: StockSegmentDTO(sector="Tecnologia", segment="Computadores"),
+    )
+    in_dollars = to_brl(_frame(DAYS, dividends=1.0), Currency.USD, PTAX)
+
+    with monkeypatch.context() as patch:
+        _fail_after_writing(patch, getattr(repository, table), write)
+        with pytest.raises(RuntimeError):
+            importer_service.upsert_dataframe(in_dollars, "AAPL", currency=Currency.USD)
+
+    assert _stored_asset("AAPL") == before
+
+    importer_service.upsert_dataframe(in_dollars, "AAPL", currency=Currency.USD)
+
+    currency, closes, classification, _events = _stored_asset("AAPL")
+    assert currency is Currency.USD
+    assert closes == [494.9, 494.9, 494.9, 505.0]
+    assert "AAPL" in classification  # type: ignore[operator]
+
+
+def test_a_new_asset_whose_import_fails_is_not_created(
+    database: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setattr(importer_service, "fetch_info", lambda _ticker: {})
+    caplog.set_level(logging.INFO, logger=importer_service.__name__)
+
+    with monkeypatch.context() as patch:
+        _fail_after_writing(patch, repository.stock, "save_real_prices")
+        with pytest.raises(RuntimeError):
+            importer_service.upsert_dataframe(_frame(DAYS), "AAPL")
+
+    assert repository.stock.get_by_ticker("AAPL") is None
+    assert "criado no banco" not in caplog.text
+
+    importer_service.upsert_dataframe(_frame(DAYS), "AAPL")
+
+    assert "criado no banco" in caplog.text
 
 
 def test_csv_keeps_the_stored_currency(

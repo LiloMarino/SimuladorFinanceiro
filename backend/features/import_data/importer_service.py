@@ -4,6 +4,7 @@ import logging
 import re
 from dataclasses import dataclass
 from datetime import datetime
+from functools import partial
 from http import HTTPStatus
 
 import pandas as pd
@@ -12,6 +13,7 @@ from fastapi import HTTPException, UploadFile
 from yfinance.exceptions import YFException
 
 from backend.core import repository
+from backend.core.decorators.transactional_method import after_commit, unit_of_work
 from backend.core.dto.generated_future import (
     BatchImportOutcome,
     ReplacedGeneratedDTO,
@@ -437,39 +439,52 @@ def upsert_dataframe(
         fetch_shares_outstanding(ticker)
     info = {} if classified else fetch_info(ticker)
 
-    if not stock:
-        nome = info.get("longName") or info.get("shortName") or ticker
-        asset_class = infer_asset_class(ticker, info)
-        stock = repository.stock.add_stock(
-            ticker,
-            nome,
-            asset_class,
-            currency or Currency.BRL,
-            infer_origin(asset_class, currency),
-        )
-        logger.info(
-            f"Ativo '{ticker}' ({nome}) criado no banco como {asset_class.value}."
-        )
+    # As buscas na internet ficam acima; o que grava do ativo entra numa transação só,
+    # para a moeda, o histórico, a classificação e os eventos mudarem juntos
+    with unit_of_work():
+        if not stock:
+            nome = info.get("longName") or info.get("shortName") or ticker
+            asset_class = infer_asset_class(ticker, info)
+            stock = repository.stock.add_stock(
+                ticker,
+                nome,
+                asset_class,
+                currency or Currency.BRL,
+                infer_origin(asset_class, currency),
+            )
+            after_commit(
+                partial(
+                    logger.info,
+                    "Ativo '%s' (%s) criado no banco como %s.",
+                    ticker,
+                    nome,
+                    asset_class.value,
+                )
+            )
 
-    # A moeda lida difere da guardada: o histórico inteiro vem convertido de novo
-    if currency and repository.stock.get_currency(ticker) != currency:
-        repository.stock.set_currency(stock.id, currency)
-        overwrite = True
+        # A moeda lida difere da guardada: o histórico inteiro vem convertido de novo
+        if currency and repository.stock.get_currency(ticker) != currency:
+            repository.stock.set_currency(stock.id, currency)
+            overwrite = True
 
-    if not classified and (segment := suggest_segment(info)):
-        repository.stock.classify(ticker, segment)
+        if not classified and (segment := suggest_segment(info)):
+            repository.stock.classify(ticker, segment)
 
-    replaced = _save_real_prices(df, stock, ticker, overwrite)
+        replaced = _save_real_prices(df, stock, ticker, overwrite)
 
-    # Os eventos reais valem pelo histórico inteiro que a fonte devolveu. Entram
-    # depois dos pregões, que tiram o provento gerado dos dias que o real cobre; a
-    # cripto não paga provento nem desdobra
-    if has_actions(df) and not df.empty and stock.asset_class is not AssetClass.CRYPTO:
-        repository.corporate_event.replace_real(
-            stock.id,
-            events_from_frame(df, stock.id),
-            df.index.to_numpy().astype("datetime64[D]").min().item(),
-        )
+        # Os eventos reais valem pelo histórico inteiro que a fonte devolveu. Entram
+        # depois dos pregões, que tiram o provento gerado dos dias que o real cobre; a
+        # cripto não paga provento nem desdobra
+        if (
+            has_actions(df)
+            and not df.empty
+            and stock.asset_class is not AssetClass.CRYPTO
+        ):
+            repository.corporate_event.replace_real(
+                stock.id,
+                events_from_frame(df, stock.id),
+                df.index.to_numpy().astype("datetime64[D]").min().item(),
+            )
     return replaced
 
 

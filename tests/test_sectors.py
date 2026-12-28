@@ -3,6 +3,7 @@ importador sugere e como a carteira agrupa."""
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from decimal import Decimal
 
 import pandas as pd
@@ -70,6 +71,8 @@ def test_suggestion_translates_yfinance_sector() -> None:
 def import_calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, object]]:
     """Ação já existente sem preço novo a gravar; registra o que o importador faz."""
     calls: list[tuple[str, object]] = []
+    # Os repositórios são substituídos: a importação roda sem abrir transação
+    monkeypatch.setattr(importer_service, "unit_of_work", nullcontext)
     monkeypatch.setattr(
         importer_service,
         "fetch_info",
