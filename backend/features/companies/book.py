@@ -116,10 +116,9 @@ from backend.features.ventures.rules import (
     LeftoverClaim,
     Noun,
     QuotaGrant,
-    VentureHeadlines,
     VentureWords,
 )
-from backend.features.ventures.share_headlines import ShareHeadlines
+from backend.features.ventures.share_headlines import ShareHeadlines, ShareNews
 from backend.features.ventures.shares import ShareListing
 from backend.features.ventures.venture import Venture
 
@@ -131,8 +130,11 @@ if TYPE_CHECKING:
 WORDS = VentureWords(
     venture=Noun("empresa"),
     manager=Noun("dono", feminine=False),
+    command=Noun("comando", feminine=False),
     quota="ação",
     quotas="ações",
+    holder="acionista",
+    holders="acionistas",
 )
 
 type Company = Venture[CompanyDTO, VentureAssemblyDTO]
@@ -1405,5 +1407,5 @@ class CompanyBook:
     def save(self, venture: Company) -> None:
         repository.company.save([venture.terms])
 
-    def headlines(self) -> VentureHeadlines:
-        return ShareHeadlines(NewsType.COMPANY_STOCK, WORDS)
+    def headlines(self) -> ShareHeadlines:
+        return ShareHeadlines(ShareNews.single(NewsType.COMPANY_STOCK), WORDS)

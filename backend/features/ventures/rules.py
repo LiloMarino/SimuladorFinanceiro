@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 from uuid import UUID
 
 from backend.core.dto.venture import FundAssemblyBlock, VentureAssemblyDTO
@@ -23,6 +23,9 @@ from backend.core.enum import (
 from backend.core.venture_account import VentureCashEvents
 from backend.features.notifications.news import Headline
 from backend.features.ventures.venture import Venture
+
+if TYPE_CHECKING:
+    from backend.features.ventures.share_headlines import ShareHeadlines
 
 # Por que uma pauta não vai à votação agora, e o último dia do impedimento quando ele tem um
 type AssemblyBlock = tuple[FundAssemblyBlock | None, date | None]
@@ -53,6 +56,10 @@ class Noun:
         return f"d{self.ending} {self.name}"
 
     @property
+    def in_the(self) -> str:
+        return f"n{self.the}"
+
+    @property
     def in_a(self) -> str:
         return f"n{self.a}"
 
@@ -69,13 +76,16 @@ class Noun:
 
 @dataclass(frozen=True)
 class VentureWords:
-    """Como a tela chama a entidade, quem a comanda e a fração do capital dela, sempre um nome
-    feminino (cota, ação)."""
+    """Como a tela chama a entidade, quem a comanda, o comando e a fração do capital dela,
+    sempre um nome feminino (cota, ação), com quem a tem (cotista, acionista)."""
 
     venture: Noun
     manager: Noun
+    command: Noun
     quota: str
     quotas: str
+    holder: str
+    holders: str
 
 
 @dataclass(frozen=True)
@@ -177,56 +187,6 @@ class AssemblyStore[A: VentureAssemblyDTO](Protocol):
     def assemblies(self, venture_id: int, /) -> list[A]:
         """Da mais antiga à mais nova."""
         ...
-
-
-class VentureHeadlines(Protocol):
-    """As manchetes do que a parte comum faz, com o texto do tipo."""
-
-    def offer_opened(
-        self,
-        name: str,
-        ticker: str,
-        manager: str | None,
-        quotas: Decimal,
-        price: Decimal,
-        ends_on: date,
-        sessions: int,
-        /,
-    ) -> Headline: ...
-
-    def issuance_opened(
-        self,
-        ticker: str,
-        quotas: Decimal,
-        price: Decimal,
-        /,
-    ) -> Headline: ...
-
-    def issuance_closed(
-        self,
-        ticker: str,
-        sold: Decimal,
-        quotas: Decimal,
-        /,
-    ) -> Headline: ...
-
-    def buyback_opened(
-        self,
-        ticker: str,
-        quantity: Decimal,
-        max_price: Decimal,
-        /,
-    ) -> Headline: ...
-
-    def assembly_called(
-        self, ticker: str, convener: str, candidate: str, ends_on: date, /
-    ) -> Headline: ...
-
-    def assembly_replaced(
-        self, ticker: str, previous: str, candidate: str, /
-    ) -> Headline: ...
-
-    def assembly_kept(self, ticker: str, manager: str, /) -> Headline: ...
 
 
 class VentureRules[V: Venture](Protocol):
@@ -367,4 +327,4 @@ class VentureRules[V: Venture](Protocol):
         """Grava a entidade, a parte comum e a do tipo na mesma transação."""
         ...
 
-    def headlines(self) -> VentureHeadlines: ...
+    def headlines(self) -> ShareHeadlines: ...

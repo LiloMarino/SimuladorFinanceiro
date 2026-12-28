@@ -161,8 +161,8 @@ from backend.features.ventures.rules import (
     AssemblyStore,
     LeftoverClaim,
     QuotaGrant,
-    VentureHeadlines,
 )
+from backend.features.ventures.share_headlines import ShareHeadlines
 from backend.features.ventures.venture import Venture
 
 if TYPE_CHECKING:
@@ -2511,8 +2511,8 @@ class FundBook:
     def save(self, fund: Fund) -> None:
         repository.fund.save(fund.terms)
 
-    def headlines(self) -> VentureHeadlines:
-        return headlines
+    def headlines(self) -> ShareHeadlines:
+        return headlines.FundHeadlines(WORDS)
 
     def agendas(
         self,

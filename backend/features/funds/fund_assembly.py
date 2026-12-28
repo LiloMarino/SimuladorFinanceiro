@@ -52,12 +52,15 @@ if TYPE_CHECKING:
     from backend.features.funds.fund_book import Fund
     from backend.features.ventures.market import VentureMarket
 
-# Como a tela chama a gestora, quem a comanda e a fração do patrimônio dela
+# Como a tela chama a gestora, quem a comanda e a fração do patrimônio dela e quem a tem
 WORDS = VentureWords(
     venture=Noun("gestora"),
     manager=Noun("gestor", feminine=False),
+    command=Noun("gestão"),
     quota="cota",
     quotas="cotas",
+    holder="cotista",
+    holders="cotistas",
 )
 
 

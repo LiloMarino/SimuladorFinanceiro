@@ -140,10 +140,9 @@ from backend.features.ventures.rules import (
     LeftoverClaim,
     Noun,
     QuotaGrant,
-    VentureHeadlines,
     VentureWords,
 )
-from backend.features.ventures.share_headlines import ShareHeadlines
+from backend.features.ventures.share_headlines import ShareHeadlines, ShareNews
 from backend.features.ventures.shares import ROE_MONTHS, ShareListing
 from backend.features.ventures.venture import Venture
 
@@ -154,8 +153,11 @@ if TYPE_CHECKING:
 WORDS = VentureWords(
     venture=Noun("banco", feminine=False),
     manager=Noun("dono", feminine=False),
+    command=Noun("comando", feminine=False),
     quota="ação",
     quotas="ações",
+    holder="acionista",
+    holders="acionistas",
 )
 
 type Bank = Venture[BankDTO, VentureAssemblyDTO]
@@ -1525,8 +1527,8 @@ class BankBook:
         else:
             self._unsaved_banks[venture.terms.id] = venture
 
-    def headlines(self) -> VentureHeadlines:
-        return ShareHeadlines(NewsType.BANK_STOCK, WORDS)
+    def headlines(self) -> ShareHeadlines:
+        return ShareHeadlines(ShareNews.single(NewsType.BANK_STOCK), WORDS)
 
     # =========================
     # Apoio
