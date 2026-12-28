@@ -123,18 +123,34 @@ describe("convites acumulados", () => {
 });
 
 describe("menuDotSeverity", () => {
-  const items = [
-    pending({ key: "a", type: "VICE_INVITE", severity: "WARNING" }),
-    pending({ key: "b", type: "IMPEACHMENT_RISK", severity: "SEVERE" }),
-  ];
+  it("some quando nenhuma pendência leva à página do item", () => {
+    const items = [pending({ type: "VICE_INVITE" })];
 
-  it("some sem pendência dos tipos do item", () => {
-    expect(menuDotSeverity(items, ["STRATEGY_ERROR"])).toBeUndefined();
-    expect(menuDotSeverity(undefined, ["VICE_INVITE"])).toBeUndefined();
+    expect(menuDotSeverity(items, "/strategies")).toBeUndefined();
+    expect(menuDotSeverity(undefined, "/election")).toBeUndefined();
   });
 
   it("é âmbar quando só há avisos e vermelho quando alguma é grave", () => {
-    expect(menuDotSeverity(items, ["VICE_INVITE", "CAMPAIGN_OPEN"])).toBe("WARNING");
-    expect(menuDotSeverity(items, ["IMPEACHMENT_RISK", "VICE_INVITE"])).toBe("SEVERE");
+    const warning = pending({ type: "SELIC_MEETING", severity: "WARNING" });
+    const severe = pending({ type: "IMPEACHMENT_RISK", severity: "SEVERE" });
+
+    expect(menuDotSeverity([warning], "/government")).toBe("WARNING");
+    expect(menuDotSeverity([warning, severe], "/government")).toBe("SEVERE");
+  });
+
+  it("a votação aberta num banco acende Bancos", () => {
+    const items = [pending({ type: "BANK_ASSEMBLY_VOTE", key: "BANK_ASSEMBLY_VOTE:3" })];
+
+    expect(menuDotSeverity(items, "/banks")).toBe("WARNING");
+    expect(menuDotSeverity(items, "/companies")).toBeUndefined();
+  });
+
+  it("a parcela em atraso acende Crédito na conta pessoal e Gestoras na conta da gestora", () => {
+    const personal = [pending({ type: "OVERDUE_INSTALLMENT", severity: "SEVERE", loan_id: "abc" })];
+    const managed = [pending({ type: "OVERDUE_INSTALLMENT", severity: "SEVERE", loan_id: "abc", fund_id: 4 })];
+
+    expect(menuDotSeverity(personal, "/credit")).toBe("SEVERE");
+    expect(menuDotSeverity(managed, "/credit")).toBeUndefined();
+    expect(menuDotSeverity(managed, "/funds")).toBe("SEVERE");
   });
 });

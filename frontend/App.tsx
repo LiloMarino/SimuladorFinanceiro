@@ -111,7 +111,7 @@ const navItems: NavItem[] = [
   { key: "portfolio", label: "Carteira", endpoint: "/portfolio", icon: Wallet, group: "Você" },
   { key: "statement", label: "Extrato", endpoint: "/statement", icon: ReceiptText, group: "Você" },
   { key: "goal", label: "Meta", endpoint: "/goal", icon: Flag, group: "Você", goalOnly: true },
-  { key: "credit", label: "Crédito", endpoint: "/credit", icon: Banknote, group: "Você", creditAlert: true },
+  { key: "credit", label: "Crédito", endpoint: "/credit", icon: Banknote, group: "Você" },
   { key: "statistics", label: "Estatísticas", endpoint: "/statistics", icon: Trophy, group: "Você" },
   {
     key: "achievements",
@@ -128,7 +128,6 @@ const navItems: NavItem[] = [
     icon: Landmark,
     group: "Governo & Política",
     expansion: "government",
-    pendingTypes: ["VICE_INVITE", "CAMPAIGN_OPEN", "FEDERATION_PROPOSAL"],
   },
   {
     key: "map",
@@ -145,7 +144,6 @@ const navItems: NavItem[] = [
     icon: Gavel,
     group: "Governo & Política",
     expansion: "government",
-    pendingTypes: ["IMPEACHMENT_RISK", "UNGUIDED_VOTE", "DEAL_PROPOSAL", "DEAL_DEMAND", "SELIC_MEETING"],
   },
   {
     key: "funds",
@@ -172,7 +170,6 @@ const navItems: NavItem[] = [
     icon: Factory,
     group: "Empresas",
     expansion: "company",
-    pendingTypes: ["SUPPLY_PROPOSAL"],
   },
   {
     key: "life",
@@ -200,7 +197,6 @@ const navItems: NavItem[] = [
     icon: Bot,
     group: "Ferramentas",
     strategyStatus: true,
-    pendingTypes: ["STRATEGY_ERROR"],
   },
   {
     key: "performance",

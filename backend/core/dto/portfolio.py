@@ -69,8 +69,6 @@ class PortfolioDTO(BaseDTO):
     # Patrimônio é sempre o líquido: o que se tem, menos o que se deve
     assets_value: Decimal
     debt: Decimal
-    # Parcela em atraso ou prestes a vencer sem caixa para cobri-la
-    credit_alert: bool
     # IR da renda variável: o que já saiu do caixa e o apurado que ainda vai sair
     income_tax_paid: Decimal
     income_tax_due: Decimal

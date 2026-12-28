@@ -648,13 +648,6 @@ class CreditBook:
             selic, tier, score, rate, best, max(limit_amount - debt, ZERO), limit_amount
         )
 
-    def alert(self, client_id: UUID, day: date) -> bool:
-        """Parcela em atraso, ou parcela dentro do aviso sem caixa para cobri-la."""
-        client = self.client(client_id)
-        if any(loan.overdue for loan in client.loans.values()):
-            return True
-        return self._shortfall(client_id, client, day) > 0
-
     def pending(
         self, client_id: UUID, day: date, fund: tuple[int, str] | None = None
     ) -> list[PendingDTO]:

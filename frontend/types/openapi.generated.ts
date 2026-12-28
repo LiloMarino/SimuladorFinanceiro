@@ -19256,8 +19256,6 @@ export interface components {
             assets_value: string;
             /** Debt */
             debt: string;
-            /** Credit Alert */
-            credit_alert: boolean;
             /** Income Tax Paid */
             income_tax_paid: string;
             /** Income Tax Due */

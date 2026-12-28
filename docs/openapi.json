@@ -58246,10 +58246,6 @@
             "type": "string",
             "title": "Debt"
           },
-          "credit_alert": {
-            "type": "boolean",
-            "title": "Credit Alert"
-          },
           "income_tax_paid": {
             "type": "string",
             "title": "Income Tax Paid"
@@ -58354,7 +58350,6 @@
           "debenture_claims",
           "assets_value",
           "debt",
-          "credit_alert",
           "income_tax_paid",
           "income_tax_due",
           "income_tax_due_date",

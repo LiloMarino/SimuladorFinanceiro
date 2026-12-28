@@ -1730,7 +1730,6 @@ class SimulationEngine:
             else None,
             assets_value=total_assets,
             debt=debt,
-            credit_alert=self.credit_book.alert(client_id, self.current_date),
             income_tax_paid=income_tax_paid,
             income_tax_due=income_tax_assessed - income_tax_paid,
             income_tax_due_date=min(upcoming_due) if upcoming_due else None,

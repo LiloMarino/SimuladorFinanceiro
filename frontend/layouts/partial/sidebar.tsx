@@ -25,7 +25,6 @@ import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { useMyStrategy } from "@/shared/hooks/queries/useMyStrategy";
 import { useAchievementTally } from "@/shared/hooks/queries/useAchievementTally";
 import { useFundOffers } from "@/shared/hooks/queries/useFundOffers";
-import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useGoalProgress } from "@/shared/hooks/queries/useGoalProgress";
 import { displayGoalPercent, ownStanding } from "@/shared/lib/goal";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
@@ -63,7 +62,6 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
   const { data: settings } = useSimulationSettings();
   const { data: goal } = useGoalProgress();
   const tally = useAchievementTally();
-  const { data: portfolio } = usePortfolio();
   const { data: myStrategy } = useMyStrategy();
   const { data: pending } = usePending();
   const { data: offers } = useFundOffers({ enabled: !!simulation?.simulation?.funds_enabled });
@@ -117,7 +115,7 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
               {navItems
                 .filter((item) => item.group === group && isVisible(item))
                 .map((item) => {
-                  const dot = item.pendingTypes ? menuDotSeverity(pending, item.pendingTypes) : undefined;
+                  const dot = item.tutorial ? undefined : menuDotSeverity(pending, item.endpoint);
                   if (guided && !item.tutorial && !guided.script.screens.includes(item.key)) {
                     return (
                       <LockedMenuItem
@@ -147,14 +145,6 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
                       {item.badge && <SidebarMenuBadge tone={item.badgeTone}>{item.badge}</SidebarMenuBadge>}
                       {item.goalOnly && ownGoal && (
                         <SidebarMenuBadge>{displayGoalPercent(ownGoal.fraction)}</SidebarMenuBadge>
-                      )}
-                      {item.creditAlert && portfolio?.credit_alert && (
-                        <SidebarMenuBadge>
-                          <span
-                            aria-label="Parcela de crédito pedindo atenção"
-                            className="size-2 rounded-full bg-destructive ring-2 ring-sidebar"
-                          />
-                        </SidebarMenuBadge>
                       )}
                       {dot && !item.strategyStatus && (
                         <SidebarMenuBadge>

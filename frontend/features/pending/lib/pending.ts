@@ -71,9 +71,15 @@ export function bornSince(before: ReadonlySet<string>, items: Pending[]): Pendin
   return items.filter((item) => !before.has(item.key));
 }
 
-/** A gravidade que o ponto do item do menu mostra: a pior entre as pendências dos tipos dele, ou nenhuma. */
-export function menuDotSeverity(items: Pending[] | undefined, types: PendingType[]): Pending["severity"] | undefined {
-  const mine = (items ?? []).filter((item) => types.includes(item.type));
+/**
+ * A gravidade que o ponto do item do menu mostra: a pior entre as pendências cujo botão leva à página dele.
+ * O destino decide o item, e por isso toda pendência acende um: vermelho se alguma é grave, âmbar se são só avisos.
+ */
+export function menuDotSeverity(items: Pending[] | undefined, endpoint: string): Pending["severity"] | undefined {
+  const mine = (items ?? []).filter((item) => {
+    const [path = ""] = pendingTarget(item).to.split("?");
+    return path === endpoint || path.startsWith(`${endpoint}/`);
+  });
   if (mine.length === 0) return undefined;
   return mine.some((item) => item.severity === "SEVERE") ? "SEVERE" : "WARNING";
 }

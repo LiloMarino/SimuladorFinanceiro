@@ -188,7 +188,9 @@ def test_installment_without_cash_becomes_overdue(engine, captured_events, notic
         CreditEventType.INSTALLMENT_LATE
     )
     assert "credit_installment_late" in notices
-    assert engine.credit_book.alert(PLAYER, engine.current_date)
+    assert [
+        item.type for item in engine.credit_book.pending(PLAYER, engine.current_date)
+    ] == [PendingType.OVERDUE_INSTALLMENT]
 
 
 def test_warning_comes_once_when_the_cash_does_not_cover_the_installment(
@@ -255,7 +257,6 @@ def test_overdraft_without_an_installment_due_soon_is_no_pending(engine):
     day = loan.state.next_due - timedelta(days=8)
 
     assert engine.credit_book.pending(PLAYER, day) == []
-    assert engine.credit_book.alert(PLAYER, day) is False
 
 
 def test_late_installment_drops_the_grade_at_once(engine):

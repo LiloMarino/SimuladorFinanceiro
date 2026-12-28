@@ -302,7 +302,6 @@ def test_the_installment_is_never_late_even_without_cash(
 
     client = book.client(PLAYER)
     assert not any(loan.overdue for loan in client.loans.values())
-    assert not book.alert(PLAYER, FIRST_TURN)
     assert book.pending(PLAYER, FIRST_TURN) == []
     assert notices == ["credit_installment_paid"]
 
