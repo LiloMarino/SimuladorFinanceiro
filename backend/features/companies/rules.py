@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
-from backend.core.enum import CompanySector
+from backend.core.enum import CompanySector, CreditGrade
 
 # Capital mínimo para fundar: fração do caixa inicial da sala, como no banco
 MIN_CAPITAL_SHARE = Decimal("0.5")
@@ -122,6 +122,17 @@ LIQUIDATION_SHARE = Decimal("0.5")
 
 # O teto da dívida em debêntures, em vezes o patrimônio
 DEBT_LIMIT = Decimal(2)
+# A parte do que a sala deixou de uma emissão de debêntures que os investidores de fora
+# compram até o fim do mês, pela nota com que ela nasceu. Em CCC a empresa não emite
+INVESTOR_DEBT_SHARE = {
+    CreditGrade.AAA: Decimal("0.95"),
+    CreditGrade.AA: Decimal("0.85"),
+    CreditGrade.A: Decimal("0.7"),
+    CreditGrade.BBB: Decimal("0.5"),
+    CreditGrade.BB: Decimal("0.3"),
+    CreditGrade.B: Decimal("0.1"),
+    CreditGrade.CCC: Decimal(0),
+}
 
 # Qualidade: 1 é a média do setor. O gasto de referência, que sustenta 1, é uma fração do
 # que as fábricas cheias faturam ao preço médio. Sem gasto, a qualidade cai até o piso; o

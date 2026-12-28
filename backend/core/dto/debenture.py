@@ -164,6 +164,8 @@ class DebentureIssuanceDTO(BaseDTO):
     company_id: int | None = None
     # Só na empresa de jogador: o vendido em cada dia
     sales: dict[date, Decimal] = Field(default_factory=dict)
+    # A parte de `sales` que os investidores de fora da sala compraram
+    investor_sales: dict[date, Decimal] = Field(default_factory=dict)
     kind: DebentureKind
     # A nota do emissor na emissão
     grade: CreditGrade

@@ -10212,6 +10212,10 @@ export interface components {
             volume: string;
             /** Sold */
             sold: string;
+            /** Sold To Room */
+            sold_to_room: string;
+            /** Sold To Investors */
+            sold_to_investors: string;
         };
         /** CompanyDebentureRequest */
         CompanyDebentureRequest: {
@@ -10234,8 +10238,28 @@ export interface components {
             available: string;
             /** Spread */
             spread: string;
+            next_maturity: components["schemas"]["CompanyDebtMaturityDTO"] | null;
             /** Issuances */
             issuances: components["schemas"]["CompanyDebentureIssuanceDTO"][];
+        };
+        /**
+         * CompanyDebtMaturityDTO
+         * @description O próximo vencimento de debêntures da empresa: o dia, o valor e o caixa para ele.
+         */
+        CompanyDebtMaturityDTO: {
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            /** Amount */
+            amount: string;
+            /** Cash */
+            cash: string;
+            /** Shortfall */
+            shortfall: string;
+            /** Before Revenue */
+            before_revenue: boolean;
         };
         /**
          * CompanyDebtPreviewDTO

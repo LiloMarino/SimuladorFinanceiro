@@ -1,6 +1,6 @@
 import type { MetricInfo } from "@/shared/lib/metric-info";
 import { displayIsoDate, displayMoney, displayPercent } from "@/shared/lib/utils/display";
-import type { CompanyDebt, CreditGrade, DebentureClaim } from "@/types";
+import type { CompanyDebt, CompanyDebtMaturity, CreditGrade, DebentureClaim } from "@/types";
 
 /** Os prazos que a emissão oferece, em meses: de 2 a 5 anos. */
 export const DEBT_TERMS = [24, 36, 48, 60] as const;
@@ -16,6 +16,15 @@ export function issueRefusal(volume: number, debt: Pick<CompanyDebt, "available"
   if (available <= 0) return "A empresa já deve o máximo que o mercado aceita hoje.";
   if (volume > available) return `Passa do limite: a empresa ainda pode emitir até ${displayMoney(available)}.`;
   return null;
+}
+
+/** O que o dono lê sobre o próximo vencimento: se o caixa de hoje cobre e quando o pagamento sai. */
+export function maturityStory(maturity: CompanyDebtMaturity): string {
+  const when = maturity.before_revenue
+    ? "Vence no primeiro pregão do mês: a empresa paga antes de entrar o faturamento do mês que fechou."
+    : "A empresa paga no pregão do vencimento, com o caixa que tiver no dia.";
+  if (Number(maturity.shortfall) <= 0) return `${when} O caixa de hoje cobre o pagamento.`;
+  return `${when} Faltam ${displayMoney(maturity.shortfall)} no caixa de hoje: sem eles no dia, a empresa quebra e os credores repartem o que a liquidação render.`;
 }
 
 /** As notas da melhor para a pior; a posição diz se a emissão piora a nota. */
@@ -49,5 +58,16 @@ export const DEBT_LIMIT: MetricInfo = {
   definition: "É o teto que o mercado aceita emprestar à empresa, pelo tamanho e pela nota dela.",
   example: "Ex.: limite de R$ 200.000 com R$ 50.000 já emitidos deixa R$ 150.000 para emitir.",
   reading: "Sobe quando o patrimônio e o lucro crescem. Uma nota pior encolhe o limite.",
+  format: (value) => displayMoney(value),
+};
+
+export const DEBT_OUTSIDE_INVESTORS: MetricInfo = {
+  label: "A investidores de fora",
+  description: "O que os investidores de fora da sala compraram da emissão",
+  definition:
+    "A sala compra primeiro. Até o fim do mês em que a emissão fica à venda, os investidores de fora levam, aos poucos, uma parte do que sobrou: quase tudo com nota boa, quase nada com nota ruim.",
+  example:
+    "Ex.: emissão de R$ 20.000 com R$ 5.000 vendidos à sala e nota A: eles levam cerca de R$ 10.500 até o fim do mês.",
+  reading: "O dinheiro deles é o mesmo que compra as ações das empresas: o que vai para a dívida não vai para elas.",
   format: (value) => displayMoney(value),
 };

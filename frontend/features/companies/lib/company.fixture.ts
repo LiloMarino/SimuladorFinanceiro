@@ -250,6 +250,13 @@ export const debt: CompanyDebt = {
   limit: "200000.00",
   available: "150000.00",
   spread: "0.025",
+  next_maturity: {
+    on: "2018-02-01",
+    amount: "71230.45",
+    cash: "80000.00",
+    shortfall: "0.00",
+    before_revenue: true,
+  },
   issuances: [
     {
       asset_uuid: "5c1b4f1e-2f43-4a77-9d3a-6f1f3c8d2a10",
@@ -258,6 +265,8 @@ export const debt: CompanyDebt = {
       spread: "0.025",
       volume: "50000.00",
       sold: "50000.00",
+      sold_to_room: "32000.00",
+      sold_to_investors: "18000.00",
     },
   ],
 };

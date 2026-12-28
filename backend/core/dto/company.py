@@ -339,6 +339,24 @@ class CompanyDebentureIssuanceDTO(BaseDTO):
     spread: Decimal
     volume: Decimal
     sold: Decimal
+    # O vendido, separado em quem é da sala e os investidores de fora dela
+    sold_to_room: Decimal
+    sold_to_investors: Decimal
+
+
+class CompanyDebtMaturityDTO(BaseDTO):
+    """O próximo vencimento de debêntures da empresa: o dia, o valor e o caixa para ele."""
+
+    # O pregão em que a empresa paga
+    on: date
+    # O que ela deve nele: o que captou e o juro até lá, com o CDI de hoje
+    amount: Decimal
+    # O caixa da empresa hoje
+    cash: Decimal
+    # Quanto falta no caixa de hoje para pagar; zero quando ele cobre
+    shortfall: Decimal
+    # Vence no primeiro pregão do mês: paga antes de entrar o faturamento do mês que fechou
+    before_revenue: bool
 
 
 class CompanyDebtDTO(BaseDTO):
@@ -350,6 +368,8 @@ class CompanyDebtDTO(BaseDTO):
     available: Decimal
     # O adicional ao ano sobre o CDI que a nota de hoje paga, em fração
     spread: Decimal
+    # O próximo vencimento com dinheiro a pagar; nulo sem debênture vendida em aberto
+    next_maturity: CompanyDebtMaturityDTO | None
     issuances: list[CompanyDebentureIssuanceDTO]
 
 

@@ -31961,6 +31961,14 @@
           "sold": {
             "type": "string",
             "title": "Sold"
+          },
+          "sold_to_room": {
+            "type": "string",
+            "title": "Sold To Room"
+          },
+          "sold_to_investors": {
+            "type": "string",
+            "title": "Sold To Investors"
           }
         },
         "additionalProperties": false,
@@ -31971,7 +31979,9 @@
           "maturity_date",
           "spread",
           "volume",
-          "sold"
+          "sold",
+          "sold_to_room",
+          "sold_to_investors"
         ],
         "title": "CompanyDebentureIssuanceDTO",
         "description": "Uma emissão de debêntures da empresa."
@@ -32026,6 +32036,16 @@
             "type": "string",
             "title": "Spread"
           },
+          "next_maturity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyDebtMaturityDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "issuances": {
             "items": {
               "$ref": "#/components/schemas/CompanyDebentureIssuanceDTO"
@@ -32042,10 +32062,47 @@
           "limit",
           "available",
           "spread",
+          "next_maturity",
           "issuances"
         ],
         "title": "CompanyDebtDTO",
         "description": "A dívida da empresa: a nota, o quanto ela deve e o quanto ainda pode emitir."
+      },
+      "CompanyDebtMaturityDTO": {
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "title": "On"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "cash": {
+            "type": "string",
+            "title": "Cash"
+          },
+          "shortfall": {
+            "type": "string",
+            "title": "Shortfall"
+          },
+          "before_revenue": {
+            "type": "boolean",
+            "title": "Before Revenue"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "on",
+          "amount",
+          "cash",
+          "shortfall",
+          "before_revenue"
+        ],
+        "title": "CompanyDebtMaturityDTO",
+        "description": "O próximo vencimento de debêntures da empresa: o dia, o valor e o caixa para ele."
       },
       "CompanyDebtPreviewDTO": {
         "properties": {

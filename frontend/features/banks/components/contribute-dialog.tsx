@@ -18,7 +18,7 @@ import { amountOf, moneyToBody } from "@/shared/lib/utils/money-field";
 import { useContributeToBank } from "../hooks/mutations/useContributeToBank";
 import { useBankShares } from "../hooks/queries/useBankShares";
 import { contributionPrice } from "../lib/bank-shares";
-import { CashField } from "./cash-field";
+import { CashField } from "@/features/ventures/components/cash-field";
 
 type ContributeDialogProps = {
   open: boolean;

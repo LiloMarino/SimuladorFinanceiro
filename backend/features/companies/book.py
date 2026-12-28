@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from backend.core import repository
-from backend.core.dates import add_months
+from backend.core.dates import add_months, next_month_start
 from backend.core.decorators.transactional_method import unit_of_work
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.company import (
@@ -102,6 +102,7 @@ from backend.features.companies.supply import (
     settle,
     valid_price,
 )
+from backend.features.fixed_income.accrual import redemption_date
 from backend.features.ventures.assembly import block_message
 from backend.features.ventures.founding import FIRST_NAV
 from backend.features.ventures.investor_pool import InvestorPool
@@ -273,7 +274,7 @@ class CompanyBook:
         repository.company.drop_months_from(simulation_id, self.market.resume_date())
         self.contracts = SupplyLedger(simulation_id)
         self.public = repository.company.market(simulation_id) or CompanyMarketDTO()
-        self.debt = CompanyDebt(self, desk, fund_operators)
+        self.debt = CompanyDebt(self, desk, fund_operators, investor_pool)
         for terms in repository.company.of_simulation(simulation_id):
             months = repository.company.months(terms.id)
             self._months[terms.id] = months
@@ -979,6 +980,8 @@ class CompanyBook:
             ],
             today,
         )
+        # Depois da sala, os investidores de fora compram das debêntures à venda
+        self.debt.on_close(today)
         candles: list[CandleDTO] = []
         leftovers = self.market.issuance.leftover_purchases(today)
         for company in list(self.market.ventures.values()):
@@ -1303,17 +1306,25 @@ class CompanyBook:
             deliveries,
         )
         bills = ample - after.cash + contender.plan.quality_budget
-        room = contender.state.cash - bills
+        room = contender.state.cash - bills - self._maturing(company)
         return max(Decimal(0), room).quantize(CENT, ROUND_DOWN)
+
+    def _maturing(self, company: Company) -> Decimal:
+        """A debênture que vence até o próximo fechamento, com o juro até o vencimento: ela
+        sai do caixa antes de o faturamento do mês entrar."""
+        closing = redemption_date(next_month_start(self._engine.current_date))
+        return self.debt.due_by(company.terms.id, closing)
 
     def buyback_cost_block(self, venture: Company, cost: Decimal) -> str | None:
         room = self.buyback_room(venture)
         if cost <= room:
             return None
+        bills = "o material, a folha, a qualidade e as entregas do próximo fechamento"
+        if self._maturing(venture) > 0:
+            bills += ", e a debênture que vence até lá"
         return (
             f"A empresa pode gastar até {format_money(room)} numa recompra agora: o resto é "
-            "o caixa guardado para o material, a folha, a qualidade e as entregas do "
-            "próximo fechamento"
+            f"o caixa guardado para {bills}"
         )
 
     def agendas(

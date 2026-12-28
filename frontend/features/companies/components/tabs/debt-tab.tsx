@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CardState } from "@/shared/components/card-state";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricLabel } from "@/shared/components/metric-hint";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import {
   Table,
@@ -14,13 +14,42 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
-import type { CompanyDebt, CompanyPanel } from "@/types";
+import type { CompanyDebt, CompanyDebtMaturity, CompanyPanel } from "@/types";
 import { useCompanyDebt } from "../../hooks/queries/useCompanyDebt";
-import { COMPANY_GRADE, DEBT_LIMIT, spreadLabel } from "../../lib/company-debt";
+import { COMPANY_GRADE, DEBT_LIMIT, DEBT_OUTSIDE_INVESTORS, maturityStory, spreadLabel } from "../../lib/company-debt";
 import { CaptureChoiceCard } from "../debt/capture-choice-card";
 import { IssueDebtDialog } from "../debt/issue-debt-dialog";
 
 const CELL = "px-4 py-3.5 nth-[2n]:border-l xl:not-first:border-l";
+
+/** O próximo vencimento: o dia, o que a empresa paga nele e quanto falta no caixa de hoje. */
+function MaturityCard({ maturity }: { maturity: CompanyDebtMaturity }) {
+  const short = Number(maturity.shortfall) > 0;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Próximo vencimento</CardTitle>
+        <CardDescription>{maturityStory(maturity)}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Kpi label="Vence em" value={displayIsoDate(maturity.on)} />
+          <Kpi
+            label="A pagar"
+            value={displayMoney(maturity.amount)}
+            note="o que captou e o juro até lá, com o CDI de hoje"
+          />
+          <Kpi
+            label="Falta no caixa"
+            value={displayMoney(maturity.shortfall)}
+            note={`caixa de hoje: ${displayMoney(maturity.cash)}`}
+            tone={short ? "warning" : "default"}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 type DebtContentProps = {
   panel: CompanyPanel;
@@ -61,6 +90,8 @@ function DebtContent({ panel, debt, lockReason, onShares }: DebtContentProps) {
         </div>
       </Card>
 
+      {debt.next_maturity && <MaturityCard maturity={debt.next_maturity} />}
+
       {/* O empréstimo ao lado dos sócios */}
       <CaptureChoiceCard
         spread={debt.spread}
@@ -86,12 +117,15 @@ function DebtContent({ panel, debt, lockReason, onShares }: DebtContentProps) {
                 <TableHead>Vence em</TableHead>
                 <TableHead>Taxa</TableHead>
                 <TableHead numeric>Emitido</TableHead>
-                <TableHead numeric>Vendido</TableHead>
+                <TableHead numeric>Vendido à sala</TableHead>
+                <TableHead numeric>
+                  <MetricLabel metric={DEBT_OUTSIDE_INVESTORS} />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {debt.issuances.length === 0 && (
-                <TableEmptyRow colSpan={5}>A empresa ainda não emitiu debêntures.</TableEmptyRow>
+                <TableEmptyRow colSpan={6}>A empresa ainda não emitiu debêntures.</TableEmptyRow>
               )}
               {debt.issuances.map((issuance) => (
                 <TableRow key={issuance.asset_uuid}>
@@ -99,7 +133,8 @@ function DebtContent({ panel, debt, lockReason, onShares }: DebtContentProps) {
                   <TableCell>{displayIsoDate(issuance.maturity_date)}</TableCell>
                   <TableCell>{spreadLabel(issuance.spread)}</TableCell>
                   <TableCell numeric>{displayMoney(issuance.volume)}</TableCell>
-                  <TableCell numeric>{displayMoney(issuance.sold)}</TableCell>
+                  <TableCell numeric>{displayMoney(issuance.sold_to_room)}</TableCell>
+                  <TableCell numeric>{displayMoney(issuance.sold_to_investors)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
