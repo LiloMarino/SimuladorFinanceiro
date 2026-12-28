@@ -15,7 +15,7 @@ class OrderPreviewRequest(BaseModel):
     quantity: Decimal | None = Field(default=None, ge=0, decimal_places=8)
     amount: Decimal | None = Field(default=None, ge=0, decimal_places=2)
     max_size: bool | None = None
-    limit_price: float | None = Field(default=None, gt=0)
+    limit_price: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     # A boleta pede a prévia da ordem com venda a descoberto ou compra com margem
     leveraged: bool = False
 

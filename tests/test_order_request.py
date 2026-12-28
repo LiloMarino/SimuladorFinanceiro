@@ -37,6 +37,15 @@ def test_submit_accepts_quantity_or_amount_but_not_both_or_none():
         )
 
 
+@pytest.mark.parametrize("field", ["limit_price", "trigger_price", "target_price"])
+@pytest.mark.parametrize("price", [-50.0, 0.0, float("nan"), float("inf")])
+def test_submit_refuses_a_price_that_is_not_positive(field: str, price: float):
+    with pytest.raises(ValidationError, match=field):
+        SubmitOrderRequest.model_validate(
+            {"quantity": 5, "type": "limit", "action": "buy", field: price}
+        )
+
+
 def test_preview_by_amount_is_only_a_market_buy():
     assert OrderPreviewRequest(action=OrderAction.BUY, amount=Decimal(100))
     with pytest.raises(ValidationError):

@@ -78,11 +78,11 @@ class SubmitOrderRequest(BaseModel):
     max_size: bool | None = None
     type: OrderType
     action: OrderAction
-    limit_price: float | None = None
+    limit_price: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     # Só na ordem stop: o preço que arma a ordem
-    trigger_price: float | None = Field(default=None, gt=0)
+    trigger_price: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     # Na ordem stop de uma posição: o preço do alvo, que faz dela uma ordem OCO (alvo + proteção)
-    target_price: float | None = Field(default=None, gt=0)
+    target_price: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     # A confirmação explícita da venda a descoberto ou da compra com margem: sem ela a ordem
     # só vende o que o jogador tem e só compra com o caixa
     leveraged: bool = False
