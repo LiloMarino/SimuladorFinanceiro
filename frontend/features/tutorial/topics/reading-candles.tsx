@@ -49,7 +49,7 @@ const TWINS = [
     candles: [...PATTERN_FALL.map(candleOf), HAMMER],
     range: FALLING,
     ticks: [24, 26, 28],
-    name: "martelo: sugere alta",
+    name: "Martelo: sugere alta",
     variant: "info",
   },
   {
@@ -57,7 +57,7 @@ const TWINS = [
     candles: [...PATTERN_RISE.map(candleOf), HAMMER],
     range: { top: 25.8, bottom: 22.4 },
     ticks: [23, 24, 25],
-    name: "enforcado: sugere baixa",
+    name: "Enforcado: sugere baixa",
     variant: "warning",
   },
 ] as const;
@@ -207,7 +207,7 @@ function HammerScene({ now }: { now: Cue }) {
           </Figure.Pin>
           <Figure.Pin show={now.green} left={50} top={96}>
             <Badge variant="info" size="sm">
-              verde: fechou acima da abertura
+              Verde: fechou acima da abertura
             </Badge>
           </Figure.Pin>
 
@@ -247,7 +247,7 @@ function HammerScene({ now }: { now: Cue }) {
           </Figure.Pin>
           <Figure.Pin show={now.hammer} left={px(SLOT)} top={fallY(23.2)}>
             <Badge variant="info" size="sm">
-              martelo: sugere alta
+              Martelo: sugere alta
             </Badge>
           </Figure.Pin>
 
@@ -266,7 +266,7 @@ function HammerScene({ now }: { now: Cue }) {
           </Figure.Pin>
           <Figure.Pin show={now.hit} left={100} top={fallY(23.4)} anchor="-translate-x-full -translate-y-1/2">
             <Badge variant="success" size="sm">
-              acertou: +{displayPercent(LAST / HAMMER.close - 1, 1)} em {PATTERN_NEXT.length} pregões
+              Acertou: +{displayPercent(LAST / HAMMER.close - 1, 1)} em {PATTERN_NEXT.length} pregões
             </Badge>
           </Figure.Pin>
         </div>
@@ -322,7 +322,7 @@ function MissScene({ now }: { now: Cue }) {
           </Figure.Pin>
           <Figure.Pin show={now.missed} left={0} top={missY(37)} anchor="-translate-y-1/2">
             <Badge variant="destructive" size="sm">
-              errou: {change} em {PATTERN_NEXT.length} pregões
+              Errou: {change} em {PATTERN_NEXT.length} pregões
             </Badge>
           </Figure.Pin>
 

@@ -234,7 +234,7 @@ function Margin({ t, width, height }: ChartProps) {
         tone="bad"
         scale={overshoot(t, AT.call) * (1 - settle(t, AT.choose, 0.3)) * kick(t, AT.call)}
       >
-        chamada de margem
+        Chamada de margem
       </ScenePill>
       {t >= AT.choose && (
         <>
@@ -246,7 +246,7 @@ function Margin({ t, width, height }: ChartProps) {
             scale={overshoot(t, AT.choose + 0.6)}
             opacity={choosing}
           >
-            vender uma parte
+            Vender uma parte
           </ScenePill>
           <ScenePill
             x={endX - 4}
@@ -256,7 +256,7 @@ function Margin({ t, width, height }: ChartProps) {
             scale={overshoot(t, AT.choose + 1.2)}
             opacity={choosing}
           >
-            ou vender tudo
+            Ou vender tudo
           </ScenePill>
         </>
       )}
@@ -267,7 +267,7 @@ function Margin({ t, width, height }: ChartProps) {
         anchor="end"
         scale={overshoot(t, AT.sold) * (1 - settle(t, AT.pay, 0.3))}
       >
-        vendida pelo sistema
+        Vendida pelo sistema
       </ScenePill>
 
       <Block
@@ -304,7 +304,7 @@ function Margin({ t, width, height }: ChartProps) {
         </g>
       </g>
       <ScenePill x={center} y={(debtY + base) / 2} tone="plain" size={13} scale={overshoot(t, AT.pay + 1.2)}>
-        dívida paga
+        Dívida paga
       </ScenePill>
       <Block
         x={right}
@@ -442,10 +442,10 @@ function Short({ t, width, height }: ChartProps) {
         anchor="end"
         scale={overshoot(t, AT.shortCall) * (1 - settle(t, AT.rebuy, 0.3))}
       >
-        chamada de margem
+        Chamada de margem
       </ScenePill>
       <ScenePill x={right - 24} y={endY + 50} tone="dark" anchor="end" scale={overshoot(t, AT.rebuy + 1)}>
-        recomprada pelo sistema
+        Recomprada pelo sistema
       </ScenePill>
 
       <Block x={right} y={endY} width={BLOCK} height={base - endY} radius={6} className="fill-muted-foreground/35" />

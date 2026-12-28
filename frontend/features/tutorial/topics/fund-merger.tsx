@@ -283,7 +283,7 @@ function Fork({ t, width, height }: SizeProps) {
   return (
     <>
       <ScenePill x={middle} y={22} tone="split" size={16} scale={overshoot(t, AT.yours + 0.3)}>
-        {`suas ${count(yours)} cotas da ${gone.name}`}
+        {`Suas ${count(yours)} cotas da ${gone.name}`}
       </ScenePill>
       <Bounce
         x={middle}
@@ -487,7 +487,7 @@ function Cash({ t, width, height }: SizeProps) {
           {`−${money(missing)}`}
         </SvgText>
         <ScenePill x={width / 2} y={height * 0.8} tone="bad" size={21} scale={overshoot(t, AT.no + 0.5)}>
-          não há fusão
+          Não há fusão
         </ScenePill>
       </g>
     </g>

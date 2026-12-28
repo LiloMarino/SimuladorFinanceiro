@@ -46,9 +46,9 @@ const PAPERS: readonly { icon: LucideIcon; name: string; change: string; revenue
 ];
 
 const STAMPS = [
-  { variant: "secondary", label: "enviada" },
-  { variant: "info", label: "aprovada" },
-  { variant: "success", label: "valendo" },
+  { variant: "secondary", label: "Enviada" },
+  { variant: "info", label: "Aprovada" },
+  { variant: "success", label: "Valendo" },
 ] as const;
 
 /** Três medidas e a fila delas: o carimbo de cada fase e o mês em que o bolso sente. */
@@ -112,7 +112,7 @@ function Scene({ beat }: { beat: number }) {
       <div ref={setBox} className="relative min-h-0 flex-1">
         {width > 0 && <Calendar width={width} height={height} month={month} span={span} />}
         <Figure.Seal show={now.seal} variant="info" className="absolute top-1/2 left-1/3">
-          nada muda no seu bolso ainda
+          Nada muda no seu bolso ainda
         </Figure.Seal>
       </div>
     </div>

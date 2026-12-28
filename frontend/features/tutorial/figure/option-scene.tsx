@@ -508,7 +508,7 @@ function Paper({
         scale={overshoot(t, premium.at + 1.2) * (pays ? 1 : kick(t, paid))}
         opacity={leaving}
       >
-        seu dinheiro
+        Seu dinheiro
       </ScenePill>
       <Coin
         t={t}
@@ -527,7 +527,7 @@ function Paper({
         scale={overshoot(t, paid)}
         opacity={leaving}
       >
-        {pays ? "pago" : "recebido"}
+        {pays ? "Pago" : "Recebido"}
       </ScenePill>
     </g>
   );

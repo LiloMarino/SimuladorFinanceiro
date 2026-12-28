@@ -39,7 +39,7 @@ const EDGES: readonly {
   at?: number;
 }[] = [
   { from: "tax", to: "growth", step: 0, tone: "strong", rule: "+0,5 por 1% do PIB, por 12 meses", place: "middle" },
-  { from: "growth", to: "gdp", step: 1, tone: "market", rule: "soma mês a mês", place: "over" },
+  { from: "growth", to: "gdp", step: 1, tone: "market", rule: "Soma mês a mês", place: "over" },
   { from: "gdp", to: "stocks", step: 1, tone: "market", rule: "+2,5% por 1% de PIB", place: "middle" },
   {
     from: "growth",
@@ -51,8 +51,8 @@ const EDGES: readonly {
     at: 0.36,
   },
   { from: "unemployment", to: "ipca", step: 2, tone: "bot", rule: "+0,35 por ponto abaixo", place: "end" },
-  { from: "tax", to: "debt", step: 3, tone: "danger", rule: "o corte vira dívida", place: "middle" },
-  { from: "debt", to: "premium", step: 3, tone: "danger", rule: "sobe acima de 50% do PIB", place: "middle" },
+  { from: "tax", to: "debt", step: 3, tone: "danger", rule: "O corte vira dívida", place: "middle" },
+  { from: "debt", to: "premium", step: 3, tone: "danger", rule: "Sobe acima de 50% do PIB", place: "middle" },
   { from: "premium", to: "growth", step: 3, tone: "danger", rule: "−0,75 por ponto", place: "right" },
   { from: "premium", to: "stocks", step: 3, tone: "danger", rule: "−2,9% por ponto", place: "under" },
 ];

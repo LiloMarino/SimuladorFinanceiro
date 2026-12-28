@@ -254,7 +254,7 @@ function Debt({ t, width, height }: ChartProps) {
             </SvgText>
           </g>
           <ScenePill x={x(19.5)} y={y(23_000)} tone="good" scale={overshoot(t, AT.goneSaid)} size={14.5}>
-            {`poupa ${displayMoneyWhole(SAVED)} de juro`}
+            {`Poupa ${displayMoneyWhole(SAVED)} de juro`}
           </ScenePill>
         </g>
       ) : null}
@@ -275,14 +275,14 @@ const RETURNS = [
     value: low.yielded,
     at: AT.low + 0.6,
     className: "fill-success",
-    verdict: { at: AT.lowSaid, tone: "bad", text: `faltam ${displayMoneyWhole(low.gap)}: quitar ganha` },
+    verdict: { at: AT.lowSaid, tone: "bad", text: `Faltam ${displayMoneyWhole(low.gap)}: quitar ganha` },
   },
   {
     label: `O que o dinheiro rende a ${percent(PREPAY.high)} ao ano`,
     value: high.yielded,
     at: AT.high + 0.6,
     className: "fill-success",
-    verdict: { at: AT.highSaid, tone: "good", text: `sobram ${displayMoneyWhole(high.gap)}: esperar ganha` },
+    verdict: { at: AT.highSaid, tone: "good", text: `Sobram ${displayMoneyWhole(high.gap)}: esperar ganha` },
   },
 ] as const;
 

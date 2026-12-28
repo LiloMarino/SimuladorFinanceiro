@@ -345,7 +345,7 @@ function GradeBank({
       })}
       {entry === B && t >= AT.boomClose && t < AT.recession ? (
         <ScenePill x={center} y={memory + (line + 5) * 1.5} tone="good" scale={overshoot(t, AT.boomClose + 0.2)}>
-          rendeu mais
+          Rendeu mais
         </ScenePill>
       ) : null}
     </g>

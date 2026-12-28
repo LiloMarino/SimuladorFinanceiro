@@ -148,7 +148,7 @@ function Scene({ beat }: { beat: number }) {
               </Figure.Reveal>
               <Figure.Reveal show={now.later} enter="pop" className="absolute top-1 right-1">
                 <Badge variant="destructive" size="chip">
-                  quem assina em outubro paga {rateText(LOAN.laterRate)}: {displayMoneyWhole(LOAN.laterInstallment)} por
+                  Quem assina em outubro paga {rateText(LOAN.laterRate)}: {displayMoneyWhole(LOAN.laterInstallment)} por
                   mês
                 </Badge>
               </Figure.Reveal>

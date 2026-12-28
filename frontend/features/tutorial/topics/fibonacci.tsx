@@ -192,12 +192,12 @@ function Scene({ beat }: { beat: number }) {
           {/* O que o preço fez */}
           <Figure.Pin show={now.stopped} left={100} top={py(11)} anchor="-translate-x-full -translate-y-1/2">
             <Badge variant="success" size="sm">
-              parou perto de {displayMoney(HELD)} e voltou
+              Parou perto de {displayMoney(HELD)} e voltou
             </Badge>
           </Figure.Pin>
           <Figure.Pin show={now.warned} left={100} top={py(11.2)} anchor="-translate-x-full -translate-y-1/2">
             <Badge variant="destructive" size="note" className="w-44">
-              abaixo de {share(0.618)} ({displayMoney(LAST_LINE)}): sobra pouco do ganho
+              Abaixo de {share(0.618)} ({displayMoney(LAST_LINE)}): sobra pouco do ganho
             </Badge>
           </Figure.Pin>
         </div>

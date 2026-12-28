@@ -81,7 +81,7 @@ function Scene({ beat }: { beat: number }) {
           variant="info"
           className="absolute top-0 left-[122px] -translate-x-1/2 -translate-y-1"
         >
-          até 3 pontos por reunião
+          Até 3 pontos por reunião
         </Figure.Seal>
         <Figure.Seal show={now.seal === 2} variant="warning" className="absolute top-1/2 left-0">
           1 ponto abaixo
@@ -89,7 +89,7 @@ function Scene({ beat }: { beat: number }) {
         {/* Selo no cabeçalho das reuniões */}
         <div className="absolute right-2" style={{ bottom: bottom - 27 }}>
           <Figure.Seal show={now.seal === 3} variant="destructive">
-            inflação acima do teto da meta: −{credibilityLoss} por reunião
+            Inflação acima do teto da meta: −{credibilityLoss} por reunião
           </Figure.Seal>
         </div>
       </div>

@@ -225,7 +225,7 @@ function FundsLane({ now }: { now: Now }) {
           style={{ left: "100%", top: `${py(optionValue.fundGross(months))}%` }}
         >
           <Badge variant="destructive" size="sm" numeric>
-            taxa −{displayMoneyWhole(fundFee())}
+            Taxa −{displayMoneyWhole(fundFee())}
           </Badge>
         </span>
       </Figure.Reveal>

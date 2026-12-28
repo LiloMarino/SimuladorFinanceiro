@@ -287,7 +287,7 @@ function StopLine({
       />
       {grown >= 1 ? (
         <Plate x={right} y={scale.Y(stop) + (below ? 20 : -7)} anchor="end">
-          {`proteção ${displayMoney(stop)}`}
+          {`Proteção ${displayMoney(stop)}`}
         </Plate>
       ) : null}
     </g>

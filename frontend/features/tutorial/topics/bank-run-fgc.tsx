@@ -235,16 +235,16 @@ function Branch({
       ))}
       {breaks && t >= AT.empty ? (
         <ScenePill x={Math.max(70, spot(canPay) - 20)} y={ground - 48} tone="bad" scale={overshoot(t, AT.empty + 0.5)}>
-          não recebe
+          Não recebe
         </ScenePill>
       ) : null}
       {!breaks ? (
         <ScenePill x={bank} y={ground + 14} tone="good" scale={overshoot(t, AT.biggerLeft + 0.4)}>
-          aberto
+          Aberto
         </ScenePill>
       ) : null}
       <ScenePill x={bank} y={ground + 14} tone="bad" scale={shut > 0 ? overshoot(t, AT.broke + 0.8) : 0}>
-        quebrou
+        Quebrou
       </ScenePill>
 
       {/* Cofre */}

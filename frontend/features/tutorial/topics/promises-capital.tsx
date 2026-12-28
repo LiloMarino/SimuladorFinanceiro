@@ -221,11 +221,11 @@ function Scene({ beat }: { beat: number }) {
           })}
         </div>
         <Figure.Seal show={now.floor} variant="warning" className="absolute top-0 left-0">
-          aprovação {data.floor}: o legado para de somar
+          Aprovação {data.floor}: o legado para de somar
         </Figure.Seal>
         <Figure.Seal show={now.fallen} variant="destructive" className="absolute top-0 left-0">
           <ShieldX />
-          impeachment
+          Impeachment
         </Figure.Seal>
       </Strip>
 

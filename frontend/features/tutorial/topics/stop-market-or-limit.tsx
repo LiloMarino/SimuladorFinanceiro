@@ -206,12 +206,12 @@ function Chart({ t, width, height }: { t: number; width: number; height: number 
         const price = sold ?? now.last;
         const waiting = now.fired && kind === "limit" && now.phase !== "calm";
         const word = sold
-          ? `vendeu a ${displayMoney(sold)}`
+          ? `Vendeu a ${displayMoney(sold)}`
           : now.fired
             ? now.phase === "calm" || kind === "market"
-              ? "disparou"
-              : "ninguém paga"
-            : "guardada";
+              ? "Disparou"
+              : "Ninguém paga"
+            : "Guardada";
         // No dia calmo as duas vendem no mesmo ponto, um ao lado do outro
         const dotX = chart.x(session) + (now.phase === "calm" ? (i ? 5 : -5) : 0);
 

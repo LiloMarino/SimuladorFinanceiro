@@ -246,7 +246,7 @@ function Stairs({ t, width, height }: { t: number; width: number; height: number
           scale={overshoot(t, AT.spike + 0.6)}
           opacity={1 - settle(t, AT.end, 0.4)}
         >
-          {`dia ${SPIKE}: ${millions(candle(SPIKE).volume)}`}
+          {`Dia ${SPIKE}: ${millions(candle(SPIKE).volume)}`}
         </ScenePill>
       </PlotClip>
       <Results t={t} scale={top} />

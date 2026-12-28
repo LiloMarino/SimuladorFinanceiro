@@ -351,7 +351,7 @@ function Shortfall({ t, width, height }: SizeProps) {
         scale={overshoot(t, AT.owe)}
         opacity={owing * (1 - settle(t, AT.clear))}
       >
-        {`falta ${OWED}`}
+        {`Falta ${OWED}`}
       </ScenePill>
 
       {incoming > 0 ? (

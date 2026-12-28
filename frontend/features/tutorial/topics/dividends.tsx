@@ -1,6 +1,6 @@
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { Badge } from "@/shared/components/ui/badge";
-import { cn } from "@/shared/lib/utils";
+import { capitalize, cn } from "@/shared/lib/utils";
 import { displayMoney, displayMoneyWhole, displayNumber, displayPercent } from "@/shared/lib/utils/display";
 import { MONTHS } from "../figure/format";
 import { Figure } from "../figure/figure";
@@ -25,8 +25,8 @@ const PRICE_LINE: Point[] = DIVIDEND_PRICES.map((value, month) => [px(month), py
 const yieldOn = (base: number) => displayPercent(PER_SHARE / base, 1);
 const dateOf = (month: number) => {
   const index = Math.min(MONTHS.length - 1, Math.floor(month));
-  if (month >= MONTHS.length) return `${MONTHS[index]} de 2026`;
-  return PAY_MONTHS.includes(index) ? `15 de ${MONTHS[index]} de 2026` : `${MONTHS[index]} de 2026`;
+  const date = capitalize(`${MONTHS[index]} de 2026`);
+  return month < MONTHS.length && PAY_MONTHS.includes(index) ? `15 de ${MONTHS[index]} de 2026` : date;
 };
 
 /** Um pagamento que sai do mês dele e se empilha no caixa. */
@@ -145,7 +145,7 @@ function Scene({ beat }: { beat: number }) {
           </Figure.Pin>
           <Figure.Pin show={now.dropped} left={3} top={py(10)} anchor="-translate-y-1/2">
             <Badge variant="warning" size="note" className="w-60">
-              se o preço caísse a {displayMoney(DROP)}, o DY iria a {yieldOn(DROP)}: o provento é o mesmo
+              Se o preço caísse a {displayMoney(DROP)}, o DY iria a {yieldOn(DROP)}: o provento é o mesmo
             </Badge>
           </Figure.Pin>
           <Figure.Pin show={now.onCost} left={3} top={py(15)} anchor="-translate-y-1/2">
@@ -155,12 +155,12 @@ function Scene({ beat }: { beat: number }) {
           </Figure.Pin>
           <Figure.Pin show={now.exempt} left={3} top={py(16)} anchor="-translate-y-1/2">
             <Badge variant="success" size="sm">
-              isento de IR: os {displayMoneyWhole(TOTAL)} caem inteiros
+              Isento de IR: os {displayMoneyWhole(TOTAL)} caem inteiros
             </Badge>
           </Figure.Pin>
           <Figure.Pin show={now.reinvest} left={3} top={py(10)} anchor="-translate-y-1/2">
             <Badge variant="outline" size="note" className="w-60">
-              parados no caixa, não rendem; reinvestidos, viram {Math.floor(TOTAL / PRICE)} ações
+              Parados no caixa, não rendem; reinvestidos, viram {Math.floor(TOTAL / PRICE)} ações
             </Badge>
           </Figure.Pin>
         </div>

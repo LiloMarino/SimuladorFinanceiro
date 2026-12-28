@@ -290,10 +290,10 @@ function Scene({ beat }: { beat: number }) {
         <Badge variant="outline" className="ml-auto">
           <Calendar className="size-3.5" />
           {activeMonth === null ? (
-            "hoje"
+            "Hoje"
           ) : (
             <>
-              mês <Figure.Live of={[badgeMonth]} format={(value) => String(Math.round(value))} />
+              Mês <Figure.Live of={[badgeMonth]} format={(value) => String(Math.round(value))} />
             </>
           )}
         </Badge>

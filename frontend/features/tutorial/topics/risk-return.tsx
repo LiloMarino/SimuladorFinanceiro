@@ -247,12 +247,12 @@ function Scene({ beat, step }: { beat: number; step: number }) {
           <Pill show={now.note === 2} at={[3.15, 16_800]} anchor="-translate-y-1/2">
             <Badge variant="destructive" size="chip" numeric>
               <ArrowDown />
-              caiu 30%: −{displayMoneyWhole((B[2] ?? 0) - (B[3] ?? 0))}
+              Caiu 30%: −{displayMoneyWhole((B[2] ?? 0) - (B[3] ?? 0))}
             </Badge>
           </Pill>
           <Pill show={now.note === 2} at={[3, 9_400]} anchor="-translate-x-1/2 -translate-y-1/2">
             <Badge variant="outline" size="chip" numeric>
-              sacar aqui: A dá {displayMoneyWhole((A[3] ?? 0) - (B[3] ?? 0))} a mais
+              Sacar aqui: A dá {displayMoneyWhole((A[3] ?? 0) - (B[3] ?? 0))} a mais
             </Badge>
           </Pill>
           <Pill

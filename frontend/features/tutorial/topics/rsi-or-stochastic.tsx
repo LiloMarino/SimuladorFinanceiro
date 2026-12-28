@@ -213,7 +213,7 @@ function Story({ t, width, height }: { t: number; width: number; height: number 
             }),
           )}
           {[
-            { text: `estocástico ${signedChange(position.change)}`, tone: "dangerSoft" as PlateTone, y: 2 },
+            { text: `Estocástico ${signedChange(position.change)}`, tone: "dangerSoft" as PlateTone, y: 2 },
             { text: `IFR ${signedChange(strength.change)}`, tone: "success" as PlateTone, y: 22 },
           ].map((result) => (
             <Plate

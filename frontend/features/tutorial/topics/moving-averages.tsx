@@ -258,7 +258,7 @@ function Story({ t, width, height }: { t: number; width: number; height: number 
                 <DayDrop scale={scale} day={signalDay} value={price} progress={mark.drop} />
                 <SignalMark scale={scale} day={signalDay} value={price} side={mark.side} size={mark.size} />
                 <Plate {...place} scale={clamp(mark.size, 0, 1.1)} stroke="stroke-foreground">
-                  {`${buy ? "compra" : "venda"} ${displayMoney(price)}`}
+                  {`${buy ? "Compra" : "Venda"} ${displayMoney(price)}`}
                 </Plate>
               </g>
             );

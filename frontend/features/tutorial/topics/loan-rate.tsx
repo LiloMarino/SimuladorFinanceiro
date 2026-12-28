@@ -134,7 +134,7 @@ function Scene({ beat }: { beat: number }) {
               className="absolute inset-x-0 bottom-[55%] flex justify-center"
             >
               <Badge variant="outline" size="chip">
-                <TrendingUp />o juro encolhe e a amortização, que abate a dívida, cresce
+                <TrendingUp />O juro encolhe e a amortização, que abate a dívida, cresce
               </Badge>
             </Figure.Reveal>
           </Figure.Schedule>
@@ -164,7 +164,7 @@ function Scene({ beat }: { beat: number }) {
           <Band title={`${longTerm} vezes de ${displayMoneyWhole(LONG.installment)}`}>
             <Figure.Reveal show={now.badge === "double"} enter="pop">
               <Badge variant="destructive" size="chip">
-                parcela menor, o dobro de juro
+                Parcela menor, o dobro de juro
               </Badge>
             </Figure.Reveal>
           </Band>

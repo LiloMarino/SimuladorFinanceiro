@@ -422,7 +422,7 @@ function Result({ t, width, height }: { t: number; width: number; height: number
         />
       </g>
       <Plate x={0} y={level - 26} anchor="start" tone="danger" opacity={settle(t, AT.eaten + 0.6)}>
-        a dívida come o ganho
+        A dívida come o ganho
       </Plate>
     </g>
   );

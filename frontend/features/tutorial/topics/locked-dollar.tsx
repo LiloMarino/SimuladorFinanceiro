@@ -277,7 +277,7 @@ function Months({ t, width: W, height: H }: { t: number; width: number; height: 
       <Figure.Pin show={t >= b[1]! + 1.8 && t < b[2]! + 0.1} {...at(right, D(forward) + 12)} anchor="-translate-x-full">
         <Badge variant="info" size="chip">
           <Lock />
-          {`dólar travado em ${displayMoney(forward)} por ${months} meses`}
+          {`Dólar travado em ${displayMoney(forward)} por ${months} meses`}
         </Badge>
       </Figure.Pin>
       <Figure.Pin
@@ -287,7 +287,7 @@ function Months({ t, width: W, height: H }: { t: number; width: number; height: 
       >
         <Badge variant="success" size="chip">
           <Check />
-          {`a trava completa ${displayMoneyWhole(locked - (exported / spot) * 4.5)}`}
+          {`A trava completa ${displayMoneyWhole(locked - (exported / spot) * 4.5)}`}
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= b[3]! + 2.6} {...at(X(5.6), D(6) + 2)} anchor="-translate-x-full -translate-y-1/2">

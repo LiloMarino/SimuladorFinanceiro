@@ -815,10 +815,10 @@ describe("cenas da renda variável", () => {
     ]);
     // O valor em reais sai com o espaço que não quebra
     expect(outcomes.map((outcome) => pairVerdict(outcome).replaceAll("\u00a0", " "))).toEqual([
-      "evitou perder mais R$ 200",
-      "deixou de ganhar R$ 100",
-      "garantiu R$ 150 a mais",
-      "deixou de ganhar mais R$ 300",
+      "Evitou perder mais R$ 200",
+      "Deixou de ganhar R$ 100",
+      "Garantiu R$ 150 a mais",
+      "Deixou de ganhar mais R$ 300",
     ]);
   });
 

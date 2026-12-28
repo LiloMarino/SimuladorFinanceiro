@@ -143,7 +143,7 @@ function Scene({ beat }: { beat: number }) {
               Espremer encolhe a empresa: preço -{decimal((1 - data.squeezed) * 100)}% em 4 anos
             </Figure.Seal>
             <Figure.Seal show={now.released} variant="destructive" className="[grid-area:1/1]">
-              solta o preço: tudo volta num mês
+              Solta o preço: tudo volta num mês
             </Figure.Seal>
           </div>
         </div>

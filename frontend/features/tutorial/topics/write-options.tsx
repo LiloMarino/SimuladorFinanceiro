@@ -134,8 +134,8 @@ const SCRIPT: OptionScript = {
           lines: [displayResult(CALM - PRICE), "por ação"],
         },
       ],
-      expires: { at: COVERED + 7.4, text: "a call vence sem valor" },
-      tag: { at: COVERED + 0.8, text: `suas ${SIZE} ações, presas`, tone: "info" },
+      expires: { at: COVERED + 7.4, text: "A call vence sem valor" },
+      tag: { at: COVERED + 0.8, text: `Suas ${SIZE} ações, presas`, tone: "info" },
     },
     {
       at: RISE,
@@ -156,7 +156,7 @@ const SCRIPT: OptionScript = {
         },
       ],
       grip: RISE + 4.4,
-      tag: { at: RISE + 0.2, text: `suas ${SIZE} ações, presas`, tone: "info" },
+      tag: { at: RISE + 0.2, text: `Suas ${SIZE} ações, presas`, tone: "info" },
     },
     {
       at: NAKED,
@@ -166,7 +166,7 @@ const SCRIPT: OptionScript = {
       range: NEAR,
       areas: [taken],
       measures: [beyond(HIGH, NAKED + 7.2, "você paga")],
-      tag: { at: NAKED + 0.8, text: "você não tem as ações", tone: "bad" },
+      tag: { at: NAKED + 0.8, text: "Você não tem as ações", tone: "bad" },
     },
     {
       at: SURGE,
@@ -176,7 +176,7 @@ const SCRIPT: OptionScript = {
       range: [36, 62],
       areas: [taken],
       measures: [beyond(FAR, SURGE + 4.4, "você paga")],
-      tag: { at: SURGE + 8.8, text: "garantia presa", tone: "info" },
+      tag: { at: SURGE + 8.8, text: "Garantia presa", tone: "info" },
     },
   ],
   sums: [

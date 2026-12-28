@@ -1368,8 +1368,8 @@ export function pairOutcome({ exit, after }: Pick<TargetEnding, "exit" | "after"
 /** O que o par fez pelo jogador num final, comparado com carregar a ação. */
 export function pairVerdict({ withPair, without }: Pick<ReturnType<typeof pairOutcome>, "withPair" | "without">) {
   const difference = displayMoneyWhole(Math.abs(withPair - without));
-  if (withPair > without) return withPair < 0 ? `evitou perder mais ${difference}` : `garantiu ${difference} a mais`;
-  return withPair < 0 ? `deixou de ganhar ${displayMoneyWhole(without)}` : `deixou de ganhar mais ${difference}`;
+  if (withPair > without) return withPair < 0 ? `Evitou perder mais ${difference}` : `Garantiu ${difference} a mais`;
+  return withPair < 0 ? `Deixou de ganhar ${displayMoneyWhole(without)}` : `Deixou de ganhar mais ${difference}`;
 }
 
 export const TARGET_TIMELINE = storyline(

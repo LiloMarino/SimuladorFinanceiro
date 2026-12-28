@@ -129,7 +129,7 @@ function Income({ t, width: W, height: H }: { t: number; width: number; height: 
                   {/* A conta do mês atravessa a coluna */}
                   <Rule from={x - 12} to={x + width + 12} y={billY} className="stroke-destructive stroke-[3px]" />
                   <Plate x={center} y={billY + 19} className="fill-destructive" stroke="stroke-destructive">
-                    {`conta ${displayMoneyWhole(Math.round(column.bill * grown))}`}
+                    {`Conta ${displayMoneyWhole(Math.round(column.bill * grown))}`}
                   </Plate>
                 </>
               ) : null}
@@ -231,24 +231,24 @@ function Income({ t, width: W, height: H }: { t: number; width: number; height: 
 
       <Figure.Pin show={t >= b[0]! + 2 && t < b[1]!} {...sealAt(left + 4)} anchor="-translate-y-1/2">
         <Badge variant="info" size="chip">
-          o saldo rende CDI − 1% ao ano
+          O saldo rende CDI − 1% ao ano
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= at.convert + 0.9 && t < b[2]!} {...rightSeal}>
         <Badge variant="info" size="chip">
-          {`juro real do dia: ${displayPercent(realRate, 1)} ao ano`}
+          {`Juro real do dia: ${displayPercent(realRate, 1)} ao ano`}
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= at.tenth + 0.9 && t < b[3]!} {...rightSeal}>
         <Badge variant="success" size="chip">
           <TrendingUp />
-          as duas partes sobem com o IPCA
+          As duas partes sobem com o IPCA
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= at.redeem + 1} {...sealAt(left + 4)} anchor="-translate-y-1/2">
         <Badge variant="destructive" size="chip">
           <TriangleAlert />
-          imposto sobre o valor inteiro
+          Imposto sobre o valor inteiro
         </Badge>
       </Figure.Pin>
     </>

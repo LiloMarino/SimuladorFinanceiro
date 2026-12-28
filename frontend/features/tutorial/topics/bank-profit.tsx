@@ -154,7 +154,7 @@ function Cycle({ t, width, height }: SizeProps) {
         note={`${money(deposit)} cada`}
       />
       <ScenePill x={givers.x + 80} y={ground - 54} tone="info" scale={overshoot(t, AT.promise + 0.3)}>
-        {`paga ${percent(BANK_RATES.paid)} ao ano`}
+        {`Paga ${percent(BANK_RATES.paid)} ao ano`}
       </ScenePill>
 
       {/* Quem pegou emprestado */}
@@ -179,7 +179,7 @@ function Cycle({ t, width, height }: SizeProps) {
         note={`${money(loan)} cada`}
       />
       <ScenePill x={takers.x + 65} y={ground - 148} tone="good" scale={second ? 0 : overshoot(t, AT.charge + 0.3)}>
-        {`cobra ${percent(rate)} ao ano`}
+        {`Cobra ${percent(rate)} ao ano`}
       </ScenePill>
 
       {/* O dinheiro que está no banco */}

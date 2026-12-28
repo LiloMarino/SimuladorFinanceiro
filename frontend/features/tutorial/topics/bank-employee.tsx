@@ -69,13 +69,13 @@ function Scene({ beat }: { beat: number }) {
           {displayNumber(example.treasuryHigh - example.treasuryLow)} ponto
         </Figure.Seal>
         <Figure.Seal show={now.seal === 3} variant="label">
-          teto de 1 salário: {displayMoneyWhole(example.highIncome)} por {BANK_EMPLOYEE.years} anos
+          Teto de 1 salário: {displayMoneyWhole(example.highIncome)} por {BANK_EMPLOYEE.years} anos
         </Figure.Seal>
         <Figure.Seal show={now.seal === 4} variant="success">
           +{displayMoneyWhole(example.extra)} no CDB da casa
         </Figure.Seal>
         <Figure.Seal show={now.seal === 5} variant="destructive">
-          renda −{displayMoneyWhole(example.gain)} por mês
+          Renda −{displayMoneyWhole(example.gain)} por mês
         </Figure.Seal>
       </div>
 

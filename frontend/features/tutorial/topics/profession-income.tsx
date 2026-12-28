@@ -93,7 +93,7 @@ function Scene({ beat }: { beat: number }) {
             {extraTax * 100}% da renda, todo mês
           </Figure.Seal>
           <Figure.Seal show={now.seal === 4} variant="label">
-            compra o mesmo que no 1º ano
+            Compra o mesmo que no 1º ano
           </Figure.Seal>
         </div>
       </div>

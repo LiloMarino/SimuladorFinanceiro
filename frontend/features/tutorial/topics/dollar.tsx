@@ -49,13 +49,13 @@ function Scene({ beat }: { beat: number }) {
       <div ref={setBox} className="relative min-h-0 flex-1">
         {width > 0 && <Chart width={width} height={height} month={month} force={force} />}
         <Figure.Seal show={now.seal === 1} variant="destructive" className="absolute top-1 left-14">
-          <TrendingUp />o risco empurra: {signedMoney(RISK.price - EXCHANGE.price)}
+          <TrendingUp />O risco empurra: {signedMoney(RISK.price - EXCHANGE.price)}
         </Figure.Seal>
         <Figure.Seal show={now.seal === 2} variant="info" className="absolute top-1 left-14">
-          <TrendingDown />o juro real puxa: {signedMoney(REAL.price - RISK.price)}
+          <TrendingDown />O juro real puxa: {signedMoney(REAL.price - RISK.price)}
         </Figure.Seal>
         <Figure.Seal show={now.seal === 3} variant="warning" className="absolute top-1 left-14">
-          um ano depois, o dólar caro chega às compras
+          Um ano depois, o dólar caro chega às compras
         </Figure.Seal>
       </div>
       <Figure.Readout

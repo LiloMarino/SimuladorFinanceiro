@@ -302,7 +302,7 @@ function Construction({ t, scale }: { t: number; scale: ChartScale }) {
         />
       ))}
       <Plate x={X(WINDOW / 2)} y={Y(29.5)} scale={overshoot(t, AT.mean + 0.6)}>
-        {`média ${displayMoney(MEAN)}`}
+        {`Média ${displayMoney(MEAN)}`}
       </Plate>
       {ruler > 0 ? (
         <path
@@ -356,7 +356,7 @@ function Edge({
 
   return (
     <Plate x={scale.X(day) + dx} y={scale.Y(price) + dy} anchor={dx < 0 ? "end" : "start"}>
-      {`faixa ${displayMoney(values[day - 1]!)}`}
+      {`Faixa ${displayMoney(values[day - 1]!)}`}
     </Plate>
   );
 }

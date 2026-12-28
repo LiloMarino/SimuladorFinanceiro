@@ -324,7 +324,7 @@ function Redemption({
             anchor="start"
             opacity={settle(t, AT.back + 1.4, 0.3) * (1 - settle(t, AT.ir - 0.2, 0.3))}
           >
-            {`sobram ${displayMoney(EARLY_LEFT)}`}
+            {`Sobram ${displayMoney(EARLY_LEFT)}`}
           </ScenePill>
           <ScenePill
             x={pill}

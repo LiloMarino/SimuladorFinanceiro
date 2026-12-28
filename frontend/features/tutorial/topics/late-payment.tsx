@@ -135,7 +135,7 @@ function Scene({ beat }: { beat: number }) {
                 <>
                   <Note show variant="destructive">
                     <Wallet />
-                    caixa R$ 0 e nada de renda fixa para vender: atrasou
+                    Caixa R$ 0 e nada de renda fixa para vender: atrasou
                   </Note>
                   <Note show={now.badge === "fee"} variant="warning">
                     +{displayMoneyWhole(FEE)} de multa, uma vez só
@@ -155,17 +155,17 @@ function Scene({ beat }: { beat: number }) {
               )}
               {comparing && (
                 <Note show variant="info">
-                  só existe com Vida e profissão
+                  Só existe com Vida e profissão
                 </Note>
               )}
               {now.badge === "compound" && (
                 <Note show variant="destructive">
-                  <TrendingUp />o juro de cada pregão também paga juro
+                  <TrendingUp />O juro de cada pregão também paga juro
                 </Note>
               )}
               {now.badge === "times" && (
                 <Note show variant="destructive">
-                  em {days} dias, 5 vezes o custo do atraso
+                  Em {days} dias, 5 vezes o custo do atraso
                 </Note>
               )}
             </div>

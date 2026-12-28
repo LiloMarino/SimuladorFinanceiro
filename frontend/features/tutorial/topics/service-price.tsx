@@ -249,7 +249,7 @@ function Market({ t, width: W, height: H }: { t: number; width: number; height: 
       <Figure.Pin show={t >= b[3]! + 4.2} {...sumAt(W - 2, sumY - 3)} anchor="-translate-x-full -translate-y-1/2">
         <Badge variant="destructive" size="chip">
           <TrendingDown />
-          {`renda +${displayPercent(example.incomeGrowth, 0)} · preços +${displayPercent(example.priceGrowth, 0)}`}
+          {`Renda +${displayPercent(example.incomeGrowth, 0)} · preços +${displayPercent(example.priceGrowth, 0)}`}
         </Badge>
       </Figure.Pin>
     </>

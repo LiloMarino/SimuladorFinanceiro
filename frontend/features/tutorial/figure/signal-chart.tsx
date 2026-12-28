@@ -207,7 +207,7 @@ export function TradeCall({
         scale={clamp(size, 0, 1.1)}
         stroke="stroke-foreground"
       >
-        {`${side === "buy" ? "compra" : "venda"} ${displayMoney(price)}`}
+        {`${side === "buy" ? "Compra" : "Venda"} ${displayMoney(price)}`}
       </Plate>
     </g>
   );

@@ -191,7 +191,7 @@ function Floors({ t, width, height }: ChartProps) {
         size={13}
         opacity={settle(t, AT.late + 0.4)}
       >
-        {`cota a ${PRICE_AT_CONTRIBUTION}`}
+        {`Cota a ${PRICE_AT_CONTRIBUTION}`}
       </ScenePill>
       <ScenePill
         x={contribution - 14}

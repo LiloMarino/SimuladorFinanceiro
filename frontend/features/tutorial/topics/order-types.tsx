@@ -308,7 +308,7 @@ function Book({ t, width, height }: { t: number; width: number; height: number }
           tone={done ? "good" : missed ? "bad" : "info"}
           scale={t >= AT.enter ? kick(t, AT.never, AT.fill + 1.2) : 0}
         >
-          {done ? `executou a ${displayMoney(limitPrice)}` : missed ? "nunca executou" : "esperando"}
+          {done ? `Executou a ${displayMoney(limitPrice)}` : missed ? "Nunca executou" : "Esperando"}
         </ScenePill>
       ) : (
         <>
@@ -336,7 +336,7 @@ function Book({ t, width, height }: { t: number; width: number; height: number }
             </g>
           </g>
           <ScenePill x={squaresX + size + gap / 2 - 2} y={centerOf("s1")} tone="bad" scale={overshoot(t, AT.out1)}>
-            acabou
+            Acabou
           </ScenePill>
         </>
       )}
@@ -370,7 +370,7 @@ function Book({ t, width, height }: { t: number; width: number; height: number }
           size={12}
           scale={overshoot(t, AT.same)}
         >
-          chegou antes
+          Chegou antes
         </ScenePill>
       )}
 
@@ -381,7 +381,7 @@ function Book({ t, width, height }: { t: number; width: number; height: number }
 
       {t >= AT.rise1 && t < AT.back && (
         <ScenePill x={panel} y={212} tone="dark" anchor="start" scale={kick(t, AT.rise2) * settle(t, AT.rise1)}>
-          {`a ação vale ${displayMoney(t >= AT.rise2 ? queues.v1.price : queues.q1.price)}`}
+          {`A ação vale ${displayMoney(t >= AT.rise2 ? queues.v1.price : queues.q1.price)}`}
         </ScenePill>
       )}
     </g>
@@ -401,7 +401,7 @@ function Spread({ t, x, sell, buy }: { t: number; x: number; sell: number; buy: 
         className="stroke-foreground"
       />
       <ScenePill x={x + 18} y={(sell + buy) / 2} tone="dark" anchor="start" scale={overshoot(t, at)}>
-        {`diferença ${displayMoney(spread)}`}
+        {`Diferença ${displayMoney(spread)}`}
       </ScenePill>
       <SvgText kind="title" x={x + 18} y={sell + 4} opacity={settle(t, -OPEN.duration + OPEN.cost)}>
         {`compra: paga ${displayMoney(queues.s1.price)}`}
@@ -429,12 +429,12 @@ function Sellers({ t, x, centerOf }: { t: number; x: number; centerOf: (id: Queu
           anchor="start"
           opacity={settle(t, at - 0.8, 0.3)}
         >
-          {`vendem ${queues[id].lots * lot}`}
+          {`Vendem ${queues[id].lots * lot}`}
         </ScenePill>
       )}
       {t >= AT.first && t < AT.fill - 0.7 && (
         <ScenePill x={x} y={centerOf("mine")} tone="info" anchor="start" scale={overshoot(t, AT.first)}>
-          a próxima da fila
+          A próxima da fila
         </ScenePill>
       )}
     </>
@@ -449,10 +449,10 @@ const FINALE = [
       {
         lots: TICKET_LOTS,
         text: `comprou a ${displayMoney(market.average)}`,
-        verdict: `ganha ${displayMoneyWhole(riseGain)}`,
+        verdict: `Ganha ${displayMoneyWhole(riseGain)}`,
         tone: "good",
       },
-      { lots: 0, text: "não executou", verdict: "ficou sem as ações", tone: "bad" },
+      { lots: 0, text: "não executou", verdict: "Ficou sem as ações", tone: "bad" },
     ],
   },
   {
@@ -462,13 +462,13 @@ const FINALE = [
       {
         lots: TICKET_LOTS,
         text: `comprou a ${displayMoney(market.average)}`,
-        verdict: `pagou ${displayMoneyWhole(saving)} a mais`,
+        verdict: `Pagou ${displayMoneyWhole(saving)} a mais`,
         tone: "bad",
       },
       {
         lots: TICKET_LOTS,
         text: `comprou a ${displayMoney(limitPrice)}`,
-        verdict: "garantiu o preço",
+        verdict: "Garantiu o preço",
         tone: "good",
       },
     ],

@@ -156,7 +156,7 @@ const SCRIPT: OptionScript = {
       runFor: 3,
       path: OPTION_PATHS.between,
       range: CALL_RANGE,
-      expires: { at: MISS + 4.4, text: "a call vence sem valor" },
+      expires: { at: MISS + 4.4, text: "A call vence sem valor" },
     },
     {
       at: FALL,
@@ -181,7 +181,7 @@ const SCRIPT: OptionScript = {
       runFor: 3,
       path: OPTION_PATHS.between,
       range: PUT_RANGE,
-      expires: { at: MIDDLE + 4.4, text: "a put vence sem valor" },
+      expires: { at: MIDDLE + 4.4, text: "A put vence sem valor" },
     },
   ],
   sums: [

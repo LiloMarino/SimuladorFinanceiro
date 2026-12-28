@@ -62,7 +62,8 @@ export function DateChip({ children }: { children: ReactNode }) {
   return (
     <Badge variant="inverse" size="chip" numeric>
       <CalendarDays />
-      {children}
+      {/* A data abre com maiúscula, venha do mês abreviado ou do dia da semana */}
+      <span className="inline-block first-letter:uppercase">{children}</span>
     </Badge>
   );
 }
@@ -72,7 +73,7 @@ export function MonthChip({ month }: { month: MotionValue<number> }) {
   return (
     <Badge variant="secondary" size="chip" numeric>
       <CalendarDays />
-      <Live of={[month]} format={(value) => `mês ${Math.round(value)}`} />
+      <Live of={[month]} format={(value) => `Mês ${Math.round(value)}`} />
     </Badge>
   );
 }

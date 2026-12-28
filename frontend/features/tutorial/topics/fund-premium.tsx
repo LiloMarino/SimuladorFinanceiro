@@ -235,10 +235,10 @@ function Lines({ t, scale }: { t: number; scale: PriceScale }) {
       <SceneDot x={scale.x(day)} y={scale.y(valueAtIndex(price, day))} r={5.5} className="fill-split" />
 
       <Gap t={t} scale={scale} session={bought} value={high} at={AT.gapA} tone="bad" lift={-20}>
-        {`ágio de ${PREMIUM}`}
+        {`Ágio de ${PREMIUM}`}
       </Gap>
       <Gap t={t} scale={scale} session={cheap} value={low} at={AT.gapB} tone="good" lift={20}>
-        {`deságio de ${DISCOUNT}`}
+        {`Deságio de ${DISCOUNT}`}
       </Gap>
       <ScenePill
         x={scale.x(returned) + 8}

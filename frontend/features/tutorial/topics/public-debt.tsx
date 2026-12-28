@@ -167,10 +167,10 @@ function Scene({ beat }: { beat: number }) {
           <Chart width={width} height={height} years={years} premiums={now.premiums} flight={flight} landed={landed} />
         )}
         <Figure.Seal show={now.seal === 1} variant="destructive" className="absolute top-5 left-10">
-          o que falta entra na dívida
+          O que falta entra na dívida
         </Figure.Seal>
         <Figure.Seal show={now.seal === 2} variant="destructive" className="absolute top-5 left-10">
-          prêmio: o juro a mais que o mercado cobra do governo
+          Prêmio: o juro a mais que o mercado cobra do governo
         </Figure.Seal>
       </div>
     </div>
@@ -295,7 +295,7 @@ function Chart({
           style={{ left: from.x + (to.x - from.x) * flight, top: from.y + (to.y - from.y) * flight }}
         >
           <Figure.Seal show variant="destructive">
-            prêmio +{displayNumber(END, 1)}
+            Prêmio +{displayNumber(END, 1)}
           </Figure.Seal>
         </div>
       )}

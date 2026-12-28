@@ -77,7 +77,7 @@ function Scene({ beat }: { beat: number }) {
           {displayMoneyWhole(example.discounted)} perdidos no desconto
         </Figure.Seal>
         <Figure.Seal show={now.seal === 4} variant="destructive">
-          capital {signedMoney(-example.lost)}
+          Capital {signedMoney(-example.lost)}
         </Figure.Seal>
       </div>
 

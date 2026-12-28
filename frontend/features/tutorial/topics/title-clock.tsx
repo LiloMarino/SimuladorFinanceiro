@@ -275,7 +275,7 @@ export function TitleClock({ days, view }: { days: number; view: "days" | "year"
           <Badge variant="outline" className="ml-auto">
             <Calendar className="size-3.5" />
             <b className="font-mono font-semibold">{dateOf(clock.date)}</b>
-            <span>{days === 0 ? "aplicou" : `${days} ${days === 1 ? "dia" : "dias"}`}</span>
+            <span>{days === 0 ? "Aplicou" : `${days} ${days === 1 ? "dia" : "dias"}`}</span>
           </Badge>
         </div>
 

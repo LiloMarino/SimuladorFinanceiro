@@ -75,13 +75,13 @@ function Scene({ beat }: { beat: number }) {
       </div>
       <div className="grid min-h-6.5 justify-items-end *:[grid-area:1/1]">
         <Figure.Seal show={now.seal === 1} variant="info">
-          sua parte: {displayMoneyWhole(example.quiet.share)}
+          Sua parte: {displayMoneyWhole(example.quiet.share)}
         </Figure.Seal>
         <Figure.Seal show={now.seal === 2} variant="warning">
-          teto: {displayMoneyWhole(example.busy.cut)} ficam com a corretora
+          Teto: {displayMoneyWhole(example.busy.cut)} ficam com a corretora
         </Figure.Seal>
         <Figure.Seal show={now.seal === 3} variant="success">
-          tocou {displayMoneyWhole(report.target)}: acertou
+          Tocou {displayMoneyWhole(report.target)}: acertou
         </Figure.Seal>
         <Figure.Seal show={now.seal === 4} variant="info">
           {displayPercent(example.hitRate, 0)} de acerto em {score.decided}

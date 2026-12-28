@@ -154,7 +154,7 @@ function Scene({ beat }: { beat: number }) {
           </Figure.Pin>
           <Figure.Pin show={merged} left={100} top={py(AVERAGE - 1.2)} anchor="-translate-x-full -translate-y-1/2">
             <Badge variant="default" size="sm" numeric>
-              médio {displayMoney(AVERAGE)}
+              Médio {displayMoney(AVERAGE)}
             </Badge>
           </Figure.Pin>
 
@@ -171,7 +171,7 @@ function Scene({ beat }: { beat: number }) {
             anchor="-translate-x-full -translate-y-1/2"
           >
             <Badge variant="success" size="sm" numeric>
-              venda {displayMoney(AVERAGE_SALE)}
+              Venda {displayMoney(AVERAGE_SALE)}
             </Badge>
           </Figure.Pin>
           <Figure.Pin show={now.gain > 0} left={0} top={py(AVERAGE_SALE + 1.3)} anchor="-translate-y-1/2">

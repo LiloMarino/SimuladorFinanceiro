@@ -338,7 +338,7 @@ function Receipt({ t, width: W, height: H, top }: { t: number; width: number; he
             opacity={settle(t, 2.2, 0.4)}
             scale={done}
           >
-            {`médio ${displayNumber(average, 2)}`}
+            {`Médio ${displayNumber(average, 2)}`}
           </Plate>
         </>
       ) : null}
@@ -543,7 +543,7 @@ function Sessions({
           opacity={settle(t, SECOND_PUSH, 0.4)}
           scale={kick(t, SECOND_PUSH)}
         >
-          a 2ª compra empurra de novo
+          A 2ª compra empurra de novo
         </Plate>
       ) : null}
       <Plate
@@ -552,7 +552,7 @@ function Sessions({
         stroke="stroke-input"
         opacity={settle(t, SHIFT.to + 0.8, 0.4) * (1 - settle(t, 10.4, 0.3))}
       >
-        {`e some sozinho em ${sessions} pregões`}
+        {`E some sozinho em ${sessions} pregões`}
       </Plate>
       {day > sessions - 0.5 ? (
         <Plate

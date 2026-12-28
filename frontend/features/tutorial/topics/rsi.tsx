@@ -391,7 +391,7 @@ function Story({ t, width, height }: { t: number; width: number; height: number 
         <g opacity={dip}>
           <circle cx={price.X(BOTTOM)} cy={price.Y(close(BOTTOM))} r={4} className="fill-foreground" />
           <Plate x={price.X(BOTTOM) + 6} y={price.Y(close(BOTTOM)) + 2} anchor="start">
-            ainda caiu um pouco
+            Ainda caiu um pouco
           </Plate>
         </g>
       ) : null}

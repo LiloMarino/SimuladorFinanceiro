@@ -30,10 +30,10 @@ function Scene({ beat }: { beat: number }) {
   const safe = slack >= 0;
   const stamp =
     total > quotas
-      ? "sem controle, e você não vendeu nada"
+      ? "Sem controle, e você não vendeu nada"
       : safe
-        ? "ninguém tira você da gestão"
-        : "mais uma cota vendida e o controle acaba";
+        ? "Ninguém tira você da gestão"
+        : "Mais uma cota vendida e o controle acaba";
 
   return (
     <>

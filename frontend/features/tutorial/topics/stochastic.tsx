@@ -335,8 +335,8 @@ function Range({ t, price, end, opacity }: { t: number; price: ChartScale; end: 
       {ends > 0 ? (
         <g opacity={ends}>
           {[
-            { mark: "100", text: `máxima ${displayMoney(high)}`, y: top - 4 },
-            { mark: "0", text: `mínima ${displayMoney(low)}`, y: bottom + 18 },
+            { mark: "100", text: `Máxima ${displayMoney(high)}`, y: top - 4 },
+            { mark: "0", text: `Mínima ${displayMoney(low)}`, y: bottom + 18 },
           ].map((edge) => (
             <g key={edge.mark}>
               <Plate x={left} y={edge.y} anchor="start" tone="ink">
@@ -374,7 +374,7 @@ function Division({ t, price }: { t: number; price: ChartScale }) {
       />
       <line x1={x} x2={x} y1={floor} y2={lerp(floor, close, grown)} className="stroke-primary" strokeWidth={5} />
       <Plate x={price.X(BUY) - 10} y={close + 6} anchor="end" scale={overshoot(t, AT.close)}>
-        {`fechou ${displayMoney(HIT.buy.price)}`}
+        {`Fechou ${displayMoney(HIT.buy.price)}`}
       </Plate>
       <Plate x={x + 8} y={(floor + close) / 2 + 6} anchor="start" scale={overshoot(t, AT.close + 0.4)}>
         {displayMoney(ABOVE)}
@@ -386,7 +386,7 @@ function Division({ t, price }: { t: number; price: ChartScale }) {
         {`${displayNumber(ABOVE)} ÷ ${displayNumber(SPAN)} = ${HEIGHT}%`}
       </Plate>
       <Plate x={price.X(BUY) - 10} y={close + 28} anchor="end" tone="primary" scale={overshoot(t, AT.height)}>
-        {`altura ${HEIGHT}`}
+        {`Altura ${HEIGHT}`}
       </Plate>
     </g>
   );

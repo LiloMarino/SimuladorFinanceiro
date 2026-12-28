@@ -168,7 +168,7 @@ function Contract({ t, width, height }: PartProps) {
       <Block x={0} y={top} width={locked * slice} height={bar} radius={6} className="fill-primary" />
       <g opacity={settle(t, AT.guarantee + 0.6)}>
         <ScenePill x={(locked + width) / 2} y={top + bar / 2} tone="plain" size={13}>
-          você não paga esta parte
+          Você não paga esta parte
         </ScenePill>
       </g>
 
@@ -505,7 +505,7 @@ function Wager({ t, width, height }: PartProps) {
         {`${signedNumber((change / FUTURE_GUARANTEE) * 100, 0)}%`}
       </Bounce>
       <ScenePill x={end} y={13} anchor="end" tone={sold ? "dark" : "info"} scale={kick(t, AT.sell + 2.2)}>
-        {sold ? "você vendeu" : "você comprou"}
+        {sold ? "Você vendeu" : "Você comprou"}
       </ScenePill>
     </g>
   );
@@ -551,7 +551,7 @@ function Seesaw({ t, width, height }: PartProps) {
       {/* O índice e o total */}
       <g opacity={moving}>
         <ScenePill x={center} y={20} tone={move < 0 ? "bad" : "good"} size={14}>
-          {`índice ${signedNumber(move * 100, 0)}%`}
+          {`Índice ${signedNumber(move * 100, 0)}%`}
         </ScenePill>
       </g>
       <g opacity={settle(t, AT.fall + 2.2)}>

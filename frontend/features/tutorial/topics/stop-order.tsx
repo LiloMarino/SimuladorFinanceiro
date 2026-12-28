@@ -179,7 +179,7 @@ function Scene({ beat }: { beat: number }) {
           </Figure.Pin>
           <Figure.Pin show={now.low} left={px(LOW_DAY)} top={py(17.2)} anchor="-translate-x-1/3 -translate-y-1/2">
             <Badge variant="outline" size="sm">
-              mínima {displayMoney(STOP_CANDLES[LOW_DAY][2])}: segue esperando
+              Mínima {displayMoney(STOP_CANDLES[LOW_DAY][2])}: segue esperando
             </Badge>
           </Figure.Pin>
 
@@ -195,13 +195,13 @@ function Scene({ beat }: { beat: number }) {
           </Figure.Pin>
           <Figure.Pin show={now.touched && !now.sold} left={px(7)} top={py(16.8)} anchor="-translate-x-2/3">
             <Badge variant="warning" size="sm">
-              tocou {displayMoney(TRIGGER)}: venda a mercado
+              Tocou {displayMoney(TRIGGER)}: venda a mercado
             </Badge>
           </Figure.Pin>
           <Figure.Dot show={now.sold} left={px(STOP_TRIGGER_DAY)} top={py(TRIGGER)} tone="destructive" />
           <Figure.Pin show={now.sold && now.ghost === 0} left={px(7)} top={py(16.8)} anchor="-translate-x-2/3">
             <Badge variant="destructive" size="sm">
-              vendeu a {displayMoney(TRIGGER)} · −{displayMoneyWhole(-result(TRIGGER))}
+              Vendeu a {displayMoney(TRIGGER)} · −{displayMoneyWhole(-result(TRIGGER))}
             </Badge>
           </Figure.Pin>
           <Figure.Pin show={now.sold && now.ghost > 0} left={px(7)} top={py(17.2)} anchor="-translate-x-full">
@@ -209,7 +209,7 @@ function Scene({ beat }: { beat: number }) {
           </Figure.Pin>
           <Figure.Pin show={now.saved} left={px(3)} top={py(15.4)}>
             <Badge variant="success" size="sm">
-              o gatilho poupou {displayMoneyWhole(result(TRIGGER) - result(FLOOR))}
+              O gatilho poupou {displayMoneyWhole(result(TRIGGER) - result(FLOOR))}
             </Badge>
           </Figure.Pin>
         </div>

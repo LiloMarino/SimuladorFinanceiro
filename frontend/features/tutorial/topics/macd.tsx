@@ -257,7 +257,7 @@ function Story({ t, width, height }: { t: number; width: number; height: number 
             <g opacity={settle(t, AT.sell + 0.8)}>
               <circle cx={price.X(PEAK)} cy={price.Y(close(PEAK))} r={4} className="fill-foreground" />
               <Plate x={price.X(PEAK)} y={price.Y(close(PEAK)) - 8}>
-                {`topo ${displayMoney(close(PEAK))}`}
+                {`Topo ${displayMoney(close(PEAK))}`}
               </Plate>
             </g>
           ) : null}
@@ -399,7 +399,7 @@ function Distance({ t, price, panel }: { t: number; price: ChartScale; panel: Ch
             strokeWidth={1.8}
           />
           <Plate x={x + 12} y={(above + below) / 2 + 22} anchor="start" scale={overshoot(t, AT.bracket + 0.5)}>
-            {`distância: ${amount(-gap)}`}
+            {`Distância: ${amount(-gap)}`}
           </Plate>
           {fall > 0 ? (
             <>

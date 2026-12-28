@@ -435,8 +435,8 @@ const BANKS: readonly [Cushioned, Cushioned] = [
     bank: thick,
     shown: AT.mattress,
     hits: [AT.thickFirst + 0.6, AT.thickSecond + 0.4],
-    states: [[AT.thickFirst + 1.6, "segue emprestando", "good"]],
-    verdict: "aguentou os dois calotes",
+    states: [[AT.thickFirst + 1.6, "Segue emprestando", "good"]],
+    verdict: "Aguentou os dois calotes",
     verdictTone: "good",
   },
   {
@@ -445,10 +445,10 @@ const BANKS: readonly [Cushioned, Cushioned] = [
     shown: AT.thin + 0.4,
     hits: [AT.thinFirst + 0.5, AT.thinSecond + 0.4],
     states: [
-      [AT.thinFirst + 1.8, "parou de emprestar", "bad"],
-      [AT.thinSecond + 1.6, "o Banco Central intervém", "bad"],
+      [AT.thinFirst + 1.8, "Parou de emprestar", "bad"],
+      [AT.thinSecond + 1.6, "O Banco Central intervém", "bad"],
     ],
-    verdict: "parou no primeiro calote",
+    verdict: "Parou no primeiro calote",
     verdictTone: "bad",
   },
 ];
@@ -506,7 +506,7 @@ function Mattresses({ t, width, height }: SizeProps) {
             ) : null}
             {t >= AT.gain ? (
               <ScenePill x={center} y={68} tone="good" scale={overshoot(t, AT.gain + 0.2 + position * 1.6)}>
-                {`rende R$ ${plain(bank.perHundred)} por R$ 100`}
+                {`Rende R$ ${plain(bank.perHundred)} por R$ 100`}
               </ScenePill>
             ) : null}
 

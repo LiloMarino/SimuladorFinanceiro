@@ -266,7 +266,7 @@ function SinglePile({ t, step, width: W, height: H }: { t: number; step: number;
             className="stroke-foreground stroke-[1.5px]"
           />
           <Plate x={column(example.named)} y={peak + 8} tone="ink" scale={kick(t, landedAt(0))}>
-            {`futuro 1: ${thousands(example.ranked[example.named]!.value)}`}
+            {`Futuro 1: ${thousands(example.ranked[example.named]!.value)}`}
           </Plate>
         </g>
       ) : null}
@@ -279,7 +279,7 @@ function SinglePile({ t, step, width: W, height: H }: { t: number; step: number;
             {
               i: 0,
               y: peak - 66,
-              label: `o pior: ${thousands(example.worst)}`,
+              label: `O pior: ${thousands(example.worst)}`,
               tone: "danger",
               stroke: "stroke-destructive",
               at: MARKS[0],
@@ -295,7 +295,7 @@ function SinglePile({ t, step, width: W, height: H }: { t: number; step: number;
             {
               i: FUTURES / 2 - 1,
               y: peak - 10,
-              label: `metade: até ${thousands(example.median)}`,
+              label: `Metade: até ${thousands(example.median)}`,
               tone: "primary",
               stroke: "stroke-primary",
               at: MARKS[2],
@@ -385,7 +385,7 @@ function Count({ t, width: W, X, peak }: { t: number; width: number; X: (value: 
       <g opacity={settle(t, READ + 0.4, 0.4)}>
         <path d={`M${from},${range + 5}v-6H${to}v6`} className="fill-none stroke-foreground stroke-[1.5px]" />
         <Plate x={(from + to) / 2} y={range - 8} stroke="stroke-input">
-          {`o CDI terminou entre ${example.cdiLow} e ${example.cdiHigh} mil`}
+          {`O CDI terminou entre ${example.cdiLow} e ${example.cdiHigh} mil`}
         </Plate>
       </g>
     </>
@@ -498,7 +498,7 @@ function Repeats({ t, width: W, height: H }: { t: number; width: number; height:
               opacity={settle(t, say, 0.4)}
               scale={kick(t, say + 0.3) * kick(t, END)}
             >
-              {`mudou ${Math.abs(second - first)}: ${verdict.phrase}`}
+              {`Mudou ${Math.abs(second - first)}: ${verdict.phrase}`}
             </Plate>
 
             {/* A chuva: o monte da primeira rodada sai antes de a segunda cair */}

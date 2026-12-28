@@ -156,7 +156,7 @@ function Street({ t, width: W, height: H }: { t: number; width: number; height: 
           const label = !house.last ? house.contract : relet ? example.newRent : house.contract * (1 - emptied);
           const note = empty
             ? {
-                text: "vago",
+                text: "Vago",
                 at: vacant + 0.4,
                 opacity: emptied,
                 color: "fill-destructive",
@@ -164,7 +164,7 @@ function Street({ t, width: W, height: H }: { t: number; width: number; height: 
               }
             : house.last && relet
               ? {
-                  text: "alugado de novo",
+                  text: "Alugado de novo",
                   at: rented + 0.6,
                   opacity: signed,
                   color: "fill-primary",
@@ -172,7 +172,7 @@ function Street({ t, width: W, height: H }: { t: number; width: number; height: 
                 }
               : t >= igpm && t < b[2]!
                 ? {
-                    text: `contrato +${displayPercent(RENTAL.igpm, 0)}`,
+                    text: `Contrato +${displayPercent(RENTAL.igpm, 0)}`,
                     at: igpm + 0.3,
                     opacity: raise,
                     color: "fill-success",
@@ -291,7 +291,7 @@ function Street({ t, width: W, height: H }: { t: number; width: number; height: 
                 className="fill-destructive"
                 stroke="stroke-destructive"
               >
-                {`faltam ${sceneMoney(third.contract)}`}
+                {`Faltam ${sceneMoney(third.contract)}`}
               </Plate>
             ) : null}
           </>
@@ -354,13 +354,13 @@ function Street({ t, width: W, height: H }: { t: number; width: number; height: 
       <Figure.Pin show={t >= vacant + 1.1 && t < b[3]!} left={50} top={((PH + 20) / H) * 100}>
         <Badge variant="destructive" size="chip">
           <TriangleAlert />
-          {`chance de vagar no mês: ${Math.round(example.badVacancy * 100)} em cada 100`}
+          {`Chance de vagar no mês: ${Math.round(example.badVacancy * 100)} em cada 100`}
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= rented + 0.8} left={50} top={((PH + 20) / H) * 100}>
         <Badge variant="info" size="chip">
           <RotateCcw />
-          contrato novo segue o valor de hoje
+          Contrato novo segue o valor de hoje
         </Badge>
       </Figure.Pin>
     </>

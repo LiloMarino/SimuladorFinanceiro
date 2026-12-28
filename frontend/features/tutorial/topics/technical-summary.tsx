@@ -232,7 +232,7 @@ function Chart({ t, width, height }: { t: number; width: number; height: number 
       />
       {wrong && t >= AT.missed + 2.8 ? (
         <Plate x={scale.X(40)} y={scale.box.top + 20} tone="ink" scale={overshoot(t, AT.missed + 2.8)}>
-          {`ficou de fora: ${signedChange(missed.change)}`}
+          {`Ficou de fora: ${signedChange(missed.change)}`}
         </Plate>
       ) : null}
     </g>

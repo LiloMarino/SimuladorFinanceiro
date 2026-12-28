@@ -203,7 +203,7 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
               stroke="stroke-success/30"
               scale={kick(t, b[1]! + 0.5)}
             >
-              {`sobra ${displayMoneyWhole(round(income - bill + extra))}`}
+              {`Sobra ${displayMoneyWhole(round(income - bill + extra))}`}
             </Plate>
           </g>
         ) : null}
@@ -331,7 +331,7 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
         ) : null}
 
         <Coin t={t} at={at.deposit} from={[jarMiddle, 8]} to={jar} duration={0.9} className="fill-success">
-          {`governo +${displayMoneyWhole(example.deposit)}`}
+          {`Governo +${displayMoneyWhole(example.deposit)}`}
         </Coin>
         <Coin t={t} at={at.open + 0.3} from={jar} to={cash} duration={1} className="fill-success">
           {`+${displayMoneyWhole(example.saved)}`}
@@ -341,7 +341,7 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
         </Coin>
         {received ? (
           <Plate x={8} y={top - 30} anchor="start" className="fill-success" stroke="stroke-success/30">
-            {`no caixa ${displayMoneyWhole(received)}`}
+            {`No caixa ${displayMoneyWhole(received)}`}
           </Plate>
         ) : null}
       </svg>
@@ -349,7 +349,7 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
       <Figure.Pin show={t >= b[0]! + 2.4 && t <= b[1]!} {...sealAt}>
         <Badge variant="info" size="chip">
           <Store />
-          tarifa social: na vida real, o desconto na conta de luz
+          Tarifa social: na vida real, o desconto na conta de luz
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= b[1]! + 0.6 && t < at.deposit + 0.7} {...sealAt}>
@@ -359,17 +359,17 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
       </Figure.Pin>
       <Figure.Pin show={t >= at.deposit + 0.7 && t < at.yield} {...sealAt}>
         <Badge variant="info" size="chip">
-          dinheiro do governo: seu caixa não muda
+          Dinheiro do governo: seu caixa não muda
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= at.yield && t < at.capped + 0.6} {...sealAt}>
         <Badge variant="info" size="chip">
-          {`com o rendimento, ${displayPercent(WELFARE.depositRate, 0)} dariam ${displayMoneyWhole(example.yieldShare)}`}
+          {`Com o rendimento, ${displayPercent(WELFARE.depositRate, 0)} dariam ${displayMoneyWhole(example.yieldShare)}`}
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= at.capped + 0.6 && t <= b[2]!} {...sealAt}>
         <Badge variant="warning" size="chip">
-          {`o teto segura: ${displayMoneyWhole(example.yieldDeposit)}, ${displayPercent(WELFARE.depositCap, 0)} da renda`}
+          {`O teto segura: ${displayMoneyWhole(example.yieldDeposit)}, ${displayPercent(WELFARE.depositCap, 0)} da renda`}
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= at.open + 0.5 && t < at.red} {...sealAt}>
@@ -386,7 +386,7 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
       </Figure.Pin>
       <Figure.Pin show={t >= at.done + 0.9} {...sealAt}>
         <Badge variant="label" size="chip">
-          {`sobra ${displayMoneyWhole(example.salaryLeft)}, e o salário cresce com o PIB`}
+          {`Sobra ${displayMoneyWhole(example.salaryLeft)}, e o salário cresce com o PIB`}
         </Badge>
       </Figure.Pin>
     </>

@@ -96,13 +96,13 @@ function Scene({ beat }: { beat: number }) {
           +{displayMoneyWhole(example.step)} por mês, por {fullAt} meses
         </Figure.Seal>
         <Figure.Seal show={now.seal === 2} variant="destructive">
-          meio salário e volta a {displayNumber(entry)}×
+          Meio salário e volta a {displayNumber(entry)}×
         </Figure.Seal>
         <Figure.Seal show={now.seal === 3} variant="info">
           {example.payback} meses para a troca se pagar
         </Figure.Seal>
         <Figure.Seal show={now.seal === 4} variant="success">
-          volta direto em {displayNumber(1)}×
+          Volta direto em {displayNumber(1)}×
         </Figure.Seal>
         <Figure.Seal show={now.seal === 5} variant="destructive">
           {study.months} meses de estudo: −{displayMoneyWhole(example.studyLoss)}

@@ -74,7 +74,7 @@ const WAYS = [
     who: "A chamada decide",
     stroke: "stroke-warning",
     ink: "fill-warning",
-    close: { ...TRIO_EXITS.margin, call: AT.marginCall, out: AT.marginOut, move: CALL_MOVE.margin, done: "vendida" },
+    close: { ...TRIO_EXITS.margin, call: AT.marginCall, out: AT.marginOut, move: CALL_MOVE.margin, done: "Vendida" },
   },
   {
     key: "short",
@@ -85,7 +85,7 @@ const WAYS = [
     who: "A chamada decide",
     stroke: "stroke-split",
     ink: "fill-split",
-    close: { ...TRIO_EXITS.short, call: AT.shortCall, out: AT.shortOut, move: CALL_MOVE.short, done: "recomprada" },
+    close: { ...TRIO_EXITS.short, call: AT.shortCall, out: AT.shortOut, move: CALL_MOVE.short, done: "Recomprada" },
   },
 ] as const;
 
@@ -295,7 +295,7 @@ function Lanes({ t, width, height }: { t: number; width: number; height: number 
                   tone={out ? "dark" : "bad"}
                   scale={overshoot(t, out ? close.out + 0.3 : close.call)}
                 >
-                  {out ? close.done : "chamada"}
+                  {out ? close.done : "Chamada"}
                 </ScenePill>
               )
             )}

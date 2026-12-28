@@ -228,7 +228,7 @@ function Chart({ t, width, height }: { t: number; width: number; height: number 
                       anchor="end"
                       scale={overshoot(t, run.soldAt)}
                     >
-                      {`vendeu a ${displayMoney(sale)}`}
+                      {`Vendeu a ${displayMoney(sale)}`}
                     </ScenePill>
                   )}
                 </g>
@@ -365,7 +365,7 @@ function Opening({ t, scale }: { t: number; scale: PriceScale }) {
         size={15}
         scale={overshoot(t, AT.lose)}
       >
-        {`perto de −${displayMoneyWhole(LOSS)}`}
+        {`Perto de −${displayMoneyWhole(LOSS)}`}
       </ScenePill>
     </g>
   );

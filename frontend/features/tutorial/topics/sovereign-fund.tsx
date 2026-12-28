@@ -168,7 +168,7 @@ function Scene({ beat }: { beat: number }) {
           dim={stage < 3}
         />
         <Figure.Seal show={now.seal && depositing} variant="destructive" className="absolute top-[65%] left-[22%]">
-          o dinheiro da venda não entra no fundo
+          O dinheiro da venda não entra no fundo
         </Figure.Seal>
         <Figure.Reveal show={stage === 4} className="absolute top-[56%] right-0 w-[24%] text-xs">
           <span className="text-muted-foreground">fatia de uma empresa</span>

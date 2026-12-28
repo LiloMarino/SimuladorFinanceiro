@@ -23,7 +23,7 @@ export default function CltRegimeIllustration({ beat, still = false }: Illustrat
 }
 
 function monthChip(month: number) {
-  if (month % 12 !== 0) return `mês ${month}`;
+  if (month % 12 !== 0) return `Mês ${month}`;
   return month === 12 ? "1 ano" : `${month / 12} anos`;
 }
 
@@ -92,7 +92,7 @@ function Scene({ beat }: { beat: number }) {
             +{displayMoneyWhole(example.monthlyDeposit)} por mês no FGTS
           </Figure.Seal>
           <Figure.Seal show={now.seal === 2} variant="destructive">
-            saúde em dobro: −{displayMoneyWhole(example.bill)}
+            Saúde em dobro: −{displayMoneyWhole(example.bill)}
           </Figure.Seal>
           <Figure.Seal show={now.seal === 3} variant="label">
             PIB negativo: a hora extra é cortada

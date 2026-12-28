@@ -161,7 +161,7 @@ const SCRIPT: OptionScript = {
           lines: [displayResult(HIGH - PRICE), "por ação"],
         },
       ],
-      expires: { at: RISE + 4.8, text: "a put vence sem valor" },
+      expires: { at: RISE + 4.8, text: "A put vence sem valor" },
     },
   ],
   sums: [

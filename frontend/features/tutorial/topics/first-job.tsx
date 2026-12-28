@@ -219,7 +219,7 @@ function Ladder({ t, width, base }: FloorProps) {
                 />
                 {studying ? (
                   <Plate x={middle} y={y + 20} opacity={grown} className="fill-chart-4">
-                    {`bolsa ${money(data.stipend)}`}
+                    {`Bolsa ${money(data.stipend)}`}
                   </Plate>
                 ) : (
                   <Bounce

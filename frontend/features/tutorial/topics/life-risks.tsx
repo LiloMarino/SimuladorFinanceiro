@@ -71,9 +71,9 @@ function Scene({ beat }: { beat: number }) {
             {pay ? thousands(pay) : "zero"}
           </span>
           <span className="relative flex h-5 justify-center *:absolute">
-            {month === layoffMonth - 1 && now.layoff === 1 && <Badge variant="destructive">demissão</Badge>}
+            {month === layoffMonth - 1 && now.layoff === 1 && <Badge variant="destructive">Demissão</Badge>}
             {month === healthMonth && now.health === 1 && (
-              <Badge variant="warning">saúde: {signedMoney(-healthBill)}</Badge>
+              <Badge variant="warning">Saúde: {signedMoney(-healthBill)}</Badge>
             )}
           </span>
         </span>
@@ -93,19 +93,19 @@ function Scene({ beat }: { beat: number }) {
       </div>
       <div className="grid min-h-6.5 justify-items-end *:[grid-area:1/1]">
         <Figure.Seal show={now.seal === 1} variant="success">
-          sobram {displayMoneyWhole(example.saved)} por mês
+          Sobram {displayMoneyWhole(example.saved)} por mês
         </Figure.Seal>
         <Figure.Seal show={now.seal === 2} variant="destructive">
-          abril sem salário: {signedMoney(-salary)}
+          Abril sem salário: {signedMoney(-salary)}
         </Figure.Seal>
         <Figure.Seal show={now.seal === 3} variant="warning">
-          um sorteio leva dois meses de despesa
+          Um sorteio leva dois meses de despesa
         </Figure.Seal>
         <Figure.Seal show={now.seal === 4} variant="destructive">
-          com hora extra: caixa em {signedMoney(example.worst[healthMonth]!)}
+          Com hora extra: caixa em {signedMoney(example.worst[healthMonth]!)}
         </Figure.Seal>
         <Figure.Seal show={now.seal === 5} variant="success">
-          mesmo sorteio, abril com salário
+          Mesmo sorteio, abril com salário
         </Figure.Seal>
       </div>
 

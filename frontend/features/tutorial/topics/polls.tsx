@@ -191,7 +191,7 @@ function Scene({ beat }: { beat: number }) {
           ))}
           {note && <p className="mt-auto text-xs text-muted-foreground">{note}</p>}
           <Figure.Seal show={now.seal} variant="warning" className="mt-auto">
-            empate técnico
+            Empate técnico
           </Figure.Seal>
           {now.seal && <p className="text-xs text-secondary-foreground">as faixas se cobrem</p>}
         </div>
