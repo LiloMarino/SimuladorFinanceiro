@@ -25,6 +25,15 @@ from backend.core.models.models import (
 from backend.core.repository.fixed_income import FixedIncomeRepository, to_asset_dto
 
 
+def _before(by_day: dict[str, str] | None, day: date) -> dict[str, str]:
+    """O vendido por dia gravado, só com os dias antes de `day`."""
+    return {
+        sold_on: value
+        for sold_on, value in (by_day or {}).items()
+        if date.fromisoformat(sold_on) < day
+    }
+
+
 class DebentureRepository:
     @transactional
     def create(
@@ -84,6 +93,7 @@ class DebentureRepository:
                 stock_id=row.stock_id,
                 company_id=row.company_id,
                 sales=row.sales or {},
+                investor_sales=row.investor_sales or {},
                 kind=DebentureKind(row.kind),
                 grade=CreditGrade(row.grade),
                 volume=row.volume,
@@ -105,17 +115,22 @@ class DebentureRepository:
         day: date,
         min_amount: Decimal,
         sales: dict[date, Decimal] | None = None,
+        investor_sales: dict[date, Decimal] | None = None,
     ) -> bool:
         """
         Tira `value` do volume da emissão à venda, numa escrita só; falso quando não cabe.
         A emissão em que sobra menos que `min_amount` sai da venda em `day`. `sales` é o
-        vendido por dia da empresa de jogador, já com esta venda.
+        vendido por dia da empresa de jogador, já com esta venda, e `investor_sales`, a parte
+        dele que os investidores de fora compraram, quando esta venda é deles.
         """
-        by_day = (
-            {}
-            if sales is None
-            else {"sales": {d.isoformat(): str(v) for d, v in sales.items()}}
-        )
+        by_day = {
+            column: {d.isoformat(): str(v) for d, v in by_date.items()}
+            for column, by_date in (
+                ("sales", sales),
+                ("investor_sales", investor_sales),
+            )
+            if by_date is not None
+        }
         sold = session.execute(
             update(Debentures)
             .where(
@@ -311,14 +326,13 @@ class DebentureRepository:
                 Debentures.sales.is_not(None),
             )
         ):
-            kept = {
-                sold_on: value
-                for sold_on, value in (row.sales or {}).items()
-                if date.fromisoformat(sold_on) < day
-            }
+            kept = _before(row.sales, day)
             if len(kept) != len(row.sales or {}):
                 row.sales = kept or None
                 row.sold = sum(map(Decimal, kept.values()), Decimal(0))
+            investors = _before(row.investor_sales, day)
+            if len(investors) != len(row.investor_sales or {}):
+                row.investor_sales = investors or None
 
     @transactional
     def save_grades(

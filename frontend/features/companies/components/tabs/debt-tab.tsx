@@ -16,7 +16,7 @@ import {
 import { displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
 import type { CompanyDebt, CompanyPanel } from "@/types";
 import { useCompanyDebt } from "../../hooks/queries/useCompanyDebt";
-import { COMPANY_GRADE, DEBT_LIMIT, spreadLabel } from "../../lib/company-debt";
+import { COMPANY_GRADE, DEBT_LIMIT, DEBT_OUTSIDE_INVESTORS, spreadLabel } from "../../lib/company-debt";
 import { CaptureChoiceCard } from "../debt/capture-choice-card";
 import { IssueDebtDialog } from "../debt/issue-debt-dialog";
 
@@ -86,12 +86,15 @@ function DebtContent({ panel, debt, lockReason, onShares }: DebtContentProps) {
                 <TableHead>Vence em</TableHead>
                 <TableHead>Taxa</TableHead>
                 <TableHead numeric>Emitido</TableHead>
-                <TableHead numeric>Vendido</TableHead>
+                <TableHead numeric>Vendido à sala</TableHead>
+                <TableHead numeric>
+                  <MetricLabel metric={DEBT_OUTSIDE_INVESTORS} />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {debt.issuances.length === 0 && (
-                <TableEmptyRow colSpan={5}>A empresa ainda não emitiu debêntures.</TableEmptyRow>
+                <TableEmptyRow colSpan={6}>A empresa ainda não emitiu debêntures.</TableEmptyRow>
               )}
               {debt.issuances.map((issuance) => (
                 <TableRow key={issuance.asset_uuid}>
@@ -99,7 +102,8 @@ function DebtContent({ panel, debt, lockReason, onShares }: DebtContentProps) {
                   <TableCell>{displayIsoDate(issuance.maturity_date)}</TableCell>
                   <TableCell>{spreadLabel(issuance.spread)}</TableCell>
                   <TableCell numeric>{displayMoney(issuance.volume)}</TableCell>
-                  <TableCell numeric>{displayMoney(issuance.sold)}</TableCell>
+                  <TableCell numeric>{displayMoney(issuance.sold_to_room)}</TableCell>
+                  <TableCell numeric>{displayMoney(issuance.sold_to_investors)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

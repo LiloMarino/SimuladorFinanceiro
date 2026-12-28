@@ -339,6 +339,9 @@ class CompanyDebentureIssuanceDTO(BaseDTO):
     spread: Decimal
     volume: Decimal
     sold: Decimal
+    # O vendido, separado em quem é da sala e os investidores de fora dela
+    sold_to_room: Decimal
+    sold_to_investors: Decimal
 
 
 class CompanyDebtDTO(BaseDTO):

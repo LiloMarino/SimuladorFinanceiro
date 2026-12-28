@@ -3141,6 +3141,8 @@ class Debentures(Base):
     company_id: Mapped[int | None] = mapped_column(BigInteger)
     # Só na empresa de jogador: o vendido em cada dia, por data, de onde se refaz a dívida
     sales: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    # A parte de `sales` que os investidores de fora da sala compraram, por data
+    investor_sales: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     kind: Mapped[str] = mapped_column(
         _native_enum(DebentureKind, "debenture_kind"), nullable=False
     )

@@ -258,6 +258,8 @@ export const debt: CompanyDebt = {
       spread: "0.025",
       volume: "50000.00",
       sold: "50000.00",
+      sold_to_room: "32000.00",
+      sold_to_investors: "18000.00",
     },
   ],
 };

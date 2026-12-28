@@ -17,6 +17,7 @@ from backend.core.dto.fund import (
 )
 from backend.core.enum import FundInvestorGroup, FundRiskType
 from backend.core.fund_reference import INVESTOR_GROUPS, group_weights, reached_groups
+from backend.core.money import CENT
 from backend.features.ventures.offer import offer_size_within
 from backend.features.ventures.room_money import (
     STORED,
@@ -198,6 +199,29 @@ class InvestorPool:
             quotas = min(quotas, affordable.to_integral_value(rounding=ROUND_FLOOR))
         cost = (quotas * price).quantize(STORED, rounding=ROUND_FLOOR)
         return QuotaGrant(quotas, _split(cost, free))
+
+    def lend(
+        self, risk_type: FundRiskType, wanted: Sequence[Decimal]
+    ) -> list[QuotaGrant]:
+        """O que o dinheiro livre dos grupos que o tipo alcança paga de cada pedido em reais,
+        ao centavo: `quotas` são os centavos de cada um. Cada pedido se divide entre os grupos
+        na proporção do livre deles, e faltando dinheiro todos levam a mesma fração."""
+        free = {group: money.free for group, money in self.groups().items()}
+        reached = self._free_of(risk_type)
+        return split_pool(free, [(CENT, _split(amount, reached)) for amount in wanted])
+
+    def repaid(
+        self, risk_type: FundRiskType, applied: Decimal, amount: Decimal
+    ) -> None:
+        """Um empréstimo de `applied` voltou como `amount`: o aplicado sai dos grupos que o
+        tipo alcança, na proporção do aplicado de cada um, e o juro, ou a perda, fica em
+        `returned`."""
+        self.settle()
+        used = {group: self._state.used[group] for group in reached_groups(risk_type)}
+        back = min(applied.quantize(STORED), sum(used.values(), Decimal(0)))
+        self._use({group: -share for group, share in _split(back, used).items()})
+        returned = (self._state.returned + amount - back).quantize(STORED)
+        self._save(self._state.model_copy(update={"returned": returned}))
 
     def settle(self) -> None:
         """Grava o que mudou desde a última gravação, com o aportado de agora."""
