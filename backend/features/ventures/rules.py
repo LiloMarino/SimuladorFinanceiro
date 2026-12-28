@@ -57,6 +57,11 @@ class Noun:
         return f"n{self.a}"
 
     @property
+    def in_it(self) -> str:
+        """ "nela", "nele"."""
+        return "nela" if self.feminine else "nele"
+
+    @property
     def this(self) -> str:
         """ "esta gestora", "este banco"."""
         return f"{'esta' if self.feminine else 'este'} {self.name}"

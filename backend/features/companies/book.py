@@ -418,15 +418,6 @@ class CompanyBook:
             raise NotFoundError("Empresa não encontrada")
         return terms
 
-    def runs_a_company(self, player_id: int) -> bool:
-        return any(
-            company.terms.manager_player_id == player_id
-            for company in self.market.ventures.values()
-        )
-
-    def founding_blocked_until(self, player_id: int) -> date | None:
-        return self.market.founding.blocked_until(player_id, self._engine.current_date)
-
     def last_month(self, company_id: int) -> CompanyMonthRecordDTO | None:
         months = self.months(company_id)
         return months[-1] if months else None
@@ -492,10 +483,10 @@ class CompanyBook:
             raise UnprocessableEntityError(
                 "O ticker de uma empresa é quatro letras e o 3"
             )
-        if self.runs_a_company(founder.id):
+        if self.market.runs_a_venture(founder.id):
             raise ConflictError("Você já tem uma empresa")
         today = self._engine.current_date
-        until = self.founding_blocked_until(founder.id)
+        until = self.market.founding.blocked_until(founder.id, today)
         if until is not None:
             raise ConflictError(
                 f"Você só pode fundar outra empresa em {until:%d/%m/%Y}"
@@ -1377,7 +1368,7 @@ class CompanyBook:
         return block_message(WORDS, block, next_allowed)
 
     def candidate_block(self, player_id: int) -> str | None:
-        if not self.runs_a_company(player_id):
+        if not self.market.runs_a_venture(player_id):
             return None
         return "O indicado já tem uma empresa, e cada jogador comanda uma só"
 

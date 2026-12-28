@@ -482,10 +482,12 @@ def test_closing_while_waiting_and_on_the_payday_pays_once(room):
 def test_the_debug_console_lifts_the_ban_of_who_lost_the_bank(room):
     sim, ana, _, _, bank = room
     fail(sim, bank)
-    assert book(sim).founding_blocked_until(ana.id) is not None
+    assert (
+        book(sim).market.founding.blocked_until(ana.id, sim._current_date) is not None
+    )
 
     sim.debug_unban_fund(ana)
 
-    assert book(sim).founding_blocked_until(ana.id) is None
+    assert book(sim).market.founding.blocked_until(ana.id, sim._current_date) is None
     with pytest.raises(ConflictError, match="quarentena"):
         sim.debug_unban_fund(ana)

@@ -237,7 +237,9 @@ def test_the_broken_bot_bank_waits_before_the_next(started):  # noqa: F811
     run_to(sim, 8)
 
     assert not bot_banks_of(sim)
-    assert book(sim).founding_blocked_until(bia.id) is not None
+    assert (
+        book(sim).market.founding.blocked_until(bia.id, sim._current_date) is not None
+    )
 
 
 def test_the_bots_stop_at_the_insured_limit_and_at_their_share_of_the_issuance(

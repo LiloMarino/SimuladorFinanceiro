@@ -697,6 +697,8 @@ from backend.features.variable_income.leverage import LeverageRates
 from backend.features.variable_income.price_impact import PriceImpact
 from backend.features.ventures import views as venture_views
 from backend.features.ventures.investor_pool import InvestorPool
+from backend.features.ventures.market import VentureMarket
+from backend.features.ventures.venture import Venture
 
 if TYPE_CHECKING:
     from backend.features.backtest.progress import BacktestProgress
@@ -2348,24 +2350,28 @@ class Simulation:
             banks=banks,
             ranking=credit_ranking(book.market_base(), banks),
             minimum_capital=book.minimum_capital,
-            blocked_until=book.founding_blocked_until(player.id),
+            blocked_until=book.market.founding.blocked_until(
+                player.id, self._engine.current_date
+            ),
             broken=book.broken_banks(),
         )
 
     @synchronized
     def get_bank(self, player: PlayerDTO, bank_id: int) -> BankPanelDTO:
-        return self._bank_panel(self._owned_bank(player, bank_id))
+        return self._bank_panel(
+            self._owned(self._ensure_banks().market, player, bank_id)
+        )
 
     @synchronized
     def get_bank_months(self, player: PlayerDTO, bank_id: int) -> BankHistoryDTO:
-        bank = self._owned_bank(player, bank_id)
+        bank = self._owned(self._ensure_banks().market, player, bank_id)
         return bank_views.history(repository.bank.months(bank.terms.id))
 
     @synchronized
     def preview_bank_capture(
         self, player: PlayerDTO, bank_id: int, product: BankProduct, rate: Decimal
     ) -> BankCapturePreviewDTO:
-        bank = self._owned_bank(player, bank_id)
+        bank = self._owned(self._ensure_banks().market, player, bank_id)
         return self._ensure_banks().preview_capture(bank, product, rate)
 
     @synchronized
@@ -2398,7 +2404,7 @@ class Simulation:
     def contribute_to_bank(
         self, player: PlayerDTO, bank_id: int, request: BankContributionRequest
     ) -> BankContributionResponse:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         quotas = self._ensure_banks().contribute(
             bank.ticker, player.client_id, request.cash
         )
@@ -2410,7 +2416,7 @@ class Simulation:
     def change_bank_capture(
         self, player: PlayerDTO, bank_id: int, request: BankCaptureRequest
     ) -> BankPanelDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         self._ensure_banks().change_capture(bank, request.capture)
         return self._bank_changed(bank)
 
@@ -2418,7 +2424,7 @@ class Simulation:
     def change_bank_credit(
         self, player: PlayerDTO, bank_id: int, request: BankCreditRequest
     ) -> BankPanelDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         self._ensure_banks().change_credit(
             bank,
             grades=request.grades,
@@ -2433,7 +2439,7 @@ class Simulation:
     def change_bank_payout(
         self, player: PlayerDTO, bank_id: int, request: BankPayoutRequest
     ) -> BankPanelDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         self._ensure_banks().change_payout(bank, request.payout)
         return self._bank_changed(bank)
 
@@ -2441,7 +2447,7 @@ class Simulation:
     def change_bank_pause(
         self, player: PlayerDTO, bank_id: int, request: BankPauseRequest
     ) -> BankPanelDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         self._ensure_banks().change_pause(bank, request.area, request.paused)
         return self._bank_changed(bank)
 
@@ -2464,7 +2470,7 @@ class Simulation:
     def open_bank_offer(
         self, player: PlayerDTO, bank_id: int, request: FundOfferRequest
     ) -> BankSharesDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         if bank.listed:
             raise ConflictError("A oferta pública abre uma vez só.")
         self._ensure_banks().open_offer(bank.ticker, Decimal(request.quotas))
@@ -2474,7 +2480,7 @@ class Simulation:
 
     @synchronized
     def close_bank_offer(self, player: PlayerDTO, bank_id: int) -> None:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         if bank.account.offer_remaining is None:
             raise ConflictError("O banco não tem oferta aberta.")
         self._ensure_banks().close_offer(bank.ticker)
@@ -2485,7 +2491,7 @@ class Simulation:
     def announce_bank_issuance(
         self, player: PlayerDTO, bank_id: int, request: FundIssuanceRequest
     ) -> FundIssuanceDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         issuance = self._ensure_banks().announce_issuance(
             bank.ticker, Decimal(request.quotas)
         )
@@ -2511,7 +2517,7 @@ class Simulation:
     def open_bank_buyback(
         self, player: PlayerDTO, bank_id: int, request: FundBuybackRequest
     ) -> FundBuybackDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         buyback = self._ensure_banks().open_buyback(
             bank.ticker, Decimal(request.quantity), request.max_price
         )
@@ -2521,7 +2527,7 @@ class Simulation:
 
     @synchronized
     def cancel_bank_buyback(self, player: PlayerDTO, bank_id: int) -> None:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         self._ensure_banks().cancel_buyback(bank.ticker)
         EventManager.flush()
         self._notify_banks_update()
@@ -2617,7 +2623,7 @@ class Simulation:
     def preview_bank_offer(
         self, player: PlayerDTO, bank_id: int, quotas: int
     ) -> BankOfferPreviewDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         return bank_share_views.offer_preview(
             self._ensure_banks(), bank, player, Decimal(quotas)
         )
@@ -2626,7 +2632,7 @@ class Simulation:
     def preview_bank_issuance(
         self, player: PlayerDTO, bank_id: int, quotas: int
     ) -> BankIssuancePreviewDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         return bank_share_views.issuance_preview(
             self._ensure_banks(), bank, player, Decimal(quotas)
         )
@@ -2646,7 +2652,7 @@ class Simulation:
     def preview_bank_buyback(
         self, player: PlayerDTO, bank_id: int, quantity: int, max_price: Decimal
     ) -> BankBuybackPreviewDTO:
-        bank = self._managed_bank(player, bank_id)
+        bank = self._managed(self._ensure_banks().market, player, bank_id)
         return bank_share_views.buyback_preview(
             self._ensure_banks(), bank, player, Decimal(quantity), max_price
         )
@@ -2657,7 +2663,11 @@ class Simulation:
 
     def _bots_without_bank(self, book: BankBook) -> list[PlayerDTO]:
         """Os bots sorteados para banqueiro que podem fundar."""
-        return [bot for bot in self._drawn_bankers() if self._bot_can_found(book, bot)]
+        return [
+            bot
+            for bot in self._drawn_bankers()
+            if self._bot_can_found(book.market, bot)
+        ]
 
     def _drawn_bankers(self) -> list[PlayerDTO]:
         """Os bots que a semente sorteou para banqueiro, com ou sem banco."""
@@ -2666,19 +2676,15 @@ class Simulation:
         bots = [p for p in self._participants() if p.kind == PlayerKind.BOT]
         return bot_banks.founders(self._random_seed, bots, self.settings.bot_banks)
 
-    def _bot_can_found(self, book: BankBook, bot: PlayerDTO) -> bool:
-        """Sem banco no comando, no jogo, fora da presidência e fora do prazo de quem
-        quebrou."""
-        if any(
-            bank.terms.manager_player_id == bot.id
-            for bank in book.market.ventures.values()
-        ):
-            return False
+    def _bot_can_found(self, market: VentureMarket[Any], bot: PlayerDTO) -> bool:
+        """Sem entidade do tipo no comando, no jogo, fora da presidência e fora do prazo de
+        quem quebrou."""
         eliminated = self._funds.eliminated if self._funds is not None else ()
         return (
-            bot.id not in eliminated
+            not market.runs_a_venture(bot.id)
+            and bot.id not in eliminated
             and self._manager_frozen_until(bot.id) is None
-            and book.founding_blocked_until(bot.id) is None
+            and market.founding.blocked_until(bot.id, self._engine.current_date) is None
         )
 
     def _bot_held_capital(self, client_id: UUID) -> Decimal:
@@ -2692,7 +2698,7 @@ class Simulation:
         if book is None:
             return Decimal(0)
         waiting = any(
-            bot.client_id == client_id and self._bot_can_found(book, bot)
+            bot.client_id == client_id and self._bot_can_found(book.market, bot)
             for bot in self._drawn_bankers()
         )
         return book.minimum_capital if waiting else Decimal(0)
@@ -2751,7 +2757,7 @@ class Simulation:
         # As alavancas entram direto no livro, com as travas do dono: o painel que as
         # operações dele devolvem é a tela de uma pessoa
         bank_id = bank.terms.id
-        bank = self._managed_bank(bot, bank_id)
+        bank = self._managed(self._ensure_banks().market, bot, bank_id)
         book = self._ensure_banks()
         book.change_capture(bank, decision.capture)
         book.change_credit(
@@ -2818,24 +2824,13 @@ class Simulation:
             self._drawn_bankers(),
         )
 
-    def _bot_can_found_company(self, book: CompanyBook, bot: PlayerDTO) -> bool:
-        """Sem empresa no comando, no jogo, fora da presidência e fora do prazo de quem
-        quebrou."""
-        eliminated = self._funds.eliminated if self._funds is not None else ()
-        return (
-            not book.runs_a_company(bot.id)
-            and bot.id not in eliminated
-            and self._manager_frozen_until(bot.id) is None
-            and book.founding_blocked_until(bot.id) is None
-        )
-
     def _bot_company_capital(self, client_id: UUID) -> Decimal:
         """O caixa que o bot sorteado guarda, fora da estratégia, até fundar a empresa."""
         book = self._companies
         if book is None:
             return Decimal(0)
         waiting = any(
-            bot.client_id == client_id and self._bot_can_found_company(book, bot)
+            bot.client_id == client_id and self._bot_can_found(book.market, bot)
             for bot in self._drawn_company_founders()
         )
         return self._bot_founding_capital(book) if waiting else Decimal(0)
@@ -2854,7 +2849,7 @@ class Simulation:
         names = company_bots.company_names(self._random_seed)
         sectors = company_bots.sectors(self._random_seed)
         for bot in founders:
-            if not self._bot_can_found_company(book, bot):
+            if not self._bot_can_found(book.market, bot):
                 continue
             capital = self._bot_founding_capital(book)
             if self._engine.get_cash(bot.client_id) < capital:
@@ -3022,7 +3017,9 @@ class Simulation:
                 for sector in CompanySector
             ],
             min_capital=book.minimum_capital,
-            blocked_until=book.founding_blocked_until(player.id),
+            blocked_until=book.market.founding.blocked_until(
+                player.id, self._engine.current_date
+            ),
         )
 
     @synchronized
@@ -3034,7 +3031,9 @@ class Simulation:
 
     @synchronized
     def get_company(self, player: PlayerDTO, company_id: int) -> CompanyPanelDTO:
-        return self._company_panel(player, self._owned_company(player, company_id))
+        return self._company_panel(
+            player, self._owned(self._ensure_companies().market, player, company_id)
+        )
 
     @synchronized
     def get_company_months(
@@ -3082,7 +3081,7 @@ class Simulation:
     def contribute_to_company(
         self, player: PlayerDTO, company_id: int, request: CompanyContributionRequest
     ) -> CompanyContributionResponse:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         quotas = self._ensure_companies().contribute(
             company, player.client_id, request.amount
         )
@@ -3094,7 +3093,7 @@ class Simulation:
     def change_company_plan(
         self, player: PlayerDTO, company_id: int, request: CompanyPlanRequest
     ) -> CompanyPanelDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         self._ensure_companies().change_plan(
             company, CompanyPlanDTO(**request.model_dump())
         )
@@ -3105,14 +3104,14 @@ class Simulation:
     def preview_company_plan(
         self, player: PlayerDTO, company_id: int, plan: CompanyPlanDTO
     ) -> CompanyPlanPreviewDTO:
-        company = self._owned_company(player, company_id)
+        company = self._owned(self._ensure_companies().market, player, company_id)
         return self._ensure_companies().preview(company, plan)
 
     @synchronized
     def open_company_factory(
         self, player: PlayerDTO, company_id: int
     ) -> CompanyPanelDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         self._ensure_companies().open_factory(company)
         EventManager.flush()
         self._notify_companies_update()
@@ -3122,7 +3121,7 @@ class Simulation:
     def close_company_factory(
         self, player: PlayerDTO, company_id: int, factory_id: int
     ) -> CompanyPanelDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         self._ensure_companies().close_factory(company, factory_id)
         EventManager.flush()
         self._notify_companies_update()
@@ -3130,21 +3129,21 @@ class Simulation:
 
     @synchronized
     def get_company_debt(self, player: PlayerDTO, company_id: int) -> CompanyDebtDTO:
-        company = self._owned_company(player, company_id)
+        company = self._owned(self._ensure_companies().market, player, company_id)
         return self._ensure_companies().debt.view(company)
 
     @synchronized
     def preview_company_debt(
         self, player: PlayerDTO, company_id: int, volume: Decimal
     ) -> CompanyDebtPreviewDTO:
-        company = self._owned_company(player, company_id)
+        company = self._owned(self._ensure_companies().market, player, company_id)
         return self._ensure_companies().debt.preview(company, volume)
 
     @synchronized
     def issue_company_debentures(
         self, player: PlayerDTO, company_id: int, request: CompanyDebentureRequest
     ) -> CompanyDebtDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         debt = self._ensure_companies().debt
         debt.issue(company, request.volume, request.term_months)
         EventManager.flush()
@@ -3155,13 +3154,15 @@ class Simulation:
     def get_company_contracts(
         self, player: PlayerDTO, company_id: int
     ) -> CompanyContractsDTO:
-        return self._company_contracts(self._owned_company(player, company_id))
+        return self._company_contracts(
+            self._owned(self._ensure_companies().market, player, company_id)
+        )
 
     @synchronized
     def propose_supply_contract(
         self, player: PlayerDTO, company_id: int, request: SupplyContractRequest
     ) -> CompanyContractsDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         other = self._ensure_companies().propose_contract(
             company, request.partner_id, request.price, request.units_per_month
         )
@@ -3173,7 +3174,7 @@ class Simulation:
     def accept_supply_contract(
         self, player: PlayerDTO, company_id: int, contract_id: int
     ) -> CompanyContractsDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         other = self._ensure_companies().accept_contract(company, contract_id)
         self._supply_contracts_changed(company, other)
         return self._company_contracts(company)
@@ -3183,7 +3184,7 @@ class Simulation:
         self, player: PlayerDTO, company_id: int, contract_id: int
     ) -> CompanyContractsDTO:
         # Recusar não compromete a empresa: vale também para o dono que governa
-        company = self._owned_company(player, company_id)
+        company = self._owned(self._ensure_companies().market, player, company_id)
         other = self._ensure_companies().refuse_contract(company, contract_id)
         self._supply_contracts_changed(company, other)
         return self._company_contracts(company)
@@ -3192,7 +3193,7 @@ class Simulation:
     def break_supply_contract(
         self, player: PlayerDTO, company_id: int, contract_id: int
     ) -> CompanyContractsDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         self._ensure_companies().break_contract(company, contract_id)
         EventManager.flush()
         self._notify_companies_update()
@@ -3280,7 +3281,7 @@ class Simulation:
     def open_company_offer(
         self, player: PlayerDTO, company_id: int, request: FundOfferRequest
     ) -> CompanySharesDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         if company.listed:
             raise ConflictError("A oferta pública abre uma vez só.")
         self._ensure_companies().market.offer.open(company, Decimal(request.quotas))
@@ -3290,7 +3291,7 @@ class Simulation:
 
     @synchronized
     def close_company_offer(self, player: PlayerDTO, company_id: int) -> None:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         if company.account.offer_remaining is None:
             raise ConflictError("A empresa não tem oferta aberta.")
         self._ensure_companies().market.offer.end(company)
@@ -3301,7 +3302,7 @@ class Simulation:
     def announce_company_issuance(
         self, player: PlayerDTO, company_id: int, request: FundIssuanceRequest
     ) -> FundIssuanceDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         issuance = self._ensure_companies().market.issuance.announce(
             company, Decimal(request.quotas)
         )
@@ -3327,7 +3328,7 @@ class Simulation:
     def open_company_buyback(
         self, player: PlayerDTO, company_id: int, request: FundBuybackRequest
     ) -> FundBuybackDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         buyback = self._ensure_companies().market.buyback.open(
             company, Decimal(request.quantity), request.max_price
         )
@@ -3337,7 +3338,7 @@ class Simulation:
 
     @synchronized
     def cancel_company_buyback(self, player: PlayerDTO, company_id: int) -> None:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         self._ensure_companies().market.buyback.cancel(company)
         EventManager.flush()
         self._notify_companies_update()
@@ -3402,7 +3403,7 @@ class Simulation:
     def preview_company_offer(
         self, player: PlayerDTO, company_id: int, quotas: int
     ) -> CompanyOfferPreviewDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         return company_share_views.offer_preview(
             self._ensure_companies(), company, player, Decimal(quotas)
         )
@@ -3411,7 +3412,7 @@ class Simulation:
     def preview_company_issuance(
         self, player: PlayerDTO, company_id: int, quotas: int
     ) -> CompanyIssuancePreviewDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         return company_share_views.issuance_preview(
             self._ensure_companies(), company, player, Decimal(quotas)
         )
@@ -3431,7 +3432,7 @@ class Simulation:
     def preview_company_buyback(
         self, player: PlayerDTO, company_id: int, quantity: int, max_price: Decimal
     ) -> CompanyBuybackPreviewDTO:
-        company = self._managed_company(player, company_id)
+        company = self._managed(self._ensure_companies().market, player, company_id)
         return company_share_views.buyback_preview(
             self._ensure_companies(), company, player, Decimal(quantity), max_price
         )
@@ -4042,50 +4043,38 @@ class Simulation:
             raise ConflictError("Esta partida não usa a expansão Banco.")
         return self._banks
 
-    def _managed_bank(self, player: PlayerDTO, bank_id: int) -> Bank:
-        """O banco de `bank_id` para o dono operar. Durante o mandato dele o banco segue no
-        automático, com o último plano, e as alavancas e o aporte voltam depois."""
-        bank = self._owned_bank(player, bank_id)
-        until = self._manager_frozen_until(player.id)
-        if until is not None:
-            raise ConflictError(
-                "O banco segue no automático enquanto o dono governa: você volta a operar "
-                f"nele em {short_date(until + timedelta(days=1))}."
-            )
-        return bank
-
-    def _owned_bank(self, player: PlayerDTO, bank_id: int) -> Bank:
-        """O banco de `bank_id`, que só o dono vê por dentro e opera."""
-        self._ensure_not_eliminated(player)
-        bank = self._ensure_banks().market.by_id(bank_id)
-        if bank.terms.manager_player_id != player.id:
-            raise ForbiddenError("Só o dono vê e opera este banco.")
-        return bank
-
     def _ensure_companies(self) -> CompanyBook:
         if self._companies is None:
             raise ConflictError("Esta partida não usa a expansão Empresas.")
         return self._companies
 
-    def _managed_company(self, player: PlayerDTO, company_id: int) -> Company:
-        """A empresa de `company_id` para o dono operar. Durante o mandato dele a empresa
-        segue no automático, com o último plano, e as decisões e o aporte voltam depois."""
-        company = self._owned_company(player, company_id)
+    def _managed[V: Venture](
+        self, market: VentureMarket[V], player: PlayerDTO, venture_id: int
+    ) -> V:
+        """O banco ou a empresa de `venture_id` para o dono operar. Durante o mandato dele a
+        entidade segue no automático, com o último plano, e as decisões e o aporte voltam
+        depois."""
+        venture = self._owned(market, player, venture_id)
         until = self._manager_frozen_until(player.id)
         if until is not None:
+            noun = market.rules.words.venture
             raise ConflictError(
-                "A empresa segue no automático enquanto o dono governa: você volta a operar "
-                f"nela em {short_date(until + timedelta(days=1))}."
+                f"{noun.the.capitalize()} segue no automático enquanto o dono governa: "
+                f"você volta a operar {noun.in_it} em "
+                f"{short_date(until + timedelta(days=1))}."
             )
-        return company
+        return venture
 
-    def _owned_company(self, player: PlayerDTO, company_id: int) -> Company:
-        """A empresa de `company_id`, que só o dono vê por dentro e opera."""
+    def _owned[V: Venture](
+        self, market: VentureMarket[V], player: PlayerDTO, venture_id: int
+    ) -> V:
+        """O banco ou a empresa de `venture_id`, que só o dono vê por dentro e opera."""
         self._ensure_not_eliminated(player)
-        company = self._ensure_companies().market.by_id(company_id)
-        if company.terms.manager_player_id != player.id:
-            raise ForbiddenError("Só o dono vê e opera esta empresa.")
-        return company
+        venture = market.by_id(venture_id)
+        if venture.terms.manager_player_id != player.id:
+            noun = market.rules.words.venture
+            raise ForbiddenError(f"Só o dono vê e opera {noun.this}.")
+        return venture
 
     def _ensure_not_eliminated(self, player: PlayerDTO) -> None:
         """Quem perdeu a assembleia da própria gestora no modo aquisição hostil só assiste."""
@@ -4408,7 +4397,11 @@ class Simulation:
         ]
         if not books:
             raise ConflictError("Esta partida não usa gestoras, bancos nem empresas.")
-        if all(book.founding_blocked_until(player.id) is None for book in books):
+        if all(
+            book.market.founding.blocked_until(player.id, self._engine.current_date)
+            is None
+            for book in books
+        ):
             raise ConflictError(
                 f"{player.nickname} não está em quarentena para fundar."
             )

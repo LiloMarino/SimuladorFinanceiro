@@ -91,7 +91,7 @@ def test_the_command_goes_to_the_candidate_and_the_shares_stay(room: Room):  # n
 
 def test_the_former_owner_founds_another_bank_without_waiting(swapped: Room):
     sim, ana, _, _, _ = swapped
-    assert book(sim).founding_blocked_until(ana.id) is None
+    assert book(sim).market.founding.blocked_until(ana.id, sim._current_date) is None
     move_cash(sim._engine, ana.client_id, Decimal(10000))
 
     other = found(sim, ana, Decimal(10000), ticker="BETA3")

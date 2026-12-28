@@ -404,9 +404,6 @@ class BankBook:
     def engine(self) -> SimulationEngine:
         return self._engine
 
-    def founding_blocked_until(self, player_id: int) -> date | None:
-        return self.market.founding.blocked_until(player_id, self._engine.current_date)
-
     def _market_money(self) -> dict[int, Decimal]:
         """O dinheiro que dá o tamanho do mercado do público: o aportado de cada pessoa e bot e
         um caixa inicial por lugar vazio até o mínimo. Quem saiu segue contado, porque a parte
@@ -790,10 +787,10 @@ class BankBook:
         primeiro registro nascer."""
         if not re.fullmatch(BANK_TICKER_PATTERN, ticker):
             raise UnprocessableEntityError("O ticker de um banco é quatro letras e o 3")
-        if self._runs_a_bank(founder.id):
+        if self.market.runs_a_venture(founder.id):
             raise ConflictError("Você já tem um banco")
         today = self._engine.current_date
-        until = self.founding_blocked_until(founder.id)
+        until = self.market.founding.blocked_until(founder.id, today)
         if until is not None:
             raise ConflictError(f"Você só pode fundar outro banco em {until:%d/%m/%Y}")
         if capital < self.minimum_capital:
@@ -817,12 +814,6 @@ class BankBook:
             bank = self._load(terms)
             self.market.founding.contribute(bank, founder.client_id, capital, {})
         return bank
-
-    def _runs_a_bank(self, player_id: int) -> bool:
-        return any(
-            bank.terms.manager_player_id == player_id
-            for bank in self.market.ventures.values()
-        )
 
     def contribute(self, ticker: str, manager: UUID, cash: Decimal) -> Decimal:
         """O aporte em caixa do dono, a qualquer momento; devolve as ações emitidas a ele."""
@@ -1470,7 +1461,7 @@ class BankBook:
         return block_message(WORDS, block, next_allowed)
 
     def candidate_block(self, player_id: int) -> str | None:
-        if not self._runs_a_bank(player_id):
+        if not self.market.runs_a_venture(player_id):
             return None
         return "O indicado já tem um banco, e cada jogador comanda um só"
 

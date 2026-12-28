@@ -109,6 +109,13 @@ class VentureMarket[V: Venture]:
             (v for v in self.ventures.values() if v.terms.id == venture_id), None
         )
 
+    def runs_a_venture(self, player_id: int) -> bool:
+        """Se o jogador comanda uma entidade do tipo."""
+        return any(
+            venture.terms.manager_player_id == player_id
+            for venture in self.ventures.values()
+        )
+
     def of_client(self, client_id: UUID) -> V | None:
         """A entidade dona da conta `client_id` no motor."""
         for venture in self.ventures.values():
