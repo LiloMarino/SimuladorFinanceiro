@@ -34,7 +34,6 @@ from backend.features.companies.month import (
     MonthCosts,
     close_factory,
     close_month,
-    company_tax,
     open_factory,
     produce,
     sales_limit,
@@ -49,6 +48,7 @@ from backend.features.companies.rules import (
     QUALITY_FLOOR,
     SECTORS,
     SUPPLIER_MARKUP,
+    TAX_RATE,
 )
 from backend.features.companies.supply import (
     Contract,
@@ -58,6 +58,7 @@ from backend.features.companies.supply import (
     settle,
     valid_price,
 )
+from backend.features.ventures.profit_tax import profit_tax
 
 MONTH = date(2026, 3, 1)
 RETAIL = CompanySector.RETAIL
@@ -300,9 +301,12 @@ def test_closing_a_factory_goes_through_the_profit() -> None:
 
 
 def test_loss_carried_forward_offsets_part_of_the_tax() -> None:
-    assert company_tax(Decimal(-10_000), Decimal(0)) == (Decimal(0), Decimal(10_000))
+    assert profit_tax(Decimal(-10_000), Decimal(0), TAX_RATE) == (
+        Decimal(0),
+        Decimal(10_000),
+    )
     # O prejuízo abate até 30% do lucro
-    tax, left = company_tax(Decimal(20_000), Decimal(10_000))
+    tax, left = profit_tax(Decimal(20_000), Decimal(10_000), TAX_RATE)
     assert tax == Decimal(14_000) * Decimal("0.34")
     assert left == Decimal(4_000)
 

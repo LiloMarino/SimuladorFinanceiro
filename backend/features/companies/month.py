@@ -29,10 +29,10 @@ from backend.features.companies.rules import (
     FACTORY_CLOSE_REFUND,
     FACTORY_LIFE_MONTHS,
     LIQUIDATION_SHARE,
-    LOSS_OFFSET_LIMIT,
     SEVERANCE_WAGES,
     TAX_RATE,
 )
+from backend.features.ventures.profit_tax import profit_tax
 from backend.features.ventures.room_money import STORED
 
 
@@ -255,15 +255,6 @@ def sell(state: CompanyState, units: int, price: Decimal) -> tuple[CompanyState,
     return state, Sale(units, revenue, cost)
 
 
-def company_tax(pretax: Decimal, tax_loss: Decimal) -> tuple[Decimal, Decimal]:
-    """O imposto sobre o lucro do mês e o prejuízo acumulado que sobra: o prejuízo de meses
-    anteriores abate até `LOSS_OFFSET_LIMIT` do lucro."""
-    if pretax <= 0:
-        return Decimal(0), tax_loss - pretax
-    offset = min(tax_loss, _money(pretax * LOSS_OFFSET_LIMIT))
-    return _money((pretax - offset) * TAX_RATE), tax_loss - offset
-
-
 def depreciate(state: CompanyState, on: date) -> tuple[CompanyState, Decimal]:
     """O desgaste do mês das fábricas prontas: o custo dividido pela vida, até zerar."""
     total = Decimal(0)
@@ -376,7 +367,7 @@ def close_month(
         - charges.break_fines
         - charges.severance
     )
-    tax, tax_loss = company_tax(pretax, state.tax_loss)
+    tax, tax_loss = profit_tax(pretax, state.tax_loss, TAX_RATE)
     profit = pretax - tax
     cash = state.cash - quality_cost - charges.fines - tax
     payout = payout_amount(profit, plan.payout, cash)

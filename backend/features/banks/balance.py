@@ -14,12 +14,12 @@ from backend.features.banks.rules import (
     BASEL_MINIMUM,
     CRITICAL_RUN_PER_DAY,
     LINES,
-    LOSS_OFFSET_LIMIT,
     PLAYER_LOAN_WEIGHT,
     PRODUCTS,
     RUN_PER_DAY,
     TAX_RATE,
 )
+from backend.features.ventures.profit_tax import profit_tax
 from backend.features.ventures.room_money import STORED
 
 type Cell = tuple[BankCreditLine, CreditGrade]
@@ -35,15 +35,6 @@ def month_result(totals: BankMonthTotalsDTO) -> Decimal:
         - totals.securities_interest
         - totals.losses
     )
-
-
-def month_tax(result: Decimal, tax_loss: Decimal) -> tuple[Decimal, Decimal]:
-    """O imposto sobre o resultado do mês e o prejuízo acumulado que sobra: o prejuízo de
-    meses anteriores abate até `LOSS_OFFSET_LIMIT` do lucro."""
-    if result <= 0:
-        return Decimal(0), tax_loss - result
-    offset = min(tax_loss, (result * LOSS_OFFSET_LIMIT).quantize(STORED))
-    return ((result - offset) * TAX_RATE).quantize(STORED), tax_loss - offset
 
 
 def due_at_turn(product: BankProduct, balance: Decimal) -> Decimal:
@@ -86,7 +77,7 @@ class BankBalance:
             deposits={d.product: d.balance for d in state.deposits},
             securities=state.securities,
             player_loans=sum((loan.carried for loan in state.player_loans), Decimal(0)),
-            tax=month_tax(month_result(state.month), state.tax_loss)[0],
+            tax=profit_tax(month_result(state.month), state.tax_loss, TAX_RATE)[0],
         )
 
     @property

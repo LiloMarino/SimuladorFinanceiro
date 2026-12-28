@@ -17,10 +17,8 @@ from backend.core.enum import CompanySector, CreditGrade
 # Capital mínimo para fundar: fração do caixa inicial da sala, como no banco
 MIN_CAPITAL_SHARE = Decimal("0.5")
 
-# O imposto sobre o lucro do mês (IRPJ e CSLL do lucro real) e o quanto do lucro o prejuízo
-# de meses anteriores pode abater, como no banco
+# O imposto sobre o lucro do mês (IRPJ e CSLL do lucro real)
 TAX_RATE = Decimal("0.34")
-LOSS_OFFSET_LIMIT = Decimal("0.3")
 
 
 @dataclass(frozen=True)

@@ -16,7 +16,7 @@ from backend.core.dto.bank import (
 from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.rates import period_rate
-from backend.features.banks.balance import BankBalance, Cell, month_tax
+from backend.features.banks.balance import BankBalance, Cell
 from backend.features.banks.book import default_plan
 from backend.features.banks.day import (
     CreditWish,
@@ -50,6 +50,7 @@ from backend.features.banks.rules import (
 )
 from backend.features.credit.rules import LADDER
 from backend.features.fixed_income.accrual import income_tax_rate
+from backend.features.ventures.profit_tax import profit_tax
 from backend.features.ventures.room_money import STORED
 
 PERSONAL = BankCreditLine.PERSONAL
@@ -200,7 +201,7 @@ def test_a_month_of_each_term_security_matures_at_the_turn():
     ],
 )
 def test_the_tax_offsets_the_accumulated_loss(result, tax_loss, tax, remaining):
-    assert month_tax(Decimal(result), Decimal(tax_loss)) == (
+    assert profit_tax(Decimal(result), Decimal(tax_loss), TAX_RATE) == (
         Decimal(tax),
         Decimal(remaining),
     )

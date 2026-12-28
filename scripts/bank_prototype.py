@@ -76,6 +76,7 @@ from backend.features.credit.rules import LADDER
 from backend.features.economy import growth
 from backend.features.import_data import future
 from backend.features.ventures.investor_pool import POOL_PER_CONTRIBUTED
+from backend.features.ventures.profit_tax import LOSS_OFFSET_LIMIT
 from backend.features.ventures.room_money import MAX_YEARLY_GROWTH
 from scripts.calibrate_professions import World, months, select_database
 
@@ -158,7 +159,7 @@ class Tuning:
     )
     operating_cost: float = float(rules.OPERATING_COST)
     tax_rate: float = float(rules.TAX_RATE)
-    loss_offset_limit: float = float(rules.LOSS_OFFSET_LIMIT)
+    loss_offset_limit: float = float(LOSS_OFFSET_LIMIT)
     saver_tax_rate: float = 0.15
     # Sala: dinheiro aportado por todos, e o capital do banco fundado
     room_contributed: float = 400_000

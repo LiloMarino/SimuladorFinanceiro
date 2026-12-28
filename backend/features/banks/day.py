@@ -24,7 +24,6 @@ from backend.features.banks.balance import (
     Cell,
     due_at_turn,
     month_result,
-    month_tax,
 )
 from backend.features.banks.rules import (
     BOOM_GDP_SPAN,
@@ -38,10 +37,12 @@ from backend.features.banks.rules import (
     PEAK_UNEMPLOYMENT,
     PRODUCTS,
     SESSIONS_PER_MONTH,
+    TAX_RATE,
     UNEMPLOYMENT_WEIGHT,
     WRITE_OFF_MONTHS,
 )
 from backend.features.economy.growth import NEUTRAL_UNEMPLOYMENT, TREND
+from backend.features.ventures.profit_tax import profit_tax
 from backend.features.ventures.room_money import STORED
 
 # O teto do calote ao ano
@@ -241,7 +242,7 @@ def close_month(state: BankStateDTO) -> MonthClose:
 
     totals = state.month.model_copy(update={"losses": state.month.losses + losses})
     profit = month_result(totals)
-    tax, tax_loss = month_tax(profit, state.tax_loss)
+    tax, tax_loss = profit_tax(profit, state.tax_loss, TAX_RATE)
     closed = state.model_copy(
         update={
             "cells": cells,
