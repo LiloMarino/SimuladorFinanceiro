@@ -412,6 +412,39 @@ def test_two_clicks_open_a_single_link(published: list[dict[str, Any]]):
     assert published[-1]["internet_url"] is None
 
 
+def test_progress_still_queued_does_not_overwrite_the_link(
+    published: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch
+):
+    """A instalação que acaba na hora devolve o resultado sem o event loop girar."""
+
+    async def finished_at_once(function: Callable[..., Path], *args: Any) -> Path:
+        return function(*args)
+
+    def install(
+        folder: Path, report: Callable[[int | None], None], _: threading.Event
+    ) -> Path:
+        report(50)
+        return folder / "cloudflared"
+
+    monkeypatch.setattr(tunnel_manager.asyncio, "to_thread", finished_at_once)
+
+    async def scenario() -> None:
+        links, _ = manager(install)
+        links.start()
+        await until(lambda: links.status().internet_state == "online")
+        await links.stop()
+
+    asyncio.run(scenario())
+
+    assert states(published) == [
+        "connecting",
+        "downloading",
+        "connecting",
+        "online",
+        "off",
+    ]
+
+
 def test_a_link_that_drops_is_reported_and_can_be_generated_again(
     published: list[dict[str, Any]],
 ):

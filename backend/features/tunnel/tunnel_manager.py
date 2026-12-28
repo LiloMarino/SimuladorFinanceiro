@@ -86,6 +86,8 @@ class TunnelManager:
             binary = await asyncio.to_thread(
                 self._install, self._folder, report, finished
             )
+            # Os avisos de progresso já na fila do event loop saem antes dos estados seguintes
+            await asyncio.sleep(0)
             if self._state == "downloading":
                 self._publish("connecting")
             tunnel = self._tunnel(binary, self._folder / "config.yml", port)
