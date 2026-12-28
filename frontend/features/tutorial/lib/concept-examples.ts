@@ -4194,3 +4194,44 @@ export const FUTURES_SETTLEMENT_TIMELINE = storyline(
   [62.5, 4, { until: 76.95 }],
   [77, 5, { until: 88 }],
 );
+
+// Bancos
+
+export const BANK_PROFIT_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 12.95 }],
+  [13, 1, { until: 23.45 }],
+  [23.5, 2, { until: 32.95 }],
+  [33, 3, { until: 45.95 }],
+  [46, 4, { until: 60.95 }],
+  [61, 5, { until: 72.45 }],
+  [72.5, 6, { until: 83 }],
+);
+
+export const BANK_BASEL_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 14.45 }],
+  [14.5, 1, { until: 27.95 }],
+  [28, 2, { until: 37.45 }],
+  [37.5, 3, { until: 50.45 }],
+  [50.5, 4, { until: 63.95 }],
+  [64, 5, { until: 78 }],
+);
+
+export const BANK_GRADES_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 14.45 }],
+  [14.5, 1, { until: 29.95 }],
+  [30, 2, { until: 43.45 }],
+  [43.5, 3, { until: 58 }],
+);
+
+export const BANK_RUN_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 12.95 }],
+  [13, 1, { until: 28.95 }],
+  [29, 2, { until: 43.95 }],
+  [44, 3, { until: 58.95 }],
+  [59, 4, { until: 68.45 }],
+  [68.5, 5, { until: 80 }],
+);
