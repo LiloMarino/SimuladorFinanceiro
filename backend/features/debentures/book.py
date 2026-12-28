@@ -1,9 +1,12 @@
 """
-As debêntures das empresas da bolsa numa partida.
+As debêntures de uma partida.
 
 No primeiro pregão de cada mês o livro refaz a nota de cada ação, encerra as ofertas do mês
-anterior e lança as novas. Entre uma virada e outra ele é o emissor do título: reserva o
-volume de cada compra e dá o preço do dia pela nota que vale.
+anterior e lança as das empresas da bolsa. Entre uma virada e outra ele é o emissor desses
+títulos: reserva o volume de cada compra e dá o preço do dia pela nota que vale.
+
+Da empresa de um jogador ele guarda a emissão, o preço do dia e os créditos da quebra; o
+dinheiro e a nota são do livro das empresas, que os entrega aqui.
 """
 
 from __future__ import annotations
@@ -12,7 +15,7 @@ import logging
 import math
 from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from datetime import date, timedelta
 from decimal import ROUND_DOWN, Decimal
 from operator import attrgetter
@@ -82,6 +85,21 @@ COLUMN_UNIT = Decimal("0.000001")
 # O fator de cada dia de cada ativo: o que o preço da partida tem sobre o da história
 PriceFactors = Callable[[dict[str, list[date]]], dict[str, dict[date, float]]]
 
+# Por que a conta não compra a dívida desta empresa de jogador; nulo na que pode
+Refusal = Callable[[UUID], str | None]
+
+
+def _prorata(owed: Decimal, cash: Decimal, total: Decimal) -> Decimal:
+    """A parte de cada credor no caixa da quebrada: o devido inteiro quando ele paga todos."""
+    if cash >= total:
+        return owed
+    return (owed * max(cash, Decimal(0)) / total).quantize(CENT, ROUND_DOWN)
+
+
+def _stock_of(issuance: DebentureIssuanceDTO) -> int:
+    """A ação de uma emissão de empresa da bolsa."""
+    return required(issuance.stock_id)
+
 
 class DebentureBook:
     """As emissões, as notas e os calotes de uma partida; todos os métodos rodam com o lock da
@@ -128,6 +146,8 @@ class DebentureBook:
         for record in repository.debenture.grades(simulation_id):
             self._grades[record.stock_id].append(record)
             self._month = max(record.month, self._month or record.month)
+        # A nota e quem não compra de cada empresa de jogador, pelo id
+        self._companies: dict[int, tuple[CreditGrade | None, Refusal]] = {}
         self._claims = Claims(simulation_id, engine, accounts)
         engine.use_debenture_claims(self._claims.value_of)
         engine.fixed_broker.register_issuer(self)
@@ -153,10 +173,21 @@ class DebentureBook:
         return issuance.volume - issuance.sold
 
     def issuer_of_title(self, issuance: DebentureIssuanceDTO) -> DebentureIssuerDTO:
-        ticker = self._tickers().get(issuance.stock_id)
+        company_id = issuance.company_id
         return DebentureIssuerDTO(
-            name=issuance.asset.issuer, ticker=ticker, company_id=None
+            name=issuance.asset.issuer,
+            ticker=self._tickers().get(_stock_of(issuance))
+            if company_id is None
+            else None,
+            company_id=company_id,
         )
+
+    def refusal(self, client_id: UUID, issuance: DebentureIssuanceDTO) -> str | None:
+        """Por que a conta não compra o título; nulo na que pode."""
+        if issuance.company_id is None:
+            return None
+        company = self._companies.get(issuance.company_id)
+        return None if company is None else company[1](client_id)
 
     def grade_on(self, stock_id: int, day: date) -> CreditGrade | None:
         """A última nota da ação até o mês de `day`; nula na ação que nunca teve."""
@@ -166,8 +197,13 @@ class DebentureBook:
 
     def current_grade(self, issuance: DebentureIssuanceDTO) -> CreditGrade:
         """A nota que vale hoje para o título; sem nenhuma, a da emissão."""
-        today = self._engine.current_date
-        return self.grade_on(issuance.stock_id, today) or issuance.grade
+        return self._title_grade(issuance, self._engine.current_date)
+
+    def _title_grade(self, issuance: DebentureIssuanceDTO, day: date) -> CreditGrade:
+        if issuance.company_id is None:
+            return self.grade_on(_stock_of(issuance), day) or issuance.grade
+        company = self._companies.get(issuance.company_id)
+        return (company and company[0]) or issuance.grade
 
     def claims_of(self, client_id: UUID) -> list[DebentureClaimDTO]:
         """Os créditos de calote da conta que a tela mostra."""
@@ -214,7 +250,7 @@ class DebentureBook:
         left = business_days_between(today, redemption_date(asset.maturity_date))
         if left <= 0:
             return Decimal(1)
-        grade = self.grade_on(issuance.stock_id, today) or issuance.grade
+        grade = self._title_grade(issuance, today)
         today_spread = self._spread(issuance.kind, grade, asset.maturity_date, today)
         return mark_factor(asset.interest_rate, today_spread, left)
 
@@ -235,12 +271,18 @@ class DebentureBook:
     # =========================
 
     def issues(self, asset: FixedIncomeAssetDTO) -> bool:
-        return asset.asset_uuid in self._issuances
+        # O dinheiro do título da empresa de um jogador é do livro das empresas
+        issuance = self._issuances.get(asset.asset_uuid)
+        return issuance is not None and issuance.company_id is None
 
     def on_sale(
         self, client_id: UUID, asset: FixedIncomeAssetDTO, value: Decimal
     ) -> None:
-        issuance = self._issuances[asset.asset_uuid]
+        self.reserve(asset.asset_uuid, value)
+
+    def reserve(self, asset_uuid: UUID, value: Decimal) -> None:
+        """Tira `value` do volume à venda, ou recusa a compra com uma exceção."""
+        issuance = self._issuances[asset_uuid]
         left = self.available(issuance)
         if left < MIN_AMOUNT:
             raise UnprocessableEntityError("Essa emissão esgotou.")
@@ -253,15 +295,20 @@ class DebentureBook:
                 f"Restam {format_money(left)} nesta emissão."
             )
         today = self._engine.current_date
+        sales = None
+        if issuance.company_id is not None:
+            sold_today = issuance.sales.get(today, Decimal(0)) + value
+            sales = {**issuance.sales, today: sold_today}
         with unit_of_work():
             if not repository.debenture.sell(
-                issuance.id, value, day=today, min_amount=MIN_AMOUNT
+                issuance.id, value, day=today, min_amount=MIN_AMOUNT, sales=sales
             ):
                 raise UnprocessableEntityError("Essa emissão esgotou.")
-            self._issuances[asset.asset_uuid] = issuance.model_copy(
+            self._issuances[asset_uuid] = issuance.model_copy(
                 update={
                     "sold": issuance.sold + value,
                     "closed_on": today if left - value < MIN_AMOUNT else None,
+                    "sales": sales or {},
                 }
             )
         self._changed()
@@ -273,6 +320,92 @@ class DebentureBook:
     def on_transfer(self, source: UUID, target: UUID) -> None:
         self._claims.move(source, target)
         self._changed()
+
+    # =========================
+    # A empresa de um jogador
+    # =========================
+
+    def company_issuances(self) -> list[DebentureIssuanceDTO]:
+        """As emissões das empresas dos jogadores, da mais antiga à mais nova."""
+        return [i for i in self._issuances.values() if i.company_id is not None]
+
+    def open_company_issuance(
+        self,
+        company_id: int,
+        asset: FixedIncomeAssetDTO,
+        *,
+        grade: CreditGrade,
+        volume: Decimal,
+    ) -> None:
+        self._issuances[asset.asset_uuid] = repository.debenture.create(
+            self._simulation_id,
+            asset,
+            company_id=company_id,
+            kind=DebentureKind.COMMON,
+            grade=grade,
+            volume=volume,
+            issued_on=self._engine.current_date,
+        )
+        self._changed()
+
+    def rate_company(
+        self, company_id: int, grade: CreditGrade | None, refusal: Refusal
+    ) -> None:
+        """A nota que dá o preço dos títulos da empresa e quem não os compra."""
+        self._companies[company_id] = (grade, refusal)
+        self._marks.clear()
+
+    def default_company(
+        self, asset_uuids: Collection[UUID], *, debt: Decimal, cash: Decimal
+    ) -> tuple[Decimal, Decimal]:
+        """A quebra da empresa de um jogador, no dia: os títulos em carteira viram crédito e
+        cada credor recebe do `cash` a parte dele. O que a `debt` passa dos títulos é do
+        mercado de fora, credor como os outros. Devolve o devido e o pago, que a empresa tira
+        do caixa."""
+        today = self._engine.current_date
+        issuances = [self._issuances[asset_uuid] for asset_uuid in asset_uuids]
+        repository.debenture.mark_defaulted([i.id for i in issuances], today)
+        for issuance in issuances:
+            self._issuances[issuance.asset.asset_uuid] = issuance.model_copy(
+                update={
+                    "defaulted_on": today,
+                    "closed_on": issuance.closed_on or today,
+                }
+            )
+        claims = self._claims.claim_titles(issuances, offered=False)
+        held = sum((claim.owed for claim in claims), Decimal(0))
+        market = max(Decimal(0), debt - held).quantize(CENT)
+        owed = held + market
+        paid = _prorata(market, cash, owed) if market else Decimal(0)
+        # O devido e o recebido líquido por conta, para o aviso
+        notices: dict[UUID, tuple[Decimal, Decimal]] = {}
+        for claim in claims:
+            received = _prorata(claim.owed, cash, owed)
+            paid += received
+            tax = self._claims.pay(claim, received)
+            if tax is None:
+                continue
+            due, net = notices.get(claim.client_id, (Decimal(0), Decimal(0)))
+            notices[claim.client_id] = (due + claim.owed, net + received - tax)
+        for client_id, (due, net) in notices.items():
+            audience, account = self._engine.audience(client_id)
+            payload = DebentureDefaultEventDTO(
+                issuer=issuances[0].asset.issuer,
+                owed=due,
+                cash_offer=None,
+                cash_offer_until=None,
+                settles_on=today,
+                received=net,
+                account=account,
+            ).to_json()
+            for recipient in audience:
+                notify("debenture_default", payload, to=recipient)
+        self._changed()
+        return owed, paid
+
+    def _listed(self) -> list[DebentureIssuanceDTO]:
+        """As emissões das empresas da bolsa."""
+        return [i for i in self._issuances.values() if i.company_id is None]
 
     # =========================
     # Virada do mês
@@ -304,7 +437,7 @@ class DebentureBook:
                 self._grades[record.stock_id].append(record)
             self._month = month
             for asset_uuid, issuance in self._issuances.items():
-                if issuance.closed_on is None:
+                if issuance.closed_on is None and issuance.issued_on < month:
                     self._issuances[asset_uuid] = issuance.model_copy(
                         update={"closed_on": today}
                     )
@@ -375,8 +508,9 @@ class DebentureBook:
         grades = {record.stock_id: record.grade for record in records}
         tickers = self._tickers()
         announced: set[int] = set()
-        for asset_uuid, issuance in self._issuances.items():
-            stock_id = issuance.stock_id
+        for issuance in self._listed():
+            asset_uuid = issuance.asset.asset_uuid
+            stock_id = _stock_of(issuance)
             after = grades.get(stock_id)
             if asset_uuid not in held or after is None or stock_id in announced:
                 continue
@@ -410,17 +544,17 @@ class DebentureBook:
         """
         tickers = self._tickers()
         outstanding: dict[str, list[DebentureIssuanceDTO]] = defaultdict(list)
-        for issuance in self._issuances.values():
+        for issuance in self._listed():
             if (
                 issuance.defaulted_on is None
                 and redemption_date(issuance.asset.maturity_date) > today
             ):
-                outstanding[company_of(tickers[issuance.stock_id])].append(issuance)
+                outstanding[company_of(tickers[_stock_of(issuance)])].append(issuance)
         months = (add_months(month, -1), month)
         macro = self._macro(today)
         for company, issuances in sorted(outstanding.items()):
             if not all(
-                self._grade_in(issuance.stock_id, graded) is DEFAULT_GRADE
+                self._grade_in(_stock_of(issuance), graded) is DEFAULT_GRADE
                 for issuance in issuances
                 for graded in months
             ):
@@ -450,7 +584,7 @@ class DebentureBook:
             return
         tickers = self._tickers()
         held = sorted(
-            {tickers[self._issuances[claim.asset_uuid].stock_id] for claim in claims}
+            {tickers[_stock_of(self._issuances[claim.asset_uuid])] for claim in claims}
         )
         issuer = issuances[0].asset.issuer
         self._publish(today, headlines.defaulted(issuer, held))
@@ -485,7 +619,7 @@ class DebentureBook:
                 issuance = self._issuances[claim.asset_uuid]
                 share = recovery_share(
                     self._seed,
-                    company_of(tickers[issuance.stock_id]),
+                    company_of(tickers[_stock_of(issuance)]),
                     claim.defaulted_on,
                 )
                 received = (claim.owed * share).quantize(CENT, ROUND_DOWN)
@@ -527,8 +661,8 @@ class DebentureBook:
             )
         # A empresa em calote volta a emitir quando o acordo paga
         in_default = {
-            tickers[issuance.stock_id]
-            for issuance in self._issuances.values()
+            tickers[_stock_of(issuance)]
+            for issuance in self._listed()
             if issuance.defaulted_on is not None
             and today < add_months(issuance.defaulted_on, AGREEMENT_MONTHS)
         }
@@ -538,8 +672,8 @@ class DebentureBook:
             candidates=candidates,
             recent_issuers=in_default
             | {
-                tickers[issuance.stock_id]
-                for issuance in self._issuances.values()
+                tickers[_stock_of(issuance)]
+                for issuance in self._listed()
                 if issuance.issued_on.replace(day=1) > recent_from
             },
             room_capital=self._room_capital(),

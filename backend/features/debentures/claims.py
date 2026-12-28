@@ -100,10 +100,11 @@ class Claims:
         ]
 
     def claim_titles(
-        self, issuances: Sequence[DebentureIssuanceDTO]
+        self, issuances: Sequence[DebentureIssuanceDTO], *, offered: bool = True
     ) -> list[DebentureClaimRecordDTO]:
         """Cada título das emissões em carteira sai dela e vira crédito pelo valor do dia na
-        curva."""
+        curva. Com `offered`, o crédito tem a oferta à vista e espera o acordo; sem, ele é
+        pago no próprio dia."""
         today = self._engine.current_date
         by_uuid = {str(issuance.asset.asset_uuid): issuance for issuance in issuances}
         claims: list[DebentureClaimRecordDTO] = []
@@ -125,9 +126,13 @@ class Claims:
                     applied=title.applied,
                     applied_since=title.applied_since,
                     defaulted_on=today,
-                    cash_offer=claim_value(title.value),
-                    cash_offer_until=add_months(today, CASH_OFFER_MONTHS),
-                    settles_on=add_months(today, AGREEMENT_MONTHS),
+                    cash_offer=claim_value(title.value) if offered else None,
+                    cash_offer_until=add_months(today, CASH_OFFER_MONTHS)
+                    if offered
+                    else None,
+                    settles_on=add_months(today, AGREEMENT_MONTHS)
+                    if offered
+                    else today,
                 )
                 for title in titles
             )

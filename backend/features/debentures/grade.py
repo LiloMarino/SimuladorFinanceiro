@@ -118,8 +118,8 @@ def company_grade(
     A nota da empresa de um jogador.
 
     Com 12 meses de vida ou mais: quantas vezes o lucro operacional de 12 meses paga os juros
-    de 12 meses. Sem juros pagos, conta os juros de um ano da dívida que ela está para emitir
-    (`new_debt` à taxa ao ano `new_debt_rate`); sem juros nenhum, AAA.
+    de 12 meses, somados aos juros de um ano da dívida que ela está para emitir (`new_debt` à
+    taxa ao ano `new_debt_rate`); sem juros nenhum, AAA.
 
     Com menos: a dívida, já com a que está para emitir, sobre o patrimônio. Patrimônio zerado
     ou negativo com dívida é a pior nota dessa régua.
@@ -132,7 +132,7 @@ def company_grade(
             return YOUNG_WORST_GRADE
         return grade_of_leverage(total_debt / equity)
 
-    interest = interest_12m if interest_12m > 0 else new_debt * new_debt_rate
+    interest = interest_12m + new_debt * new_debt_rate
     if interest <= 0:
         return CreditGrade.AAA
     return grade_of_coverage(operating_profit_12m / interest)

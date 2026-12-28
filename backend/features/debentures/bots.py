@@ -69,6 +69,8 @@ class DebentureShelf:
 
     def room(self, client_id: UUID, title: FixedIncomeAssetDTO) -> Decimal:
         issuance = required(self._book.find(title.asset_uuid))
+        if self._book.refusal(client_id, issuance):
+            return Decimal(0)
         session = self._count()
         engine = self._engine
         debt = engine.credit_book.debt(client_id, engine.current_date)
@@ -100,9 +102,9 @@ class DebentureShelf:
                 continue
             grade = self._book.current_grade(issuance)
             if not _accepted(grade):
-                ticker = self._book.issuer_of_title(issuance).ticker
+                issuer = self._book.issuer_of_title(issuance)
                 exits[str(asset_uuid)] = (
-                    f"A nota de {ticker} caiu para {grade.value}, abaixo de "
+                    f"A nota de {issuer.ticker or issuer.name} caiu para {grade.value}, abaixo de "
                     f"{BOT_WORST_GRADE.value}"
                 )
         return exits

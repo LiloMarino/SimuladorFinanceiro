@@ -25,12 +25,15 @@ type DebentureClaimCardProps = {
 
 /**
  * O calote de uma debênture da carteira: quanto a empresa devia e a escolha entre receber a oferta à
- * vista hoje ou esperar o acordo. Não escolher é esperar.
+ * vista hoje ou esperar o acordo. Não escolher é esperar. A quebra da empresa de um jogador mostra o
+ * que a liquidação dela pagou no mesmo dia.
  */
 export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
   const [confirming, setConfirming] = useState(false);
   const sell = useSellDebentureClaim(claim.claim_id);
   const settled = claim.paid !== null;
+  const liquidated = claim.issuer.company_id !== null;
+  const paid = <b className="font-mono font-semibold">{displayMoney(claim.paid ?? "0")}</b>;
   const offer = claim.cash_offer;
   const recovery = recoveryLabel(claim.min_recovery, claim.max_recovery);
 
@@ -40,12 +43,12 @@ export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
         <CardTitle>
           <span className="flex items-center gap-2">
             <TriangleAlert className="size-4 shrink-0" aria-hidden />
-            Calote da {claim.issuer.name}
+            {liquidated ? `A ${claim.issuer.name} quebrou` : `Calote da ${claim.issuer.name}`}
           </span>
         </CardTitle>
         <CardDescription>
-          A empresa deixou de pagar em {displayIsoDate(claim.defaulted_on)}. Ela devia {displayMoney(claim.owed)} a você
-          nessa debênture.
+          {liquidated ? "A empresa quebrou em" : "A empresa deixou de pagar em"} {displayIsoDate(claim.defaulted_on)}.
+          Ela devia {displayMoney(claim.owed)} a você nessa debênture.
         </CardDescription>
       </CardHeader>
 
@@ -53,8 +56,13 @@ export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
         <div className="grid gap-3">
           {settled ? (
             <p className="text-sm">
-              O acordo pagou <b className="font-mono font-semibold">{displayMoney(claim.paid ?? "0")}</b> em{" "}
-              {displayIsoDate(claim.settles_on)}.
+              {liquidated ? (
+                <>A liquidação da empresa pagou {paid} no mesmo dia.</>
+              ) : (
+                <>
+                  O acordo pagou {paid} em {displayIsoDate(claim.settles_on)}.
+                </>
+              )}
             </p>
           ) : (
             <>
@@ -75,9 +83,8 @@ export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
                     Esperar até {displayIsoDate(claim.settles_on)}: {recovery}
                   </b>
                   <span className="text-xs text-muted-foreground">
-                    {claim.min_recovery === null
-                      ? "A empresa é de um jogador e está sendo liquidada: os credores dividem o que a venda do que ela tem render."
-                      : "É o que o acordo da recuperação judicial costuma pagar aos credores. O valor certo só se sabe no dia."}
+                    É o que o acordo da recuperação judicial costuma pagar aos credores. O valor certo só se sabe no
+                    dia.
                   </span>
                 </div>
               </div>

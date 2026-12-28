@@ -88,10 +88,13 @@ describe("calote", () => {
     expect(html).toContain("Se você não escolher, espera o acordo. A oferta à vista vale até 12/04/2020.");
   });
 
-  it("sem oferta à vista, só resta esperar a liquidação", () => {
+  it("na quebra da empresa de um jogador, diz o que a liquidação pagou", () => {
     const html = render(<DebentureClaimCard claim={PLAYER_COMPANY_CLAIM} />);
-    expect(html).not.toContain("agora");
-    expect(html).toContain("Esperar até 12/03/2021: o que a liquidação da empresa render");
+    expect(html).toContain("A Padaria do Zé quebrou");
+    expect(html).toContain("A liquidação da empresa pagou");
+    expect(html).toContain("4.000,00");
+    expect(html).not.toContain("Receber");
+    expect(html).not.toContain("Esperar");
   });
 
   it("depois do acordo, diz quanto ele pagou", () => {
