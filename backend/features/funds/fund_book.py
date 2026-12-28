@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 
 from backend.core import repository
 from backend.core.dates import months_between
+from backend.core.decorators.transactional_method import unit_of_work
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.fund import (
     DEFAULT_MAX_MANAGEMENT_FEE,
@@ -590,19 +591,20 @@ class FundBook:
         risk_type: FundRiskType = FundRiskType.CONSERVATIVE,
     ) -> Fund:
         """Cria a gestora vazia: a cota entra no catálogo da partida e a carteira dela, no motor."""
-        stock = self.market.founding.claim_stock(ticker, name)
-        terms = repository.fund.create(
-            simulation_id=self._simulation_id,
-            stock=stock,
-            client_id=uuid4(),
-            founder_player_id=founder_player_id,
-            manager_player_id=manager_player_id,
-            management_fee=management_fee,
-            performance_fee=performance_fee,
-            risk_type=risk_type,
-            manager_since=self._engine.current_date,
-        )
-        return self._load(terms)
+        with unit_of_work():
+            stock = self.market.founding.claim_stock(ticker, name)
+            terms = repository.fund.create(
+                simulation_id=self._simulation_id,
+                stock=stock,
+                client_id=uuid4(),
+                founder_player_id=founder_player_id,
+                manager_player_id=manager_player_id,
+                management_fee=management_fee,
+                performance_fee=performance_fee,
+                risk_type=risk_type,
+                manager_since=self._engine.current_date,
+            )
+            return self._load(terms)
 
     def contribute(
         self,

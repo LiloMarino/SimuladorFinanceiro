@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
@@ -498,6 +499,7 @@ def memory(monkeypatch: pytest.MonkeyPatch) -> MemoryFunds:
     memory = MemoryFunds()
     monkeypatch.setattr(repository, "fund", memory)
     monkeypatch.setattr(repository, "venture", memory)
+    monkeypatch.setattr(fund_book_module, "unit_of_work", nullcontext)
     monkeypatch.setattr(repository, "fund_comanager", MemoryComanagers())
     monkeypatch.setattr(repository, "fund_directed_issuance", MemoryDirectedIssuances())
     monkeypatch.setattr(

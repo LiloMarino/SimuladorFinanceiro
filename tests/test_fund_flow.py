@@ -82,6 +82,20 @@ def test_founding_the_same_ticker_twice_is_a_conflict(flow):
         sim.found_fund(ana, found_request())
 
 
+def test_a_founding_that_fails_leaves_the_ticker_free(flow, monkeypatch):
+    sim, ana = flow
+
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("falha de propósito")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(repository.fund, "create", broken)
+        with pytest.raises(RuntimeError):
+            sim.found_fund(ana, found_request())
+
+    assert sim.found_fund(ana, found_request()).ticker == TICKER
+
+
 def test_ticker_with_the_letters_of_an_imported_asset_is_not_claimed(flow):
     sim, _ = flow
     repository.stock.add_stock("PETR4", "Importado", AssetClass.STOCK)
