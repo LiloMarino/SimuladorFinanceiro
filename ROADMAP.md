@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-28):** Concluído o fim da partida gravado inteiro ou não gravado.
+> **Última mudança (2026-12-28):** Concluídos os consertos pequenos da varredura do backend.
 
 ## Glossário
 
@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | Baixo | Excelente | ⏳ |
 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | — | Médio | Bom | ⏳ |
 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | — | Médio | Bom | ⏳ |
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | — | Baixo | Bom | ⏳ |
@@ -49,7 +48,7 @@
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (53 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,6 +105,7 @@
 | [**F518**](#f518) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | — | — | ✅ |
 | [**F519**](#f519) | Docs | Debêntures na documentação | M33 · 5.5 | — | — | — | ✅ |
 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 | — | — | — | ✅ |
+| [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -121,7 +121,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 22/23 concluídos
+> **Progresso:** 23/23 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -147,7 +147,7 @@
 | 20 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | — | ✅ Concluído |
 | 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | — | ✅ Concluído |
 | 22 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | — | ✅ Concluído |
-| 23 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | — | ⏳ Pendente |
+| 23 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | — | ✅ Concluído |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -190,7 +190,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 · 23º | 0 | Baixo | Excelente | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -215,7 +214,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Excelente |
 | **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | — | — | Médio | Médio | Alto | Bom |
 | **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | — | — | Médio | Médio | Alto | Bom |
 | **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | — | — | Baixo | Baixo | Médio | Bom |
@@ -261,15 +259,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f521"></a>
-**F521 — Consertos pequenos da varredura do backend.** Lote de defeitos achados lendo o código, cada um com o seu teste:
-
-1. **Ordem incompleta de estratégia.** Em `strategy/runner.py`, compra sem ativo ou quantidade, cancelamento sem ordem e aplicação sem título ou valor levantam `ValueError`, que `_execute` não trata: o erro sobe até o pregão e encerra a partida de todos. Passa a ser uma ordem "Recusada" com a causa, como as outras recusas.
-2. **Gerador de futuro com preço velho.** `get_real_fingerprint` compara só a contagem e a última data dos pregões, e a correção de preço troca o valor sem mudar nenhuma das duas. A soma dos preços e do volume entra na comparação, como já é com os indicadores e os eventos. A classe e o setor do ativo entram também, porque o gerador os usa.
-3. **Tela Vida lida no meio do pregão.** `get_life_status` ganha `@synchronized`, como as outras leituras da partida.
-4. **Fundar gestora em várias gravações.** `FundBook.found` passa a usar uma `unit_of_work()`, como já fazem o banco e a empresa: a falha no meio não deixa o ticker ocupado.
-5. **Erro ao iniciar sem explicação.** O `main.py` só trata dois tipos de erro na subida. Qualquer outro passa a ir para o log com a mensagem no terminal, e o executável espera o Enter antes de fechar a janela.
 
 <a id="f522"></a>
 **F522 — Falha no meio de uma operação não deixa rastro.** Quatro pontos do backend com a mesma causa: a operação falha no meio, e o banco e a memória param em lugares diferentes. Achado na varredura de dívida técnica, lendo o código; nenhum foi reproduzido em partida.
@@ -418,6 +407,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F518** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 |
 | **F519** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 |
 | **F520** | Correção | Fim da partida gravado inteiro ou não gravado | — | — | M33 · 5.5 |
+| **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -820,6 +810,15 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 **Conserto.** `end_match` ganha `@synchronized` e roda dentro de `unit_of_work()`: a avaliação se desfaz inteira quando falha, e os avisos saem no commit.
 
 **Aceite:** um teste faz a gravação falhar no segundo jogador e confere que o banco não guarda nada do primeiro.
+
+<a id="f521"></a>
+**F521 — Consertos pequenos da varredura do backend.** Lote de defeitos achados lendo o código, cada um com o seu teste:
+
+1. **Ordem incompleta de estratégia.** Em `strategy/runner.py`, compra sem ativo ou quantidade, cancelamento sem ordem e aplicação sem título ou valor levantam `ValueError`, que `_execute` não trata: o erro sobe até o pregão e encerra a partida de todos. Passa a ser uma ordem "Recusada" com a causa, como as outras recusas.
+2. **Gerador de futuro com preço velho.** `get_real_fingerprint` compara só a contagem e a última data dos pregões, e a correção de preço troca o valor sem mudar nenhuma das duas. A soma dos preços e do volume entra na comparação, como já é com os indicadores e os eventos. A classe e o setor do ativo entram também, porque o gerador os usa.
+3. **Tela Vida lida no meio do pregão.** `get_life_status` ganha `@synchronized`, como as outras leituras da partida.
+4. **Fundar gestora em várias gravações.** `FundBook.found` passa a usar uma `unit_of_work()`, como já fazem o banco e a empresa: a falha no meio não deixa o ticker ocupado.
+5. **Erro ao iniciar sem explicação.** O `main.py` só trata dois tipos de erro na subida. Qualquer outro passa a ir para o log com a mensagem no terminal, e o executável espera o Enter antes de fechar a janela.
 
 ---
 
