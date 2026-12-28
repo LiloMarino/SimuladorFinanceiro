@@ -173,6 +173,7 @@ def test_the_room_sees_the_public_side_and_only_the_owner_the_panel(room):
         api(beto).put(f"{bank}/capture", json=CAPTURE),
         api(beto).put(f"{bank}/credit", json=CREDIT),
         api(beto).put(f"{bank}/payout", json={"payout": "1"}),
+        api(beto).put(f"{bank}/pause", json={"area": "credit", "paused": True}),
     ):
         assert response.status_code == 403
     assert api(ana).get("/api/banks/999999").status_code == 404
@@ -424,6 +425,45 @@ def test_the_owner_money_goes_in_the_statement_as_bank_capital(room):
     assert capital(terms.id) == [(into, 8000), (into, 500)]
 
 
+def test_the_owner_pauses_and_resumes_the_credit_and_the_capture(room):
+    sim, ana, _ = room
+    api = client_of(sim)(ana)
+    bank = f"/api/banks/{api.post('/api/banks', json=FOUND).json()['id']}"
+    api.put(f"{bank}/capture", json=CAPTURE)
+
+    def pause(area: str, paused: bool) -> dict:
+        response = api.put(f"{bank}/pause", json={"area": area, "paused": paused})
+        assert response.status_code == 200, response.json()
+        return response.json()
+
+    pause("credit", True)
+    panel = pause("capture", True)
+
+    assert (panel["plan"]["credit_paused"], panel["plan"]["capture_paused"]) == (
+        True,
+        True,
+    )
+    assert api.get(f"{bank}/shares").json()["credit_paused"] is True
+    # A sala vê o banco sem título à venda, e o dono segue com as escolhas dele
+    [item] = api.get("/api/banks").json()["banks"]
+    assert not any(choice["enabled"] for choice in item["capture"].values())
+    assert all(choice["enabled"] for choice in panel["plan"]["capture"].values())
+    assert api.put(f"{bank}/credit", json=CREDIT).json()["plan"]["credit_paused"]
+    [stored] = repository.bank.of_simulation(sim.settings.id)
+    assert stored.plan.credit_paused and stored.plan.capture_paused
+
+    panel = pause("credit", False)
+
+    assert (panel["plan"]["credit_paused"], panel["plan"]["capture_paused"]) == (
+        False,
+        True,
+    )
+    assert (
+        api.put(f"{bank}/pause", json={"area": "payout", "paused": True}).status_code
+        == 422
+    )
+
+
 def test_the_bank_runs_on_its_own_while_the_owner_governs(room, monkeypatch):
     sim, ana, _ = room
     api = client_of(sim)(ana)
@@ -444,6 +484,7 @@ def test_the_bank_runs_on_its_own_while_the_owner_governs(room, monkeypatch):
             api.put(f"{bank}/capture", json=CAPTURE),
             api.put(f"{bank}/credit", json=CREDIT),
             api.put(f"{bank}/payout", json={"payout": "0.8"}),
+            api.put(f"{bank}/pause", json={"area": "capture", "paused": False}),
             api.post(f"{bank}/contributions", json={"cash": "500"}),
         ]
 

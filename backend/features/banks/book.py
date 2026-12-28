@@ -24,6 +24,7 @@ from backend.core.dto.bank import (
     BankIssuanceDTO,
     BankMarketDTO,
     BankMonthDTO,
+    BankPauseArea,
     BankPlanDTO,
     BankStateDTO,
     BrokenBankDTO,
@@ -1031,6 +1032,14 @@ class BankBook:
     def change_payout(self, bank: Bank, payout: Decimal) -> None:
         self._change_plan(bank, {"payout": payout})
 
+    def change_pause(self, bank: Bank, area: BankPauseArea, paused: bool) -> None:
+        """Pausa ou retoma o crédito ou a captação, sem mexer nas escolhas do plano. O crédito
+        muda na hora; a captação, no próximo pregão, com a emissão."""
+        if area == "credit":
+            self._change_plan(bank, {"credit_paused": paused})
+        elif paused != bank.terms.plan.capture_paused:
+            self._change_plan(bank, {"capture_paused": paused}, capture_changed=True)
+
     def _change_plan(
         self,
         bank: Bank,
@@ -1208,7 +1217,13 @@ class BankBook:
                     )
 
     def _grant_credit(self, banks: list[Bank]) -> None:
-        """O crédito novo de cada banco, até onde a Basileia, o caixa e a procura deixam."""
+        """O crédito novo de cada banco, até onde a Basileia, o caixa e a procura deixam. O banco
+        com o crédito pausado fica fora da disputa."""
+        for bank in banks:
+            if bank.terms.plan.credit_paused:
+                state = bank.terms.state.model_copy(update={"limit": None})
+                self._set_state(bank, state)
+        banks = [bank for bank in banks if not bank.terms.plan.credit_paused]
         wishes = [
             credit_wish(
                 self.balance(bank),
@@ -1292,12 +1307,12 @@ class BankBook:
 
     def _issue(self, bank: Bank, today: date, turned: bool) -> None:
         """Encerra a emissão à venda e abre a de cada título ligado, com o volume do mês que
-        ainda não saiu."""
+        ainda não saiu; com a captação pausada, nenhuma abre."""
         for issuance in list(self._issuances.values()):
             if issuance.bank_id == bank.terms.id and issuance.closed_on is None:
                 self._change_issuance(issuance.model_copy(update={"closed_on": today}))
         for product, choice in bank.terms.plan.capture.items():
-            if not choice.enabled:
+            if bank.terms.plan.capture_paused or not choice.enabled:
                 continue
             sold = Decimal(0)
             if not turned:

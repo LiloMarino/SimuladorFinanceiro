@@ -13584,6 +13584,76 @@
         }
       }
     },
+    "/api/banks/{bank_id}/pause": {
+      "put": {
+        "tags": [
+          "Bancos"
+        ],
+        "summary": "Pausar ou retomar o crédito ou a captação",
+        "description": "Com o crédito pausado nenhum empréstimo novo sai, ao público ou a jogadores, a partir de agora, e os em aberto seguem até vencer. Com a captação pausada nenhum título novo é vendido do próximo pregão em diante, e saques e vencimentos seguem. O plano fica guardado para a retomada. Recusado enquanto o dono governa.",
+        "operationId": "change_bank_pause_api_banks__bank_id__pause_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do banco",
+              "title": "Bank Id"
+            },
+            "description": "Identificador do banco"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankPauseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/banks/{bank_id}/shares": {
       "get": {
         "tags": [
@@ -24583,6 +24653,31 @@
         "title": "BankPanelDTO",
         "description": "O painel do dono: o balanço de agora, o crédito, a captação e o mês corrente."
       },
+      "BankPauseArea": {
+        "type": "string",
+        "enum": [
+          "credit",
+          "capture"
+        ]
+      },
+      "BankPauseRequest": {
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/BankPauseArea"
+          },
+          "paused": {
+            "type": "boolean",
+            "title": "Paused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "area",
+          "paused"
+        ],
+        "title": "BankPauseRequest"
+      },
       "BankPayoutRequest": {
         "properties": {
           "payout": {
@@ -24654,6 +24749,16 @@
             "type": "string",
             "title": "Credit Adjustment",
             "default": "0"
+          },
+          "credit_paused": {
+            "type": "boolean",
+            "title": "Credit Paused",
+            "default": false
+          },
+          "capture_paused": {
+            "type": "boolean",
+            "title": "Capture Paused",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -24665,7 +24770,9 @@
           "target_basel",
           "cash_reserve",
           "payout",
-          "credit_adjustment"
+          "credit_adjustment",
+          "credit_paused",
+          "capture_paused"
         ],
         "title": "BankPlanDTO",
         "description": "As três alavancas do dono: a captação, o crédito e a retirada do lucro."
@@ -25144,6 +25251,14 @@
             "type": "string",
             "title": "Buyback Room"
           },
+          "minimum_basel": {
+            "type": "string",
+            "title": "Minimum Basel"
+          },
+          "credit_paused": {
+            "type": "boolean",
+            "title": "Credit Paused"
+          },
           "investor_money": {
             "$ref": "#/components/schemas/FundInvestorMoneyDTO"
           },
@@ -25186,6 +25301,8 @@
           "issuance",
           "buyback",
           "buyback_room",
+          "minimum_basel",
+          "credit_paused",
           "investor_money",
           "assembly"
         ],

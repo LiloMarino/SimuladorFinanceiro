@@ -4160,6 +4160,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/banks/{bank_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pausar ou retomar o crédito ou a captação
+         * @description Com o crédito pausado nenhum empréstimo novo sai, ao público ou a jogadores, a partir de agora, e os em aberto seguem até vencer. Com a captação pausada nenhum título novo é vendido do próximo pregão em diante, e saques e vencimentos seguem. O plano fica guardado para a retomada. Recusado enquanto o dono governa.
+         */
+        put: operations["change_bank_pause_api_banks__bank_id__pause_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/banks/{bank_id}/shares": {
         parameters: {
             query?: never;
@@ -7933,6 +7953,14 @@ export interface components {
             /** Maturity Window Days */
             maturity_window_days: number;
         };
+        /** @enum {string} */
+        BankPauseArea: "credit" | "capture";
+        /** BankPauseRequest */
+        BankPauseRequest: {
+            area: components["schemas"]["BankPauseArea"];
+            /** Paused */
+            paused: boolean;
+        };
         /** BankPayoutRequest */
         BankPayoutRequest: {
             /** Payout */
@@ -7966,6 +7994,16 @@ export interface components {
              * @default 0
              */
             credit_adjustment: string;
+            /**
+             * Credit Paused
+             * @default false
+             */
+            credit_paused: boolean;
+            /**
+             * Capture Paused
+             * @default false
+             */
+            capture_paused: boolean;
         };
         /**
          * BankProduct
@@ -8105,6 +8143,10 @@ export interface components {
             buyback: components["schemas"]["FundBuybackDTO"] | null;
             /** Buyback Room */
             buyback_room: string;
+            /** Minimum Basel */
+            minimum_basel: string;
+            /** Credit Paused */
+            credit_paused: boolean;
             investor_money: components["schemas"]["FundInvestorMoneyDTO"];
             assembly: components["schemas"]["VentureAssemblyPanelDTO"];
         };
@@ -31954,6 +31996,51 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["BankPayoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_bank_pause_api_banks__bank_id__pause_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do banco */
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankPauseRequest"];
             };
         };
         responses: {

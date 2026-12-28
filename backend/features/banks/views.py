@@ -7,12 +7,14 @@ from decimal import ROUND_DOWN, Decimal
 from typing import TYPE_CHECKING
 
 from backend.core.dto.bank import (
+    BankCaptureDTO,
     BankCellViewDTO,
     BankCreditPriceDTO,
     BankHistoryDTO,
     BankIssuanceViewDTO,
     BankMonthDTO,
     BankPanelDTO,
+    BankPlanDTO,
     BankProductViewDTO,
     BankSummaryDTO,
 )
@@ -55,6 +57,16 @@ def _ratio(basel: Decimal | None) -> Decimal | None:
     return None if basel is None else basel.quantize(STORED, ROUND_DOWN)
 
 
+def _on_sale(plan: BankPlanDTO) -> dict[BankProduct, BankCaptureDTO]:
+    """A captação como a sala a vê: com ela pausada, nenhum título está à venda."""
+    if not plan.capture_paused:
+        return plan.capture
+    return {
+        product: choice.model_copy(update={"enabled": False})
+        for product, choice in plan.capture.items()
+    }
+
+
 def summary(
     book: BankBook,
     bank: Bank,
@@ -77,7 +89,7 @@ def summary(
         owner=owner,
         basel=_ratio(balance.basel),
         credit=balance.receivables,
-        capture=bank.terms.plan.capture,
+        capture=_on_sale(terms.plan),
         credit_adjustment=terms.plan.credit_adjustment,
         equity=balance.equity,
         quotas=bank.account.quotas,

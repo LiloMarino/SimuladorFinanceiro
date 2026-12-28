@@ -7,6 +7,7 @@ import { displayIsoDate, displayMoney, displayPercent, displayQuantity } from "@
 import type { BankShares } from "@/types";
 import { useCloseBankOffer } from "../../hooks/mutations/useCloseBankOffer";
 import { frozenNotice } from "../../lib/bank-freeze";
+import { noBuybackRoom } from "../../lib/bank-shares-display";
 
 export type ShareDialog = "offer" | "issuance" | "buyback";
 
@@ -135,13 +136,7 @@ function CapitalRows({ shares, onOpen }: OwnerActionsProps) {
         description={`O banco compra as próprias ações com o caixa dele. Hoje ele pode gastar até ${displayMoney(shares.buyback_room)}.`}
         actionLabel="Recomprar"
         onAction={() => onOpen("buyback")}
-        blockedReason={
-          frozen ??
-          busy ??
-          (Number(shares.buyback_room) <= 0
-            ? "Sem folga: a Basileia precisa ficar no mínimo e o caixa guardado para saques e vencimentos não se gasta"
-            : undefined)
-        }
+        blockedReason={frozen ?? busy ?? (Number(shares.buyback_room) <= 0 ? noBuybackRoom(shares) : undefined)}
       />
       <TradeRow shares={shares} primary={false} />
     </>

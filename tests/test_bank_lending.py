@@ -303,6 +303,47 @@ def test_below_the_minimum_basel_the_bank_lends_nothing_even_by_swapping(room):
     assert public_balance(room, grade) == 200000
 
 
+def test_the_paused_credit_refuses_new_loans_and_keeps_the_open_ones(room):
+    loan = room.borrow(room.beto, Decimal(500))
+    book(room.sim).change_pause(room.bank, "credit", True)
+
+    offer = bank_offer(room, room.beto)
+    assert (offer.unavailable, offer.max_amount) == ("O banco pausou os empréstimos", 0)
+    with pytest.raises(ConflictError, match="pausou os empréstimos"):
+        room.borrow(room.beto, Decimal(100))
+
+    owed = loan.balance_on(room.sim._current_date)
+    for _ in range(30):
+        room.sim.next_tick()
+    assert loan.balance_on(room.sim._current_date) < owed
+
+    book(room.sim).change_pause(room.bank, "credit", False)
+    assert bank_offer(room, room.beto).unavailable is None
+
+
+def test_the_paused_bank_leaves_the_whole_demand_to_the_others(room):
+    other = book(room.sim).found(
+        ticker="BRUM3", name="Bruma", founder=room.beto, capital=CAPITAL
+    )
+
+    def lent() -> tuple[Decimal, Decimal]:
+        before = [bank.terms.state.month.lent for bank in (room.bank, other)]
+        room.sim.next_tick()
+        return (
+            room.bank.terms.state.month.lent - before[0],
+            other.terms.state.month.lent - before[1],
+        )
+
+    shared, split = lent()
+    book(room.sim).change_pause(other, "credit", True)
+    alone, paused = lent()
+
+    # Bancos iguais dividem a procura ao meio; pausado um, o outro leva a procura inteira
+    assert shared == pytest.approx(split, abs=CENT)
+    assert paused == 0
+    assert alone == pytest.approx(shared + split, rel=Decimal("0.01"))
+
+
 def test_the_bank_lends_only_the_cash_above_the_reserve(room):
     put_on_the_book(room, other_grade(room), "9000", cash="-9000")
 

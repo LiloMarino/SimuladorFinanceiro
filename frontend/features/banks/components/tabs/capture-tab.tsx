@@ -1,7 +1,9 @@
+import { Pause } from "lucide-react";
 import { useState } from "react";
 import { FundSection } from "@/shared/components/fund-section";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { capitalize } from "@/shared/lib/utils";
@@ -16,6 +18,7 @@ import { holdNote } from "../../lib/bank-limit";
 import { CDI_SHARE } from "../../lib/bank-metrics";
 import { CaptureRow } from "../capture-row";
 import { FlowChart, type MonthFlow } from "../flow-chart";
+import { PauseButton } from "../pause-button";
 import { SaveBar } from "../save-bar";
 import { WindowToggle } from "../window-toggle";
 
@@ -82,8 +85,26 @@ export function CaptureTab({ panel, frozenReason }: CaptureTabProps) {
 
   return (
     <div className="grid gap-5 pt-3">
+      {/* Aviso de pausa */}
+      {panel.plan.capture_paused && (
+        <Alert variant="info" tone="strong">
+          <Pause />
+          <AlertDescription>
+            Captação pausada. Nenhum título novo é vendido; saques e vencimentos seguem.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <FundSection
         title="O que o banco vende para captar"
+        action={
+          <PauseButton
+            bankId={panel.id}
+            area="capture"
+            paused={panel.plan.capture_paused}
+            frozenReason={frozenReason}
+          />
+        }
         description={`Pagar mais traz mais dinheiro e encarece o banco.${
           average === null ? "" : ` O juro médio dos empréstimos hoje é ${displayPercent(average, 1)} ao ano.`
         }`}

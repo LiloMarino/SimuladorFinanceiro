@@ -41,6 +41,7 @@ from backend.core.dto.bank import (
     BankIssuancePreviewDTO,
     BankOfferPreviewDTO,
     BankPanelDTO,
+    BankPauseRequest,
     BankPayoutRequest,
     BankRoomDTO,
     BankSharesDTO,
@@ -2294,6 +2295,14 @@ class Simulation:
     ) -> BankPanelDTO:
         bank = self._managed_bank(player, bank_id)
         self._ensure_banks().change_payout(bank, request.payout)
+        return self._bank_changed(bank)
+
+    @synchronized
+    def change_bank_pause(
+        self, player: PlayerDTO, bank_id: int, request: BankPauseRequest
+    ) -> BankPanelDTO:
+        bank = self._managed_bank(player, bank_id)
+        self._ensure_banks().change_pause(bank, request.area, request.paused)
         return self._bank_changed(bank)
 
     @synchronized

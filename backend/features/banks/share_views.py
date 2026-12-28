@@ -24,6 +24,7 @@ from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.indicators import annual_index_rate
 from backend.core.utils import required
 from backend.features.banks.rules import (
+    BASEL_MINIMUM,
     SHARE_PREMIUM_LEVERAGE,
     SHARE_PREMIUM_LIMIT,
     SHARE_PREMIUM_MIN_MONTHS,
@@ -129,6 +130,8 @@ def shares(
         issuance=_issuance(bank, viewer, today),
         buyback=book.market.buyback.current(bank),
         buyback_room=book.buyback_room(bank),
+        minimum_basel=BASEL_MINIMUM,
+        credit_paused=terms.plan.credit_paused,
         investor_money=book.investor_money(bank),
         assembly=assembly_views.panel(
             book.market.assemblies,

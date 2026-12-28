@@ -42,6 +42,8 @@ const panel: BankPanel = {
     cash_reserve: "0.2000",
     payout: "0.5000",
     credit_adjustment: "0",
+    credit_paused: false,
+    capture_paused: false,
   },
   cash: "3000",
   free_cash: "1000",

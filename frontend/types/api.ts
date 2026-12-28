@@ -28,6 +28,7 @@ export type BankContributionResponse = components["schemas"]["BankContributionRe
 export type BankCaptureRequest = components["schemas"]["BankCaptureRequest"];
 export type BankCreditRequest = components["schemas"]["BankCreditRequest"];
 export type BankPayoutRequest = components["schemas"]["BankPayoutRequest"];
+export type BankPauseRequest = components["schemas"]["BankPauseRequest"];
 export type BankShares = components["schemas"]["BankSharesDTO"];
 export type BankOfferPreview = components["schemas"]["BankOfferPreviewDTO"];
 export type BankIssuancePreview = components["schemas"]["BankIssuancePreviewDTO"];

@@ -155,7 +155,13 @@ O banco empresta até o primeiro destes limites:
    - os títulos de jogadores que vencem nos próximos 30 dias.
 3. **A procura** do público ao [preço do banco](#a-procura-de-crédito).
 
-O valor é repartido pelas notas e linhas do plano. O banco com a Basileia abaixo de 10,5% não empresta.
+O valor é repartido pelas notas e linhas do plano. A tela diz que a procura segura o crédito quando o público recusa mais da metade do que o banco oferece no pregão. Com a metade ou mais aceita, o limite mostrado é a Basileia ou o caixa, o que for menor. Ex.: de R$ 20.000 oferecidos, sobram R$ 2.750 de uma nota sem tomador. O resto saiu, então mais dinheiro captado vira mais empréstimo: quem segura é o caixa.
+
+O banco com a Basileia abaixo de 10,5% não empresta.
+
+### Crédito pausado
+
+O dono pode pausar o crédito. O banco não empresta ao público nem a quem joga, e não entra na divisão da procura, que fica para os outros bancos. Os contratos em aberto seguem até vencer: juros, amortização, atraso e perda como antes. Ao retomar, a divisão e o juro são os de antes.
 
 ## Empréstimo a quem joga
 
@@ -205,6 +211,8 @@ O título de banco da sala fica fora desse mínimo, e com a SELIC alta um títul
 Os bancos da sala disputam um só público, e ele tem tamanho.
 
 A **base** é o dinheiro que a sala aportou: o caixa inicial e os aportes de jogadores e bots, ou o salário menos a despesa na partida com [Vida e profissão](../como-usar/profissao.md). Na virada do mês ela cresce um doze avos do PIB em 4 trimestres somado ao IPCA em 12 meses, entre 0% e 15% ao ano.
+
+A sala conta no mínimo **4 lugares**: cada lugar vazio vale um caixa inicial. Com menos gente, o mercado seria pequeno demais para o banco ter a quem emprestar e de quem captar. Quem entra depois ocupa um lugar vazio, e quem sai continua contado. Ex.: sozinho, com caixa inicial de R$ 10.000, a base é R$ 40.000; com um aporte de mais R$ 2.000, R$ 42.000.
 
 ### A procura de crédito
 
@@ -306,6 +314,7 @@ Cada título ligado tem uma emissão por mês, com o volume que o dono escolheu.
 - O que o título rende a cada pregão é despesa do banco.
 - A taxa da compra vale até o fim.
 - LCI e LCA só se emitem até o crédito da linha (em dia mais atrasado) menos o que o banco já deve naquele título.
+- Com a captação pausada, a emissão à venda se encerra no pregão seguinte e nenhuma abre, para o público e para a sala. Saques e vencimentos seguem, e o que o dono escolheu em cada título fica guardado. Retomar no mesmo mês põe à venda o que ainda não tinha sido vendido.
 
 ### Tetos de taxa
 
@@ -385,7 +394,7 @@ Na sobra de uma emissão, cada grupo pede:
 
 Ex.: com a SELIC em 8% (metade do dinheiro para cada público), 100 ações na sobra e prêmio de 10%, quem busca crescimento pede 100 x 50% x 50% = 25 ações e quem busca renda em qualquer tipo pede 100 x 25% x 50% = 12,5. O formador de mercado compra 37, se o dinheiro alcançar. Com prêmio zero ou negativo, ele não compra.
 
-**Recompra.** O banco gasta no máximo o menor entre o patrimônio acima de 10,5% do ativo ponderado e o caixa além do guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias. Uma recompra aberta que deixa de caber é cancelada no fechamento do pregão.
+**Recompra.** O banco gasta no máximo o menor entre o patrimônio acima de 10,5% do ativo ponderado e o caixa além do guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias. Uma recompra aberta que deixa de caber é cancelada no fechamento do pregão. Com o [crédito pausado](#crédito-pausado), os empréstimos pagos viram caixa e pesam menos na Basileia, e essa folga cresce.
 
 **Troca de dono.** A assembleia segue a votação da [troca de gestor](gestoras.md): 10% das ações para convocar, 5 pregões, maioria das ações que votaram e 3 meses entre duas. Só o dono muda: o plano, os empréstimos, os títulos e o caixa do banco ficam como estão. O banco deixa de emprestar ao novo dono, à gestora e à equipe dele.
 
@@ -487,6 +496,7 @@ Com o banco abaixo de 10,5%, o bot resgata na hora o que tem liquidez diária, e
 | Custo de operar | 1,5% ao ano sobre o crédito em dia |
 | Imposto sobre o lucro | 45% |
 | Abatimento do prejuízo | até 30% do lucro do mês |
+| Lugares contados no mercado do público | no mínimo 4; o lugar vazio vale um caixa inicial |
 | Procura de crédito e bolso dos depósitos | 10 e 5 vezes a base da sala |
 | Juro do banco | de −2 a +2 pontos ao ano, de 0,25 em 0,25; um banco novo começa em 0 |
 | Compra do público numa emissão | até 95% do volume em 21 pregões |

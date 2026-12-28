@@ -45,6 +45,8 @@ Share = Annotated[Decimal, Field(ge=0, le=1, decimal_places=4)]
 
 # O que prende o crédito novo do pregão: a Basileia, o caixa livre ou a procura
 type BankLendingLimit = Literal["basel", "cash", "demand"]
+# O que o dono pode pausar
+type BankPauseArea = Literal["credit", "capture"]
 
 
 class BankCaptureDTO(BaseDTO):
@@ -72,6 +74,10 @@ class BankPlanDTO(BaseDTO):
     # O juro do banco: pontos ao ano, em fração, somados ao juro de mercado de todo crédito
     # novo, ao público e a quem joga; 0,01 é 1 ponto acima do mercado
     credit_adjustment: Decimal = Decimal(0)
+    # Com o crédito pausado nenhum empréstimo novo sai; com a captação pausada nenhum título
+    # novo é vendido. As escolhas acima ficam guardadas para a retomada
+    credit_paused: bool = False
+    capture_paused: bool = False
 
 
 class BankCellDTO(BaseDTO):
@@ -190,7 +196,8 @@ class BankMonthDTO(BankMonthTotalsDTO):
 
 
 class BankMarketDTO(BaseDTO):
-    """O tamanho do mercado do público dos bancos e o aportado de cada jogador já contado nele."""
+    """O tamanho do mercado do público dos bancos e o aportado de cada jogador já contado nele;
+    o id 0 guarda o caixa dos lugares vazios."""
 
     total: Decimal = Decimal(0)
     counted: dict[int, Decimal] = Field(default_factory=dict)
@@ -236,6 +243,11 @@ class BankCreditRequest(BaseDTO):
 
 class BankPayoutRequest(BaseDTO):
     payout: Share
+
+
+class BankPauseRequest(BaseDTO):
+    area: BankPauseArea
+    paused: bool
 
 
 class BankSummaryDTO(BaseDTO):
@@ -465,7 +477,8 @@ class BankPanelDTO(BankSummaryDTO):
     month: BankMonthTotalsDTO
     # O lucro do mês até agora, antes do imposto
     month_result: Decimal
-    # O que prende o crédito novo; nulo antes do primeiro pregão do banco
+    # O que prende o crédito novo; nulo antes do primeiro pregão do banco e com o crédito
+    # pausado
     limit: BankLendingLimit | None
     critical_basel: Decimal
     # A fração do CDB de liquidez diária que o público saca ao dia por medo, e em reais hoje
@@ -563,8 +576,11 @@ class BankSharesDTO(BaseDTO):
     offer_buyers: list[FundOfferBuyerDTO] | None
     issuance: FundIssuanceStatusDTO | None
     buyback: FundBuybackDTO | None
-    # Até quanto uma recompra gasta hoje
+    # Até quanto uma recompra gasta hoje, a Basileia abaixo da qual não há recompra e se o
+    # dono pausou o crédito, que dizem o que fazer para abrir folga
     buyback_room: Decimal
+    minimum_basel: Decimal
+    credit_paused: bool
     investor_money: FundInvestorMoneyDTO
     assembly: VentureAssemblyPanelDTO
 

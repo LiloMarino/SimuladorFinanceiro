@@ -66,6 +66,7 @@ OVER_PERSON_LIMIT = "Passa do que este banco empresta a uma pessoa só"
 NO_FUNDS = "O banco não tem caixa livre nem crédito desta nota para tanto"
 BELOW_BASEL = "O banco ficaria abaixo da Basileia mínima"
 OTHER_GRADE = "Este banco não empresta à sua nota"
+LENDING_PAUSED = "O banco pausou os empréstimos"
 
 
 def _cents(value: Decimal) -> Decimal:
@@ -269,6 +270,8 @@ class PlayerLending:
         if team is not None and any(teams.get(person) == team for person in people):
             return "É o banco da sua equipe"
         plan = bank.terms.plan
+        if plan.credit_paused:
+            return LENDING_PAUSED
         # Empréstimo a quem joga é crédito pessoal à nota dele
         if not (
             plan.grades.get(grade, ZERO) > 0

@@ -14,7 +14,7 @@ O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito da
 
 Abaixo da lista, o **ranking de crédito** põe os bancos da sala ao lado de 14 **bancões**, os grandes bancos do Brasil, do maior crédito para o menor. Cada linha mostra a posição, o nome, o crédito dado em reais, no tamanho da sua sala, e a **fatia**: quanto do mercado da sala está com aquele banco. O seu banco aparece destacado, e o dos amigos leva o nome do dono.
 
-Ex.: numa sala de 4 jogadores com R$ 10.000 cada, o mercado é de R$ 400.000. Um banco com R$ 20.000 emprestados tem 5% de fatia e fica em 6º. Para passar a Caixa, a maior, ele precisa emprestar cerca de R$ 73.100, pouco mais de 18% do mercado.
+Sala com menos de 4 jogadores conta como se tivesse 4. Ex.: numa sala de 4 jogadores com R$ 10.000 cada, o mercado é de R$ 400.000. Um banco com R$ 20.000 emprestados tem 5% de fatia e fica em 6º. Para passar a Caixa, a maior, ele precisa emprestar cerca de R$ 73.100, pouco mais de 18% do mercado.
 
 Os bancões dividem o que os bancos da sala não emprestaram. Eles não têm balanço, não quebram e não têm página. Empatados dividem a mesma posição. A conta está em [Bancos, por dentro](../como-funciona/bancos.md#o-ranking-de-crédito).
 
@@ -75,6 +75,8 @@ Na aba **Captação**, cada título é uma linha: **À venda** liga e desliga, *
 
 Uma mudança vale a partir do próximo pregão, com uma emissão nova.
 
+**Pausar captação**, no mesmo quadro, para de vender os quatro títulos de uma vez, ao público e à sala, a partir do próximo pregão. Saques e vencimentos seguem. O que você escolheu em cada título fica guardado, e **Retomar captação** volta a vender com as mesmas taxas e limites.
+
 ## Emprestar
 
 O banco empresta ao público sozinho, a cada pregão. Você não escolhe clientes: escolhe **como dividir o crédito** e **quanto cobrar**.
@@ -120,10 +122,14 @@ O crédito novo de cada pregão para no primeiro de três limites, e a aba **Sua
 | Segura o crédito | O que fazer |
 | --- | --- |
 | A Basileia | Aportar ou pagar menos dividendos |
-| O caixa | Captar mais |
+| O caixa | Pagar mais nos títulos ou aumentar o limite por mês, na **Captação** |
 | A procura | Cobrar menos, ou mudar a divisão entre notas e linhas |
 
 A procura tem limite porque o público da sala é um só, e os bancos o disputam.
+
+### Pausar o crédito
+
+**Pausar crédito**, na aba **Crédito**, para os empréstimos novos, ao público e a quem joga. Os que estão em aberto seguem até vencer. Conforme eles são pagos, o caixa e a Basileia sobem, e cresce a folga para [recomprar ações](#emitir-e-recomprar). **Retomar crédito** volta a emprestar com a mesma divisão e o mesmo juro.
 
 ## Acompanhar a Basileia
 
@@ -185,9 +191,13 @@ O lucro de R$ 105,98 sobre R$ 10.000 dá 1,06% no mês, ou perto de 12,7% em um 
 
 ## Resultado e dividendos
 
-A aba **Resultado** mostra o mês até agora, linha por linha, e o **lucro do mês** um ano por vez, com o que virou dividendo, o que ficou no banco e o calote. Mais abaixo ficam os gráficos do crédito em atraso, da Basileia e do emprestado e captado, nos últimos 12 meses ou desde a fundação.
+A aba **Resultado** mostra o mês até agora, linha por linha, e o **lucro do mês** um ano por vez, com o que virou dividendo, o que ficou no banco e o calote, que o lucro já traz descontado.
 
-O **ROE** é quanto o banco lucra para cada R$ 100 do dono. A aba **Acionistas** soma o lucro, já sem imposto, dos últimos meses fechados (até 12), divide pelo patrimônio médio deles e diz quantos meses entraram na conta. Ex.: R$ 1.700 de lucro em 12 meses sobre um patrimônio médio de R$ 10.000 dá 17%. Um número de 3 meses não se compara com um de 12. Um bom ano fica perto de 17%, o de um banco grande; abaixo do CDI, o dinheiro renderia mais parado numa aplicação.
+Embaixo das barras, **A conta do ano** soma os meses fechados parte por parte, ao lado do ano anterior: o juro recebido dos empréstimos, o rendimento do caixa parado, o juro pago a quem aplicou, o custo de funcionamento, o calote e o imposto. A soma é o lucro. Ex.: R$ 1.800 de juro recebido e R$ 50 do caixa, menos R$ 680 pagos a quem aplicou, R$ 220 de custo, R$ 590 de calote e R$ 207 de imposto, dão R$ 153 de lucro. Quando o ano está no prejuízo, uma frase acima da tabela diz a maior causa, em reais.
+
+Em **Mês a mês** ficam os gráficos do juro cobrado e do juro pago, do crédito em atraso, da Basileia e do emprestado e captado, nos últimos 12 meses ou desde a fundação. O primeiro põe lado a lado, ao ano, o juro médio dos empréstimos (**Cobra**) e o juro médio pago a quem aplicou (**Paga**). A diferença é o [spread](../referencia/metricas.md#spread-do-banco): dela saem o calote, o custo de funcionamento e o imposto, e o que sobra é o lucro. Ex.: cobrar 24% ao ano e pagar 12% são 12 pontos de diferença.
+
+O **ROE** é quanto o banco lucra para cada R$ 100 de dinheiro próprio. A aba **Acionistas** soma o lucro, já sem imposto, dos últimos meses fechados (até 12), divide pelo patrimônio médio deles e diz quantos meses entraram na conta. Ex.: R$ 1.700 de lucro em 12 meses sobre um patrimônio médio de R$ 10.000 dá 17%. Um número de 3 meses não se compara com um de 12. Um bom ano fica perto de 17%, o de um banco grande; abaixo do CDI, o dinheiro renderia mais parado numa aplicação.
 
 Na mesma aba **Resultado**, em **Parte do lucro paga em dividendos**, você escolhe de 0% a 100%. O dividendo sai na virada do mês, como dividendo, para todos os acionistas na proporção das ações. O banco paga menos, ou nada, quando falta caixa acima do guardado para saques, ou quando pagar levaria a Basileia abaixo de 10,5%. Mês de prejuízo não paga. O que fica no banco vira patrimônio, e patrimônio deixa emprestar mais.
 
@@ -228,7 +238,7 @@ Na oferta de abertura, o formador subscreve a parte dele com esse dinheiro. Na s
 O dono faz as duas em **Suas ações**, e o andamento aparece em **Acionistas**.
 
 - **Emissão:** ações novas ao patrimônio por ação do dia, até dobrar o número de ações. Por 10 pregões, só quem já tem ação compra, na proporção das que tem. Nos 5 pregões seguintes a sobra abre a todos.
-- **Recompra:** o banco compra as próprias ações no livro, com o caixa dele, até o preço máximo que o dono escolher, e elas deixam de existir. O banco só gasta o que mantém a Basileia em 10,5% ou mais e deixa o caixa guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias. A recompra que deixa de caber é cancelada, e o que já foi comprado fica.
+- **Recompra:** o banco compra as próprias ações no livro, com o caixa dele, até o preço máximo que o dono escolher, e elas deixam de existir. O banco só gasta o que mantém a Basileia em 10,5% ou mais e deixa o caixa guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias. A recompra que deixa de caber é cancelada, e o que já foi comprado fica. Sem folga porque o dinheiro está emprestado, [pause o crédito](#pausar-o-crédito): o caixa e a Basileia sobem conforme os empréstimos são pagos.
 
 ## Assembleia: trocar o dono
 
@@ -334,4 +344,4 @@ Duas coisas são regra do jogo. Na vida real o FGC costuma pagar em poucos dias,
 
 ## Dono que vira presidente
 
-Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. A captação, o crédito, o juro do banco, os dividendos, o aporte, a oferta, a emissão e a recompra ficam travados. Uma assembleia contra o dono pode correr. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.
+Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. A captação, o crédito, as pausas, o juro do banco, os dividendos, o aporte, a oferta, a emissão e a recompra ficam travados. Uma assembleia contra o dono pode correr. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.

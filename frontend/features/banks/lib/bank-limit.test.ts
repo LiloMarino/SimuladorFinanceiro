@@ -10,6 +10,8 @@ const plan: BankPanel["plan"] = {
   cash_reserve: "0.2000",
   payout: "0.5000",
   credit_adjustment: "0",
+  credit_paused: false,
+  capture_paused: false,
 };
 const panel = { basel: "0.16", minimum_basel: "0.105", plan };
 
@@ -25,6 +27,24 @@ describe("o que segura o crédito", () => {
       action: "capture",
     });
     expect(holdNote({ ...panel, limit: "demand" }).title).toBe("A procura segura o crédito.");
+  });
+
+  it("com o crédito pausado, diz a pausa no lugar do limite", () => {
+    const paused = { ...plan, credit_paused: true };
+    expect(holdNote({ ...panel, plan: paused, limit: null })).toMatchObject({
+      tone: "info",
+      title: "O crédito está pausado.",
+      action: "credit",
+      urgent: false,
+    });
+    // A Basileia abaixo do mínimo segue vindo primeiro
+    expect(holdNote({ ...panel, basel: "0.09", plan: paused, limit: null }).blocked).toBe(true);
+  });
+
+  it("com o caixa segurando, diz o que fazer conforme a captação", () => {
+    expect(holdNote({ ...panel, limit: "cash" }).detail).toContain("Pague mais nos títulos");
+    const paused = { ...plan, capture_paused: true };
+    expect(holdNote({ ...panel, plan: paused, limit: "cash" }).detail).toContain("Retome a captação");
   });
 
   it("sem crédito e sem título à venda, manda ligar a captação", () => {

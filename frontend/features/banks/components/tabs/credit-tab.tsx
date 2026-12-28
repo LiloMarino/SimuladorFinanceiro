@@ -1,9 +1,11 @@
+import { Pause } from "lucide-react";
 import { useState } from "react";
 import { FundSection } from "@/shared/components/fund-section";
 import { InfoHint } from "@/shared/components/info-hint";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { QuantityStepper } from "@/shared/components/quantity-stepper";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import {
   Table,
@@ -37,6 +39,7 @@ import { adjustmentText, BASEL_ZONES, CASH_ZONES, PRICE_ZONES } from "../../lib/
 import { LINE_LABEL } from "../../lib/bank-labels";
 import { CASH_RESERVE, TARGET_BASEL } from "../../lib/bank-metrics";
 import { CreditTable } from "../credit-table";
+import { PauseButton } from "../pause-button";
 import { RiskDial } from "../risk-dial";
 import { SaveBar } from "../save-bar";
 
@@ -147,10 +150,29 @@ export function CreditTab({ panel, frozenReason }: CreditTabProps) {
 
   return (
     <div className="grid items-start gap-5 pt-3 xl:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_340px]">
+      {/* Aviso de pausa */}
+      {panel.plan.credit_paused && (
+        <Alert variant="info" tone="strong" className="xl:col-span-2">
+          <Pause />
+          <AlertDescription>
+            Crédito pausado. Nenhum empréstimo novo sai; os que estão em aberto seguem até vencer, e o caixa e a
+            Basileia sobem.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="grid min-w-0 gap-5">
         <FundSection
           title="Para quem emprestar"
           description="Aumente quem você quer atender. Nota sem nada fica sem crédito no seu banco, inclusive quem joga."
+          action={
+            <PauseButton
+              bankId={panel.id}
+              area="credit"
+              paused={panel.plan.credit_paused}
+              frozenReason={frozenReason}
+            />
+          }
         >
           <div className="grid gap-4">
             {/* Perfis prontos */}

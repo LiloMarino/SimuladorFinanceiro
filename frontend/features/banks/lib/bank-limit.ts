@@ -46,6 +46,14 @@ export function holdNote({
   }
 
   const info = { tone: "info", blocked: false, urgent: false } as const;
+  if (plan.credit_paused) {
+    return {
+      ...info,
+      title: "O crédito está pausado.",
+      detail: "Os empréstimos em aberto seguem até vencer. Retome o crédito para voltar a emprestar.",
+      action: "credit",
+    };
+  }
   switch (limit) {
     case "basel":
       return {
@@ -58,14 +66,17 @@ export function holdNote({
       return {
         ...info,
         title: "O caixa segura o crédito.",
-        detail: "Não sobra dinheiro livre para emprestar. Capte mais, com taxa ou limite maiores.",
+        detail: plan.capture_paused
+          ? "A captação está pausada. Retome a captação para entrar dinheiro novo."
+          : "Falta dinheiro captado para emprestar mais. Pague mais nos títulos ou aumente o limite por mês na Captação.",
         action: "capture",
       };
     case "demand":
       return {
         ...info,
         title: "A procura segura o crédito.",
-        detail: "O público não tomou tudo o que o banco ofereceu. Abra outras notas ou linhas no Crédito.",
+        detail:
+          "O público recusou a maior parte do que o banco ofereceu. Cobre menos ou abra outras notas e linhas no Crédito.",
         action: "credit",
       };
     case null:

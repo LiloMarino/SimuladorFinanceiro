@@ -58,6 +58,8 @@ describe("divisão do crédito", () => {
       cash_reserve: "0.2000",
       payout: "0.5000",
       credit_adjustment: "-0.0175",
+      credit_paused: false,
+      capture_paused: false,
     };
     expect(creditDraft(plan).adjustment).toBe(-1.75);
   });

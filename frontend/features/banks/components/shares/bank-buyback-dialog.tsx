@@ -9,7 +9,7 @@ import type { BankShares } from "@/types";
 import { useOpenBankBuyback } from "../../hooks/mutations/useOpenBankBuyback";
 import { useBankBuybackPreview } from "../../hooks/queries/useBankBuybackPreview";
 import { BANK_BUYBACK_PREMIUM } from "../../lib/bank-share-metrics";
-import { baselText } from "../../lib/bank-shares-display";
+import { baselText, noBuybackRoom } from "../../lib/bank-shares-display";
 import { BANK_WORDS } from "../../lib/bank-words";
 
 type BankBuybackDialogProps = {
@@ -26,6 +26,13 @@ export function BankBuybackDialog({ open, onOpenChange, shares }: BankBuybackDia
   const openBuyback = useOpenBankBuyback(shares.id);
   const valid = quantity.valid && Number(price.value) > 0;
   const overRoom = valid && preview !== undefined && !preview.within_room;
+  const moreRoom = shares.credit_paused
+    ? "a folga cresce conforme os empréstimos são pagos"
+    : "para abrir mais folga, pause o crédito";
+  const roomAdvice =
+    Number(shares.buyback_room) <= 0
+      ? noBuybackRoom(shares)
+      : `O banco gasta até ${displayMoney(shares.buyback_room)} em recompra hoje. Compre menos ações; ${moreRoom}.`;
 
   return (
     <BuybackDialog
@@ -41,12 +48,7 @@ export function BankBuybackDialog({ open, onOpenChange, shares }: BankBuybackDia
       costNote={(shown) => `Do caixa do banco, de ${displayMoney(Number(shown.cash_after) + Number(shown.cost))}`}
       blocked={overRoom || refused !== null}
       alert={
-        (overRoom || refused !== null) && (
-          <BuybackRefusal words={BANK_WORDS}>
-            {refused ??
-              `O banco gasta até ${displayMoney(shares.buyback_room)} em recompra hoje. Acima disso, a Basileia cai abaixo do mínimo ou falta caixa para saques, para a virada do mês e para os títulos que vencem.`}
-          </BuybackRefusal>
-        )
+        (overRoom || refused !== null) && <BuybackRefusal words={BANK_WORDS}>{refused ?? roomAdvice}</BuybackRefusal>
       }
       rows={
         <>

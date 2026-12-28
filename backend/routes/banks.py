@@ -18,6 +18,7 @@ from backend.core.dto.bank import (
     BankIssuancePreviewDTO,
     BankOfferPreviewDTO,
     BankPanelDTO,
+    BankPauseRequest,
     BankPayoutRequest,
     BankRoomDTO,
     BankSharesDTO,
@@ -177,6 +178,21 @@ def change_bank_payout(
     payload: BankPayoutRequest,
 ):
     return simulation.change_bank_payout(player, bank_id, payload)
+
+
+@banks_router.put(
+    "/{bank_id}/pause",
+    response_model=BankPanelDTO,
+    summary="Pausar ou retomar o crédito ou a captação",
+    description="Com o crédito pausado nenhum empréstimo novo sai, ao público ou a jogadores, a partir de agora, e os em aberto seguem até vencer. Com a captação pausada nenhum título novo é vendido do próximo pregão em diante, e saques e vencimentos seguem. O plano fica guardado para a retomada. Recusado enquanto o dono governa.",
+)
+def change_bank_pause(
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    bank_id: BankId,
+    payload: BankPauseRequest,
+):
+    return simulation.change_bank_pause(player, bank_id, payload)
 
 
 # =========================
