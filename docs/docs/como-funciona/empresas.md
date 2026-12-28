@@ -170,11 +170,17 @@ As fábricas e o estoque são vendidos por metade do valor no balanço, e o que 
 
 ## Empresas de bot
 
-A regra **Bots fundam empresas** do [lobby](../como-usar/lobby.md) vai de 0 a 3. Os bots que fundam ficam em setores diferentes entre si.
+A regra **Bots fundam empresas** do [lobby](../como-usar/lobby.md) vai de 0 a 3. Os bots que viram empresários são sorteados entre os da sala com a semente da partida: a mesma partida sorteia sempre os mesmos. Quem já foi sorteado para fundar banco vai para o fim da fila, e só funda empresa quando faltam outros bots.
+
+### A fundação
+
+Na primeira virada do mês, que é o primeiro pregão do segundo mês, cada bot sorteado funda uma empresa com o **capital mínimo**, metade do caixa inicial da sala, num setor que nenhum outro bot ocupa. Até fundar, ele guarda esse valor fora da estratégia. Quem não tiver o caixa tenta de novo na virada seguinte, e quem perder a empresa numa quebra espera 6 meses, como um jogador. Os nomes são inventados, de pedras (Quartzo S.A., Opala S.A.).
+
+Depois que a empresa de um bot abre o capital, um jogador sem empresa pode tomar o comando dela numa assembleia, como na de qualquer dono. Com a empresa nas mãos de um jogador, o bot para de decidir por ela.
 
 ### Os três estilos
 
-Na virada do mês, o empresário bot olha o balanço, o mês que fechou e o setor, e decide o plano do mês seguinte, a fábrica, a dívida e a abertura do capital.
+Na virada do mês, o empresário bot olha o balanço, o mês que fechou e o setor, e decide o plano do mês que começa, a fábrica, a dívida e a abertura do capital. Ele usa as mesmas operações de um dono jogador, com as mesmas travas. A fábrica que a dívida paga espera a emissão vender: o bot a abre quando o caixa cobre o preço dela.
 
 | | Briga por preço | Aposta em qualidade | Cauteloso |
 | --- | --- | --- | --- |
@@ -203,6 +209,12 @@ Um **mês de custo** é a folha e o material das fábricas cheias. Todos têm um
 | Uma debênture vence nos próximos 3 meses e o caixa, guardada a reserva, não paga | Emite outra para pagar, se couber na dívida |
 | Proposta de contrato como comprador | Aceita se sai mais barata que o fornecedor do computador, até o material das fábricas cheias |
 | Proposta de contrato como fornecedor | Aceita se paga pelo menos o preço de mercado, até o que a fábrica produz além do que vendeu |
+| Indústria sem contrato e com mais de um décimo da fábrica sobrando | Propõe ao varejo ou à construtora, ao preço de mercado, o que sobra da fábrica, até o material que as fábricas da outra gastam cheias |
+| Varejo ou construtora sem contrato | Propõe à indústria, ao preço de mercado, o material que as fábricas cheias gastam |
+
+O bot responde na hora a proposta que recebe. Ele faz um contrato por vez, e a empresa que recusou uma proposta dele só recebe outra 6 meses depois.
+
+A debênture que vence nos próximos 3 meses entra na conta com o que captou e todo o juro até o vencimento, que é o que a empresa paga nele.
 
 **Abrir fábrica** pede, além da fábrica cheia e do preço do estilo, procura que encha a nova: o que a empresa venderia ao preço médio, pela força do preço no setor, precisa encher 90% das fábricas com a nova. Ex.: no varejo, vendendo as 460 unidades da fábrica a 120% do preço médio, a procura ao preço médio seria de 460 × 1,2⁴, cerca de 954 unidades, mais que as 828 que são 90% de duas fábricas: ela abre. Na construtora, com o preço pesando 2,5, vender tudo a 120% dá só 1,2 elevado a 2,5, que é 1,58 vez a venda, e ela espera.
 

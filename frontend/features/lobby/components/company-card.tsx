@@ -64,12 +64,13 @@ export function CompanyCard({ form, readOnly, locked, onTurnOff }: CompanyCardPr
                   <InfoHint label="O que fazem as empresas de bot">
                     <div className="space-y-1 text-left">
                       <p>
-                        Bots sorteados fundam uma empresa e a tocam sozinhos: o preço, a produção, as fábricas e a
+                        No segundo mês da partida, bots sorteados fundam uma empresa com o capital mínimo, a metade do
+                        saldo inicial, cada um num setor. Eles a tocam sozinhos: o preço, a produção, as fábricas e a
                         dívida.
                       </p>
                       <p>
                         A empresa de bot disputa a fatia do setor, entra no ranking e pode quebrar como a de um jogador.
-                        Ela aceita um contrato de fornecimento que saia melhor que comprar do computador.
+                        Ela propõe e aceita contratos de fornecimento ao preço de mercado.
                       </p>
                     </div>
                   </InfoHint>

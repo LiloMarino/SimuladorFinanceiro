@@ -3,10 +3,10 @@ from __future__ import annotations
 import logging
 import re
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import date, timedelta
-from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_EVEN, ROUND_UP, Decimal
 from functools import partial, wraps
 from typing import TYPE_CHECKING, Any, Concatenate, Literal, ParamSpec, TypeVar
 from uuid import UUID
@@ -370,7 +370,7 @@ from backend.core.metrics import (
     ENGINE_TAXES,
     metrics,
 )
-from backend.core.money import round_cents, to_decimal
+from backend.core.money import CENT, round_cents, to_decimal
 from backend.core.networth import networth
 from backend.core.pension import months_in_plan, real_rate, redeem_net
 from backend.core.periods import MONTHS_PER_YEAR
@@ -435,7 +435,9 @@ from backend.features.banks import share_views as bank_share_views
 from backend.features.banks import views as bank_views
 from backend.features.banks.book import Bank, BankBook
 from backend.features.banks.ranking import credit_ranking
+from backend.features.companies import bots as company_bots
 from backend.features.companies import contracts as supply_ledger
+from backend.features.companies import manager as company_manager
 from backend.features.companies import share_views as company_share_views
 from backend.features.companies import views as company_views
 from backend.features.companies.book import Company, CompanyBook
@@ -457,6 +459,7 @@ from backend.features.debentures import panel as debenture_panel
 from backend.features.debentures.book import DebentureBook
 from backend.features.debentures.bots import DebentureShelf
 from backend.features.debentures.issuance import can_issue
+from backend.features.debentures.rules import MIN_AMOUNT as DEBENTURE_MIN_AMOUNT
 from backend.features.derivatives import views as derivative_views
 from backend.features.economy.growth import (
     NEUTRAL_UNEMPLOYMENT,
@@ -1067,6 +1070,7 @@ class Simulation:
                 desk=required(self._debentures),
                 publish=lambda day, headline: news.publish(settings.id, day, headline),
                 changed=self._companies_feed.mark,
+                on_month_closed=self._run_bot_managers,
             )
             if companying
             else None
@@ -1074,8 +1078,9 @@ class Simulation:
         # A mesa de renda fixa dos bots, com o que a partida tem de título que as contas
         # automáticas não compram
         shelves: list[Shelf] = []
+        if self._banks is not None or self._companies is not None:
+            self._strategies.held_cash = self._bot_held_capital
         if self._banks is not None:
-            self._strategies.held_cash = self._bot_bank_capital
             shelves.append(
                 bot_banks.BankShelf(self._banks, self._engine, self._participants)
             )
@@ -2674,6 +2679,11 @@ class Simulation:
             and book.founding_blocked_until(bot.id) is None
         )
 
+    def _bot_held_capital(self, client_id: UUID) -> Decimal:
+        """O caixa que o bot sorteado guarda, fora da estratégia, até fundar o banco e a
+        empresa."""
+        return self._bot_bank_capital(client_id) + self._bot_company_capital(client_id)
+
     def _bot_bank_capital(self, client_id: UUID) -> Decimal:
         """O caixa que o bot sorteado guarda, fora da estratégia, até fundar o banco."""
         book = self._banks
@@ -2789,6 +2799,212 @@ class Simulation:
         return bank_views.panel(
             book, bank, self._current_date, self._bank_summary(book, bank, owner)
         )
+
+    # =========================
+    # Empresas de bot
+    # =========================
+
+    def _drawn_company_founders(self) -> list[PlayerDTO]:
+        """Os bots que a semente sorteou para empresário, com ou sem empresa."""
+        if not self.settings.bot_companies:
+            return []
+        bots = [p for p in self._participants() if p.kind == PlayerKind.BOT]
+        return company_bots.founders(
+            self._random_seed,
+            bots,
+            self.settings.bot_companies,
+            self._drawn_bankers(),
+        )
+
+    def _bot_can_found_company(self, book: CompanyBook, bot: PlayerDTO) -> bool:
+        """Sem empresa no comando, no jogo, fora da presidência e fora do prazo de quem
+        quebrou."""
+        eliminated = self._funds.eliminated if self._funds is not None else ()
+        return (
+            not book.runs_a_company(bot.id)
+            and bot.id not in eliminated
+            and self._manager_frozen_until(bot.id) is None
+            and book.founding_blocked_until(bot.id) is None
+        )
+
+    def _bot_company_capital(self, client_id: UUID) -> Decimal:
+        """O caixa que o bot sorteado guarda, fora da estratégia, até fundar a empresa."""
+        book = self._companies
+        if book is None:
+            return Decimal(0)
+        waiting = any(
+            bot.client_id == client_id and self._bot_can_found_company(book, bot)
+            for bot in self._drawn_company_founders()
+        )
+        return self._bot_founding_capital(book) if waiting else Decimal(0)
+
+    @staticmethod
+    def _bot_founding_capital(book: CompanyBook) -> Decimal:
+        return book.minimum_capital.quantize(CENT, ROUND_UP)
+
+    def _run_bot_founders(self, book: CompanyBook) -> None:
+        """Na virada do mês os bots sorteados fundam a empresa com o capital mínimo, cada um
+        num setor diferente dos outros bots."""
+        founders = self._drawn_company_founders()
+        if not founders:
+            return
+        founder_ids = {bot.id for bot in founders}
+        names = company_bots.company_names(self._random_seed)
+        sectors = company_bots.sectors(self._random_seed)
+        for bot in founders:
+            if not self._bot_can_found_company(book, bot):
+                continue
+            capital = self._bot_founding_capital(book)
+            if self._engine.get_cash(bot.client_id) < capital:
+                continue
+            taken = {
+                company.terms.sector
+                for company in book.market.ventures.values()
+                if company.terms.manager_player_id in founder_ids
+            }
+            sector = next(
+                (
+                    sector
+                    for sector in sectors
+                    if sector not in taken and book.factory_capacities[sector] > 0
+                ),
+                None,
+            )
+            free = next(
+                (
+                    (ticker, name)
+                    for ticker, name in names
+                    if ticker not in book.market.ventures
+                    and self._ticker_status(
+                        ticker, COMPANY_TICKER_PATTERN, AssetClass.COMPANY
+                    )
+                    == "free"
+                    and not (
+                        self._government is not None
+                        and self._government.founding_reserves(ticker)
+                    )
+                ),
+                None,
+            )
+            if sector is None or free is None:
+                break
+            self.found_company(
+                bot,
+                CompanyFoundRequest(
+                    ticker=free[0], name=free[1], sector=sector, capital=capital
+                ),
+            )
+
+    def _run_bot_managers(self, companies: Sequence[Company], last_day: date) -> None:
+        """Com o mês fechado, cada empresa de bot recebe a decisão do mês seguinte pelas
+        mesmas operações do dono jogador, antes de o plano marcado passar a valer."""
+        book = self._ensure_companies()
+        eliminated = self._funds.eliminated if self._funds is not None else ()
+        bots = {p.id: p for p in self._participants() if p.kind == PlayerKind.BOT}
+        if not bots:
+            return
+        styles = company_bots.styles(
+            self._random_seed, list(bots.values()), self._drawn_bankers()
+        )
+        run = [
+            company
+            for company in companies
+            if (bot := bots.get(company.terms.manager_player_id)) is not None
+            and bot.id not in eliminated
+            and self._manager_frozen_until(bot.id) is None
+        ]
+        if not run:
+            return
+        for company in run:
+            decision = company_manager.decide(
+                company_bots.manager_state(book, company, last_day),
+                styles[company.terms.manager_player_id],
+            )
+            self._apply_manager_decision(book, company, decision)
+        today = self._current_date
+        for company in run:
+            proposal = company_bots.proposal(book, company, today)
+            if proposal is None:
+                continue
+            partner_id, price, units = proposal
+            if self._bot_company_step(
+                partial(book.propose_contract, company, partner_id, price, units)
+            ):
+                self._supply_contracts_changed(book.market.by_id(partner_id))
+        self._answer_bot_proposals()
+        self._notify_companies_update()
+
+    def _apply_manager_decision(
+        self,
+        book: CompanyBook,
+        company: Company,
+        decision: company_manager.ManagerDecision,
+    ) -> None:
+        # As decisões entram direto no livro, com as travas do dono: o painel que as
+        # operações dele devolvem é a tela de uma pessoa
+        book.change_plan(company, decision.plan)
+        today = self._current_date
+        if decision.close_factory:
+            ready = [
+                record.factory_id
+                for record in book.factories(company)
+                if record.ready_on <= today
+            ]
+            if ready:
+                self._bot_company_step(partial(book.close_factory, company, max(ready)))
+        debt = book.debt
+        room, _ = debt.new_issue_terms(company)
+        volume = min(decision.debenture, room).quantize(CENT, ROUND_DOWN)
+        if volume >= DEBENTURE_MIN_AMOUNT:
+            self._bot_company_step(
+                partial(debt.issue, company, volume, decision.debenture_term_months)
+            )
+        # A fábrica espera o caixa: a dívida entra quando a emissão vende
+        if decision.open_factory and self._engine.get_cash(
+            company.account.client_id
+        ) >= company_bots.factory_price(book):
+            self._bot_company_step(partial(book.open_factory, company))
+        if decision.offer > 0 and not company.listed:
+            self._bot_company_step(
+                partial(book.market.offer.open, company, decision.offer)
+            )
+
+    def _bot_company_step(self, step: Callable[[], object]) -> bool:
+        """Uma operação do empresário bot: a recusa das travas do dono desfaz só ela e não
+        para o pregão."""
+        try:
+            with savepoint():
+                step()
+        except HTTPException as exc:
+            logger.info("O empresário bot não fez a operação: %s", exc.detail)
+            return False
+        return True
+
+    def _answer_bot_proposals(self) -> None:
+        """As empresas de bot respondem na hora as propostas de contrato que recebem."""
+        book = self._companies
+        if book is None:
+            return
+        bots = {p.id for p in self._participants() if p.kind == PlayerKind.BOT}
+        today = self._current_date
+        for record in book.contracts.proposals():
+            receiver = book.market.find_by_id(
+                supply_ledger.other_side(record, record.proposed_by_id)
+            )
+            if receiver is None or receiver.terms.manager_player_id not in bots:
+                continue
+            answer = (
+                book.accept_contract
+                if company_bots.accepts(book, receiver, record, today)
+                else book.refuse_contract
+            )
+            answered = self._bot_company_step(
+                partial(answer, receiver, record.contract_id)
+            )
+            if answered:
+                self._supply_contracts_changed(
+                    receiver, book.market.by_id(record.proposed_by_id)
+                )
 
     @synchronized
     def get_companies(self, player: PlayerDTO) -> CompanyRoomDTO:
@@ -2944,6 +3160,7 @@ class Simulation:
             company, request.partner_id, request.price, request.units_per_month
         )
         self._supply_contracts_changed(other)
+        self._answer_bot_proposals()
         return self._company_contracts(company)
 
     @synchronized
@@ -5101,6 +5318,14 @@ class Simulation:
         ):
             with metrics.measure("engine", ENGINE_BANKS):
                 self._run_bot_bankers(self._banks)
+        # O empresário bot funda na mesma virada; as decisões dele saem no fechamento do mês
+        if (
+            self._companies is not None
+            and month_changed
+            and previous_date >= self.settings.start_date
+        ):
+            with metrics.measure("engine", ENGINE_COMPANIES):
+                self._run_bot_founders(self._companies)
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 reason = self._government.on_tick(

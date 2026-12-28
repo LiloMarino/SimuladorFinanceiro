@@ -498,6 +498,17 @@ class CompanyDebt:
         room = limit - self.debt(company_id) - self._on_sale(company_id)
         return limit, max(Decimal(0), room).quantize(CENT, ROUND_DOWN)
 
+    def new_issue_terms(self, company: Company) -> tuple[Decimal, Decimal]:
+        """Quanto ainda cabe de dívida nova (nada na nota CCC, que não emite) e o juro ao ano
+        que ela pagaria hoje, pela nota de agora."""
+        grade = self._current_grade(company)
+        rate = compose(
+            _cdi(self._engine.current_date), spread_of(DebentureKind.COMMON, grade)
+        )
+        if grade is CreditGrade.CCC:
+            return Decimal(0), rate
+        return self._limit(company)[1], rate
+
     def view(self, company: Company) -> CompanyDebtDTO:
         company_id = company.terms.id
         grade = self._current_grade(company)

@@ -92,6 +92,6 @@ O dono perde o capital e espera 6 meses para fundar outra.
 
 ## Empresas de bot
 
-No lobby, o host escolhe em **Bots fundam empresas** quantos bots da sala viram empresários, de nenhum a 3, em setores diferentes entre si. A empresa de um bot é como a sua: disputa o mercado do setor, aceita contratos, emite dívida, abre o capital e pode quebrar.
+No lobby, o host escolhe em **Bots fundam empresas** quantos bots da sala viram empresários, de nenhum a 3, em setores diferentes entre si. Os bots fundam no segundo mês da partida, com o capital mínimo. A empresa de um bot é como a sua: disputa o mercado do setor, propõe e aceita contratos, emite dívida, abre o capital e pode quebrar. Se ela estiver na bolsa, você pode tomar o comando dela numa assembleia, desde que não tenha empresa.
 
 Cada bot empresário tem um estilo: o que **briga por preço**, cobrando abaixo do médio e crescendo com dívida; o que **aposta em qualidade**, cobrando mais e crescendo com sócios; e o **cauteloso**, que guarda mais caixa e só cresce com o que tem. Todos seguram o lucro quando o setor piora e produzem menos quando o estoque sobe. Como cada um decide está em [Empresas, por dentro](../como-funciona/empresas.md#empresas-de-bot).
