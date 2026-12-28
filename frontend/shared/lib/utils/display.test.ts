@@ -51,6 +51,8 @@ describe("dinheiro", () => {
     expect(displayMoneyLarge(-27.2e9)).toBe("−R$ 27,2 bi");
     expect(displayMoneyLarge(999e9)).toBe("R$ 999 bi");
     expect(displayMoneyLarge(1000e9)).toBe("R$ 1 tri");
+    expect(displayMoneyLarge(999.6e6)).toBe("R$ 1 bi");
+    expect(displayMoneyLarge(-999.9e9)).toBe("−R$ 1 tri");
   });
 
   it("escala do orçamento: abaixo de um milhão são reais inteiros", () => {

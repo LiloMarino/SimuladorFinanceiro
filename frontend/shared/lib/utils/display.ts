@@ -115,10 +115,12 @@ const LARGE_MONEY_UNITS = [
 export function displayMoneyLarge(value: Numeric) {
   const amount = Number(value);
   const magnitude = Math.abs(amount);
-  const unit = LARGE_MONEY_UNITS.find(({ from }) => magnitude >= from);
   const sign = amount < 0 ? "−" : "";
-  if (!unit) return `${sign}${displayMoneyWhole(magnitude)}`;
-  return `${sign}R$ ${LARGE_MONEY_FORMAT.format(magnitude / unit.from)} ${unit.suffix}`;
+  if (magnitude < 1e6) return `${sign}${displayMoneyWhole(magnitude)}`;
+  // A unidade sai do valor já arredondado: 999,6 milhões são "R$ 1 bi"
+  const rounded = Number(magnitude.toPrecision(3));
+  const unit = LARGE_MONEY_UNITS.find(({ from }) => rounded >= from)!;
+  return `${sign}R$ ${LARGE_MONEY_FORMAT.format(rounded / unit.from)} ${unit.suffix}`;
 }
 
 /** A fração como percentual (0.1234 → "12,34%"); com `trim`, as casas aparecem só quando há (0.4 → "40%", 0.0025 → "0,25%"). */
