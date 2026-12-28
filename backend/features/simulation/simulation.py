@@ -7510,6 +7510,7 @@ class Simulation:
             if interest > 0:
                 self._engine.charge_overdraft_interest(player.client_id, interest)
 
+    @synchronized
     def get_life_status(self, client_id: UUID) -> LifeStatusDTO | None:
         """A vida financeira de `client_id` hoje; None sem a expansão Vida e profissão."""
         if self._life is None:

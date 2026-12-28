@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+from threading import Event, Thread
 
 import pytest
 from pydantic import ValidationError
@@ -313,3 +314,23 @@ def test_the_resumed_match_keeps_the_life_and_the_thirteenth_salary(room, monkey
 
 def test_the_backtest_runs_without_the_life():
     assert settings_of(config()).life_enabled is False
+
+
+def test_the_life_status_reads_nothing_before_the_session_ends(room, monkeypatch):
+    ana = person("Ana")
+    sim = create(monkeypatch, rules(life_enabled=True))
+    budget_of = sim._life_budget
+    reading = Event()
+
+    def tracked(*args):
+        reading.set()
+        return budget_of(*args)
+
+    monkeypatch.setattr(sim, "_life_budget", tracked)
+    reader = Thread(target=sim.get_life_status, args=(ana.client_id,))
+    with sim.lock:
+        reader.start()
+        assert not reading.wait(0.5)
+    reader.join(timeout=10)
+
+    assert reading.is_set()
