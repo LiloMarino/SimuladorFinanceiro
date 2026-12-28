@@ -38,9 +38,9 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
-| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | — | — | — | 🔍 |
-| [**F493**](#f493) | Feature | O Banco no Como jogar | — | — | — | — | 🔍 |
-| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | — | Baixo | Alto | ⏳ |
+| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | M32 · 5.4 | — | — | — | 🔍 |
+| [**F493**](#f493) | Feature | O Banco no Como jogar | M32 · 5.4 | — | — | — | 🔍 |
+| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | M32 · 5.4 | — | Baixo | Alto | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
@@ -101,7 +101,7 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 9/9 concluídos
+> **Progresso:** 9/12 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -114,6 +114,9 @@
 | 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | — | ✅ Concluído |
 | 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | — | ✅ Concluído |
 | 9 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ✅ Concluído |
+| 10 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | 🔍 Em avaliação |
+| 11 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | 🔍 Em avaliação |
+| 12 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | ⏳ Pendente |
 
 ### 5.5 — Expansão Empresas e crédito privado (M33)
 
@@ -144,16 +147,6 @@
 | 4 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | ⏳ Pendente |
 | 5 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | ⏳ Pendente |
 
-### Sem versão
-
-> Os itens ⏳ e 🔍 que ainda não entraram em nenhuma versão, do que mais destrava trabalho para o que menos ("Destrava" é quantos itens em aberto esperam por aquele). É daqui que sai a próxima versão; os 💤 ficam só no kanban.
-
-| ID | Tipo | Resumo | Serve | Depende de | Destrava | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | N15, N23 | — | 0 | 🔍 Em avaliação |
-| [**F493**](#f493) | Feature | O Banco no Como jogar | N25, N41 | — | 0 | 🔍 Em avaliação |
-| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | N15 | — | 0 | ⏳ Pendente |
-
 ---
 
 ## 🚦 Livre pra pegar
@@ -162,15 +155,15 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | M32 · 5.4 · 10º | 0 | — | — | 🔍 |
+| [**F493**](#f493) | Feature | O Banco no Como jogar | M32 · 5.4 · 11º | 0 | — | — | 🔍 |
+| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | M32 · 5.4 · 12º | 0 | Baixo | Alto | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 · 4º | 0 | Alto | Médio | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
-| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | 0 | — | — | 🔍 |
-| [**F493**](#f493) | Feature | O Banco no Como jogar | — | 0 | — | — | 🔍 |
-| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | 0 | Baixo | Alto | ⏳ |
 
 ---
 
@@ -180,7 +173,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
+| **F494** | Correção | Período das votações anteriores num formato só | N15 | — | M32 · 5.4 | — | Baixo | Baixo | Baixo | Alto |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -239,8 +232,8 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.6 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
 | **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | D31 | M33 · 5.5 | [F455](#f455), [F485](#f485) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | M33 · 5.5 | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
-| **F492** | Melhoria | Tela Banco redesenhada | N15, N23 | — | — | — | Escolher entre as variantes de desenho |
-| **F493** | Feature | O Banco no Como jogar | N25, N41 | D27, D28 | — | — | Aprovar a lista de cenas e se elas esperam a tela redesenhada |
+| **F492** | Melhoria | Tela Banco redesenhada | N15, N23 | — | M32 · 5.4 | — | Escolher entre as variantes de desenho |
+| **F493** | Feature | O Banco no Como jogar | N25, N41 | D27, D28 | M32 · 5.4 | — | Aprovar a lista de cenas e se elas esperam a tela redesenhada |
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
