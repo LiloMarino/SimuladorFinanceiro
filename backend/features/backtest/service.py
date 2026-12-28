@@ -208,14 +208,17 @@ def _end(reason: str) -> int:
         raise ConflictError("Não há backtest em andamento.")
     simulation_id = SimulationManager.get_active_simulation_id()
     try:
-        simulation_controller.stop()
+        simulation_controller.stop(
+            lambda: notify(
+                "backtest_ended",
+                BacktestEndedEventDTO(
+                    reason=reason, simulation_id=simulation_id
+                ).to_json(),
+            )
+        )
     except ValueError:
         # O backtest acabou sozinho entre a conferência e a parada
         raise ConflictError("Não há backtest em andamento.") from None
-    notify(
-        "backtest_ended",
-        BacktestEndedEventDTO(reason=reason, simulation_id=simulation_id).to_json(),
-    )
     return simulation_id
 
 

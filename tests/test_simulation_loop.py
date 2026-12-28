@@ -288,11 +288,15 @@ def test_stop_ends_the_running_match(loop, monkeypatch):
     loop.play(simulation, monkeypatch)
     assert simulation.ticked.wait(TIMEOUT)
 
-    loop.controller.stop()
+    active_at_notice: list[bool] = []
+    loop.controller.stop(
+        lambda: active_at_notice.append(SimulationManager.has_active_simulation())
+    )
 
     assert loop.log[-2:] == ["cancel_open_orders", "flush"]
     assert not SimulationManager.has_active_simulation()
-    # O aviso de fim pelo host sai da rota, não do loop
+    # O fim pedido leva só o aviso de quem pediu, com a partida já liberada
+    assert active_at_notice == [False]
     assert loop.ended == []
     assert "end_match" not in loop.log
     with pytest.raises(ValueError, match="Nenhuma simulação"):
@@ -348,8 +352,10 @@ def test_stop_past_the_timeout_leaves_the_match_to_the_thread(loop, monkeypatch)
     loop.play(simulation, monkeypatch)
     assert simulation.ticked.wait(TIMEOUT)
 
+    notices: list[str] = []
     with pytest.raises(ServiceUnavailableError):
-        loop.controller.stop()
+        loop.controller.stop(lambda: notices.append("stopped_by_host"))
+    assert notices == []
 
     # O pregão em andamento segue com a partida registrada
     assert "flush" not in loop.log
@@ -360,7 +366,8 @@ def test_stop_past_the_timeout_leaves_the_match_to_the_thread(loop, monkeypatch)
 
     assert loop.log == ["cancel_open_orders", "flush"]
     assert not SimulationManager.has_active_simulation()
-    assert loop.ended == []
+    # A espera de quem pediu acabou antes, e o aviso sai do mesmo jeito
+    assert notices == ["stopped_by_host"]
 
 
 def test_pause_arriving_after_stop_does_not_hold_the_thread(loop, monkeypatch):

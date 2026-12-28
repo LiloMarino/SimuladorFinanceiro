@@ -4,6 +4,7 @@ import contextlib
 import logging
 import threading
 import time
+from collections.abc import Callable
 from enum import Enum
 from typing import TYPE_CHECKING, Literal
 
@@ -61,6 +62,8 @@ class SimulationLoopController:
         self.closed.set()
         # Sem motivo, o loop foi parado por `stop`
         self.last_reason: Literal["completed", "error"] | None = None
+        # O aviso de quem pediu o stop, que a thread dá com a partida já liberada
+        self._on_stopped: Callable[[], None] | None = None
 
     def start(self) -> None:
         """Inicia uma nova simulação criando uma thread dedicada."""
@@ -80,6 +83,7 @@ class SimulationLoopController:
             self._pause_event.clear()
             self.closed.clear()
             self.last_reason = None
+            self._on_stopped = None
             self._thread = threading.Thread(
                 target=self._run,
                 daemon=True,
@@ -102,15 +106,20 @@ class SimulationLoopController:
             logger.info("Simulação retomada.")
             self._pause_event.set()
 
-    def stop(self) -> None:
+    def stop(self, on_stopped: Callable[[], None] | None = None) -> None:
         """
         Encerra a simulação em execução: sinaliza a thread e espera ela liberar a
         partida. Volta só com a simulação liberada.
+
+        `on_stopped` roda na thread, depois de a partida ser liberada: o aviso aos
+        jogadores sai mesmo quando a espera daqui passa do tempo.
         """
         with self._lock:
             if self._state == SimulationState.STOPPED or self._thread is None:
                 raise ValueError("Nenhuma simulação está em execução.")
 
+            if on_stopped is not None:
+                self._on_stopped = on_stopped
             self._stop_event.set()
             self._pause_event.set()
             thread = self._thread
@@ -136,7 +145,7 @@ class SimulationLoopController:
 
         # O backtest corre sem pausa e sem espera entre os pregões
         backtest = SimulationManager.has_backtest()
-        # Sem motivo, o fim veio do stop(), e o aviso aos jogadores sai da rota
+        # Sem motivo, o fim veio do stop(), que trouxe o próprio aviso
         reason: Literal["completed", "error"] | None = None
         try:
             while not self._stop_event.is_set():
@@ -205,6 +214,7 @@ class SimulationLoopController:
             with self._lock:
                 self._state = SimulationState.STOPPED
                 self._thread = None
+                on_stopped = self._on_stopped
 
         # O rascunho da rodada de muitos futuros não guarda classificação e a tela
         # não o vê como backtest: a rodada lê como ele acabou em `closed` e `last_reason`.
@@ -222,15 +232,17 @@ class SimulationLoopController:
         # partida, e o start() a aceita.
         self.last_reason = reason
         self.closed.set()
-        if reason is not None:
-            if backtest:
-                notify(
-                    "backtest_ended",
-                    BacktestEndedEventDTO(
-                        reason=reason, simulation_id=simulation.settings.id
-                    ).to_json(),
-                )
-                return
+        if reason is None:
+            if on_stopped is not None:
+                on_stopped()
+        elif backtest:
+            notify(
+                "backtest_ended",
+                BacktestEndedEventDTO(
+                    reason=reason, simulation_id=simulation.settings.id
+                ).to_json(),
+            )
+        else:
             notify(
                 "simulation_ended",
                 SimulationEndedEventDTO(

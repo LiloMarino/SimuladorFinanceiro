@@ -652,13 +652,13 @@ def stop_simulation():
     Encerra a simulação atual.
     """
     simulation_id = SimulationManager.get_active_simulation_id()
-    simulation_controller.stop()
-
-    notify(
-        "simulation_ended",
-        SimulationEndedEventDTO(
-            reason="stopped_by_host", simulation_id=simulation_id
-        ).to_json(),
+    simulation_controller.stop(
+        lambda: notify(
+            "simulation_ended",
+            SimulationEndedEventDTO(
+                reason="stopped_by_host", simulation_id=simulation_id
+            ).to_json(),
+        )
     )
 
 
