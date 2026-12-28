@@ -351,7 +351,7 @@ def banker_match(monkeypatch: pytest.MonkeyPatch, **changes: object):
 def net_salary_of(sim: Simulation, user) -> Decimal:
     day = sim.get_current_date().replace(day=1)
     assert sim._life is not None
-    return sim._life_budget(sim._life, user.id).net_salary_on(day)
+    return sim._life_budget(sim._life, in_match(user).id).net_salary_on(day)
 
 
 def house_of(sim: Simulation, user, years: int = 3):
