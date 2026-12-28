@@ -1,5 +1,5 @@
 ---
-description: Ler as ofertas de debêntures, comprar com a prévia até o vencimento, acompanhar a nota, vender pelo preço do dia e decidir o que fazer num calote.
+description: Ler as ofertas de debêntures, comprar com a prévia até o vencimento, acompanhar a nota, vender pelo preço do dia, decidir o que fazer num calote e emitir pela sua empresa.
 ---
 
 # Debêntures
@@ -81,6 +81,18 @@ O acordo paga de 10% a 70% do que a empresa devia, com média de 40%, e sai 12 m
 Na empresa de jogador que quebra, não há acordo nem oferta à vista: os bens dela são vendidos, e os credores recebem o que a venda render.
 
 O calote de uma empresa real da bolsa é ficção da partida. Na vida real, o caminho é a recuperação judicial ou a falência, explicadas em [O que o credor recebe](../como-funciona/debentures.md#o-que-o-credor-recebe).
+
+## A dívida da sua empresa
+
+Com a expansão Empresas, a sua empresa também emite, na aba **Dívida** dela. Você escolhe o volume e o prazo, de 24 a 60 meses, e a prévia mostra a nota depois da emissão, a taxa e o juro do primeiro mês. A dívida vai até 2 vezes o patrimônio da empresa, e você e a gestora que você administra não compram. Como se escolhe entre dívida e sócios está em [Empresas](empresas.md#captar-dívida-ou-sócios).
+
+A empresa não paga juro todo mês: o juro se soma à dívida, e ela paga tudo no vencimento. Quem compra pode revender o título antes, e a empresa segue devendo o mesmo.
+
+A aba mostra o **próximo vencimento**: o dia, o valor a pagar com o juro até lá e quanto falta no caixa de hoje. Deixe esse dinheiro no caixa antes do dia. Quando o vencimento cai no primeiro pregão do mês, o pagamento sai antes do faturamento do mês que fechou entrar. Sem o dinheiro, a empresa quebra, e os credores repartem o que a venda das fábricas e do estoque render. A recompra de ações não gasta o caixa guardado para esse pagamento.
+
+Ex.: a aba mostra R$ 25.850 a pagar e R$ 18.000 no caixa, com R$ 7.850 faltando. Um aporte, um plano mais enxuto ou uma emissão nova antes do dia fecham a diferença.
+
+Pagar uma debênture inteira no vencimento dá a conquista **Bom pagador**. As contas estão em [A dívida da empresa de jogador](../como-funciona/debentures.md#a-dívida-da-empresa-de-jogador).
 
 ## A nota na página da ação
 

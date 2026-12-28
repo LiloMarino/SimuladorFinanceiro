@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimStory, gradeDrops, issueRefusal, spreadLabel } from "./company-debt";
+import { claimStory, gradeDrops, issueRefusal, maturityStory, spreadLabel } from "./company-debt";
 import { claim, debt } from "./company.fixture";
 
 describe("emissão de debêntures", () => {
@@ -40,6 +40,22 @@ describe("credor da empresa quebrada", () => {
   it("depois, diz quanto recebeu", () => {
     expect(claimStory({ ...claim, paid: "4000.00" })).toBe(
       "A empresa devia R$\u00a010.000,00 a você. A liquidação pagou R$\u00a04.000,00, 40% do que ela devia.",
+    );
+  });
+});
+
+describe("próximo vencimento", () => {
+  const maturity = debt.next_maturity!;
+
+  it("no primeiro pregão do mês avisa que o pagamento vem antes do faturamento", () => {
+    expect(maturityStory(maturity)).toBe(
+      "Vence no primeiro pregão do mês: a empresa paga antes de entrar o faturamento do mês que fechou. O caixa de hoje cobre o pagamento.",
+    );
+  });
+
+  it("com o caixa curto diz quanto falta e o que acontece sem ele", () => {
+    expect(maturityStory({ ...maturity, before_revenue: false, shortfall: "1500.00" })).toBe(
+      "A empresa paga no pregão do vencimento, com o caixa que tiver no dia. Faltam R$\u00a01.500,00 no caixa de hoje: sem eles no dia, a empresa quebra e os credores repartem o que a liquidação render.",
     );
   });
 });

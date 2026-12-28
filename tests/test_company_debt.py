@@ -3,7 +3,7 @@ quebra com os credores, rotas e retomada."""
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -13,7 +13,7 @@ import pytest
 from backend.core import repository
 from backend.core.dto.debenture import DebentureOfferDTO
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import CashflowEventType, CreditGrade
+from backend.core.enum import AchievementCode, CashflowEventType, CreditGrade
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
@@ -21,18 +21,21 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.money import CENT
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.user_manager import UserManager
-from backend.core.utils import next_business_day, required
+from backend.core.utils import next_business_day, required, subtract_business_days
 from backend.features.companies import debt as company_debt
 from backend.features.companies.book import Company
 from backend.features.companies.month import liquidate
 from backend.features.fixed_income.accrual import redemption_date
 from backend.features.simulation.simulation import Simulation
+from backend.features.ventures.rules import QuotaGrant
 from tests.fakes import move_cash
 from tests.test_companies import (
+    TICKER,
     ana_user,
     book,
     client_of,
     found,
+    last_session,
     months,
     next_month,
     resume,
@@ -447,6 +450,142 @@ def test_a_company_below_zero_breaks_at_the_close_and_pays_the_creditors(room: R
     assert cash(sim, beto) - before[1] == D(40_000)
     assert cash(sim, ana) == before[0]
     assert company_cash(sim, company) == 0
+
+
+# =========================
+# O vencimento à vista: o aviso, a recompra e a conquista
+# =========================
+
+
+def sold_one_month(sim: Simulation, company: Company, lender: PlayerDTO) -> UUID:
+    """Uma emissão de um mês, vendida inteira no meio do mês."""
+    mid_month(sim)
+    issue(sim, company, D(20_000), term_months=1)
+    return buy(sim, lender, company, D(20_000))
+
+
+def test_the_debt_tab_shows_the_next_maturity_and_what_the_cash_misses(room: Room):
+    sim, ana, beto, _ = room
+    company = found(sim, ana, CAPITAL)
+    assert book(sim).debt.view(company).next_maturity is None
+
+    uuid = sold_one_month(sim, company, beto)
+
+    maturity = required(book(sim).debt.view(company).next_maturity)
+    assert maturity.on == maturity_of(sim, beto, uuid)
+    # O que captou e o juro de cerca de um mês
+    assert D(20_000) < maturity.amount < D(20_400)
+    assert maturity.shortfall == 0
+    assert maturity.cash == company_cash(sim, company).quantize(CENT, "ROUND_DOWN")
+    assert maturity.before_revenue is False
+
+    set_cash(sim, company, D(5_000))
+    maturity = required(book(sim).debt.view(company).next_maturity)
+    assert maturity.shortfall == maturity.amount - D(5_000)
+
+    # O valor do aviso é o que a empresa paga no dia, com o CDI parado
+    set_cash(sim, company, D(50_000))
+    eve_of(sim, maturity.on)
+    before = company_cash(sim, company)
+    sim.next_tick()
+    assert abs(before - company_cash(sim, company) - maturity.amount) <= D(5)
+    assert book(sim).debt.view(company).next_maturity is None
+
+
+def test_the_maturity_on_the_first_session_of_the_month_comes_before_the_revenue(
+    room: Room,
+):
+    sim, ana, beto, _ = room
+    company = found(sim, ana, CAPITAL)
+    last_session(sim)
+    issue(sim, company, D(20_000), term_months=1)
+    buy(sim, beto, company, D(20_000))
+    # O vencimento cai no último dia de um mês sem pregão nele ou no primeiro pregão do outro
+    maturity = required(book(sim).debt.view(company).next_maturity)
+
+    assert maturity.before_revenue is (
+        subtract_business_days(maturity.on, 1).month != maturity.on.month
+    )
+
+
+def test_the_buyback_keeps_the_cash_for_the_debenture_before_the_next_close(
+    room: Room, monkeypatch: pytest.MonkeyPatch
+):
+    sim, ana, beto, _ = room
+    company = found(sim, ana, CAPITAL)
+    sold_one_month(sim, company, beto)
+    # No mês seguinte, o vencimento cai antes do próximo fechamento
+    next_month(sim)
+    due = required(book(sim).debt.view(company).next_maturity).amount
+    room_with = book(sim).buyback_room(company)
+    with monkeypatch.context() as patch:
+        patch.setattr(book(sim).debt, "due_by", lambda *_: D(0))
+        room_without = book(sim).buyback_room(company)
+    assert room_without - room_with == due
+
+    # Com o caixa todo comprometido, a recompra não gasta nada, e o vencimento é pago
+    set_cash(sim, company, company_cash(sim, company) - room_with)
+    assert book(sim).buyback_room(company) == 0
+    block = required(book(sim).buyback_cost_block(company, D(1)))
+    assert block.endswith("e a debênture que vence até lá")
+    eve_of(sim, required(book(sim).debt.view(company).next_maturity).on)
+    sim.next_tick()
+
+    assert TICKER in book(sim).market.ventures
+    assert debt_of(sim, company) == 0
+
+
+def test_paying_at_maturity_gives_the_good_payer_mark(room: Room):
+    sim, ana, beto, _ = room
+    company = found(sim, ana, CAPITAL)
+    uuid = sold_one_month(sim, company, beto)
+    eve_of(sim, maturity_of(sim, beto, uuid))
+    assert not sim._company_facts(ana.id).paid_debenture_at_maturity
+
+    sim.next_tick()
+
+    assert sim._company_facts(ana.id).paid_debenture_at_maturity
+    assert not sim._company_facts(beto.id).paid_debenture_at_maturity
+    next_month(sim)
+    assert AchievementCode.GOOD_PAYER in unlocked(ana)
+
+
+def test_breaking_at_maturity_gives_no_good_payer_mark(room: Room):
+    sim, ana, beto, _ = room
+    company = found(sim, ana, CAPITAL)
+    uuid = sold_one_month(sim, company, beto)
+    eve_of(sim, maturity_of(sim, beto, uuid))
+    set_cash(sim, company, D(1_000))
+
+    sim.next_tick()
+
+    assert company.ticker not in book(sim).market.ventures
+    assert not sim._company_facts(ana.id).paid_debenture_at_maturity
+    next_month(sim)
+    assert AchievementCode.GOOD_PAYER not in unlocked(ana)
+
+
+def test_an_issuance_that_sold_nothing_gives_no_mark(
+    room: Room, monkeypatch: pytest.MonkeyPatch
+):
+    sim, ana, _, _ = room
+    company = found(sim, ana, CAPITAL)
+    # Os investidores de fora da sala também não compram
+    monkeypatch.setattr(
+        book(sim)._investor_pool,
+        "lend",
+        lambda _, wanted: [QuotaGrant(D(0))] * len(wanted),
+    )
+    mid_month(sim)
+    issue(sim, company, D(20_000), term_months=1)
+    run_to(sim, sim._current_date + timedelta(days=45))
+
+    assert not sim._company_facts(ana.id).paid_debenture_at_maturity
+
+
+def unlocked(player: PlayerDTO) -> set[AchievementCode]:
+    EventManager.flush()
+    return repository.achievements.unlocked_codes(required(player.user_id))
 
 
 # =========================
