@@ -24,7 +24,7 @@
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F483](#f483), [F488](#f488), [F491](#f491), [F492](#f492), [F494](#f494) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489), [F490](#f490), [F492](#f492) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F453](#f453), [F454](#f454), [F485](#f485), [F486](#f486), [F487](#f487), [F488](#f488), [F489](#f489), [F490](#f490), [F492](#f492), [F495](#f495), [F496](#f496), [F497](#f497), [F498](#f498) | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F493](#f493) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
@@ -38,6 +38,10 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
+| [**F495**](#f495) | Correção | Correções do playtest do Banco | M32 · 5.4 | — | Baixo | Alto | ⏳ |
+| [**F496**](#f496) | Melhoria | Mercado do banco do tamanho de uma sala de 4 | M32 · 5.4 | — | Baixo | Alto | ⏳ |
+| [**F497**](#f497) | Melhoria | Juro médio cobrado e pago, e a conta do lucro parte por parte | M32 · 5.4 | — | Médio | Alto | ⏳ |
+| [**F498**](#f498) | Melhoria | Pausar o crédito e a captação do banco | M32 · 5.4 | — | Médio | Alto | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (42 itens — clique pra expandir)</strong></summary>
@@ -101,7 +105,7 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 12/12 concluídos
+> **Progresso:** 12/16 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -117,6 +121,10 @@
 | 10 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | ✅ Concluído |
 | 11 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | ✅ Concluído |
 | 12 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | ✅ Concluído |
+| 13 | [**F495**](#f495) | Correção | Correções do playtest do Banco | — | ⏳ Pendente |
+| 14 | [**F496**](#f496) | Melhoria | Mercado do banco do tamanho de uma sala de 4 | — | ⏳ Pendente |
+| 15 | [**F497**](#f497) | Melhoria | Juro médio cobrado e pago, e a conta do lucro parte por parte | — | ⏳ Pendente |
+| 16 | [**F498**](#f498) | Melhoria | Pausar o crédito e a captação do banco | — | ⏳ Pendente |
 
 ### 5.5 — Expansão Empresas e crédito privado (M33)
 
@@ -155,6 +163,10 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**F495**](#f495) | Correção | Correções do playtest do Banco | M32 · 5.4 · 13º | 0 | Baixo | Alto | ⏳ |
+| [**F496**](#f496) | Melhoria | Mercado do banco do tamanho de uma sala de 4 | M32 · 5.4 · 14º | 0 | Baixo | Alto | ⏳ |
+| [**F497**](#f497) | Melhoria | Juro médio cobrado e pago, e a conta do lucro parte por parte | M32 · 5.4 · 15º | 0 | Médio | Alto | ⏳ |
+| [**F498**](#f498) | Melhoria | Pausar o crédito e a captação do banco | M32 · 5.4 · 16º | 0 | Médio | Alto | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -170,6 +182,10 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
+| **F495** | Correção | Correções do playtest do Banco | N23 | — | M32 · 5.4 | — | Baixo | Baixo | Médio | Alto |
+| **F496** | Melhoria | Mercado do banco do tamanho de uma sala de 4 | N23 | — | M32 · 5.4 | — | Baixo | Baixo | Alto | Alto |
+| **F497** | Melhoria | Juro médio cobrado e pago, e a conta do lucro parte por parte | N23 | — | M32 · 5.4 | — | Médio | Baixo | Alto | Alto |
+| **F498** | Melhoria | Pausar o crédito e a captação do banco | N23 | — | M32 · 5.4 | — | Médio | Baixo | Alto | Alto |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -209,6 +225,18 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
+
+<a id="f495"></a>
+**F495 — Correções do playtest do Banco.** Lote do playtest de 28/12/2026. (1) O ticker que repete as quatro letras de um ativo da partida segue recusado, e a mensagem diz o motivo: as quatro letras são de uma empresa só. (2) O captado de cada título, na aba Captação, acompanha o pregão. (3) A dica de todo gráfico mostra a cor de cada série ao lado do nome. (4) A tabela do lucro mês a mês sai em reais legíveis, e o texto diz que o calote já foi descontado do lucro. (5) A frase da Basileia diz o que segura o crédito (o caixa, a procura ou o alvo) e o que fazer. (6) O patrimônio se chama dinheiro próprio do banco no Como jogar, na tela e na documentação. (7) A lista da Renda fixa mostra o título sem a Basileia do banco nem o quanto resta; a página do título segue com os dois.
+
+<a id="f496"></a>
+**F496 — Mercado do banco do tamanho de uma sala de 4.** Decidido em 28/12/2026: o dinheiro do público e o crédito que ele toma contam no mínimo 4 participantes, cada lugar vazio valendo o caixa inicial da sala; sala com 4 ou mais segue igual, e quem entra depois ocupa um dos lugares. Medido com as funções do pregão: numa sala de 1 jogador, um banco com metade do caixa inicial ficava com a Basileia entre 40% e 50% e não chegava ao alvo de 15%, porque faltava depósito, não procura por crédito; no protótipo mensal, ele virava o 1º do ranking no 4º mês. Com o piso, chega ao alvo no primeiro ano e ao 1º lugar por volta do 27º mês.
+
+<a id="f497"></a>
+**F497 — Juro médio cobrado e pago, e a conta do lucro parte por parte.** Decidido em 28/12/2026: a aba Resultado ganha o gráfico do juro médio cobrado do crédito e pago a quem emprestou ao banco, ao ano, com a diferença entre os dois (o spread) na dica, e a conta do lucro do ano escolhido ao lado do ano anterior: juros recebidos, rendimento do caixa, juros pagos, custo de operar, calote e imposto. Sai do que cada mês fechado já guarda, então vale também para os meses passados da partida.
+
+<a id="f498"></a>
+**F498 — Pausar o crédito e a captação do banco.** Decidido em 28/12/2026: o dono pausa o crédito novo e a captação nova, cada um com um botão na aba dele. Com o crédito pausado, os empréstimos em aberto seguem até vencer e o caixa e a Basileia sobem, o que abre folga para recomprar ações, para pagar dividendos e para atravessar uma recessão. Com a captação pausada, nenhum título novo sai, e saques e vencimentos seguem. Religar volta com as mesmas taxas e divisões. A recompra sem folga diz que pausar o crédito a abre.
 
 ---
 
