@@ -37,10 +37,6 @@ a = Analysis(
         'tcl',
         'tk',
         'tkinter',
-
-        # Unused heavy libs (se não usadas)
-        'beautifulsoup4',
-        'matplotlib',
     ],
     noarchive=False,
     optimize=2,
