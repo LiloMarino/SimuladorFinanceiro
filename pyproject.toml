@@ -22,7 +22,8 @@ dependencies = [
 ]
 
 [tool.uv]
-# O curl-cffi 0.17 trava toda requisição do yfinance até o timeout (os downloads voltam vazios)
+# O yfinance baixa os dados com o curl-cffi 0.16; do 0.17 em diante a requisição ao Yahoo estoura
+# o tempo e o download volta vazio (28/12/2026: 0.17.1, 0.17.2b1 e 0.18.0b1, com o yfinance 1.9.0)
 constraint-dependencies = ["curl-cffi<0.17"]
 
 [tool.deptry]
