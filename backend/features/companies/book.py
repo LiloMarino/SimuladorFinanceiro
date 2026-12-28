@@ -1035,6 +1035,8 @@ class CompanyBook:
             self._settle(company, outcomes[company.terms.id], last_day, today)
         self.contracts.finish(last_day, today)
         self.contracts.expire_proposals(today)
+        for company in operating:
+            self._release_buyback(company)
         broken = [
             company
             for company in operating
@@ -1054,6 +1056,14 @@ class CompanyBook:
             self.debt.rate(company)
             self.record(company)
         self.break_companies(broken, today)
+
+    def _release_buyback(self, company: Company) -> None:
+        """As contas do mês vêm antes da recompra: quando o caixa livre não as pagou, a
+        recompra é cancelada e o que ela segurava cobre a falta."""
+        if self._engine.get_cash(company.account.client_id) >= 0:
+            return
+        if self.market.buyback.current(company) is not None:
+            self.market.buyback.cancel(company)
 
     def _count_contributions(self, economy: Economy) -> None:
         """Soma ao mercado o que a sala aportou no mês, em reais da data-base."""

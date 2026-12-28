@@ -322,6 +322,27 @@ def test_the_buyback_above_the_room_is_refused(room: Room):
     assert company.buyback is not None
 
 
+def test_the_bills_of_the_month_take_the_cash_the_buyback_was_holding(room: Room):
+    sim, _, beto, _, company = room
+    listed(sim, company, (beto, 100))
+    # Sem venda no fechamento, o caixa que sai é só o das contas
+    book(sim).change_plan(company, plan_of(company, price=Decimal(10**6)))
+    next_month(sim)
+    last_session(sim)
+    room_left = book(sim).buyback_room(company)
+    book(sim).market.buyback.open(company, Decimal(100), Decimal(10))
+    # Depois das contas sobram 500, metade do que a recompra segura
+    set_cash(sim, company, cash_of(sim, company) - room_left + 500)
+
+    next_month(sim)
+
+    assert TICKER in book(sim).market.ventures
+    assert company.buyback is None
+    client_id = company.account.client_id
+    assert sim._engine.broker.reserved_cash_of(client_id) == 0
+    assert sim._engine.get_cash(client_id) == pytest.approx(500, abs=CENT)
+
+
 # =========================
 # Troca de dono
 # =========================
