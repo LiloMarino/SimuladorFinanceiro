@@ -3,12 +3,10 @@ renda fixa dos bots."""
 
 from __future__ import annotations
 
-import random
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
-from functools import cache
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -22,6 +20,7 @@ from backend.features.banks.rules import (
     FGC_LIMIT,
     BankerRules,
 )
+from backend.features.ventures.bots import drawn, shuffled
 
 if TYPE_CHECKING:
     from backend.features.banks.book import BankBook
@@ -40,15 +39,10 @@ BOT_BANK_NAMES: tuple[tuple[str, str], ...] = (
 )
 
 
-@cache
-def _draw(seed: int, nickname: str) -> float:
-    return random.Random(f"{seed}:bot-banks:{nickname}").random()
-
-
 def founders(seed: int, bots: Sequence[PlayerDTO], count: int) -> list[PlayerDTO]:
     """Os bots que fundam banco nesta partida: o sorteio sai da semente, e o bot que entra
     depois não muda a ordem dos que já estavam."""
-    return sorted(bots, key=lambda bot: _draw(seed, bot.nickname))[:count]
+    return drawn(seed, "bot-banks", bots)[:count]
 
 
 def styles(seed: int, bots: Sequence[PlayerDTO]) -> dict[int, BankerRules]:
@@ -61,9 +55,7 @@ def styles(seed: int, bots: Sequence[PlayerDTO]) -> dict[int, BankerRules]:
 
 def bank_names(seed: int) -> list[tuple[str, str]]:
     """Os tickers e nomes na ordem em que a partida os usa."""
-    return random.Random(f"{seed}:bank-names").sample(
-        BOT_BANK_NAMES, len(BOT_BANK_NAMES)
-    )
+    return shuffled(seed, "bank-names", BOT_BANK_NAMES)
 
 
 @dataclass
