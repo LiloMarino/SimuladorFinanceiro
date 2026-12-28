@@ -8125,17 +8125,7 @@ class Simulation:
     @synchronized
     def clear_user_cache(self, client_id: UUID) -> None:
         EventManager.flush()
-        # Remove saldo e aporte em cache
-        self._engine._cash.pop(client_id, None)
-        self._engine._contributed.pop(client_id, None)
-        # Remove posições de renda variável em cache
-        self._engine.broker._positions.pop(client_id, None)
-        # Remove ativos de renda fixa em cache
-        self._engine.fixed_broker._assets.pop(client_id, None)
-        # Remove os empréstimos em cache
-        self._engine.credit_book.forget(client_id)
-        # Remove as opções e os contratos futuros em cache
-        self._engine.derivatives.forget(client_id)
+        self._engine.forget(client_id)
 
     def _pause_for_result(self, reason: PauseReason) -> None:
         """O resultado de um turno pausa a partida para todos, com o dia já apurado."""

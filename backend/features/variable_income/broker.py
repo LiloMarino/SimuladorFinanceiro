@@ -177,6 +177,11 @@ class Broker:
             position.reserve(min(held, position.free))
         return positions
 
+    def forget(self, client_id: UUID) -> None:
+        """A próxima leitura da conta vem do banco."""
+        with self._lock:
+            self._positions.pop(client_id, None)
+
     def set_covering(self, client_id: UUID, ticker: str, quantity: Decimal) -> None:
         """Guarda na posição as ações que as opções de compra vendidas prendem."""
         with self._lock:

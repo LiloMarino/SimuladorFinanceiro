@@ -513,6 +513,16 @@ class SimulationEngine:
         with self._lock:
             return self._contributed[client_id]
 
+    def forget(self, client_id: UUID) -> None:
+        """A próxima leitura da conta vem do banco: caixa, carteiras, empréstimos e derivativos."""
+        with self._lock:
+            self._cash.pop(client_id, None)
+            self._contributed.pop(client_id, None)
+        self.broker.forget(client_id)
+        self.fixed_broker.forget(client_id)
+        self.credit_book.forget(client_id)
+        self.derivatives.forget(client_id)
+
     def _covers_marked(self, client_id: UUID) -> bool:
         """O título marcado como reserva só entra na conta pessoal que o jogador liberou no perfil."""
         source = self._cover_marked_source

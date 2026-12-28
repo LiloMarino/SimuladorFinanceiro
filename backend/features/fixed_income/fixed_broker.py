@@ -225,6 +225,11 @@ class FixedBroker:
             asset_id = created_id
         return asset_id
 
+    def forget(self, client_id: UUID) -> None:
+        """A próxima leitura da conta vem do banco."""
+        with self._lock:
+            self._assets.pop(client_id, None)
+
     def get_fixed_positions(self, client_id: UUID) -> dict[UUID, FixedIncomePosition]:
         with self._lock:
             return self._assets[client_id]

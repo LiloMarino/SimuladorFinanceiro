@@ -90,16 +90,7 @@ def _stop_sell(size: int) -> StopOrder:
 
 def _leave_and_return(engine: LeverageEngine) -> None:
     """A saída do jogador roda o `clear_user_cache` da partida; a posição volta dos eventos."""
-    simulation = SimpleNamespace(
-        _engine=SimpleNamespace(
-            _cash={},
-            _contributed={},
-            broker=engine.broker,
-            fixed_broker=SimpleNamespace(_assets={}),
-            credit_book=SimpleNamespace(forget=lambda _client: None),
-            derivatives=SimpleNamespace(forget=lambda _client: None),
-        )
-    )
+    simulation = SimpleNamespace(_engine=SimpleNamespace(forget=engine.broker.forget))
     clear = cast(Any, Simulation.clear_user_cache).__wrapped__
     clear(simulation, PLAYER)
 
