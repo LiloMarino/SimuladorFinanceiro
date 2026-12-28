@@ -20,6 +20,7 @@ from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.enum import (
+    AssetOrigin,
     CashflowEventType,
     CorporateEventKind,
     CreditGrade,
@@ -85,10 +86,13 @@ class Market:
         self.segment = BANKS
         self.capital = 2 * CAPITAL
         self.room_capital: list[Decimal] = []
+        # Quem podia emitir no último mês sorteado
+        self.candidates: set[str] = set()
         issuances = debenture_book.monthly_issuances
 
         def issue(**inputs: Any):
             self.room_capital.append(inputs["room_capital"])
+            self.candidates = {c.ticker for c in inputs["candidates"]}
             return issuances(**{**inputs, "room_capital": self.capital})
 
         monkeypatch.setattr(debenture_book, "monthly_issuances", issue)
@@ -677,6 +681,30 @@ class _Radio:
             self.sent.append((payload, to))
 
 
+def test_the_foreign_company_has_no_grade_and_does_not_issue(
+    room, market_inputs, monkeypatch
+):
+    sim, _, _ = room
+    ticker = "BANK_A"
+    before = len(sim.get_stock_grade(ticker).history)
+    assert ticker in market_inputs.candidates
+    stock = sim._engine.stocks[ticker]
+    monkeypatch.setitem(
+        sim._engine.stocks,
+        ticker,
+        stock.model_copy(update={"origin": AssetOrigin.FOREIGN}),
+    )
+
+    next_month(sim)
+
+    assert "BANK_B" in market_inputs.candidates
+    assert ticker not in market_inputs.candidates
+    grade = sim.get_stock_grade(ticker)
+    assert grade.can_issue is False
+    assert len(grade.history) == before
+    assert sim.get_stock_grade("BANK_B").can_issue
+
+
 def test_routes_and_the_realtime_notice(room, monkeypatch):
     sim, ana, beto = room
     radio = _Radio(beto)
@@ -711,7 +739,7 @@ def test_routes_and_the_realtime_notice(room, monkeypatch):
     grade = api.get(f"/api/debentures/grades/{offer['issuer']['ticker']}")
     assert grade.json()["grade"] is not None
     assert api.get("/api/debentures/grades/NADA3").status_code == 404
-    assert api.post("/api/debentures/claims/1/sell").status_code == 501
+    assert api.post("/api/debentures/claims/1/sell").status_code == 404
 
 
 def test_the_notice_brings_each_account_the_player_operates(

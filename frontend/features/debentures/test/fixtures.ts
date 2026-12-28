@@ -80,6 +80,7 @@ export const MARKET: DebentureMarket = {
 
 export const GRADED_STOCK: StockGrade = {
   ticker: "VALE3",
+  can_issue: true,
   grade: "A",
   volatility: "0.30",
   drawdown: "0.15",

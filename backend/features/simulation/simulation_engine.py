@@ -19,6 +19,7 @@ from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
 from backend.core.dto.order_preview import LeveragePreviewDTO, OrderPreviewDTO
 from backend.core.dto.portfolio import (
     PortfolioClaimsDTO,
+    PortfolioDefaultClaimsDTO,
     PortfolioDerivativesDTO,
     PortfolioDTO,
 )
@@ -1568,11 +1569,23 @@ class SimulationEngine:
         source = self._bank_claims_source
         return [] if source is None else source(client_id)
 
+    _debenture_claims_source: Callable[[UUID], Decimal] | None = None
+
+    def use_debenture_claims(self, source: Callable[[UUID], Decimal]) -> None:
+        """O valor dos créditos de calote de cada conta vem de quem os guarda."""
+        self._debenture_claims_source = source
+
+    def debenture_claims_value(self, client_id: UUID) -> Decimal:
+        source = self._debenture_claims_source
+        return Decimal(0) if source is None else source(client_id)
+
     def receivables(self, client_id: UUID) -> Decimal:
-        """O que a conta tem a receber fora da carteira: o crédito que um banco deu e o
-        título de um banco quebrado."""
-        return self.venture_receivables.get(client_id, Decimal(0)) + sum(
-            (claim.value for claim in self.bank_claims(client_id)), Decimal(0)
+        """O que a conta tem a receber fora da carteira: o crédito que um banco deu, o título
+        de um banco quebrado e o crédito de um calote."""
+        return (
+            self.venture_receivables.get(client_id, Decimal(0))
+            + sum((claim.value for claim in self.bank_claims(client_id)), Decimal(0))
+            + self.debenture_claims_value(client_id)
         )
 
     def assets_value(self, client_id: UUID) -> Decimal:
@@ -1613,23 +1626,25 @@ class SimulationEngine:
         quotes = self.fixed_quotes()
         fixed_income_value = self.fixed_market_value(fixed)
         invested_value = variable_income_value + fixed_income_value
-        # O título de banco quebrado conta no patrimônio fora da renda fixa: não rende
+        # O título de banco quebrado e o crédito de calote contam no patrimônio fora da renda
+        # fixa: não rendem
         claims = self.bank_claims(client_id)
         claims_value = sum((claim.value for claim in claims), Decimal(0))
+        default_value = self.debenture_claims_value(client_id)
         # Os percentuais de alocação são sobre os ativos; o patrimônio é o líquido da dívida
         locked_value = self.locked_value(client_id)
         derivative_assets = self.derivatives.owned_value(client_id)
         total_assets = assets_of(
             cash=cash,
             equity=variable_income_value + derivative_assets,
-            fixed=fixed_income_value + claims_value,
+            fixed=fixed_income_value + claims_value + default_value,
             locked=locked_value,
         )
         debt = self.credit_book.debt(client_id, self.current_date)
         total_networth = networth_of(
             cash=cash,
             equity=self._equity_term(client_id, equity),
-            fixed=fixed_income_value + claims_value,
+            fixed=fixed_income_value + claims_value + default_value,
             locked=locked_value,
             debt=debt,
         )
@@ -1706,6 +1721,12 @@ class SimulationEngine:
                 items=claims,
             )
             if claims
+            else None,
+            debenture_claims=PortfolioDefaultClaimsDTO(
+                value=default_value,
+                networth_pct=ratio(default_value, total_assets),
+            )
+            if default_value
             else None,
             assets_value=total_assets,
             debt=debt,

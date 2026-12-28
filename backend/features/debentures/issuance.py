@@ -14,7 +14,8 @@ from datetime import date
 from decimal import ROUND_DOWN, Decimal
 from string import digits
 
-from backend.core.enum import CreditGrade, DebentureKind
+from backend.core.dto.stock import StockDTO
+from backend.core.enum import AssetClass, AssetOrigin, CreditGrade, DebentureKind
 from backend.core.money import CENT
 from backend.features.debentures.rules import (
     INCENTIVIZED_KEYWORDS,
@@ -56,6 +57,13 @@ def kind_of(sector: str | None, segment: str | None) -> DebentureKind:
     if any(word in text for word in INCENTIVIZED_KEYWORDS):
         return DebentureKind.INCENTIVIZED
     return DebentureKind.COMMON
+
+
+def can_issue(stock: StockDTO) -> bool:
+    """Debênture é título de companhia brasileira: a empresa de fora fica sem nota e sem emissão."""
+    return (
+        stock.asset_class is AssetClass.STOCK and stock.origin is AssetOrigin.DOMESTIC
+    )
 
 
 def company_of(ticker: str) -> str:

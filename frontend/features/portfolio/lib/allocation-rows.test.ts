@@ -156,3 +156,24 @@ describe("opções e futuros na alocação", () => {
     expect(outsideCash(held)).toEqual({ value: 250, pct: 0.25 });
   });
 });
+
+describe("créditos de calote na alocação", () => {
+  const held = {
+    ...portfolio([]),
+    invested_value: "0",
+    invested_pct: "0",
+    locked_value: "0",
+    locked_networth_pct: "0",
+    debenture_claims: { value: "2000", networth_pct: "0.2" },
+  };
+
+  it("ganha linha própria, antes do caixa, e conta como fora do caixa", () => {
+    expect(allocationRows(held).map((r) => r.label)).toEqual([
+      "Renda variável",
+      "Renda fixa",
+      "Créditos de calote",
+      "Caixa",
+    ]);
+    expect(outsideCash(held)).toEqual({ value: 2000, pct: 0.2 });
+  });
+});

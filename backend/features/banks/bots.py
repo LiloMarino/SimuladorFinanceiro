@@ -1,5 +1,5 @@
-"""Os bots e os bancos: quais fundam banco e com que nome, e a mesa que leva os bots aos
-títulos de banco."""
+"""Os bots e os bancos: quais fundam banco e com que nome, e os títulos de banco na mesa de
+renda fixa dos bots."""
 
 from __future__ import annotations
 
@@ -7,18 +7,14 @@ import random
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import ROUND_DOWN, Decimal
+from decimal import Decimal
 from functools import cache
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from backend.core.dto.fixed_income_asset import (
-    FixedIncomeAssetDTO,
-    FixedIncomeOfferDTO,
-)
+from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import PlayerKind, RateIndexType
-from backend.core.money import CENT
+from backend.core.enum import PlayerKind
 from backend.core.utils import required
 from backend.features.banks.rules import (
     BANKER_STYLES,
@@ -26,7 +22,6 @@ from backend.features.banks.rules import (
     FGC_LIMIT,
     BankerRules,
 )
-from backend.features.fixed_income.accrual import income_tax_rate, redemption_date
 
 if TYPE_CHECKING:
     from backend.features.banks.book import BankBook
@@ -86,9 +81,12 @@ class _Session:
     bought: dict[str, Decimal] = field(default_factory=dict)
 
 
-class BotDesk:
-    """A mesa de renda fixa dos bots nos bancos: o que da aplicação da estratégia vai para
-    título de banco, dentro das travas, e o que sai do banco fraco."""
+class BankShelf:
+    """Os títulos dos bancos na mesa dos bots: até onde cada bot vai em cada um e o que sai do
+    banco fraco."""
+
+    minimum = Decimal(1)
+    sells_any_day = False
 
     def __init__(
         self,
@@ -101,99 +99,46 @@ class BotDesk:
         self._participants = participants
         self._session: _Session | None = None
 
-    def serves(self, client_id: UUID) -> bool:
-        return any(
-            player.client_id == client_id and player.kind == PlayerKind.BOT
-            for player in self._participants()
+    def titles(self) -> list[FixedIncomeAssetDTO]:
+        """Os títulos à venda; no empate vale o banco mais antigo, e a mesma partida decide
+        sempre igual."""
+        return sorted(
+            self._book.offered_assets(),
+            key=lambda title: self._age(str(title.asset_uuid)),
         )
 
-    def weak_titles(self, client_id: UUID) -> Mapping[str, str]:
-        """Os títulos da conta cujo banco está abaixo da Basileia mínima, pelo id do título,
-        com o nome do banco."""
+    def exits(self, client_id: UUID) -> Mapping[str, str]:
+        """Os títulos da conta cujo banco está abaixo da Basileia mínima."""
         banks = self._today().weak
         if not banks:
             return {}
         return {
-            str(asset_uuid): banks[issuance.bank_id]
+            str(
+                asset_uuid
+            ): f"O {banks[issuance.bank_id]} ficou abaixo da Basileia mínima"
             for asset_uuid in self._engine.fixed_broker.get_fixed_positions(client_id)
             if (issuance := self._book.issuance_of(str(asset_uuid))) is not None
             and issuance.bank_id in banks
         }
 
-    def split(
-        self,
-        client_id: UUID,
-        asset: FixedIncomeAssetDTO,
-        value: Decimal,
-        offers: Sequence[FixedIncomeOfferDTO],
-    ) -> list[tuple[FixedIncomeAssetDTO, Decimal]]:
-        """A parte de `value`, que iria para `asset`, que vai para título de banco: o que paga
-        mais depois do IR que a melhor oferta do mercado, sem travar o dinheiro por mais tempo.
-        """
-        if asset.rate_index is not RateIndexType.CDI:
-            return []
-        today = self._engine.current_date
-        floor = max(
-            (
-                offer.interest_rate * (1 - offer.income_tax_rate_at_maturity)
-                for offer in offers
-                if offer.rate_index is RateIndexType.CDI
-                and offer.player_cap is None
-                and (offer.daily_liquidity or not asset.daily_liquidity)
-            ),
-            default=Decimal(0),
-        )
-        policy = self._engine.tax_policy_on(today)
-        # No empate vale o banco mais antigo, e a mesma partida decide sempre igual
-        candidates = sorted(
-            (
-                (net, self._age(str(title.asset_uuid)), title)
-                for title in self._book.offered_assets()
-                if (title.daily_liquidity or not asset.daily_liquidity)
-                and (
-                    title.daily_liquidity or title.maturity_date <= asset.maturity_date
-                )
-                and (
-                    net := title.interest_rate
-                    * (
-                        1
-                        - income_tax_rate(
-                            title.investment_type,
-                            (redemption_date(title.maturity_date) - today).days,
-                            policy,
-                        )
-                    )
-                )
-                > floor
-            ),
-            key=lambda candidate: (-candidate[0], candidate[1]),
-        )
-        parts: list[tuple[FixedIncomeAssetDTO, Decimal]] = []
-        for _, _, title in candidates:
-            key = str(title.asset_uuid)
-            amount = min(value, self._room(client_id, key)).quantize(CENT, ROUND_DOWN)
-            if amount < 1:
-                continue
-            self._record(client_id, key, amount)
-            parts.append((title, amount))
-            value -= amount
-        return parts
-
     def _age(self, key: str) -> tuple[int, str]:
         issuance = required(self._book.issuance_of(key))
         return issuance.bank_id, issuance.product.value
 
-    def _record(self, client_id: UUID, key: str, amount: Decimal) -> None:
-        """A compra decidida já conta para os próximos bots do pregão."""
+    def record(
+        self, client_id: UUID, title: FixedIncomeAssetDTO, amount: Decimal
+    ) -> None:
         session = self._count()
+        key = str(title.asset_uuid)
         issuance = required(self._book.issuance_of(key))
         pair = (client_id, issuance.bank_id)
         session.held[pair] = session.held.get(pair, Decimal(0)) + amount
         session.bought[key] = session.bought.get(key, Decimal(0)) + amount
 
-    def _room(self, client_id: UUID, key: str) -> Decimal:
+    def room(self, client_id: UUID, title: FixedIncomeAssetDTO) -> Decimal:
         """Quanto o bot ainda pode aplicar no título: até o limite do FGC no banco, a fatia
         dos bots na emissão e o que o banco tem à venda; nada no banco dele nem no fraco."""
+        key = str(title.asset_uuid)
         issuance = self._book.issuance_of(key)
         if issuance is None:
             return Decimal(0)

@@ -17746,6 +17746,24 @@
               "title": "Claim Id"
             },
             "description": "Identificador do crédito do calote"
+          },
+          {
+            "name": "x-account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador.",
+              "title": "X-Account"
+            },
+            "description": "Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador."
           }
         ],
         "responses": {
@@ -17771,16 +17789,6 @@
               }
             },
             "description": "Internal Server Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           }
         }
       }
@@ -35870,6 +35878,92 @@
         ],
         "title": "DebentureClaimDTO",
         "description": "O que quem aplicou tem a receber de um emissor que deu calote.\n\nNo calote da empresa de um jogador, que paga o que a liquidação render, a oferta à\nvista e a faixa de recuperação ficam vazias."
+      },
+      "DebentureClaimPaidEventDTO": {
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "title": "Issuer"
+          },
+          "received": {
+            "type": "string",
+            "title": "Received"
+          },
+          "tax": {
+            "type": "string",
+            "title": "Tax"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "issuer",
+          "received",
+          "tax",
+          "account"
+        ],
+        "title": "DebentureClaimPaidEventDTO",
+        "description": "O que o acordo de um calote de debênture pagou a uma conta."
+      },
+      "DebentureDefaultEventDTO": {
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "title": "Issuer"
+          },
+          "owed": {
+            "type": "string",
+            "title": "Owed"
+          },
+          "cash_offer": {
+            "type": "string",
+            "title": "Cash Offer"
+          },
+          "cash_offer_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Cash Offer Until"
+          },
+          "settles_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Settles On"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "issuer",
+          "owed",
+          "cash_offer",
+          "cash_offer_until",
+          "settles_on",
+          "account"
+        ],
+        "title": "DebentureDefaultEventDTO",
+        "description": "O calote das debêntures de um emissor, como a conta que tinha os títulos o sente."
       },
       "DebentureHoldingDTO": {
         "properties": {
@@ -58310,6 +58404,16 @@
               }
             ]
           },
+          "debenture_claims": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioDefaultClaimsDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "assets_value": {
             "type": "string",
             "title": "Assets Value"
@@ -58423,6 +58527,7 @@
           "locked_value",
           "derivatives",
           "bank_claims",
+          "debenture_claims",
           "assets_value",
           "debt",
           "credit_alert",
@@ -58441,6 +58546,26 @@
           "fixed_income"
         ],
         "title": "PortfolioDTO"
+      },
+      "PortfolioDefaultClaimsDTO": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "networth_pct": {
+            "type": "string",
+            "title": "Networth Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "networth_pct"
+        ],
+        "title": "PortfolioDefaultClaimsDTO",
+        "description": "O que os créditos de calote de debênture da conta valem no patrimônio."
       },
       "PortfolioDerivativesDTO": {
         "properties": {
@@ -61183,6 +61308,12 @@
           "bank_claim_paid": {
             "$ref": "#/components/schemas/BankClaimPaidEventDTO"
           },
+          "debenture_default": {
+            "$ref": "#/components/schemas/DebentureDefaultEventDTO"
+          },
+          "debenture_claim_paid": {
+            "$ref": "#/components/schemas/DebentureClaimPaidEventDTO"
+          },
           "margin_call": {
             "$ref": "#/components/schemas/MarginCallEventDTO"
           },
@@ -61424,6 +61555,8 @@
           "house_report_issued",
           "auto_redeem",
           "bank_claim_paid",
+          "debenture_default",
+          "debenture_claim_paid",
           "margin_call",
           "corporate_actions",
           "order_executed",
@@ -67641,6 +67774,10 @@
             "type": "string",
             "title": "Ticker"
           },
+          "can_issue": {
+            "type": "boolean",
+            "title": "Can Issue"
+          },
           "grade": {
             "anyOf": [
               {
@@ -67685,6 +67822,7 @@
         "type": "object",
         "required": [
           "ticker",
+          "can_issue",
           "grade",
           "volatility",
           "drawdown",

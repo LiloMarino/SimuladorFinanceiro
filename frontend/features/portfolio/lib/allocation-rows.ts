@@ -38,6 +38,17 @@ export function allocationRows(portfolio: PortfolioState): AllocationRow[] {
           },
         ]
       : []),
+    // A linha existe enquanto um calote de debênture não é pago
+    ...(portfolio.debenture_claims
+      ? [
+          {
+            label: "Créditos de calote",
+            value: portfolio.debenture_claims.value,
+            pct: portfolio.debenture_claims.networth_pct,
+            color: "bg-chart-6",
+          },
+        ]
+      : []),
     // A linha existe quando a conta tem opção ou contrato futuro
     ...(portfolio.derivatives
       ? [
@@ -60,7 +71,7 @@ export function allocationRows(portfolio: PortfolioState): AllocationRow[] {
   ];
 }
 
-/** Tudo o que está fora do caixa: o investido, o que há a receber de banco, as opções e os futuros e o patrimônio travado da profissão, com a fração do patrimônio que pesam juntos. */
+/** Tudo o que está fora do caixa: o investido, o que há a receber de banco e de calote, as opções e os futuros e o patrimônio travado da profissão, com a fração do patrimônio que pesam juntos. */
 export function outsideCash({
   invested_value,
   invested_pct,
@@ -68,14 +79,20 @@ export function outsideCash({
   locked_networth_pct,
   derivatives,
   bank_claims,
+  debenture_claims,
 }: PortfolioState) {
   return {
     value:
-      Number(invested_value) + Number(locked_value) + Number(derivatives?.value ?? 0) + Number(bank_claims?.value ?? 0),
+      Number(invested_value) +
+      Number(locked_value) +
+      Number(derivatives?.value ?? 0) +
+      Number(bank_claims?.value ?? 0) +
+      Number(debenture_claims?.value ?? 0),
     pct:
       Number(invested_pct) +
       Number(locked_networth_pct) +
       Number(derivatives?.networth_pct ?? 0) +
-      Number(bank_claims?.networth_pct ?? 0),
+      Number(bank_claims?.networth_pct ?? 0) +
+      Number(debenture_claims?.networth_pct ?? 0),
   };
 }

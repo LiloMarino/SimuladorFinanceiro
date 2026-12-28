@@ -26,6 +26,14 @@ class PortfolioClaimsDTO(BaseDTO):
     items: list[BankClaimViewDTO]
 
 
+class PortfolioDefaultClaimsDTO(BaseDTO):
+    """O que os créditos de calote de debênture da conta valem no patrimônio."""
+
+    value: Decimal
+    # Fração dos ativos
+    networth_pct: Decimal
+
+
 class PortfolioDTO(BaseDTO):
     starting_cash: Decimal
     cash: Decimal
@@ -56,6 +64,8 @@ class PortfolioDTO(BaseDTO):
     derivatives: PortfolioDerivativesDTO | None = None
     # Nulo na conta sem valor a receber de banco quebrado
     bank_claims: PortfolioClaimsDTO | None = None
+    # Nulo na conta sem crédito de calote aberto
+    debenture_claims: PortfolioDefaultClaimsDTO | None = None
     # Patrimônio é sempre o líquido: o que se tem, menos o que se deve
     assets_value: Decimal
     debt: Decimal

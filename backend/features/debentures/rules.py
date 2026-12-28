@@ -93,6 +93,28 @@ DEFAULT_MONTHLY_RECESSION = Decimal("0.05")
 RECOVERY_MIN = Decimal("0.10")
 RECOVERY_MAX = Decimal("0.70")
 
+# ------------------------------------------------- o crédito do calote
+
+# A fração do devido que um comprador paga à vista pelo crédito, e que o crédito vale no
+# patrimônio do calote até o pagamento
+CASH_OFFER_SHARE = Decimal("0.20")
+# A oferta à vista vale do dia do calote até tantos meses depois, inclusive
+CASH_OFFER_MONTHS = 1
+# O acordo paga no primeiro pregão a partir de tantos meses depois do calote, e o emissor
+# volta a poder emitir
+AGREEMENT_MONTHS = 12
+# O crédito que o acordo pagou segue na tela por tantos meses
+PAID_CLAIM_MONTHS = 1
+
+# ------------------------------------------------- bots
+
+# A pior nota que o bot compra; abaixo dela ele vende o que tem
+BOT_WORST_GRADE = CreditGrade.BBB
+# A fatia do volume de cada emissão que os bots somados compram
+BOT_ISSUANCE_SHARE = Decimal("0.20")
+# A fatia do patrimônio que cada bot tem em debêntures
+BOT_WALLET_SHARE = Decimal("0.10")
+
 # ------------------------------------------------- emissões do mês
 
 # A menor compra de uma debênture, em reais: o que sobra abaixo disso é emissão esgotada

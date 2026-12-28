@@ -502,6 +502,32 @@ class BankClaimPaidEventDTO(BaseDTO):
     account: int | None
 
 
+class DebentureDefaultEventDTO(BaseDTO):
+    """O calote das debêntures de um emissor, como a conta que tinha os títulos o sente."""
+
+    issuer: str
+    # O que os títulos valiam no dia
+    owed: Decimal
+    # O que se recebe vendendo o crédito agora, e até quando
+    cash_offer: Decimal
+    cash_offer_until: date
+    # O dia em que o acordo paga quem esperar
+    settles_on: date
+    # A gestora dona dos títulos; nulo é a carteira pessoal
+    account: int | None
+
+
+class DebentureClaimPaidEventDTO(BaseDTO):
+    """O que o acordo de um calote de debênture pagou a uma conta."""
+
+    issuer: str
+    # Líquido do IR, que vai à parte
+    received: Decimal
+    tax: Decimal
+    # A gestora dona do crédito; nulo é a carteira pessoal
+    account: int | None
+
+
 class MarginCallLineDTO(BaseDTO):
     """Uma operação alavancada cuja parte do jogador fechou abaixo de 30%."""
 
@@ -871,6 +897,8 @@ class RealtimeEventCatalog(BaseDTO):
     house_report_issued: HouseReportIssuedEventDTO
     auto_redeem: AutoRedeemEventDTO
     bank_claim_paid: BankClaimPaidEventDTO
+    debenture_default: DebentureDefaultEventDTO
+    debenture_claim_paid: DebentureClaimPaidEventDTO
     margin_call: MarginCallEventDTO
     corporate_actions: CorporateActionsEventDTO
     order_executed: OrderExecutedEventDTO

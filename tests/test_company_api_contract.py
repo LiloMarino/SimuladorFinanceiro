@@ -1,4 +1,4 @@
-"""O contrato das debêntures e das empresas: a rota sem servidor responde 501 e a partida
+"""O contrato das empresas: a rota sem servidor responde 501 e a partida
 salva antes da expansão abre com ela desligada."""
 
 from __future__ import annotations
@@ -8,7 +8,6 @@ from fastapi.testclient import TestClient
 
 from backend.core.dto.simulation import SimulationSettingsDTO
 from backend.routes.companies import companies_router
-from backend.routes.debentures import debentures_router
 from backend.routes.dependencies import get_current_player
 from backend.routes.dependencies.simulation import get_active_simulation
 from main import create_api
@@ -80,11 +79,6 @@ IMPLEMENTED = {
 }
 
 
-def declared_only(path: str) -> bool:
-    """As rotas declaradas antes do servidor: as das empresas e a venda do crédito do calote."""
-    return not path.startswith("/api/debentures") or "/claims/" in path
-
-
 def test_saved_match_without_the_expansion_opens_with_it_off():
     saved = simulation_settings().model_dump(mode="json")
     saved.pop("company_enabled")
@@ -103,9 +97,8 @@ def test_every_declared_route_answers_not_implemented():
     http = TestClient(app)
     routes = [
         (method, route)
-        for router in (debentures_router, companies_router)
-        for route in router.routes
-        if isinstance(route, APIRoute) and declared_only(route.path)
+        for route in companies_router.routes
+        if isinstance(route, APIRoute)
         for method in route.methods or ()
         if f"{method} {route.path}" not in IMPLEMENTED
     ]
@@ -117,5 +110,5 @@ def test_every_declared_route_answers_not_implemented():
         response = http.request(method, url, params=SAMPLE_QUERY, json=body)
         answered[f"{method} {route.path}"] = response.status_code
 
-    assert len(routes) > 25
+    assert len(routes) > 20
     assert {k: v for k, v in answered.items() if v != 501} == {}

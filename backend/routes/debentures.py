@@ -1,7 +1,6 @@
 """Rotas das debêntures: as ofertas do dia, a carteira e os créditos de quem consulta, a
-compra, a venda antes do vencimento e a nota de risco das empresas da bolsa.
-
-A venda do crédito de um calote está declarada antes do servidor: responde 501."""
+compra, a venda antes do vencimento, a venda do crédito de um calote e a nota de risco das
+empresas da bolsa."""
 
 from decimal import Decimal
 from typing import Annotated
@@ -16,13 +15,11 @@ from backend.core.dto.debenture import (
     DebentureSalePreviewDTO,
     StockGradeDTO,
 )
-from backend.core.exceptions.http_exceptions import NotImplementedYetError
 from backend.routes.dependencies import (
     ActingClient,
     ActiveSimulation,
     CurrentPlayer,
 )
-from backend.routes.error import ErrorResponse
 from backend.routes.tags import ApiTag
 
 debentures_router = APIRouter(prefix="/api/debentures", tags=[ApiTag.DEBENTURES])
@@ -107,14 +104,13 @@ def sell_debenture(
 @debentures_router.post(
     "/claims/{claim_id}/sell",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={status.HTTP_501_NOT_IMPLEMENTED: {"model": ErrorResponse}},
     summary="Vender o crédito de um calote",
     description="Aceita a oferta à vista pelo crédito e deixa de esperar o acordo. Só enquanto a oferta vale.",
 )
 def sell_debenture_claim(
-    simulation: ActiveSimulation, player: CurrentPlayer, claim_id: ClaimId
+    simulation: ActiveSimulation, client_id: ActingClient, claim_id: ClaimId
 ):
-    raise NotImplementedYetError
+    simulation.sell_debenture_claim(client_id, claim_id)
 
 
 @debentures_router.get(
