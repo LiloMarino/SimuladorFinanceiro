@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-28):** Registrados os consertos e as manutenções escolhidos na varredura de dívida técnica do backend.
+> **Última mudança (2026-12-28):** Concluído o fim da partida gravado inteiro ou não gravado.
 
 ## Glossário
 
@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | Baixo | Excelente | ⏳ |
 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | — | Médio | Bom | ⏳ |
 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | — | Médio | Bom | ⏳ |
@@ -50,7 +49,7 @@
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (53 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,6 +105,7 @@
 | [**F517**](#f517) | Feature | Conta da empresa: produção, mercado e estoque | M33 · 5.5 | — | — | — | ✅ |
 | [**F518**](#f518) | Feature | Nota de risco e preço do dia da debênture | M33 · 5.5 | — | — | — | ✅ |
 | [**F519**](#f519) | Docs | Debêntures na documentação | M33 · 5.5 | — | — | — | ✅ |
+| [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -121,7 +121,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 21/23 concluídos
+> **Progresso:** 22/23 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -146,7 +146,7 @@
 | 19 | [**F510**](#f510) | Feature | Bots que fundam empresas | — | ✅ Concluído |
 | 20 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | — | ✅ Concluído |
 | 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | — | ✅ Concluído |
-| 22 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | — | ⏳ Pendente |
+| 22 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | — | ✅ Concluído |
 | 23 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | — | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
@@ -190,7 +190,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 · 22º | 0 | Baixo | Bom | ⏳ |
 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 · 23º | 0 | Baixo | Excelente | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -216,7 +215,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F520** | Correção | Fim da partida gravado inteiro ou não gravado | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Excelente |
 | **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | — | — | Médio | Médio | Alto | Bom |
 | **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | — | — | Médio | Médio | Alto | Bom |
@@ -263,15 +261,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f520"></a>
-**F520 — Fim da partida gravado inteiro ou não gravado.** Achado na varredura de dívida técnica do backend.
-
-**Sintoma.** `Simulation.end_match` avalia as conquistas do fim sem a trava do motor e sem unidade de trabalho. Fora de uma unidade, o `savepoint` de `_unlock_achievements` não faz nada e cada gravação se confirma sozinha: uma falha no meio deixa parte das conquistas gravada, sem o aviso a quem ganhou. Não foi reproduzido em partida; vem da leitura do código.
-
-**Conserto.** `end_match` ganha `@synchronized` e roda dentro de `unit_of_work()`: a avaliação se desfaz inteira quando falha, e os avisos saem no commit.
-
-**Aceite:** um teste faz a gravação falhar no segundo jogador e confere que o banco não guarda nada do primeiro.
 
 <a id="f521"></a>
 **F521 — Consertos pequenos da varredura do backend.** Lote de defeitos achados lendo o código, cada um com o seu teste:
@@ -428,6 +417,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F517** | Feature | Conta da empresa: produção, mercado e estoque | N23, N41 | D31 | M33 · 5.5 |
 | **F518** | Feature | Nota de risco e preço do dia da debênture | N41 | D29, D32 | M33 · 5.5 |
 | **F519** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 |
+| **F520** | Correção | Fim da partida gravado inteiro ou não gravado | — | — | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -821,6 +811,15 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 **Aceite:** `pnpm --dir docs build` passa; toda regra real tem fonte com link e data-base; os exemplos batem com as contas.
 
 **Frente:** nuvem. Branch `web/debenture-docs`, a partir de `expansao-empresas`, com PR para a `expansao-empresas`. Sem migration, sem `models.py` e sem mexer neste roadmap.
+
+<a id="f520"></a>
+**F520 — Fim da partida gravado inteiro ou não gravado.** Achado na varredura de dívida técnica do backend.
+
+**Sintoma.** `Simulation.end_match` avalia as conquistas do fim sem a trava do motor e sem unidade de trabalho. Fora de uma unidade, o `savepoint` de `_unlock_achievements` não faz nada e cada gravação se confirma sozinha: uma falha no meio deixa parte das conquistas gravada, sem o aviso a quem ganhou. Não foi reproduzido em partida; vem da leitura do código.
+
+**Conserto.** `end_match` ganha `@synchronized` e roda dentro de `unit_of_work()`: a avaliação se desfaz inteira quando falha, e os avisos saem no commit.
+
+**Aceite:** um teste faz a gravação falhar no segundo jogador e confere que o banco não guarda nada do primeiro.
 
 ---
 
