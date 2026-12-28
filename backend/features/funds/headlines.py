@@ -5,6 +5,7 @@ from backend.core.enum import FundRiskType, NewsType
 from backend.core.utils import format_money, format_percent_compact, format_quantity
 from backend.features.funds.leverage_limit import RISK_LIMITS, RISK_TYPE_LABELS
 from backend.features.notifications.news import Headline
+from backend.features.ventures.offer import OFFER_SESSIONS
 from backend.features.ventures.rules import VentureWords
 from backend.features.ventures.share_headlines import ShareHeadlines, ShareNews
 
@@ -60,7 +61,7 @@ def takeover_offer_opened(ticker: str, quotas: Decimal) -> Headline:
     return Headline(
         NewsType.FUND_OFFER_OPENED,
         f"{ticker} abre oferta automática de {format_quantity(quotas)} cotas",
-        "A carência acabou e o gestor tinha cotas acima do limite: elas saem ao patrimônio líquido do dia, por 5 pregões. O que não vender, o formador de mercado compra.",
+        f"A carência acabou e o gestor tinha cotas acima do limite: elas saem ao patrimônio líquido do dia, por {OFFER_SESSIONS} pregões. O que não vender, o formador de mercado compra.",
         (ticker,),
     )
 

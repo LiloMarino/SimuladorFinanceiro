@@ -41,6 +41,7 @@ from backend.features.simulation.bank_preview_kinds import (
     BANK_OFFER,
     BANK_SUBSCRIPTION,
 )
+from backend.features.ventures.offer import OFFER_SESSIONS
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
 from backend.routes.tags import ApiTag
 
@@ -216,7 +217,7 @@ def get_bank_shares(
     "/{bank_id}/offer",
     response_model=BankSharesDTO,
     summary="Abrir o capital do banco",
-    description="O dono põe ações novas à venda ao patrimônio por ação do dia, por 5 pregões. Abre uma vez só.",
+    description=f"O dono põe ações novas à venda ao patrimônio por ação do dia, por {OFFER_SESSIONS} pregões. Abre uma vez só.",
 )
 def open_bank_offer(
     simulation: ActiveSimulation,

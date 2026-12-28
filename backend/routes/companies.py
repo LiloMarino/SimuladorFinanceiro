@@ -49,6 +49,7 @@ from backend.features.simulation.company_preview_kinds import (
     COMPANY_PLAN,
     COMPANY_SUBSCRIPTION,
 )
+from backend.features.ventures.offer import OFFER_SESSIONS
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
 from backend.routes.tags import ApiTag
 
@@ -364,7 +365,7 @@ def get_company_shares(
     "/{company_id}/offer",
     response_model=CompanySharesDTO,
     summary="Abrir o capital da empresa",
-    description="O dono põe ações novas à venda ao patrimônio por ação do dia, por 5 pregões. Abre uma vez só.",
+    description=f"O dono põe ações novas à venda ao patrimônio por ação do dia, por {OFFER_SESSIONS} pregões. Abre uma vez só.",
 )
 def open_company_offer(
     simulation: ActiveSimulation,

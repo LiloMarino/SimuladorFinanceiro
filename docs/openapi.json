@@ -10640,7 +10640,7 @@
           "Gestoras"
         ],
         "summary": "Abrir a oferta pública",
-        "description": "Põe à venda, ao patrimônio líquido do dia, a quantidade de cotas informada. A oferta abre uma vez só, lista a cota no mercado e dura cinco pregões, contando o da abertura.",
+        "description": "Põe à venda, ao patrimônio líquido do dia, a quantidade de cotas informada. A oferta abre uma vez só, lista a cota no mercado e dura 5 pregões, contando o da abertura.",
         "operationId": "open_fund_offer_api_funds__fund_id__offer_post",
         "security": [
           {

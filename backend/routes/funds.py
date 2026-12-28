@@ -65,6 +65,7 @@ from backend.features.simulation.fund_preview_kinds import (
     SUBSCRIPTION,
 )
 from backend.features.simulation.strategy_preview_kinds import STRATEGY_VIEW
+from backend.features.ventures.offer import OFFER_SESSIONS
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
 from backend.routes.tags import ApiTag
 
@@ -213,7 +214,7 @@ def contribute_to_fund(
     "/{fund_id}/offer",
     response_model=FundSummaryDTO,
     summary="Abrir a oferta pública",
-    description="Põe à venda, ao patrimônio líquido do dia, a quantidade de cotas informada. A oferta abre uma vez só, lista a cota no mercado e dura cinco pregões, contando o da abertura.",
+    description=f"Põe à venda, ao patrimônio líquido do dia, a quantidade de cotas informada. A oferta abre uma vez só, lista a cota no mercado e dura {OFFER_SESSIONS} pregões, contando o da abertura.",
 )
 def open_fund_offer(
     simulation: ActiveSimulation,
