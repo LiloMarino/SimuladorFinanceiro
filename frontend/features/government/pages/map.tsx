@@ -180,7 +180,7 @@ function MapContent({ map }: { map: ElectionMap }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const view = lensView(shown, division, lens, party, group);
+  const view = lensView(shown, division, lens, party, group, !isToday);
   const today = state?.current_date;
 
   return (
