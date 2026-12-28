@@ -4,6 +4,39 @@ Mudanças de cada versão do Simulador Financeiro, da mais nova para a mais anti
 O número segue o [SemVer](https://semver.org/lang/pt-BR/): a versão maior avisa quando algo
 deixa de funcionar para quem atualiza, a menor traz novidade e a de correção conserta bug.
 
+## 5.4.0 Expansão Banco (28/12/2026)
+
+A expansão Banco, ligada pelo host no lobby, deixa cada jogador fundar um banco, captar com CDB, LCI e LCA e emprestar ao público e a quem joga. O dono escolhe para quem emprestar, da nota AAA à CCC, em três linhas de crédito, quanto cobrar acima ou abaixo do mercado, quanto pagar nos títulos e quanta folga de capital guardar. A Basileia mostra o quanto o banco aguenta perder: abaixo do mínimo de 10,5% ele para de emprestar, o público corre para sacar e o banco pode quebrar, com o FGC pagando até R$ 250 mil a cada um que aplicou. A aba Resultado mostra a conta do lucro parte por parte e, mês a mês, o juro que o banco cobra e o que ele paga. Se for preciso, o dono pausa o crédito ou a captação. O dono pode abrir o capital, e a ação passa a ser negociada na bolsa: o banco emite e recompra ações, e quem junta votos toma o comando em assembleia. Sala com menos de 4 participantes conta como se tivesse 4, e o banco cresce também em partida solo. O ranking de crédito põe os bancos da sala ao lado dos grandes bancos do Brasil, e o host pode chamar bots banqueiros, cada um com um estilo. O Como jogar ganha a trilha Bancos, com cenas animadas sobre o lucro, a Basileia, as notas de crédito e a corrida para sacar. As conquistas ganham ícones novos, e chegam as do banco, das opções e dos futuros.
+
+Suas partidas salvas e o `config.toml` continuam valendo.
+
+
+### Novidades
+
+- Revisados os ícones das conquistas e das expansões
+- Adicionada a expansão Banco, com captação, crédito ao público e Basileia
+- Adicionadas a quebra de banco, a corrida para sacar e o pagamento do FGC
+- Adicionados o ranking de crédito com os bancões e as conquistas do Banco, de opções e de futuros
+- Adicionado o empréstimo do banco a jogadores e gestoras, com desconto, limites e reserva de caixa
+- Adicionados os bancos de bots, com a regra do lobby, a política do banqueiro e a compra de títulos de banco pelos bots
+- Adicionadas as ações do banco na bolsa, com abertura de capital, emissão, recompra e assembleia de troca de dono
+- Adicionados os estilos dos bots banqueiros, com a abertura de capital, a emissão anual e a tomada do banco por um jogador
+- Adicionada a trilha Bancos no Como jogar, com lucro, Basileia, notas de crédito e corrida para sacar
+- Redesenhada a tela Banco, com juro do banco, crédito numa tabela só e empréstimo de jogador como o do público
+- Adicionado o mercado mínimo de 4 participantes para o banco de uma sala pequena
+- Adicionados ao Resultado do banco o juro cobrado e pago mês a mês e a conta do lucro parte por parte
+- Adicionadas as pausas do crédito e da captação do banco
+
+### Correções
+
+- Corrigido o voto do co-gestor na troca de gestor, que agora vale como o de qualquer cotista
+- Corrigido o banco sem captação, que quebrava na virada do mês por falta de caixa para o imposto
+- Corrigido o comando de debug que encerra a quarentena, que ignorava quem perdeu o banco
+- Corrigidos os avisos de controle, Basileia, preferência e salário do presidente nas telas de ações e do governo
+- Corrigido o período das votações anteriores, que misturava dois formatos de data
+- Corrigido o aviso do que segura o crédito do banco, que culpava a procura por qualquer sobra
+- Corrigidos a lista da Renda fixa, as dicas dos gráficos, o captado por título e o aviso de ticker repetido
+
 ## 5.3.0 Jogo pela internet (26/12/2026)
 
 O host chama amigos de fora de casa por um link: um clique no lobby gera o endereço, e quem o recebe abre a sala no navegador, sem instalar nada e sem mexer no roteador. O endereço da rede local e o link da internet ficam lado a lado na faixa Convide, e o mesmo convite aparece em Configurações. Se o link cair, o host recebe o aviso e gera outro, e o amigo que perde a conexão vê na tela que saiu da sala. Quem volta pelo link novo recupera o próprio lugar, com a carteira, as ordens e a estratégia. O host também pode promover um jogador, que passa a editar as regras, iniciar e encerrar a partida, cuidar da sala e importar dados até o jogo ser fechado; o jogador vê na hora o que passou a poder fazer. O host só entra como host pelo próprio computador. O programa que cria o link, o cloudflared, é baixado no primeiro uso. Com a sala aberta para a internet, o servidor passa a responder só pelos endereços do jogo, e a partida, as estatísticas e a Central de dados só aparecem para quem entrou com um nickname.
