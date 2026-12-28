@@ -94,8 +94,9 @@ class CreditWish:
         return sum(self.cells.values(), Decimal(0))
 
     def limit(self, granted: Decimal) -> BankLendingLimit:
-        """O que prendeu o crédito: a procura, quando o público levou menos que o desejado."""
-        if granted < self.total.quantize(CENT, ROUND_DOWN):
+        """O que prendeu o crédito: a procura, quando o público recusou a maior parte do
+        desejado. Com a maior parte aceita, mais capital ou mais caixa vira mais crédito."""
+        if granted < self.total / 2:
             return "demand"
         return "basel" if self.by_capital <= self.by_cash else "cash"
 

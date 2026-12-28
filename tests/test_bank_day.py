@@ -19,6 +19,7 @@ from backend.core.rates import period_rate
 from backend.features.banks.balance import BankBalance, Cell, month_tax
 from backend.features.banks.book import default_plan
 from backend.features.banks.day import (
+    CreditWish,
     Rates,
     accrue_day,
     close_month,
@@ -218,6 +219,18 @@ def test_the_credit_fills_up_to_exactly_the_minimum_ratio():
     after = balance(cash="99000", current="1000", deposits="99921.25")
     assert after.basel == BASEL_MINIMUM
     assert after.healthy
+
+
+@pytest.mark.parametrize(
+    ("refused", "limit"),
+    [("0", "cash"), ("100", "cash"), ("500", "cash"), ("501", "demand")],
+)
+def test_demand_holds_the_credit_when_the_public_refuses_most_of_it(refused, limit):
+    wish = CreditWish(
+        {CELL: Decimal(1000)}, by_capital=Decimal(5000), by_cash=Decimal(1000)
+    )
+
+    assert wish.limit(wish.total - Decimal(refused)) == limit
 
 
 def test_the_cash_of_the_next_month_turn_is_not_lent():
