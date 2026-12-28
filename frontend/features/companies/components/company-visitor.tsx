@@ -10,7 +10,10 @@ import { displayIsoDate } from "@/shared/lib/utils/display";
 import type { CompanySectorInfo, CompanySummary } from "@/types";
 import { SECTORS } from "../lib/company-labels";
 import { MARKET_SHARE } from "../lib/company-metrics";
+import { useCompanyClaims } from "../hooks/queries/useCompanyClaims";
+import { CreditorClaims } from "./company-broken-card";
 import { SectorCard } from "./sector-card";
+import { SharesTab } from "./tabs/shares-tab";
 
 const CELL = "px-4 py-3.5 nth-[2n]:border-l xl:not-first:border-l";
 
@@ -18,12 +21,15 @@ type CompanyVisitorProps = {
   company: CompanySummary;
   /** O mercado do setor da empresa hoje */
   sector: CompanySectorInfo | null;
+  playerId: number;
 };
 
 /** A empresa de outro jogador: o que a sala vê dela, sem as decisões do dono. */
-export function CompanyVisitor({ company, sector }: CompanyVisitorProps) {
+export function CompanyVisitor({ company, sector, playerId }: CompanyVisitorProps) {
   usePageLabel(company.name);
   const broken = company.broken_on !== null;
+  // Quem tinha debêntures dela vê o que a liquidação paga
+  const { data: claims } = useCompanyClaims(company.company_id, { enabled: broken });
 
   return (
     <div className="grid gap-5">
@@ -43,8 +49,11 @@ export function CompanyVisitor({ company, sector }: CompanyVisitorProps) {
         <Alert variant="destructive">
           <TriangleAlert />
           <AlertDescription>
-            <b className="font-semibold">A empresa quebrou em {displayIsoDate(company.broken_on)}.</b> Ela saiu do
-            mercado do setor.
+            <p>
+              <b className="font-semibold">A empresa quebrou em {displayIsoDate(company.broken_on)}.</b> Ela saiu do
+              mercado do setor, e o que ela tinha foi vendido para pagar os credores.
+            </p>
+            {claims && <CreditorClaims claims={claims} />}
           </AlertDescription>
         </Alert>
       )}
@@ -84,6 +93,14 @@ export function CompanyVisitor({ company, sector }: CompanyVisitorProps) {
       </Card>
 
       {sector && <SectorCard sector={sector} />}
+
+      {/* As ações na bolsa: comprar na oferta, a emissão e a assembleia */}
+      {company.listed && (
+        <section className="grid gap-1">
+          <h2 className="text-lg font-semibold">Ações</h2>
+          <SharesTab companyId={company.company_id} playerId={playerId} />
+        </section>
+      )}
     </div>
   );
 }

@@ -57,6 +57,15 @@ export type CompanyParty = components["schemas"]["CompanyPartyDTO"];
 export type SupplyContract = components["schemas"]["SupplyContractDTO"];
 export type SupplyContractStatus = components["schemas"]["SupplyContractStatus"];
 export type SupplyContractRequest = components["schemas"]["SupplyContractRequest"];
+export type CompanyShares = components["schemas"]["CompanySharesDTO"];
+export type CompanyOfferPreview = components["schemas"]["CompanyOfferPreviewDTO"];
+export type CompanyIssuancePreview = components["schemas"]["CompanyIssuancePreviewDTO"];
+export type CompanyBuybackPreview = components["schemas"]["CompanyBuybackPreviewDTO"];
+export type CompanyDebt = components["schemas"]["CompanyDebtDTO"];
+export type CompanyDebtPreview = components["schemas"]["CompanyDebtPreviewDTO"];
+export type CompanyDebentureRequest = components["schemas"]["CompanyDebentureRequest"];
+export type DebentureMarket = components["schemas"]["DebentureMarketDTO"];
+export type DebentureClaim = components["schemas"]["DebentureClaimDTO"];
 
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];
@@ -129,10 +138,8 @@ export type TreasuryThermometer = NonNullable<TreasuryCatalog["thermometer"]>;
 export type TreasuryHistoryPoint = components["schemas"]["TreasuryHistoryPointDTO"];
 export type TreasuryPosition = components["schemas"]["TreasuryPositionDTO"];
 export type TreasurySaleQuote = components["schemas"]["TreasurySaleQuoteDTO"];
-export type DebentureMarket = components["schemas"]["DebentureMarketDTO"];
 export type DebentureOffer = components["schemas"]["DebentureOfferDTO"];
 export type DebentureHolding = components["schemas"]["DebentureHoldingDTO"];
-export type DebentureClaim = components["schemas"]["DebentureClaimDTO"];
 export type DebentureIssuer = components["schemas"]["DebentureIssuerDTO"];
 export type DebentureQuote = components["schemas"]["DebentureQuoteDTO"];
 export type DebentureSalePreview = components["schemas"]["DebentureSalePreviewDTO"];

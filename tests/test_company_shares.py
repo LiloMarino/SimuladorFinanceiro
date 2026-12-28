@@ -155,6 +155,7 @@ def record_months(sim: Simulation, company: Company, roe: str, count: int) -> No
             }
         )
         repository.company.add_month(company.terms.id, record)
+        book(sim)._months.setdefault(company.terms.id, []).append(record)
     book(sim).shares.forget(company)
 
 

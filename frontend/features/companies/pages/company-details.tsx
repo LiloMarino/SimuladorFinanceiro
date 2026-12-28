@@ -1,22 +1,25 @@
-import { TriangleAlert } from "lucide-react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { CardState } from "@/shared/components/card-state";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import { displayIsoDate } from "@/shared/lib/utils/display";
 import type { CompanyPanel, CompanySector } from "@/types";
 import { CompanyAlerts } from "../components/company-alerts";
+import { CompanyBrokenCard } from "../components/company-broken-card";
 import { CompanyVisitor } from "../components/company-visitor";
 import { ContractsTab } from "../components/tabs/contracts-tab";
+import { DebtTab } from "../components/tabs/debt-tab";
 import { OperationTab } from "../components/tabs/operation-tab";
 import { OverviewTab } from "../components/tabs/overview-tab";
 import { ResultTab } from "../components/tabs/result-tab";
+import { SharesTab } from "../components/tabs/shares-tab";
 import { useCompanies } from "../hooks/queries/useCompanies";
 import { useCompany } from "../hooks/queries/useCompany";
 import { contractRole } from "../lib/company-contracts";
+import { useCompanyDebt } from "../hooks/queries/useCompanyDebt";
 import { SECTORS } from "../lib/company-labels";
 
 const TABS = {
@@ -24,6 +27,8 @@ const TABS = {
   operation: "Operação",
   result: "Resultado",
   contracts: "Contratos",
+  shares: "Ações",
+  debt: "Dívida",
 } as const;
 type Tab = keyof typeof TABS;
 
@@ -41,8 +46,9 @@ export default function CompanyDetailsPage() {
 /** O painel inteiro abre para o dono; os outros veem o que é público da empresa. */
 function CompanyGate({ id }: { id: number }) {
   const { data: room, error, refetch } = useCompanies();
+  const playerId = usePlayerId();
 
-  if (!room) {
+  if (!room || playerId === null) {
     return (
       <CardState
         bare
@@ -61,13 +67,15 @@ function CompanyGate({ id }: { id: number }) {
   if (!company) return <Navigate to="/companies" replace />;
   if (!company.is_mine) {
     const sector = room.sectors.find((candidate) => candidate.sector === company.sector) ?? null;
-    return <CompanyVisitor company={company} sector={sector} />;
+    return <CompanyVisitor company={company} sector={sector} playerId={playerId} />;
   }
 
-  return <CompanyLoader id={id} />;
+  return <CompanyLoader id={id} playerId={playerId} blockedUntil={room.blocked_until ?? null} />;
 }
 
-function CompanyLoader({ id }: { id: number }) {
+type CompanyLoaderProps = { id: number; playerId: number; blockedUntil: string | null };
+
+function CompanyLoader({ id, playerId, blockedUntil }: CompanyLoaderProps) {
   const { data: panel, error, refetch } = useCompany(id);
 
   if (!panel) {
@@ -85,16 +93,26 @@ function CompanyLoader({ id }: { id: number }) {
     );
   }
 
-  return <CompanyDetailsContent panel={panel} />;
+  return <CompanyDetailsContent panel={panel} playerId={playerId} blockedUntil={blockedUntil} />;
 }
 
-export function CompanyDetailsContent({ panel }: { panel: CompanyPanel }) {
+type CompanyDetailsContentProps = {
+  panel: CompanyPanel;
+  playerId: number;
+  /** O último dia em que o dono ainda não pode fundar outra empresa; nulo quando já pode */
+  blockedUntil: string | null;
+};
+
+export function CompanyDetailsContent({ panel, playerId, blockedUntil }: CompanyDetailsContentProps) {
   usePageLabel(panel.name);
   const [params, setParams] = useSearchParams();
   const tabs = tabsOf(panel.sector);
   const tab = tabFrom(params.get("tab"), tabs);
   // O motivo que desliga as decisões; nulo quando o dono decide
   const lockReason = panel.broken_on === null ? null : "A empresa quebrou.";
+  const goTo = (next: Tab) => setParams({ tab: next }, { replace: true });
+  // A taxa da nota de hoje, para a escolha entre dívida e sócios na aba Ações
+  const { data: debt } = useCompanyDebt(panel.company_id, { enabled: tab === "shares" });
 
   return (
     <div className="grid gap-5">
@@ -120,15 +138,7 @@ export function CompanyDetailsContent({ panel }: { panel: CompanyPanel }) {
       </header>
 
       {/* Empresa quebrada */}
-      {panel.broken_on !== null && (
-        <Alert variant="destructive">
-          <TriangleAlert />
-          <AlertDescription>
-            <b className="font-semibold">A empresa quebrou em {displayIsoDate(panel.broken_on)}.</b> As decisões
-            pararam, e os números abaixo são os do último dia dela.
-          </AlertDescription>
-        </Alert>
-      )}
+      {panel.broken_on !== null && <CompanyBrokenCard panel={panel} blockedUntil={blockedUntil} />}
 
       {/* Caixa curto e fábrica parada */}
       <CompanyAlerts panel={panel} />
@@ -163,6 +173,20 @@ export function CompanyDetailsContent({ panel }: { panel: CompanyPanel }) {
             <ContractsTab panel={panel} lockReason={lockReason} />
           </TabsContent>
         )}
+
+        {/* Abrir o capital, emitir, recomprar, acionistas e assembleia */}
+        <TabsContent value="shares">
+          <SharesTab
+            companyId={panel.company_id}
+            playerId={playerId}
+            capture={{ spread: debt?.spread ?? null, onDebt: () => goTo("debt"), lockReason }}
+          />
+        </TabsContent>
+
+        {/* A nota, quanto deve, quanto ainda pode dever e as debêntures */}
+        <TabsContent value="debt">
+          <DebtTab panel={panel} lockReason={lockReason} onShares={() => goTo("shares")} />
+        </TabsContent>
       </Tabs>
     </div>
   );
