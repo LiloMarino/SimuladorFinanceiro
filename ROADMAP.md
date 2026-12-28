@@ -42,11 +42,9 @@
 | [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 | — | Médio | Alto | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -98,7 +96,9 @@
 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 | — | — | — | ✅ |
 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 | — | — | — | ✅ |
 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 | — | — | — | ✅ |
+| [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 | — | — | — | ✅ |
+| [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -114,7 +114,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 18/21 concluídos
+> **Progresso:** 20/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -137,8 +137,8 @@
 | 17 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | — | ✅ Concluído |
 | 18 | [**F514**](#f514) | Melhoria | Bot empresário recalibrado | — | ✅ Concluído |
 | 19 | [**F510**](#f510) | Feature | Bots que fundam empresas | [F508](#f508), [F509](#f509), [F504](#f504), [F514](#f514) | ⏳ Pendente |
-| 20 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | [F508](#f508) | ⏳ Pendente |
-| 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | [F508](#f508) | ⏳ Pendente |
+| 20 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | — | ✅ Concluído |
+| 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | — | ✅ Concluído |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -177,8 +177,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 · 19º | 0 | Médio | Alto | ⏳ |
-| [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 · 20º | 0 | Médio | Alto | ⏳ |
-| [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 · 21º | 0 | Médio | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -200,8 +198,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 | **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504), [F514](#f514) | Médio | Baixo | Alto | Alto |
-| **F513** | Feature | Investidores de fora compram a dívida da empresa | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Médio | Alto | Alto |
-| **F515** | Melhoria | Acabamento da dívida das empresas | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Baixo | Médio | Médio |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -261,39 +257,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 A debênture paga o que captou e todo o juro no vencimento: `debt_due`, em `companies/manager.py`, recebe a soma dos dois.
 
 **Frente:** nuvem. Branch `web/company-bots`, em cima de `web/company-manager-tuning`, PR para a `expansao-empresas`.
-
-<a id="f513"></a>
-**F513 — Investidores de fora compram a dívida da empresa.** Serve N23 e N41.
-
-**Decidido.** A debênture da empresa de jogador também se vende aos investidores de fora da sala, com o mesmo bolso que já compra ações de empresa, cotas de gestora e ações de banco. Numa sala pequena, a emissão deixa de depender só dos amigos e dos bots.
-
-- **A nota decide quanto vendem.** Empresa com nota boa vende quase toda a emissão a eles, e com nota ruim, quase nada. Em CCC a empresa já não emite.
-- **Eles esperam a vez.** A sala compra primeiro: os investidores levam, ao longo do mês em que a emissão fica aberta, uma parte do que sobrou.
-- **O bolso é um só.** O que vai para a dívida deixa de ir para ações e cotas no mês, e o que a empresa paga no vencimento, ou o que a quebra devolve, volta para ele.
-- Na quebra, eles entram no rateio como qualquer credor.
-
-**Plano.** O dinheiro sai de `InvestorPool` e entra em `backend/features/companies/debt.py`, que já guarda a parte da dívida que está fora das carteiras da sala: é nela que a compra deles se soma. A curva por nota é uma função pura ao lado das regras da dívida, com os números numa tabela só.
-
-**Tela.** A aba Dívida mostra quanto a emissão já vendeu, separado em sala e investidores de fora.
-
-**Aceite:** uma empresa AA vende mais que uma BB com o mesmo bolso; a compra não passa do volume à venda nem do bolso; a soma do dinheiro fecha na venda, no vencimento e na quebra; fechar e abrir a partida no meio da emissão dá o mesmo resultado; numa sala de dois jogadores sem bots, uma empresa de nota boa consegue captar.
-
-**Frente:** nuvem. Branch `web/debt-investors`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
-
-<a id="f515"></a>
-**F515 — Acabamento da dívida das empresas.** Serve N23 e N41.
-
-A dívida da empresa já emite, rende, vence e quebra com o pagamento aos credores. Faltam as pontas que dependiam dela.
-
-- **Conquista "Bom pagador".** Ligar as debêntures da empresa ao registro que as conquistas leem (`debentures` do `CompanyRecord`, com `OwnDebenture`): sai quando a empresa paga uma debênture inteira no vencimento.
-- **Recompra de ações.** O caixa que a recompra pode gastar (`buyback_room`, em `backend/features/companies/book.py`) passa a descontar também a debênture que vence até o próximo fechamento, com o juro dela.
-- **Aviso do vencimento.** A empresa paga no pregão do vencimento, com o caixa que tem. No primeiro pregão do mês, isso vem antes de entrar o faturamento do mês que fechou. A aba Dívida mostra a data, o valor a pagar e quanto falta no caixa.
-- **Docs das debêntures.** `docs/docs/como-funciona/debentures.md` e `docs/docs/como-usar/debentures.md` ganham a dívida da empresa de jogador: o juro que se soma até o vencimento, a revenda, o teto de 2 vezes o patrimônio e o pagamento aos credores no dia da quebra.
-- **Peças comuns.** `cash-field.tsx` e o seletor de ticker, hoje em `frontend/features/banks/` e usados também por empresas, sobem para o ancestral comum. Vai num commit próprio.
-
-**Aceite:** a conquista sai no pagamento e não sai na quebra; a recompra nunca deixa a empresa sem caixa para a debênture do mês; `pnpm run check` e `pnpm --dir docs build` verdes.
-
-**Frente:** nuvem. Branch `web/company-debt-finish`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
 
 ---
 
@@ -397,7 +360,9 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F507** | Feature | Contratos de fornecimento entre empresas | N23, N41 | D31 | M33 · 5.5 |
 | **F508** | Feature | Empresa emite debênture e pode quebrar devendo | N23, N41 | D31, D32 | M33 · 5.5 |
 | **F509** | Feature | Ações da empresa na bolsa e assembleia | N23, N41 | D31 | M33 · 5.5 |
+| **F513** | Feature | Investidores de fora compram a dívida da empresa | N23, N41 | D31, D32 | M33 · 5.5 |
 | **F514** | Melhoria | Bot empresário recalibrado | N8, N23 | D31 | M33 · 5.5 |
+| **F515** | Melhoria | Acabamento da dívida das empresas | N23, N41 | D31, D32 | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -733,6 +698,24 @@ A outra forma de crescer: dever, em vez de dividir a empresa.
 
 **Aceite:** os testes da parte comum passam para a empresa listada; o dinheiro de uma emissão entra no caixa no mesmo dia; a troca de comando passa as decisões ao novo dono.
 
+<a id="f513"></a>
+**F513 — Investidores de fora compram a dívida da empresa.** Serve N23 e N41.
+
+**Decidido.** A debênture da empresa de jogador também se vende aos investidores de fora da sala, com o mesmo bolso que já compra ações de empresa, cotas de gestora e ações de banco. Numa sala pequena, a emissão deixa de depender só dos amigos e dos bots.
+
+- **A nota decide quanto vendem.** Empresa com nota boa vende quase toda a emissão a eles, e com nota ruim, quase nada. Em CCC a empresa já não emite.
+- **Eles esperam a vez.** A sala compra primeiro: os investidores levam, ao longo do mês em que a emissão fica aberta, uma parte do que sobrou.
+- **O bolso é um só.** O que vai para a dívida deixa de ir para ações e cotas no mês, e o que a empresa paga no vencimento, ou o que a quebra devolve, volta para ele.
+- Na quebra, eles entram no rateio como qualquer credor.
+
+**Plano.** O dinheiro sai de `InvestorPool` e entra em `backend/features/companies/debt.py`, que já guarda a parte da dívida que está fora das carteiras da sala: é nela que a compra deles se soma. A curva por nota é uma função pura ao lado das regras da dívida, com os números numa tabela só.
+
+**Tela.** A aba Dívida mostra quanto a emissão já vendeu, separado em sala e investidores de fora.
+
+**Aceite:** uma empresa AA vende mais que uma BB com o mesmo bolso; a compra não passa do volume à venda nem do bolso; a soma do dinheiro fecha na venda, no vencimento e na quebra; fechar e abrir a partida no meio da emissão dá o mesmo resultado; numa sala de dois jogadores sem bots, uma empresa de nota boa consegue captar.
+
+**Frente:** nuvem. Branch `web/debt-investors`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
+
 <a id="f514"></a>
 **F514 — Bot empresário recalibrado.** Serve N8 e N23.
 
@@ -745,6 +728,21 @@ Os três estilos do bot foram ajustados com a primeira tabela de preços dos set
 **Aceite:** o bot toca a empresa por 10 anos sem decisão absurda (preço abaixo do custo, fábrica parada sem motivo, dívida que ele não paga) e `pnpm run check` verde.
 
 **Frente:** nuvem. Branch `web/company-manager-tuning`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
+
+<a id="f515"></a>
+**F515 — Acabamento da dívida das empresas.** Serve N23 e N41.
+
+A dívida da empresa já emite, rende, vence e quebra com o pagamento aos credores. Faltam as pontas que dependiam dela.
+
+- **Conquista "Bom pagador".** Ligar as debêntures da empresa ao registro que as conquistas leem (`debentures` do `CompanyRecord`, com `OwnDebenture`): sai quando a empresa paga uma debênture inteira no vencimento.
+- **Recompra de ações.** O caixa que a recompra pode gastar (`buyback_room`, em `backend/features/companies/book.py`) passa a descontar também a debênture que vence até o próximo fechamento, com o juro dela.
+- **Aviso do vencimento.** A empresa paga no pregão do vencimento, com o caixa que tem. No primeiro pregão do mês, isso vem antes de entrar o faturamento do mês que fechou. A aba Dívida mostra a data, o valor a pagar e quanto falta no caixa.
+- **Docs das debêntures.** `docs/docs/como-funciona/debentures.md` e `docs/docs/como-usar/debentures.md` ganham a dívida da empresa de jogador: o juro que se soma até o vencimento, a revenda, o teto de 2 vezes o patrimônio e o pagamento aos credores no dia da quebra.
+- **Peças comuns.** `cash-field.tsx` e o seletor de ticker, hoje em `frontend/features/banks/` e usados também por empresas, sobem para o ancestral comum. Vai num commit próprio.
+
+**Aceite:** a conquista sai no pagamento e não sai na quebra; a recompra nunca deixa a empresa sem caixa para a debênture do mês; `pnpm run check` e `pnpm --dir docs build` verdes.
+
+**Frente:** nuvem. Branch `web/company-debt-finish`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
 
 ---
 
