@@ -206,6 +206,9 @@ ISSUANCE_FILL = Decimal("0.95")
 # aportado na sala
 CREDIT_DEMAND_MULTIPLE = 10
 DEPOSIT_MULTIPLE = 5
+# Os lugares que o mercado do público conta no mínimo: cada um que falta na sala vale um
+# caixa inicial, para o banco de sala pequena ter a quem emprestar e de quem captar
+MIN_MARKET_SEATS = 4
 # Meses para o banco originar do zero a procura inteira de uma nota e linha
 ORIGINATION_MONTHS = 12
 ORIGINATION_SESSIONS = ORIGINATION_MONTHS * SESSIONS_PER_MONTH

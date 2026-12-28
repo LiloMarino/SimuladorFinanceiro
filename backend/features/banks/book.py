@@ -109,6 +109,7 @@ from backend.features.banks.rules import (
     MATURITY_WINDOW,
     MAX_CREDIT_ADJUSTMENT,
     MIN_CAPITAL_SHARE,
+    MIN_MARKET_SEATS,
     ORIGINATION_MONTHS,
     PAYDAY_MONTHS,
     PRODUCTS,
@@ -165,6 +166,9 @@ WORDS = VentureWords(
 )
 
 type Bank = Venture[BankDTO, VentureAssemblyDTO]
+
+# O id que guarda, no mercado do público, o caixa dos lugares vazios; nenhum jogador o tem
+EMPTY_SEATS = 0
 
 
 def default_plan() -> BankPlanDTO:
@@ -408,10 +412,19 @@ class BankBook:
     def founding_blocked_until(self, player_id: int) -> date | None:
         return self.market.founding.blocked_until(player_id, self._engine.current_date)
 
+    def _market_money(self) -> dict[int, Decimal]:
+        """O dinheiro que dá o tamanho do mercado do público: o aportado de cada pessoa e bot e
+        um caixa inicial por lugar vazio até o mínimo. Quem saiu segue contado, porque a parte
+        dele fica, e quem entra ocupa um lugar vazio."""
+        invested = self._invested()
+        people = (self.public.counted.keys() | invested.keys()) - {EMPTY_SEATS}
+        empty = max(0, MIN_MARKET_SEATS - len(people))
+        return {**invested, EMPTY_SEATS: empty * self._starting_cash}
+
     def market_base(self) -> Decimal:
         """A base do mercado do público agora: a contada no último fechamento e o que a sala
         aportou depois dele."""
-        new, _ = count_contributions(self.public.counted, self._invested())
+        new, _ = count_contributions(self.public.counted, self._market_money())
         return self.public.total + new
 
     def tops_ranking(self, player_id: int) -> bool:
@@ -1107,7 +1120,7 @@ class BankBook:
             self._unsaved_banks = None
 
     def _count_contributions(self) -> None:
-        new, counted = count_contributions(self.public.counted, self._invested())
+        new, counted = count_contributions(self.public.counted, self._market_money())
         self.public = BankMarketDTO(total=self.public.total + new, counted=counted)
 
     def _run_day(self, today: date) -> None:

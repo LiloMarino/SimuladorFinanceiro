@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core import repository
-from backend.core.dto.bank import BankCaptureDTO
+from backend.core.dto.bank import BankCaptureDTO, BankMarketDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     BankCreditLine,
@@ -204,7 +204,9 @@ def open_capture(
 def test_the_equity_follows_the_monthly_results_and_the_withdrawals(match):
     sim, ana = match
     bank = found(sim, ana, Decimal(10000))
-    book(sim).change_capture(bank, open_capture("2000"))
+    # A sala de um conta 4 lugares no mercado: o público precisa trazer mais do que o banco
+    # consegue emprestar para sobrar caixa à retirada
+    book(sim).change_capture(bank, open_capture("10000"))
     book(sim).change_payout(bank, Decimal(1))
 
     for _ in range(50):
@@ -313,3 +315,131 @@ def test_the_credit_plan_is_refused(match, changes, message):
         book(sim).change_credit(bank, **choice)
 
     assert bank.terms.plan == plan
+
+
+@pytest.mark.parametrize(
+    ("invested", "base"),
+    [
+        # Sala de um: o aportado dele e três lugares vazios
+        ({1: 10000}, 40000),
+        ({1: 12000}, 42000),
+        # Com os quatro lugares ocupados ou mais, só o aportado
+        ({1: 10000, 2: 10000, 3: 10000, 4: 10000}, 40000),
+        ({1: 10000, 2: 10000, 3: 10000, 4: 10000, 5: 15000}, 55000),
+    ],
+)
+def test_the_public_market_counts_at_least_four_seats(
+    match, monkeypatch, invested, base
+):
+    sim, _ = match
+    money = {player: Decimal(amount) for player, amount in invested.items()}
+    monkeypatch.setattr(book(sim), "_invested", lambda: money)
+
+    assert book(sim).market_base() == base
+
+
+def test_who_joins_takes_an_empty_seat_and_who_leaves_keeps_it(match, monkeypatch):
+    sim, ana = match
+    money = {ana.id: Decimal(10000)}
+    monkeypatch.setattr(book(sim), "_invested", lambda: money)
+    sim.next_tick()
+    assert book(sim).public.total == 40000
+
+    money[ana.id + 1] = Decimal(12000)
+    sim.next_tick()
+    assert book(sim).public.total == 42000
+
+    del money[ana.id + 1]
+    sim.next_tick()
+    assert book(sim).public.total == 42000
+
+
+def test_the_saved_match_without_empty_seats_gets_them(match):
+    sim, ana = match
+    book(sim).public = BankMarketDTO(
+        total=Decimal(10000), counted={ana.id: Decimal(10000)}
+    )
+
+    sim.next_tick()
+
+    assert book(sim).public.total == 40000
+    assert repository.bank.market(sim.settings.id) == book(sim).public
+
+
+def lending_bank(sim: Simulation, founder: PlayerDTO) -> Bank:
+    """Um banco captando e emprestando há alguns pregões."""
+    bank = found(sim, founder, Decimal(10000))
+    book(sim).change_capture(bank, open_capture("5000"))
+    for _ in range(5):
+        sim.next_tick()
+    return bank
+
+
+def on_sale(sim: Simulation, bank: Bank) -> list[BankProduct]:
+    return [p for p in BankProduct if book(sim).open_issuance(bank, p) is not None]
+
+
+def test_the_paused_credit_lends_nothing_and_opens_room_to_buy_back(match):
+    sim, ana = match
+    bank = lending_bank(sim, ana)
+    book(sim).change_pause(bank, "credit", True)
+    before = book(sim).balance(bank)
+    room = book(sim).buyback_room(bank)
+
+    for _ in range(10):
+        current = book(sim).balance(bank).total_current
+        sim.next_tick()
+        assert book(sim).balance(bank).total_current <= current
+
+    after = book(sim).balance(bank)
+    assert bank.terms.state.limit is None
+    assert after.cash > before.cash
+    assert required(after.basel) > required(before.basel)
+    assert book(sim).buyback_room(bank) > room
+
+    book(sim).change_pause(bank, "credit", False)
+    sim.next_tick()
+
+    assert book(sim).balance(bank).total_current > after.total_current
+    assert bank.terms.state.limit is not None
+
+
+def test_the_paused_capture_sells_nothing_new_and_keeps_the_choices(match):
+    sim, ana = match
+    bank = lending_bank(sim, ana)
+    capture = bank.terms.plan.capture
+    assert on_sale(sim, bank) == list(BankProduct)
+
+    book(sim).change_pause(bank, "capture", True)
+    sim.next_tick()
+
+    assert not on_sale(sim, bank)
+    assert not book(sim).offered_assets()
+    held = book(sim).balance(bank).total_deposits
+    # Passa por uma virada de mês, que também não abre emissão
+    for _ in range(25):
+        sim.next_tick()
+    assert not on_sale(sim, bank)
+    assert book(sim).balance(bank).total_deposits <= held
+    assert bank.terms.plan.capture == capture
+
+    # Salvar o crédito, a captação e a retirada guarda a pausa
+    plan = bank.terms.plan
+    book(sim).change_credit(
+        bank,
+        grades=plan.grades,
+        lines=plan.lines,
+        target_basel=plan.target_basel,
+        cash_reserve=plan.cash_reserve,
+        credit_adjustment=plan.credit_adjustment,
+    )
+    book(sim).change_capture(bank, open_capture("6000"))
+    book(sim).change_payout(bank, Decimal(1))
+    sim.next_tick()
+    assert bank.terms.plan.capture_paused
+    assert not on_sale(sim, bank)
+
+    book(sim).change_pause(bank, "capture", False)
+    sim.next_tick()
+
+    assert on_sale(sim, bank) == list(BankProduct)
