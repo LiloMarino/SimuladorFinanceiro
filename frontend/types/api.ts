@@ -34,6 +34,23 @@ export type BankOfferPreview = components["schemas"]["BankOfferPreviewDTO"];
 export type BankIssuancePreview = components["schemas"]["BankIssuancePreviewDTO"];
 export type BankBuybackPreview = components["schemas"]["BankBuybackPreviewDTO"];
 
+// Empresas
+export type CompanyRoom = components["schemas"]["CompanyRoomDTO"];
+export type CompanySummary = components["schemas"]["CompanySummaryDTO"];
+export type CompanySectorInfo = components["schemas"]["CompanySectorDTO"];
+export type CompanySector = components["schemas"]["CompanySector"];
+export type CompanySalesLimit = components["schemas"]["CompanySalesLimit"];
+export type CompanyPanel = components["schemas"]["CompanyPanelDTO"];
+export type CompanyPlan = components["schemas"]["CompanyPlanDTO"];
+export type CompanyFactory = components["schemas"]["CompanyFactoryDTO"];
+export type CompanyMonth = components["schemas"]["CompanyMonthDTO"];
+export type CompanyHistory = components["schemas"]["CompanyHistoryDTO"];
+export type CompanyPlanPreview = components["schemas"]["CompanyPlanPreviewDTO"];
+export type CompanyPlanRequest = components["schemas"]["CompanyPlanRequest"];
+export type CompanyFoundRequest = components["schemas"]["CompanyFoundRequest"];
+export type CompanyContributionRequest = components["schemas"]["CompanyContributionRequest"];
+export type CompanyContributionResponse = components["schemas"]["CompanyContributionResponse"];
+
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];
 export type FundIdentity = components["schemas"]["FundIdentityDTO-Output"];

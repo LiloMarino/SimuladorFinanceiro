@@ -95,6 +95,7 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
     funds: rules.fundsEnabled,
     life: rules.lifeEnabled,
     bank: rules.bankEnabled,
+    company: rules.companyEnabled,
   };
   const expansionsOn = (Object.keys(EXPANSIONS) as ExpansionKey[]).filter((key) => enabled[key]);
 
@@ -176,6 +177,9 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
       : []),
     ...(rules.bankEnabled && rules.botBanks > 0
       ? [{ label: "Bancos de bot", value: <span className="font-mono">até {rules.botBanks}</span> }]
+      : []),
+    ...(rules.companyEnabled && rules.botCompanies > 0
+      ? [{ label: "Empresas de bot", value: <span className="font-mono">até {rules.botCompanies}</span> }]
       : []),
     ...(rules.gameType === "FUND_TAKEOVER"
       ? [

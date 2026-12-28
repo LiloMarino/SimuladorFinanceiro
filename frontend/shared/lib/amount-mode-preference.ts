@@ -15,7 +15,9 @@ export type AmountFieldKind =
   | "exit-protection"
   | "bank-capital"
   | "bank-contribution"
-  | "bank-capture-limit";
+  | "bank-capture-limit"
+  | "company-capital"
+  | "company-contribution";
 
 const storageKey = (kind: AmountFieldKind) => `amount-mode:${kind}`;
 

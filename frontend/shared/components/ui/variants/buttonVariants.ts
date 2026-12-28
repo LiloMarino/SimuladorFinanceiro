@@ -50,6 +50,8 @@ export const buttonVariants = cva(
           "bg-expansion-government text-expansion-government-foreground hover:bg-expansion-government/90 focus-visible:ring-expansion-government/20",
         // Ação da expansão Banco
         bank: "bg-expansion-bank text-expansion-bank-foreground hover:bg-expansion-bank/90 focus-visible:ring-expansion-bank/20",
+        company:
+          "bg-expansion-company text-expansion-company-foreground hover:bg-expansion-company/90 focus-visible:ring-expansion-company/20",
         link: "h-auto px-0 text-primary hover:text-primary-hover",
         "link-destructive": "h-auto px-0 text-destructive hover:text-destructive/80",
         // Link sobre a faixa da gestora: texto claro sublinhado

@@ -14,6 +14,7 @@ const match = {
   government_enabled: false,
   funds_enabled: false,
   bank_enabled: false,
+  company_enabled: false,
   derivatives_enabled: false,
 } as const;
 
@@ -55,5 +56,15 @@ describe("menu do banco", () => {
     expect(visible(bank)).toBe(false);
     expect(visible(bank, { bank_enabled: true })).toBe(true);
     expect(isNavItemVisible(bank, null, false)).toBe(false);
+  });
+});
+
+describe("menu das empresas", () => {
+  const companies: NavItem = { ...base, key: "companies", expansion: "company" };
+
+  it("aparece só com a Expansão Empresas ligada", () => {
+    expect(visible(companies)).toBe(false);
+    expect(visible(companies, { company_enabled: true })).toBe(true);
+    expect(isNavItemVisible(companies, null, false)).toBe(false);
   });
 });
