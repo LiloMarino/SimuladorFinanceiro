@@ -39,7 +39,6 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 | — | Médio | Bom | ⏳ |
-| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | Médio | Médio | ⏳ |
@@ -55,7 +54,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (61 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,6 +112,7 @@
 | [**F519**](#f519) | Docs | Debêntures na documentação | M33 · 5.5 | — | — | — | ✅ |
 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 | — | — | — | ✅ |
 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | — | — | ✅ |
+| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 | — | — | — | ✅ |
 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | M33 · 5.5 | — | — | — | ✅ |
 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | M33 · 5.5 | — | — | — | ✅ |
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 29/44 concluídos
+> **Progresso:** 30/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -161,7 +161,7 @@
 | 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | — | ✅ Concluído |
 | 22 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | — | ✅ Concluído |
 | 23 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | — | ✅ Concluído |
-| 24 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | ⏳ Pendente |
+| 24 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | ✅ Concluído |
 | 25 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | ⏳ Pendente |
 | 26 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | ⏳ Pendente |
 | 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ⏳ Pendente |
@@ -216,7 +216,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 · 24º | 0 | Médio | Bom | ⏳ |
 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 · 25º | 0 | Médio | Bom | ⏳ |
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 · 26º | 0 | Médio | Médio | ⏳ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 · 27º | 0 | Baixo | Bom | ⏳ |
@@ -248,7 +247,6 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
-| **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
 | **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | M33 · 5.5 | — | Baixo | Médio | Médio | Bom |
 | **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 | — | Médio | Médio | Médio | Médio |
@@ -311,18 +309,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 4. **Importação em gravações separadas.** `upsert_dataframe` confirma a moeda antes dos preços. Se a gravação dos preços falha, a importação seguinte acha a moeda certa, não sobrescreve e mistura duas moedas no histórico. A parte que grava passa a uma `unit_of_work()`, com as buscas na internet feitas antes dela.
 
 Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falha provocada no meio, comparando o banco e a memória com o estado de antes.
-
-<a id="f523"></a>
-**F523 — Gestora, banco e empresa sem código repetido.** Condicionado por D31. A base comum mora em `features/ventures/`, e sobrou regra copiada fora dela: cada mudança precisa ser feita duas ou três vezes, e as cópias podem divergir caladas.
-
-**O que se junta:**
-- **Imposto sobre o lucro:** `company_tax` (`companies/month.py`) e `month_tax` (`banks/balance.py`) são a mesma conta, com o prejuízo de meses anteriores abatendo parte do lucro. Vira uma função em `ventures/` que recebe a alíquota; 34% e 45% continuam nos parâmetros de cada tipo.
-- **Quem opera e quem pode fundar:** `_owned_bank` e `_owned_company`, `_managed_bank` e `_managed_company`, `_bot_can_found` e `_bot_can_found_company`, em `simulation.py`. Cada par vira um método só, que recebe o livro e lê as palavras do tipo (`rules.words`), como a base comum já faz.
-- **Emissão de cotas:** `_issuance` de `funds/fund_details.py` e de `ventures/share_views.py` só diferem na estimativa. Fica a da base, com a estimativa como parâmetro.
-- **Manchetes:** as de oferta, emissão, recompra e assembleia de `funds/headlines.py` passam para `ventures/share_headlines.py`. Fusão, taxa e tipo de risco, que só a gestora tem, ficam onde estão.
-- **Prazo fixo no texto:** a manchete da oferta automática diz "por 5 pregões" escrito à mão. Passa a ler `OFFER_SESSIONS`, e o mesmo vale para as descrições das rotas de gestora, banco e empresa que repetem o prazo.
-
-**O que não muda por fora:** nenhum valor, texto ou contrato da API. **Como conferir:** os testes de gestora, banco e empresa passam sem mudar o que esperam, e o `docs/openapi.json` sai igual. Um commit por item da lista.
 
 <a id="f524"></a>
 **F524 — Manutenções pequenas da varredura do backend.** Três ajustes que não mudam nada para o jogador:
@@ -516,6 +502,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F519** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 |
 | **F520** | Correção | Fim da partida gravado inteiro ou não gravado | — | — | M33 · 5.5 |
 | **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 |
+| **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | M33 · 5.5 |
 | **F530** | Correção | Botões e telas que respondem com a partida rápida | N15 | — | M33 · 5.5 |
 | **F531** | Correção | Consertos pequenos da varredura do frontend | — | — | M33 · 5.5 |
 | **F532** | Performance | Barra lateral sem a carteira inteira | — | — | M33 · 5.5 |
@@ -933,6 +920,18 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 3. **Tela Vida lida no meio do pregão.** `get_life_status` ganha `@synchronized`, como as outras leituras da partida.
 4. **Fundar gestora em várias gravações.** `FundBook.found` passa a usar uma `unit_of_work()`, como já fazem o banco e a empresa: a falha no meio não deixa o ticker ocupado.
 5. **Erro ao iniciar sem explicação.** O `main.py` só trata dois tipos de erro na subida. Qualquer outro passa a ir para o log com a mensagem no terminal, e o executável espera o Enter antes de fechar a janela.
+
+<a id="f523"></a>
+**F523 — Gestora, banco e empresa sem código repetido.** Condicionado por D31. A base comum mora em `features/ventures/`, e sobrou regra copiada fora dela: cada mudança precisa ser feita duas ou três vezes, e as cópias podem divergir caladas.
+
+**O que se junta:**
+- **Imposto sobre o lucro:** `company_tax` (`companies/month.py`) e `month_tax` (`banks/balance.py`) são a mesma conta, com o prejuízo de meses anteriores abatendo parte do lucro. Vira uma função em `ventures/` que recebe a alíquota; 34% e 45% continuam nos parâmetros de cada tipo.
+- **Quem opera e quem pode fundar:** `_owned_bank` e `_owned_company`, `_managed_bank` e `_managed_company`, `_bot_can_found` e `_bot_can_found_company`, em `simulation.py`. Cada par vira um método só, que recebe o livro e lê as palavras do tipo (`rules.words`), como a base comum já faz.
+- **Emissão de cotas:** `_issuance` de `funds/fund_details.py` e de `ventures/share_views.py` só diferem na estimativa. Fica a da base, com a estimativa como parâmetro.
+- **Manchetes:** as de oferta, emissão, recompra e assembleia de `funds/headlines.py` passam para `ventures/share_headlines.py`. Fusão, taxa e tipo de risco, que só a gestora tem, ficam onde estão.
+- **Prazo fixo no texto:** a manchete da oferta automática diz "por 5 pregões" escrito à mão. Passa a ler `OFFER_SESSIONS`, e o mesmo vale para as descrições das rotas de gestora, banco e empresa que repetem o prazo.
+
+**O que não muda por fora:** nenhum valor, texto ou contrato da API. **Como conferir:** os testes de gestora, banco e empresa passam sem mudar o que esperam, e o `docs/openapi.json` sai igual. Um commit por item da lista.
 
 <a id="f530"></a>
 **F530 — Botões e telas que respondem com a partida rápida.** Com a partida a 10×, ou com a rede de um convidado mais lenta que um pregão, o botão da ordem ficava em "Conferindo a ordem…" e algumas telas nunca terminavam de carregar. A causa comum é uma espera que recomeça a cada pregão.
