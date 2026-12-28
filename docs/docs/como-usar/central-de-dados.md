@@ -128,7 +128,7 @@ Depois de gravar, a Central mostra o cartão **Futuro gerado**, com a semente e 
 
 ## Atualização
 
-**Atualizar**, em uma série, busca essa série na fonte na hora; **Atualizar todas**, na aba de indicadores, busca todos eles. **Atualizar desatualizadas** atualiza as ações cujo último preço tem mais de 2 dias, e o número entre parênteses diz quantas são. Uma ação desatualizada aparece com o selo **Parou em** e o botão de atualizar em destaque.
+**Atualizar**, em uma série, busca essa série na fonte na hora; **Atualizar todas**, na aba de indicadores, busca todos eles. **Atualizar desatualizadas** atualiza as ações cujo último preço tem mais de 2 dias úteis, e o número entre parênteses diz quantas são. Uma ação desatualizada aparece com o selo **Parou em** e o botão de atualizar em destaque.
 
 Quando o dado real chega, pelo **Atualizar** de uma série ou pela atualização automática dos indicadores ao abrir o app, ele ocupa o lugar do gerado nos dias que cobre, e um aviso diz quantos pregões entraram. O gerado que sobra continua do ponto antigo, então pode haver um salto no dia da emenda. O cartão **Futuro gerado** passa a avisar até onde o real chegou e sugere **Gerar de novo** com os mesmos controles, o que emenda todas as séries a partir do real novo.
 
