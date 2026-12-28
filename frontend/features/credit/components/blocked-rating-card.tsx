@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { displayWholePercent } from "@/shared/lib/credit";
 import { displayMoneyCompact } from "@/shared/lib/utils/display";
 import type { CreditOverview } from "@/types";
-import { CreditGradeMark } from "./credit-grade-mark";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 
 type BlockedRatingCardProps = {
   overview: CreditOverview;

@@ -105,6 +105,15 @@ export type TreasuryThermometer = NonNullable<TreasuryCatalog["thermometer"]>;
 export type TreasuryHistoryPoint = components["schemas"]["TreasuryHistoryPointDTO"];
 export type TreasuryPosition = components["schemas"]["TreasuryPositionDTO"];
 export type TreasurySaleQuote = components["schemas"]["TreasurySaleQuoteDTO"];
+export type DebentureMarket = components["schemas"]["DebentureMarketDTO"];
+export type DebentureOffer = components["schemas"]["DebentureOfferDTO"];
+export type DebentureHolding = components["schemas"]["DebentureHoldingDTO"];
+export type DebentureClaim = components["schemas"]["DebentureClaimDTO"];
+export type DebentureIssuer = components["schemas"]["DebentureIssuerDTO"];
+export type DebentureQuote = components["schemas"]["DebentureQuoteDTO"];
+export type DebentureSalePreview = components["schemas"]["DebentureSalePreviewDTO"];
+export type DebentureAmountRequest = components["schemas"]["DebentureAmountRequest"];
+export type StockGrade = components["schemas"]["StockGradeDTO"];
 export type SellTreasuryRequest = components["schemas"]["SellTreasuryRequest"];
 export type TreasuryCover = components["schemas"]["TreasuryCoverDTO"];
 
