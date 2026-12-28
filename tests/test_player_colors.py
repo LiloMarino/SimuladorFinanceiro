@@ -38,7 +38,7 @@ type Join = Callable[[str], UserDTO]
 
 
 @pytest.fixture
-def join(monkeypatch: pytest.MonkeyPatch) -> Join:
+def join(monkeypatch: pytest.MonkeyPatch, isolated_user_cache: None) -> Join:
     """Sala vazia e sem partida; `join("Ana")` conecta um jogador e devolve o usuário."""
     monkeypatch.setattr(UserManager, "_active_players", {})
     monkeypatch.setattr(UserManager, "_colors", {})

@@ -39,7 +39,7 @@ class _RecordingBroker(_SilentRealtimeBroker):
 
 
 @pytest.fixture
-def sent(monkeypatch: pytest.MonkeyPatch) -> Sent:
+def sent(monkeypatch: pytest.MonkeyPatch, isolated_user_cache: None) -> Sent:
     """Eventos realtime emitidos, na ordem, com a sala vazia e sem partida."""
     events: Sent = []
     monkeypatch.setattr(UserManager, "_active_players", {})

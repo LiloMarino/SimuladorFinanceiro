@@ -40,6 +40,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
+from backend.core.utils.lazy_dict import LazyDict
 from backend.features.import_data import announcement, importer_service
 from backend.types import ClientID, Event, JSONValue
 from tests.fakes import PLAYER_ID, USER_ID, client, simulation_settings
@@ -526,7 +527,17 @@ def offline_yfinance_profile(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def team_room(monkeypatch: pytest.MonkeyPatch) -> Join:
+def isolated_user_cache(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cache de usuários só do teste, vazio e com o mesmo carregador."""
+    monkeypatch.setattr(
+        UserManager,
+        "_client_user_cache",
+        LazyDict(UserManager._client_user_cache._loader),
+    )
+
+
+@pytest.fixture
+def team_room(monkeypatch: pytest.MonkeyPatch, isolated_user_cache: None) -> Join:
     """Sala vazia, em equipes e sem partida; `join("Ana")` conecta um jogador."""
     monkeypatch.setattr(UserManager, "_active_players", {})
     monkeypatch.setattr(UserManager, "_roles", {})
@@ -536,6 +547,9 @@ def team_room(monkeypatch: pytest.MonkeyPatch) -> Join:
     monkeypatch.setattr(UserManager, "_saved_teams", {})
     monkeypatch.setattr(UserManager, "_professions", {})
     monkeypatch.setattr(UserManager, "_saved_professions", {})
+    monkeypatch.setattr(UserManager, "_parties", {})
+    monkeypatch.setattr(UserManager, "_saved_parties", {})
+    monkeypatch.setattr(UserManager, "_activities", {})
     monkeypatch.setattr(UserManager, "_bots", {})
     monkeypatch.setattr(UserManager, "_parked_bots", {})
     monkeypatch.setattr(SimulationManager, "_active_simulation", None)
