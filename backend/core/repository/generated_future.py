@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, column, func, insert, or_, select
+from sqlalchemy import Date, Numeric, cast, column, func, insert, or_, select
 from sqlalchemy import values as values_table
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.orm import Session
@@ -132,12 +132,37 @@ class GeneratedFutureRepository:
 
     @transactional
     def get_real_fingerprint(self, session: Session) -> tuple:
-        """Quantas linhas reais e até quando, por série: muda quando o real muda."""
+        """
+        O resumo de tudo o que o gerador lê do real: muda quando um valor muda, mesmo com
+        a mesma quantidade de linhas e a mesma última data.
+        """
+        stocks = session.execute(
+            select(
+                Stock.id,
+                Stock.ticker,
+                Stock.asset_class,
+                Stock.currency,
+                Stock.segment_id,
+            )
+            .where(catalog_only())
+            .order_by(Stock.id)
+        ).all()
         prices = session.execute(
             select(
                 StockPriceHistory.stock_id,
                 func.count(),
                 func.max(StockPriceHistory.price_date),
+                # A soma em `numeric` é exata: a de `double` varia com a ordem das linhas
+                *(
+                    func.sum(cast(price, Numeric))
+                    for price in (
+                        StockPriceHistory.open,
+                        StockPriceHistory.high,
+                        StockPriceHistory.low,
+                        StockPriceHistory.close,
+                    )
+                ),
+                func.sum(StockPriceHistory.volume),
             )
             .where(
                 StockPriceHistory.simulation_id.is_(None),
@@ -175,6 +200,7 @@ class GeneratedFutureRepository:
             .order_by(StockCorporateEvent.stock_id)
         ).all()
         return (
+            tuple(map(tuple, stocks)),
             tuple(map(tuple, prices)),
             tuple(map(tuple, indicators)),
             tuple(map(tuple, events)),

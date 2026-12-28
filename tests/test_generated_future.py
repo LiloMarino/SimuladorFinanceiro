@@ -18,12 +18,13 @@ from backend.core.dto.generated_future import (
     GeneratedFutureDTO,
 )
 from backend.core.dto.series_coverage import SeriesKind
-from backend.core.enum import DataOrigin, IndicatorSeries
+from backend.core.enum import AssetClass, DataOrigin, IndicatorSeries
 from backend.core.exceptions.http_exceptions import BadRequestError, ConflictError
 from backend.core.indicators import annual_index_rate
 from backend.core.models.models import (
     EconomicIndicatorHistory,
     Snapshots,
+    Stock,
     StockCorporateEvent,
     StockPriceHistory,
 )
@@ -476,3 +477,27 @@ def test_the_saved_matches_on_the_future_are_counted_in_one_go(base: Engine):
     saved_match(base, date(2003, 1, 2), date(2003, 3, 3))
 
     assert stored_future().saved_simulations_on_future == 2
+
+
+def test_the_fingerprint_changes_with_a_corrected_price(base: Engine):
+    before = repository.generated_future.get_real_fingerprint()
+    assert repository.generated_future.get_real_fingerprint() == before
+    stock = repository.stock.get_by_ticker("BANK_A")
+    assert stock is not None
+    day = repository.stock.get_real_history(stock.id)[5]
+
+    repository.stock.save_price_corrections(
+        stock.id, [day.model_copy(update={"close": day.close * 1.01})]
+    )
+
+    assert repository.generated_future.get_real_fingerprint() != before
+
+
+def test_the_fingerprint_changes_with_the_asset_class(base: Engine):
+    before = repository.generated_future.get_real_fingerprint()
+
+    with Session(base) as session, session.begin():
+        stock = session.scalars(select(Stock).where(Stock.ticker == "BANK_A")).one()
+        stock.asset_class = AssetClass.ETF.value
+
+    assert repository.generated_future.get_real_fingerprint() != before
