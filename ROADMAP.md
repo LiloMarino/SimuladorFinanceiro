@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-28):** Concluídos os consertos pequenos da varredura do backend.
+> **Última mudança (2026-12-28):** Definidas para a 5.5 as manutenções e os consertos da varredura do backend, com o código repetido em primeiro; decididos o desdobramento da estatal e o número único da pesquisa eleitoral.
 
 ## Glossário
 
@@ -38,14 +38,14 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | — | Médio | Bom | ⏳ |
-| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | — | Médio | Bom | ⏳ |
-| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | — | Baixo | Bom | ⏳ |
-| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | Baixo | Bom | ⏳ |
-| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | — | Médio | Médio | ⏳ |
-| [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | — | Baixo | Bom | ⏳ |
-| [**F528**](#f528) | Correção | Provento da estatal importada com desdobramento | — | — | — | — | 🔍 |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | — | — | — | 🔍 |
+| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 | — | Baixo | Bom | ⏳ |
+| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 | — | Baixo | Bom | ⏳ |
+| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | Médio | Médio | ⏳ |
+| [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | Baixo | Bom | ⏳ |
+| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | — | Médio | Bom | ⏳ |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | — | Médio | Médio | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
@@ -121,7 +121,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 23/23 concluídos
+> **Progresso:** 23/29 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -148,6 +148,12 @@
 | 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | — | ✅ Concluído |
 | 22 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | — | ✅ Concluído |
 | 23 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | — | ✅ Concluído |
+| 24 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | ⏳ Pendente |
+| 25 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | ⏳ Pendente |
+| 26 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | ⏳ Pendente |
+| 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ⏳ Pendente |
+| 28 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | ⏳ Pendente |
+| 29 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -173,14 +179,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | N23, N15 | [F454](#f454) | 0 | 🔍 Em avaliação |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | N41 | [F454](#f454) | 0 | 🔍 Em avaliação |
-| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | — | 0 | ⏳ Pendente |
-| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | — | 0 | ⏳ Pendente |
-| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | — | 0 | ⏳ Pendente |
-| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | 0 | ⏳ Pendente |
-| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | 0 | ⏳ Pendente |
-| [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | — | 0 | ⏳ Pendente |
-| [**F528**](#f528) | Correção | Provento da estatal importada com desdobramento | N34 | — | 0 | 🔍 Em avaliação |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | N34 | — | 0 | 🔍 Em avaliação |
+| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | 0 | ⏳ Pendente |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | N34 | — | 0 | ⏳ Pendente |
 
 ---
 
@@ -190,6 +190,12 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 · 24º | 0 | Médio | Bom | ⏳ |
+| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 · 25º | 0 | Médio | Bom | ⏳ |
+| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 · 26º | 0 | Médio | Médio | ⏳ |
+| [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 · 27º | 0 | Baixo | Bom | ⏳ |
+| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 · 28º | 0 | Baixo | Bom | ⏳ |
+| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 29º | 0 | Baixo | Bom | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -197,14 +203,8 @@
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | 0 | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | 0 | — | — | 🔍 |
-| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | 0 | Médio | Bom | ⏳ |
-| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | 0 | Médio | Bom | ⏳ |
-| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | 0 | Baixo | Bom | ⏳ |
-| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | 0 | Baixo | Bom | ⏳ |
-| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | 0 | Médio | Médio | ⏳ |
-| [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | 0 | Baixo | Bom | ⏳ |
-| [**F528**](#f528) | Correção | Provento da estatal importada com desdobramento | — | 0 | — | — | 🔍 |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | 0 | — | — | 🔍 |
+| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | 0 | Médio | Bom | ⏳ |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | 0 | Médio | Médio | ⏳ |
 
 ---
 
@@ -214,12 +214,14 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | — | — | Médio | Médio | Alto | Bom |
-| **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | — | — | Médio | Médio | Alto | Bom |
-| **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | — | — | Baixo | Baixo | Médio | Bom |
-| **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | — | — | Baixo | Médio | Médio | Bom |
-| **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | — | — | Médio | Médio | Médio | Médio |
-| **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | — | — | Baixo | Baixo | Médio | Bom |
+| **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
+| **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
+| **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
+| **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | M33 · 5.5 | — | Baixo | Médio | Médio | Bom |
+| **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 | — | Médio | Médio | Médio | Médio |
+| **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
+| **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | — | — | Médio | Médio | Médio | Bom |
+| **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | — | — | Médio | Baixo | Médio | Médio |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -312,6 +314,28 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 
 **Como conferir:** um teste compra com margem, transfere parte para a gestora e vende o resto; o ganho da conquista fica igual ao do IR.
 
+<a id="f528"></a>
+**F528 — Ações do governo na estatal importada acompanham o desdobramento.** Serve N34. A quantidade de ações da estatal marcada na base é a atual, e a partida usa esse número em qualquer data. O preço e o provento de cada dia estão na escala daquele dia. Antes de um desdobramento, a conta multiplica o provento antigo pela quantidade de hoje, e a receita do Tesouro sai maior que a real. O valor da fatia do governo e o da privatização têm a mesma falta. Na tela, o provento de 12 meses por ação soma valores de antes e de depois do desdobramento sem ajuste, enquanto a carteira ajusta.
+
+**Conserto (decidido):** a quantidade de ações passa a ser a do dia, para a tela e para o dinheiro.
+- Uma função em `state_companies/book.py` dá as ações da empresa numa data: a quantidade da base dividida pela razão de cada desdobramento com data ex depois dela. A empresa fundada na partida não desdobra e segue com o número fixo. O desdobramento de um futuro gerado, se existir, multiplica em vez de dividir.
+- `government_shares` recebe a data. Usam a do dia ex: `_imported_dividend`. Usam a do dia da partida: `expected_imported_dividend`, a oferta de privatização, o painel e a página da estatal.
+- `expected_imported_dividend` leva os proventos dos 12 meses anteriores à unidade do dia antes de tirar a média.
+- `imported_dividend_per_share_12m` usa a regra de `trailing_per_share` (`variable_income/dividends.py`), com o fator da ordem do governo em cada data ex.
+
+**Como conferir:** uma estatal de teste com um desdobramento de 1 para 2 no meio do período. O valor da fatia do governo não salta no dia do desdobramento, a receita de antes dele usa metade das ações, e o provento por ação da página é igual ao da carteira. As partidas com estatal que desdobrou mudam de receita: medir a diferença no orçamento antes de fechar.
+
+<a id="f529"></a>
+**F529 — Pesquisa eleitoral com um número só.** Serve N34; condicionado por D19. O painel da eleição sorteia o erro do país por grupo de eleitor (`publish`, em `government/poll_panel.py`), e o mapa sorteia outro para cada estado (`place_vote`), com a região como a média dos estados. A linha do tempo do mapa tira o líder nacional da soma das regiões. Numa disputa apertada, o painel pode dar um líder e o mapa, outro, na mesma pesquisa. O efeito vem da leitura do código e não foi visto em partida.
+
+**Conserto (decidido):** o número do país manda, e os estados se ajustam para somar nele.
+- Os estados são sorteados como hoje. Por partido, a diferença entre o número do país e a média dos estados, pesada pelo eleitorado, é repartida entre eles na proporção da margem de cada um. O partido que ficaria abaixo de zero num estado fica em zero, e a falta vai para os outros estados.
+- A pesquisa de todos os estados passa a sair de uma chamada só, porque o ajuste depende do conjunto. A região segue como a média dos estados dela.
+- `_poll_leaders` (`map_timeline.py`) lê o líder do número publicado do país, sem refazer a soma.
+- A pesquisa do segundo turno usa o mesmo caminho.
+
+**Aceite:** em toda pesquisa, a média dos estados pesada pelo eleitorado dá o número do país com diferença menor que 0,01 ponto, e nenhum partido fica negativo. O teste conta também quantos estados passam da margem anunciada depois do ajuste; se passarem, a margem do estado é revista no mesmo card.
+
 ---
 
 ## 🔍 Em avaliação
@@ -323,8 +347,6 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.6 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
 | **F511** | Feature | Cenário que cresce com a empresa | N23, N15 | D31 | — | [F454](#f454) | Escolher o estilo do desenho e quantos estágios cada setor tem |
 | **F512** | Feature | Procura de fora que varia para a exportadora | N41 | — | — | [F454](#f454) | Decidir se a onda é da economia inteira ou só do setor |
-| **F528** | Correção | Provento da estatal importada com desdobramento | N34 | — | — | — | Decidir se as ações do governo na estatal acompanham o desdobramento, o que muda a receita do Tesouro, ou se só a tela é ajustada. |
-| **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | — | — | Escolher de onde nasce o erro: do país, com as regiões ajustadas para somar nele, ou das regiões, com o país como a soma delas. Na segunda, os erros se compensam e a margem anunciada fica maior que a real. |
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
@@ -362,16 +384,6 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 **A ideia.** A procura de fora sobe e desce em ondas de alguns anos, como a procura dos outros setores acompanha o desemprego, os juros e o PIB. A exportadora vende menos quando o mundo compra menos, mesmo com o dólar alto.
 
 **A conferir antes:** se a onda entra no gerador de futuros, junto do resto da economia, ou se é só do setor, e o que o histórico importado usa no lugar dela.
-
-<a id="f528"></a>
-**F528 — Provento da estatal importada com desdobramento.** Serve N34. O provento de 12 meses por ação da estatal importada soma os valores históricos sem ajustar o desdobramento (`imported_dividend_per_share_12m`, em `state_companies/book.py`), enquanto a carteira ajusta (`trailing_per_share`, em `variable_income/dividends.py`). Exemplo: a ação pagou R$ 2,00, desdobrou em 2 e pagou mais R$ 1,00. A carteira mostra R$ 2,00 por ação de hoje (2 ÷ 2 + 1), e a tela da estatal mostra R$ 3,00.
-
-**A tela é a parte simples:** usar a regra da carteira. **O dinheiro do Tesouro é a parte aberta:** `_imported_dividend` multiplica o provento de cada data pelas ações do governo, que são um número fixo durante a partida. Num desdobramento, esse número deveria mudar junto; como não muda, a receita de antes ou de depois dele sai errada. Consertar só a tela deixaria os dois números da mesma estatal em desacordo.
-
-<a id="f529"></a>
-**F529 — Pesquisa eleitoral com um número só.** Serve N34; condicionado por D19. A pesquisa tem uma margem de erro sorteada. O painel da eleição sorteia o erro do país (`publish`, em `government/panel.py`), e o mapa sorteia outro para cada região (`place_vote`, em `map_panel.py`). A linha do tempo do mapa tira o líder nacional da soma das regiões. Numa disputa apertada, o painel pode dar um líder e o mapa, outro, na mesma pesquisa. O efeito vem da leitura do código e não foi visto em partida.
-
-**Aceite:** em toda pesquisa, a soma das regiões, pesada pelo eleitorado, dá o número nacional do painel.
 
 ---
 
