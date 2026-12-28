@@ -8,6 +8,7 @@ from typing import Concatenate, ParamSpec, TypeVar
 from sqlalchemy.orm import Session
 
 from backend.core.database import get_session_factory
+from backend.core.utils import required
 
 T = TypeVar("T")
 P = ParamSpec("P")
@@ -150,11 +151,24 @@ def savepoint() -> Generator[None]:
     """
     Dentro da unidade de trabalho, o bloco grava num savepoint: a exceção que sai
     dele desfaz só o que ele gravou, e quem a captura segue com o resto da
-    transação. Fora dela, cada chamada transacional já é a própria transação.
+    transação. Os `on_rollback` registrados dentro do bloco rodam já com o banco de
+    volta, e os `after_commit` dele são descartados. Fora dela, cada chamada
+    transacional já é a própria transação.
     """
     session = _session.get()
     if session is None:
         yield
         return
-    with session.begin_nested():
-        yield
+    pending = required(_after_commit.get())
+    undo = required(_on_rollback.get())
+    pending_mark, undo_mark = len(pending), len(undo)
+    try:
+        with session.begin_nested():
+            yield
+    except BaseException:
+        del pending[pending_mark:]
+        undone = undo[undo_mark:]
+        del undo[undo_mark:]
+        for callback in undone:
+            callback()
+        raise
