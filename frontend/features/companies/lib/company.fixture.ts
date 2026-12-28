@@ -1,4 +1,11 @@
-import type { CompanyMonth, CompanyPanel, CompanyRoom, CompanySectorInfo } from "@/types";
+import type {
+  CompanyContracts,
+  CompanyMonth,
+  CompanyPanel,
+  CompanyRoom,
+  CompanySectorInfo,
+  SupplyContract,
+} from "@/types";
 
 /** O mercado do varejo num mês de procura um pouco abaixo da normal. */
 const retail: CompanySectorInfo = {
@@ -99,4 +106,75 @@ export const room: CompanyRoom = {
   sectors: [retail],
   min_capital: "100000.00",
   blocked_until: null,
+};
+
+const lojasIpe = { company_id: 3, name: "Lojas Ipê", owner_nickname: "Ana" };
+const acoSerra = { company_id: 4, name: "Aço Serra", owner_nickname: "Bruno" };
+const metalRio = { company_id: 5, name: "Metalúrgica Rio", owner_nickname: "Caio" };
+
+/** O contrato em vigor do varejo: 500 unidades por mês a R$ 36, com o mercado a R$ 40 e 4 meses pela frente. */
+export const activeContract: SupplyContract = {
+  contract_id: 21,
+  supplier: acoSerra,
+  buyer: lojasIpe,
+  price: "36.00",
+  units_per_month: 500,
+  market_price: "40.00",
+  starts_on: "2015-03-01",
+  ends_on: "2015-08-31",
+  closed_on: null,
+  months_left: 4,
+  status: "ACTIVE",
+  proposed_by_me: true,
+  // 20% de 500 × R$ 36 × 4 meses
+  break_fine: "14400.00",
+};
+
+/** A proposta que a Metalúrgica Rio mandou e espera resposta. */
+export const receivedProposal: SupplyContract = {
+  contract_id: 22,
+  supplier: metalRio,
+  buyer: lojasIpe,
+  price: "39.00",
+  units_per_month: 300,
+  market_price: "40.00",
+  starts_on: null,
+  ends_on: null,
+  closed_on: null,
+  months_left: 6,
+  status: "PROPOSED",
+  proposed_by_me: false,
+  break_fine: "0.00",
+};
+
+/** A proposta que a Lojas Ipê mandou à Aço Serra. */
+export const sentProposal: SupplyContract = {
+  ...receivedProposal,
+  contract_id: 23,
+  supplier: acoSerra,
+  price: "37.00",
+  units_per_month: 200,
+  proposed_by_me: true,
+};
+
+/** Os contratos do varejo, com o mercado a R$ 40 e o fornecedor do computador a R$ 43,20. */
+export const contracts: CompanyContracts = {
+  contracts: [
+    activeContract,
+    receivedProposal,
+    sentProposal,
+    {
+      ...receivedProposal,
+      contract_id: 20,
+      price: "30.00",
+      status: "REFUSED",
+      closed_on: "2015-02-10",
+      proposed_by_me: true,
+    },
+  ],
+  partners: [acoSerra, metalRio],
+  market_price: "40.00",
+  computer_price: "43.20",
+  min_price: "28.00",
+  max_price: "52.00",
 };

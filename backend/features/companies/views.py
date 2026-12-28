@@ -29,6 +29,7 @@ from backend.features.companies import contracts as supply_ledger
 from backend.features.companies.market import (
     Economy,
     average_price,
+    computer_supply_price,
     demand_factor,
     driver_value,
     factory_cost,
@@ -186,6 +187,7 @@ def contracts(
             market_price=price,
             starts_on=record.starts_on,
             ends_on=record.ends_on,
+            closed_on=record.closed_on,
             months_left=supply_ledger.months_left(record, today),
             status=record.status,
             proposed_by_me=record.proposed_by_id == mine.id,
@@ -201,6 +203,7 @@ def contracts(
             or can_supply(other.sector, mine.sector)
         ],
         market_price=price,
+        computer_price=computer_supply_price(economy).quantize(CENT),
         min_price=low,
         max_price=high,
     )

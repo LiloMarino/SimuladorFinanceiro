@@ -172,6 +172,7 @@ const navItems: NavItem[] = [
     icon: Factory,
     group: "Empresas",
     expansion: "company",
+    pendingTypes: ["SUPPLY_PROPOSAL"],
   },
   {
     key: "life",

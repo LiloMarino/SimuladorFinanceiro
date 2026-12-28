@@ -304,6 +304,8 @@ class SupplyContractDTO(BaseDTO):
     # Nulos na proposta e na recusada: o prazo nasce no aceite
     starts_on: date | None
     ends_on: date | None
+    # O dia da recusa, do rompimento ou do fim; nulo enquanto espera resposta ou vale
+    closed_on: date | None
     months_left: int
     status: SupplyContractStatus
     proposed_by_me: bool
@@ -317,6 +319,8 @@ class CompanyContractsDTO(BaseDTO):
     contracts: list[SupplyContractDTO]
     partners: list[CompanyPartyDTO]
     market_price: Decimal
+    # O que o fornecedor do computador cobra hoje por unidade, a alternativa ao contrato
+    computer_price: Decimal
     min_price: Decimal
     max_price: Decimal
 

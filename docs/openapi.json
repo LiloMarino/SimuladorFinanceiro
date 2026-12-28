@@ -32279,6 +32279,10 @@
             "type": "string",
             "title": "Market Price"
           },
+          "computer_price": {
+            "type": "string",
+            "title": "Computer Price"
+          },
           "min_price": {
             "type": "string",
             "title": "Min Price"
@@ -32294,6 +32298,7 @@
           "contracts",
           "partners",
           "market_price",
+          "computer_price",
           "min_price",
           "max_price"
         ],
@@ -69522,6 +69527,18 @@
             ],
             "title": "Ends On"
           },
+          "closed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
+          },
           "months_left": {
             "type": "integer",
             "title": "Months Left"
@@ -69549,6 +69566,7 @@
           "market_price",
           "starts_on",
           "ends_on",
+          "closed_on",
           "months_left",
           "status",
           "proposed_by_me",

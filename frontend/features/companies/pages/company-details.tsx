@@ -7,23 +7,31 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { displayIsoDate } from "@/shared/lib/utils/display";
-import type { CompanyPanel } from "@/types";
+import type { CompanyPanel, CompanySector } from "@/types";
 import { CompanyAlerts } from "../components/company-alerts";
 import { CompanyVisitor } from "../components/company-visitor";
+import { ContractsTab } from "../components/tabs/contracts-tab";
 import { OperationTab } from "../components/tabs/operation-tab";
 import { OverviewTab } from "../components/tabs/overview-tab";
 import { ResultTab } from "../components/tabs/result-tab";
 import { useCompanies } from "../hooks/queries/useCompanies";
 import { useCompany } from "../hooks/queries/useCompany";
+import { contractRole } from "../lib/company-contracts";
 import { SECTORS } from "../lib/company-labels";
 
 const TABS = {
   overview: "Visão geral",
   operation: "Operação",
   result: "Resultado",
+  contracts: "Contratos",
 } as const;
 type Tab = keyof typeof TABS;
-const tabFrom = (value: string | null): Tab => (value !== null && value in TABS ? (value as Tab) : "overview");
+
+/** As abas da empresa: a exportadora não fecha contrato, então fica sem a de Contratos. */
+const tabsOf = (sector: CompanySector): Tab[] =>
+  (Object.keys(TABS) as Tab[]).filter((tab) => tab !== "contracts" || contractRole(sector) !== null);
+const tabFrom = (value: string | null, tabs: Tab[]): Tab =>
+  value !== null && tabs.includes(value as Tab) ? (value as Tab) : "overview";
 
 export default function CompanyDetailsPage() {
   const id = Number(useParams().companyId);
@@ -83,7 +91,8 @@ function CompanyLoader({ id }: { id: number }) {
 export function CompanyDetailsContent({ panel }: { panel: CompanyPanel }) {
   usePageLabel(panel.name);
   const [params, setParams] = useSearchParams();
-  const tab = tabFrom(params.get("tab"));
+  const tabs = tabsOf(panel.sector);
+  const tab = tabFrom(params.get("tab"), tabs);
   // O motivo que desliga as decisões; nulo quando o dono decide
   const lockReason = panel.broken_on === null ? null : "A empresa quebrou.";
 
@@ -124,11 +133,11 @@ export function CompanyDetailsContent({ panel }: { panel: CompanyPanel }) {
       {/* Caixa curto e fábrica parada */}
       <CompanyAlerts panel={panel} />
 
-      <Tabs value={tab} onValueChange={(value: string) => setParams({ tab: tabFrom(value) }, { replace: true })}>
+      <Tabs value={tab} onValueChange={(value: string) => setParams({ tab: tabFrom(value, tabs) }, { replace: true })}>
         <TabsList variant="line" accent="company">
-          {Object.entries(TABS).map(([key, label]) => (
+          {tabs.map((key) => (
             <TabsTrigger key={key} value={key}>
-              {label}
+              {TABS[key]}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -147,6 +156,13 @@ export function CompanyDetailsContent({ panel }: { panel: CompanyPanel }) {
         <TabsContent value="result">
           <ResultTab panel={panel} />
         </TabsContent>
+
+        {/* Os contratos de fornecimento com outras empresas da sala */}
+        {tabs.includes("contracts") && (
+          <TabsContent value="contracts">
+            <ContractsTab panel={panel} lockReason={lockReason} />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

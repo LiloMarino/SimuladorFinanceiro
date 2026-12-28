@@ -52,6 +52,11 @@ export type CompanyPlanRequest = components["schemas"]["CompanyPlanRequest"];
 export type CompanyFoundRequest = components["schemas"]["CompanyFoundRequest"];
 export type CompanyContributionRequest = components["schemas"]["CompanyContributionRequest"];
 export type CompanyContributionResponse = components["schemas"]["CompanyContributionResponse"];
+export type CompanyContracts = components["schemas"]["CompanyContractsDTO"];
+export type CompanyParty = components["schemas"]["CompanyPartyDTO"];
+export type SupplyContract = components["schemas"]["SupplyContractDTO"];
+export type SupplyContractStatus = components["schemas"]["SupplyContractStatus"];
+export type SupplyContractRequest = components["schemas"]["SupplyContractRequest"];
 
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];

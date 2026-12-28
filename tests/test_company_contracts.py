@@ -549,6 +549,8 @@ def test_only_the_owner_sees_and_signs_the_contracts(pair: Pair):
     assert [p["owner_nickname"] for p in seen["partners"]] == ["Beto"]
     assert Decimal(seen["min_price"]) < Decimal(seen["market_price"])
     assert Decimal(seen["max_price"]) > Decimal(seen["market_price"])
+    # O fornecedor do computador cobra mais que o preço médio da indústria
+    assert Decimal(seen["computer_price"]) > Decimal(seen["market_price"])
     one = f"{path}/{contract['contract_id']}"
     for response in (
         api(beto).get(path),
