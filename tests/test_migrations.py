@@ -42,10 +42,12 @@ def test_schema_matches_models(migrated_template: URL) -> None:
 # Cada constraint, índice e default como o próprio Postgres os escreve: a mesma fonte
 # nos dois lados torna a formatação igual, e o texto inteiro entra na comparação
 # (expressão do CHECK, predicado do índice parcial, NULLS NOT DISTINCT, ON DELETE).
+# O NOT NULL (contype 'n') se confere pela coluna, no `schema_diff`: o Postgres 18 o guarda
+# também como constraint, com um nome automático que não acompanha a tabela renomeada.
 _CATALOG = """
 SELECT 'constraint', conrelid::regclass::text, conname, pg_get_constraintdef(oid)
 FROM pg_constraint
-WHERE connamespace = 'public'::regnamespace AND conrelid <> 0
+WHERE connamespace = 'public'::regnamespace AND conrelid <> 0 AND contype <> 'n'
 UNION ALL
 SELECT 'index', tablename, indexname, indexdef
 FROM pg_indexes
