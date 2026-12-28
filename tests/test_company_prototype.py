@@ -4,10 +4,14 @@ from __future__ import annotations
 
 from backend.core.enum import CompanySector
 from scripts.company_prototype import (
+    BOT_STYLES,
     CAREFUL,
     POLICIES,
+    TRIO_ROOM,
     YEARS,
+    recessions_survived,
     simulate,
+    simulate_bots,
     simulate_pair,
     synthetic_future,
 )
@@ -30,3 +34,14 @@ def test_contract_pair_delivers() -> None:
     _, delivered, margin = simulate_pair(future, contracted=True)
     assert delivered > 0
     assert margin > 0
+
+
+def test_three_bot_styles_run_ten_years_in_the_same_sector() -> None:
+    future = synthetic_future(3, "ajuste")
+    runs = simulate_bots(CompanySector.INDUSTRY, BOT_STYLES, future, TRIO_ROOM)
+    assert set(runs) == set(BOT_STYLES)
+    for run in runs.values():
+        assert len(run.roe) == YEARS
+        assert run.wealth > 0
+        survived, total = recessions_survived(run)
+        assert survived <= total

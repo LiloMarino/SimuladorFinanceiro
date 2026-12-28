@@ -18,7 +18,7 @@ import numpy as np
 from backend.core.dto.company import CompanyPlanDTO
 from backend.core.enum import CompanySector
 from backend.core.money import CENT
-from backend.features.companies import market
+from backend.features.companies import manager, market
 from backend.features.companies.month import (
     CompanyState,
     Delivery,
@@ -28,6 +28,7 @@ from backend.features.companies.month import (
     MonthCosts,
     Production,
     Sale,
+    close_factory,
     close_month,
     open_factory,
     produce,
@@ -35,6 +36,7 @@ from backend.features.companies.month import (
     sell,
 )
 from backend.features.companies.rules import (
+    COMPUTER_WEIGHT,
     CONTRACT_MONTHS,
     FACTORY_BUILD_MONTHS,
     FACTORY_COST_SHARE,
@@ -69,30 +71,47 @@ class Future:
     dollar: list[float]
 
 
+# O normal da economia sintética são os pontos neutros dos setores: o desemprego do varejo,
+# o juro real da construtora e o PIB da indústria. No normal, a procura de cada setor é a
+# normal
+NORMAL_UNEMPLOYMENT = float(SECTORS[CompanySector.RETAIL].driver_neutral or 0)
+NORMAL_REAL_RATE = float(SECTORS[CompanySector.BUILDER].driver_neutral or 0)
+NORMAL_GDP = float(SECTORS[CompanySector.INDUSTRY].driver_neutral or 0)
+NORMAL_IPCA = 0.045
+
+
 def synthetic_future(seed: int, group: str) -> Future:
-    """Um ciclo sorteado: a SELIC e o IPCA voltam ao normal devagar, o PIB anda até um alvo
-    que o juro real e os choques movem, com uma recessão a cada cinco anos em média, o
-    desemprego segue o PIB pela lei de Okun e o dólar anda ao acaso com a inflação."""
+    """Um ciclo sorteado em volta dos pontos neutros dos setores: a SELIC e o IPCA voltam
+    ao normal devagar, o PIB anda até um alvo que o juro real e os choques movem, com uma
+    recessão a cada cinco anos em média, o desemprego segue o PIB pela lei de Okun e o dólar
+    anda ao acaso com a inflação."""
     rng = np.random.default_rng(seed)
-    selic, ipca, gdp, unemployment, dollar = 0.105, 0.045, 0.02, 0.08, 5.0
+    ipca, gdp, unemployment, dollar = NORMAL_IPCA, NORMAL_GDP, NORMAL_UNEMPLOYMENT, 5.0
+    selic = NORMAL_REAL_RATE + ipca
     shock = 0
     rows: list[tuple[float, ...]] = []
     for _ in range(MONTHS):
         rows.append((selic, ipca, gdp, unemployment, dollar))
         if shock == 0 and rng.random() < 1 / 60:
             shock = int(rng.integers(9, 21))
-        aim = 0.02 - 0.4 * (selic - ipca - 0.05) + rng.normal(0, 0.01)
+        aim = NORMAL_GDP - 0.4 * (selic - ipca - NORMAL_REAL_RATE) + rng.normal(0, 0.01)
         if shock:
             aim -= 0.07
             shock -= 1
         gdp = min(0.08, max(-0.06, gdp + 0.25 * (aim - gdp)))
-        unemployment += -0.5 * (gdp - 0.02) / 12 + 0.02 * (0.09 - unemployment)
-        unemployment = min(0.18, max(0.04, unemployment))
-        ipca += 0.06 * (0.045 - ipca) + 0.004 * (gdp - 0.02) + rng.normal(0, 0.003)
-        ipca = max(0.0, ipca)
-        selic += 0.06 * (0.05 + ipca + 0.5 * (ipca - 0.045) - selic) + rng.normal(
-            0, 0.004
+        unemployment += -0.5 * (gdp - NORMAL_GDP) / 12 + 0.02 * (
+            NORMAL_UNEMPLOYMENT - unemployment
         )
+        unemployment = min(0.18, max(0.04, unemployment))
+        ipca += (
+            0.06 * (NORMAL_IPCA - ipca)
+            + 0.004 * (gdp - NORMAL_GDP)
+            + rng.normal(0, 0.003)
+        )
+        ipca = max(0.0, ipca)
+        selic += 0.06 * (
+            NORMAL_REAL_RATE + ipca + 0.5 * (ipca - NORMAL_IPCA) - selic
+        ) + rng.normal(0, 0.004)
         selic = max(0.02, selic)
         dollar *= math.exp(rng.normal((ipca - 0.025) / 12, 0.15 / math.sqrt(12)))
     columns = [list(column) for column in zip(*rows, strict=True)]
@@ -498,4 +517,419 @@ def report(results: list[FutureResult], group: str) -> None:
         print(
             "\n  contrato entre a indústria e o varejo: ganho sobre a margem do "
             f"computador, mediana {median(ratios):.2f}, maior {max(ratios):.2f}"
+        )
+
+
+# ----------------------------------------------------------------------
+# Os bots empresários
+#
+# Cada estilo de `backend/features/companies/manager.py` toca uma empresa com a dívida e a
+# abertura de capital que ele escolhe. A nota e o juro da debênture seguem a regra da nota
+# da empresa de jogador, de forma simplificada: sem um ano de vida, a dívida sobre o
+# patrimônio; depois, quantas vezes o lucro operacional de 12 meses paga os juros. O CDI é a
+# SELIC do mês. A debênture vende inteira no mês da emissão e paga o principal no
+# vencimento. A oferta de ações vende tudo pelo patrimônio por ação, sem comissão, e o
+# dinheiro entra no fim do mês. A empresa quebra quando fecha o mês sem caixa, inclusive
+# para o vencimento.
+
+BOT_STYLES: dict[str, manager.ManagerRules] = {
+    "preço": manager.PRICE_FIGHTER,
+    "qualidade": manager.QUALITY_BUILDER,
+    "cauteloso": manager.CAUTIOUS,
+}
+# A sala dos três juntos: o mercado em que cada um, com a qualidade e o preço médios, tem a
+# mesma procura que teria sozinho na sala de `ROOM`
+TRIO_ROOM = ROOM * (len(BOT_STYLES) + COMPUTER_WEIGHT) / (1 + COMPUTER_WEIGHT)
+# A dívida da empresa de jogador vai até 2 vezes o patrimônio, e a nota CCC não emite
+DEBT_LIMIT_SHARE = Decimal(2)
+COVERAGE_SPREADS = (
+    (Decimal(8), Decimal("0.005")),
+    (Decimal(6), Decimal("0.009")),
+    (Decimal(4), Decimal("0.015")),
+    (Decimal("2.5"), Decimal("0.025")),
+    (Decimal("1.5"), Decimal("0.035")),
+    (Decimal(1), Decimal("0.048")),
+)
+LEVERAGE_SPREADS = (
+    (Decimal("0.25"), Decimal("0.015")),
+    (Decimal("0.5"), Decimal("0.025")),
+    (Decimal(1), Decimal("0.035")),
+)
+CCC_SPREAD = Decimal("0.06")
+B_SPREAD = Decimal("0.048")
+
+
+@dataclass(frozen=True)
+class Debenture:
+    principal: Decimal
+    spread: Decimal
+    maturity: int
+
+
+def debt_spread(
+    closed_months: int,
+    equity: Decimal,
+    debt: Decimal,
+    operating_profit: Decimal,
+    interest: Decimal,
+) -> Decimal:
+    """O adicional sobre o CDI que a nota de hoje paga, pela regra da empresa de jogador."""
+    if closed_months < 12 or interest <= 0:
+        if equity <= 0:
+            return B_SPREAD
+        leverage = debt / equity
+        for limit, spread in LEVERAGE_SPREADS:
+            if leverage <= limit:
+                return spread
+        return B_SPREAD
+    coverage = operating_profit / interest
+    for limit, spread in COVERAGE_SPREADS:
+        if coverage >= limit:
+            return spread
+    return CCC_SPREAD
+
+
+@dataclass
+class BotRun:
+    """Um bot do começo ao fim de um futuro."""
+
+    roe: list[float]
+    climates: list[str]
+    # O que o dono tem no fim: a parte dele no patrimônio e as retiradas dele
+    wealth: float
+    broken_month: int | None
+    factories: int
+    issued_debt: bool
+    listed: bool
+
+
+class BotCompany(Company):
+    """Uma empresa tocada por um estilo de empresário bot."""
+
+    def __init__(
+        self, sector: CompanySector, rules: manager.ManagerRules, start_dollar: Decimal
+    ) -> None:
+        super().__init__(sector, careful(), start_dollar)
+        self.rules = rules
+        self.debentures: list[Debenture] = []
+        self.shares = CAPITAL
+        self.owner_shares = CAPITAL
+        self.listed = False
+        self.pending_offer = Decimal(0)
+        self.months: list[market.Economy] = []
+        self.closes: list[MonthClose] = []
+        self.average_prices: list[Decimal] = []
+        self.interest_paid: list[Decimal] = []
+        self.broken_month: int | None = None
+        self.issued_debt = False
+        self.interest = Decimal(0)
+
+    @property
+    def debt(self) -> Decimal:
+        return sum((d.principal for d in self.debentures), Decimal(0))
+
+    @property
+    def owner_fraction(self) -> Decimal:
+        return self.owner_shares / self.shares
+
+    def spread(self) -> Decimal:
+        recent = self.closes[-12:]
+        interest = sum(self.interest_paid[-12:], Decimal(0))
+        operating = sum((c.pretax for c in recent), Decimal(0)) + interest
+        return debt_spread(
+            len(self.closes), self.state.equity, self.debt, operating, interest
+        )
+
+    def debt_rate(self, economy: market.Economy, spread: Decimal) -> Decimal:
+        return (1 + economy.selic) * (1 + spread) - 1
+
+    def issue(self, m: int, volume: Decimal, term: int, spread: Decimal) -> None:
+        self.debentures.append(Debenture(volume, spread, m + term))
+        self.state = replace(self.state, cash=self.state.cash + volume, debt=self.debt)
+        self.issued_debt = True
+
+    def start_bot_month(self, m: int, economy: market.Economy) -> None:
+        on = _month_date(m)
+        self.months.append(economy)
+        costs = self.costs(economy)
+        ready = len(self.state.ready_factories(on))
+        building = len(self.state.factories) - ready
+        reference = market.quality_reference(
+            self.sector, max(ready, 1) * self.capacity, economy
+        )
+        spread = self.spread()
+        rate = self.debt_rate(economy, spread)
+        yearly = sum((c.month.profit for c in self.closes[-12:]), Decimal(0))
+        state = manager.ManagerState(
+            sector=self.sector,
+            economy=economy,
+            economy_year_ago=self.months[-13] if len(self.months) > 12 else None,
+            cash=self.state.cash,
+            stock_units=self.state.stock_units,
+            equity=self.state.equity,
+            debt=self.debt,
+            quality=self.state.quality,
+            ready_factories=ready,
+            building_factories=building,
+            costs=costs,
+            quality_reference=reference,
+            factory_cost=market.factory_cost(CAPITAL, economy),
+            history=tuple(c.month for c in self.closes[-12:]),
+            last_average_price=self.average_prices[-1] if self.average_prices else None,
+            closed_months=len(self.closes),
+            yearly_profit=yearly,
+            shares=self.shares,
+            listed=self.listed,
+            debt_room=(
+                Decimal(0)
+                if spread == CCC_SPREAD
+                else max(Decimal(0), DEBT_LIMIT_SHARE * self.state.equity - self.debt)
+            ),
+            debt_rate=rate,
+            debt_due=sum(
+                (
+                    d.principal
+                    for d in self.debentures
+                    if d.maturity <= m + manager.DEBT_DUE_MONTHS
+                ),
+                Decimal(0),
+            ),
+        )
+        decision = manager.decide(state, self.rules)
+        self.average_prices.append(market.average_price(self.sector, economy))
+        if decision.debenture > 0:
+            self.issue(m, decision.debenture, decision.debenture_term_months, spread)
+        if decision.offer > 0:
+            self.pending_offer = decision.offer
+        self.charges_write_off = Decimal(0)
+        self.charges_severance = Decimal(0)
+        if decision.close_factory and ready > 1:
+            last_factory = self.state.ready_factories(on)[-1]
+            self.state, closing = close_factory(
+                self.state, last_factory.factory_id, costs.factory_wages, on
+            )
+            self.charges_write_off = closing.write_off
+            self.charges_severance = closing.severance
+        if decision.open_factory and self.state.cash >= state.factory_cost:
+            ready_on = _month_date(m + FACTORY_BUILD_MONTHS)
+            new_id = max((f.factory_id for f in self.state.factories), default=0) + 1
+            self.state = open_factory(
+                self.state, new_id, on, ready_on, state.factory_cost
+            )
+        self.decision = Decision(decision.plan, self.memory, decision.open_factory)
+        self.reference = market.quality_reference(
+            self.sector,
+            max(len(self.state.ready_factories(on)), 1) * self.capacity,
+            economy,
+        )
+        # A dívida do mês: os juros e o principal que vence, rolado no que o caixa não paga
+        self.interest = sum(
+            (
+                (
+                    d.principal
+                    * ((1 + self.debt_rate(economy, d.spread)) ** (Decimal(1) / 12) - 1)
+                ).quantize(CENT)
+                for d in self.debentures
+            ),
+            Decimal(0),
+        )
+        due = [d for d in self.debentures if d.maturity <= m]
+        if due:
+            self.debentures = [d for d in self.debentures if d.maturity > m]
+            owed = sum((d.principal for d in due), Decimal(0))
+            self.state = replace(
+                self.state, cash=self.state.cash - owed, debt=self.debt
+            )
+        self.state, self.production = produce(self.state, decision.plan, costs, on, [])
+
+    def finish_bot_month(self, m: int, sold_units: int, total: int) -> MonthClose:
+        charges = MonthCharges(
+            interest=self.interest,
+            write_off=self.charges_write_off,
+            severance=self.charges_severance,
+        )
+        assert self.decision is not None and self.production is not None
+        offered = self.state.stock_units
+        self.state, sale = sell(self.state, sold_units, self.decision.plan.price)
+        target = market.quality_target(
+            self.decision.plan.quality_budget, self.reference
+        )
+        close = close_month(
+            self.opening,
+            self.state,
+            self.decision.plan,
+            self.production,
+            sale,
+            _month_date(m),
+            target,
+            charges,
+            market.market_share(sold_units, total),
+            sales_limit(self.production, offered, sold_units),
+        )
+        self.state = close.state
+        self.payouts += close.payout * self.owner_fraction
+        self.closes.append(close)
+        self.interest_paid.append(self.interest)
+        if self.pending_offer > 0 and self.state.equity > 0:
+            nav = self.state.equity / self.shares
+            self.state = replace(
+                self.state, cash=self.state.cash + self.pending_offer * nav
+            )
+            self.shares += self.pending_offer
+            self.listed = True
+            self.pending_offer = Decimal(0)
+        if self.state.cash < 0:
+            self.broken_month = m
+        return close
+
+    def wealth(self) -> float:
+        if self.broken_month is not None:
+            return float(self.payouts)
+        return float(self.state.equity * self.owner_fraction + self.payouts)
+
+
+def simulate_bots(
+    sector: CompanySector,
+    styles: dict[str, manager.ManagerRules],
+    future: Future,
+    room: Decimal,
+) -> dict[str, BotRun]:
+    """Os estilos juntos no mesmo setor, contra os concorrentes do computador. A empresa que
+    quebra sai do mercado."""
+    months = economies(future)
+    dollar = months[0].start_dollar
+    companies = {
+        name: BotCompany(sector, rules, dollar) for name, rules in styles.items()
+    }
+    roe: dict[str, list[float]] = {name: [] for name in styles}
+    climates: list[str] = []
+    year_profit = {name: Decimal(0) for name in styles}
+    year_equity = {name: c.state.equity for name, c in companies.items()}
+    for m, economy in enumerate(months):
+        alive = {n: c for n, c in companies.items() if c.broken_month is None}
+        for company in alive.values():
+            company.begin_month()
+            company.start_bot_month(m, economy)
+        units = market.market_units(sector, room, economy)
+        names = list(alive)
+        sold = market.share_sales(units, [alive[n].offer(economy) for n in names])
+        for name, units_sold in zip(names, sold, strict=True):
+            close = alive[name].finish_bot_month(m, units_sold, units)
+            year_profit[name] += close.month.profit
+        if m % 12 == 11:
+            climates.append(climate(sector, months[m - 11 : m + 1]))
+            for name, company in companies.items():
+                if company.broken_month is not None and company.broken_month < m - 11:
+                    continue
+                equity = year_equity[name]
+                roe[name].append(
+                    float(year_profit[name] / equity) if equity > 0 else -1.0
+                )
+                year_profit[name] = Decimal(0)
+                year_equity[name] = company.state.equity
+    return {
+        name: BotRun(
+            roe[name],
+            climates[: len(roe[name])],
+            company.wealth(),
+            company.broken_month,
+            len(company.state.factories),
+            company.issued_debt,
+            company.listed,
+        )
+        for name, company in companies.items()
+    }
+
+
+@dataclass(frozen=True)
+class BotResult:
+    """Os bots de um futuro: cada estilo sozinho em cada setor, e os três juntos."""
+
+    group: str
+    alone: dict[tuple[CompanySector, str], BotRun]
+    together: dict[CompanySector, dict[str, BotRun]]
+
+
+def run_bot_future(future: Future) -> BotResult:
+    alone = {
+        (sector, name): simulate_bots(sector, {name: rules}, future, ROOM)[name]
+        for sector in CompanySector
+        for name, rules in BOT_STYLES.items()
+    }
+    together = {
+        sector: simulate_bots(sector, BOT_STYLES, future, TRIO_ROOM)
+        for sector in CompanySector
+    }
+    return BotResult(future.group, alone, together)
+
+
+def recessions_survived(run: BotRun) -> tuple[int, int]:
+    """Das recessões do setor que o bot viu começar de pé, quantas ele atravessou sem
+    quebrar até um ano depois do fim."""
+    survived = total = 0
+    year = 0
+    climates = run.climates
+    while year < len(climates):
+        if climates[year] != "recessao":
+            year += 1
+            continue
+        start = year
+        while year < len(climates) and climates[year] == "recessao":
+            year += 1
+        if run.broken_month is not None and run.broken_month < 12 * start:
+            continue
+        total += 1
+        horizon = 12 * min(year + 1, YEARS) + 11
+        if run.broken_month is None or run.broken_month > horizon:
+            survived += 1
+    return survived, total
+
+
+def bot_report(results: list[BotResult], group: str) -> None:
+    chosen = [r for r in results if r.group == group]
+    print(f"\n{GROUP_LABELS[group]}: {len(chosen)} futuros de {YEARS} anos, bots")
+    for label, runs_of in (
+        (f"sozinho (sala de R$ {ROOM // 1000} mil)", lambda r, s, n: r.alone[(s, n)]),
+        (
+            f"os três juntos (sala de R$ {TRIO_ROOM // 1000} mil)",
+            lambda r, s, n: r.together[s][n],
+        ),
+    ):
+        print(f"\n  {label}")
+        print(
+            f"  {'':<10} {'':<10} {'retorno em ano normal':<28} {'em recessão':<28}"
+            f"{'recessões de pé':<18}{'quebras':<10}{'dívida':<8}{'bolsa':<7}fábricas"
+        )
+        for sector in CompanySector:
+            for name in BOT_STYLES:
+                normal: list[float] = []
+                bad: list[float] = []
+                survived = total = broken = debt = listed = 0
+                factories: list[int] = []
+                for result in chosen:
+                    run = runs_of(result, sector, name)
+                    for roe, kind in zip(run.roe, run.climates, strict=True):
+                        (bad if kind == "recessao" else normal).append(roe)
+                    s, t = recessions_survived(run)
+                    survived += s
+                    total += t
+                    broken += run.broken_month is not None
+                    debt += run.issued_debt
+                    listed += run.listed
+                    factories.append(run.factories)
+                print(
+                    f"  {sector.name:<10} {name:<10} {percentiles(normal):<28} "
+                    f"{percentiles(bad):<28}{f'{survived} de {total}':<18}"
+                    f"{broken:<10}{debt:<8}{listed:<7}{np.mean(factories):.1f}"
+                )
+    print("\n  quem termina com mais dinheiro do dono, os três juntos no setor")
+    print(f"  {'':<14}" + "".join(f"{n:>12}" for n in BOT_STYLES))
+    for sector in CompanySector:
+        wins = dict.fromkeys(BOT_STYLES, 0)
+        for result in chosen:
+            runs = result.together[sector]
+            wins[max(runs, key=lambda n: runs[n].wealth)] += 1
+        print(
+            f"  {sector.name:<14}"
+            + "".join(f"{wins[n] / len(chosen):>12.0%}" for n in BOT_STYLES)
         )

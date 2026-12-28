@@ -6,6 +6,7 @@ ajusta nos futuros de ajuste e se confere nos de conferência, que têm outras s
     python -m scripts.calibrate_companies                 # 200 + 200 futuros do gerador
     python -m scripts.calibrate_companies --runs 30       # rodada rápida
     python -m scripts.calibrate_companies --economia sintetica   # sem banco de dados
+    python -m scripts.calibrate_companies --parte bots    # só os bots empresários
 
 Os futuros do gerador são os do banco (`scripts/bank_prototype.py`), com o dólar do jogo, e
 leem a história do banco de dados. A economia sintética é um ciclo simples
@@ -24,6 +25,18 @@ Como ler:
 - **Contrato**: o que a indústria e o varejo ganham juntos com um contrato entre eles, sobre
   a margem do fornecedor nas mesmas unidades (o preço do fornecedor do computador menos o
   custo da indústria com a fábrica cheia). A meta é até 1.
+
+Os bots empresários (`backend/features/companies/manager.py`), cada estilo sozinho no setor
+e os três juntos nele, com a sala três vezes maior:
+
+- **Retorno**: o mesmo da empresa cuidadosa. A meta é de 15% a 25% ao ano em economia
+  normal.
+- **Recessões de pé**: das recessões do setor que o bot viu começar de pé, quantas ele
+  atravessou sem quebrar até um ano depois do fim. A meta é a maioria.
+- **Quebras, dívida, bolsa, fábricas**: em quantos futuros o bot quebrou, emitiu debênture e
+  abriu o capital, e quantas fábricas ele tinha no fim, em média.
+- **Quem termina com mais dinheiro do dono**: com os três juntos, em quantos futuros cada
+  estilo termina na frente. A meta é nenhum passar de 60%.
 """
 
 from __future__ import annotations
@@ -45,7 +58,9 @@ from scripts.company_prototype import (
     GROUPS,
     MONTHS,
     Future,
+    bot_report,
     report,
+    run_bot_future,
     run_future,
     synthetic_future,
 )
@@ -87,6 +102,12 @@ def main(argv: list[str]) -> None:
         "--economia", choices=("gerador", "sintetica"), default="gerador"
     )
     parser.add_argument("--database", choices=("test", "current"), default="test")
+    parser.add_argument(
+        "--parte",
+        choices=("conta", "bots", "tudo"),
+        default="tudo",
+        help="a conta da empresa, os bots empresários ou os dois",
+    )
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")  # pyright: ignore[reportAttributeAccessIssue]
     started = time.monotonic()
@@ -102,9 +123,21 @@ def main(argv: list[str]) -> None:
                 make, range(first + 1, first + args.runs + 1), repeat(group)
             )
         ]
-        results = list(pool.map(run_future, futures, chunksize=4))
+        results = (
+            list(pool.map(run_future, futures, chunksize=4))
+            if args.parte != "bots"
+            else []
+        )
+        bots = (
+            list(pool.map(run_bot_future, futures, chunksize=4))
+            if args.parte != "conta"
+            else []
+        )
     for group in GROUPS:
-        report(results, group)
+        if results:
+            report(results, group)
+        if bots:
+            bot_report(bots, group)
     print(f"\n{len(futures)} futuros em {time.monotonic() - started:.0f} s")
 
 
