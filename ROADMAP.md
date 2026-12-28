@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-27):** Concluída a Expansão Banco e registrado o que ficou de fora dela: o desenho da tela, o capítulo no Como jogar e o período das votações.
+> **Última mudança (2026-12-28):** Registrados os consertos e as manutenções escolhidos na varredura de dívida técnica do backend.
 
 ## Glossário
 
@@ -28,9 +28,9 @@
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284) | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F528](#f528), [F529](#f529) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509), [F512](#f512), [F513](#f513), [F515](#f515), [F516](#f516), [F517](#f517), [F518](#f518), [F519](#f519) | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F526](#f526) | — | — | — |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
@@ -38,6 +38,16 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
+| [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 | — | Baixo | Bom | ⏳ |
+| [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | Baixo | Excelente | ⏳ |
+| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | — | Médio | Bom | ⏳ |
+| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | — | Médio | Bom | ⏳ |
+| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | — | Baixo | Bom | ⏳ |
+| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | Baixo | Bom | ⏳ |
+| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | — | Médio | Médio | ⏳ |
+| [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | — | Baixo | Bom | ⏳ |
+| [**F528**](#f528) | Correção | Provento da estatal importada com desdobramento | — | — | — | — | 🔍 |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | — | — | — | 🔍 |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
@@ -61,7 +71,7 @@
 | **D16** | — | Estratégias do app no host, personalização pela API | — | [F347](#f347) | — | — | ✅ |
 | **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | — | — | — | ✅ |
 | **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | [F505](#f505) | — | — | ✅ |
-| **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176) | — | — | ✅ |
+| **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176), [F529](#f529) | — | — | ✅ |
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | — | — | — | ✅ |
 | **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | — | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
@@ -73,7 +83,7 @@
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | — | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F455](#f455), [F499](#f499), [F504](#f504), [F506](#f506), [F518](#f518), [F519](#f519) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
-| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517) | — | — | ✅ |
+| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517), [F523](#f523) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F499](#f499), [F506](#f506), [F508](#f508), [F513](#f513), [F515](#f515), [F518](#f518), [F519](#f519) | — | — | ✅ |
 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | ✅ |
@@ -111,7 +121,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 21/21 concluídos
+> **Progresso:** 21/23 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -136,6 +146,8 @@
 | 19 | [**F510**](#f510) | Feature | Bots que fundam empresas | — | ✅ Concluído |
 | 20 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | — | ✅ Concluído |
 | 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | — | ✅ Concluído |
+| 22 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | — | ⏳ Pendente |
+| 23 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | — | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -161,6 +173,14 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | N23, N15 | [F454](#f454) | 0 | 🔍 Em avaliação |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | N41 | [F454](#f454) | 0 | 🔍 Em avaliação |
+| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | — | 0 | ⏳ Pendente |
+| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | — | 0 | ⏳ Pendente |
+| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | — | 0 | ⏳ Pendente |
+| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | 0 | ⏳ Pendente |
+| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | 0 | ⏳ Pendente |
+| [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | — | 0 | ⏳ Pendente |
+| [**F528**](#f528) | Correção | Provento da estatal importada com desdobramento | N34 | — | 0 | 🔍 Em avaliação |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | N34 | — | 0 | 🔍 Em avaliação |
 
 ---
 
@@ -170,6 +190,8 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 · 22º | 0 | Baixo | Bom | ⏳ |
+| [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 · 23º | 0 | Baixo | Excelente | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -177,6 +199,14 @@
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | 0 | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | 0 | — | — | 🔍 |
+| [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | 0 | Médio | Bom | ⏳ |
+| [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | 0 | Médio | Bom | ⏳ |
+| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | 0 | Baixo | Bom | ⏳ |
+| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | 0 | Baixo | Bom | ⏳ |
+| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | 0 | Médio | Médio | ⏳ |
+| [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | 0 | Baixo | Bom | ⏳ |
+| [**F528**](#f528) | Correção | Provento da estatal importada com desdobramento | — | 0 | — | — | 🔍 |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | 0 | — | — | 🔍 |
 
 ---
 
@@ -186,6 +216,14 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
+| **F520** | Correção | Fim da partida gravado inteiro ou não gravado | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
+| **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Excelente |
+| **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | — | — | Médio | Médio | Alto | Bom |
+| **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | — | — | Médio | Médio | Alto | Bom |
+| **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | — | — | Baixo | Baixo | Médio | Bom |
+| **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | — | — | Baixo | Médio | Médio | Bom |
+| **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | — | — | Médio | Médio | Médio | Médio |
+| **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | — | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -226,6 +264,76 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
+<a id="f520"></a>
+**F520 — Fim da partida gravado inteiro ou não gravado.** Achado na varredura de dívida técnica do backend.
+
+**Sintoma.** `Simulation.end_match` avalia as conquistas do fim sem a trava do motor e sem unidade de trabalho. Fora de uma unidade, o `savepoint` de `_unlock_achievements` não faz nada e cada gravação se confirma sozinha: uma falha no meio deixa parte das conquistas gravada, sem o aviso a quem ganhou. Não foi reproduzido em partida; vem da leitura do código.
+
+**Conserto.** `end_match` ganha `@synchronized` e roda dentro de `unit_of_work()`: a avaliação se desfaz inteira quando falha, e os avisos saem no commit.
+
+**Aceite:** um teste faz a gravação falhar no segundo jogador e confere que o banco não guarda nada do primeiro.
+
+<a id="f521"></a>
+**F521 — Consertos pequenos da varredura do backend.** Lote de defeitos achados lendo o código, cada um com o seu teste:
+
+1. **Ordem incompleta de estratégia.** Em `strategy/runner.py`, compra sem ativo ou quantidade, cancelamento sem ordem e aplicação sem título ou valor levantam `ValueError`, que `_execute` não trata: o erro sobe até o pregão e encerra a partida de todos. Passa a ser uma ordem "Recusada" com a causa, como as outras recusas.
+2. **Gerador de futuro com preço velho.** `get_real_fingerprint` compara só a contagem e a última data dos pregões, e a correção de preço troca o valor sem mudar nenhuma das duas. A soma dos preços e do volume entra na comparação, como já é com os indicadores e os eventos. A classe e o setor do ativo entram também, porque o gerador os usa.
+3. **Tela Vida lida no meio do pregão.** `get_life_status` ganha `@synchronized`, como as outras leituras da partida.
+4. **Fundar gestora em várias gravações.** `FundBook.found` passa a usar uma `unit_of_work()`, como já fazem o banco e a empresa: a falha no meio não deixa o ticker ocupado.
+5. **Erro ao iniciar sem explicação.** O `main.py` só trata dois tipos de erro na subida. Qualquer outro passa a ir para o log com a mensagem no terminal, e o executável espera o Enter antes de fechar a janela.
+
+<a id="f522"></a>
+**F522 — Falha no meio de uma operação não deixa rastro.** Quatro pontos do backend com a mesma causa: a operação falha no meio, e o banco e a memória param em lugares diferentes. Achado na varredura de dívida técnica, lendo o código; nenhum foi reproduzido em partida.
+
+1. **`savepoint()` desfaz só o banco.** Os callbacks de `on_rollback` registrados dentro dele só rodam quando a unidade inteira cai (`core/decorators/transactional_method.py`). O bloco passa a guardar em que ponto da lista entrou: a exceção roda e retira os callbacks registrados depois dele, e descarta os avisos de `after_commit` do mesmo trecho.
+2. **Conquista dada como salva.** `AchievementEvaluator._evaluate` e `unlock` põem o código no conjunto em memória, e a gravação pode ser desfeita depois: a conquista não é testada de novo naquela partida. O conjunto passa a se registrar em `on_rollback`. A falha de um jogador também cancela a avaliação dos outros naquele pregão: cada jogador ganha o próprio `savepoint`.
+3. **Governo grava antes de aplicar.** `GovernmentBook._emit` insere o evento e só depois chama `apply`. Se o `apply` falhar fora do pregão, o evento fica no banco, e a partida refaz os eventos ao abrir: ela pode não abrir mais. As duas etapas passam a rodar na mesma `unit_of_work()`, para a falha do `apply` desfazer a gravação.
+4. **Importação em gravações separadas.** `upsert_dataframe` confirma a moeda antes dos preços. Se a gravação dos preços falha, a importação seguinte acha a moeda certa, não sobrescreve e mistura duas moedas no histórico. A parte que grava passa a uma `unit_of_work()`, com as buscas na internet feitas antes dela.
+
+Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falha provocada no meio, comparando o banco e a memória com o estado de antes.
+
+<a id="f523"></a>
+**F523 — Gestora, banco e empresa sem código repetido.** Condicionado por D31. A base comum mora em `features/ventures/`, e sobrou regra copiada fora dela: cada mudança precisa ser feita duas ou três vezes, e as cópias podem divergir caladas.
+
+**O que se junta:**
+- **Imposto sobre o lucro:** `company_tax` (`companies/month.py`) e `month_tax` (`banks/balance.py`) são a mesma conta, com o prejuízo de meses anteriores abatendo parte do lucro. Vira uma função em `ventures/` que recebe a alíquota; 34% e 45% continuam nos parâmetros de cada tipo.
+- **Quem opera e quem pode fundar:** `_owned_bank` e `_owned_company`, `_managed_bank` e `_managed_company`, `_bot_can_found` e `_bot_can_found_company`, em `simulation.py`. Cada par vira um método só, que recebe o livro e lê as palavras do tipo (`rules.words`), como a base comum já faz.
+- **Emissão de cotas:** `_issuance` de `funds/fund_details.py` e de `ventures/share_views.py` só diferem na estimativa. Fica a da base, com a estimativa como parâmetro.
+- **Manchetes:** as de oferta, emissão, recompra e assembleia de `funds/headlines.py` passam para `ventures/share_headlines.py`. Fusão, taxa e tipo de risco, que só a gestora tem, ficam onde estão.
+- **Prazo fixo no texto:** a manchete da oferta automática diz "por 5 pregões" escrito à mão. Passa a ler `OFFER_SESSIONS`, e o mesmo vale para as descrições das rotas de gestora, banco e empresa que repetem o prazo.
+
+**O que não muda por fora:** nenhum valor, texto ou contrato da API. **Como conferir:** os testes de gestora, banco e empresa passam sem mudar o que esperam, e o `docs/openapi.json` sai igual. Um commit por item da lista.
+
+<a id="f524"></a>
+**F524 — Manutenções pequenas da varredura do backend.** Três ajustes que não mudam nada para o jogador:
+
+- **Dependências sem uso:** `matplotlib` e `pyyaml` saem do grupo dev e da exceção do deptry no `pyproject.toml`; nenhum arquivo do repositório as importa. No `SimuladorFinanceiro.spec`, sai a linha do `beautifulsoup4`, que não exclui nada (o módulo se chama `bs4`). A do `matplotlib` sai depois de conferir que nenhuma outra dependência o traz.
+- **Limpeza do jogador em cada dono:** `Simulation.clear_user_cache` apaga quatro dicionários internos de outros objetos (caixa, aportes, ações e renda fixa). Cada dono ganha o seu `forget(client_id)`, como o crédito e os derivativos já têm.
+- **Testes sem memória compartilhada:** a fixture `team_room` não isola `_client_user_cache`, `_parties`, `_saved_parties` e `_activities` do `UserManager`, e o que um teste grava ali vale para o seguinte. As quatro entram na fixture, e as gravações diretas dos testes passam pelo `monkeypatch`.
+
+**Como conferir:** `pnpm run check` inteiro, e o executável montado e aberto uma vez depois de mexer no `.spec`.
+
+<a id="f525"></a>
+**F525 — yfinance atualizado, sem a trava do curl-cffi.** O `pyproject.toml` prende o `curl-cffi` abaixo da 0.17 desde 06/11/2026, porque a 0.17 travava toda requisição do yfinance até o timeout. O yfinance 1.8 exige a 0.17, então ele ficou na 1.7.0, que enche o terminal com um aviso do pandas; o `main.py` esconde esse aviso (F219).
+
+**O que mudou.** Em 28/12/2026, num ambiente isolado, o yfinance 1.9.0 com o `curl-cffi` 0.17.1 baixou um mês de PETR4, Ibovespa e AAPL em até 1,6 s cada, sem travar e sem o aviso.
+
+**O que fazer:** tirar a trava, subir o yfinance e o `curl-cffi`, e remover o filtro do aviso no `main.py`. Antes de fechar, conferir pela Central de dados o que o teste isolado não cobriu: importar um ativo novo com o histórico inteiro, a busca de ticker, o perfil do ativo e o "Atualizar todos". Se algum travar, a trava volta com a data e as versões testadas no comentário.
+
+<a id="f526"></a>
+**F526 — Ordem limitada devolve a reserva quando falha.** Serve N43. `MatchingEngine.submit` reserva o caixa ou as ações da ordem limitada e só depois a leva ao livro. Se a segunda etapa falhar, a reserva fica presa e a ordem não existe para ser cancelada. A saída em par (`_place_pair`) já devolve a reserva nesse caso. A recompra das gestoras (`ventures/buyback.py`) tem a mesma falta. Nenhuma falha real foi vista; o defeito vem da leitura do código.
+
+**Conserto:** a ordem limitada e a recompra passam a tirar a ordem do livro e devolver o que ainda está reservado quando a etapa seguinte falha. O que já executou antes da falha continua valendo, e a devolução cobre só o restante. `_execute_trade` promete na docstring executar os dois lados ou nenhum, e hoje executa um e depois o outro: a conferência dos dois lados passa a vir antes da primeira mudança.
+
+**Como conferir:** testes com a falha provocada antes de qualquer execução, depois de uma execução parcial e no segundo lado do negócio; em todos, a soma de caixa livre e reservado fecha com a de antes.
+
+<a id="f527"></a>
+**F527 — Conquistas de operação contam transferência e fusão.** Os ganhos de venda a descoberto e de compra com margem (`short_cycle_gains` e `margin_buy_gains`, em `achievements/metrics.py`) refazem a posição do jogador e pulam a transferência de ações para a gestora e a fusão. A partir daí o preço médio e a quantidade ficam diferentes dos reais, e o ganho medido também. O cálculo do IR (`variable_income/income_tax.py`) trata os dois casos.
+
+**Conserto:** as duas funções passam a tratar `TRANSFER_IN`, `TRANSFER_OUT`, `MERGE_IN` e `MERGE_OUT` com a regra do IR: a entrada traz a quantidade e o custo, a saída leva os dois, e nenhuma realiza ganho. O caso padrão dá lugar a um `assert_never`, para o tipo de evento novo ser acusado pelo pyright.
+
+**Como conferir:** um teste compra com margem, transfere parte para a gestora e vende o resto; o ganho da conquista fica igual ao do IR.
+
 ---
 
 ## 🔍 Em avaliação
@@ -237,6 +345,8 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.6 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
 | **F511** | Feature | Cenário que cresce com a empresa | N23, N15 | D31 | — | [F454](#f454) | Escolher o estilo do desenho e quantos estágios cada setor tem |
 | **F512** | Feature | Procura de fora que varia para a exportadora | N41 | — | — | [F454](#f454) | Decidir se a onda é da economia inteira ou só do setor |
+| **F528** | Correção | Provento da estatal importada com desdobramento | N34 | — | — | — | Decidir se as ações do governo na estatal acompanham o desdobramento, o que muda a receita do Tesouro, ou se só a tela é ajustada. |
+| **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | — | — | Escolher de onde nasce o erro: do país, com as regiões ajustadas para somar nele, ou das regiões, com o país como a soma delas. Na segunda, os erros se compensam e a margem anunciada fica maior que a real. |
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
@@ -274,6 +384,16 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 **A ideia.** A procura de fora sobe e desce em ondas de alguns anos, como a procura dos outros setores acompanha o desemprego, os juros e o PIB. A exportadora vende menos quando o mundo compra menos, mesmo com o dólar alto.
 
 **A conferir antes:** se a onda entra no gerador de futuros, junto do resto da economia, ou se é só do setor, e o que o histórico importado usa no lugar dela.
+
+<a id="f528"></a>
+**F528 — Provento da estatal importada com desdobramento.** Serve N34. O provento de 12 meses por ação da estatal importada soma os valores históricos sem ajustar o desdobramento (`imported_dividend_per_share_12m`, em `state_companies/book.py`), enquanto a carteira ajusta (`trailing_per_share`, em `variable_income/dividends.py`). Exemplo: a ação pagou R$ 2,00, desdobrou em 2 e pagou mais R$ 1,00. A carteira mostra R$ 2,00 por ação de hoje (2 ÷ 2 + 1), e a tela da estatal mostra R$ 3,00.
+
+**A tela é a parte simples:** usar a regra da carteira. **O dinheiro do Tesouro é a parte aberta:** `_imported_dividend` multiplica o provento de cada data pelas ações do governo, que são um número fixo durante a partida. Num desdobramento, esse número deveria mudar junto; como não muda, a receita de antes ou de depois dele sai errada. Consertar só a tela deixaria os dois números da mesma estatal em desacordo.
+
+<a id="f529"></a>
+**F529 — Pesquisa eleitoral com um número só.** Serve N34; condicionado por D19. A pesquisa tem uma margem de erro sorteada. O painel da eleição sorteia o erro do país (`publish`, em `government/panel.py`), e o mapa sorteia outro para cada região (`place_vote`, em `map_panel.py`). A linha do tempo do mapa tira o líder nacional da soma das regiões. Numa disputa apertada, o painel pode dar um líder e o mapa, outro, na mesma pesquisa. O efeito vem da leitura do código e não foi visto em partida.
+
+**Aceite:** em toda pesquisa, a soma das regiões, pesada pelo eleitorado, dá o número nacional do painel.
 
 ---
 
