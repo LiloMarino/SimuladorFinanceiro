@@ -5,7 +5,7 @@
 > **IDs:** `N#` necessidade · `D#` decisão transversal · `F#` feature · `M#` marco.
 > **Sincronização:** criar ou alterar um `N#`/`D#` aqui exige espelhar no `ROADMAP.md` (`upsert-ref`) na mesma mudança.
 >
-> **Última mudança (2026-12-26):** Registrada a D31 (gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima).
+> **Última mudança (2026-12-27):** Registrada a D32 (a nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes).
 
 ---
 
@@ -466,3 +466,18 @@ Um mesmo assunto pode ter um pedaço em cada camada, e cada pedaço fica onde o 
 **Alternativas:** um livro próprio para o banco não tocava nas gestoras, mas copiava cerca de 1.500 linhas. Deixar a separação para a hora das ações faria o banco nascer com uma fundação e uma quebra próprias, refeitas em seguida.
 
 **Consequências:** as tabelas de oferta, emissão, recompra e assembleia passam a apontar para uma tabela-base comum, e a migration leva as partidas salvas. A expansão Empresas parte daqui.
+
+### D32 — A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes
+**Status:** ✅ Decidida
+
+**Decisão:** a nota de crédito de uma empresa da bolsa, de AAA a CCC, vem de dois números que o jogo já tem: a oscilação da ação nos últimos 12 meses e a queda desde o pico do período. Ela se refaz todo mês. Só empresa em CCC pode deixar de pagar uma debênture, com uma chance mensal que cresce na recessão.
+- A empresa fundada por um jogador tem balanço de verdade, e a nota dela sai dele.
+- O calote de uma empresa real é um acontecimento da partida, e o jornal e a docs dizem isso.
+
+**Por quê:**
+- O jogo não guarda lucro nem dívida das empresas da bolsa. O preço da ação já reflete os dois, e ler o risco de crédito por ele é a ideia do modelo de Merton.
+- Com a nota caindo antes, o calote vira uma decisão (vender com perda ou segurar), e não um sorteio que pega o jogador de surpresa.
+
+**Alternativas:** importar os balanços da CVM daria a nota mais fiel, mas pede uma base nova, com lacunas nos anos antigos, para alimentar uma peça só. Uma nota sorteada por empresa ignoraria o que o gráfico mostra.
+
+**Consequências:** uma ação que cai por motivo alheio à dívida também perde nota. O backtest fica sem debênture.
