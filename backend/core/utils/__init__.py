@@ -19,10 +19,6 @@ def required[T](value: T | None) -> T:
     return value
 
 
-def format_percent(rate: float | Decimal) -> str:
-    return f"{rate * 100:.2f}%"
-
-
 def format_percent_compact(rate: Decimal) -> str:
     """Percentual sem zeros à direita: 0,25 vira 25% e 0,005 vira 0,5%."""
     return format_quantity(rate * 100) + "%"

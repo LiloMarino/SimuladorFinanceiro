@@ -127,10 +127,6 @@ class FixedIncomePosition:
             policy,
         )
 
-    def net_redemption_value(self) -> Decimal:
-        """Valor creditado no vencimento, já descontados IOF e IR."""
-        return self.breakdown(self.redemption_date, None).net
-
     def market_value(
         self, today: date, quotes: FixedIncomeQuotes = NO_QUOTES
     ) -> Decimal:

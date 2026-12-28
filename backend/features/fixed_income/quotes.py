@@ -1,7 +1,7 @@
 """As cotações do dia que marcam a renda fixa a mercado."""
 
 from collections.abc import Callable
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -21,17 +21,13 @@ class FixedIncomeQuotes:
     premium: Decimal = Decimal(0)
     dollar: Decimal = Decimal(1)
     # Memória do dia: as curvas do mercado (por indexador e vencimento) e os fatores já
-    # calculados (por título); o dono da cotação a abre (`with_mark_cache`) e a descarta
+    # calculados (por título); o dono da cotação a abre com `marks={}` e a descarta
     # junto com ela, para valer só enquanto o mercado do dia não muda
     marks: dict[tuple, Any] | None = field(default=None, compare=False, repr=False)
     # A marcação do título que um emissor da partida precifica; nulo nos demais títulos
     issuer_mark: Callable[[FixedIncomeAssetDTO, date], Decimal | None] | None = field(
         default=None, compare=False, repr=False
     )
-
-    def with_mark_cache(self) -> "FixedIncomeQuotes":
-        """A mesma cotação com a memória de marcação, para as contas do dia dividirem."""
-        return replace(self, marks={})
 
     def mark_factor(self, asset: FixedIncomeAssetDTO, today: date) -> Decimal:
         """O fator de marcação do título; a curva do mercado e o fator de cada título calculam uma vez por dia."""

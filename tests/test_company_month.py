@@ -54,7 +54,6 @@ from backend.features.companies.supply import (
     Contract,
     break_fine,
     can_supply,
-    monthly_saving,
     price_band,
     settle,
     valid_price,
@@ -461,11 +460,6 @@ def test_the_buyer_pays_the_delivery_with_the_cash_it_has() -> None:
     assert (broke.delivered, broke.buyer_fine) == (0, Decimal(1_000))
     assert broke.buyer_broke
     assert settle(contract, 900, Decimal(-5)).paid == 0
-
-
-def test_contract_saving_against_the_computer() -> None:
-    contract = Contract(units_per_month=500, price=Decimal(10), months_left=6)
-    assert monthly_saving(contract, NORMAL) == Decimal(400)
 
 
 def test_contract_material_comes_first_and_the_rest_from_the_computer() -> None:

@@ -113,8 +113,8 @@ def test_prefixed_live_resumed_and_projected_match(replay_events):
     ]
     _tick_until(resumed, resume_from, resumed.redemption_date)
 
-    assert live.net_redemption_value() == projection.net_amount
-    assert resumed.net_redemption_value() == projection.net_amount
+    assert live.breakdown(live.redemption_date, None).net == projection.net_amount
+    assert resumed.breakdown(resumed.redemption_date, None).net == projection.net_amount
     assert resumed.current_value == live.current_value
     assert projection.redemption_date == date(2021, 3, 15)
 
@@ -406,7 +406,7 @@ def test_cdi_live_rebuilt_and_projected_match_on_constant_series(
     ]
     _tick_until(resumed, resume_from, resumed.redemption_date)
 
-    assert live.net_redemption_value() == projection.net_amount
+    assert live.breakdown(live.redemption_date, None).net == projection.net_amount
     assert resumed.current_value == live.current_value
 
 

@@ -5,7 +5,6 @@ from decimal import Decimal
 
 from backend.core.utils import (
     business_days_between,
-    format_percent,
     is_business_day,
     last_month_turn,
     next_business_day,
@@ -75,11 +74,6 @@ def test_ratio_with_zero_denominator_is_zero():
     assert ratio(Decimal(1), Decimal(4)) == Decimal("0.25")
     assert ratio(Decimal(1), Decimal(0)) == 0
     assert ratio(Decimal(1), Decimal(-2)) == 0
-
-
-def test_format_percent_uses_two_decimals():
-    """Taxa vira percentual com duas casas."""
-    assert format_percent(Decimal("0.1234")) == "12.34%"
 
 
 def test_lazy_dict_loads_each_key_once():

@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from backend.core.copom import is_meeting_day, meeting_days, next_meeting
+from backend.core.copom import meeting_days, next_meeting
 from backend.core.dto.government import SelicRequest
 from backend.features.economy.monetary import (
     AUTONOMOUS_CAP,
@@ -43,8 +43,6 @@ def test_eight_meetings_a_year_on_business_days() -> None:
 def test_next_meeting_crosses_the_year() -> None:
     assert next_meeting(date(2021, 2, 15)) == date(2021, 2, 15)
     assert next_meeting(date(2021, 12, 28)) == meeting_days(2022)[0]
-    assert is_meeting_day(date(2021, 2, 15))
-    assert not is_meeting_day(date(2021, 2, 16))
 
 
 def test_the_floor_opens_below_zero_only_with_negative_ipca() -> None:

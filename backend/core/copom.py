@@ -33,10 +33,6 @@ def next_meeting(day: date) -> date:
     raise AssertionError("o ano seguinte sempre tem reunião")
 
 
-def is_meeting_day(day: date) -> bool:
-    return day in meeting_days(day.year)
-
-
 def to_step(selic: Decimal) -> Decimal:
     """A taxa no passo de 0,25 ponto mais próximo."""
     return (selic / SELIC_STEP).quantize(Decimal(1), ROUND_HALF_UP) * SELIC_STEP

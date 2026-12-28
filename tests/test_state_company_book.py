@@ -226,7 +226,6 @@ def test_without_history_there_are_no_orders_and_no_inflation_effect(
     _found(book)
 
     assert book.orders(date(2022, 6, 1)) == {}
-    assert book.latest_orders() == {}
     assert book.inflation_points(date(2022, 6, 1)) == 0
     assert book.backlog(date(2022, 6, 1)) == 0
 
@@ -241,7 +240,6 @@ def test_the_orders_of_a_day_are_the_last_month_start_that_arrived(
     assert book.orders(date(2022, 5, 31)) == {}
     assert book.orders(date(2022, 6, 20)) == june
     assert book.orders(date(2022, 7, 1)) == july
-    assert book.latest_orders() == july
 
 
 def test_the_held_price_lowers_the_ipca_and_the_release_returns_the_backlog(

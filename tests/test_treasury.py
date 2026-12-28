@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import threading
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import ROUND_DOWN, Decimal
 from typing import cast
@@ -1210,7 +1210,7 @@ def test_the_mark_cache_gives_the_same_factor_and_calculates_once(
         return original(asset_, day, premium, curve)
 
     monkeypatch.setattr("backend.features.fixed_income.quotes.mark_factor", counting)
-    cached = QUOTES.with_mark_cache()
+    cached = replace(QUOTES, marks={})
 
     first = cached.mark_factor(asset, today)
     second = cached.mark_factor(asset, today)
@@ -1245,7 +1245,7 @@ def test_titles_of_the_same_index_and_maturity_share_the_market_curve(
         return original(*args)  # type: ignore[arg-type]
 
     monkeypatch.setattr(treasury, "rate_on", counting)
-    cached = QUOTES.with_mark_cache()
+    cached = replace(QUOTES, marks={})
 
     assert cached.mark_factor(cheap, today) == treasury.mark_factor(
         cheap, today, PREMIUM

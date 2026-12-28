@@ -804,10 +804,6 @@ class StateCompanyBook:
         """As ordens de cada vigência, por mês de início."""
         return self._history()
 
-    def latest_orders(self) -> Mapping[str, StateOrder]:
-        """As ordens da vigência mais recente, mesmo a que só começa no mês seguinte."""
-        return self.orders(date.max)
-
     def _levered(
         self, orders: Mapping[str, StateOrder]
     ) -> list[tuple[StateLever, StateControl]]:

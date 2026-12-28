@@ -14,7 +14,6 @@ from backend.core.money import CENT
 from backend.features.companies.market import (
     Economy,
     average_price,
-    computer_supply_price,
 )
 from backend.features.companies.rules import (
     BREAK_FINE,
@@ -109,10 +108,3 @@ def break_fine(contract: Contract) -> Decimal:
     """A multa de quem rompe: 20% de tudo o que falta entregar, pelo preço do contrato."""
     owed = contract.units_per_month * contract.months_left * contract.price
     return (owed * BREAK_FINE).quantize(CENT)
-
-
-def monthly_saving(contract: Contract, economy: Economy) -> Decimal:
-    """Quanto o comprador economiza por mês contra o fornecedor do computador; negativo
-    quando o contrato sai mais caro."""
-    unit = computer_supply_price(economy) - contract.price
-    return (unit * contract.units_per_month).quantize(CENT)

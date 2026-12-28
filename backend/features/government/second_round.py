@@ -183,10 +183,6 @@ def winner(totals: Mapping[int, Decimal], first_round: Mapping[int, Decimal]) ->
     return min(totals, key=lambda f: (-totals[f], -first_round.get(f, ZERO), f))
 
 
-def totals(vote: voters.Vote, finalists: tuple[int, int]) -> dict[int, Decimal]:
-    return {f: vote.total.get(f, ZERO) for f in finalists}
-
-
 def radar_distance(
     a: Mapping[VoterValue, Decimal], b: Mapping[VoterValue, Decimal]
 ) -> Decimal:

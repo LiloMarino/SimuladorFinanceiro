@@ -63,14 +63,6 @@ class FixedIncomeFactory:
         }
     )
 
-    @classmethod
-    def available_types(cls):
-        return list(cls._registry.keys())
-
-    @classmethod
-    def get_factory(cls, asset_type: FixedIncomeType) -> AbstractFixedIncomeFactory:
-        return cls._registry[asset_type]
-
     @staticmethod
     def month_rng(random_seed: int, month: date) -> random.Random:
         """O gerador das ofertas do mês: sai da semente da partida e do mês, então a mesma semente dá as mesmas ofertas."""
