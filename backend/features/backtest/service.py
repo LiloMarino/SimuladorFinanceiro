@@ -46,18 +46,17 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
     sem as partes da sala: os participantes são bots criados só para ele, e a sala,
     as cores dela e as últimas regras ficam como estão.
     """
-    if SimulationManager.engine_busy():
-        raise ConflictError(
-            "Já há uma partida, um backtest ou uma rodada de futuros em andamento: espere ela acabar."
-        )
-    participants = backtest_config.resolve(config)
-    settings = backtest_config.settings_of(config)
-    ensure_indicator_coverage(settings.start_date)
+    with SimulationManager.starting():
+        participants = backtest_config.resolve(config)
+        settings = backtest_config.settings_of(config)
+        ensure_indicator_coverage(settings.start_date)
 
-    simulation_id = repository.simulation.create_simulation(settings, is_backtest=True)
-    progress = prepare(simulation_id, settings, participants)
-    status = progress.status()
-    simulation_controller.start()
+        simulation_id = repository.simulation.create_simulation(
+            settings, is_backtest=True
+        )
+        progress = prepare(simulation_id, settings, participants)
+        status = progress.status()
+        simulation_controller.start()
     notify("backtest_started", status.to_json())
     return status
 

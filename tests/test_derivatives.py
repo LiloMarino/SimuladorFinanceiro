@@ -154,6 +154,7 @@ class Match:
         EventManager.flush()
         summary = repository.simulation.get_simulation(self.sim.settings.id)
         assert summary is not None
+        SimulationManager.clear_simulation()
         SimulationLoader.load(summary)
         return SimulationManager.get_active_simulation()
 

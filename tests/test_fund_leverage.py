@@ -435,6 +435,7 @@ def test_resuming_the_match_keeps_the_type_the_operations_and_the_costs(
     costs = match.fund().terms.month_leverage_costs
     summary = required(repository.simulation.get_simulation(match.sim.settings.id))
 
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
 
     resumed = Match(

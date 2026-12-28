@@ -263,6 +263,7 @@ def test_the_stress_test_comes_when_the_recession_ends_even_after_reopening(
     EventManager.flush()
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
     resumed = SimulationManager.get_active_simulation()
 

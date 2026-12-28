@@ -110,6 +110,7 @@ def empty_match(
     )
     summary = repository.simulation.get_simulation(simulation_id)
     assert summary is not None
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
     sim = SimulationManager.get_active_simulation()
     assert (sim._funds is not None) == sim.settings.funds_enabled
@@ -252,6 +253,7 @@ def test_resumed_match_rebuilds_the_fund_from_the_saved_rows(match, started):  #
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
 
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
 
     resumed = SimulationManager.get_active_simulation()
@@ -297,6 +299,7 @@ def test_resumed_match_keeps_the_merged_quota_in_the_catalog(started):  # noqa: 
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
 
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
 
     resumed = SimulationManager.get_active_simulation()
@@ -496,6 +499,7 @@ def test_resumed_offer_keeps_counting_its_sessions(match, started):  # noqa: F81
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
 
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
 
     resumed = SimulationManager.get_active_simulation()
@@ -700,6 +704,7 @@ def test_resumed_match_reloads_the_nav_window(match, started):  # noqa: F811
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
 
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
 
     resumed = SimulationManager.get_active_simulation()
@@ -759,6 +764,7 @@ def test_the_match_pool_follows_the_contributions_and_survives_the_resume(
 
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
     resumed = SimulationManager.get_active_simulation()
     assert resumed._funds is not None
@@ -773,6 +779,7 @@ def test_with_the_rule_off_the_match_has_no_pool(started):  # noqa: F811
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
     off = summary.model_copy(update={"fund_investor_pool_enabled": False})
+    SimulationManager.clear_simulation()
     SimulationLoader.load(off)
 
     resumed = SimulationManager.get_active_simulation()

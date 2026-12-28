@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from collections.abc import Generator
+from contextlib import contextmanager
 from threading import Lock
 from typing import TYPE_CHECKING, ClassVar
 from uuid import UUID
 
 from backend.core.dto.player import PlayerDTO
 from backend.core.exceptions import NoActiveSimulationError
-from backend.core.exceptions.http_exceptions import NotFoundError
+from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation import Simulation
@@ -34,6 +36,7 @@ class SimulationManager:
     _simulation_id: int | None = None
     _backtest = False
     _reserved = False
+    _starting = False
     # user_id -> player_id das pessoas da partida em `_simulation_id`
     _players: ClassVar[dict[int, int]] = {}
     # client_id do bot -> jogador dele: o bot não tem usuário
@@ -82,6 +85,27 @@ class SimulationManager:
         return cls._active_simulation is not None or cls._reserved
 
     @classmethod
+    @contextmanager
+    def starting(cls) -> Generator[None]:
+        """
+        O começo de uma partida ou de um backtest, da conferência ao loop rodando: um por
+        vez e só com o motor livre. O começo que falha no meio devolve o motor livre.
+        """
+        with cls._lock:
+            if cls._starting or cls.engine_busy():
+                raise ConflictError(
+                    "Já há uma partida, um backtest ou uma rodada de futuros em andamento: espere ela acabar."
+                )
+            cls._starting = True
+        try:
+            yield
+        except Exception:
+            cls.clear_simulation()
+            raise
+        finally:
+            cls._starting = False
+
+    @classmethod
     def is_engine_reserved(cls) -> bool:
         """A rodada de muitos futuros tem o motor, mesmo entre um futuro e o seguinte."""
         return cls._reserved
@@ -90,7 +114,7 @@ class SimulationManager:
     def reserve_engine(cls) -> bool:
         """Reserva o motor para a rodada; falso se ele já está ocupado ou reservado."""
         with cls._lock:
-            if cls._active_simulation is not None or cls._reserved:
+            if cls._starting or cls.engine_busy():
                 return False
             cls._reserved = True
             return True

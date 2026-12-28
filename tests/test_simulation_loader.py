@@ -14,8 +14,10 @@ from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.player import PlayerDTO, RoomPlayerDTO
+from backend.core.dto.simulation import SimulationSettingsDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import CashflowEventType, EquityEventType
+from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
@@ -180,3 +182,65 @@ def test_loading_a_saved_match_restores_the_assistance_rules(started):
     assert not settings.show_equivalent_rate
     assert settings.show_maturity_projection
     assert not SimulationManager.get_active_simulation().settings.show_equivalent_rate
+
+
+def new_match(name: str = "Partida") -> SimulationSettingsDTO:
+    return simulation_settings().model_copy(
+        update={
+            "name": name,
+            "start_date": START,
+            "end_date": date(2004, 12, 31),
+            "starting_cash": CASH,
+        }
+    )
+
+
+def test_a_match_does_not_start_over_another(started):
+    UserManager.player_auth(new_user("Ana").client_id)
+    running = SimulationLoader.create(new_match())
+    summary = repository.simulation.get_simulation(running.id)
+    assert summary is not None
+
+    with pytest.raises(ConflictError, match="em andamento"):
+        SimulationLoader.create(new_match())
+    with pytest.raises(ConflictError, match="em andamento"):
+        SimulationLoader.load(summary)
+
+    assert SimulationManager.get_active_simulation_id() == running.id
+    assert started == ["start", "simulation_started"]
+
+
+def test_two_starts_at_once_leave_only_the_first(started):
+    UserManager.player_auth(new_user("Ana").client_id)
+
+    with (
+        SimulationManager.starting(),
+        pytest.raises(ConflictError, match="em andamento"),
+    ):
+        SimulationLoader.create(new_match())
+
+    assert started == []
+
+
+def test_a_start_that_fails_leaves_no_match_behind(started, monkeypatch):
+    UserManager.player_auth(new_user("Ana").client_id)
+    saved = len(repository.simulation.list_simulations())
+
+    def broken(*_args: object) -> None:
+        raise RuntimeError("banco fora")
+
+    with monkeypatch.context() as failing:
+        failing.setattr(simulation_loader.preparation, "record", broken)
+        with pytest.raises(RuntimeError, match="banco fora"):
+            SimulationLoader.create(new_match())
+    assert len(repository.simulation.list_simulations()) == saved
+
+    # A falha depois de a partida estar registrada também solta o motor
+    with monkeypatch.context() as failing:
+        failing.setattr(simulation_loader.candle_game, "abort", broken)
+        with pytest.raises(RuntimeError, match="banco fora"):
+            SimulationLoader.create(new_match())
+    assert not SimulationManager.has_active_simulation()
+
+    SimulationLoader.create(new_match("Outra partida"))
+    assert started == ["start", "simulation_started"]

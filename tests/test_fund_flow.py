@@ -381,6 +381,7 @@ def test_saved_fund_resumes_with_the_maker_state_and_the_pending_fees(flow, star
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
 
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
 
     resumed = SimulationManager.get_active_simulation()
@@ -801,6 +802,7 @@ def resumed_page(sim: Simulation, viewer: PlayerDTO, fund_id: int):
     """Grava a partida como está, retoma e devolve a página da gestora na partida retomada."""
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
     return open_page(SimulationManager.get_active_simulation(), viewer, fund_id)
 
@@ -1128,6 +1130,7 @@ def resume(sim: Simulation) -> Simulation:
     """Recarrega a partida salva, como a retomada faz."""
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
+    SimulationManager.clear_simulation()
     SimulationLoader.load(summary)
     return SimulationManager.get_active_simulation()
 
