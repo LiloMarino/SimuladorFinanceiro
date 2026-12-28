@@ -367,7 +367,7 @@ def statement(page: Page) -> None:
     forge_statement(page)
     sidebar(page, "Extrato").click()
     page.get_by_role("heading", name="Extrato").first.wait_for()
-    expect(page.get_by_text("corte forçado").first).to_be_visible()
+    expect(page.get_by_text("Corte forçado").first).to_be_visible()
     expect(page.get_by_role("cell", name="PETRA275 de PETR4")).to_be_visible()
     expect(page.get_by_role("cell", name="WINZ26")).to_be_visible()
     page.wait_for_load_state("networkidle")
@@ -4792,14 +4792,14 @@ def fixed_income_house_cdb(page: Page) -> None:
     """Renda fixa do Bancário no primeiro mês: as três linhas "CDB da casa" (1, 2 e 3 anos) com a etiqueta "da sua profissão"."""
     fixed_income_with_profession(page, "BANKER")
     expect(page.get_by_text("CDB da casa", exact=False)).to_have_count(3)
-    expect(page.get_by_text("da sua profissão")).to_have_count(3)
+    expect(page.get_by_text("Da sua profissão")).to_have_count(3)
 
 
 def fixed_income_without_house_cdb(page: Page) -> None:
     """Renda fixa de um CLT no primeiro mês: nenhuma linha "CDB da casa" e nenhuma etiqueta "da sua profissão"."""
     fixed_income_with_profession(page, "CLT")
     expect(page.get_by_text("CDB da casa", exact=False)).to_have_count(0)
-    expect(page.get_by_text("da sua profissão")).to_have_count(0)
+    expect(page.get_by_text("Da sua profissão")).to_have_count(0)
 
 
 def page_with_profession(
@@ -5615,10 +5615,17 @@ def bot_batch_score_draw(page: Page) -> None:
 
 def lobby_with_bots(page: Page) -> None:
     """Lobby com bots sorteados de qualquer estratégia: a linha de cada um mostra o nome e a estratégia."""
-    bots = re.compile(r"\d+ bots")
     open_lobby(page)
+    add_lobby_bots(page)
+
+
+def add_lobby_bots(page: Page) -> None:
+    """Na sala já aberta, adiciona 5 bots em lote, sorteados de qualquer estratégia, se a sala ainda não tem bot."""
+    bots = re.compile(r"\d+ bots")
     if page.get_by_text(bots).count() == 0:
-        dialog = open_bot_dialog(page)
+        page.get_by_role("button", name="Adicionar bot").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("radiogroup", name="Estratégia").wait_for()
         dialog.get_by_role("tab", name="Em lote").click()
         dialog.get_by_role("radio", name=re.compile("Sortear para cada bot")).click()
         dialog.locator("#bot-quantity").fill("5")
@@ -6639,9 +6646,12 @@ def bank_match(page: Page) -> int:
     else:
         page.goto("/lobby")
         page.get_by_role("button", name="Minha preparação").wait_for()
+        # Os bots da sala são os que fundam os bancos de bot: entram antes da partida
+        add_lobby_bots(page)
         rules = api_json(page, "/api/simulation/settings")["simulation"] | {
             "game_type": "CLASSIC",
             "bank_enabled": True,
+            "bot_banks": 3,
             "funds_enabled": False,
             "government_enabled": False,
             "life_enabled": False,
@@ -6706,7 +6716,7 @@ def run_until(page: Page, day: str) -> None:
 
 
 def bank_panel(page: Page, tab: str, ready: str) -> None:
-    """O painel do banco do host na aba `tab`."""
+    """A página do banco do host na aba `tab`."""
     page.goto(f"/banks/{bank_match(page)}?tab={tab}")
     page.get_by_text(ready).first.wait_for()
     page.wait_for_load_state("networkidle")
@@ -6714,13 +6724,54 @@ def bank_panel(page: Page, tab: str, ready: str) -> None:
 
 
 def bank_overview(page: Page) -> None:
-    """A visão geral do banco: os números de hoje, o balanço e o que segura o crédito."""
-    bank_panel(page, "overview", "O que segura o crédito hoje")
+    """A aba Suas ações: o que há para decidir e para onde foi o dinheiro do banco."""
+    bank_panel(page, "actions", "Para onde foi o dinheiro")
 
 
 def bank_credit(page: Page) -> None:
     """A aba de crédito: as divisões por nota e por linha e a tabela do que foi emprestado."""
     bank_panel(page, "credit", "Salvar crédito")
+
+
+def bank_list(page: Page) -> None:
+    """A lista de bancos da sala, com o banco do jogador em cima, e o ranking de crédito."""
+    bank_match(page)
+    page.goto("/banks")
+    page.locator('[data-slot="card-title"]', has_text="Seu banco").wait_for()
+    page.get_by_text("Ranking de crédito").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def bank_capture(page: Page) -> None:
+    """A aba de captação: os títulos do banco com a taxa e o volume mensal."""
+    bank_panel(page, "capture", "Salvar captação")
+
+
+def bank_result(page: Page) -> None:
+    """A aba de resultado: o mês até agora e o lucro de cada mês."""
+    bank_panel(page, "result", "Lucro do mês")
+
+
+def bank_shares(page: Page) -> None:
+    """A aba de acionistas: o preço da ação do banco e quem são os donos."""
+    bank_panel(page, "holders", "Preço da ação")
+
+
+def player_credit_offers(page: Page) -> None:
+    """A tela de Crédito numa sala com bancos: a linha "Onde pegar" com a melhor oferta escolhida."""
+    bank_match(page)
+    page.goto("/credit")
+    page.get_by_role("button", name="comparar").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def player_credit_offers_open(page: Page) -> None:
+    """A lista de ofertas aberta: o crédito comum e o de cada banco, com o motivo de quem recusa."""
+    player_credit_offers(page)
+    page.get_by_role("button", name="comparar").click()
+    page.get_by_role("radiogroup").wait_for()
 
 
 STATES: dict[str, Callable[[Page], None]] = {
@@ -6961,4 +7012,10 @@ STATES: dict[str, Callable[[Page], None]] = {
     "derivativos/carteira": portfolio_derivatives,
     "banco-visao": bank_overview,
     "banco-credito": bank_credit,
+    "banco-lista": bank_list,
+    "banco-captacao": bank_capture,
+    "banco-resultado": bank_result,
+    "banco-acoes": bank_shares,
+    "credito-ofertas-bancos": player_credit_offers,
+    "credito-ofertas-abertas": player_credit_offers_open,
 }
