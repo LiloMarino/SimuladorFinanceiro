@@ -1665,6 +1665,7 @@ class NewsStocks(Base):
         ForeignKeyConstraint(
             ["stock_id"],
             ["stocks.id"],
+            ondelete="CASCADE",
             onupdate="CASCADE",
             name="news_stocks_stock_id_fkey",
         ),
@@ -2477,6 +2478,7 @@ class FundAssemblyTerms(Base):
         ForeignKeyConstraint(
             ["simulation_id", "partner_fund_id"],
             ["funds.simulation_id", "funds.id"],
+            ondelete="CASCADE",
             onupdate="CASCADE",
             name="fund_assembly_terms_partner_fund_fkey",
         ),

@@ -38,6 +38,7 @@ from backend.core.enum import (
     StrategyOrderStatus,
 )
 from backend.core.models.models import (
+    Base,
     ChartDrawings,
     EventCashflow,
     EventCredit,
@@ -552,3 +553,31 @@ def test_a_citation_of_a_missing_stock_is_refused(
     with Session(database) as session, pytest.raises(IntegrityError, match=constraint):
         session.add(build(world))
         session.commit()
+
+
+def test_deleting_a_match_does_not_depend_on_the_order_of_the_cascades():
+    """O Postgres apaga a partida em camadas e confere o vínculo sem cascata na camada
+    seguinte à da linha apontada: quem aponta precisa sair até a mesma camada dela."""
+    tables = Base.metadata.tables.values()
+    layers = {"simulations": 0}
+    pending = ["simulations"]
+    while pending:
+        parent = pending.pop(0)
+        for table in tables:
+            if table.name not in layers and any(
+                key.ondelete == "CASCADE" and key.referred_table.name == parent
+                for key in table.foreign_key_constraints
+            ):
+                layers[table.name] = layers[parent] + 1
+                pending.append(table.name)
+
+    late = [
+        key.name
+        for table in tables
+        for key in table.foreign_key_constraints
+        if key.referred_table.name in layers
+        and key.ondelete not in ("CASCADE", "SET NULL")
+        and layers.get(table.name, len(tables)) > layers[key.referred_table.name]
+    ]
+
+    assert late == []

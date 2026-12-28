@@ -36,6 +36,7 @@ Suas partidas salvas e o `config.toml` continuam valendo.
 - Corrigido o período das votações anteriores, que misturava dois formatos de data
 - Corrigido o aviso do que segura o crédito do banco, que culpava a procura por qualquer sobra
 - Corrigidos a lista da Renda fixa, as dicas dos gráficos, o captado por título e o aviso de ticker repetido
+- Corrigida a exclusão de partida salva, que podia falhar conforme a ordem em que o banco apagava as manchetes
 
 ## 5.3.0 Jogo pela internet (26/12/2026)
 
