@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
+from functools import partial
 from itertools import count
 from typing import TYPE_CHECKING
 from uuid import UUID
@@ -18,6 +19,7 @@ from uuid import UUID
 from backend.core import repository
 from backend.core.copom import SELIC_STEP, meeting_days, next_meeting, to_step
 from backend.core.dates import MONTH_NAMES, short_date
+from backend.core.decorators.transactional_method import on_rollback, unit_of_work
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.events.government import GovernmentEventDTO
 from backend.core.dto.government import (
@@ -272,7 +274,7 @@ class GovernmentBook:
             self.spending_on,
             self.works_on,
             self._economy,
-            self.state.selic_board,
+            lambda: self.state.selic_board,
             # O livro das estatais nasce depois da economia; as contas o leem já pronto
             StateFeed(
                 dividends_on=lambda day: (
@@ -4348,9 +4350,7 @@ class GovernmentBook:
                 ),
             )
             if approved:
-                self._timeline = PolicyTimeline(self.state.measures.values())
-                self._spending = SpendingTimeline(self.state.measures.values())
-                self._economy.update(self.state.measures.values())
+                self._read_measures()
             self._notice(
                 GovernmentNoticeKind.MEASURE_VOTED,
                 self._people.get(measure.proposer_id)
@@ -5482,10 +5482,31 @@ class GovernmentBook:
             payload=payload,
             event_date=day,
         )
-        repository.government.insert(event)
-        apply(self.state, event)
+        with unit_of_work():
+            repository.government.insert(event)
+            # O `apply` que falha deixa o estado pela metade: a memória volta com o banco
+            on_rollback(partial(self._restore_state, self.state.today))
+            apply(self.state, event)
         if self._on_change is not None and not self._ticking:
             self._on_change()
+
+    def _restore_state(self, day: date | None) -> None:
+        """
+        Refaz o estado pelos eventos que o banco guarda, como ao abrir a partida. Cada
+        evento desfeito chama uma vez, porque um savepoint e a unidade em volta dele
+        voltam a pontos diferentes, e o dia que fica é o mais antigo entre as chamadas.
+        """
+        today = self.state.today
+        self.state = replay(repository.government.get_events(self._settings.id))
+        if day is not None and today is not None:
+            self.state.advance(min(day, today))
+        self._read_measures()
+
+    def _read_measures(self) -> None:
+        """Refaz o que o livro deriva das medidas do estado: a política, o gasto e os efeitos deles."""
+        self._timeline = PolicyTimeline(self.state.measures.values())
+        self._spending = SpendingTimeline(self.state.measures.values())
+        self._economy.update(self.state.measures.values())
 
     def _notice(
         self,

@@ -641,7 +641,7 @@ def away_from_the_rule(day: date, points: float) -> SelicDecision:
 def board_economy(indicators):
     indicators(IndicatorSeries.SELIC, daily_series(START, date(2026, 12, 31), "0.05"))
     board = SelicBoard()
-    economy = EconomyLayer(1, START, SteadyPressure(), monetary=board)
+    economy = EconomyLayer(1, START, SteadyPressure(), monetary=lambda: board)
     return economy, board
 
 

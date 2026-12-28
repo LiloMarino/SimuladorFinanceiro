@@ -87,15 +87,15 @@ class LinkedEconomy:
         spending_on: SpendingOn,
         works_on: SpendingOn,
         spending: SpendingEconomy,
-        monetary: Monetary,
+        monetary: Callable[[], Monetary],
         state_feed: StateFeed = NO_STATE_FEED,
         intensity: Decimal = Decimal(1),
     ):
         """
         `state_feed` é o que as estatais dão ao orçamento e às ligações em cada mês.
         `works_on` é o gasto a mais com obras no dia: as obras têm efeito próprio no
-        crescimento e ficam fora do impulso. `monetary` traz a SELIC das reuniões do
-        governo e a credibilidade, que pesam só na partida; a base é a história.
+        crescimento e ficam fora do impulso. `monetary` devolve a SELIC das reuniões do
+        governo e a credibilidade em vigor, que pesam só na partida; a base é a história.
         `intensity` multiplica o efeito de cada medida do governo (primário escolhido,
         impostos e estatais) antes de entrar nas ligações; a reação da economia e o
         orçamento em reais ficam como são.
@@ -187,7 +187,7 @@ class LinkedEconomy:
         real_rate_gap = country.aim.real_rate - country.base_aim.real_rate
         gaps = [m.real_rate_gap for m in self._links[-(LAG_MONTHS - 1) :]]
         rate_points = rate_inflation_points(
-            [*gaps, real_rate_gap], self._monetary.credibility_on(month_end)
+            [*gaps, real_rate_gap], self._monetary().credibility_on(month_end)
         )
         # Cada imposto do país pesa pela alíquota em vigor contra a padrão; o consumo repassa
         # aos preços pela mudança em 12 meses
@@ -253,7 +253,7 @@ class LinkedEconomy:
         return self.links_on(day).payroll_jobs
 
     def _credibility_premium_on(self, day: date) -> Decimal:
-        return credibility_premium(self._monetary.credibility_on(day))
+        return credibility_premium(self._monetary().credibility_on(day))
 
     def _cycle_on(self, day: date) -> Cycle:
         link = self.links_on(day)

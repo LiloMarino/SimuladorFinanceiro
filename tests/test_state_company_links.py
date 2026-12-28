@@ -82,7 +82,7 @@ def _economy(feed: StateFeed = NO_STATE_FEED) -> LinkedEconomy:
         base_spending_on,
         lambda _day: D(0),
         SpendingEconomy(),
-        SelicBoard(),
+        SelicBoard,
         feed,
     )
 

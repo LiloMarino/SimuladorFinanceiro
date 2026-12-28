@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
+from contextlib import nullcontext
+from copy import deepcopy
 from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
+from sqlalchemy import Engine
 
 from backend.core import repository
+from backend.core.decorators.transactional_method import savepoint, unit_of_work
 from backend.core.dto.events.government import GovernmentEventDTO
 from backend.core.dto.government import MapPollDTO, MapPollPlaceDTO, PollEntryDTO
 from backend.core.dto.player import PlayerDTO
@@ -30,6 +35,7 @@ from backend.core.enum import (
     PauseReason,
     PlayerKind,
     Region,
+    SelicControl,
     TimelinePointKind,
     TimelineYearStatus,
     VicePhase,
@@ -50,11 +56,13 @@ from backend.features.government import (
     caretaker,
     congress,
     election,
+    government_book,
     house,
     presidency,
     promises,
     voters,
 )
+from backend.features.government import state as government_state
 from backend.features.government.calendar import election_cycle
 from backend.features.government.campaign_panel import build_campaign, build_history
 from backend.features.government.capital import party_capital
@@ -63,7 +71,7 @@ from backend.features.government.government_book import GovernmentBook
 from backend.features.government.map_panel import build_map
 from backend.features.government.map_timeline import _poll_leaders, build_timeline
 from backend.features.government.panel import build_panel
-from backend.features.government.state import Party, Term, replay
+from backend.features.government.state import GovernmentState, Party, Term, replay
 from backend.features.notifications.news import Headline
 from backend.features.tax_policy import LossPool
 from tests.conftest import SetIndicator
@@ -112,6 +120,7 @@ def stored(
 ) -> list[GovernmentEventDTO]:
     """O repositório em memória: o que o livro grava é o que a retomada devolve, e as séries econômicas vêm vazias."""
     events: list[GovernmentEventDTO] = []
+    monkeypatch.setattr(government_book, "unit_of_work", nullcontext)
     monkeypatch.setattr(repository.government, "insert", events.append)
     monkeypatch.setattr(
         repository.government, "get_events", lambda _simulation_id: list(events)
@@ -160,9 +169,11 @@ def office() -> list[int]:
     return []
 
 
-def new_book(engine, office, headlines, on_change=None) -> GovernmentBook:
+def new_book(
+    engine, office, headlines, on_change=None, rules: SimulationDTO | None = None
+) -> GovernmentBook:
     return GovernmentBook(
-        settings(),
+        rules or settings(),
         engine,
         lambda user, _day: office.append(user.id),
         lambda *_: Decimal(0),
@@ -199,10 +210,11 @@ def found(
     color: str,
     amount="8000",
     flags: list[VoterValue] = FLAGS,
+    day: date = CAMPAIGN_OPEN,
 ):
     book.found_party(
         user,
-        CAMPAIGN_OPEN,
+        day,
         name=f"Partido {abbr}",
         abbr=abbr,
         color=color,
@@ -2565,3 +2577,119 @@ def test_the_timeline_calls_a_technical_tie_up_to_two_margins(first, leaders):
     )
 
     assert _poll_leaders(poll, 3) == leaders
+
+
+@pytest.fixture
+def saved_rules(database: Engine) -> SimulationDTO:
+    """Uma partida gravada no banco, com a Selic nas mãos do governo."""
+    rules = settings().model_copy(update={"selic_control": SelicControl.GOVERNMENT})
+    return rules.model_copy(
+        update={"id": repository.simulation.create_simulation(rules)}
+    )
+
+
+@pytest.fixture
+def open_saved_book(
+    saved_rules,
+    engine,
+    notices,
+    captured_events,
+    indicators: SetIndicator,
+    office,
+    headlines,
+) -> Callable[[], GovernmentBook]:
+    """O livro sobre o repositório real: cada chamada abre a partida pelo que está no banco."""
+    return lambda: new_book(engine, office, headlines, rules=saved_rules)
+
+
+def state_facts(state: GovernmentState) -> dict[str, object]:
+    """
+    O estado como valores comparáveis, com as decisões do Copom no lugar do quadro delas.
+    A cópia vai ao próprio dia, porque o partido recém-criado só ganha a data do apoio
+    no avanço seguinte.
+    """
+    settled = deepcopy(state)
+    settled.advance(required(settled.today))
+    return {**vars(settled), "selic_board": settled.selic_board.decisions()}
+
+
+def fail_after(monkeypatch: pytest.MonkeyPatch, handler: str, failing: str) -> None:
+    """O `apply` do evento cujo payload tem `failing` estoura depois de mudar o estado."""
+    original = getattr(government_state, handler)
+
+    def broken(*args) -> None:
+        original(*args)
+        if failing in args[-1].values():
+            raise RuntimeError("falha de propósito")
+
+    monkeypatch.setattr(government_state, handler, broken)
+
+
+def recorded(rules: SimulationDTO) -> list[GovernmentEventType]:
+    return [e.event_type for e in repository.government.get_events(rules.id)]
+
+
+def test_an_action_that_fails_while_applied_leaves_no_event_and_no_memory(
+    open_saved_book, saved_rules, monkeypatch: pytest.MonkeyPatch
+):
+    book = open_saved_book()
+    found(book, ALICE, "AAA", RED)
+    events, state = recorded(saved_rules), state_facts(book.state)
+
+    with monkeypatch.context() as patch:
+        fail_after(patch, "_apply_party_founded", "BBB")
+        with pytest.raises(RuntimeError):
+            found(book, BOB, "BBB", BLUE)
+
+    assert recorded(saved_rules) == events
+    assert state_facts(book.state) == state
+    assert state_facts(open_saved_book().state) == state
+
+    found(book, BOB, "BBB", BLUE)
+
+    assert party_of(book, BOB).abbr == "BBB"
+    assert state_facts(open_saved_book().state) == state_facts(book.state)
+
+
+def test_a_unit_that_falls_after_a_failed_savepoint_leaves_no_memory(
+    open_saved_book, saved_rules, monkeypatch: pytest.MonkeyPatch
+):
+    book = open_saved_book()
+    found(book, CARLA, "CCC", GREEN)
+    events, state = recorded(saved_rules), state_facts(book.state)
+    fail_after(monkeypatch, "_apply_party_founded", "BBB")
+    second_day = CAMPAIGN_OPEN + timedelta(days=1)
+    third_day = CAMPAIGN_OPEN + timedelta(days=2)
+
+    with pytest.raises(RuntimeError, match="a unidade cai"), unit_of_work():
+        found(book, ALICE, "AAA", RED, day=second_day)
+        with pytest.raises(RuntimeError), savepoint():
+            found(book, BOB, "BBB", BLUE, day=third_day)
+
+        assert party_of(book, ALICE).abbr == "AAA"
+        assert book.state.party_of(BOB.id) is None
+        assert book.state.today == second_day
+        raise RuntimeError("a unidade cai")
+
+    assert recorded(saved_rules) == events
+    assert state_facts(book.state) == state
+    assert state_facts(open_saved_book().state) == state
+
+
+def test_the_economy_reads_the_state_rebuilt_after_a_failed_decision(
+    open_saved_book, saved_rules, monkeypatch: pytest.MonkeyPatch
+):
+    book = open_saved_book()
+    tomorrow = CAMPAIGN_OPEN + timedelta(days=1)
+
+    with monkeypatch.context() as patch:
+        fail_after(patch, "_apply_selic_decided", "0.1375")
+        with pytest.raises(RuntimeError):
+            book.force_selic(CAMPAIGN_OPEN, Decimal("0.1375"))
+
+    assert recorded(saved_rules) == []
+    assert book.linked().layer.reacts(tomorrow)
+
+    book.force_selic(CAMPAIGN_OPEN, Decimal("0.1400"))
+
+    assert not book.linked().layer.reacts(tomorrow)

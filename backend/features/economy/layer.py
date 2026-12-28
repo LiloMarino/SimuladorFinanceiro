@@ -179,13 +179,13 @@ class EconomyLayer:
         start: date,
         spending: Pressure,
         links: Links | None = None,
-        monetary: Monetary | None = None,
+        monetary: Callable[[], Monetary] | None = None,
     ):
         self._simulation_id = simulation_id
         self._start = start
         self._spending = spending
         self._links: Links = links or NoLinks()
-        self._monetary: Monetary = monetary or AutonomousBank()
+        self._monetary: Callable[[], Monetary] = monetary or AutonomousBank
         # Memória por dia. Quem lê sem a trava vê o dict antigo ou o novo: o refresh troca o
         # dict inteiro e cada dia entra numa escrita só, que é atômica
         self._spending_points: dict[date, float] = {}
@@ -271,7 +271,7 @@ class EconomyLayer:
             for d in (
                 self._spending.first_day(),
                 self._links.first_day(),
-                self._monetary.first_day(),
+                self._monetary().first_day(),
             )
             if d is not None
         ]
@@ -319,13 +319,13 @@ class EconomyLayer:
 
     def reacts(self, day: date) -> bool:
         """A SELIC do dia é a do Banco Central autônomo: nenhuma reunião do governo vale ainda."""
-        return self._monetary.selic_on(day) is None
+        return self._monetary().selic_on(day) is None
 
     def selic_points(self, day: date) -> float:
         """Pontos de SELIC acima da série guardada no dia."""
         selic = self._selic_points.get(day)
         if selic is None:
-            decided = self._monetary.selic_on(day)
+            decided = self._monetary().selic_on(day)
             if decided is None:
                 selic = self.autonomous_points(day)
             else:
@@ -370,7 +370,7 @@ class EconomyLayer:
 
     def surprise_points(self, day: date) -> float:
         """O afastamento da última reunião antes do dia: o que o mercado já espera do próximo; antes da primeira vale 0."""
-        last = self._monetary.last_before(day)
+        last = self._monetary().last_before(day)
         return 0.0 if last is None else self._gap(last)
 
     def expected_selic_points(self, day: date) -> float:

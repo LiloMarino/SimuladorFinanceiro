@@ -110,6 +110,7 @@ def economy(
     intensity: GovernmentIntensity = GovernmentIntensity.REAL,
 ) -> LinkedEconomy:
     spending = SpendingEconomy(intensity=float(intensity.factor))
+    board = monetary or SelicBoard()
     linked = LinkedEconomy(
         SIMULATION,
         START,
@@ -119,7 +120,7 @@ def economy(
         lambda day: base_spending_on(day) + extra_spending(day),
         lambda _day: Decimal(0),
         spending,
-        monetary or SelicBoard(),
+        lambda: board,
         intensity=intensity.factor,
     )
     spending.update(measures or [])
