@@ -128,59 +128,81 @@ def complete_sessions(df: pd.DataFrame) -> pd.DataFrame:
     return df.dropna(subset=PRICE_COLUMNS)
 
 
-def from_csv(file: UploadFile, fillzero: bool = True) -> pd.DataFrame:
+CSV_COLUMNS = {
+    "Último": "Close",
+    "Abertura": "Open",
+    "Máxima": "High",
+    "Mínima": "Low",
+    "Vol.": "Volume",
+}
+VOLUME_SCALE = {"K": 1e3, "M": 1e6, "B": 1e9}
+
+
+def _csv_price(text: object) -> float:
+    """O preço com vírgula decimal ("1.234,56"); o que não é número vira NaN."""
+    raw = str(text).strip()
+    if "," in raw:
+        raw = raw.replace(".", "").replace(",", ".")
+    try:
+        return float(raw)
+    except ValueError:
+        return float("nan")
+
+
+def _csv_volume(text: object) -> float:
+    """O volume com o sufixo de escala ("28,59K"); vazio ou "-" é dia sem volume."""
+    raw = str(text).strip().upper().replace(".", "").replace(",", ".")
+    if raw in ("", "-", "NAN"):
+        return 0.0
+    scale = VOLUME_SCALE.get(raw[-1], 1.0)
+    try:
+        return float(raw.rstrip("KMB")) * scale
+    except ValueError:
+        return float("nan")
+
+
+def _refuse_csv_line(readable: list[bool], lines: list[int], problem: str) -> None:
+    """Recusa o arquivo apontando a primeira linha que não deu para ler."""
+    for line, ok in zip(lines, readable, strict=True):
+        if not ok:
+            raise UnprocessableEntityError(
+                f"Linha {line} do CSV: {problem}. Nada foi importado."
+            )
+
+
+def from_csv(file: UploadFile) -> pd.DataFrame:
+    """Lê o CSV do Investing.com. A linha que não dá para ler recusa o arquivo inteiro."""
     logger.debug("Lendo o arquivo CSV '%s'", file.filename)
-    df = pd.read_csv(file.file)
+    df = pd.read_csv(file.file, dtype=str, skip_blank_lines=False).dropna(how="all")
     logger.debug(
         "CSV '%s': %s linhas, colunas %s", file.filename, len(df), list(df.columns)
     )
 
-    # Converte datas (formato dd.mm.yyyy → datetime)
+    # O cabeçalho é a linha 1 do arquivo, e a linha em branco conta
+    lines = [int(row) + 2 for row in df.index]
     df["Data"] = pd.to_datetime(df["Data"], format="%d.%m.%Y", errors="coerce")
-
-    # Renomeia colunas para inglês (o que seu código espera)
-    df = df.rename(
-        columns={
-            "Último": "Close",
-            "Abertura": "Open",
-            "Máxima": "High",
-            "Mínima": "Low",
-            "Vol.": "Volume",
-        }
+    _refuse_csv_line(
+        [not pd.isna(day) for day in df["Data"]],
+        lines,
+        "a data precisa estar no formato dd.mm.aaaa",
     )
-
-    # Remove % e converte para número
-    for col in ["Close", "Open", "High", "Low"]:
-        df[col] = df[col].astype(str).str.replace(",", ".").astype(float)
-
-    # Trata volume (tipo "28,59K")
-    def parse_vol(x):
-        x = str(x).replace(".", "").replace(",", ".")
-        if "K" in x:
-            return float(x.replace("K", "")) * 1000
-        if "M" in x:
-            return float(x.replace("M", "")) * 1_000_000
-        return float(x)
-
-    df["Volume"] = df["Volume"].apply(parse_vol)
-
-    # Trata valores ausentes
-    if fillzero:
-        missing_before = (
-            df[["Open", "High", "Low", "Close", "Volume"]].isna().sum().sum()
+    for name in ("Último", "Abertura", "Máxima", "Mínima"):
+        prices = [_csv_price(text) for text in df[name]]
+        _refuse_csv_line(
+            [0 < price < float("inf") for price in prices],
+            lines,
+            f"{name} precisa ser um preço acima de zero",
         )
-        df = df.fillna(0)
-        if missing_before > 0:
-            logger.warning(
-                f"{missing_before} valores ausentes foram preenchidos com zero!"
-            )
-    else:
-        df = df.dropna(subset=["Open", "High", "Low", "Close", "Volume"])
+        df[name] = prices
+    volumes = [_csv_volume(text) for text in df["Vol."]]
+    _refuse_csv_line(
+        [0 <= volume < float("inf") for volume in volumes],
+        lines,
+        "o volume precisa ser um número, como 30,94K",
+    )
+    df["Vol."] = volumes
 
-    # Coloca Data como índice
-    df = df.set_index("Data")
-
-    return df
+    return df.rename(columns=CSV_COLUMNS).set_index("Data")
 
 
 # -------------------

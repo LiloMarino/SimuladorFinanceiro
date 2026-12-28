@@ -208,9 +208,9 @@ O arquivo segue o formato de exportação do **Investing.com** (histórico de pr
 | `Abertura` | O preço de abertura. |
 | `Máxima` | O preço máximo do dia. |
 | `Mínima` | O preço mínimo do dia. |
-| `Vol.` | O volume negociado; aceita os sufixos `K` (mil) e `M` (milhão), como `30,94K`. |
+| `Vol.` | O volume negociado; aceita os sufixos `K` (mil), `M` (milhão) e `B` (bilhão), como `30,94K`. |
 
-A primeira linha precisa ser o cabeçalho, com o nome das colunas, e os valores numéricos usam a vírgula como separador decimal. O arquivo precisa ser um CSV de até 5 MB; outro tipo de arquivo é recusado com um aviso. Valores ausentes viram zero, e o servidor registra um aviso no log.
+A primeira linha precisa ser o cabeçalho, com o nome das colunas, e os valores numéricos usam a vírgula como separador decimal. O arquivo precisa ser um CSV de até 5 MB; outro tipo de arquivo é recusado com um aviso. Uma data fora do formato ou um preço vazio, zerado ou ilegível recusa o arquivo inteiro, com um aviso que diz a linha do problema. Volume vazio vale zero.
 
 Há um [arquivo de exemplo](/csv/exemplo-importacao-ohlcv.csv) para baixar.
 
