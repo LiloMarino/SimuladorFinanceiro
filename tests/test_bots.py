@@ -16,6 +16,7 @@ from backend.core import repository
 from backend.core.dto.player import PlayerDTO, RoomPlayerDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
+    AchievementCode,
     GameType,
     PlayerGrouping,
     PlayerKind,
@@ -675,6 +676,31 @@ def test_a_bot_never_unlocks_achievements(room):
 
     assert in_match(bot).user_id is None
     assert repository.achievements.unlocked_codes(ana.id) is not None
+
+
+def test_the_match_end_keeps_no_achievement_when_a_player_fails(
+    room, monkeypatch: pytest.MonkeyPatch
+):
+    ana, bia = person("Ana"), person("Bia")
+    SimulationLoader.create(rules())
+    sim = SimulationManager.get_active_simulation()
+    sim.next_tick()
+    before = repository.achievements.unlocked_codes(ana.id)
+    unlock = repository.achievements.unlock
+    saved: list[list[AchievementCode]] = []
+
+    def failing_for_bia(user_id: int, *args):
+        if user_id == bia.id:
+            raise RuntimeError("falha de propósito")
+        saved.append(unlock(user_id, *args))
+        return saved[-1]
+
+    monkeypatch.setattr(repository.achievements, "unlock", failing_for_bia)
+    sim.end_match()
+
+    # A conquista da Ana chegou a ser gravada antes da falha da Bia
+    assert any(saved)
+    assert repository.achievements.unlocked_codes(ana.id) == before
 
 
 def _overview(first_is_bot: bool, in_teams: bool = False):

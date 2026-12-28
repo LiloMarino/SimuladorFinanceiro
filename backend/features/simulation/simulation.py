@@ -5688,19 +5688,21 @@ class Simulation:
             rows.append(stats)
         return rows
 
+    @synchronized
     def end_match(self) -> None:
         """
         Conquistas que dependem do resultado: roda com a partida ainda ativa, depois
-        do último flush.
+        do último flush, e grava as de todos os jogadores ou nenhuma.
         """
-        players = self._participants()
-        humans = self._human_snapshots(players)
-        self._unlock_achievements(
-            players,
-            lambda: self._achievements.on_match_end(
-                humans, match_result(self.settings.id, players, self._goal_reached)
-            ),
-        )
+        with unit_of_work():
+            players = self._participants()
+            humans = self._human_snapshots(players)
+            self._unlock_achievements(
+                players,
+                lambda: self._achievements.on_match_end(
+                    humans, match_result(self.settings.id, players, self._goal_reached)
+                ),
+            )
 
     def _human_snapshots(self, players: list[PlayerDTO]) -> dict[int, SnapshotDTO]:
         """Conquista é de pessoa e vive na conta: os snapshots dos bots não chegam ao avaliador, e os demais chegam pelo id do usuário."""
