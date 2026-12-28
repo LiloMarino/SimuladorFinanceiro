@@ -18,17 +18,25 @@ from backend.core.dto.company import (
     CompanyMonthRecordDTO,
     CompanyPlanDTO,
     CompanyStateDTO,
+    SupplyContractRecordDTO,
 )
 from backend.core.dto.stock import StockDTO
 from backend.core.dto.venture import VentureAssemblyDTO
-from backend.core.enum import CompanySalesLimit, CompanySector, PlayerKind
+from backend.core.enum import (
+    CompanySalesLimit,
+    CompanySector,
+    PlayerKind,
+    SupplyContractStatus,
+)
 from backend.core.models.models import (
     Companies,
     CompanyFactories,
     CompanyMarkets,
     CompanyMonths,
+    SupplyContracts,
     VentureAssemblies,
 )
+from backend.core.money import CENT
 from backend.core.repository.venture import (
     add_assembly,
     add_venture,
@@ -62,6 +70,22 @@ def _values(company: CompanyDTO) -> dict:
         else company.next_plan.model_dump(mode="json"),
         "state": company.state.model_dump(mode="json"),
     }
+
+
+def _contract(row: SupplyContracts) -> SupplyContractRecordDTO:
+    return SupplyContractRecordDTO(
+        contract_id=row.id,
+        supplier_id=row.supplier_id,
+        buyer_id=row.buyer_id,
+        proposed_by_id=row.proposed_by_id,
+        price=row.price.quantize(CENT),
+        units_per_month=int(row.units_per_month),
+        status=SupplyContractStatus(row.status),
+        proposed_on=row.proposed_on,
+        starts_on=row.starts_on,
+        ends_on=row.ends_on,
+        closed_on=row.closed_on,
+    )
 
 
 class CompanyRepository:
@@ -260,6 +284,66 @@ class CompanyRepository:
             .values(simulation_id=simulation_id, **values)
             .on_conflict_do_update(index_elements=["simulation_id"], set_=values)
         )
+
+    @transactional
+    def add_contract(
+        self,
+        session: Session,
+        simulation_id: int,
+        *,
+        supplier_id: int,
+        buyer_id: int,
+        proposed_by_id: int,
+        price: Decimal,
+        units_per_month: int,
+        proposed_on: date,
+    ) -> SupplyContractRecordDTO:
+        """Grava uma proposta de contrato."""
+        row = SupplyContracts(
+            simulation_id=simulation_id,
+            supplier_id=supplier_id,
+            buyer_id=buyer_id,
+            proposed_by_id=proposed_by_id,
+            price=price,
+            units_per_month=Decimal(units_per_month),
+            status=SupplyContractStatus.PROPOSED.value,
+            proposed_on=proposed_on,
+        )
+        session.add(row)
+        session.flush()
+        return _contract(row)
+
+    @transactional
+    def contracts(
+        self, session: Session, simulation_id: int
+    ) -> list[SupplyContractRecordDTO]:
+        """Os contratos da partida, do mais antigo ao mais novo, encerrados incluídos."""
+        rows = session.execute(
+            select(SupplyContracts)
+            .where(SupplyContracts.simulation_id == simulation_id)
+            .order_by(SupplyContracts.id)
+        ).scalars()
+        return [_contract(row) for row in rows]
+
+    @transactional
+    def save_contracts(
+        self, session: Session, contracts: Sequence[SupplyContractRecordDTO]
+    ) -> None:
+        """Grava o que muda num contrato: a situação e o prazo."""
+        if contracts:
+            session.execute(
+                update(SupplyContracts),
+                [
+                    {
+                        "id": contract.contract_id,
+                        "status": contract.status.value,
+                        "starts_on": contract.starts_on,
+                        "ends_on": contract.ends_on,
+                        "closed_on": contract.closed_on,
+                    }
+                    for contract in contracts
+                ],
+            )
 
     @transactional
     def create_assembly(

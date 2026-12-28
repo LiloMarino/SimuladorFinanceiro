@@ -76,6 +76,11 @@ IMPLEMENTED = {
     "GET /api/companies/{company_id}/plan-preview",
     "POST /api/companies/{company_id}/factories",
     "DELETE /api/companies/{company_id}/factories/{factory_id}",
+    "GET /api/companies/{company_id}/contracts",
+    "POST /api/companies/{company_id}/contracts",
+    "POST /api/companies/{company_id}/contracts/{contract_id}/accept",
+    "POST /api/companies/{company_id}/contracts/{contract_id}/refuse",
+    "POST /api/companies/{company_id}/contracts/{contract_id}/break",
 }
 
 
@@ -95,13 +100,13 @@ def test_every_declared_route_answers_not_implemented():
     app.dependency_overrides[get_active_simulation] = lambda: object()
     app.dependency_overrides[get_current_player] = lambda: object()
     http = TestClient(app)
-    routes = [
-        (method, route)
+    declared = {
+        f"{method} {route.path}": (method, route)
         for route in companies_router.routes
         if isinstance(route, APIRoute)
         for method in route.methods or ()
-        if f"{method} {route.path}" not in IMPLEMENTED
-    ]
+    }
+    routes = [route for name, route in declared.items() if name not in IMPLEMENTED]
 
     answered = {}
     for method, route in routes:
@@ -110,5 +115,5 @@ def test_every_declared_route_answers_not_implemented():
         response = http.request(method, url, params=SAMPLE_QUERY, json=body)
         answered[f"{method} {route.path}"] = response.status_code
 
-    assert len(routes) > 20
+    assert declared.keys() >= IMPLEMENTED
     assert {k: v for k, v in answered.items() if v != 501} == {}

@@ -15653,7 +15653,7 @@
           "Empresas"
         ],
         "summary": "Aceitar um contrato de fornecimento",
-        "description": "A outra ponta aceita a proposta, e o contrato começa. Só o dono.",
+        "description": "A outra ponta aceita a proposta, e o contrato começa no primeiro dia do mês seguinte. Só o dono.",
         "operationId": "accept_supply_contract_api_companies__company_id__contracts__contract_id__accept_post",
         "security": [
           {
@@ -15734,7 +15734,7 @@
           "Empresas"
         ],
         "summary": "Recusar um contrato de fornecimento",
-        "description": "A outra ponta recusa a proposta, e ela se encerra. Só o dono.",
+        "description": "A outra ponta recusa a proposta, ou quem propôs a retira, e ela se encerra. Só o dono.",
         "operationId": "refuse_supply_contract_api_companies__company_id__contracts__contract_id__refuse_post",
         "security": [
           {
@@ -32702,6 +32702,10 @@
             "type": "string",
             "title": "Profit"
           },
+          "payout": {
+            "type": "string",
+            "title": "Payout"
+          },
           "cash_change": {
             "type": "string",
             "title": "Cash Change"
@@ -32736,6 +32740,7 @@
           "severance",
           "tax",
           "profit",
+          "payout",
           "cash_change",
           "equity",
           "market_share",
@@ -56982,6 +56987,7 @@
           "FUND_ASSEMBLY_VOTE",
           "BANK_ASSEMBLY_INVITE",
           "BANK_ASSEMBLY_VOTE",
+          "SUPPLY_PROPOSAL",
           "COMANAGER_INVITE",
           "DIRECTED_ISSUANCE_OFFER",
           "FUND_DISTRIBUTION_SHORT_CASH"

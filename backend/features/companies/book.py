@@ -4,11 +4,12 @@ o plano e o fechamento do mês no mercado que elas disputam."""
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_DOWN, Decimal
-from functools import cached_property
+from functools import cached_property, partial
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
@@ -24,17 +25,20 @@ from backend.core.dto.company import (
     CompanyPlanDTO,
     CompanyPlanPreviewDTO,
     CompanyStateDTO,
+    SupplyContractRecordDTO,
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.venture import FundAssemblyBlock, VentureAssemblyDTO
 from backend.core.enum import (
     AssetClass,
     CashflowEventType,
+    CompanySalesLimit,
     CompanySector,
     FundAssemblyAgenda,
     IndicatorSeries,
     OrderAction,
     PlayerKind,
+    SupplyContractStatus,
 )
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -48,6 +52,7 @@ from backend.core.periods import MONTHS_PER_YEAR
 from backend.core.utils import format_money, subtract_business_days
 from backend.core.venture_account import VentureCashEvents
 from backend.features.companies import headlines
+from backend.features.companies.contracts import SupplyLedger, other_side, supply_terms
 from backend.features.companies.market import (
     Economy,
     Offer,
@@ -66,10 +71,13 @@ from backend.features.companies.market import (
 )
 from backend.features.companies.month import (
     CompanyState,
+    Delivery,
     Factory,
     MonthCharges,
     MonthClose,
     MonthCosts,
+    Production,
+    Sale,
     capacity_of,
     close_factory,
     close_month,
@@ -79,8 +87,18 @@ from backend.features.companies.month import (
     sell,
 )
 from backend.features.companies.rules import (
+    CONTRACT_PRICE_BAND,
     FACTORY_BUILD_MONTHS,
     MIN_CAPITAL_SHARE,
+)
+from backend.features.companies.supply import (
+    Settlement,
+    break_fine,
+    can_supply,
+    market_price,
+    price_band,
+    settle,
+    valid_price,
 )
 from backend.features.ventures.assembly import block_message
 from backend.features.ventures.founding import FIRST_NAV
@@ -112,6 +130,9 @@ WORDS = VentureWords(
 
 type Company = Venture[CompanyDTO, VentureAssemblyDTO]
 
+# Acima disto a quantidade do contrato não cabe na coluna do banco
+_MAX_CONTRACT_UNITS = 10**12
+
 # O que só existe com a ação à venda na bolsa
 _SHARES_UNAVAILABLE = "A empresa ainda não vende ações na bolsa."
 
@@ -137,6 +158,47 @@ class _Outcome:
     close: MonthClose
     material: Decimal
     wages: Decimal
+    # As multas de entrega do mês, pagas e recebidas
+    fines_paid: Decimal
+    fines_received: Decimal
+    # Quebra sem pagar as multas de entrega: o fornecedor que elas deixariam sem pagar as
+    # contas, e o comprador sem caixa nem para a dele
+    insolvent: bool
+
+
+@dataclass(frozen=True)
+class _Shipment:
+    """O que saiu do estoque de uma empresa para os contratos dela no mês."""
+
+    state: CompanyState
+    sale: Sale
+    settlements: tuple[tuple[SupplyContractRecordDTO, Settlement], ...]
+
+
+def _ship(
+    state: CompanyState,
+    contracts: Sequence[SupplyContractRecordDTO],
+    day: date,
+    purses: dict[int, Decimal],
+) -> _Shipment:
+    """Entrega os contratos do estoque, na ordem dada, ao preço de cada um. `purses` é o caixa
+    que cada comprador ainda tem para as entregas do mês, e cada uma gasta dele."""
+    total = Sale()
+    settlements = []
+    for record in contracts:
+        settlement = settle(
+            supply_terms(record, day), state.stock_units, purses[record.buyer_id]
+        )
+        purses[record.buyer_id] -= settlement.paid
+        state, sale = sell(state, settlement.delivered, record.price)
+        total += sale
+        settlements.append((record, settlement))
+    return _Shipment(state, total, tuple(settlements))
+
+
+def _insolvent(state: CompanyState) -> bool:
+    """O caixa não pagou as contas ou não sobrou patrimônio."""
+    return state.cash < 0 or state.equity <= 0
 
 
 class CompanyBook:
@@ -194,6 +256,7 @@ class CompanyBook:
             simulation_id, engine, self, participants, publish
         )
         repository.company.drop_months_from(simulation_id, self.market.resume_date())
+        self.contracts = SupplyLedger(simulation_id)
         self.public = repository.company.market(simulation_id) or CompanyMarketDTO()
         for terms in repository.company.of_simulation(simulation_id):
             months = repository.company.months(terms.id)
@@ -515,6 +578,90 @@ class CompanyBook:
             self._record(company)
 
     # =========================
+    # Contratos de fornecimento
+    # =========================
+
+    def propose_contract(
+        self, company: Company, partner_id: int, price: Decimal, units: int
+    ) -> Company:
+        """Propõe um contrato à outra empresa, de um lado ou do outro, e devolve quem
+        recebe a proposta."""
+        partner = self.market.by_id(partner_id)
+        supplier, buyer = (
+            (company, partner)
+            if company.terms.sector is CompanySector.INDUSTRY
+            else (partner, company)
+        )
+        if not can_supply(supplier.terms.sector, buyer.terms.sector):
+            raise UnprocessableEntityError(
+                "Só a indústria fornece, e só ao varejo e à construtora"
+            )
+        today = self._engine.current_date
+        self._ensure_contract_price(price, today)
+        if units > _MAX_CONTRACT_UNITS:
+            raise UnprocessableEntityError("A quantidade por mês é grande demais")
+        self.contracts.propose(
+            supplier_id=supplier.terms.id,
+            buyer_id=buyer.terms.id,
+            proposed_by_id=company.terms.id,
+            price=price,
+            units_per_month=units,
+            today=today,
+        )
+        return partner
+
+    def accept_contract(self, company: Company, contract_id: int) -> Company:
+        """Aceita a proposta recebida, com o preço ainda na faixa, e devolve quem a fez."""
+        record = self.contracts.proposal(company.terms.id, contract_id)
+        if record.proposed_by_id == company.terms.id:
+            raise ConflictError("Quem aceita a proposta é a outra ponta")
+        today = self._engine.current_date
+        self._ensure_contract_price(record.price, today)
+        self.contracts.accept(record, today)
+        return self.market.by_id(record.proposed_by_id)
+
+    def refuse_contract(self, company: Company, contract_id: int) -> Company:
+        """Recusa a proposta recebida ou retira a que a empresa fez; devolve a outra ponta."""
+        record = self.contracts.proposal(company.terms.id, contract_id)
+        self.contracts.close(
+            [record], SupplyContractStatus.REFUSED, self._engine.current_date
+        )
+        return self.market.by_id(other_side(record, company.terms.id))
+
+    def break_contract(self, company: Company, contract_id: int) -> None:
+        """Rompe o contrato: a multa sai do caixa na hora, vai para a outra ponta e entra no
+        lucro do mês das duas."""
+        record = self.contracts.active(company.terms.id, contract_id)
+        today = self._engine.current_date
+        fine = break_fine(supply_terms(record, today))
+        client_id = company.account.client_id
+        if self._engine.get_cash(client_id) < fine:
+            raise UnprocessableEntityError(
+                f"O caixa da empresa não paga a multa, de {format_money(fine)}"
+            )
+        other = self.market.by_id(other_side(record, company.terms.id))
+        with unit_of_work():
+            self.contracts.close([record], SupplyContractStatus.BROKEN, today)
+            self._move(client_id, -fine, CashflowEventType.COMPANY_FINE_PAID)
+            self._move(
+                other.account.client_id, fine, CashflowEventType.COMPANY_FINE_RECEIVED
+            )
+            for side, paid in ((company, fine), (other, -fine)):
+                self._set_state(side, break_fines=side.terms.state.break_fines + paid)
+                self._record(side)
+
+    def _ensure_contract_price(self, price: Decimal, today: date) -> None:
+        economy = self.economy(today)
+        if valid_price(price, economy):
+            return
+        low, high = price_band(economy)
+        raise UnprocessableEntityError(
+            f"O preço do contrato fica entre {format_money(low)} e {format_money(high)}, "
+            f"a até {CONTRACT_PRICE_BAND:.0%} do de mercado "
+            f"({format_money(market_price(economy))})"
+        )
+
+    # =========================
     # Mercado do mês
     # =========================
 
@@ -532,7 +679,7 @@ class CompanyBook:
                 if other is company
                 else contender
             )
-        outcomes = self._compete(contenders, economy, self.market_base(economy))
+        outcomes = self._compete(contenders, economy, self.market_base(economy), today)
         month = outcomes[company.terms.id].close.month
         return CompanyPlanPreviewDTO(
             sold=month.sold,
@@ -566,16 +713,42 @@ class CompanyBook:
             opening_cash=data.opening_cash,
             state=replace(state, factories=(*state.factories, *closed)),
             on=on,
-            charges=MonthCharges(write_off=data.write_off, severance=data.severance),
+            charges=MonthCharges(
+                break_fines=data.break_fines,
+                write_off=data.write_off,
+                severance=data.severance,
+            ),
         )
 
     def _compete(
-        self, contenders: Sequence[_Contender], economy: Economy, base: Decimal
+        self,
+        contenders: Sequence[_Contender],
+        economy: Economy,
+        base: Decimal,
+        day: date,
     ) -> dict[int, _Outcome]:
-        """O mês de cada empresa, pelo id: cada setor produz, divide o mercado dele e fecha."""
+        """O mês de cada empresa, pelo id: cada setor produz, entrega os contratos em vigor em
+        `day`, divide o mercado dele com o que sobra e fecha."""
         capacities = self.factory_capacities
         outcomes: dict[int, _Outcome] = {}
-        for sector in CompanySector:
+        present = {c.company_id for c in contenders}
+        contracts = [
+            record
+            for record in self.contracts.in_force(day)
+            if record.supplier_id in present and record.buyer_id in present
+        ]
+        # O que cada comprador recebe dos fornecedores no mês
+        deliveries: defaultdict[int, list[Delivery]] = defaultdict(list)
+        # As multas de entrega que cada empresa recebe da outra ponta
+        compensation: defaultdict[int, Decimal] = defaultdict(Decimal)
+        # A multa que o comprador já pagou na entrega, e quem não teve caixa para ela
+        buyer_fines: defaultdict[int, Decimal] = defaultdict(Decimal)
+        broke: set[int] = set()
+        purses = {c.company_id: c.state.cash for c in contenders}
+        # A indústria fecha antes: a entrega do mês já entra na produção de quem compra
+        for sector in sorted(
+            CompanySector, key=lambda s: s is not CompanySector.INDUSTRY
+        ):
             rivals = [c for c in contenders if c.sector is sector]
             if not rivals:
                 continue
@@ -585,65 +758,130 @@ class CompanyBook:
                 factory_wages=factory_wages(sector, capacities[sector], economy),
                 factory_capacity=capacities[sector],
             )
-            made = [produce(c.state, c.plan, costs, c.on) for c in rivals]
+            made = [
+                produce(c.state, c.plan, costs, c.on, deliveries[c.company_id])
+                for c in rivals
+            ]
+            shipments = [
+                _ship(
+                    state,
+                    [r for r in contracts if r.supplier_id == rival.company_id],
+                    day,
+                    purses,
+                )
+                for rival, (state, _) in zip(rivals, made, strict=True)
+            ]
+            for rival, shipment in zip(rivals, shipments, strict=True):
+                for record, settlement in shipment.settlements:
+                    compensation[rival.company_id] += settlement.buyer_fine
+                    buyer_fines[record.buyer_id] += settlement.buyer_fine
+                    if settlement.buyer_broke:
+                        broke.add(record.buyer_id)
             units = market_units(sector, base, economy)
             average = average_price(sector, economy)
             sold = share_sales(
                 units,
                 [
                     Offer(
-                        weight(sector, state.quality, rival.plan.price, average),
-                        state.stock_units,
+                        weight(
+                            sector, shipment.state.quality, rival.plan.price, average
+                        ),
+                        shipment.state.stock_units,
                     )
-                    for rival, (state, _) in zip(rivals, made, strict=True)
+                    for rival, shipment in zip(rivals, shipments, strict=True)
                 ],
             )
-            for rival, (produced, production), share in zip(
-                rivals, made, sold, strict=True
+            for rival, (produced, production), shipment, share in zip(
+                rivals, made, shipments, sold, strict=True
             ):
-                state, sale = sell(produced, share, rival.plan.price)
+                state, market_sale = sell(shipment.state, share, rival.plan.price)
                 state = replace(
                     state,
                     factories=tuple(f for f in state.factories if f.factory_id > 0),
                 )
-                opening = replace(rival.state, cash=rival.opening_cash)
-                # A qualidade gasta só o que sobra do caixa depois das contas do mês
-                spare = close_month(
-                    opening,
+                close_with = partial(
+                    self._close_contender,
+                    rival,
                     state,
-                    rival.plan.model_copy(
-                        update={"quality_budget": Decimal(0), "payout": Decimal(0)}
+                    production,
+                    shipment.sale + market_sale,
+                    capacity_of(rival.state, costs, rival.on),
+                    economy,
+                    market_share(market_sale.units, units),
+                    sales_limit(
+                        production, shipment.state.stock_units, market_sale.units
                     ),
-                    production,
-                    sale,
-                    rival.on,
-                    Decimal(0),
-                    rival.charges,
-                ).state.cash
-                budget = max(
-                    Decimal(0), min(rival.plan.quality_budget, spare)
-                ).quantize(CENT, ROUND_DOWN)
-                reference = quality_reference(
-                    sector, capacity_of(rival.state, costs, rival.on), economy
                 )
-                close = close_month(
-                    opening,
-                    state,
-                    rival.plan.model_copy(update={"quality_budget": budget}),
-                    production,
-                    sale,
-                    rival.on,
-                    quality_target(budget, reference),
-                    rival.charges,
-                    market_share(sale.units, units),
-                    sales_limit(production, produced.stock_units, sale.units),
-                )
+                fines = sum((s.fine for _, s in shipment.settlements), Decimal(0))
+                paid = buyer_fines[rival.company_id]
+                received = compensation[rival.company_id]
+                close = close_with(fines + paid - received)
+                # O fornecedor que quebra não paga multa: o contrato acaba com ele
+                insolvent = fines > 0 and _insolvent(close.state)
+                if insolvent:
+                    fines = Decimal(0)
+                    close = close_with(paid - received)
+                for record, settlement in shipment.settlements:
+                    deliveries[record.buyer_id].append(
+                        Delivery(settlement.delivered, record.price)
+                    )
+                    if not insolvent:
+                        compensation[record.buyer_id] += settlement.fine
                 outcomes[rival.company_id] = _Outcome(
                     close=close,
                     material=rival.state.cash - produced.cash - production.wages,
                     wages=production.wages,
+                    fines_paid=fines + paid,
+                    fines_received=received,
+                    insolvent=insolvent or rival.company_id in broke,
                 )
         return outcomes
+
+    def _close_contender(
+        self,
+        rival: _Contender,
+        state: CompanyState,
+        production: Production,
+        sale: Sale,
+        capacity: int,
+        economy: Economy,
+        share: Decimal,
+        limit: CompanySalesLimit,
+        fines: Decimal,
+    ) -> MonthClose:
+        """Fecha o mês de quem já produziu e vendeu, com `fines` de multas de entrega, as
+        pagas menos as recebidas."""
+        charges = replace(rival.charges, fines=fines)
+        opening = replace(rival.state, cash=rival.opening_cash)
+        # A qualidade gasta só o que sobra do caixa depois das contas do mês
+        spare = close_month(
+            opening,
+            state,
+            rival.plan.model_copy(
+                update={"quality_budget": Decimal(0), "payout": Decimal(0)}
+            ),
+            production,
+            sale,
+            rival.on,
+            Decimal(0),
+            charges,
+        ).state.cash
+        budget = max(Decimal(0), min(rival.plan.quality_budget, spare)).quantize(
+            CENT, ROUND_DOWN
+        )
+        reference = quality_reference(rival.sector, capacity, economy)
+        return close_month(
+            opening,
+            state,
+            rival.plan.model_copy(update={"quality_budget": budget}),
+            production,
+            sale,
+            rival.on,
+            quality_target(budget, reference),
+            charges,
+            share,
+            limit,
+        )
 
     # =========================
     # Pregão
@@ -669,20 +907,23 @@ class CompanyBook:
             [self._contender(c, c.terms.plan, last_day) for c in operating],
             economy,
             self.public.total,
+            last_day,
         )
         for company in operating:
             self._settle(company, outcomes[company.terms.id], last_day, today)
+        self.contracts.finish(last_day, today)
+        self.contracts.expire_proposals(today)
         for company in companies:
             if company.terms.next_plan is not None:
                 company.terms = company.terms.model_copy(
                     update={"plan": company.terms.next_plan, "next_plan": None}
                 )
             self._record(company)
-        broken = []
-        for company in operating:
-            state = self.state(company)
-            if state.cash < 0 or state.equity <= 0:
-                broken.append(company)
+        broken = [
+            company
+            for company in operating
+            if outcomes[company.terms.id].insolvent or _insolvent(self.state(company))
+        ]
         self._break(broken, today)
 
     def _count_contributions(self, economy: Economy) -> None:
@@ -706,6 +947,10 @@ class CompanyBook:
         self._move(client_id, month.revenue, CashflowEventType.COMPANY_REVENUE)
         self._move(client_id, -month.quality_cost, CashflowEventType.COMPANY_QUALITY)
         self._move(client_id, -month.tax, CashflowEventType.COMPANY_TAX)
+        self._move(client_id, -outcome.fines_paid, CashflowEventType.COMPANY_FINE_PAID)
+        self._move(
+            client_id, outcome.fines_received, CashflowEventType.COMPANY_FINE_RECEIVED
+        )
         paid = Decimal(0)
         if close.payout > 0 and company.account.quotas > 0:
             paid, _ = self.market.pay_per_quota(
@@ -732,6 +977,7 @@ class CompanyBook:
             closing=0,
             write_off=Decimal(0),
             severance=Decimal(0),
+            break_fines=Decimal(0),
             burn=max(
                 Decimal(0),
                 outcome.material
@@ -745,7 +991,7 @@ class CompanyBook:
             ),
         )
         record = CompanyMonthRecordDTO(
-            **month.model_dump(exclude={"month", "cash_change", "equity"}),
+            **month.model_dump(exclude={"month", "cash_change", "equity", "payout"}),
             month=last_day.replace(day=1),
             cash_change=month.cash_change + left,
             equity=month.equity + left,
@@ -952,7 +1198,7 @@ class CompanyBook:
         return headlines.broke(venture.terms.name, venture.ticker)
 
     def after_break(self, venture: Company, today: date) -> None:
-        pass
+        self.contracts.end_company(venture.terms.id, today)
 
     def on_leave(self, venture: Company) -> None:
         self._factories.pop(venture.terms.id, None)

@@ -411,11 +411,11 @@ def simulate_pair(future: Future, contracted: bool) -> tuple[float, int, float]:
                 contract = Contract(
                     int(need / 2), market_price(economy), CONTRACT_MONTHS
                 )
-            settlement = settle(contract, industry.state.stock_units)
+            settlement = settle(contract, industry.state.stock_units, retail.state.cash)
             contract = settlement.contract
             industry.supply(settlement.delivered, contract.price)
             deliveries = [Delivery(settlement.delivered, contract.price)]
-            fine = settlement.fine
+            fine = settlement.fine - settlement.buyer_fine
             delivered += settlement.delivered
             margin += settlement.delivered * (
                 market.computer_supply_price(economy) - industry_unit_cost(economy)

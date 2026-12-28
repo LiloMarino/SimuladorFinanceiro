@@ -69,7 +69,7 @@ function MonthUnits({ month }: { month: CompanyMonth }) {
               {SALES_LIMIT_SHORT[month.limit]}
             </Badge>
           }
-          valueClassName=""
+          valueClassName="font-sans"
         />
       </CardContent>
     </Card>

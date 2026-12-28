@@ -1,5 +1,5 @@
 """
-Os avisos das empresas: a lista da sala chega a todos, e o painel, ao dono.
+Os avisos das empresas: a lista da sala chega a todos, e o painel e os contratos, ao dono.
 
 Uma operação muda vários desses dados: cada mudança só marca, e a publicação sai uma vez,
 ao fechar a operação mais externa, com o estado final.
@@ -7,8 +7,11 @@ ao fechar a operação mais externa, com o estado final.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from backend.core.dto.base import BaseDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.runtime.realtime import subscribed_clients
 from backend.features.simulation.feed_support import guarded, publish_each
 
@@ -16,6 +19,7 @@ if TYPE_CHECKING:
     from backend.features.simulation.simulation import Simulation
 
 COMPANY_PANEL_EVENT = "company_update"
+COMPANY_CONTRACTS_EVENT = "company_contracts_update"
 
 
 class CompaniesFeed:
@@ -47,18 +51,33 @@ class CompaniesFeed:
         )
         for company in companies.market.ventures.values():
             company_id, owner = company.terms.id, company.terms.manager_player_id
-            event = f"{COMPANY_PANEL_EVENT}:{company_id}"
-            if subscribed_clients(event):
-                guarded(
-                    lambda event=event, company_id=company_id, owner=owner: (
-                        publish_each(
-                            event,
-                            lambda player: (
-                                [simulation.get_company(player, company_id)]
-                                if player.id == owner
-                                else []
-                            ),
-                        )
-                    ),
-                    "o painel da empresa",
+            for channel, read, label in (
+                (COMPANY_PANEL_EVENT, simulation.get_company, "o painel da empresa"),
+                (
+                    COMPANY_CONTRACTS_EVENT,
+                    simulation.get_company_contracts,
+                    "os contratos da empresa",
+                ),
+            ):
+                self._publish_to_owner(
+                    f"{channel}:{company_id}", company_id, owner, read, label
                 )
+
+    def _publish_to_owner(
+        self,
+        event: str,
+        company_id: int,
+        owner: int,
+        read: Callable[[PlayerDTO, int], BaseDTO],
+        label: str,
+    ) -> None:
+        if subscribed_clients(event):
+            guarded(
+                lambda: publish_each(
+                    event,
+                    lambda player: (
+                        [read(player, company_id)] if player.id == owner else []
+                    ),
+                ),
+                label,
+            )

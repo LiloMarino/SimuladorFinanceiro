@@ -29,6 +29,7 @@ export const closedMonth: CompanyMonth = {
   interest: "3500.00",
   fines: "0.00",
   severance: "0.00",
+  payout: "0.00",
   tax: "5100.00",
   profit: "9900.00",
   cash_change: "8400.00",
