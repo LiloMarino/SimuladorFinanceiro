@@ -43,11 +43,10 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 | — | Médio | Alto | ⏳ |
-| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 | — | Baixo | Alto | ⏳ |
 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -99,6 +98,7 @@
 | [**F507**](#f507) | Feature | Contratos de fornecimento entre empresas | M33 · 5.5 | — | — | — | ✅ |
 | [**F508**](#f508) | Feature | Empresa emite debênture e pode quebrar devendo | M33 · 5.5 | — | — | — | ✅ |
 | [**F509**](#f509) | Feature | Ações da empresa na bolsa e assembleia | M33 · 5.5 | — | — | — | ✅ |
+| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -114,7 +114,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 17/21 concluídos
+> **Progresso:** 18/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -135,7 +135,7 @@
 | 15 | [**F502**](#f502) | Feature | Ações, dívida e quebra na tela da empresa | — | ✅ Concluído |
 | 16 | [**F503**](#f503) | Feature | Ranking por setor e conquistas das empresas | — | ✅ Concluído |
 | 17 | [**F504**](#f504) | Feature | Decisão do bot empresário e docs das empresas | — | ✅ Concluído |
-| 18 | [**F514**](#f514) | Melhoria | Bot empresário recalibrado | [F504](#f504) | ⏳ Pendente |
+| 18 | [**F514**](#f514) | Melhoria | Bot empresário recalibrado | — | ✅ Concluído |
 | 19 | [**F510**](#f510) | Feature | Bots que fundam empresas | [F508](#f508), [F509](#f509), [F504](#f504), [F514](#f514) | ⏳ Pendente |
 | 20 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | [F508](#f508) | ⏳ Pendente |
 | 21 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | [F508](#f508) | ⏳ Pendente |
@@ -176,7 +176,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F514**](#f514) | Melhoria | Bot empresário recalibrado | M33 · 5.5 · 18º | 1 | Baixo | Alto | ⏳ |
+| [**F510**](#f510) | Feature | Bots que fundam empresas | M33 · 5.5 · 19º | 0 | Médio | Alto | ⏳ |
 | [**F513**](#f513) | Feature | Investidores de fora compram a dívida da empresa | M33 · 5.5 · 20º | 0 | Médio | Alto | ⏳ |
 | [**F515**](#f515) | Melhoria | Acabamento da dívida das empresas | M33 · 5.5 · 21º | 0 | Médio | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
@@ -201,7 +201,6 @@
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | — | — | Baixo | Baixo | Baixo | Alto |
 | **F510** | Feature | Bots que fundam empresas | N8, N23 | D31 | M33 · 5.5 | [F508](#f508), [F509](#f509), [F504](#f504), [F514](#f514) | Médio | Baixo | Alto | Alto |
 | **F513** | Feature | Investidores de fora compram a dívida da empresa | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Médio | Alto | Alto |
-| **F514** | Melhoria | Bot empresário recalibrado | N8, N23 | D31 | M33 · 5.5 | [F504](#f504) | Baixo | Baixo | Alto | Alto |
 | **F515** | Melhoria | Acabamento da dívida das empresas | N23, N41 | D31, D32 | M33 · 5.5 | [F508](#f508) | Médio | Baixo | Médio | Médio |
 
 <a id="f176"></a>
@@ -280,19 +279,6 @@ A debênture paga o que captou e todo o juro no vencimento: `debt_due`, em `comp
 **Aceite:** uma empresa AA vende mais que uma BB com o mesmo bolso; a compra não passa do volume à venda nem do bolso; a soma do dinheiro fecha na venda, no vencimento e na quebra; fechar e abrir a partida no meio da emissão dá o mesmo resultado; numa sala de dois jogadores sem bots, uma empresa de nota boa consegue captar.
 
 **Frente:** nuvem. Branch `web/debt-investors`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
-
-<a id="f514"></a>
-**F514 — Bot empresário recalibrado.** Serve N8 e N23.
-
-Os três estilos do bot foram ajustados com a primeira tabela de preços dos setores. Com a atual, em `backend/features/companies/rules.py`, `test_three_bot_styles_run_ten_years_in_the_same_sector` falha: na economia sintética, um dos bots quebra antes dos 10 anos.
-
-**Decidido.** A expansão ainda é um protótipo, e as regras vão mudar quando for jogada. Este card só deixa o bot funcionando: decisões coerentes com os preços atuais e o teste verde. O equilíbrio fino entre os três estilos espera as regras assentarem.
-
-**Plano.** Um ajuste simples no bot ou nos parâmetros da economia sintética, que devem acompanhar os pontos neutros atuais dos setores. A tabela dos setores fica como está. Em `docs/docs/como-funciona/empresas.md`, a seção "Como os estilos se saem" sai até haver medida nova.
-
-**Aceite:** o bot toca a empresa por 10 anos sem decisão absurda (preço abaixo do custo, fábrica parada sem motivo, dívida que ele não paga) e `pnpm run check` verde.
-
-**Frente:** nuvem. Branch `web/company-manager-tuning`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
 
 <a id="f515"></a>
 **F515 — Acabamento da dívida das empresas.** Serve N23 e N41.
@@ -411,6 +397,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F507** | Feature | Contratos de fornecimento entre empresas | N23, N41 | D31 | M33 · 5.5 |
 | **F508** | Feature | Empresa emite debênture e pode quebrar devendo | N23, N41 | D31, D32 | M33 · 5.5 |
 | **F509** | Feature | Ações da empresa na bolsa e assembleia | N23, N41 | D31 | M33 · 5.5 |
+| **F514** | Melhoria | Bot empresário recalibrado | N8, N23 | D31 | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -745,6 +732,19 @@ A outra forma de crescer: dever, em vez de dividir a empresa.
 **Plano.** A empresa completa o contrato da parte comum: preço de referência, dividendo pela parcela que o dono distribui e a pauta de trocar o comando. O prêmio de `banks/shares.py` sobe para `ventures/`, com uma definição só.
 
 **Aceite:** os testes da parte comum passam para a empresa listada; o dinheiro de uma emissão entra no caixa no mesmo dia; a troca de comando passa as decisões ao novo dono.
+
+<a id="f514"></a>
+**F514 — Bot empresário recalibrado.** Serve N8 e N23.
+
+Os três estilos do bot foram ajustados com a primeira tabela de preços dos setores. Com a atual, em `backend/features/companies/rules.py`, `test_three_bot_styles_run_ten_years_in_the_same_sector` falha: na economia sintética, um dos bots quebra antes dos 10 anos.
+
+**Decidido.** A expansão ainda é um protótipo, e as regras vão mudar quando for jogada. Este card só deixa o bot funcionando: decisões coerentes com os preços atuais e o teste verde. O equilíbrio fino entre os três estilos espera as regras assentarem.
+
+**Plano.** Um ajuste simples no bot ou nos parâmetros da economia sintética, que devem acompanhar os pontos neutros atuais dos setores. A tabela dos setores fica como está. Em `docs/docs/como-funciona/empresas.md`, a seção "Como os estilos se saem" sai até haver medida nova.
+
+**Aceite:** o bot toca a empresa por 10 anos sem decisão absurda (preço abaixo do custo, fábrica parada sem motivo, dívida que ele não paga) e `pnpm run check` verde.
+
+**Frente:** nuvem. Branch `web/company-manager-tuning`, a partir da `expansao-empresas`, PR para a `expansao-empresas`.
 
 ---
 
