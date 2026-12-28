@@ -49,6 +49,18 @@
         "considerDefaultExhaustiveForUnions": true
       }
     ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "use-debounce",
+            "importNames": ["useDebounce"],
+            "message": "A espera da digitação é o useSettledValue, que compara pelo conteúdo: com ele a espera termina mesmo com a tela renderizando a cada pregão."
+          }
+        ]
+      }
+    ],
     "shadcn/no-restyle": [
       "error",
       {
@@ -67,6 +79,12 @@
     "jsx-a11y/no-autofocus": "off"
   },
   "overrides": [
+    {
+      "files": ["shared/hooks/useSettledValue.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
     {
       "files": ["shared/components/ui/**"],
       "rules": {

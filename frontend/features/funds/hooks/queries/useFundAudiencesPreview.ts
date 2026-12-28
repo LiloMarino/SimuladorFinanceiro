@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
 import type { FundDetails } from "@/types";
@@ -17,7 +17,7 @@ const DEBOUNCE_MS = 250;
  */
 export function useFundAudiencesPreview(fundId: number, points: number | null) {
   const queryClient = useQueryClient();
-  const [settled] = useDebounce(points, DEBOUNCE_MS);
+  const settled = useSettledValue(points, DEBOUNCE_MS);
   const rate = rateToBody(settled ?? 0);
   const queryKey = fundKeys.audiencesPreview(fundId, rate);
   const active = points !== null && settled !== null;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { Button } from "@/shared/components/ui/button";
@@ -35,7 +35,7 @@ function IssueDebtForm({ companyId, debt, onClose }: IssueDebtFormProps) {
   const issue = useIssueCompanyDebentures(companyId);
   const volume = amountOf(text);
   const refusal = issueRefusal(volume, debt);
-  const [settled] = useDebounce(volume > 0 && refusal === null ? moneyToBody(text) : null, PREVIEW_DEBOUNCE_MS);
+  const settled = useSettledValue(volume > 0 && refusal === null ? moneyToBody(text) : null, PREVIEW_DEBOUNCE_MS);
   const { data: preview } = useCompanyDebtPreview(companyId, settled, term);
   const shown = settled === null ? undefined : preview;
   const block = volume <= 0 ? "Diga quanto emitir" : refusal;

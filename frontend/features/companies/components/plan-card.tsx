@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { MarkedSlider } from "@/shared/components/marked-slider";
@@ -35,7 +35,7 @@ type PlanCardProps = {
 
 /** O que o plano do formulário faria no mês de hoje, pela conta do servidor. */
 function PlanPreview({ panel, fields }: { panel: CompanyPanel; fields: PlanFields }) {
-  const [settled] = useDebounce(fields, PREVIEW_DEBOUNCE_MS);
+  const settled = useSettledValue(fields, PREVIEW_DEBOUNCE_MS);
   const { data: preview, isFetching } = useCompanyPlanPreview(panel.company_id, planRequestOf(settled));
 
   return (

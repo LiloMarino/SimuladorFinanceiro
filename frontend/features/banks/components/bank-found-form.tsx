@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
@@ -31,7 +31,7 @@ export function BankFoundForm({ cash, minimumCapital }: BankFoundFormProps) {
   const [capitalText, setCapitalText] = useState("");
   const found = useFoundBank();
 
-  const [settledLetters] = useDebounce(letters, TICKER_DEBOUNCE_MS);
+  const settledLetters = useSettledValue(letters, TICKER_DEBOUNCE_MS);
   const complete = letters.length === TICKER_LETTERS;
   const check = useBankTickerCheck(shareTickerOf(settledLetters), {
     enabled: complete && settledLetters === letters,

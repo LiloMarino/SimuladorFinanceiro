@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { Command, CommandItem, CommandList } from "@/shared/components/ui/command";
 import { Input } from "@/shared/components/ui/input";
 import { useTickerSearch } from "../hooks/queries/useTickerSearch";
@@ -40,7 +40,7 @@ export function TickerCombobox({
   onPasteList,
 }: TickerComboboxProps) {
   const [open, setOpen] = useState(false);
-  const [debounced] = useDebounce(value.trim(), 300);
+  const debounced = useSettledValue(value.trim(), 300);
 
   const enabled = suggest && debounced.length >= MIN_CHARS;
   const { data: suggestions = [], isFetching } = useTickerSearch(debounced, { enabled });

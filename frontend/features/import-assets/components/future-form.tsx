@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { z } from "zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { toast } from "sonner";
 import { CalendarDays, CircleX, Dices, ExternalLink, Sparkles, TriangleAlert } from "lucide-react";
 import { OptionSelect } from "@/shared/components/option-select";
@@ -166,7 +166,7 @@ export function FutureForm({ future, coverage, redrawSeed, onClose, onRecordingC
   useRealtime("future_recording_progress", setProgress, recording);
 
   // A prévia espera o slider parar; só controles válidos viram pedido
-  const [settled] = useDebounce(values, 250);
+  const settled = useSettledValue(values, 250);
   const parsed = schema.safeParse(settled);
   const request: FuturePreviewRequest | null = parsed.success ? { ...toParams(parsed.data), ticker } : null;
   const previewQuery = useFuturePreview(request, {

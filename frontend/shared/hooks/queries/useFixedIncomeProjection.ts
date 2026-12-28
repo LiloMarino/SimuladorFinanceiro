@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
 import { eventAccountKey } from "@/shared/lib/active-account";
@@ -14,7 +14,7 @@ import { useRealtime } from "@/shared/hooks/useRealtime";
  * dia e a cada mudança do caixa da conta.
  */
 export function useFixedIncomeProjection(id: string, amount: string) {
-  const [debouncedAmount] = useDebounce(amount || "0", 300);
+  const debouncedAmount = useSettledValue(amount || "0", 300);
   const client = useQueryClient();
   const { accountKey } = useActiveAccount();
   const queryKey = queryKeys.fixedIncomeProjection(id, debouncedAmount);

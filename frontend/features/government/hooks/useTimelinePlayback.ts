@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import type { TimelinePoint } from "@/types";
 
 /** O tempo de cada ponto na reprodução. */
@@ -24,16 +24,19 @@ export function useTimelinePlayback({ points, selectedIndex, todayIndex, enabled
   const [playing, setPlaying] = useState(false);
   const active = playing && enabled;
 
-  // Cada ponto dura STEP_MS e o seguinte agenda o próximo: a régua anda até o hoje e para
+  const advance = useEffectEvent(() => {
+    const next = points[selectedIndex + 1];
+    if (next) onSelect(next);
+    if (selectedIndex + 1 >= todayIndex) setPlaying(false);
+  });
+
+  // Cada ponto dura STEP_MS e o seguinte agenda o próximo: a régua anda até o hoje e para.
+  // Só a troca de ponto recomeça a contagem: os pregões que passam no meio dela mantêm o segundo em curso
   useEffect(() => {
     if (!active) return;
-    const timer = setTimeout(() => {
-      const next = points[selectedIndex + 1];
-      if (next) onSelect(next);
-      if (selectedIndex + 1 >= todayIndex) setPlaying(false);
-    }, STEP_MS);
+    const timer = setTimeout(advance, STEP_MS);
     return () => clearTimeout(timer);
-  }, [active, points, selectedIndex, todayIndex, onSelect]);
+  }, [active, selectedIndex]);
 
   const step = (delta: number) => {
     setPlaying(false);

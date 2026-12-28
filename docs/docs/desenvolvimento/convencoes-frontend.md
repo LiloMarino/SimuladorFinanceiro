@@ -71,7 +71,9 @@ entregam.
   saiu antes do aviso não chega depois dele e desfaz o que ele entregou.
 - **`applyRealtimeDelta`** serve ao aviso que acrescenta ao que a tela já tem (o ponto novo de
   uma série, uma ordem do livro). A função `merge` é pura e mora em `lib/`, com teste. Quando
-  o aviso não encaixa no que a tela tem, `merge` devolve `null` e a chave é lida de novo.
+  o aviso não encaixa no que a tela tem, `merge` devolve `null` e a chave é lida de novo. O aviso
+  que chega com a leitura em voo espera numa fila e é aplicado sobre a resposta: a leitura sempre
+  termina, e `merge` é idempotente porque a resposta pode já trazer o que o aviso acrescenta.
 - **Dado derivado do pedido do cliente** (prévia da ordem, indicadores técnicos) usa assinatura
   com parâmetro: a rota HTTP responde na hora e o servidor guarda o último pedido do cliente no
   ativo; a cada pregão ele recalcula para quem ainda assina e entrega só àquele cliente, em
@@ -112,6 +114,28 @@ entregam.
   primeira página, troca a mudada pelo id e devolve `null` quando o total não fecha.
 - **Reconexão**: `useRefetchOnReconnect`, montado no `SimulationProvider`, lê uma vez as
   consultas ativas que ficaram desatualizadas durante a queda. A primeira conexão não dispara nada.
+
+### A tela responde com a partida rápida
+
+A 10× passa um pregão a cada 0,1 s, e a internet de um convidado leva mais do que isso para ir e
+voltar. Tudo o que recomeça a cada pregão nunca termina: o botão fica em "Conferindo…" e a tela, no
+carregamento. A regra é uma só: **o pedido muda por ação do jogador, e o pregão só atualiza a
+resposta**. Na prática:
+
+- **A espera da digitação é o `useSettledValue`** (`shared/hooks/useSettledValue.ts`). Ele compara
+  pelo conteúdo, então o render de cada pregão mantém a espera em curso. O lint recusa o
+  `useDebounce` direto.
+- **A chave da consulta leva só o que o jogador pediu**: o ativo, o valor, o prazo. O dia da partida
+  e o `dataUpdatedAt` de outra consulta ficam fora dela; quem traz o número do pregão novo é o aviso
+  do websocket, no molde da prévia da ordem (`useFutureContractPreview`, `useBankOfferPreview`).
+- **O aviso do websocket deixa a leitura em voo terminar**, pela fila do `applyRealtimeDelta`.
+- **A escolha na tela fica parada**: o padrão que a tela sugere a partir do preço é resolvido uma vez
+  e vira a escolha do jogador, até ele trocar.
+- **O efeito com temporizador depende do que o reinicia de verdade.** O retorno de chamada que nasce a
+  cada render entra por `useEffectEvent` (molde: `useTimelinePlayback`).
+
+Para conferir uma tela, abra-a a 10× com 200 ms de atraso na rede (na aba Rede do navegador) e veja se
+o botão acende em cerca de um segundo e continua aceso.
 
 ### Mutations
 

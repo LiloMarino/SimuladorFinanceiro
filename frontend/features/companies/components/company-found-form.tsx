@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { CashField } from "@/features/ventures/components/cash-field";
 import { ShareTickerField } from "@/features/ventures/components/share-ticker-field";
 import { shareTickerFeedback, shareTickerOf } from "@/features/ventures/lib/share-ticker";
@@ -34,7 +34,7 @@ export function CompanyFoundForm({ cash, room }: CompanyFoundFormProps) {
   const [capitalText, setCapitalText] = useState("");
   const found = useFoundCompany();
 
-  const [settledLetters] = useDebounce(letters, TICKER_DEBOUNCE_MS);
+  const settledLetters = useSettledValue(letters, TICKER_DEBOUNCE_MS);
   const complete = letters.length === TICKER_LETTERS;
   const check = useCompanyTickerCheck(shareTickerOf(settledLetters), {
     enabled: complete && settledLetters === letters,

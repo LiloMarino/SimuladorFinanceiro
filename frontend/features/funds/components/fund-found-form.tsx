@@ -1,7 +1,7 @@
 import { Check, CircleAlert, CircleDashed } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { FundMark } from "@/shared/components/fund-mark";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { RiskTypeControls } from "@/shared/components/risk-type-controls";
@@ -92,7 +92,7 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
   const foundFund = useFoundFund();
   const contribute = useContributeToFund();
 
-  const [settledLetters] = useDebounce(letters, TICKER_DEBOUNCE_MS);
+  const settledLetters = useSettledValue(letters, TICKER_DEBOUNCE_MS);
   const complete = letters.length === TICKER_LETTERS;
   const check = useTickerCheck(tickerOf(settledLetters), { enabled: complete && settledLetters === letters });
   const checking = settledLetters !== letters || check.isFetching;

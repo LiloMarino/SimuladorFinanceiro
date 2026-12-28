@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { FixedIncomeRedemptionQuote } from "@/types";
@@ -9,7 +9,7 @@ import type { FixedIncomeRedemptionQuote } from "@/types";
  * inclui a data da simulação, então o cálculo acompanha o avanço dos dias.
  */
 export function useFixedIncomeRedemption(id: string, amount: string, currentDate: string, enabled: boolean) {
-  const [debouncedAmount] = useDebounce(amount || "0", 300);
+  const debouncedAmount = useSettledValue(amount || "0", 300);
 
   return useQuery({
     queryKey: queryKeys.fixedIncomeRedemption(id, debouncedAmount, currentDate),

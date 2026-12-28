@@ -1,5 +1,5 @@
 import { useReducer } from "react";
-import { useDebounce } from "use-debounce";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import type { AssetClass } from "@/types";
 import {
   initialOrderTicketState,
@@ -38,7 +38,7 @@ export function useOrderTicketState(
   // A venda pode passar do que se tem e a compra pede margem; só a conta pessoal opera assim
   // A saída em par vende só as ações livres: a prévia dela não passa do que se tem
   const leveraged = canLeverage && !state.oco && (state.action === "sell" || state.margin);
-  const [request] = useDebounce(
+  const request = useSettledValue(
     { action: state.action, ...sizing.size, limit_price: sizing.previewPrice, leveraged },
     250,
   );
