@@ -46,8 +46,11 @@ const AT = {
 const LINES: NarrationLines = [
   [0, `Este banco emprestou **${money(credit)}**. De quem é esse dinheiro?`],
   [AT.deposits, `A maior parte, **${money(thick.deposits)}**, é de quem aplicou no banco.`],
-  [AT.owner, `Os outros **${money(thick.capital)}** são do dono: é o **patrimônio** do banco.`],
-  [AT.shield, "Quando alguém não paga, é o dinheiro do dono que cobre."],
+  [
+    AT.owner,
+    `Os outros **${money(thick.capital)}** são dinheiro próprio do banco, posto pelos sócios: é o **patrimônio** dele.`,
+  ],
+  [AT.shield, "Quando alguém não paga, é o dinheiro próprio do banco que cobre."],
   [
     AT.weigh,
     `Nem todo empréstimo arrisca igual. Sem garantia, cada R$ 100 contam como **R$ ${weights.personal * 100}** de risco.`,
@@ -65,7 +68,7 @@ const LINES: NarrationLines = [
     `O **índice de Basileia** é o patrimônio dividido pelo crédito pesado. Aqui, **${index(thick.indexes[0])}**.`,
   ],
   [AT.limits, `No Brasil, o mínimo é **${index(minimum)}**. Abaixo de **${index(critical)}**, a situação é crítica.`],
-  [AT.mattress, "O dinheiro do dono é um **colchão** entre o calote e o dinheiro de quem aplicou."],
+  [AT.mattress, "O dinheiro próprio do banco é um **colchão** entre o calote e o dinheiro de quem aplicou."],
   [
     AT.thickFirst,
     `Cai um calote de ${money(loss)}. O colchão afunda, e o índice vai a **${index(thick.indexes[1])}**.`,
@@ -76,7 +79,7 @@ const LINES: NarrationLines = [
   ],
   [
     AT.thin,
-    `Outro banco emprestou os mesmos ${money(credit)} com só **${money(thin.capital)}** do dono: ${index(thin.indexes[0])}.`,
+    `Outro banco emprestou os mesmos ${money(credit)} com só **${money(thin.capital)}** de dinheiro próprio: ${index(thin.indexes[0])}.`,
   ],
   [
     AT.thinFirst,
@@ -89,12 +92,12 @@ const LINES: NarrationLines = [
   [AT.calm, `Então por que ter um colchão fino? Num ano **sem calote**, cada banco lucra os mesmos ${money(profit)}.`],
   [
     AT.gain,
-    `No grosso, são R$ ${plain(thick.perHundred)} para cada R$ 100 do dono. No fino, **R$ ${plain(thin.perHundred)}**.`,
+    `No grosso, são R$ ${plain(thick.perHundred)} para cada R$ 100 do próprio banco. No fino, **R$ ${plain(thin.perHundred)}**.`,
   ],
   [AT.close, "Emprestar mais com menos dinheiro próprio **rende mais** e **aguenta menos**."],
 ];
 
-/** O dinheiro do dono como um colchão que recebe os calotes, acima do dinheiro de quem aplicou. */
+/** O dinheiro próprio do banco como um colchão que recebe os calotes, acima do dinheiro de quem aplicou. */
 export default function BankBaselIllustration({ beat, still = false }: IllustrationProps) {
   return (
     <Figure.Frame still={still}>
@@ -110,7 +113,7 @@ function Scene({ beat }: { beat: number }) {
     <Narrated
       t={t}
       lines={LINES}
-      label="De quem é o dinheiro que o banco emprestou, a conta do índice de Basileia e dois bancos recebendo os mesmos calotes, um com muito e outro com pouco dinheiro do dono"
+      label="De quem é o dinheiro que o banco emprestou, a conta do índice de Basileia e dois bancos recebendo os mesmos calotes, um com muito e outro com pouco dinheiro próprio"
     >
       {(size) =>
         t < AT.weigh ? (
@@ -127,7 +130,7 @@ function Scene({ beat }: { beat: number }) {
 
 type SizeProps = { t: number; width: number; height: number };
 
-/** Cada nota do crédito vale isto: são cem notas, e as do dono se contam. */
+/** Cada nota do crédito vale isto: são cem notas, e as do próprio banco se contam. */
 const NOTE = 8_000;
 const NOTES = credit / NOTE;
 const DEPOSIT_NOTES = thick.deposits / NOTE;
@@ -164,9 +167,18 @@ function Sources({ t, width, height }: SizeProps) {
       <SvgText kind="strong" textAnchor="middle" x={givers.x + 78} y={ground + 19} opacity={settle(t, AT.deposits)}>
         quem aplicou
       </SvgText>
-      <Person {...owner} size={52} className={MONEY.owner} opacity={settle(t, AT.owner)} />
+      {[-24, 24, 0].map((offset) => (
+        <Person
+          key={offset}
+          x={owner.x + offset}
+          y={owner.y}
+          size={offset === 0 ? 48 : 40}
+          className={MONEY.owner}
+          opacity={settle(t, AT.owner)}
+        />
+      ))}
       <SvgText kind="strong" textAnchor="middle" x={owner.x} y={ground + 19} opacity={settle(t, AT.owner)}>
-        o dono do banco
+        os sócios
       </SvgText>
       {Array.from({ length: 12 }, (_, note) => {
         const { x, y } = crowdSpot(note % 10, givers);
@@ -233,7 +245,7 @@ function Sources({ t, width, height }: SizeProps) {
           {money(thick.capital)}
         </Bounce>
         <SvgText kind="note" textAnchor="end" x={width} y={top + row * 5 + 37}>
-          do dono: o patrimônio
+          do próprio banco: o patrimônio
         </SvgText>
       </g>
     </>
@@ -457,7 +469,7 @@ const BANKS: readonly [Cushioned, Cushioned] = [
 const FALL = 0.8;
 const GAP = 92;
 
-/** Os dois colchões na mesma régua: os calotes caem do alto, e o que afunda é o dinheiro do dono. */
+/** Os dois colchões na mesma régua: os calotes caem do alto, e o que afunda é o dinheiro próprio do banco. */
 function Mattresses({ t, width, height }: SizeProps) {
   const column = (width - GAP) / 2;
   const floor = height - 62;
@@ -537,7 +549,7 @@ function Mattresses({ t, width, height }: SizeProps) {
               {money(Math.round((bank.capital - lost) / 100) * 100)}
             </SvgText>
             <SvgText kind="strong" textAnchor="middle" x={center} y={floor - 36} className="fill-primary-foreground">
-              do dono
+              do próprio banco
             </SvgText>
 
             {hits.map((hit, order) => (
@@ -611,7 +623,7 @@ function Mattresses({ t, width, height }: SizeProps) {
   );
 }
 
-/** O colchão do dono, com as costuras; cede para os lados quando o calote bate. */
+/** O colchão do banco, com as costuras; cede para os lados quando o calote bate. */
 function Mattress({
   x,
   top,

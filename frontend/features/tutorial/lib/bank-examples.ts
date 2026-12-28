@@ -82,7 +82,7 @@ export const BASEL = {
   /** Quanto de cada real emprestado conta como risco. */
   weights: { personal: 0.75, mortgage: 0.3 },
   credit: 800_000,
-  /** O dinheiro do dono em cada banco. */
+  /** O dinheiro próprio de cada banco. */
   thick: 96_000,
   thin: 64_000,
   /** O tamanho de cada um dos dois calotes, e o lucro do ano sem nenhum. */
@@ -90,7 +90,7 @@ export const BASEL = {
   profit: 19_200,
 } as const;
 
-/** O índice com esse dinheiro do dono, depois de `losses` calotes: a perda sai do dono e do crédito. */
+/** O índice com esse dinheiro próprio, depois de `losses` calotes: a perda sai dele e do crédito. */
 function baselIndex(capital: number, losses = 0) {
   const lost = BASEL.loss * losses;
   return (capital - lost) / ((BASEL.credit - lost) * BASEL.weights.personal);
@@ -103,7 +103,7 @@ export function baselExample() {
     deposits: credit - capital,
     /** O índice antes dos calotes, depois do primeiro e depois do segundo. */
     indexes: [baselIndex(capital), baselIndex(capital, 1), baselIndex(capital, 2)] as const,
-    /** O lucro do ano sem calote para cada R$ 100 do dono. */
+    /** O lucro do ano sem calote para cada R$ 100 do próprio banco. */
     perHundred: (profit / capital) * 100,
   });
   return { weighted: credit * weights.personal, thick: bank(thick), thin: bank(thin) };

@@ -62,7 +62,7 @@ describe("Basileia", () => {
     expect(second).toBeLessThan(BASEL.critical);
   });
 
-  it("sem calote, o fino rende mais para cada R$ 100 do dono", () => {
+  it("sem calote, o fino rende mais para cada R$ 100 do próprio banco", () => {
     expect([thick.perHundred, thin.perHundred].map(Math.round)).toEqual([20, 30]);
   });
 });
