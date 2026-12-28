@@ -1,7 +1,7 @@
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardTitle } from "@/shared/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
-import { displayDayMonth, displayIsoDate } from "@/shared/lib/utils/display";
+import { displayIsoDate, displayNumericDayMonth } from "@/shared/lib/utils/display";
 
 export type AssemblyHistoryRow = {
   id: number;
@@ -14,6 +14,13 @@ export type AssemblyHistoryRow = {
   note: string | null;
   score: string;
 };
+
+/** "22/03 a 28/03/2018"; na virada do ano, o ano vai nas duas pontas. */
+function periodLabel({ startedOn, closedOn }: AssemblyHistoryRow) {
+  const sameYear = startedOn.slice(0, 4) === closedOn.slice(0, 4);
+  const start = sameYear ? displayNumericDayMonth(startedOn) : displayIsoDate(startedOn);
+  return `${start} a ${displayIsoDate(closedOn)}`;
+}
 
 /** As votações concluídas, da mais recente para a mais antiga. */
 export function AssemblyHistoryCard({ rows }: { rows: AssemblyHistoryRow[] }) {
@@ -38,11 +45,10 @@ export function AssemblyHistoryCard({ rows }: { rows: AssemblyHistoryRow[] }) {
             <TableRow key={row.id}>
               <TableCell>{row.title}</TableCell>
               <TableCell>{row.convener}</TableCell>
-              {/* "27/10 a 02/11/2026" */}
-              <TableCell>{`${displayDayMonth(row.startedOn)} a ${displayIsoDate(row.closedOn)}`}</TableCell>
+              <TableCell>{periodLabel(row)}</TableCell>
               <TableCell>
                 <Badge variant={row.approved ? "success" : "destructive"} size="tag">
-                  {row.approved ? "aprovada" : "rejeitada"}
+                  {row.approved ? "Aprovada" : "Rejeitada"}
                 </Badge>
                 {row.note !== null && <p className="mt-1 text-xs text-muted-foreground">{row.note}</p>}
               </TableCell>
