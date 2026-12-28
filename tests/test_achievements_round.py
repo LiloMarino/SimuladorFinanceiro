@@ -174,6 +174,17 @@ def test_selling_what_you_own_is_not_a_short():
     assert short_cycle_gains(events) == []
 
 
+def test_selling_after_transferring_everything_is_a_short():
+    events = [
+        equity(BUY, "10", "10"),
+        equity(EquityEventType.TRANSFER_OUT, "10", "10"),
+        equity(SELL, "100", "10"),
+        equity(BUY, "70", "10"),
+    ]
+
+    assert short_cycle_gains(events) == [Decimal(300)]
+
+
 def test_each_short_cycle_is_counted_apart():
     events = [
         equity(SELL, "100", "10"),

@@ -18,7 +18,9 @@ from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.profession import ProfessionPeriodDTO
 from backend.core.enum import (
     AchievementCode,
+    AssetClass,
     CashflowEventType,
+    EquityEventType,
     MeasureKind,
     Profession,
     ProfessionAction,
@@ -30,8 +32,10 @@ from backend.features.achievements import government_facts as facts_module
 from backend.features.achievements import metrics
 from backend.features.achievements.catalog import BY_CODE
 from backend.features.achievements.government_facts import GovernmentFacts
-from backend.features.achievements.metrics import Sources
+from backend.features.achievements.metrics import Sources, margin_buy_gains
 from backend.features.fixed_income import house_cdb
+from backend.features.tax_policy import LossPool
+from backend.features.variable_income.income_tax import assess
 from tests.test_achievements import (  # noqa: F401
     START,
     FakeAchievements,
@@ -135,6 +139,66 @@ def test_archimedes_waits_for_the_position_to_close_and_ignores_losses(
         on(START + timedelta(days=10), equity(SELL, "60", "1000")),
     ]
     assert margin_profit(monkeypatch, closed_at_a_loss, loans) == 0
+
+
+@pytest.mark.parametrize(
+    ("out", "incoming"),
+    [
+        (EquityEventType.TRANSFER_OUT, EquityEventType.TRANSFER_IN),
+        (EquityEventType.MERGE_OUT, EquityEventType.MERGE_IN),
+    ],
+)
+def test_archimedes_gain_matches_the_tax_gain_after_moving_shares(
+    out: EquityEventType, incoming: EquityEventType
+):
+    events = [
+        on(START, equity(BUY, "100", "1000")),
+        on(START + timedelta(days=1), equity(out, "100", "400")),
+        on(START + timedelta(days=4), equity(incoming, "250", "200")),
+        on(START + timedelta(days=5), equity(BUY, "300", "200")),
+        on(START + timedelta(days=6), equity(SELL, "200", "1000")),
+    ]
+    months = assess(events, {"AAA": AssetClass.STOCK}, START + timedelta(days=6))
+    taxed_gain = sum(month.pools[LossPool.COMMON].taxable for month in months)
+
+    assert taxed_gain == Decimal(30_000)
+    assert margin_buy_gains(events, [leverage_loan(START)]) == [taxed_gain]
+
+
+def test_a_transfer_that_empties_the_position_closes_the_margin_buy():
+    events = [
+        on(START, equity(BUY, "100", "1000")),
+        on(START + timedelta(days=1), equity(SELL, "200", "500")),
+        on(
+            START + timedelta(days=4),
+            equity(EquityEventType.TRANSFER_OUT, "100", "500"),
+        ),
+    ]
+
+    assert margin_buy_gains(events, [leverage_loan(START)]) == [Decimal(50_000)]
+
+
+def test_shares_received_by_transfer_open_the_margin_cycle_with_their_cost():
+    day = START + timedelta(days=1)
+    events = [
+        on(START, equity(EquityEventType.TRANSFER_IN, "100", "500")),
+        on(day, equity(BUY, "120", "500")),
+        on(START + timedelta(days=4), equity(SELL, "200", "1000")),
+    ]
+
+    assert margin_buy_gains(events, [leverage_loan(day)]) == [Decimal(90_000)]
+
+
+def test_lending_the_shares_keeps_the_margin_gain():
+    events = [
+        on(START, equity(BUY, "100", "1000")),
+        equity(EquityEventType.LENDING_ON, "0", "0"),
+        equity(EquityEventType.LENDING_RETURN_REQUESTED, "0", "0"),
+        equity(EquityEventType.LENDING_RETURNED, "0", "0"),
+        on(START + timedelta(days=4), equity(SELL, "200", "1000")),
+    ]
+
+    assert margin_buy_gains(events, [leverage_loan(START)]) == [Decimal(100_000)]
 
 
 # --------------------------------------------------

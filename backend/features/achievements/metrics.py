@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from enum import Enum
 from functools import cached_property
+from typing import assert_never
 
 from backend.core import administrator, repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
@@ -420,6 +421,33 @@ def short_sale_profit(ctx: Context) -> Decimal:
     return max([*short_cycle_gains(events), ZERO])
 
 
+def _apply_event(position: Position, event: EquityEventDTO) -> Decimal | None:
+    """Aplica o evento na posição e devolve o ganho realizado, ou `None` quando o evento não abre nem fecha ciclo."""
+    match event.event_type:
+        case EquityEventType.BUY:
+            return position.apply_buy(event.price, event.quantity)
+        case EquityEventType.SELL | EquityEventType.FRACTION_SELL:
+            return position.apply_sell(event.price, event.quantity)
+        # A transferência e a fusão levam as ações com o custo, sem ganho
+        case EquityEventType.TRANSFER_IN | EquityEventType.MERGE_IN:
+            position.update_buy(event.price, event.quantity)
+            return ZERO
+        case EquityEventType.TRANSFER_OUT | EquityEventType.MERGE_OUT:
+            position.update_sell(event.quantity)
+            return ZERO
+        case EquityEventType.SPLIT:
+            position.update_split(event.quantity)
+            return None
+        case (
+            EquityEventType.LENDING_ON
+            | EquityEventType.LENDING_RETURN_REQUESTED
+            | EquityEventType.LENDING_RETURNED
+        ):
+            return None
+        case _:
+            assert_never(event.event_type)
+
+
 def margin_buy_gains(
     events: list[EquityEventDTO], loans: list[CashflowEventDTO]
 ) -> list[Decimal]:
@@ -437,16 +465,9 @@ def margin_buy_gains(
     gains: list[Decimal] = []
     for event in events:
         position = positions.setdefault(event.ticker, Position(event.ticker))
-        match event.event_type:
-            case EquityEventType.BUY:
-                realized = position.apply_buy(event.price, event.quantity)
-            case EquityEventType.SELL | EquityEventType.FRACTION_SELL:
-                realized = position.apply_sell(event.price, event.quantity)
-            case EquityEventType.SPLIT:
-                position.update_split(event.quantity)
-                continue
-            case _:
-                continue
+        realized = _apply_event(position, event)
+        if realized is None:
+            continue
         if event.ticker in opened_on:
             open_gain[event.ticker] += realized
         elif position.size > 0:
@@ -538,16 +559,9 @@ def short_cycle_gains(events: list[EquityEventDTO]) -> list[Decimal]:
     gains: list[Decimal] = []
     for event in events:
         position = positions.setdefault(event.ticker, Position(event.ticker))
-        match event.event_type:
-            case EquityEventType.BUY:
-                realized = position.apply_buy(event.price, event.quantity)
-            case EquityEventType.SELL | EquityEventType.FRACTION_SELL:
-                realized = position.apply_sell(event.price, event.quantity)
-            case EquityEventType.SPLIT:
-                position.update_split(event.quantity)
-                continue
-            case _:
-                continue
+        realized = _apply_event(position, event)
+        if realized is None:
+            continue
         if event.ticker in open_gain:
             open_gain[event.ticker] += realized
         if position.is_short and event.ticker not in open_gain:
