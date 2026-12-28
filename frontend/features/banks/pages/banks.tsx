@@ -33,7 +33,7 @@ export default function BanksPage() {
   return (
     <>
       <BankRoomList room={room} playerId={playerId} gone={gone} />
-      <BankRanking ranking={room.ranking} playerId={playerId} />
+      <BankRanking ranking={room.ranking} banks={room.banks} playerId={playerId} />
     </>
   );
 }

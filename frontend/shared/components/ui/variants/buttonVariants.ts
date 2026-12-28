@@ -86,6 +86,8 @@ export const buttonVariants = cva(
         list: "h-9 w-full justify-start gap-2 px-3 text-[13px] font-medium",
         // O − e o + da quantidade: largura fixa, onde cabe do ícone a "+10.000"
         stepper: "h-10 w-16 font-mono text-[13px] tabular-nums",
+        // O − e o + dentro de tabela
+        "stepper-sm": "h-8 w-8 rounded-md font-mono text-xs tabular-nums",
         icon: "size-10",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-md": "size-9",

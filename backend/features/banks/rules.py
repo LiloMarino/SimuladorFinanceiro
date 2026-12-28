@@ -140,12 +140,13 @@ GRADE_SPREAD: dict[CreditGrade, Decimal] = {
 PLAYER_LOAN_MIN_SPREAD = Decimal("0.02")
 PLAYER_LOAN_SHARE = Decimal("0.25")
 PLAYER_LOAN_WRITE_OFF_DAYS = 90
-# O caixa reservado só para quem joga, em fração do patrimônio do banco: o maior que o dono
-# escolhe e o passo entre as escolhas
-MAX_PLAYER_RESERVE = Decimal("0.5")
-PLAYER_RESERVE_STEP = Decimal("0.05")
-# Acima disso o desconto nenhum muda na taxa: a nota mais cara já chega ao mínimo
-MAX_PLAYER_DISCOUNT = max(GRADE_SPREAD.values()) - PLAYER_LOAN_MIN_SPREAD
+
+# O juro do banco: pontos ao ano, em fração, somados ao juro de mercado de todas as notas e
+# linhas. O maior para cima ou para baixo e o passo entre as escolhas
+MAX_CREDIT_ADJUSTMENT = Decimal("0.02")
+CREDIT_ADJUSTMENT_STEP = Decimal("0.0025")
+# Quanto a procura de crédito sente o preço: quanto menor, mais um ponto de juro a muda
+CREDIT_PRICE_WIDTH = Decimal("0.005")
 
 
 def player_loan_floor(
@@ -198,6 +199,8 @@ BACKING_LINE: dict[BankProduct, BankCreditLine] = {
 RATE_WIDTH = Decimal("0.05")
 # Fração do que falta (ou sobra) que o público compra (ou saca) por mês
 DEPOSIT_SPEED = Decimal("0.25")
+# Fração do que resta de uma emissão que o público compra em um mês
+ISSUANCE_FILL = Decimal("0.95")
 
 # O mercado do público: o estoque máximo de crédito e o bolso dos depósitos para cada real
 # aportado na sala

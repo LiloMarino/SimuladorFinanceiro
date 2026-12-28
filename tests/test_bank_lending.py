@@ -14,10 +14,8 @@ from backend.core import repository
 from backend.core.dto.bank import (
     BankCellDTO,
     BankDepositDTO,
-    BankMonthTotalsDTO,
-    BankPlanDTO,
-    BankPlayerReserveDTO,
 )
+from backend.core.dto.credit import LoanOfferDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     BankBreakReason,
@@ -26,27 +24,15 @@ from backend.core.enum import (
     CreditGrade,
     PrepaymentMode,
 )
-from backend.core.exceptions.http_exceptions import (
-    ConflictError,
-    UnprocessableEntityError,
-)
+from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.indicators import period_rate
 from backend.core.money import CENT
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import required
 from backend.features.banks.book import Bank
-from backend.features.banks.day import (
-    MonthClose,
-    credit_wish,
-    payout_amount,
-)
-from backend.features.banks.day import player_reserve_status as reserve_of
-from backend.features.banks.rules import (
-    MAX_PLAYER_DISCOUNT,
-    PRODUCTS,
-    player_loan_floor,
-)
+from backend.features.banks.day import reserved_cash
+from backend.features.banks.rules import PRODUCTS, player_loan_floor
 from backend.features.credit.credit_book import Loan
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
@@ -110,23 +96,74 @@ def lending_room(*bots: str, rules: dict[str, object] | None = None) -> Room:
     sim, ana = empty_match("Beto", "Caio", bots=bots, rules={**RULES, **(rules or {})})
     players = seats(sim)
     bank = found(sim, ana, CAPITAL)
-    set_lending(sim, bank)
     return Room(sim, ana, players["Beto"], players["Caio"], bank)
 
 
-def set_lending(
-    sim: Simulation,
-    bank: Bank,
+def set_credit(
+    room: Room,
     *,
-    lends: bool = True,
-    discount: Decimal = Decimal(0),
-    reserve: Decimal = Decimal("0.25"),
+    adjustment: str = "0",
+    grades: dict[CreditGrade, Decimal] | None = None,
+    lines: dict[BankCreditLine, Decimal] | None = None,
 ) -> None:
-    book(sim).change_lending(
-        bank,
-        lend_to_players=lends,
-        player_discount=discount,
-        player_reserve=reserve,
+    plan = room.bank.terms.plan
+    book(room.sim).change_credit(
+        room.bank,
+        grades=grades or plan.grades,
+        lines=lines or plan.lines,
+        target_basel=plan.target_basel,
+        cash_reserve=plan.cash_reserve,
+        credit_adjustment=Decimal(adjustment),
+    )
+
+
+def grade_of(room: Room, player: PlayerDTO) -> CreditGrade:
+    day = room.sim._current_date
+    return room.sim._engine.credit_book.offer(player.client_id, day).tier.grade
+
+
+def other_grade(room: Room) -> CreditGrade:
+    """Uma nota que não é a de quem pede: o crédito dela não se troca pelo dele."""
+    return next(
+        g for g in (CreditGrade.CCC, CreditGrade.B) if g != grade_of(room, room.beto)
+    )
+
+
+def bank_offer(room: Room, player: PlayerDTO, amount: str = "100") -> LoanOfferDTO:
+    quote = room.sim.quote_loan(player, player.client_id, Decimal(amount), 12)
+    return next(o for o in quote.offers if o.bank_id == room.bank.terms.id)
+
+
+def put_on_the_book(
+    room: Room,
+    grade: CreditGrade,
+    credit: str,
+    *,
+    deposits: str = "0",
+    product: BankProduct = BankProduct.DAILY_CDB,
+    cash: str = "0",
+) -> None:
+    """O banco com `credit` emprestado ao público da nota, `deposits` captados em `product`
+    e o caixa mudado em `cash`."""
+    cell = BankCellDTO(
+        line=BankCreditLine.PERSONAL, grade=grade, current=Decimal(credit), overdue=[]
+    )
+    state = room.bank.terms.state.model_copy(update={"cells": [cell]})
+    if Decimal(deposits):
+        held = BankDepositDTO(
+            product=product, balance=Decimal(deposits), rate=Decimal(1)
+        )
+        state = state.model_copy(update={"deposits": [held]})
+    book(room.sim).record(room.bank, state)
+    if Decimal(cash):
+        move_cash(room.sim._engine, room.bank.account.client_id, Decimal(cash))
+
+
+def public_balance(room: Room, grade: CreditGrade) -> Decimal:
+    return next(
+        cell.current
+        for cell in room.bank.terms.state.cells
+        if (cell.line, cell.grade) == (BankCreditLine.PERSONAL, grade)
     )
 
 
@@ -236,25 +273,16 @@ def test_a_person_owes_up_to_a_quarter_of_the_bank_equity(room):
 
 
 def test_the_bank_lends_down_to_the_minimum_basel(room):
-    cells = [
-        BankCellDTO(
-            line=BankCreditLine.PERSONAL,
-            grade=CreditGrade.A,
-            current=Decimal(126000),
-            overdue=[],
-        )
-    ]
     # Crédito e depósito do mesmo valor: o patrimônio fica e o ativo de risco sobe
-    state = room.bank.terms.state.model_copy(
-        update={
-            "cells": cells,
-            "deposits": [
-                BankDepositDTO(product=BankProduct.TERM_CDB, balance=Decimal(126000))
-            ],
-        }
+    # O CDB com prazo não pede caixa guardado: só a Basileia prende
+    put_on_the_book(
+        room,
+        other_grade(room),
+        "126000",
+        deposits="126000",
+        product=BankProduct.TERM_CDB,
     )
-    book(room.sim).record(room.bank, state)
-    most = book(room.sim).lending.room(room.bank)
+    most = bank_offer(room, room.beto).max_amount
     assert 0 < most < PERSON_LIMIT
 
     with pytest.raises(ConflictError, match="Basileia"):
@@ -264,46 +292,59 @@ def test_the_bank_lends_down_to_the_minimum_basel(room):
     assert book(room.sim).balance(room.bank).healthy
 
 
+def test_below_the_minimum_basel_the_bank_lends_nothing_even_by_swapping(room):
+    grade = grade_of(room, room.beto)
+    put_on_the_book(room, grade, "200000", deposits="200000")
+    assert not book(room.sim).balance(room.bank).healthy
+
+    assert bank_offer(room, room.beto).max_amount == 0
+    with pytest.raises(ConflictError, match="Basileia"):
+        room.borrow(room.beto, Decimal(100))
+    assert public_balance(room, grade) == 200000
+
+
 def test_the_bank_lends_only_the_cash_above_the_reserve(room):
-    move_cash(room.sim._engine, room.bank.account.client_id, Decimal(-9000))
-    book(room.sim).record(
-        room.bank,
-        room.bank.terms.state.model_copy(
-            update={
-                "cells": [
-                    BankCellDTO(
-                        line=BankCreditLine.PERSONAL,
-                        grade=CreditGrade.A,
-                        current=Decimal(9000),
-                        overdue=[],
-                    )
-                ]
-            }
-        ),
-    )
+    put_on_the_book(room, other_grade(room), "9000", cash="-9000")
 
     with pytest.raises(ConflictError, match="caixa livre"):
         room.borrow(room.beto, Decimal("1000.01"))
     room.borrow(room.beto, Decimal(1000))
 
 
-def test_two_requests_at_once_share_the_same_cash(room):
-    move_cash(room.sim._engine, room.bank.account.client_id, Decimal(-9000))
-    book(room.sim).record(
-        room.bank,
-        room.bank.terms.state.model_copy(
-            update={
-                "cells": [
-                    BankCellDTO(
-                        line=BankCreditLine.PERSONAL,
-                        grade=CreditGrade.A,
-                        current=Decimal(9000),
-                        overdue=[],
-                    )
-                ]
-            }
-        ),
+def test_without_cash_the_public_of_the_grade_gives_way_to_the_player(room):
+    grade = grade_of(room, room.beto)
+    put_on_the_book(room, grade, "10000", cash="-10000")
+    before = book(room.sim).balance(room.bank)
+    assert bank_offer(room, room.beto).max_amount == PERSON_LIMIT
+
+    room.borrow(room.beto, Decimal(2000))
+
+    after = book(room.sim).balance(room.bank)
+    assert room.cash(room.bank.account.client_id) == 0
+    assert public_balance(room, grade) == 8000
+    assert room.entry().carried == 2000
+    assert room.bank.terms.state.month.lent == 2000
+    # O crédito só muda de devedor: o patrimônio e a Basileia ficam
+    assert (after.equity, after.basel) == (before.equity, before.basel)
+
+
+def test_the_swap_leaves_the_cash_kept_for_withdrawals(room):
+    grade = grade_of(room, room.beto)
+    # R$ 10.000 no CDB diário: 35% ficam guardados, e sobram R$ 500 livres
+    put_on_the_book(room, grade, "12000", deposits="10000", cash="-6000")
+
+    room.borrow(room.beto, Decimal(1500))
+
+    bank = book(room.sim)
+    kept = reserved_cash(bank.balance(room.bank), room.bank.terms.plan, Decimal(10000))
+    assert room.cash(room.bank.account.client_id) == pytest.approx(kept, abs=CENT)
+    assert public_balance(room, grade) == pytest.approx(
+        12000 - (1500 - (4000 - kept)), abs=CENT
     )
+
+
+def test_two_requests_at_once_share_the_same_cash(room):
+    put_on_the_book(room, other_grade(room), "9000", cash="-9000")
     refused: list[Exception] = []
     barrier = threading.Barrier(2)
 
@@ -365,32 +406,48 @@ def test_the_fund_the_owner_manages_is_refused(room, monkeypatch, operators, ref
         lending, "_fund_operators", lambda _: [people[i] for i in operators]
     )
 
-    reason = lending._refusal(room.bank, account)
+    reason = lending._refusal(room.bank, account, CreditGrade.A)
 
     assert (reason == "É o banco de quem gere a gestora") is refused
 
 
-def test_the_bank_lends_only_when_the_owner_turns_it_on(room):
-    set_lending(room.sim, room.bank, lends=False)
+@pytest.mark.parametrize("closed", ["grade", "line"])
+def test_the_bank_lends_to_the_grades_it_gives_personal_credit_to(room, closed):
+    grade = grade_of(room, room.beto)
+    if closed == "grade":
+        set_credit(room, grades={other_grade(room): Decimal(1)})
+    else:
+        set_credit(room, lines={BankCreditLine.MORTGAGE: Decimal(1)})
 
-    with pytest.raises(ConflictError, match="não empresta"):
+    with pytest.raises(ConflictError, match="sua nota"):
         room.borrow(room.beto)
+
+    offer = bank_offer(room, room.beto)
+    assert (offer.unavailable, offer.max_amount) == (
+        "Este banco não empresta à sua nota",
+        0,
+    )
+    assert grade_of(room, room.beto) == grade
+
+
+def test_every_bank_of_the_room_shows_the_open_offers_first(room):
+    other = found(room.sim, room.beto, CAPITAL, ticker="BETO3")
+
     quote = room.sim.quote_loan(room.beto, room.beto.client_id, Decimal(1000), 12)
-    assert quote.offers == []
+
+    house, open_offer, own = quote.offers
+    assert house.bank_id is None
+    assert (open_offer.bank_id, open_offer.unavailable) == (room.bank.terms.id, None)
+    assert (own.bank_id, own.unavailable) == (other.terms.id, "É o seu banco")
 
 
-def test_the_discount_stops_at_the_floor_of_the_day(room, monkeypatch):
-    with pytest.raises(UnprocessableEntityError, match="desconto"):
-        set_lending(
-            room.sim, room.bank, discount=MAX_PLAYER_DISCOUNT + Decimal("0.0001")
-        )
-    set_lending(room.sim, room.bank, discount=MAX_PLAYER_DISCOUNT)
+def test_the_player_pays_the_note_plus_the_price_of_the_bank(room, monkeypatch):
     day = room.sim._current_date
     credit = room.sim._engine.credit_book
     offer_of = credit.offer
 
-    # Uma nota de spread alto, para o desconto inteiro caber acima do piso
-    def weak_grade(client_id, on):
+    # Uma nota de spread alto, para o ajuste inteiro caber acima do piso
+    def weak_spread(client_id, on):
         offer = offer_of(client_id, on)
         spread = Decimal("0.10")
         return replace(
@@ -399,22 +456,65 @@ def test_the_discount_stops_at_the_floor_of_the_day(room, monkeypatch):
             annual_rate=offer.selic + spread,
         )
 
-    monkeypatch.setattr(credit, "offer", weak_grade)
+    monkeypatch.setattr(credit, "offer", weak_spread)
+    market = bank_offer(room, room.beto).annual_rate
+    set_credit(room, adjustment="0.02")
+    dear = bank_offer(room, room.beto).annual_rate
+    set_credit(room, adjustment="-0.02")
+    cheap = bank_offer(room, room.beto).annual_rate
+
+    near = Decimal("0.000002")
+    assert dear == pytest.approx(market + Decimal("0.02"), abs=near)
+    assert cheap == pytest.approx(market - Decimal("0.02"), abs=near)
+    floor = player_loan_floor(
+        credit.offer(room.beto.client_id, day).selic,
+        credit.offer(room.beto.client_id, day).best_fixed_income_rate,
+    )
+    assert cheap >= floor - near
+    loan = room.borrow(room.beto, Decimal(1000))
+    assert loan.annual_rate == cheap
+
+
+def test_the_price_stops_at_the_floor_of_the_day(room, monkeypatch):
+    day = room.sim._current_date
+    credit = room.sim._engine.credit_book
+    offer_of = credit.offer
+
+    # Uma nota de spread baixo: o juro de mercado menos o ajuste passa do piso
+    def strong_spread(client_id, on):
+        offer = offer_of(client_id, on)
+        spread = Decimal("0.02")
+        return replace(
+            offer,
+            tier=replace(offer.tier, spread=spread),
+            annual_rate=offer.selic + spread,
+        )
+
+    monkeypatch.setattr(credit, "offer", strong_spread)
+    set_credit(room, adjustment="-0.02")
     offer = credit.offer(room.beto.client_id, day)
     floor = player_loan_floor(offer.selic, offer.best_fixed_income_rate)
 
-    quote = room.sim.quote_loan(
-        room.beto, room.beto.client_id, Decimal(1000), 12, room.bank.terms.id
+    assert bank_offer(room, room.beto).annual_rate == pytest.approx(
+        floor, abs=Decimal("0.000001")
     )
-    house, bank = quote.offers
 
-    assert bank.annual_rate == pytest.approx(floor, abs=Decimal("0.000001"))
-    assert bank.annual_rate >= offer.selic + Decimal("0.02") - Decimal("0.000001")
-    assert quote.annual_rate == bank.annual_rate
-    assert bank.annual_rate < house.annual_rate
-    assert bank.cheapest and not house.cheapest
-    loan = room.borrow(room.beto, Decimal(1000))
-    assert loan.annual_rate == bank.annual_rate
+
+def test_the_price_of_the_credit_already_given_stays(room):
+    set_credit(room, adjustment="0.02")
+    run(room, 5)
+    held = {
+        (cell.line, cell.grade): cell.adjustment for cell in room.bank.terms.state.cells
+    }
+    assert held and set(held.values()) == {Decimal("0.02")}
+
+    set_credit(room, adjustment="-0.02")
+
+    for cell in room.bank.terms.state.cells:
+        assert cell.adjustment == Decimal("0.02")
+    run(room, 1)
+    for cell in room.bank.terms.state.cells:
+        assert Decimal("-0.02") < cell.adjustment < Decimal("0.02")
 
 
 def test_the_late_balance_turns_into_loss_after_ninety_days(room):
@@ -554,21 +654,10 @@ def test_the_late_loans_come_back_the_same_after_reopening(room):
 
 
 # =========================
-# Caixa reservado a quem joga
+# Troca de devedor com o banco em uso
 # =========================
 
 SIX_MONTHS = 126
-
-
-def reserve_status(room: Room) -> BankPlayerReserveDTO:
-    lending = book(room.sim).lending
-    preview = lending.preview(
-        room.bank,
-        Decimal(0),
-        room.bank.terms.plan.player_reserve,
-        room.sim._current_date,
-    )
-    return preview.reserve
 
 
 def run(room: Room, sessions: int) -> None:
@@ -576,105 +665,20 @@ def run(room: Room, sessions: int) -> None:
         room.sim.next_tick()
 
 
-def test_a_bank_with_only_capital_still_serves_a_friend_months_later(room):
+def test_a_bank_that_lent_all_the_cash_still_serves_a_friend_months_later(room):
     run(room, SIX_MONTHS)
-    bank = book(room.sim)
-    equity = bank.balance(room.bank).equity
-    reserved = reserve_status(room)
-
-    assert bank.balance(room.bank).total_current > 0
-    assert reserved.missing == 0
-    assert reserved.cash == pytest.approx(equity / 4, abs=CENT)
-    assert bank.lending.room(room.bank) == pytest.approx(equity / 4, abs=Decimal(1))
-    room.borrow(room.beto, Decimal(2000))
-
-
-@pytest.mark.parametrize(("lends", "reserve"), [(True, "0"), (False, "0.25")])
-def test_without_a_reserve_the_public_takes_all_the_cash(room, lends, reserve):
-    set_lending(room.sim, room.bank, lends=lends, reserve=Decimal(reserve))
-
-    run(room, SIX_MONTHS)
-
-    # Só fica no caixa a conta da próxima virada do mês
     bill = book(room.sim).balance(room.bank).turn_bill
-    assert bill > 0
     assert room.cash(room.bank.account.client_id) == pytest.approx(bill, abs=Decimal(1))
+    grade = grade_of(room, room.beto)
+    lent = public_balance(room, grade)
+    cash = room.cash(room.bank.account.client_id)
+    amount = bank_offer(room, room.beto).max_amount
+    assert amount > 0
 
+    room.borrow(room.beto, amount)
 
-def test_the_reserve_changes_the_public_credit_and_the_payout_only_when_on(room):
-    # R$ 3.000 de caixa livre num patrimônio de R$ 10.000
-    balance = replace(book(room.sim).balance(room.bank), held=Decimal(7000))
-    plan = room.bank.terms.plan
-    close = MonthClose(
-        room.bank.terms.state,
-        BankMonthTotalsDTO(),
-        Decimal(0),
-        Decimal(0),
-        profit=Decimal(10000),
-        tax=Decimal(0),
-    )
-    off = plan.model_copy(update={"lend_to_players": False})
-    zero = plan.model_copy(update={"player_reserve": Decimal(0)})
-
-    for same_as_before in (off, zero):
-        assert (
-            credit_wish(balance, same_as_before, Decimal(0), Decimal(0)).by_cash == 3000
-        )
-        assert (
-            payout_amount(close, balance, same_as_before, Decimal(0), Decimal(0))
-            == 3000
-        )
-    assert credit_wish(balance, plan, Decimal(0), Decimal(0)).by_cash == 500
-    assert payout_amount(close, balance, plan, Decimal(0), Decimal(0)) == 500
-    # A reserva vem depois do caixa guardado para saques: R$ 1.750 de R$ 5.000 no CDB
-    saving = reserve_of(balance, plan, Decimal(5000), Decimal(0))
-    assert (saving.cash, saving.missing) == (1250, 1250)
-
-
-def test_what_the_players_owe_uses_up_the_reserve(room):
-    assert reserve_status(room).cash == PERSON_LIMIT
-
-    room.borrow(room.beto, Decimal(2000))
-    assert reserve_status(room).cash == 500
-
-    room.borrow(room.caio, Decimal(1000))
-    assert reserve_status(room) == BankPlayerReserveDTO(
-        cash=Decimal(0), missing=Decimal(0)
-    )
-
-
-def test_the_reserve_forms_with_the_installments_of_the_public(room):
-    set_lending(room.sim, room.bank, lends=False)
-    run(room, 20)
-    credit = book(room.sim).balance(room.bank).total_current
-    set_lending(room.sim, room.bank)
-    before = reserve_status(room)
-
-    run(room, 40)
-    after = reserve_status(room)
-
-    assert before.cash < 100
-    assert before.missing > 2000
-    assert after.cash > before.cash
-    assert after.missing < before.missing
-    assert book(room.sim).balance(room.bank).total_current < credit
-
-
-@pytest.mark.parametrize("reserve", ["0.03", "0.55"])
-def test_the_reserve_goes_from_zero_to_half_in_steps(room, reserve):
-    with pytest.raises(UnprocessableEntityError, match="reserva"):
-        set_lending(room.sim, room.bank, reserve=Decimal(reserve))
-
-
-def test_a_plan_saved_without_the_lending_opens_off_with_the_default(room):
-    saved = room.bank.terms.plan.model_dump(mode="json")
-    for field in ("lend_to_players", "player_discount", "player_reserve"):
-        del saved[field]
-
-    plan = BankPlanDTO.model_validate(saved)
-
-    assert not plan.lend_to_players
-    assert plan.player_reserve == Decimal("0.25")
+    assert public_balance(room, grade) == pytest.approx(lent - amount, abs=CENT)
+    assert room.cash(room.bank.account.client_id) == pytest.approx(cash, abs=CENT)
 
 
 # =========================

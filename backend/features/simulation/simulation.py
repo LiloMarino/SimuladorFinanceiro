@@ -39,8 +39,6 @@ from backend.core.dto.bank import (
     BankFoundRequest,
     BankHistoryDTO,
     BankIssuancePreviewDTO,
-    BankLendingPreviewDTO,
-    BankLendingRequest,
     BankOfferPreviewDTO,
     BankPanelDTO,
     BankPayoutRequest,
@@ -2202,7 +2200,8 @@ class Simulation:
     def get_banks(self, player: PlayerDTO) -> BankRoomDTO:
         book = self._ensure_banks()
         banks = [
-            self._bank_summary(book, bank) for bank in book.market.ventures.values()
+            self._bank_summary(book, bank, player)
+            for bank in book.market.ventures.values()
         ]
         return BankRoomDTO(
             banks=banks,
@@ -2285,28 +2284,7 @@ class Simulation:
             lines=request.lines,
             target_basel=request.target_basel,
             cash_reserve=request.cash_reserve,
-        )
-        return self._bank_changed(bank)
-
-    @synchronized
-    def preview_bank_lending(
-        self, player: PlayerDTO, bank_id: int, discount: Decimal, reserve: Decimal
-    ) -> BankLendingPreviewDTO:
-        bank = self._owned_bank(player, bank_id)
-        return self._ensure_banks().lending.preview(
-            bank, discount, reserve, self._current_date
-        )
-
-    @synchronized
-    def change_bank_lending(
-        self, player: PlayerDTO, bank_id: int, request: BankLendingRequest
-    ) -> BankPanelDTO:
-        bank = self._managed_bank(player, bank_id)
-        self._ensure_banks().change_lending(
-            bank,
-            lend_to_players=request.lend_to_players,
-            player_discount=request.player_discount,
-            player_reserve=request.player_reserve,
+            credit_adjustment=request.credit_adjustment,
         )
         return self._bank_changed(bank)
 
@@ -2327,7 +2305,7 @@ class Simulation:
             book,
             bank,
             player,
-            self._bank_summary(book, bank),
+            self._bank_summary(book, bank, player),
             self._participants(),
             repository.player.player_colors(self.settings.id),
             self._current_date,
@@ -2614,6 +2592,8 @@ class Simulation:
             lines=decision.lines,
             target_basel=decision.target_basel,
             cash_reserve=decision.cash_reserve,
+            # O bot empresta ao juro de mercado
+            credit_adjustment=Decimal(0),
         )
         book.change_payout(bank, decision.payout)
         self._notify_banks_update()
@@ -2630,19 +2610,28 @@ class Simulation:
                 bot, bank_id, FundIssuanceRequest(quotas=int(decision.issuance))
             )
 
-    def _bank_summary(self, book: BankBook, bank: Bank) -> BankSummaryDTO:
+    def _bank_summary(
+        self, book: BankBook, bank: Bank, viewer: PlayerDTO
+    ) -> BankSummaryDTO:
         owner_id = bank.terms.manager_player_id
         return bank_views.summary(
             book,
             bank,
+            viewer,
             self._nickname_of(owner_id) or "",
             self._manager_frozen_until(owner_id),
         )
 
     def _bank_panel(self, bank: Bank) -> BankPanelDTO:
         book = self._ensure_banks()
+        # O painel é do dono: as ações que ele mostra são as dele
+        owner = next(
+            player
+            for player in self._participants()
+            if player.id == bank.terms.manager_player_id
+        )
         return bank_views.panel(
-            book, bank, self._current_date, self._bank_summary(book, bank)
+            book, bank, self._current_date, self._bank_summary(book, bank, owner)
         )
 
     @synchronized

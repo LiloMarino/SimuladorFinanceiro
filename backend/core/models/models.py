@@ -2762,6 +2762,8 @@ class BankMonths(Base):
     cash: Mapped[decimal.Decimal] = _money_column()
     # Índice de Basileia; nulo sem ativo de risco
     basel: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    # O crédito atrasado; nulo no mês que não o guardou
+    overdue: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
 
 
 class BankIssuances(Base):

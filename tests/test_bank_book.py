@@ -291,6 +291,9 @@ def test_the_rate_has_a_ceiling(match, product, rate, message):
         ({"lines": {BankCreditLine.RURAL: Decimal("1.1")}}, "linhas"),
         ({"grades": {CreditGrade.D: Decimal(1)}}, "nota D"),
         ({"target_basel": Decimal("0.1049")}, "10,5%"),
+        ({"credit_adjustment": Decimal("0.0225")}, "juro do banco"),
+        ({"credit_adjustment": Decimal("-0.0225")}, "juro do banco"),
+        ({"credit_adjustment": Decimal("0.001")}, "juro do banco"),
     ],
 )
 def test_the_credit_plan_is_refused(match, changes, message):
@@ -302,6 +305,7 @@ def test_the_credit_plan_is_refused(match, changes, message):
         "lines": plan.lines,
         "target_basel": plan.target_basel,
         "cash_reserve": plan.cash_reserve,
+        "credit_adjustment": plan.credit_adjustment,
         **changes,
     }
 

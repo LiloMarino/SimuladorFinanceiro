@@ -176,7 +176,7 @@ function TableCell({
   wrap?: boolean | undefined;
   trailing?: boolean | undefined;
   variant?: "default" | "group" | "note" | "info" | undefined;
-  tone?: "warning" | "success" | "destructive" | undefined;
+  tone?: "warning" | "success" | "destructive" | "muted" | undefined;
   tinted?: boolean | undefined;
 }) {
   const sidePadding = sidePaddingOf(React.useContext(TableDensityContext));
@@ -194,6 +194,7 @@ function TableCell({
         tone === "warning" && "text-warning",
         tone === "success" && "text-success",
         tone === "destructive" && "text-destructive",
+        tone === "muted" && "text-muted-foreground",
         tinted && "bg-warning-soft/40",
         trailing && "w-9 pl-0 max-[1399px]:pl-0",
         className,

@@ -1,4 +1,5 @@
 import { TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { BASEL } from "@/shared/lib/bank-metrics";
 import { displayIsoDate, displayMoney, displayPercent } from "@/shared/lib/utils/display";
@@ -8,10 +9,12 @@ type RunNoticeProps = {
   panel: BankPanel;
   /** O banco no automático, com o aporte travado */
   frozen: boolean;
+  /** O botão que resolve */
+  action?: ReactNode;
 };
 
 /** A corrida para sacar, no topo do painel: o que está acontecendo, o que o dono faz e até quando. */
-export function RunNotice({ panel, frozen }: RunNoticeProps) {
+export function RunNotice({ panel, frozen, action }: RunNoticeProps) {
   const rate = displayPercent(panel.run_rate, 0);
   const minimum = displayPercent(panel.minimum_basel, 1);
   const critical = displayPercent(panel.critical_basel, 0);
@@ -40,6 +43,7 @@ export function RunNotice({ panel, frozen }: RunNoticeProps) {
             , ou o Banco Central liquida o banco.
           </p>
         )}
+        {action && <div>{action}</div>}
       </AlertDescription>
     </Alert>
   );

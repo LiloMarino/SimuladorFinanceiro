@@ -7,7 +7,12 @@ export function stepMultiplier({ shift, ctrl }: StepModifiers) {
   return shift ? 5 : 1;
 }
 
-/** A quantidade depois de andar `steps` passos (negativo diminui); um passo é o mínimo. */
-export function steppedQuantity(value: number, step: number, steps: number) {
-  return Math.max(step, value + step * steps);
+/** A quantidade depois de andar `steps` passos (negativo diminui), dentro dos limites; sem eles, um passo é o mínimo. */
+export function steppedQuantity(
+  value: number,
+  step: number,
+  steps: number,
+  { min = step, max = Number.POSITIVE_INFINITY }: { min?: number; max?: number } = {},
+) {
+  return Math.min(max, Math.max(min, value + step * steps));
 }

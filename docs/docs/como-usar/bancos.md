@@ -1,5 +1,5 @@
 ---
-description: Fundar um banco, captar com CDB, LCI e LCA, emprestar ao público e a quem joga, acompanhar a Basileia, retirar lucro, abrir o capital na bolsa, trocar o dono em assembleia e aplicar no banco de um amigo.
+description: Fundar um banco, captar com CDB, LCI e LCA, emprestar ao público e a quem joga, acompanhar a Basileia, pagar dividendos, abrir o capital na bolsa, trocar o dono em assembleia e aplicar no banco de um amigo.
 ---
 
 # Bancos
@@ -8,7 +8,7 @@ Um **banco** pega dinheiro pagando um juro e empresta cobrando um juro maior. A 
 
 Os bancos existem na partida com a expansão **Banco**, ligada pelo host no [lobby](./lobby.md). As contas dia a dia, as tabelas e as normas estão em [Bancos, por dentro](../como-funciona/bancos.md).
 
-O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito dado e o que cada um paga. Os que [quebraram](#quebra) aparecem embaixo até pagar quem aplicou neles. O seu vem primeiro, e a página dele tem cinco abas: **Visão geral**, **Crédito**, **Captação**, **Resultado** e **Ações**. Só o dono mexe no banco. Os outros jogadores abrem a página e veem a aba [**Ações**](#ações-na-bolsa).
+O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito dado e o que cada um paga. Os que [quebraram](#quebra) aparecem embaixo até pagar quem aplicou neles. O seu vem primeiro, e a página dele tem seis abas: **Suas ações**, **Resultado**, **Crédito**, **Captação**, **Acionistas** e **Assembleia**. Só o dono mexe no banco. Os outros jogadores abrem a página e veem **Suas ações**, **Acionistas** e **Assembleia**, sobre a [ação na bolsa](#ações-na-bolsa).
 
 ## Ranking de crédito
 
@@ -38,7 +38,7 @@ Quem perde o banco numa [quebra](#quebra) só funda outro depois de 6 meses; que
 
 No lobby, o host escolhe em **Bots fundam bancos** quantos bots da sala viram banqueiros, de nenhum (o padrão) a 3. No segundo mês, cada um abre o banco com o capital mínimo, e quem não tiver o dinheiro tenta no mês seguinte. Numa sala com menos bots que o número, fundam os que houver.
 
-O banco de um bot é um banco como o seu: aparece na lista e no ranking, disputa o dinheiro e o crédito do público, vende título que você pode comprar e pode quebrar, com o FGC cobrindo até R$ 250 mil. A diferença é que ele não empresta a quem joga.
+O banco de um bot é um banco como o seu: aparece na lista e no ranking, disputa o dinheiro e o crédito do público, vende título que você pode comprar e pode quebrar, com o FGC cobrindo até R$ 250 mil. Ele cobra o juro de mercado e empresta a quem joga nas notas do plano dele.
 
 Cada bot banqueiro tem um estilo (equilibrado, cauteloso ou ousado), que muda a folga de capital que ele guarda e o risco do crédito que dá. Depois de um ano de lucro, o banco abre o capital e você pode comprar [ações](#ações-na-bolsa) dele. Com ações que bastem, e sem ter banco, você toma o comando numa [assembleia](#assembleia-trocar-o-dono). Como o bot decide está em [Bancos, por dentro](../como-funciona/bancos.md#bancos-de-bot).
 
@@ -46,7 +46,7 @@ Os bots que aplicam em renda fixa também compram título dos bancos da sala, in
 
 ## Aportar
 
-O dono pode pôr mais dinheiro do próprio bolso no banco a qualquer momento, pelo botão da aba **Visão geral**. O aporte vira ações inteiras, ao patrimônio por ação do dia. Ex.: com a ação a R$ 100,64, um aporte de R$ 2.000 compra 19 ações, e o troco de R$ 87,92 fica no banco.
+O dono pode pôr mais dinheiro do próprio bolso no banco a qualquer momento, pelo botão **Aportar** da aba **Suas ações**. O aporte vira ações inteiras, ao patrimônio por ação do dia. Ex.: com a ação a R$ 100,64, um aporte de R$ 2.000 compra 19 ações, e o troco de R$ 87,92 fica no banco.
 
 Com a ação na bolsa, cada ação nova sai pelo que ela **passa a valer depois do aporte**: o [preço de referência](#o-preço-da-ação) de hoje mais o prêmio sobre o dinheiro que entra, dividido pelas ações que já existem. Ex.: 1.000 ações, patrimônio de R$ 100 por ação e prêmio de 16%, ou seja, preço de referência de R$ 116. Num aporte de R$ 20.000, o prêmio sobre ele é R$ 3.200, ou R$ 3,20 por ação: cada ação nova sai a R$ 119,20, e o diálogo mostra esse preço enquanto você digita. Assim aportar e vender em seguida não dá lucro, e os outros acionistas não têm a parte deles diluída. Com prêmio zero ou negativo, o preço é o patrimônio por ação.
 
@@ -63,23 +63,26 @@ Captar é vender título: o banco recebe o dinheiro agora e devolve depois, com 
 
 A taxa é dada em **% do CDI**. O CDI é a taxa de referência das aplicações e anda junto com a SELIC. Ex.: com o CDI a 11,9% ao ano, um título a 100% do CDI paga R$ 119 por ano a cada R$ 1.000, e um a 110% paga cerca de R$ 132.
 
-Na aba **Captação**, cada título tem um cartão: ligar ou desligar, a taxa e o **volume por mês**. Um banco novo começa com os quatro desligados.
+Na aba **Captação**, cada título é uma linha: **À venda** liga e desliga, **Paga** é a taxa e **Limite por mês** é quanto o banco aceita no mês. A coluna **Captado** mostra quanto está aplicado nele e quanto o público quer ter àquela taxa, e o gráfico **Entrou e saiu por mês** mostra o que chegou e o que saiu. Um banco novo começa com os quatro desligados.
 
-- **Quem paga mais atrai mais dinheiro.** A tela mostra quanto o público quer ter no título à taxa que você está escolhendo.
+- **Quem paga mais atrai mais dinheiro.** A coluna **Captado** acompanha a taxa que você está escolhendo, antes de salvar.
 - **O dinheiro chega aos poucos.** A cada mês o público aplica cerca de um quarto do que ainda falta para chegar onde quer.
-- **O volume é o limite do mês**, dividido entre o público e os jogadores da sala. O que não vender não passa para o mês seguinte.
+- **O limite por mês** é dividido entre o público e os jogadores da sala. O que não vender não passa para o mês seguinte.
+- **O público compra uma emissão aos poucos**, até 95% dela no mês. Ex.: de R$ 100.000, ele leva até cerca de R$ 51.000 na primeira semana e R$ 95.000 no mês inteiro, e o resto fica para quem joga.
 - **LCI e LCA precisam de lastro.** O banco só emite LCI até o que emprestou em crédito imobiliário, e LCA até o que emprestou em crédito rural. Por isso um banco novo começa captando por CDB.
 - **A liquidez diária sai quando quer.** Se você baixar a taxa, o público vai sacando. O dinheiro dos títulos com prazo só sai no vencimento.
-- **Os vencimentos ficam guardados.** O banco não empresta nem paga como lucro o caixa dos títulos de jogadores que vencem nos próximos 30 dias, e a aba **Captação** mostra quanto é. Ex.: um amigo tem R$ 20.000 num título que vence em 3 semanas; esses R$ 20.000 ficam em caixa até lá.
+- **Os vencimentos ficam guardados.** O banco não empresta nem paga como lucro o caixa dos títulos de jogadores que vencem nos próximos 30 dias: ele já sai do **Caixa livre**, no topo da página, e a dica ao lado diz quanto é. Ex.: um amigo tem R$ 20.000 num título que vence em 3 semanas; esses R$ 20.000 ficam em caixa até lá.
 
 Uma mudança vale a partir do próximo pregão, com uma emissão nova.
 
 ## Emprestar
 
-O banco empresta ao público sozinho, a cada pregão. Você não escolhe clientes: escolhe **como dividir o crédito**.
+O banco empresta ao público sozinho, a cada pregão. Você não escolhe clientes: escolhe **como dividir o crédito** e **quanto cobrar**.
 
 - **Por linha:** pessoal, imobiliário e rural.
 - **Por nota:** AAA, AA, A, BBB, BB, B e CCC. A nota mede o bom pagador: AAA é o melhor, CCC o pior.
+
+Na aba **Crédito**, os perfis **Seguro**, **Equilibrado** e **Arriscado** preenchem a divisão por nota de uma vez, e **Só ela** põe tudo numa nota. Mudando uma nota à mão, o perfil vira **Do seu jeito**. A tabela mostra, por nota da linha escolhida, o juro ao ano, o calote, a **sobra** (o juro menos o calote: 15% de juro e 0,3% de calote sobram 14,7%, e quanto mais sobra melhor), o quanto já foi emprestado e o quanto **ainda cabe**, que é o que o público da sala ainda pode pegar ali. O cartão **O que esperar** faz a mesma conta para a divisão inteira.
 
 Cada divisão precisa somar 100%. Quanto pior a nota, maior o juro e maior o **calote esperado**: a parte do que você emprestou que costuma não voltar em um ano. Com a SELIC a 12% ao ano, numa economia normal, o crédito pessoal fica assim:
 
@@ -91,15 +94,34 @@ Cada divisão precisa somar 100%. Quanto pior a nota, maior o juro e maior o **c
 
 O juro menos o calote decide. Numa recessão o calote sobe muito mais nas notas ruins, e o que dava lucro passa a dar prejuízo.
 
-Na aba **Crédito** você também escolhe a **Basileia mirada** (explicada abaixo) e o **caixa guardado**, uma parte do CDB de liquidez diária que não é emprestada, para pagar quem sacar. O imposto do mês e os títulos do público que vencem na virada também ficam guardados, sozinhos.
+### O juro do banco
 
-O crédito novo de cada pregão para no primeiro de três limites, e a **Visão geral** diz qual é o de hoje, em **O que segura o crédito hoje**:
+A tabela acima é o juro de mercado. No **juro do banco** você soma a ele de −2 a +2 pontos ao ano, em todas as linhas e notas. Cobrar menos atrai mais gente e rende menos por real. A **procura** é quanto o público quer pegar emprestado:
+
+| Juro do banco | Juro do pessoal BBB | Procura do público |
+| --- | --- | --- |
+| −1 ponto | 17,5% | 176% da normal |
+| −0,5 ponto | 18% | 146% |
+| 0 | 18,5% | 100% |
+| +0,5 ponto | 19% | 54% |
+| +1 ponto | 19,5% | 24% |
+| +2 pontos | 20,5% | 4% |
+
+Ex.: onde o público pediria R$ 100 ao juro de mercado, ele pede R$ 146 com meio ponto a menos e R$ 54 com meio ponto a mais. Entre dois bancos, o mais barato leva a fatia maior.
+
+O melhor juro depende do que está segurando o seu crédito. Se sobra gente querendo e falta dinheiro no banco, cobrar um pouco mais rende mais. Se sobra dinheiro e falta gente, como no banco que só empresta a poucas notas e disputa com outros, cobrar um pouco menos traz os empréstimos que faltavam.
+
+Uma mudança vale para o crédito novo. O que já foi emprestado segue com o juro que tinha. A lista de bancos mostra o juro de cada um, e a sala vê o seu.
+
+Em **Quanto arriscar**, na mesma aba, você também escolhe a **Basileia alvo** (explicada abaixo) e o **caixa guardado**, uma parte do CDB de liquidez diária que não é emprestada, para pagar quem sacar. O imposto do mês e os títulos do público que vencem na virada também ficam guardados, sozinhos.
+
+O crédito novo de cada pregão para no primeiro de três limites, e a aba **Suas ações** diz qual é o de hoje, em **Para decidir agora**. Com a Basileia perto ou abaixo do mínimo, o aviso sobe para o alto da página:
 
 | Segura o crédito | O que fazer |
 | --- | --- |
-| A Basileia | Aportar ou retirar menos lucro |
+| A Basileia | Aportar ou pagar menos dividendos |
 | O caixa | Captar mais |
-| A procura | Mudar a divisão entre notas ou linhas |
+| A procura | Cobrar menos, ou mudar a divisão entre notas e linhas |
 
 A procura tem limite porque o público da sala é um só, e os bancos o disputam.
 
@@ -155,23 +177,23 @@ R$ 10.000 (caixa) + R$ 80.000 (crédito) − R$ 80.000 (depósitos) = **R$ 10.00
 | Imposto de 45% | − R$ 86,72 |
 | **Lucro do mês** | **R$ 105,98** |
 
-**7. A retirada.** Um banco novo retira 40% do lucro: R$ 42,39 caem na sua conta como dividendo, sem imposto. Os outros R$ 63,59 ficam no banco.
+**7. Os dividendos.** Um banco novo paga 40% do lucro: R$ 42,39 caem na sua conta como dividendo, sem imposto. Os outros R$ 63,59 ficam no banco.
 
 **8. No fim do mês**, o patrimônio vai a R$ 10.063,59, a ação a R$ 100,64 e a Basileia a 22,1%.
 
 O lucro de R$ 105,98 sobre R$ 10.000 dá 1,06% no mês, ou perto de 12,7% em um ano. A Basileia de 21,9% mostra folga para emprestar mais. O lucro cresce quando o banco capta barato e empresta bem, e cada ponto a mais pago na captação come o spread.
 
-## Resultado e retirada do lucro
+## Resultado e dividendos
 
-A aba **Resultado** mostra o mês até agora, linha por linha, e a tabela dos meses fechados.
+A aba **Resultado** mostra o mês até agora, linha por linha, e o **lucro do mês** um ano por vez, com o que virou dividendo, o que ficou no banco e o calote. Mais abaixo ficam os gráficos do crédito em atraso, da Basileia e do emprestado e captado, nos últimos 12 meses ou desde a fundação.
 
-O **ROE** é quanto o banco lucra para cada R$ 100 do dono. A tela soma o lucro, já sem imposto, dos últimos meses fechados (até 12), divide pelo patrimônio médio deles e diz quantos meses entraram na conta. Ex.: R$ 1.700 de lucro em 12 meses sobre um patrimônio médio de R$ 10.000 dá 17%. Um número de 3 meses não se compara com um de 12. Um bom ano fica perto de 17%, o de um banco grande; abaixo do CDI, o dinheiro renderia mais parado numa aplicação.
+O **ROE** é quanto o banco lucra para cada R$ 100 do dono. A aba **Acionistas** soma o lucro, já sem imposto, dos últimos meses fechados (até 12), divide pelo patrimônio médio deles e diz quantos meses entraram na conta. Ex.: R$ 1.700 de lucro em 12 meses sobre um patrimônio médio de R$ 10.000 dá 17%. Um número de 3 meses não se compara com um de 12. Um bom ano fica perto de 17%, o de um banco grande; abaixo do CDI, o dinheiro renderia mais parado numa aplicação.
 
-Você também escolhe **quanto do lucro retirar**, de 0% a 100%. A retirada sai na virada do mês, como dividendo, para todos os acionistas na proporção das ações. O banco paga menos, ou nada, quando falta caixa acima do guardado para saques e do reservado a quem joga, ou quando pagar levaria a Basileia abaixo de 10,5%. Mês de prejuízo não paga. O que fica no banco vira patrimônio, e patrimônio deixa emprestar mais.
+Na mesma aba **Resultado**, em **Parte do lucro paga em dividendos**, você escolhe de 0% a 100%. O dividendo sai na virada do mês, como dividendo, para todos os acionistas na proporção das ações. O banco paga menos, ou nada, quando falta caixa acima do guardado para saques, ou quando pagar levaria a Basileia abaixo de 10,5%. Mês de prejuízo não paga. O que fica no banco vira patrimônio, e patrimônio deixa emprestar mais.
 
 ## Ações na bolsa
 
-O dono **abre o capital** pela aba **Ações**: põe ações novas à venda, por 5 pregões, ao patrimônio por ação do dia. Só nascem as ações vendidas, e a oferta abre uma vez só. O dinheiro entra no caixa e no patrimônio do banco no mesmo dia, então a Basileia sobe na hora. Abrir o capital vale também com a Basileia abaixo de 10,5%: levantar capital é um dos remédios.
+O dono **abre o capital** pelo botão **Abrir o capital** da aba **Suas ações**: põe ações novas à venda, por 5 pregões, ao patrimônio por ação do dia. Só nascem as ações vendidas, e a oferta abre uma vez só. O dinheiro entra no caixa e no patrimônio do banco no mesmo dia, então a Basileia sobe na hora. Abrir o capital vale também com a Basileia abaixo de 10,5%: levantar capital é um dos remédios.
 
 Depois a ação é negociada na [Renda variável](./renda-variavel.md) como a de qualquer empresa, com o imposto de ação, sem aluguel para venda a descoberto e fora das [estratégias automáticas](./estrategias.md).
 
@@ -193,7 +215,7 @@ O **ROE** é o lucro dividido pelo patrimônio, e a **SELIC** é o juro básico 
 | R$ 100 | 12% | 12% | 0% | R$ 100 |
 | R$ 100 | 6% | 12% | −12% | R$ 88 |
 
-A aba **Ações** mostra o ROE, a SELIC e a conta do prêmio com os números do dia. O preço da bolsa anda perto da referência, mas quem decide o valor de cada negócio são as ordens.
+A aba **Acionistas** mostra o preço na bolsa, o patrimônio por ação, o **prêmio** (quanto o preço da bolsa passa do patrimônio por ação: R$ 116 sobre R$ 100 é um prêmio de 16%) e o ROE ao ano ao lado da SELIC. O preço da bolsa anda perto da referência, mas quem decide o valor de cada negócio são as ordens.
 
 ### Quem compra
 
@@ -203,12 +225,14 @@ Na oferta de abertura, o formador subscreve a parte dele com esse dinheiro. Na s
 
 ### Emitir e recomprar
 
+O dono faz as duas em **Suas ações**, e o andamento aparece em **Acionistas**.
+
 - **Emissão:** ações novas ao patrimônio por ação do dia, até dobrar o número de ações. Por 10 pregões, só quem já tem ação compra, na proporção das que tem. Nos 5 pregões seguintes a sobra abre a todos.
-- **Recompra:** o banco compra as próprias ações no livro, com o caixa dele, até o preço máximo que o dono escolher, e elas deixam de existir. O banco só gasta o que mantém a Basileia em 10,5% ou mais e deixa o caixa guardado para saques, para a virada do mês, para os títulos de jogadores que vencem em 30 dias e para o que você reservou a empréstimos. A recompra que deixa de caber é cancelada, e o que já foi comprado fica.
+- **Recompra:** o banco compra as próprias ações no livro, com o caixa dele, até o preço máximo que o dono escolher, e elas deixam de existir. O banco só gasta o que mantém a Basileia em 10,5% ou mais e deixa o caixa guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias. A recompra que deixa de caber é cancelada, e o que já foi comprado fica.
 
 ## Assembleia: trocar o dono
 
-Com o capital aberto, quem tem **10% das ações** pode convocar uma assembleia para trocar o dono, indicando a si mesmo ou outro jogador. O indicado aceita pela lista de pendências em até 5 pregões, e a votação dura outros 5.
+Com o capital aberto, quem tem **10% das ações** pode convocar uma assembleia pela aba **Assembleia** para trocar o dono, indicando a si mesmo ou outro jogador. O indicado aceita pela lista de pendências em até 5 pregões, e a votação dura outros 5.
 
 Cada ação vale um voto. O dono conta contra com as dele; o formador de mercado e os bots não votam. A troca acontece se as ações a favor passarem as contra no fechamento do último pregão. Empate, ou nenhum voto, mantém o dono. Entre duas assembleias do mesmo banco passam 3 meses.
 
@@ -216,7 +240,7 @@ Quem já tem um banco não pode ser indicado, porque é um banco por jogador. Bo
 
 Quando o dono muda:
 
-- o novo dono passa a decidir tudo: o crédito, a captação, a retirada, o aporte, a emissão e a recompra;
+- o novo dono passa a decidir tudo: o crédito, a captação, os dividendos, o aporte, a emissão e a recompra;
 - o antigo continua com as ações e pode fundar outro banco sem esperar;
 - o plano em vigor segue até o novo dono mudar;
 - os empréstimos já feitos continuam;
@@ -255,13 +279,9 @@ A página do banco mostra no topo quanto sai por dia, quanto aportar para voltar
 
 ## Emprestar a quem joga
 
-O banco também pode emprestar aos jogadores e às gestoras da sala. Começa desligado. Na aba **Crédito**, o cartão **Empréstimo aos jogadores** tem:
+O banco também empresta aos jogadores e às gestoras da sala. Ele atende as notas que o seu plano atende: com uma nota em 0%, ou a linha pessoal em 0%, o pedido é recusado.
 
-- **Emprestar a quem joga:** liga e desliga. Desligar vale para os pedidos novos; o que já foi emprestado segue até o fim.
-- **Desconto sobre a taxa da nota:** quantos pontos ao ano você tira do juro que a pessoa pagaria no crédito comum, de 0 a 11.
-- **Caixa reservado a quem joga:** a parte do patrimônio que fica em caixa só para esses pedidos, de 0% a 50%, de 5 em 5 pontos. Começa em 25%.
-
-A tabela **O juro que cada nota paga hoje** mostra o efeito do desconto. O juro do seu banco para num mínimo, a **SELIC mais 2 pontos**, ou mais quando há renda fixa à venda pagando perto disso. Ex.: com a SELIC a 12% ao ano, quem tem nota A paga 17% no crédito comum. Com 2 pontos de desconto, paga 15% no seu banco, e com 5 pontos paga 14%, o mínimo.
+O juro é o da nota de quem pede mais o seu **juro do banco**, com um mínimo: a **SELIC mais 2 pontos**, ou mais quando há renda fixa à venda pagando perto disso. Ex.: com a SELIC a 12% ao ano, quem tem nota A paga 17% no crédito comum. Com o juro do banco em −2 pontos, paga 15% no seu banco. Já quem tem nota AAA pagaria 13% com os mesmos −2 pontos, e paga 14%, o mínimo.
 
 O dinheiro sai do caixa do banco na hora, e as parcelas, a multa, a mora e a quitação voltam para ele. Os juros entram no resultado dia a dia.
 
@@ -269,18 +289,13 @@ O banco empresta até o menor destes limites:
 
 - o limite de dívida de quem pede, que soma o que ele deve a qualquer credor;
 - **25% do patrimônio do banco** por pessoa, somando o que ela e as gestoras que ela gere já devem ali. Ex.: com patrimônio de R$ 10.000, cada pessoa deve no máximo R$ 2.500;
-- o caixa acima do guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias. É a reserva mais o que sobrar fora dela;
-- o que cabe sem a Basileia ficar abaixo de 10,5%. Cada R$ 100 emprestados a um jogador contam como R$ 75, como no crédito pessoal.
+- o caixa livre mais o crédito pessoal que o banco já deu ao público na mesma nota. O banco abaixo de 10,5% de Basileia não empresta.
 
-**A reserva.** O crédito ao público sai do mesmo caixa, a cada pregão, e deixa a reserva de lado. Ex.: com patrimônio de R$ 10.000 e reserva de 25%, R$ 2.500 ficam no caixa. Depois que um amigo pega R$ 2.000, faltam R$ 500 para completar a reserva, porque o que os jogadores já devem conta dentro dela. O cartão mostra quanto **já está reservado** e quanto **falta reservar**.
-
-Reservar tem custo: o dinheiro parado rende só a SELIC, no lugar do juro que o público pagaria, que é mais alto. Ex.: com a SELIC a 12% ao ano, R$ 2.500 reservados rendem perto de R$ 300 no ano. A retirada do lucro também não gasta a reserva. Saque, resgate e título vencido continuam saindo do caixa inteiro, reserva incluída.
-
-Se o público já tomou o caixa quando você liga o empréstimo ou aumenta a reserva, ela se forma aos poucos, com as parcelas que voltam: o banco empresta menos ao público até completar, e nenhum crédito é vendido para isso. Com 0% de reserva, o público leva o que há de livre, e quem joga só acha dinheiro enquanto a procura do público não o absorve.
+**Troca de devedor.** Com o caixa todo emprestado, o banco ainda atende um amigo: o público da mesma nota quita antes o que falta. Ex.: o amigo pede R$ 2.000 e há R$ 500 de caixa livre. O público quita R$ 1.500, e o banco empresta os R$ 2.000. O caixa guardado para saques fica onde está.
 
 O banco não empresta ao próprio dono, à gestora que o dono gere ou co-gere, a quem é da equipe dele numa partida de equipes, nem a bots.
 
-A tabela **Quem deve ao banco** mostra o nome, o saldo, o juro, a próxima parcela e o atraso de cada empréstimo.
+A tabela **Quem da sala deve ao banco**, na aba **Crédito**, mostra o nome, quanto deve, o juro ao ano e a situação de cada empréstimo: em dia, atrasado ou calote.
 
 **Se a pessoa não paga.** Parcela vencida há mais de 90 dias faz o saldo daquele empréstimo virar **perda** no resultado do banco, e o mesmo vale para o que falta de quem é eliminado. Para quem deve, a dívida continua igual, com multa e mora. O que for pago depois entra como resultado do banco.
 
@@ -319,4 +334,4 @@ Duas coisas são regra do jogo. Na vida real o FGC costuma pagar em poucos dias,
 
 ## Dono que vira presidente
 
-Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. A captação, o crédito, o empréstimo aos jogadores, a retirada do lucro, o aporte, a oferta, a emissão e a recompra ficam travados. Uma assembleia contra o dono pode correr. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.
+Quem vira [presidente](./governo.md) e tem banco deixa o banco no automático até o fim do mandato. O banco segue com o último plano: capta, empresta, cobra e paga a parte do lucro como estava. A captação, o crédito, o juro do banco, os dividendos, o aporte, a oferta, a emissão e a recompra ficam travados. Uma assembleia contra o dono pode correr. As decisões voltam no dia seguinte ao fim do mandato, ou no impeachment. Quem tem título do banco não sente diferença. A corrida para sacar e o prazo dos 3 meses correm igual: com o aporte travado, resta o que o banco já tem.

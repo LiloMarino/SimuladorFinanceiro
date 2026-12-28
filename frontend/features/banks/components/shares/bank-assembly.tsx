@@ -104,7 +104,7 @@ function ConveneCard({ shares, onConvene }: { shares: BankShares; onConvene: () 
         <div className="flex flex-wrap items-center justify-between gap-3">
           {reason === null ? (
             <span className="text-xs text-muted-foreground">
-              O indicado assume o crédito, a captação, a retirada, o aporte, a emissão e a recompra.
+              O indicado assume o crédito, a captação, os dividendos, o aporte, a emissão e a recompra.
             </span>
           ) : (
             <Badge variant="note" size="note">

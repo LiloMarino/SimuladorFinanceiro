@@ -13,7 +13,6 @@ from backend.core.dto.bank import (
     BankLendingLimit,
     BankMonthTotalsDTO,
     BankPlanDTO,
-    BankPlayerReserveDTO,
     BankStateDTO,
 )
 from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
@@ -169,9 +168,9 @@ def accrue_day(
     cells: list[BankCellDTO] = []
     for cell in state.cells:
         current = cell.current
-        rate = period_rate(
-            credit_rate(cell.line, cell.grade, rates.selic), BUSINESS_DAYS_PER_YEAR
-        )
+        # O juro de mercado de hoje mais o que o saldo contratou acima ou abaixo dele
+        yearly_rate = credit_rate(cell.line, cell.grade, rates.selic) + cell.adjustment
+        rate = period_rate(yearly_rate, BUSINESS_DAYS_PER_YEAR)
         interest += _money(current * rate)
         cost += _money(current * period_rate(OPERATING_COST, BUSINESS_DAYS_PER_YEAR))
         yearly = default_rate(cell.line, cell.grade, multipliers[cell.grade])
@@ -247,25 +246,6 @@ def close_month(state: BankStateDTO) -> MonthClose:
     return MonthClose(closed, totals, recovered, matured, profit, tax)
 
 
-def player_reserve_target(balance: BankBalance, plan: BankPlanDTO) -> Decimal:
-    """O caixa que o plano reserva a quem joga: a parte do patrimônio menos o que eles já
-    devem, porque o saldo emprestado consome a reserva. Sem o empréstimo ligado, nada."""
-    if not plan.lend_to_players:
-        return Decimal(0)
-    wanted = plan.player_reserve * balance.equity - balance.player_loans
-    return max(Decimal(0), wanted)
-
-
-def player_reserve_status(
-    balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal, maturing: Decimal
-) -> BankPlayerReserveDTO:
-    """Quanto da reserva o caixa já cobre, depois do que tem outro destino, e quanto falta."""
-    target = player_reserve_target(balance, plan).quantize(CENT, ROUND_DOWN)
-    above = max(Decimal(0), unreserved_cash(balance, plan, daily_cdb, maturing))
-    cash = min(target, above.quantize(CENT, ROUND_DOWN))
-    return BankPlayerReserveDTO(cash=cash, missing=target - cash)
-
-
 def payout_amount(
     close: MonthClose,
     balance: BankBalance,
@@ -277,12 +257,7 @@ def payout_amount(
     guardado e a Basileia mínima deixam. O guardado é o do plano mais o dos títulos de jogador
     que vencem em breve (`maturing`). `balance` é o de depois do imposto."""
     wanted = (close.profit - close.tax) * plan.payout
-    spare_cash = (
-        balance.free_cash
-        - plan.cash_reserve * daily_cdb
-        - maturing
-        - player_reserve_target(balance, plan)
-    )
+    spare_cash = balance.free_cash - plan.cash_reserve * daily_cdb - maturing
     paid = max(Decimal(0), min(wanted, spare_cash, balance.spare_equity - balance.held))
     return paid.quantize(CENT, ROUND_DOWN)
 
@@ -307,8 +282,7 @@ def credit_wish(
     balance: BankBalance, plan: BankPlanDTO, daily_cdb: Decimal, maturing: Decimal
 ) -> CreditWish:
     """O crédito novo que cabe na Basileia mirada e no caixa livre, repartido pelas notas e
-    linhas do plano. O banco abaixo do mínimo não empresta, e a reserva de quem joga sai antes
-    do que resta no caixa."""
+    linhas do plano. O banco abaixo do mínimo não empresta."""
     weight = sum(
         (share * LINES[line].risk_weight for line, share in plan.lines.items()),
         Decimal(0),
@@ -318,11 +292,7 @@ def credit_wish(
     by_capital = (
         max(Decimal(0), room) / weight if balance.healthy and weight > 0 else Decimal(0)
     )
-    by_cash = max(
-        Decimal(0),
-        unreserved_cash(balance, plan, daily_cdb, maturing)
-        - player_reserve_target(balance, plan),
-    )
+    by_cash = max(Decimal(0), unreserved_cash(balance, plan, daily_cdb, maturing))
     amount = min(by_capital, by_cash)
     cells = {
         (line, grade): (amount * line_share * grade_share).quantize(STORED, ROUND_DOWN)
@@ -333,8 +303,14 @@ def credit_wish(
     return CreditWish(cells, by_capital, by_cash)
 
 
-def lend(state: BankStateDTO, granted: Mapping[Cell, Decimal]) -> BankStateDTO:
-    """Soma o crédito dado ao saldo de cada célula e ao mês."""
+def lend(
+    state: BankStateDTO, granted: Mapping[Cell, Decimal], adjustment: Decimal
+) -> BankStateDTO:
+    """Soma o crédito dado ao saldo de cada célula e ao mês.
+
+    O juro contratado fica: a célula guarda a média, ponderada pelo saldo em dia, do que cada
+    crédito somou ao juro de mercado (`adjustment`).
+    """
     cells = cells_of(state)
     total = Decimal(0)
     for (line, grade), amount in granted.items():
@@ -342,8 +318,10 @@ def lend(state: BankStateDTO, granted: Mapping[Cell, Decimal]) -> BankStateDTO:
             continue
         total += amount
         cell = cells.get((line, grade)) or BankCellDTO(line=line, grade=grade)
+        current = cell.current + amount
+        average = (cell.current * cell.adjustment + amount * adjustment) / current
         cells[(line, grade)] = cell.model_copy(
-            update={"current": cell.current + amount}
+            update={"current": current, "adjustment": average.quantize(STORED)}
         )
     month = state.month.model_copy(update={"lent": state.month.lent + total})
     return state.model_copy(update={"cells": list(cells.values()), "month": month})

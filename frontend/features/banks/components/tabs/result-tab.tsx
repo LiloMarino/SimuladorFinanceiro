@@ -1,30 +1,283 @@
 import { useState } from "react";
 import { CardState } from "@/shared/components/card-state";
+import { FundSection } from "@/shared/components/fund-section";
+import { InfoHint } from "@/shared/components/info-hint";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { Kpi } from "@/shared/components/kpi";
-import { MarkedSlider } from "@/shared/components/marked-slider";
-import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { MetricHint } from "@/shared/components/metric-hint";
+import { MonthlySplitBars } from "@/shared/components/monthly-split-bars";
+import { RecentPicker } from "@/shared/components/recent-picker";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmptyRow,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/components/ui/table";
+import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { BASEL } from "@/shared/lib/bank-metrics";
-import { displayMoney, displayMonthSlashYear, displayResult } from "@/shared/lib/utils/display";
-import type { BankPanel } from "@/types";
-import { useChangeBankPlan } from "../../hooks/mutations/useChangeBankPlan";
+import { capitalize } from "@/shared/lib/utils";
+import {
+  displayMoney,
+  displayMoneyCompact,
+  displayMonthName,
+  displayMonthYear,
+  displayPercent,
+  displayResult,
+} from "@/shared/lib/utils/display";
+import type { BankHistory, BankPanel } from "@/types";
 import { useBankMonths } from "../../hooks/queries/useBankMonths";
-import { PAYOUT, ROE } from "../../lib/bank-metrics";
+import {
+  closedYears,
+  lateSeries,
+  profitBars,
+  windowed,
+  worstLate,
+  yearSummary,
+  type HistoryWindow,
+} from "../../lib/bank-history";
 import { monthLines, netMonthProfit } from "../../lib/bank-month";
-import { SaveBar } from "../save-bar";
+import { HistoryLines } from "../history-lines";
+import { PayoutCard } from "../payout-card";
+import { WindowToggle } from "../window-toggle";
 
-const PAYOUT_MARKS = [0, 25, 50, 75, 100].map((value) => ({ value, label: `${value}%` }));
+const PROFIT_LABELS = {
+  total: "Lucro",
+  part: "Pago",
+  rest: "Ficou no banco",
+  loss: "Prejuízo",
+  partLegend: "Virou dividendo",
+  extra: "Calote",
+};
+
+type Months = BankHistory["months"];
+
+/** O lucro mês a mês, um ano por vez, com a parte paga em dividendos e o calote. */
+function ProfitCard({ months, today }: { months: Months; today: string | undefined }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const years = closedYears(months);
+  const latest = years.at(-1);
+  const year = picked ?? latest;
+
+  if (year === undefined) {
+    return (
+      <FundSection title="Lucro do mês">
+        <div className="grid gap-1 py-6 text-center">
+          <b className="font-semibold">Nenhum mês fechado ainda</b>
+          <p className="text-[13px] text-muted-foreground">O primeiro lucro sai na virada do mês.</p>
+        </div>
+      </FundSection>
+    );
+  }
+
+  const summary = yearSummary(months, year);
+  const ongoing = today !== undefined && Number(today.slice(0, 4)) === year;
+
+  return (
+    <FundSection
+      title="Lucro do mês"
+      action={
+        <RecentPicker
+          aria-label="Ano do resultado"
+          items={years.map((item) => ({
+            value: String(item),
+            label: String(item),
+            cell: <span className="font-mono font-semibold">{item}</span>,
+          }))}
+          value={String(year)}
+          // O ano mais recente volta a acompanhar o último mês fechado
+          onChange={(value) => setPicked(Number(value) === latest ? null : Number(value))}
+          title={`Anos do banco · ${years.length}`}
+          noun="anos"
+          description="O lucro de um ano por vez."
+        />
+      }
+    >
+      <div className="grid gap-4">
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-2">
+          <Kpi
+            label={`Lucro em ${year}`}
+            value={displayResult(summary.profit)}
+            tone={summary.profit < 0 ? "destructive" : "default"}
+          />
+          <Kpi label={`Dividendos em ${year}`} value={displayMoney(summary.payout)} />
+          <p className="pb-0.5 text-[13px] text-muted-foreground">
+            {ongoing ? `Ano em andamento: ${summary.closed} de 12 meses fechados.` : "Ano fechado."}
+          </p>
+        </div>
+        <MonthlySplitBars
+          thousands
+          year={year}
+          values={profitBars(months)}
+          labels={PROFIT_LABELS}
+          footnote={
+            ongoing && today
+              ? `Em R$ mil. ${capitalize(displayMonthName(today))} fecha no último pregão do mês.`
+              : "Em R$ mil."
+          }
+        />
+      </div>
+    </FundSection>
+  );
+}
+
+/** O título com a dica ao lado. */
+const hinted = (title: string, children: React.ReactNode) => (
+  <span className="flex items-center gap-1">
+    {title}
+    <InfoHint label={`O que é ${title.toLocaleLowerCase("pt-BR")}`}>{children}</InfoHint>
+  </span>
+);
+
+/** Atraso, Basileia e o quanto do captado está emprestado, mês a mês. */
+function HistoryCards({ panel, months }: { panel: BankPanel; months: Months }) {
+  const [range, setRange] = useState<HistoryWindow>("year");
+  const late = lateSeries(months);
+  const worst = worstLate(late);
+  const shown = windowed(months, range);
+
+  const credit = Number(panel.credit);
+  const overdue = Number(panel.credit_overdue);
+  const captured =
+    Object.values(panel.public_deposits).reduce((total, value) => total + Number(value), 0) + Number(panel.securities);
+
+  return (
+    <>
+      {/* Período dos três gráficos */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">Mês a mês</h2>
+        <WindowToggle value={range} onChange={setRange} />
+      </div>
+
+      <FundSection
+        title={hinted(
+          "Crédito em atraso",
+          <p>
+            Quanto do dinheiro emprestado está com parcela vencida. 2% quer dizer que, de cada R$ 100 emprestados, R$ 2
+            estão atrasados. Nos bancos grandes do Brasil fica entre 2% e 6%; acima disso o calote começa a comer o
+            lucro.
+          </p>,
+        )}
+      >
+        <div className="grid gap-3">
+          <p className="text-[13px] text-muted-foreground">
+            {credit <= 0
+              ? "O banco ainda não emprestou."
+              : `${displayPercent(overdue / credit, 1)} do crédito está atrasado: ${displayMoney(overdue)} de ${displayMoney(credit)}.`}
+            {worst && ` O pior mês foi ${displayMonthYear(worst.month)}, com ${displayPercent(worst.late, 1)}.`}
+          </p>
+          {late.length > 0 && (
+            <HistoryLines
+              data={windowed(late, range)}
+              lines={[{ key: "late", label: "Atrasado", color: "var(--destructive)", swatch: "border-destructive" }]}
+              format={(value) => displayPercent(value, 1)}
+              // Atraso pequeno pede mais uma casa para os valores do eixo se distinguirem
+              tick={(value) => displayPercent(value, worst && worst.late < 0.01 ? 2 : 1)}
+            />
+          )}
+        </div>
+      </FundSection>
+
+      <FundSection
+        title={
+          <span className="flex items-center gap-1">
+            {BASEL.label}
+            <MetricHint metric={BASEL} />
+          </span>
+        }
+      >
+        <div className="grid gap-3">
+          <p className="text-[13px] text-muted-foreground">{baselSentence(panel)}</p>
+          {shown.length > 0 && (
+            <HistoryLines
+              data={shown.map((month) => ({
+                month: month.month,
+                basel: month.basel === null ? null : Number(month.basel),
+              }))}
+              lines={[
+                { key: "basel", label: BASEL.label, color: "var(--expansion-bank)", swatch: "border-expansion-bank" },
+              ]}
+              format={(value) => displayPercent(value, 1)}
+              tick={(value) => displayPercent(value, 0)}
+              marks={[
+                {
+                  value: Number(panel.minimum_basel),
+                  label: `Mínimo ${displayPercent(panel.minimum_basel, 1)}`,
+                  color: "var(--destructive)",
+                  swatch: "border-destructive",
+                },
+                {
+                  value: Number(panel.plan.target_basel),
+                  label: `Alvo ${displayPercent(panel.plan.target_basel, 1)}`,
+                  color: "var(--success)",
+                  swatch: "border-success",
+                },
+              ]}
+              bands={[
+                { from: 0, to: Number(panel.critical_basel), color: "var(--destructive)" },
+                { from: Number(panel.critical_basel), to: Number(panel.minimum_basel), color: "var(--chart-3)" },
+              ]}
+            />
+          )}
+        </div>
+      </FundSection>
+
+      <FundSection
+        title={hinted(
+          "Emprestado e captado",
+          <p>Quando o emprestado chega perto do captado, sobra pouco caixa para os saques.</p>,
+        )}
+      >
+        <div className="grid gap-3">
+          <p className="text-[13px] text-muted-foreground">
+            {captured <= 0 ? "O banco ainda não captou nada." : lentSentence(Math.round((credit / captured) * 100))}
+          </p>
+          {shown.length > 0 && (
+            <HistoryLines
+              data={shown.map((month) => ({
+                month: month.month,
+                captured: Number(month.deposits) + Number(month.securities),
+                lent: Number(month.credit),
+              }))}
+              lines={[
+                { key: "captured", label: "Captado", color: "var(--chart-1)", swatch: "border-chart-1" },
+                { key: "lent", label: "Emprestado", color: "var(--expansion-bank)", swatch: "border-expansion-bank" },
+              ]}
+              format={(value) => displayMoney(value)}
+              tick={(value) => displayMoneyCompact(value)}
+            />
+          )}
+        </div>
+      </FundSection>
+    </>
+  );
+}
+
+/** Quanto está emprestado para cada R$ 100 captados; acima disso, o banco empresta também o dinheiro dos donos. */
+function lentSentence(lent: number): string {
+  const text = `R$ ${lent.toLocaleString("pt-BR")} estão emprestados`;
+  return lent > 100
+    ? `Para cada R$ 100 captados, ${text}: o que passa de R$ 100 é dinheiro dos donos.`
+    : `De cada R$ 100 captados, ${text}.`;
+}
+
+/** A Basileia de hoje em uma frase. */
+function baselSentence({ basel, minimum_basel: minimum, plan }: BankPanel): string {
+  const target = displayPercent(plan.target_basel, 1);
+  if (basel === null) return `O banco ainda não emprestou. Ele empresta até chegar ao alvo de ${target}.`;
+  const now = displayPercent(basel, 1);
+  if (Number(basel) < Number(minimum)) return `${now}, abaixo do mínimo. O banco parou de emprestar.`;
+  if (Number(basel) > Number(plan.target_basel)) {
+    return `${now}, com folga. O banco empresta até chegar ao alvo de ${target}.`;
+  }
+  return `${now}, no alvo de ${target}. O banco só empresta de novo quando houver folga.`;
+}
+
+/** O lucro do mês até agora, linha a linha. */
+function MonthCard({ panel }: { panel: BankPanel }) {
+  return (
+    <FundSection title="Este mês até agora">
+      {monthLines(panel).map((line) => (
+        <KeyValueRow key={line.label} label={line.label} value={displayResult(line.value)} />
+      ))}
+      <KeyValueRow label="Lucro até agora" value={displayResult(netMonthProfit(panel))} total />
+    </FundSection>
+  );
+}
 
 type ResultTabProps = {
   panel: BankPanel;
@@ -32,152 +285,37 @@ type ResultTabProps = {
   frozenReason: string | null;
 };
 
-/** O lucro do mês até agora, linha a linha. */
-function MonthCard({ panel }: { panel: BankPanel }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Este mês até agora</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {monthLines(panel).map((line) => (
-          <KeyValueRow key={line.label} label={line.label} value={displayResult(line.value)} />
-        ))}
-        <KeyValueRow label="Lucro do mês até agora" value={displayResult(netMonthProfit(panel))} total />
-      </CardContent>
-    </Card>
-  );
-}
-
-/** Quanto do lucro sai para os sócios no fim do mês. */
-function PayoutCard({ panel, frozenReason }: ResultTabProps) {
-  // Sem edição, a barra segue o plano que chega do servidor; a edição fica até salvar
-  const [edit, setEdit] = useState<number | null>(null);
-  const points = edit ?? Math.round(Number(panel.plan.payout) * 100);
-  const change = useChangeBankPlan(panel.id, "payout");
-  const profit = netMonthProfit(panel);
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <span className="flex items-center gap-1">
-            {PAYOUT.label}
-            <MetricHint metric={PAYOUT} />
-          </span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="grid gap-4">
-          <span className="font-mono text-[22px] font-semibold">{points}%</span>
-          <MarkedSlider
-            aria-label="Parte do lucro retirada"
-            value={points}
-            onValueChange={setEdit}
-            min={0}
-            max={100}
-            step={1}
-            marks={PAYOUT_MARKS}
-            disabled={frozenReason !== null}
-          />
-          <p className="text-[13px] text-muted-foreground">
-            {profit > 0
-              ? `Com o lucro de agora (${displayMoney(profit)}), sairiam ${displayMoney((profit * points) / 100)} e ficariam ${displayMoney(profit - (profit * points) / 100)} no banco.`
-              : "Sem lucro no mês até agora, não há o que retirar."}
-          </p>
-          <SaveBar
-            label="Salvar retirada"
-            reason={frozenReason}
-            pending={change.isPending}
-            onSave={() => change.mutate({ payout: (points / 100).toFixed(4) }, { onSuccess: () => setEdit(null) })}
-          />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 export function ResultTab({ panel, frozenReason }: ResultTabProps) {
   const { data: history, error, refetch } = useBankMonths(panel.id);
-  const months = history ? [...history.months].reverse() : [];
-  const count = history?.roe_months ?? 0;
+  const { data: simulation } = useSimulationState();
+  const today = simulation?.current_date ?? undefined;
 
   return (
-    <div className="grid gap-5 pt-3">
-      <div className="grid items-start gap-5 xl:grid-cols-3">
-        <MonthCard panel={panel} />
-        <PayoutCard panel={panel} frozenReason={frozenReason} />
-        {/* Retorno sobre o patrimônio */}
-        <Card>
-          <CardContent>
-            <Kpi
-              label={<MetricLabel metric={ROE} />}
-              value={!history || history.roe === null ? "—" : ROE.format(history.roe)}
-              note={
-                count === 0
-                  ? "sem mês fechado"
-                  : `lucro sobre o patrimônio médio, em ${count === 1 ? "1 mês fechado" : `${count} meses fechados`}`
-              }
-            />
-          </CardContent>
-        </Card>
+    <div className="grid items-start gap-5 pt-3 xl:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid min-w-0 gap-5">
+        {history ? (
+          <>
+            <ProfitCard months={history.months} today={today} />
+            <HistoryCards panel={panel} months={history.months} />
+          </>
+        ) : (
+          <CardState
+            bare
+            label="Carregando os meses"
+            error={error}
+            onRetry={() => void refetch()}
+            errorTitle="Não deu para carregar os meses"
+          >
+            <Skeleton className="h-80" />
+            <Skeleton className="h-60" />
+          </CardState>
+        )}
       </div>
 
-      {/* Meses fechados */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Meses fechados</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!history ? (
-            <CardState
-              bare
-              label="Carregando os meses"
-              error={error}
-              onRetry={() => void refetch()}
-              errorTitle="Não deu para carregar os meses"
-            >
-              <Skeleton className="h-32" />
-            </CardState>
-          ) : (
-            <Table density="compact">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mês</TableHead>
-                  <TableHead numeric>Juro recebido</TableHead>
-                  <TableHead numeric>Juro pago</TableHead>
-                  <TableHead numeric>Perdas</TableHead>
-                  <TableHead numeric>Imposto</TableHead>
-                  <TableHead numeric>Lucro</TableHead>
-                  <TableHead numeric>Retirado</TableHead>
-                  <TableHead numeric>Patrimônio</TableHead>
-                  <TableHead numeric>{BASEL.label}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {months.length === 0 && <TableEmptyRow colSpan={9}>Nenhum mês fechado ainda.</TableEmptyRow>}
-                {months.map((month) => (
-                  <TableRow key={month.month}>
-                    <TableCell>{displayMonthSlashYear(month.month)}</TableCell>
-                    <TableCell numeric>{displayMoney(month.interest_income)}</TableCell>
-                    <TableCell numeric>
-                      {displayMoney(Number(month.deposit_interest) + Number(month.securities_interest))}
-                    </TableCell>
-                    <TableCell numeric>{displayMoney(month.losses)}</TableCell>
-                    <TableCell numeric>{displayMoney(month.tax)}</TableCell>
-                    <TableCell numeric tone={Number(month.profit) < 0 ? "destructive" : undefined}>
-                      {displayResult(month.profit)}
-                    </TableCell>
-                    <TableCell numeric>{displayMoney(month.payout)}</TableCell>
-                    <TableCell numeric>{displayMoney(month.equity)}</TableCell>
-                    <TableCell numeric>{month.basel === null ? "—" : BASEL.format(month.basel)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      <div className="grid gap-5">
+        <MonthCard panel={panel} />
+        <PayoutCard panel={panel} months={history?.months ?? []} frozenReason={frozenReason} />
+      </div>
     </div>
   );
 }

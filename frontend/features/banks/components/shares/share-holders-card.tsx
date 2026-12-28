@@ -6,7 +6,7 @@ import type { BankShares } from "@/types";
 import { holderRole } from "../../lib/bank-shares";
 
 /** Quem tem ações do banco e quanto. */
-export function ShareHoldersCard({ shares }: { shares: BankShares }) {
+export function ShareHoldersCard({ shares, playerId }: { shares: BankShares; playerId: number }) {
   return (
     <Card className="min-w-0">
       <CardHeader>
@@ -24,7 +24,10 @@ export function ShareHoldersCard({ shares }: { shares: BankShares }) {
           </TableHeader>
           <TableBody>
             {shares.holders.map((holder) => (
-              <TableRow key={`${holder.kind}-${holder.player_id ?? holder.nickname}`}>
+              <TableRow
+                key={`${holder.kind}-${holder.player_id ?? holder.nickname}`}
+                {...(holder.player_id === playerId ? { variant: "current" as const } : {})}
+              >
                 <TableCell>
                   <span className="flex items-center gap-2">
                     <PlayerAvatar
@@ -34,6 +37,7 @@ export function ShareHoldersCard({ shares }: { shares: BankShares }) {
                       size="sm"
                     />
                     {holder.nickname}
+                    {holder.player_id === playerId && " (você)"}
                   </span>
                 </TableCell>
                 <TableCell>{holderRole(holder, shares.owner_player_id)}</TableCell>

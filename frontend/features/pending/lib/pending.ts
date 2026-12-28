@@ -38,8 +38,8 @@ const TARGETS: Record<PendingType, (item: Pending) => PendingTarget> = {
   FUND_ASSEMBLY_INVITE: (item) => ({ label: "Responder", to: `/funds/${item.key.split(":")[1]}` }),
   FUND_ASSEMBLY_VOTE: (item) => ({ label: "Votar", to: `${fundLink(item, "/funds")}?tab=assembly` }),
   // A chave das duas é "BANK_ASSEMBLY_…:<id do banco>"
-  BANK_ASSEMBLY_INVITE: (item) => ({ label: "Responder", to: `/banks/${item.key.split(":")[1]}?tab=shares` }),
-  BANK_ASSEMBLY_VOTE: (item) => ({ label: "Votar", to: `/banks/${item.key.split(":")[1]}?tab=shares` }),
+  BANK_ASSEMBLY_INVITE: (item) => ({ label: "Responder", to: `/banks/${item.key.split(":")[1]}?tab=assembly` }),
+  BANK_ASSEMBLY_VOTE: (item) => ({ label: "Votar", to: `/banks/${item.key.split(":")[1]}?tab=assembly` }),
   // A chave do convite é "COMANAGER_INVITE:<id da gestora>"
   COMANAGER_INVITE: (item) => ({ label: "Responder", to: `/funds/${item.key.split(":")[1]}` }),
   DIRECTED_ISSUANCE_OFFER: (item) => ({ label: "Responder", to: fundLink(item, "/funds") }),

@@ -1,48 +1,87 @@
+import { displayPercent } from "@/shared/lib/utils/display";
 import type { BankPanel } from "@/types";
+import { TIGHT_BASEL } from "./bank-room";
 
-export type LendingStatus = { title: string; action: string; blocked: boolean };
+export type HoldNote = {
+  tone: "info" | "warning" | "destructive";
+  title: string;
+  detail: string;
+  /** Para onde o botão do aviso leva */
+  action: "credit" | "capture" | "contribute";
+  /** O banco parou de emprestar, de pagar lucro e de captar do público */
+  blocked: boolean;
+  /** Conta como decisão à espera do dono */
+  urgent: boolean;
+};
+
+const percent = (value: string | number) => displayPercent(value, 1);
 
 /** O que segura o crédito hoje e o que o dono faz a respeito. */
-export function lendingStatus({
+export function holdNote({
   basel,
   minimum_basel: minimum,
   limit,
   plan,
-}: Pick<BankPanel, "basel" | "minimum_basel" | "limit" | "plan">): LendingStatus {
-  // Abaixo do mínimo o banco para de emprestar, de pagar lucro e de captar do público
+}: Pick<BankPanel, "basel" | "minimum_basel" | "limit" | "plan">): HoldNote {
   if (basel !== null && Number(basel) < Number(minimum)) {
     return {
-      title: "A Basileia está abaixo do mínimo: o banco parou de emprestar, de pagar lucro e de captar do público.",
-      action: "Aporte dinheiro seu agora, ou espere o crédito em aberto ser pago.",
+      tone: "destructive",
+      title: "A Basileia está abaixo do mínimo.",
+      detail:
+        "O banco parou de emprestar, de pagar lucro e de captar do público. Aporte dinheiro seu agora ou espere o crédito em aberto ser pago.",
+      action: "contribute",
       blocked: true,
+      urgent: true,
     };
   }
+  if (basel !== null && Number(basel) < TIGHT_BASEL) {
+    return {
+      tone: "warning",
+      title: "O capital segura o crédito.",
+      detail: `A Basileia está em ${percent(basel)}, perto do mínimo de ${percent(minimum)}. Aporte dinheiro ou deixe os empréstimos vencerem.`,
+      action: "contribute",
+      blocked: false,
+      urgent: true,
+    };
+  }
+
+  const info = { tone: "info", blocked: false, urgent: false } as const;
   switch (limit) {
     case "basel":
       return {
-        title: "A Basileia segura o crédito: falta dinheiro do próprio banco para emprestar mais.",
-        action: "Aporte, deixe mais lucro no banco ou baixe a Basileia alvo na aba Crédito.",
-        blocked: false,
+        ...info,
+        title: "A Basileia segura o crédito.",
+        detail: "O banco já emprestou até a Basileia alvo. Aporte, deixe mais lucro no banco ou baixe o alvo.",
+        action: "credit",
       };
     case "cash":
       return {
-        title: "O caixa segura o crédito: não sobra dinheiro livre para emprestar.",
-        action: plan.lend_to_players
-          ? "Capte mais na aba Captação ou reserve menos caixa a quem joga na aba Crédito."
-          : "Capte mais na aba Captação, com taxa ou volume maiores.",
-        blocked: false,
+        ...info,
+        title: "O caixa segura o crédito.",
+        detail: "Não sobra dinheiro livre para emprestar. Capte mais, com taxa ou limite maiores.",
+        action: "capture",
       };
     case "demand":
       return {
-        title: "A procura segura o crédito: o público não tomou tudo o que o banco ofereceu.",
-        action: "Mude a divisão entre as notas e as linhas na aba Crédito.",
-        blocked: false,
+        ...info,
+        title: "A procura segura o crédito.",
+        detail: "O público não tomou tudo o que o banco ofereceu. Abra outras notas ou linhas no Crédito.",
+        action: "credit",
       };
     case null:
-      return {
-        title: "O banco ainda não emprestou.",
-        action: "O primeiro crédito sai no próximo pregão.",
-        blocked: false,
-      };
+      return Object.values(plan.capture).some((capture) => capture.enabled)
+        ? {
+            ...info,
+            title: "O banco ainda não emprestou.",
+            detail: "O primeiro crédito sai no próximo pregão.",
+            action: "credit",
+          }
+        : {
+            ...info,
+            title: "O banco ainda não tem o que emprestar.",
+            detail: "Ligue um título na Captação para o dinheiro do público entrar.",
+            action: "capture",
+            urgent: true,
+          };
   }
 }

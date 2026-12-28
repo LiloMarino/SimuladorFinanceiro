@@ -44,12 +44,12 @@ CAPTURE = {
         )
     }
 }
-LENDING = {"lend_to_players": True, "player_discount": "0.01", "player_reserve": "0.25"}
 CREDIT = {
     "grades": {"AAA": "0.5", "BBB": "0.5"},
     "lines": {"PERSONAL": "1"},
     "target_basel": "0.20",
     "cash_reserve": "0.5",
+    "credit_adjustment": "-0.01",
 }
 
 type As = Callable[[PlayerDTO], TestClient]
@@ -141,10 +141,24 @@ def test_the_room_sees_the_public_side_and_only_the_owner_the_panel(room):
         "basel",
         "credit",
         "capture",
-        "lends_to_players",
-        "player_discount",
+        "credit_adjustment",
+        "equity",
+        "quotas",
+        "nav",
+        "price",
+        "my_quotas",
+        "viewer_share",
+        "listed_on",
+        "offer_quotas",
+        "offer_remaining",
+        "offer_price",
+        "offer_ends_on",
         "frozen_until",
     }
+    # As ações de quem consulta: o dono tem todas, quem não as comprou não tem
+    assert (Decimal(item["viewer_share"]), item["listed_on"]) == (0, None)
+    [own] = api(ana).get("/api/banks").json()["banks"]
+    assert (Decimal(own["viewer_share"]), Decimal(own["equity"])) == (1, 10000)
     bank = f"/api/banks/{panel['id']}"
     assert api(ana).get(bank).status_code == 200
     assert api(ana).get(f"{bank}/months").json() == {
@@ -159,8 +173,6 @@ def test_the_room_sees_the_public_side_and_only_the_owner_the_panel(room):
         api(beto).put(f"{bank}/capture", json=CAPTURE),
         api(beto).put(f"{bank}/credit", json=CREDIT),
         api(beto).put(f"{bank}/payout", json={"payout": "1"}),
-        api(beto).put(f"{bank}/lending", json=LENDING),
-        api(beto).get(f"{bank}/lending-preview?discount=0.01&reserve=0.25"),
     ):
         assert response.status_code == 403
     assert api(ana).get("/api/banks/999999").status_code == 404
@@ -186,11 +198,16 @@ def test_the_owner_contributes_and_changes_the_plan(room):
     assert plan["capture"]["LCI"]["enabled"] is True
     plan = api.put(f"{bank}/credit", json=CREDIT).json()["plan"]
     assert Decimal(plan["target_basel"]) == Decimal("0.20")
+    assert Decimal(plan["credit_adjustment"]) == Decimal("-0.01")
     plan = api.put(f"{bank}/payout", json={"payout": "0.8"}).json()["plan"]
     assert Decimal(plan["payout"]) == Decimal("0.8")
 
     uneven = {**CREDIT, "lines": {"PERSONAL": "0.9"}}
     assert api.put(f"{bank}/credit", json=uneven).status_code == 422
+    too_cheap = {**CREDIT, "credit_adjustment": "-0.04"}
+    refused = api.put(f"{bank}/credit", json=too_cheap)
+    assert refused.status_code == 422
+    assert "juro do banco" in refused.json()["detail"]
     costly = {
         "capture": {
             **CAPTURE["capture"],
@@ -223,10 +240,16 @@ def test_the_panel_follows_the_sessions_and_the_months(room):
     )
     assert Decimal(cell["current"]) > 0
     assert Decimal(cell["rate"]) > 0
-    assert Decimal(cell["market_room"]) > 0
+    assert cell["contract_rate"] == cell["rate"]
+    assert Decimal(cell["market_cap"]) > Decimal(cell["market_lent"]) > 0
+    prices = panel["credit_prices"]
+    assert len(prices) == 17
+    assert Decimal(prices[0]["adjustment"]) == Decimal("-0.02")
+    assert Decimal(prices[8]["demand"]) == 1
     history = api.get(f"{bank}/months").json()
     [month] = history["months"]
     assert Decimal(month["interest_income"]) > 0
+    assert Decimal(month["overdue"]) > 0
     assert history["roe_months"] == 1
     assert Decimal(history["roe"]) == (
         Decimal(month["profit"]) / Decimal(month["equity"])
@@ -493,14 +516,17 @@ def test_the_room_borrows_from_the_bank_the_owner_opens(room):
     bank = api(ana).post("/api/banks", json=FOUND).json()
     path = f"/api/banks/{bank['id']}"
 
-    opened = api(ana).put(f"{path}/lending", json=LENDING)
-    preview = api(ana).get(f"{path}/lending-preview?discount=0.01&reserve=0.25").json()
+    plan = api(ana).get(path).json()["plan"]
+    cheaper = {
+        **{key: plan[key] for key in CREDIT},
+        "credit_adjustment": "-0.01",
+    }
 
-    assert opened.status_code == 200
-    assert opened.json()["plan"]["lend_to_players"] is True
-    assert preview["rates"][0]["grade"] == "AAA"
-    assert Decimal(preview["reserve"]["missing"]) == 0
-    assert opened.json()["plan"]["player_reserve"] == "0.25"
+    changed = api(ana).put(f"{path}/credit", json=cheaper)
+
+    assert changed.status_code == 200
+    [item] = api(beto).get("/api/banks").json()["banks"]
+    assert Decimal(item["credit_adjustment"]) == Decimal("-0.01")
 
     query = f"amount=1000&term_months=12&bank_id={bank['id']}"
     quote = api(beto).get(f"/api/credit/quote?{query}").json()

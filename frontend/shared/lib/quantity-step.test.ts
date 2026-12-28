@@ -19,6 +19,13 @@ describe("steppedQuantity", () => {
     expect(steppedQuantity(3, 1, 100)).toBe(103);
   });
 
+  it("respeita o piso e o teto pedidos", () => {
+    // 95 + 5 × 5 = 120, que passa do teto
+    expect(steppedQuantity(95, 5, 5, { min: 0, max: 100 })).toBe(100);
+    expect(steppedQuantity(5, 5, -1, { min: 0, max: 100 })).toBe(0);
+    expect(steppedQuantity(52, 1, -5, { min: 50 })).toBe(50);
+  });
+
   it("para no mínimo de um passo", () => {
     expect(steppedQuantity(300, 100, -5)).toBe(100);
     expect(steppedQuantity(3, 1, -10)).toBe(1);

@@ -1,33 +1,32 @@
-import { Lock } from "lucide-react";
+import { Info, Lock, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { CardState } from "@/shared/components/card-state";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { useBanks } from "@/shared/hooks/queries/useBanks";
+import { usePending } from "@/shared/hooks/queries/usePending";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { displayMoney } from "@/shared/lib/utils/display";
 import type { BankPanel, BankRoom } from "@/types";
+import { BankHeader, OwnerKpis, VisitorKpis } from "../components/bank-top";
+import { ContributeDialog } from "../components/contribute-dialog";
+import { RunNotice } from "../components/run-notice";
+import { ActionsTab, VisitorActionsTab } from "../components/tabs/actions-tab";
+import { AssemblyTab } from "../components/tabs/assembly-tab";
 import { CaptureTab } from "../components/tabs/capture-tab";
 import { CreditTab } from "../components/tabs/credit-tab";
-import { RunNotice } from "../components/run-notice";
-import { OverviewTab } from "../components/tabs/overview-tab";
+import { HoldersTab } from "../components/tabs/holders-tab";
 import { ResultTab } from "../components/tabs/result-tab";
-import { SharesTab } from "../components/tabs/shares-tab";
 import { useBank } from "../hooks/queries/useBank";
 import { frozenNotice } from "../lib/bank-freeze";
-
-const TABS = {
-  overview: "Visão geral",
-  credit: "Crédito",
-  capture: "Captação",
-  result: "Resultado",
-  shares: "Ações",
-} as const;
-type Tab = keyof typeof TABS;
-const tabFrom = (value: string | null): Tab => (value !== null && value in TABS ? (value as Tab) : "overview");
+import { holdNote } from "../lib/bank-limit";
+import { bankPendingCount } from "../lib/bank-room";
+import { BANK_TAB_LABEL, tabFrom, visibleTabs, type BankTab } from "../lib/bank-tabs";
 
 export default function BankDetailsPage() {
   const id = Number(useParams().bankId);
@@ -65,27 +64,56 @@ function BankGate({ id }: { id: number }) {
   return <BankLoader id={id} />;
 }
 
-/** O banco de outro jogador: o que se vê dele é o que a ação mostra. */
+/** A aba vem do endereço, entre as que o jogador vê. */
+function useBankTab(owner: boolean) {
+  const [params, setParams] = useSearchParams();
+  const tabs = visibleTabs(owner);
+  return {
+    tabs,
+    tab: tabFrom(params.get("tab"), tabs),
+    setTab: (value: string) => setParams({ tab: tabFrom(value, tabs) }, { replace: true }),
+  };
+}
+
+/** As abas do banco, com a contagem do que espera decisão em Suas ações. */
+function BankTabList({ tabs, decisions }: { tabs: BankTab[]; decisions: number }) {
+  return (
+    <TabsList variant="line" accent="bank">
+      {tabs.map((tab) => (
+        <TabsTrigger key={tab} value={tab}>
+          {BANK_TAB_LABEL[tab]}
+          {tab === "actions" && decisions > 0 && (
+            <Badge variant="count" size="sm" aria-label={`${decisions} para decidir`}>
+              {decisions}
+            </Badge>
+          )}
+        </TabsTrigger>
+      ))}
+    </TabsList>
+  );
+}
+
+/** O banco de outro jogador: os números à vista, a ação e a assembleia. */
 function BankVisitor({ bank, playerId }: { bank: BankRoom["banks"][number]; playerId: number }) {
   usePageLabel(bank.name);
+  const { tabs, tab, setTab } = useBankTab(false);
+  const { data: pending = [] } = usePending();
 
   return (
     <div className="grid gap-5">
-      {/* Cabeçalho */}
-      <header className="grid gap-1">
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
-          {bank.name}
-          <Badge variant="bank">{bank.ticker}</Badge>
-        </h1>
-        <p className="text-[13px] text-muted-foreground">Banco de {bank.owner}.</p>
-      </header>
+      <BankHeader bank={bank} owner={false} />
+      <VisitorKpis bank={bank} />
 
-      <Tabs value="shares">
-        <TabsList variant="line" accent="bank">
-          <TabsTrigger value="shares">{TABS.shares}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="shares">
-          <SharesTab bankId={bank.id} playerId={playerId} />
+      <Tabs value={tab} onValueChange={setTab}>
+        <BankTabList tabs={tabs} decisions={bankPendingCount(pending, bank.id)} />
+        <TabsContent value="actions">
+          <VisitorActionsTab bankId={bank.id} onTab={setTab} />
+        </TabsContent>
+        <TabsContent value="holders">
+          <HoldersTab bankId={bank.id} playerId={playerId} />
+        </TabsContent>
+        <TabsContent value="assembly">
+          <AssemblyTab bankId={bank.id} playerId={playerId} />
         </TabsContent>
       </Tabs>
     </div>
@@ -115,31 +143,61 @@ function BankLoader({ id }: { id: number }) {
 
 export function BankDetailsContent({ panel }: { panel: BankPanel }) {
   usePageLabel(panel.name);
-  const [params, setParams] = useSearchParams();
-  const tab = tabFrom(params.get("tab"));
+  const { tabs, tab, setTab } = useBankTab(true);
+  const { data: pending = [] } = usePending();
+  // O aporte aberto e o valor com que ele abre; nulo com o diálogo fechado
+  const [contribution, setContribution] = useState<string | null>(null);
   const notice = panel.frozen_until ? frozenNotice(panel.frozen_until) : null;
   // O motivo que desliga as alavancas e o aporte; nulo quando o dono decide
   const frozenReason = notice?.detail ?? null;
+  const hold = holdNote(panel);
+  const running = Number(panel.run_rate) > 0;
+  const holdOnTop = running || hold.tone !== "info";
+  const contribute = () => setContribution(panel.capital_to_minimum);
 
   return (
     <div className="grid gap-5">
-      {/* Cabeçalho */}
-      <header className="grid gap-1">
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
-          {panel.name}
-          <Badge variant="bank">{panel.ticker}</Badge>
-        </h1>
-        <p className="text-[13px] text-muted-foreground">
-          Seu banco. As ações dele aparecem na{" "}
-          <Link className="font-semibold text-primary" to={`/variable-income/${panel.ticker}`}>
-            renda variável
-          </Link>
-          .
-        </p>
-      </header>
+      <BankHeader bank={panel} owner />
+      <OwnerKpis panel={panel} />
 
       {/* Corrida para sacar */}
-      {Number(panel.run_rate) > 0 && <RunNotice panel={panel} frozen={frozenReason !== null} />}
+      {running && (
+        <RunNotice
+          panel={panel}
+          frozen={frozenReason !== null}
+          action={
+            frozenReason === null && (
+              <Button variant="destructive" size="sm" onClick={contribute}>
+                Aportar {displayMoney(panel.capital_to_minimum)}
+              </Button>
+            )
+          }
+        />
+      )}
+
+      {/* Basileia perto ou abaixo do mínimo */}
+      {!running && hold.tone !== "info" && (
+        <Alert variant={hold.tone}>
+          {hold.tone === "destructive" ? <TriangleAlert /> : <Info />}
+          <AlertTitle>{hold.title}</AlertTitle>
+          <AlertDescription>
+            <div className="grid justify-items-start gap-2">
+              <p>{hold.detail}</p>
+              {hold.action === "contribute" ? (
+                frozenReason === null && (
+                  <Button variant="outline" size="sm" onClick={contribute}>
+                    Aportar dinheiro
+                  </Button>
+                )
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => setTab(hold.action)}>
+                  Ver a Captação
+                </Button>
+              )}
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Banco no automático */}
       {notice && (
@@ -151,18 +209,23 @@ export function BankDetailsContent({ panel }: { panel: BankPanel }) {
         </Alert>
       )}
 
-      <Tabs value={tab} onValueChange={(value: string) => setParams({ tab: tabFrom(value) }, { replace: true })}>
-        <TabsList variant="line" accent="bank">
-          {Object.entries(TABS).map(([key, label]) => (
-            <TabsTrigger key={key} value={key}>
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <Tabs value={tab} onValueChange={setTab}>
+        <BankTabList tabs={tabs} decisions={(hold.urgent ? 1 : 0) + bankPendingCount(pending, panel.id)} />
 
-        {/* Balanço, Basileia e o que segura o crédito */}
-        <TabsContent value="overview">
-          <OverviewTab panel={panel} frozenReason={frozenReason} />
+        {/* O que decidir e onde está o dinheiro */}
+        <TabsContent value="actions">
+          <ActionsTab
+            panel={panel}
+            frozenReason={frozenReason}
+            holdOnTop={holdOnTop}
+            onContribute={contribute}
+            onTab={setTab}
+          />
+        </TabsContent>
+
+        {/* Lucro, dividendos e histórico */}
+        <TabsContent value="result">
+          <ResultTab panel={panel} frozenReason={frozenReason} />
         </TabsContent>
 
         {/* Para quem emprestar */}
@@ -175,16 +238,24 @@ export function BankDetailsContent({ panel }: { panel: BankPanel }) {
           <CaptureTab panel={panel} frozenReason={frozenReason} />
         </TabsContent>
 
-        {/* Lucro, retirada e meses fechados */}
-        <TabsContent value="result">
-          <ResultTab panel={panel} frozenReason={frozenReason} />
+        {/* Preço da ação e quem a tem */}
+        <TabsContent value="holders">
+          <HoldersTab bankId={panel.id} playerId={panel.owner_player_id} />
         </TabsContent>
 
-        {/* Ações na bolsa e assembleia */}
-        <TabsContent value="shares">
-          <SharesTab bankId={panel.id} playerId={panel.owner_player_id} />
+        {/* Troca de dono */}
+        <TabsContent value="assembly">
+          <AssemblyTab bankId={panel.id} playerId={panel.owner_player_id} />
         </TabsContent>
       </Tabs>
+
+      <ContributeDialog
+        open={contribution !== null}
+        onOpenChange={(open) => !open && setContribution(null)}
+        bankId={panel.id}
+        bankName={panel.name}
+        suggested={contribution ?? ""}
+      />
     </div>
   );
 }

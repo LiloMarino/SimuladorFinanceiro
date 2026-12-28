@@ -80,11 +80,10 @@ from backend.features.banks.day import (
     deposits_of,
     lend,
     payout_amount,
-    player_reserve_target,
     unreserved_cash,
 )
 from backend.features.banks.estate import Estates, Settlement
-from backend.features.banks.lending import PlayerLending, ensure_player_reserve
+from backend.features.banks.lending import PlayerLending
 from backend.features.banks.market import (
     DepositOffer,
     credit_cap,
@@ -97,6 +96,7 @@ from backend.features.banks.rules import (
     BACKING_LINE,
     BASEL_CRITICAL,
     BASEL_MINIMUM,
+    CREDIT_ADJUSTMENT_STEP,
     CRITICAL_MONTHS,
     DEFAULT_CASH_RESERVE,
     DEFAULT_GRADE_SPLIT,
@@ -107,7 +107,7 @@ from backend.features.banks.rules import (
     GRADES,
     LINES,
     MATURITY_WINDOW,
-    MAX_PLAYER_DISCOUNT,
+    MAX_CREDIT_ADJUSTMENT,
     MIN_CAPITAL_SHARE,
     ORIGINATION_MONTHS,
     PAYDAY_MONTHS,
@@ -980,6 +980,7 @@ class BankBook:
         lines: Mapping[BankCreditLine, Decimal],
         target_basel: Decimal,
         cash_reserve: Decimal,
+        credit_adjustment: Decimal,
     ) -> None:
         if not set(grades) <= set(GRADES):
             raise UnprocessableEntityError("Não há crédito para quem tem a nota D")
@@ -995,6 +996,14 @@ class BankBook:
             raise UnprocessableEntityError(
                 f"A Basileia mirada começa em {format_quantity(BASEL_MINIMUM * 100)}%"
             )
+        within = abs(credit_adjustment) <= MAX_CREDIT_ADJUSTMENT
+        if not within or credit_adjustment % CREDIT_ADJUSTMENT_STEP:
+            limit = format_quantity(MAX_CREDIT_ADJUSTMENT * 100)
+            step = format_quantity(CREDIT_ADJUSTMENT_STEP * 100)
+            raise UnprocessableEntityError(
+                f"O juro do banco vai de {limit} pontos abaixo a {limit} pontos acima "
+                f"do mercado, de {step} em {step} ponto"
+            )
         self._change_plan(
             bank,
             {
@@ -1002,28 +1011,7 @@ class BankBook:
                 "lines": dict(lines),
                 "target_basel": target_basel,
                 "cash_reserve": cash_reserve,
-            },
-        )
-
-    def change_lending(
-        self,
-        bank: Bank,
-        *,
-        lend_to_players: bool,
-        player_discount: Decimal,
-        player_reserve: Decimal,
-    ) -> None:
-        ensure_player_reserve(player_reserve)
-        if player_discount > MAX_PLAYER_DISCOUNT:
-            raise UnprocessableEntityError(
-                f"O desconto vai até {format_quantity(MAX_PLAYER_DISCOUNT * 100)} pontos"
-            )
-        self._change_plan(
-            bank,
-            {
-                "lend_to_players": lend_to_players,
-                "player_discount": player_discount,
-                "player_reserve": player_reserve,
+                "credit_adjustment": credit_adjustment,
             },
         )
 
@@ -1221,10 +1209,12 @@ class BankBook:
             self.public.total,
             self.credit_outstanding(),
             [wish.cells for wish in wishes],
+            [bank.terms.plan.credit_adjustment for bank in banks],
         )
         for bank, wish, granted in zip(banks, wishes, grants, strict=True):
             total = sum(granted.values(), Decimal(0))
-            state = lend(bank.terms.state, granted)
+            adjustment = bank.terms.plan.credit_adjustment
+            state = lend(bank.terms.state, granted, adjustment)
             self._set_state(bank, state.model_copy(update={"limit": wish.limit(total)}))
             self._engine.move_bank_cash(
                 bank.account.client_id, -total, CashflowEventType.BANK_LOAN_GRANTED
@@ -1280,6 +1270,7 @@ class BankBook:
                 equity=after.equity,
                 cash=after.cash,
                 basel=after.basel,
+                overdue=after.total_overdue,
             ),
         )
 
@@ -1479,16 +1470,14 @@ class BankBook:
 
     def buyback_room(self, bank: Bank) -> Decimal:
         """Até quanto uma recompra gasta: o capital acima da Basileia mínima e o caixa além do
-        guardado para saques, para a virada do mês, para os títulos que vencem em breve e para
-        emprestar a quem joga."""
+        guardado para saques, para a virada do mês e para os títulos que vencem em breve."""
         balance = self.balance(bank)
-        plan = bank.terms.plan
         spare_cash = unreserved_cash(
             balance,
-            plan,
+            bank.terms.plan,
             self.outstanding(bank, BankProduct.DAILY_CDB),
             self.maturing(bank),
-        ) - player_reserve_target(balance, plan)
+        )
         room = min(spare_cash, balance.spare_equity - balance.held)
         return max(Decimal(0), room).quantize(CENT, ROUND_DOWN)
 

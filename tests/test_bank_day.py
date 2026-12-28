@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 
 import pytest
 
@@ -16,12 +16,13 @@ from backend.core.dto.bank import (
 from backend.core.enum import BankCreditLine, BankProduct, CreditGrade
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.rates import period_rate
-from backend.features.banks.balance import BankBalance, month_tax
+from backend.features.banks.balance import BankBalance, Cell, month_tax
 from backend.features.banks.book import default_plan
 from backend.features.banks.day import (
     Rates,
     accrue_day,
     close_month,
+    credit_rate,
     credit_wish,
     default_multipliers,
     deposit,
@@ -32,24 +33,30 @@ from backend.features.banks.day import (
 from backend.features.banks.market import (
     DepositOffer,
     appetite,
+    credit_cap,
     credit_offer,
     deposit_flows,
+    price_appeal,
     share_credit,
 )
 from backend.features.banks.rules import (
     BASEL_MINIMUM,
     GRADES,
+    ISSUANCE_FILL,
     PRODUCTS,
     SESSIONS_PER_MONTH,
     TAX_RATE,
 )
 from backend.features.credit.rules import LADDER
 from backend.features.fixed_income.accrual import income_tax_rate
+from backend.features.ventures.room_money import STORED
 
 PERSONAL = BankCreditLine.PERSONAL
 MORTGAGE = BankCreditLine.MORTGAGE
 RURAL = BankCreditLine.RURAL
-CELL = (PERSONAL, CreditGrade.A)
+CELL: Cell = (PERSONAL, CreditGrade.A)
+# Três bancos ao juro de mercado
+MARKET_PRICES = [Decimal(0)] * 3
 NO_RATES = Rates(selic=Decimal(0), selic_day=Decimal(0), cdi_day=Decimal(0))
 NEUTRAL = dict.fromkeys(GRADES, Decimal(1))
 CENT = Decimal("0.01")
@@ -299,7 +306,9 @@ def test_two_banks_split_the_demand_of_a_cell_without_exceeding_it():
     base = Decimal(100000)
     offered = credit_offer(base, CELL, Decimal(0))
 
-    first, second = share_credit(base, {}, [{CELL: offered}, {CELL: offered * 3}])
+    first, second = share_credit(
+        base, {}, [{CELL: offered}, {CELL: offered * 3}], MARKET_PRICES[:2]
+    )
 
     assert first[CELL] == pytest.approx(offered / 4)
     assert second[CELL] == pytest.approx(offered * 3 / 4)
@@ -311,7 +320,116 @@ def test_the_cell_at_its_ceiling_takes_no_new_credit():
     ceiling = credit_offer(base, CELL, Decimal(0)) * 252
 
     assert credit_offer(base, CELL, ceiling - 1) == 1
-    assert share_credit(base, {CELL: ceiling}, [{CELL: Decimal(10)}]) == [{CELL: 0}]
+    assert share_credit(
+        base, {CELL: ceiling}, [{CELL: Decimal(10)}], MARKET_PRICES[:1]
+    ) == [{CELL: 0}]
+
+
+def test_at_the_market_price_the_split_is_the_proportional_one():
+    base = Decimal("98765.43")
+    other: Cell = (RURAL, CreditGrade.BB)
+    outstanding = {CELL: credit_cap(base, CELL) - Decimal("7.77")}
+    wishes = [
+        {CELL: Decimal("3.333333"), other: Decimal("500.5")},
+        {CELL: Decimal("11.000001"), other: Decimal("0")},
+        {CELL: Decimal("0.7"), other: Decimal("123.456789")},
+    ]
+    proportional = []
+    wanted = {cell: sum(wish[cell] for wish in wishes) for cell in (CELL, other)}
+    for wish in wishes:
+        granted = {}
+        for cell, amount in wish.items():
+            offered = credit_offer(base, cell, outstanding.get(cell, Decimal(0)))
+            granted[cell] = (
+                amount
+                if wanted[cell] <= offered
+                else (offered * amount / wanted[cell]).quantize(STORED, ROUND_DOWN)
+            )
+        proportional.append(granted)
+
+    assert price_appeal(Decimal(0)) == 1
+    assert share_credit(base, outstanding, wishes, MARKET_PRICES) == proportional
+
+
+@pytest.mark.parametrize(
+    ("adjustment", "demand"),
+    [
+        ("-0.02", "1.964"),
+        ("-0.01", "1.762"),
+        ("0.005", "0.538"),
+        ("0.01", "0.238"),
+        ("0.02", "0.036"),
+    ],
+)
+def test_the_demand_falls_as_the_price_rises(adjustment, demand):
+    assert price_appeal(Decimal(adjustment)) == pytest.approx(
+        Decimal(demand), abs=Decimal("0.001")
+    )
+
+
+def test_the_cheaper_bank_takes_more_of_the_same_cell():
+    base = Decimal(100000)
+    wish = {CELL: credit_cap(base, CELL)}
+    prices = [Decimal("-0.01"), Decimal("0.01")]
+
+    cheap, dear = share_credit(base, {}, [wish, wish], prices)
+
+    most = credit_offer(base, CELL, Decimal(0), price_appeal(prices[0]))
+    assert cheap[CELL] > dear[CELL] > 0
+    assert cheap[CELL] + dear[CELL] == pytest.approx(most, abs=CENT)
+
+
+def test_the_expensive_bank_alone_is_asked_for_less():
+    base = Decimal(100000)
+    wish = {CELL: credit_cap(base, CELL)}
+
+    [market] = share_credit(base, {}, [wish], [Decimal(0)])
+    [dear] = share_credit(base, {}, [wish], [Decimal("0.02")])
+
+    assert dear[CELL] == pytest.approx(
+        market[CELL] * price_appeal(Decimal("0.02")), abs=CENT
+    )
+
+
+def test_what_one_bank_cannot_take_at_its_price_goes_back_to_the_others():
+    base = Decimal(100000)
+    ceiling = credit_offer(base, CELL, Decimal(0))
+    prices = [Decimal(0), Decimal("0.02")]
+    # O caro quer quase tudo, mas ao preço dele a procura é de menos de um décimo
+    wishes = [{CELL: ceiling / 2}, {CELL: ceiling * 20}]
+
+    cheap, dear = share_credit(base, {}, wishes, prices)
+
+    limit = credit_offer(base, CELL, Decimal(0), price_appeal(prices[1]))
+    assert dear[CELL] == pytest.approx(limit, abs=CENT)
+    assert cheap[CELL] == pytest.approx(ceiling / 2, abs=CENT)
+    assert cheap[CELL] + dear[CELL] <= ceiling
+
+
+def test_above_the_cap_of_its_price_only_the_cheaper_bank_lends():
+    base = Decimal(100000)
+    lent = {CELL: credit_cap(base, CELL) / 2}
+    wishes = [{CELL: Decimal(10)}, {CELL: Decimal(10)}]
+
+    cheap, dear = share_credit(base, lent, wishes, [Decimal(0), Decimal("0.02")])
+
+    assert (cheap[CELL], dear[CELL]) == (10, 0)
+
+
+def test_the_public_enters_an_issuance_little_by_little():
+    volume = Decimal(1000)
+    sold = Decimal(0)
+    entries = []
+    for _ in range(SESSIONS_PER_MONTH):
+        # A taxa do teto e uma procura muito maior que a emissão
+        offer = DepositOffer(Decimal("1.30"), sold, volume - sold)
+        [flow] = deposit_flows(Decimal(10**7), BankProduct.TERM_CDB, [offer])
+        entries.append(flow)
+        sold += flow
+
+    assert entries == sorted(entries, reverse=True)
+    assert entries[0] < volume / 5
+    assert sold == pytest.approx(volume * ISSUANCE_FILL, abs=1)
 
 
 def test_two_banks_split_the_deposit_pocket_by_what_each_rate_attracts():
@@ -361,11 +479,35 @@ def test_a_term_security_keeps_the_average_rate_and_the_daily_one_the_current():
     assert state.month.raised == 800
 
 
+def test_the_loan_keeps_the_average_of_the_price_it_was_given_at():
+    state = lend(BankStateDTO(), {CELL: Decimal(100)}, Decimal("0.02"))
+    state = lend(state, {CELL: Decimal(300)}, Decimal("-0.02"))
+
+    [cell] = state.cells
+    assert (cell.current, cell.adjustment) == (400, Decimal("-0.01"))
+
+
+def test_the_day_charges_the_contracted_price_on_top_of_the_market():
+    rates = Rates(selic=Decimal("0.10"), selic_day=Decimal(0), cdi_day=Decimal(0))
+    interest = []
+    for adjustment in (Decimal(0), Decimal("0.02")):
+        state = lend(BankStateDTO(), {CELL: Decimal(10000)}, adjustment)
+        _, flows = accrue_day(state, Decimal(0), rates, NEUTRAL)
+        interest.append(flows.interest)
+
+    market = credit_rate(*CELL, rates.selic)
+    extra = period_rate(market + Decimal("0.02"), BUSINESS_DAYS_PER_YEAR)
+    extra -= period_rate(market, BUSINESS_DAYS_PER_YEAR)
+    assert interest[1] - interest[0] == pytest.approx(10000 * extra, abs=CENT)
+
+
 def test_the_loan_adds_to_the_cell_and_to_the_month():
     state = lend(
-        BankStateDTO(), {CELL: Decimal(70), (RURAL, CreditGrade.B): Decimal(0)}
+        BankStateDTO(),
+        {CELL: Decimal(70), (RURAL, CreditGrade.B): Decimal(0)},
+        Decimal(0),
     )
-    state = lend(state, {CELL: Decimal(30)})
+    state = lend(state, {CELL: Decimal(30)}, Decimal(0))
 
     assert [(cell.line, cell.current) for cell in state.cells] == [(PERSONAL, 100)]
     assert state.month.lent == 100

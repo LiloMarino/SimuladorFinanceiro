@@ -34,6 +34,8 @@ type SplitLabels = {
   partLegend?: string;
   /** O que segue o dinheiro na dica: "por cota" */
   unit?: string;
+  /** O rótulo da linha do terceiro número; sem ele a linha não aparece */
+  extra?: string;
 };
 
 type MonthlySplitBarsProps = {
@@ -42,6 +44,8 @@ type MonthlySplitBarsProps = {
   labels: SplitLabels;
   band?: { label: string; spans: MonthlyBandSpan[] };
   footnote?: ReactNode;
+  /** O eixo e as linhas de números em milhares, com uma casa: para valores que não cabem por inteiro na coluna */
+  thousands?: boolean;
 };
 
 /** A largura do eixo do gráfico é a da coluna de rótulos: cada número fica embaixo da barra dele. */
@@ -51,7 +55,10 @@ const COLUMNS = "grid grid-cols-[64px_repeat(12,minmax(0,1fr))] items-center tex
 /** O vão entre a parte e o resto na mesma barra */
 const STACK_GAP = 2;
 
-const amount = (value: number | null) => (value === null ? "—" : displayNumber(value, 2));
+const amount = (value: number | null, thousands: boolean) => {
+  if (value === null) return "—";
+  return thousands ? displayNumber(value / 1000, 1) : displayNumber(value, 2);
+};
 
 /** Uma linha de números sob o gráfico; o mês sem total fica em branco. */
 function NumberRow({
@@ -80,10 +87,11 @@ type SplitChartProps = {
   labels: SplitLabels;
   /** A versão curta: menor, com o mês escrito de três em três embaixo das barras */
   compact?: boolean;
+  thousands?: boolean;
 };
 
 /** As barras: cada uma com o total do mês dividido entre a parte destacada e o resto; o negativo desce em vermelho. */
-function SplitChart({ slots, labels, compact = false }: SplitChartProps) {
+function SplitChart({ slots, labels, compact = false, thousands = false }: SplitChartProps) {
   const barSize = compact ? 14 : 22;
   const unit = labels.unit ? ` ${labels.unit}` : "";
 
@@ -106,7 +114,9 @@ function SplitChart({ slots, labels, compact = false }: SplitChartProps) {
           tick={CHART_TICK}
           axisLine={false}
           tickLine={false}
-          tickFormatter={(value: number) => displayNumber(value, 2)}
+          tickFormatter={(value: number) =>
+            thousands ? displayNumber(value / 1000, value % 1000 === 0 ? 0 : 1) : displayNumber(value, 2)
+          }
         />
         <ReferenceLine y={0} stroke="var(--input)" />
         <Tooltip
@@ -172,7 +182,7 @@ export function RecentSplitBars({ values, labels }: { values: MonthlyValue[]; la
 /**
  * Um ano em doze barras, com os números e as faixas alinhados embaixo delas.
  */
-export function MonthlySplitBars({ year, values, labels, band, footnote }: MonthlySplitBarsProps) {
+export function MonthlySplitBars({ year, values, labels, band, footnote, thousands = false }: MonthlySplitBarsProps) {
   const slots = monthlySlots(year, values);
   const legend = [
     { color: "bg-chart-1", label: labels.partLegend ?? labels.part },
@@ -184,7 +194,7 @@ export function MonthlySplitBars({ year, values, labels, band, footnote }: Month
     <div className="grid gap-3">
       <div>
         {/* Barras */}
-        <SplitChart slots={slots} labels={labels} />
+        <SplitChart slots={slots} labels={labels} thousands={thousands} />
 
         {/* Meses e números */}
         <div className={cn(COLUMNS, "py-1.25 text-muted-foreground")}>
@@ -200,11 +210,14 @@ export function MonthlySplitBars({ year, values, labels, band, footnote }: Month
           slots={slots}
           render={(slot) => (
             <span className={cn(slot.total !== null && slot.total < 0 && "font-bold text-destructive")}>
-              {amount(slot.total)}
+              {amount(slot.total, thousands)}
             </span>
           )}
         />
-        <NumberRow label={labels.part} slots={slots} render={(slot) => amount(slot.part)} />
+        <NumberRow label={labels.part} slots={slots} render={(slot) => amount(slot.part, thousands)} />
+        {labels.extra && (
+          <NumberRow label={labels.extra} slots={slots} render={(slot) => amount(slot.extra ?? null, thousands)} />
+        )}
 
         {/* Faixas */}
         {band && (

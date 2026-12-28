@@ -10,4 +10,5 @@ export const BASEL: MetricInfo = {
   reading:
     "15% é folgado. Abaixo de 10,5% o banco para de emprestar e de pagar lucro. Muito alta, sobra dinheiro parado que poderia estar emprestado.",
   format: (value) => displayPercent(value, 1),
+  topic: "bank-basel",
 };

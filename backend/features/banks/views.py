@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from backend.core.dto.bank import (
     BankCellViewDTO,
+    BankCreditPriceDTO,
     BankHistoryDTO,
     BankIssuanceViewDTO,
     BankMonthDTO,
@@ -15,32 +16,34 @@ from backend.core.dto.bank import (
     BankProductViewDTO,
     BankSummaryDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import BankProduct, IndicatorSeries
 from backend.core.indicators import annual_index_rate
 from backend.core.money import CENT
+from backend.core.utils import required
 from backend.features.banks.balance import month_result
 from backend.features.banks.day import (
     cells_of,
     credit_rate,
     default_rate,
     deposits_of,
-    player_reserve_status,
     reserved_cash,
 )
-from backend.features.banks.market import credit_cap
+from backend.features.banks.market import credit_cap, price_appeal
 from backend.features.banks.rules import (
     BACKING_LINE,
     BASEL_CRITICAL,
     BASEL_MINIMUM,
+    CREDIT_ADJUSTMENT_STEP,
     GRADES,
     LINES,
     MATURITY_WINDOW,
-    MAX_PLAYER_DISCOUNT,
-    MAX_PLAYER_RESERVE,
-    PLAYER_RESERVE_STEP,
+    MAX_CREDIT_ADJUSTMENT,
     PRODUCTS,
     ROE_MONTHS,
 )
+from backend.features.ventures import views as venture_views
+from backend.features.ventures.offer import offer_ends_on
 from backend.features.ventures.room_money import STORED
 
 if TYPE_CHECKING:
@@ -53,9 +56,19 @@ def _ratio(basel: Decimal | None) -> Decimal | None:
 
 
 def summary(
-    book: BankBook, bank: Bank, owner: str, frozen_until: date | None
+    book: BankBook,
+    bank: Bank,
+    viewer: PlayerDTO,
+    owner: str,
+    frozen_until: date | None,
 ) -> BankSummaryDTO:
+    """O banco como a sala o vê, com as ações de `viewer`."""
     balance = book.balance(bank)
+    terms = bank.terms
+    nav = book.market.nav(bank)
+    mine = venture_views.quotas_of(book.engine, bank, viewer)
+    remaining = bank.account.offer_remaining
+    offering = remaining is not None and terms.listed_on is not None
     return BankSummaryDTO(
         id=bank.terms.id,
         ticker=bank.terms.ticker,
@@ -65,10 +78,31 @@ def summary(
         basel=_ratio(balance.basel),
         credit=balance.receivables,
         capture=bank.terms.plan.capture,
-        lends_to_players=bank.terms.plan.lend_to_players,
-        player_discount=bank.terms.plan.player_discount,
+        credit_adjustment=terms.plan.credit_adjustment,
+        equity=balance.equity,
+        quotas=bank.account.quotas,
+        nav=nav,
+        price=book.market.price(bank) if bank.listed and nav is not None else None,
+        my_quotas=mine,
+        viewer_share=venture_views.share_of(mine, bank.account.quotas).quantize(STORED),
+        listed_on=terms.listed_on,
+        offer_quotas=terms.offer_quotas if offering else None,
+        offer_remaining=remaining if offering else None,
+        offer_price=terms.offer_price if offering else None,
+        offer_ends_on=offer_ends_on(required(terms.listed_on)) if offering else None,
         frozen_until=frozen_until,
     )
+
+
+def _credit_prices() -> list[BankCreditPriceDTO]:
+    steps = int(MAX_CREDIT_ADJUSTMENT / CREDIT_ADJUSTMENT_STEP)
+    return [
+        BankCreditPriceDTO(
+            adjustment=step * CREDIT_ADJUSTMENT_STEP,
+            demand=price_appeal(step * CREDIT_ADJUSTMENT_STEP).quantize(STORED),
+        )
+        for step in range(-steps, steps + 1)
+    ]
 
 
 def history(months: list[BankMonthDTO]) -> BankHistoryDTO:
@@ -97,20 +131,25 @@ def panel(
     for line in LINES:
         for grade in GRADES:
             cell = cells.get((line, grade))
-            room = credit_cap(book.public.total, (line, grade)) - lent_by_all.get(
-                (line, grade), Decimal(0)
-            )
+            rate = credit_rate(line, grade, selic)
+            contracted = cell.adjustment if cell and cell.current > 0 else Decimal(0)
             views.append(
                 BankCellViewDTO(
                     line=line,
                     grade=grade,
                     current=cell.current if cell else Decimal(0),
                     overdue=sum(cell.overdue, Decimal(0)) if cell else Decimal(0),
-                    rate=credit_rate(line, grade, selic).quantize(STORED),
+                    rate=rate.quantize(STORED),
+                    contract_rate=(rate + contracted).quantize(STORED),
                     default_rate=default_rate(line, grade, multipliers[grade]).quantize(
                         STORED
                     ),
-                    market_room=max(Decimal(0), room).quantize(CENT, ROUND_DOWN),
+                    market_cap=credit_cap(book.public.total, (line, grade)).quantize(
+                        CENT, ROUND_DOWN
+                    ),
+                    market_lent=lent_by_all.get((line, grade), Decimal(0)).quantize(
+                        CENT, ROUND_DOWN
+                    ),
                 )
             )
 
@@ -131,16 +170,7 @@ def panel(
         player_loans=balance.player_loans,
         debtors=book.lending.debtors(bank, today),
         player_loan_limit=book.lending.person_limit(bank),
-        player_loan_room=book.lending.room(bank),
-        max_player_discount=MAX_PLAYER_DISCOUNT,
-        player_reserve_status=player_reserve_status(
-            balance,
-            terms.plan,
-            book.outstanding(bank, BankProduct.DAILY_CDB),
-            book.maturing(bank),
-        ),
-        max_player_reserve=MAX_PLAYER_RESERVE,
-        player_reserve_step=PLAYER_RESERVE_STEP,
+        credit_prices=_credit_prices(),
         public_deposits={
             product: deposits[product].balance if product in deposits else Decimal(0)
             for product in PRODUCTS
@@ -150,7 +180,6 @@ def panel(
         },
         securities=balance.securities,
         tax=balance.tax,
-        equity=balance.equity,
         risk_assets=balance.risk_assets,
         minimum_basel=BASEL_MINIMUM,
         equity_above_minimum=balance.spare_equity.quantize(STORED, ROUND_DOWN),

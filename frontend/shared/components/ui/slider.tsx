@@ -4,6 +4,13 @@ import { Fragment, useRef, type PointerEvent, type ReactNode } from "react";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "@/shared/lib/utils";
 
+/** Um trecho do fundo da trilha, de `from` até `to`, pintado por `className`. */
+export type SliderZone = {
+  from: number;
+  to: number;
+  className: string;
+};
+
 type SliderProps = Omit<SliderPrimitive.Root.Props<number>, "value" | "defaultValue" | "onValueChange"> & {
   value: number;
   onValueChange: (value: number) => void;
@@ -11,6 +18,8 @@ type SliderProps = Omit<SliderPrimitive.Root.Props<number>, "value" | "defaultVa
   "aria-label": string;
   /** Uma marca fixa na trilha (o valor de hoje, por exemplo), com o nome que os leitores de tela leem */
   marker?: { value: number; label: string };
+  /** A trilha vira faixas de cor no lugar do preenchimento; a faixa `active` fica em cor cheia e as outras, claras */
+  zones?: { segments: readonly SliderZone[]; active: number };
 };
 
 /** Controle deslizante de um só valor: a trilha preenche do mínimo até a posição escolhida. */
@@ -20,6 +29,7 @@ function Slider({
   onValueChange,
   "aria-label": ariaLabel,
   marker,
+  zones,
   min = 0,
   max = 100,
   ...props
@@ -37,7 +47,24 @@ function Slider({
       {...props}
     >
       <SliderPrimitive.Control data-slot="slider-control" className="flex h-5 w-full items-center select-none">
-        <SliderPrimitive.Track data-slot="slider-track" className="relative h-1.5 w-full rounded-full bg-muted">
+        <SliderPrimitive.Track
+          data-slot="slider-track"
+          className={cn("relative w-full rounded-full bg-muted", zones ? "h-2.5" : "h-1.5")}
+        >
+          {zones && (
+            <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+              {zones.segments.map((segment, index) => (
+                <i
+                  key={segment.from}
+                  className={cn("absolute inset-y-0", segment.className, index !== zones.active && "opacity-30")}
+                  style={{
+                    left: `${((segment.from - min) / (max - min)) * 100}%`,
+                    width: `${((segment.to - segment.from) / (max - min)) * 100}%`,
+                  }}
+                />
+              ))}
+            </span>
+          )}
           {marker && markerShare !== null && (
             <span
               role="img"
@@ -48,14 +75,19 @@ function Slider({
               style={{ left: `${markerShare * 100}%` }}
             />
           )}
-          <SliderPrimitive.Indicator
-            data-slot="slider-range"
-            className="rounded-full bg-primary data-disabled:bg-faint-foreground"
-          />
+          {!zones && (
+            <SliderPrimitive.Indicator
+              data-slot="slider-range"
+              className="rounded-full bg-primary data-disabled:bg-faint-foreground"
+            />
+          )}
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             getAriaLabel={() => ariaLabel}
-            className="size-4.5 rounded-full border-2 border-primary bg-background shadow-sm transition-shadow outline-none has-focus-visible:ring-4 has-focus-visible:ring-ring/30 data-disabled:border-faint-foreground data-dragging:ring-4 data-dragging:ring-ring/30"
+            className={cn(
+              "size-4.5 rounded-full border-2 bg-background shadow-sm transition-shadow outline-none has-focus-visible:ring-4 has-focus-visible:ring-ring/30 data-disabled:border-faint-foreground data-dragging:ring-4 data-dragging:ring-ring/30",
+              zones ? "border-foreground" : "border-primary",
+            )}
           />
         </SliderPrimitive.Track>
       </SliderPrimitive.Control>

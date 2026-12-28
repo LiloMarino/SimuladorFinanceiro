@@ -159,7 +159,7 @@ def test_the_room_with_one_bot_founds_one_bank_in_the_second_month(started):  # 
     assert (bank.terms.ticker, bank.terms.name) in bot_banks.BOT_BANK_NAMES
     assert sim._engine.get_cash(bia.client_id) == 10000 - MINIMUM
     assert sim._bot_bank_capital(bia.client_id) == 0
-    assert not bank.terms.plan.lend_to_players
+    assert bank.terms.plan.credit_adjustment == 0
 
     run_to(sim, 6)
     assert bot_banks_of(sim) == [bank]

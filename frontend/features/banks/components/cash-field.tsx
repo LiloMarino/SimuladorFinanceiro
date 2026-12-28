@@ -1,12 +1,14 @@
-import { Button } from "@/shared/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
+import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
-import { displayMoney } from "@/shared/lib/utils/display";
+import type { AmountFieldKind } from "@/shared/lib/amount-mode-preference";
 import { formatMoney } from "@/shared/lib/utils/format";
-import { amountOf, moneyToField } from "@/shared/lib/utils/money-field";
+import { amountOf } from "@/shared/lib/utils/money-field";
 
 type CashFieldProps = {
   id: string;
+  /** O tipo do campo para os atalhos: cada um lembra o próprio modo */
+  kind: AmountFieldKind;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -19,34 +21,36 @@ type CashFieldProps = {
 };
 
 /** Dinheiro da carteira pessoal que vai para o banco. */
-export function CashField({ id, label, value, onChange, cash, error, note, disabled }: CashFieldProps) {
+export function CashField({ id, kind, label, value, onChange, cash, error, note, disabled }: CashFieldProps) {
   const refusal = amountOf(value) > Number(cash) ? "Passa do seu caixa." : error;
 
   return (
     <Field data-invalid={!!refusal}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          numeric
-          inputMode="decimal"
-          placeholder="R$ 0,00"
-          value={value}
-          disabled={disabled}
-          aria-invalid={!!refusal}
-          onChange={(event) => onChange(formatMoney(event.target.value))}
-        />
-        <Button type="button" variant="outline" disabled={disabled} onClick={() => onChange(moneyToField(cash))}>
-          Tudo
-        </Button>
-      </div>
-      {refusal ? (
-        <FieldError>{refusal}</FieldError>
-      ) : (
-        <FieldDescription>
-          Seu caixa pessoal: {displayMoney(cash)}.{note && ` ${note}`}
-        </FieldDescription>
-      )}
+      <Input
+        id={id}
+        numeric
+        inputMode="decimal"
+        placeholder="R$ 0,00"
+        value={value}
+        disabled={disabled}
+        aria-invalid={!!refusal}
+        onChange={(event) => onChange(formatMoney(event.target.value))}
+      />
+      <AmountShortcuts
+        kind={kind}
+        defaultMode="money"
+        value={value}
+        onChange={onChange}
+        max={Number(cash)}
+        baseLabel="do caixa"
+        limitLabel="caixa"
+        fixed={[1000, 5000, 10_000]}
+        maxLabel="Máx"
+        {...(disabled === undefined ? {} : { disabled })}
+        error={refusal || undefined}
+        note={note && `. ${note}`}
+      />
     </Field>
   );
 }

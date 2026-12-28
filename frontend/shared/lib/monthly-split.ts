@@ -4,6 +4,8 @@ export type MonthlyValue = {
   month: string;
   total: number | null;
   part: number | null;
+  /** Um terceiro número do mês, fora da barra (o calote) */
+  extra?: number | null;
   /** O que a dica diz além dos dois números, uma frase por linha */
   note?: string;
 };

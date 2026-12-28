@@ -5,11 +5,15 @@ export type AmountFieldKind =
   | "treasury-buy"
   | "treasury-sell"
   | "credit-prepay"
+  | "credit-loan"
   | "fixed-income-invest"
   | "fixed-income-redeem"
   | "donation"
   | "exit-target"
-  | "exit-protection";
+  | "exit-protection"
+  | "bank-capital"
+  | "bank-contribution"
+  | "bank-capture-limit";
 
 const storageKey = (kind: AmountFieldKind) => `amount-mode:${kind}`;
 

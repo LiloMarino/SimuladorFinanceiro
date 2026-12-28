@@ -36,6 +36,8 @@ type AmountShortcutsProps = {
   /** Os três valores fixos do modo R$ */
   fixed: readonly [number, number, number];
   maxLabel?: string;
+  /** O quarto botão do modo R$: zera o campo ou o enche com o máximo, sob o rótulo `maxLabel` */
+  moneyEnd?: "clear" | "max";
   disabled?: boolean;
   /** Erro do valor digitado à mão; ocupa o lugar da linha de baixo */
   error?: ReactNode;
@@ -54,6 +56,7 @@ export function AmountShortcuts({
   limitLabel,
   fixed,
   maxLabel = "Tudo",
+  moneyEnd = "clear",
   disabled,
   error,
   note,
@@ -134,18 +137,27 @@ export function AmountShortcuts({
                   +{displayMoneyCompact(amount)}
                 </Button>
               ))}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={disabled}
-                onClick={() => {
-                  setCappedAt(null);
-                  onChange(clearedAmount(), { max: false });
-                }}
-              >
-                Limpar
-              </Button>
+              {moneyEnd === "max" ? (
+                <ShareButton
+                  label={maxLabel}
+                  hint={undefined}
+                  disabled={disabled || percentUnavailable}
+                  onClick={() => pickShare(1)}
+                />
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={() => {
+                    setCappedAt(null);
+                    onChange(clearedAmount(), { max: false });
+                  }}
+                >
+                  Limpar
+                </Button>
+              )}
             </>
           ) : (
             SHARES.map((share) => (
@@ -205,7 +217,7 @@ export function AmountShortcuts({
 
 type ShareButtonProps = { label: string; hint: string | undefined; disabled: boolean | undefined; onClick: () => void };
 
-/** Um atalho de porcentagem; a dica diz em reais quanto ele vai preencher. */
+/** Um atalho que depende do máximo; a dica diz em reais quanto ele vai preencher. */
 function ShareButton({ label, hint, disabled, onClick }: ShareButtonProps) {
   const button = <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onClick} />;
   // Botão apagado não recebe ponteiro: sem dica

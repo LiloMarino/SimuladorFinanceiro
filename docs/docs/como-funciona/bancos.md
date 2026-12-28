@@ -71,7 +71,7 @@ $$
 \text{juro ao ano} = \text{SELIC} + \text{spread da nota} \times \text{parte da linha}
 $$
 
-A taxa acompanha a SELIC, inclusive no que já foi emprestado. Com a SELIC a 12% ao ano:
+Essa é a taxa de **mercado**, a que o banco cobra com o juro do banco em zero. Ela acompanha a SELIC, inclusive no que já foi emprestado. Com a SELIC a 12% ao ano:
 
 | Nota | Pessoal | Imobiliário | Rural |
 | --- | --- | --- | --- |
@@ -84,6 +84,16 @@ A taxa acompanha a SELIC, inclusive no que já foi emprestado. Com a SELIC a 12%
 | CCC | 25% | 19,8% | 22,4% |
 
 Ex.: R$ 9.600 emprestados no pessoal a BBB, a 18,5% ao ano, rendem R$ 6,47 por pregão.
+
+### O juro do banco
+
+O dono soma ao juro de mercado de todas as linhas e notas um valor de −2 a +2 pontos ao ano, de 0,25 em 0,25. Ele vale para o público e para quem joga.
+
+$$
+\text{juro do contrato} = \text{juro de mercado} + \text{juro do banco no dia do empréstimo}
+$$
+
+A parte somada fica travada. Mudar o juro do banco vale para o crédito novo, e o que já foi emprestado segue com o que tinha. Cada linha e nota guarda a média, pelo saldo em dia, do que os empréstimos somaram. Ex.: R$ 9.000 dados com 0 e R$ 1.000 dados com −2 pontos somam, na média, −0,2 ponto: a célula rende 18,3% no lugar de 18,5%.
 
 ### O calote
 
@@ -142,9 +152,8 @@ O banco empresta até o primeiro destes limites:
 2. **O caixa.** O caixa livre menos o que fica guardado:
    - a parte do CDB de liquidez diária que o plano guarda para saques;
    - a conta da próxima virada do mês: o imposto do mês até agora e os títulos do público que vencem nela;
-   - os títulos de jogadores que vencem nos próximos 30 dias;
-   - com o empréstimo a jogadores ligado, a [reserva de quem joga](#a-reserva-de-quem-joga).
-3. **A procura** do público.
+   - os títulos de jogadores que vencem nos próximos 30 dias.
+3. **A procura** do público ao [preço do banco](#a-procura-de-crédito).
 
 O valor é repartido pelas notas e linhas do plano. O banco com a Basileia abaixo de 10,5% não empresta.
 
@@ -152,13 +161,15 @@ O valor é repartido pelas notas e linhas do plano. O banco com a Basileia abaix
 
 O contrato é o do [crédito comum](../como-usar/credito.md): parcelas pela Tabela Price, juro travado na assinatura, multa de 2% e mora de 1% ao mês. O que muda é o credor: o dinheiro sai do caixa do banco e volta para ele.
 
+O banco empresta a quem joga com as notas que o plano atende: a nota da pessoa e a linha pessoal precisam estar acima de 0%.
+
 ### O juro
 
 $$
-\text{juro} = \max\big(\text{juro da nota} - \text{desconto},\ \text{SELIC} + 2,\ \text{renda fixa mais cara do dia} + 0{,}5\big)
+\text{juro} = \max\big(\text{juro da nota} + \text{juro do banco},\ \text{SELIC} + 2,\ \text{renda fixa mais cara do dia} + 0{,}5\big)
 $$
 
-O **juro da nota** é a SELIC mais o spread da nota e, com o governo na partida, o prêmio de risco do dia. A renda fixa mais cara é a do mercado comum: os títulos de banco da sala ficam fora, e a taxa que um banco paga neles não muda o juro de nenhum empréstimo a jogador. O desconto vai de 0 a 11 pontos, que leva a nota CCC ao mínimo.
+O **juro da nota** é a SELIC mais o spread da nota e, com o governo na partida, o prêmio de risco do dia. O **juro do banco** é [o mesmo do público](#o-juro-do-banco). A renda fixa mais cara é a do mercado comum: os títulos de banco da sala ficam fora, e a taxa que um banco paga neles não muda o juro de nenhum empréstimo a jogador.
 
 ### Os limites
 
@@ -166,24 +177,16 @@ O **juro da nota** é a SELIC mais o spread da nota e, com o governo na partida,
 | --- | --- |
 | Nota e patrimônio de quem pede | o do crédito comum, somando a dívida com qualquer credor |
 | Por pessoa | 25% do patrimônio do banco, somando a conta pessoal e as gestoras de que ela é o gestor principal |
-| Caixa | o caixa livre menos o guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias; a reserva entra no que pode ser emprestado |
-| Basileia | o patrimônio acima do mínimo, dividido por 10,5% × 75% |
+| Dinheiro | o caixa livre, até onde a Basileia de 10,5% deixa, mais o crédito pessoal em dia que o banco deu ao público na nota de quem pede |
+| Basileia | o banco abaixo de 10,5% não empresta |
 
-No banco do [exemplo](../como-usar/bancos.md#um-exemplo-do-começo-ao-fim), o patrimônio é R$ 10.000, então cada pessoa deve no máximo R$ 2.500. O caixa livre é 10.000 − 35% de 25.000 = R$ 1.250, e é ele que segura o próximo empréstimo. Pela Basileia caberiam R$ 66.184.
+O caixa livre é o que passa do guardado para saques, para a virada do mês e para os títulos de jogadores que vencem em 30 dias.
 
-### A reserva de quem joga
+### A troca de devedor
 
-O caixa é o mesmo do crédito ao público, que o usa no fim de cada pregão. Com o empréstimo a jogadores ligado, o banco separa antes uma parte para eles:
+Quando o caixa livre não cobre o pedido, o público da mesma nota quita antes a parte que falta, e o banco empresta o valor inteiro a quem pediu. O banco troca um devedor por outro: o crédito pessoal pesa o mesmo na Basileia, então a parte trocada não a muda. O caixa guardado fica onde está.
 
-$$
-\text{reserva} = \max\big(\text{parte do plano} \times \text{patrimônio} - \text{o que os jogadores devem},\ 0\big)
-$$
-
-A parte do plano vai de 0% a 50%, de 5 em 5 pontos. A reserva vem depois do caixa guardado para saques, e cada real entra numa conta só. O crédito ao público e a retirada do lucro usam o que sobra das duas. O pedido de quem joga usa a reserva e a sobra, e os saques, os resgates e os títulos vencidos usam o caixa inteiro.
-
-No mesmo exemplo, a parte do plano de 25% pede R$ 2.500. Depois dos R$ 8.750 guardados para saques restam R$ 1.250 do caixa: eles ficam reservados, faltam R$ 1.250, e o público não recebe crédito novo até a reserva se completar com as parcelas que voltam. O banco não vende crédito para formá-la.
-
-A reserva custa a diferença de rendimento: o caixa parado rende a SELIC, menor que o juro do crédito ao público.
+No banco do [exemplo](../como-usar/bancos.md#um-exemplo-do-começo-ao-fim), o patrimônio é R$ 10.000, o caixa livre é 10.000 − 35% de 25.000 = R$ 1.250 e o crédito pessoal a BBB é 30% de R$ 32.000 = R$ 9.600. Um amigo BBB pede R$ 2.500, o teto por pessoa: R$ 1.250 saem do caixa livre, o público quita R$ 1.250 e o amigo recebe os R$ 2.500. O crédito a BBB vai a R$ 8.350.
 
 ### No balanço
 
@@ -213,7 +216,25 @@ $$
 
 Ex.: numa sala de 4 jogadores com R$ 10.000 cada, a base é R$ 40.000. O pessoal a BBB vai até 40.000 × 10 × 40% × 22% = R$ 35.200.
 
-O público não toma tudo de uma vez: a cada pregão pede no máximo um 252 avos do teto (R$ 139,68 no exemplo). Quando os bancos querem emprestar mais do que ele pede, cada um leva a parte proporcional ao que queria.
+Esse é o teto ao juro de mercado. O público sente o preço: o juro do banco multiplica a procura por
+
+$$
+\text{fator} = \frac{2}{1 + e^{\,\text{juro do banco} \div 0{,}5 \text{ ponto}}}
+$$
+
+| Juro do banco | Fator | Teto do pessoal a BBB no exemplo |
+| --- | --- | --- |
+| −2 pontos | 1,96 | R$ 69.134 |
+| −1 ponto | 1,76 | R$ 62.008 |
+| −0,5 ponto | 1,46 | R$ 51.467 |
+| 0 | 1 | R$ 35.200 |
+| +0,5 ponto | 0,54 | R$ 18.933 |
+| +1 ponto | 0,24 | R$ 8.392 |
+| +2 pontos | 0,04 | R$ 1.266 |
+
+O teto de um banco vale sobre o que todos já emprestaram. Ex.: com R$ 10.000 já emprestados na sala ao pessoal a BBB, o banco a +1 ponto não acha procura ali, e o banco a 0 ainda acha.
+
+O público não toma tudo de uma vez: a cada pregão pede no máximo um 252 avos do teto (R$ 139,68 no exemplo, ao juro de mercado). Cada banco leva no máximo o que quer e o que o público pede ao preço dele, e a soma vai até o que o público pede ao menor juro entre os bancos que querem emprestar ali. Quando isso não cobre todos, cada um leva uma parte proporcional ao que quer vezes o fator. Ex.: dois bancos querem os mesmos R$ 500, um a 0 e outro a +0,5 ponto: o público pede R$ 139,68, o primeiro leva R$ 90,83 e o segundo R$ 48,85.
 
 ### Os depósitos
 
@@ -238,7 +259,9 @@ Quanto maior a taxa, mais ele quer:
 
 Com mais de um banco, o total que o público quer é o da melhor taxa, dividido conforme o que cada taxa atrai. Ex.: a base é R$ 40.000, a fatia do CDB diário é R$ 70.000, um banco paga 100% e outro 105% do CDI. O público quer 73% de R$ 70.000, cerca de R$ 51.174: R$ 20.785 no primeiro e R$ 30.389 no segundo.
 
-A cada mês ele fecha cerca de um quarto da distância entre o que tem e o que quer. A aplicação para no volume da emissão e, na LCI e na LCA, no lastro. No CDB de liquidez diária o público também saca quando quer ter menos, e a taxa de agora vale para todo o saldo. Nos títulos com prazo não há saque antecipado: vence 1/24 do saldo por mês no CDB e 1/12 na LCI e na LCA. A taxa deles é a média das contratadas.
+A cada mês ele fecha cerca de um quarto da distância entre o que tem e o que quer. A aplicação para no volume da emissão e, na LCI e na LCA, no lastro.
+
+O público compra uma emissão aos poucos: por pregão, no máximo 13,3% do que resta dela. Em um mês de 21 pregões isso chega a 95% do volume, e o resto fica para quem joga. Ex.: numa emissão de R$ 100.000, o público compra até R$ 13.295 no primeiro pregão, R$ 50.996 em 5, R$ 75.986 em 10 e R$ 95.000 no mês. No CDB de liquidez diária o público também saca quando quer ter menos, e a taxa de agora vale para todo o saldo. Nos títulos com prazo não há saque antecipado: vence 1/24 do saldo por mês no CDB e 1/12 na LCI e na LCA. A taxa deles é a média das contratadas.
 
 O banco abaixo da Basileia mínima não recebe dinheiro novo do público. Ele ainda paga a corrida: por pregão, 1% do saldo do CDB de liquidez diária abaixo de 10,5% e 5% abaixo de 8%, somados ao que o público já sacaria pela taxa, até o saldo acabar.
 
@@ -339,7 +362,7 @@ Ex.: o banco perdeu R$ 1.000 em um mês e lucrou R$ 600 no seguinte. O abatiment
 O dono escolhe a parte do lucro depois do imposto que quer retirar. O banco paga o menor destes três valores:
 
 - a parte escolhida do lucro;
-- o caixa acima do que o plano manda guardar, dos títulos de jogadores que vencem nos próximos 30 dias e da reserva de quem joga;
+- o caixa acima do que o plano manda guardar e dos títulos de jogadores que vencem nos próximos 30 dias;
 - o patrimônio acima de 10,5% do ativo ponderado.
 
 A retirada é um dividendo, pago por ação e sem imposto.
@@ -417,7 +440,7 @@ A **captação** pede o crédito que cabe na meta de Basileia, menos o caixa que
 | CDB de 24 meses | 105% a 111% do CDI |
 | LCI e LCA | 88% a 93% do CDI |
 
-O banco de bot entra na lista, no ranking de crédito, no patrimônio do bot, no jornal e no FGC como qualquer outro, e pode quebrar. Ele não empresta a jogadores.
+O banco de bot entra na lista, no ranking de crédito, no patrimônio do bot, no jornal e no FGC como qualquer outro, e pode quebrar. Ele cobra o juro de mercado, com o juro do banco em 0, e empresta a quem joga nas notas do plano dele.
 
 ### As ações do banco de bot
 
@@ -465,9 +488,10 @@ Com o banco abaixo de 10,5%, o bot resgata na hora o que tem liquidez diária, e
 | Imposto sobre o lucro | 45% |
 | Abatimento do prejuízo | até 30% do lucro do mês |
 | Procura de crédito e bolso dos depósitos | 10 e 5 vezes a base da sala |
+| Juro do banco | de −2 a +2 pontos ao ano, de 0,25 em 0,25; um banco novo começa em 0 |
+| Compra do público numa emissão | até 95% do volume em 21 pregões |
 | Juro mínimo do empréstimo a quem joga | SELIC + 2 pontos, ou a renda fixa mais cara do mercado comum + 0,5 |
 | Empréstimo a uma pessoa só | até 25% do patrimônio do banco |
-| Caixa reservado a quem joga | 25% do patrimônio; de 0% a 50%, de 5 em 5 pontos |
 | Empréstimo que vira perda | parcela vencida há mais de 90 dias, ou devedor eliminado |
 
 ## Na vida real e no jogo

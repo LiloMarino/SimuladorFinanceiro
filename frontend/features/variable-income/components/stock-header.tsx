@@ -39,7 +39,7 @@ function BankLine({ ticker }: { ticker: string }) {
   return (
     <p className="text-[13px] text-muted-foreground">
       Banco de {bank.owner} ·{" "}
-      <Button variant="link" size="sm" nativeButton={false} render={<Link to={`/banks/${bank.id}?tab=shares`} />}>
+      <Button variant="link" size="sm" nativeButton={false} render={<Link to={`/banks/${bank.id}?tab=holders`} />}>
         Ver o banco
       </Button>
     </p>

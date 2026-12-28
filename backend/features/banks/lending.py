@@ -4,6 +4,10 @@ que cada contrato vale no balanço do banco até ser pago.
 O contrato, as parcelas e o atraso são os do crédito comum, no `CreditBook`; o banco guarda
 só o vínculo com o contrato e o valor dele no balanço. Cada mudança desse valor, somada ao
 que o banco recebeu, é resultado do mês.
+
+O banco empresta a quem joga como empresta crédito pessoal ao público da nota: com o caixa
+livre e, no que ele não cobre, com o que o público da mesma nota quita na hora (a troca de
+devedor).
 """
 
 from __future__ import annotations
@@ -17,40 +21,30 @@ from uuid import UUID
 from backend.core.decorators.transactional_method import unit_of_work
 from backend.core.dto.bank import (
     BankDebtorDTO,
-    BankLendingPreviewDTO,
-    BankLendingRateDTO,
     BankPlayerLoanDTO,
     BankStateDTO,
 )
 from backend.core.dto.credit import LoanOfferDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
+    BankCreditLine,
     BankProduct,
     CashflowEventType,
-    IndicatorSeries,
+    CreditGrade,
     PlayerKind,
 )
-from backend.core.exceptions.http_exceptions import (
-    ConflictError,
-    UnprocessableEntityError,
-)
-from backend.core.indicators import annual_index_rate
+from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.money import CENT
 from backend.core.rates import STORED_RATE_STEP
-from backend.core.utils import format_quantity
-from backend.features.banks.day import player_reserve_status, unreserved_cash
+from backend.features.banks.balance import Cell
+from backend.features.banks.day import cells_of, unreserved_cash
 from backend.features.banks.rules import (
     BASEL_MINIMUM,
     ESTATE_LOAN_PRICE,
-    GRADE_SPREAD,
-    GRADES,
-    MAX_PLAYER_DISCOUNT,
-    MAX_PLAYER_RESERVE,
     PLAYER_LOAN_RECOVERY,
     PLAYER_LOAN_SHARE,
     PLAYER_LOAN_WEIGHT,
     PLAYER_LOAN_WRITE_OFF_DAYS,
-    PLAYER_RESERVE_STEP,
     player_loan_floor,
 )
 from backend.features.credit.credit_book import (
@@ -61,7 +55,6 @@ from backend.features.credit.credit_book import (
 )
 from backend.features.credit.loan import LoanState
 from backend.features.credit.price import ZERO, total_interest
-from backend.features.credit.rules import FIXED_INCOME_MARGIN
 from backend.features.ventures.room_money import STORED
 
 if TYPE_CHECKING:
@@ -70,18 +63,9 @@ if TYPE_CHECKING:
 
 OVER_GRADE_LIMIT = "Passa do seu limite de dívida"
 OVER_PERSON_LIMIT = "Passa do que este banco empresta a uma pessoa só"
-NO_FREE_CASH = "O banco não tem caixa livre para tanto"
+NO_FUNDS = "O banco não tem caixa livre nem crédito desta nota para tanto"
 BELOW_BASEL = "O banco ficaria abaixo da Basileia mínima"
-
-
-def ensure_player_reserve(share: Decimal) -> None:
-    """A reserva vai de zero ao teto, de passo em passo."""
-    if not 0 <= share <= MAX_PLAYER_RESERVE or share % PLAYER_RESERVE_STEP:
-        raise UnprocessableEntityError(
-            f"A reserva vai de 0% a {format_quantity(MAX_PLAYER_RESERVE * 100)}%, "
-            f"de {format_quantity(PLAYER_RESERVE_STEP * 100)} em "
-            f"{format_quantity(PLAYER_RESERVE_STEP * 100)} pontos"
-        )
+OTHER_GRADE = "Este banco não empresta à sua nota"
 
 
 def _cents(value: Decimal) -> Decimal:
@@ -121,13 +105,9 @@ class PlayerLending:
     def offers(
         self, account: UUID, day: date, amount: Decimal, term_months: int
     ) -> list[LoanOfferDTO]:
-        """O crédito comum e o de cada banco que empresta a jogadores, para este pedido; vazio
-        quando nenhum banco empresta ou a nota não dá crédito."""
-        lenders = [
-            bank
-            for bank in self._book.market.ventures.values()
-            if bank.terms.plan.lend_to_players
-        ]
+        """O crédito comum e o de cada banco da sala para este pedido, os que dá para pegar
+        antes; vazio sem banco na sala ou quando a nota não dá crédito."""
+        lenders = list(self._book.market.ventures.values())
         offer = self._engine.credit_book.offer(account, day)
         if not lenders or offer.annual_rate is None:
             return []
@@ -160,14 +140,16 @@ class PlayerLending:
         ]
         banks: list[LoanOfferDTO] = []
         for bank in lenders:
-            reason = self._refusal(bank, account)
+            reason = self._refusal(bank, account, offer.tier.grade)
             maximum = ZERO
             if reason is None:
                 maximum, binding = self._maximum(bank, account, offer)
                 if amount > maximum:
                     reason = binding
             banks.append(row(bank, self._rate(bank, offer, day), maximum, reason))
-        rows += sorted(banks, key=lambda item: item.annual_rate)
+        rows += sorted(
+            banks, key=lambda item: (item.unavailable is not None, item.annual_rate)
+        )
 
         costs = [item.total_paid for item in rows if item.unavailable is None]
         # Há uma mais barata quando as ofertas abertas custam valores diferentes
@@ -187,22 +169,28 @@ class PlayerLending:
     def lend(
         self, account: UUID, bank_id: int, amount: Decimal, term_months: int
     ) -> Loan:
-        """O banco empresta a quem pede: o dinheiro sai do caixa dele e entra no da conta."""
+        """O banco empresta a quem pede: o dinheiro sai do caixa dele e entra no da conta.
+
+        O que o caixa livre não cobre o público da nota quita antes, e o saldo dele cai do
+        mesmo tanto.
+        """
         amount = checked_amount(amount, term_months)
         credit = self._engine.credit_book
         day = self._engine.current_date
         bank = self._book.market.find_by_id(bank_id)
-        if bank is None or not bank.terms.plan.lend_to_players:
-            raise ConflictError("Esse banco não empresta a jogadores.")
+        if bank is None:
+            raise ConflictError("Esse banco não está mais na sala.")
         offer = credit.offer(account, day)
         if offer.annual_rate is None:
             raise ConflictError(NO_NEW_CREDIT)
-        refusal = self._refusal(bank, account)
+        refusal = self._refusal(bank, account, offer.tier.grade)
         if refusal is not None:
             raise ConflictError(f"{refusal}.")
         maximum, binding = self._maximum(bank, account, offer)
         if amount > maximum:
             raise ConflictError(f"{binding}.")
+        cell = (BankCreditLine.PERSONAL, offer.tier.grade)
+        swapped = max(ZERO, amount - self._usable_cash(bank))
 
         with unit_of_work():
             loan = credit.sign(
@@ -212,10 +200,12 @@ class PlayerLending:
                 self._rate(bank, offer, day),
                 offer.tier.grade,
             )
+            state = bank.terms.state
+            if swapped:
+                state = self._repaid_by_public(bank, state, cell, swapped)
             self._engine.move_bank_cash(
                 bank.account.client_id, -amount, CashflowEventType.BANK_LOAN_GRANTED
             )
-            state = bank.terms.state
             entry = BankPlayerLoanDTO(loan_id=loan.loan_id, carried=amount)
             month = state.month.model_copy(update={"lent": state.month.lent + amount})
             self._book.record(
@@ -230,17 +220,33 @@ class PlayerLending:
         self._book.notify_change()
         return loan
 
+    def _repaid_by_public(
+        self, bank: Bank, state: BankStateDTO, cell: Cell, amount: Decimal
+    ) -> BankStateDTO:
+        """O público da célula quita `amount` antes do prazo: o saldo em dia cai e o dinheiro
+        entra no caixa do banco."""
+        self._engine.move_bank_cash(
+            bank.account.client_id, amount, CashflowEventType.BANK_LOAN_REPAID
+        )
+        cells = [
+            held.model_copy(update={"current": held.current - amount})
+            if (held.line, held.grade) == cell
+            else held
+            for held in state.cells
+        ]
+        return state.model_copy(update={"cells": cells})
+
     def _rate(self, bank: Bank, offer: Offer, day: date) -> Decimal:
-        """O juro da nota menos o desconto do dono, até o mínimo do dia."""
+        """O juro da nota mais o que o dono soma ao de mercado, até o mínimo do dia."""
         spread = offer.tier.spread
         if spread is None:
             raise ConflictError(NO_NEW_CREDIT)
         note = offer.selic + spread + self._engine.premium_gap_on(day)
         floor = player_loan_floor(offer.selic, offer.best_fixed_income_rate)
-        rate = max(note - bank.terms.plan.player_discount, floor)
+        rate = max(note + bank.terms.plan.credit_adjustment, floor)
         return rate.quantize(STORED_RATE_STEP)
 
-    def _refusal(self, bank: Bank, account: UUID) -> str | None:
+    def _refusal(self, bank: Bank, account: UUID, grade: CreditGrade) -> str | None:
         """Por que o banco não empresta a esta conta, qualquer que seja o valor."""
         owner = bank.terms.manager_player_id
         if self._fund_of(account) is None:
@@ -262,18 +268,33 @@ class PlayerLending:
         team = teams.get(owner)
         if team is not None and any(teams.get(person) == team for person in people):
             return "É o banco da sua equipe"
+        plan = bank.terms.plan
+        # Empréstimo a quem joga é crédito pessoal à nota dele
+        if not (
+            plan.grades.get(grade, ZERO) > 0
+            and plan.lines.get(BankCreditLine.PERSONAL, ZERO) > 0
+        ):
+            return OTHER_GRADE
         return None
 
     def _maximum(self, bank: Bank, account: UUID, offer: Offer) -> tuple[Decimal, str]:
         """O maior valor que o banco empresta a esta conta hoje e o que o prende."""
+        if not self._book.balance(bank).healthy:
+            return ZERO, BELOW_BASEL
+        cell = cells_of(bank.terms.state).get(
+            (BankCreditLine.PERSONAL, offer.tier.grade)
+        )
+        funds = self._usable_cash(bank) + (cell.current if cell else ZERO)
+        short_of = (
+            BELOW_BASEL if self._basel_room(bank) < self._free_cash(bank) else NO_FUNDS
+        )
         limits = [
             (offer.max_amount, OVER_GRADE_LIMIT),
             (
                 self.person_limit(bank) - self._owed(bank, account),
                 OVER_PERSON_LIMIT,
             ),
-            (self._free_cash(bank), NO_FREE_CASH),
-            (self._basel_room(bank), BELOW_BASEL),
+            (funds, short_of),
         ]
         value, reason = min(limits, key=lambda item: item[0])
         return _cents(value), reason
@@ -282,8 +303,8 @@ class PlayerLending:
         """O quanto uma pessoa pode dever ao banco, somando a conta dela e as gestoras que gere."""
         return _cents(PLAYER_LOAN_SHARE * self._book.balance(bank).equity)
 
-    def room(self, bank: Bank) -> Decimal:
-        """O que o caixa e a Basileia deixam emprestar hoje a jogadores."""
+    def _usable_cash(self, bank: Bank) -> Decimal:
+        """O caixa livre que dá para emprestar sem passar da Basileia mínima."""
         return _cents(min(self._free_cash(bank), self._basel_room(bank)))
 
     def _free_cash(self, bank: Bank) -> Decimal:
@@ -507,42 +528,3 @@ class PlayerLending:
                 )
             )
         return sorted(rows, key=lambda row: row.balance, reverse=True)
-
-    def preview(
-        self, bank: Bank, discount: Decimal, reserve: Decimal, today: date
-    ) -> BankLendingPreviewDTO:
-        """O juro de cada nota hoje no crédito comum e num banco com este desconto, e o caixa
-        que esta reserva separa."""
-        ensure_player_reserve(reserve)
-        if discount > MAX_PLAYER_DISCOUNT:
-            raise UnprocessableEntityError(
-                f"O desconto vai até {format_quantity(MAX_PLAYER_DISCOUNT * 100)} pontos"
-            )
-        selic = annual_index_rate(IndicatorSeries.SELIC, today)
-        best = self._engine.credit_book.best_fixed_income_rate(today)
-        gap = self._engine.premium_gap_on(today)
-        floor = player_loan_floor(selic, best)
-        rates: list[BankLendingRateDTO] = []
-        for grade in GRADES:
-            note = selic + GRADE_SPREAD[grade] + gap
-            common = note if best is None else max(note, best + FIXED_INCOME_MARGIN)
-            rates.append(
-                BankLendingRateDTO(
-                    grade=grade,
-                    common_rate=common.quantize(STORED_RATE_STEP),
-                    bank_rate=max(note - discount, floor).quantize(STORED_RATE_STEP),
-                )
-            )
-        plan = bank.terms.plan.model_copy(
-            update={"lend_to_players": True, "player_reserve": reserve}
-        )
-        return BankLendingPreviewDTO(
-            rates=rates,
-            minimum_rate=floor.quantize(STORED_RATE_STEP),
-            reserve=player_reserve_status(
-                self._book.balance(bank),
-                plan,
-                self._book.outstanding(bank, BankProduct.DAILY_CDB),
-                self._book.maturing(bank),
-            ),
-        )

@@ -69,11 +69,9 @@ class BankPlanDTO(BaseDTO):
     cash_reserve: Share
     # A parte do lucro do mês que o dono tira
     payout: Share
-    # O banco empresta a quem joga, com este desconto, em pontos ao ano, sobre o juro da nota
-    lend_to_players: bool = False
-    player_discount: Share = Decimal(0)
-    # Com o empréstimo ligado, a parte do patrimônio que fica em caixa só para quem joga
-    player_reserve: Share = Decimal("0.25")
+    # O juro do banco: pontos ao ano, em fração, somados ao juro de mercado de todo crédito
+    # novo, ao público e a quem joga; 0,01 é 1 ponto acima do mercado
+    credit_adjustment: Decimal = Decimal(0)
 
 
 class BankCellDTO(BaseDTO):
@@ -84,6 +82,9 @@ class BankCellDTO(BaseDTO):
     current: Decimal = Decimal(0)
     # O atrasado em meses de atraso, do mais antigo ao mais novo
     overdue: list[Decimal] = Field(default_factory=list)
+    # Os pontos ao ano, em fração, que o saldo em dia paga acima (ou abaixo) do juro de
+    # mercado: a média do que foi contratado, ponderada pelo saldo
+    adjustment: Decimal = Decimal(0)
 
 
 class BankDepositDTO(BaseDTO):
@@ -184,6 +185,8 @@ class BankMonthDTO(BankMonthTotalsDTO):
     equity: Decimal
     cash: Decimal
     basel: Decimal | None
+    # O crédito atrasado; nulo no mês que não o guardou
+    overdue: Decimal | None = None
 
 
 class BankMarketDTO(BaseDTO):
@@ -227,18 +230,12 @@ class BankCreditRequest(BaseDTO):
     lines: dict[BankCreditLine, Share]
     target_basel: Share
     cash_reserve: Share
+    # Pontos ao ano em fração: -0,01 é 1 ponto abaixo do juro de mercado
+    credit_adjustment: Decimal
 
 
 class BankPayoutRequest(BaseDTO):
     payout: Share
-
-
-class BankLendingRequest(BaseDTO):
-    lend_to_players: bool
-    # Pontos ao ano em fração: 0,02 é 2 pontos abaixo do juro da nota
-    player_discount: Share
-    # Fração do patrimônio: 0,25 é um quarto
-    player_reserve: Share
 
 
 class BankSummaryDTO(BaseDTO):
@@ -254,8 +251,25 @@ class BankSummaryDTO(BaseDTO):
     # O crédito dado, atrasado incluído
     credit: Decimal
     capture: dict[BankProduct, BankCaptureDTO]
-    lends_to_players: bool
-    player_discount: Decimal
+    # O juro do banco: pontos ao ano, em fração, acima (ou abaixo) do juro de mercado
+    credit_adjustment: Decimal
+    # O patrimônio, as ações em circulação e o patrimônio por ação
+    equity: Decimal
+    quotas: Decimal
+    nav: Decimal | None
+    # O último preço da bolsa; nulo com a ação fora dela
+    price: Decimal | None
+    # As ações de quem consulta e a fração que elas são das em circulação (0 a 1)
+    my_quotas: Decimal
+    viewer_share: Decimal
+    # O dia em que o banco abriu o capital; nulo no banco fechado
+    listed_on: date | None
+    # A oferta de abertura em andamento: as ações à venda, as que restam, o preço fixo e o dia
+    # em que ela fecha; tudo nulo sem oferta aberta
+    offer_quotas: Decimal | None
+    offer_remaining: Decimal | None
+    offer_price: Decimal | None
+    offer_ends_on: date | None
     # O último dia do mandato do dono, quando ele governa: o banco segue no automático e as
     # alavancas e o aporte voltam no dia seguinte; nulo fora do mandato
     frozen_until: date | None = None
@@ -353,12 +367,26 @@ class BankCellViewDTO(BaseDTO):
     grade: CreditGrade
     current: Decimal
     overdue: Decimal
-    # Os juros ao ano cobrados hoje
+    # O juro de mercado ao ano da linha e nota hoje, sem o que cada banco soma a ele
     rate: Decimal
+    # O juro ao ano que o saldo em dia deste banco rende hoje, com o contratado
+    contract_rate: Decimal
     # O calote esperado ao ano na economia de hoje, em fração
     default_rate: Decimal
-    # Quanto o público ainda toma, somando todos os bancos
-    market_room: Decimal
+    # Quanto o público toma ao juro de mercado, somando os bancos, e quanto os bancos já
+    # emprestaram. Ao preço de procura `demand` ainda cabe max(0, market_cap x demand -
+    # market_lent)
+    market_cap: Decimal
+    market_lent: Decimal
+
+
+class BankCreditPriceDTO(BaseDTO):
+    """Uma escolha de juro do banco e a procura que ela atrai."""
+
+    # Pontos ao ano, em fração, sobre o juro de mercado
+    adjustment: Decimal
+    # Quantas vezes a procura ao juro de mercado: 1 sem ajuste, 0,5 é a metade
+    demand: Decimal
 
 
 class BankIssuanceViewDTO(BaseDTO):
@@ -403,30 +431,6 @@ class BankDebtorDTO(BaseDTO):
     written_off: bool
 
 
-class BankLendingRateDTO(BaseDTO):
-    """O juro de uma nota no crédito comum e neste banco, hoje."""
-
-    grade: CreditGrade
-    common_rate: Decimal
-    bank_rate: Decimal
-
-
-class BankPlayerReserveDTO(BaseDTO):
-    """O caixa reservado a quem joga: o que já está separado e o que falta formar."""
-
-    cash: Decimal
-    missing: Decimal
-
-
-class BankLendingPreviewDTO(BaseDTO):
-    """O efeito de um desconto no juro de cada nota e de uma reserva no caixa."""
-
-    rates: list[BankLendingRateDTO]
-    # O juro mínimo de hoje
-    minimum_rate: Decimal
-    reserve: BankPlayerReserveDTO
-
-
 class BankPanelDTO(BankSummaryDTO):
     """O painel do dono: o balanço de agora, o crédito, a captação e o mês corrente."""
 
@@ -441,20 +445,16 @@ class BankPanelDTO(BankSummaryDTO):
     # O que os jogadores e as gestoras devem, pelo valor do balanço
     player_loans: Decimal
     debtors: list[BankDebtorDTO]
-    # O quanto cada pessoa pode dever ao banco e o que o caixa e a Basileia deixam emprestar hoje
+    # O quanto cada pessoa pode dever ao banco
     player_loan_limit: Decimal
-    player_loan_room: Decimal
-    max_player_discount: Decimal
-    player_reserve_status: BankPlayerReserveDTO
-    max_player_reserve: Decimal
-    player_reserve_step: Decimal
+    # As escolhas de juro do banco, da mais barata à mais cara, com a procura de cada uma
+    credit_prices: list[BankCreditPriceDTO]
     # O que o público de fora tem aplicado e o que os jogadores e as gestoras têm, por título
     public_deposits: dict[BankProduct, Decimal]
     player_securities: dict[BankProduct, Decimal]
     securities: Decimal
     # O imposto sobre o resultado do mês até agora
     tax: Decimal
-    equity: Decimal
     risk_assets: Decimal
     minimum_basel: Decimal
     # Quanto o patrimônio pode cair antes de a Basileia ficar abaixo do mínimo

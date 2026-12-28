@@ -68,7 +68,7 @@ export const EXPANSIONS: Record<ExpansionKey, ExpansionInfo> = {
     highlights: [
       "Fundar o banco com dinheiro próprio e captar vendendo CDB, LCI e LCA",
       "Escolher para quem emprestar: quem paga mais juro também dá mais calote",
-      "Retirar parte do lucro ou deixar no banco para emprestar mais",
+      "Pagar parte do lucro em dividendos ou deixar no banco para emprestar mais",
     ],
     icon: Vault,
     variant: "bank",

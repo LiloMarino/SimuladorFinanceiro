@@ -1,4 +1,5 @@
 import { ArrowLeftRight, Coins, Megaphone, Undo2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ActionGroup } from "@/shared/components/action-card";
 import { ActionRow } from "@/shared/components/action-row";
@@ -54,8 +55,8 @@ export function InvestorActions({ shares }: { shares: BankShares }) {
 
 type OwnerActionsProps = { shares: BankShares; onOpen: (dialog: ShareDialog) => void };
 
-/** O que só o dono faz: abrir o capital, encerrar a oferta, emitir e recomprar. */
-export function OwnerActions({ shares, onOpen }: OwnerActionsProps) {
+/** As ações do dono sobre o capital: abrir, encerrar a oferta, emitir e recomprar. */
+function CapitalRows({ shares, onOpen }: OwnerActionsProps) {
   const closeOffer = useCloseBankOffer(shares.id);
   const frozen = shares.frozen_until ? `Você governa o país. ${frozenNotice(shares.frozen_until).detail}` : undefined;
   const offering = offerOpen(shares);
@@ -70,9 +71,9 @@ export function OwnerActions({ shares, onOpen }: OwnerActionsProps) {
         ? "Há uma recompra em aberto"
         : undefined;
 
-  return (
-    <ActionGroup title="Como dono" subtitle={holding(shares)}>
-      {shares.listed_on === null ? (
+  if (shares.listed_on === null) {
+    return (
+      <>
         <ActionRow
           tone="bank"
           icon={Megaphone}
@@ -83,46 +84,84 @@ export function OwnerActions({ shares, onOpen }: OwnerActionsProps) {
           blockedReason={frozen}
           primary
         />
-      ) : (
-        <>
-          {offering && (
-            <ActionRow
-              tone="bank"
-              icon={Megaphone}
-              title="Encerrar a oferta"
-              description="Fecha a oferta pública agora, com o que já foi vendido."
-              actionLabel="Encerrar a oferta"
-              onAction={() => closeOffer.mutate()}
-              blockedReason={frozen ?? (closeOffer.isPending ? "Encerrando a oferta" : undefined)}
-            />
-          )}
-          <ActionRow
-            tone="bank"
-            icon={Coins}
-            title="Emitir ações"
-            description="Levanta capital: quem tem ação compra primeiro, ao patrimônio por ação de hoje, e a sobra abre a todos. Vale também com a Basileia abaixo do mínimo."
-            actionLabel="Emitir ações"
-            onAction={() => onOpen("issuance")}
-            blockedReason={frozen ?? busy ?? (voting ? "Há uma assembleia em votação" : undefined)}
-          />
-          <ActionRow
-            tone="bank"
-            icon={Undo2}
-            title="Recompra de ações"
-            description={`O banco compra as próprias ações com o caixa dele. Hoje ele pode gastar até ${displayMoney(shares.buyback_room)}.`}
-            actionLabel="Recomprar"
-            onAction={() => onOpen("buyback")}
-            blockedReason={
-              frozen ??
-              busy ??
-              (Number(shares.buyback_room) <= 0
-                ? "Sem folga: a Basileia precisa ficar no mínimo e o caixa guardado para saques e vencimentos não se gasta"
-                : undefined)
-            }
-          />
-        </>
+        <ActionRow
+          tone="bank"
+          icon={Coins}
+          title="Emitir ações"
+          description="Levanta capital vendendo ações novas, primeiro a quem já tem."
+          actionLabel="Emitir ações"
+          onAction={() => onOpen("issuance")}
+          blockedReason="Só depois de abrir o capital"
+        />
+        <ActionRow
+          tone="bank"
+          icon={Undo2}
+          title="Recompra de ações"
+          description="O banco compra as próprias ações com o caixa dele."
+          actionLabel="Recomprar"
+          onAction={() => onOpen("buyback")}
+          blockedReason="Só depois de abrir o capital"
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      {offering && (
+        <ActionRow
+          tone="bank"
+          icon={Megaphone}
+          title="Encerrar a oferta"
+          description="Fecha a oferta pública agora, com o que já foi vendido."
+          actionLabel="Encerrar a oferta"
+          onAction={() => closeOffer.mutate()}
+          blockedReason={frozen ?? (closeOffer.isPending ? "Encerrando a oferta" : undefined)}
+        />
       )}
+      <ActionRow
+        tone="bank"
+        icon={Coins}
+        title="Emitir ações"
+        description="Levanta capital: quem tem ação compra primeiro, ao patrimônio por ação de hoje, e a sobra abre a todos. Vale também com a Basileia abaixo do mínimo."
+        actionLabel="Emitir ações"
+        onAction={() => onOpen("issuance")}
+        blockedReason={frozen ?? busy ?? (voting ? "Há uma assembleia em votação" : undefined)}
+      />
+      <ActionRow
+        tone="bank"
+        icon={Undo2}
+        title="Recompra de ações"
+        description={`O banco compra as próprias ações com o caixa dele. Hoje ele pode gastar até ${displayMoney(shares.buyback_room)}.`}
+        actionLabel="Recomprar"
+        onAction={() => onOpen("buyback")}
+        blockedReason={
+          frozen ??
+          busy ??
+          (Number(shares.buyback_room) <= 0
+            ? "Sem folga: a Basileia precisa ficar no mínimo e o caixa guardado para saques e vencimentos não se gasta"
+            : undefined)
+        }
+      />
       <TradeRow shares={shares} primary={false} />
+    </>
+  );
+}
+
+type OwnerGroupProps = {
+  /** Indefinido enquanto as ações carregam */
+  shares: BankShares | undefined;
+  onOpen: (dialog: ShareDialog) => void;
+  /** A linha que abre o grupo e vale sem as ações: o aporte */
+  lead: ReactNode;
+};
+
+/** O que só o dono faz no banco. */
+export function OwnerActions({ shares, onOpen, lead }: OwnerGroupProps) {
+  return (
+    <ActionGroup title="Como dono" subtitle={shares ? holding(shares) : "Carregando as ações do banco"}>
+      {lead}
+      {shares && <CapitalRows shares={shares} onOpen={onOpen} />}
     </ActionGroup>
   );
 }

@@ -18,15 +18,11 @@ export function useLoanQuote(
 ) {
   const { accountKey } = useActiveAccount();
   const { simulation: match } = useSimulation();
-  const { data: room } = useBanks({ enabled: match?.simulation?.bank_enabled ?? false });
-  // O que os bancos da sala mudam nas ofertas entra na chave: o aviso deles refaz a simulação
-  const lenders = (room?.banks ?? [])
-    .filter((bank) => bank.lends_to_players)
-    .map((bank) => [bank.id, bank.player_discount, bank.credit, bank.basel].join(":"))
-    .join("|");
+  // O aviso dos bancos refaz a simulação: as notas que cada um atende mudam sem mudar o resumo da sala
+  const { dataUpdatedAt: banksUpdatedAt } = useBanks({ enabled: match?.simulation?.bank_enabled ?? false });
 
   return useQuery({
-    queryKey: queryKeys.loanQuote(accountKey, amount, termMonths, currentDate, bankId, lenders),
+    queryKey: queryKeys.loanQuote(accountKey, amount, termMonths, currentDate, bankId, banksUpdatedAt),
     queryFn: ({ signal }) =>
       apiFetch<LoanQuote>(
         `/api/credit/quote?amount=${amount}&term_months=${termMonths}${bankId === null ? "" : `&bank_id=${bankId}`}`,

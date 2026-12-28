@@ -14,7 +14,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { displayMoney } from "@/shared/lib/utils/display";
-import { amountOf, moneyToBody } from "@/shared/lib/utils/money-field";
+import { amountOf, moneyToBody, moneyToField } from "@/shared/lib/utils/money-field";
 import { useContributeToBank } from "../hooks/mutations/useContributeToBank";
 import { useBankShares } from "../hooks/queries/useBankShares";
 import { contributionPrice } from "../lib/bank-shares";
@@ -25,13 +25,15 @@ type ContributeDialogProps = {
   onOpenChange: (open: boolean) => void;
   bankId: number;
   bankName: string;
+  /** O valor com que o campo abre, em reais: o que falta para o mínimo, na corrida para sacar */
+  suggested?: string;
 };
 
-type ContributeFormProps = { onClose: () => void; bankId: number; cash: string };
+type ContributeFormProps = { onClose: () => void; bankId: number; cash: string; suggested: string | undefined };
 
-/** O formulário nasce a cada abertura do diálogo, com o valor vazio. */
-function ContributeForm({ onClose, bankId, cash }: ContributeFormProps) {
-  const [text, setText] = useState("");
+/** O formulário nasce a cada abertura do diálogo, com o valor sugerido ou vazio. */
+function ContributeForm({ onClose, bankId, cash, suggested }: ContributeFormProps) {
+  const [text, setText] = useState(() => (Number(suggested) > 0 ? moneyToField(suggested as string) : ""));
   const contribute = useContributeToBank(bankId);
   const { data: shares } = useBankShares(bankId);
   const amount = amountOf(text);
@@ -39,7 +41,14 @@ function ContributeForm({ onClose, bankId, cash }: ContributeFormProps) {
   return (
     <>
       <DialogBody>
-        <CashField id="bank-contribution" label="Quanto aportar" value={text} onChange={setText} cash={cash} />
+        <CashField
+          id="bank-contribution"
+          kind="bank-contribution"
+          label="Quanto aportar"
+          value={text}
+          onChange={setText}
+          cash={cash}
+        />
         {shares && shares.contribution_price !== null && (
           <div>
             <KeyValueRow
@@ -73,7 +82,7 @@ function ContributeForm({ onClose, bankId, cash }: ContributeFormProps) {
 }
 
 /** Dinheiro do dono para o patrimônio do banco. */
-export function ContributeDialog({ open, onOpenChange, bankId, bankName }: ContributeDialogProps) {
+export function ContributeDialog({ open, onOpenChange, bankId, bankName, suggested }: ContributeDialogProps) {
   const { data: portfolio } = usePortfolio({ enabled: open });
 
   return (
@@ -86,7 +95,12 @@ export function ContributeDialog({ open, onOpenChange, bankId, bankName }: Contr
           </DialogDescription>
         </DialogHeader>
         {portfolio ? (
-          <ContributeForm onClose={() => onOpenChange(false)} bankId={bankId} cash={portfolio.cash} />
+          <ContributeForm
+            onClose={() => onOpenChange(false)}
+            bankId={bankId}
+            cash={portfolio.cash}
+            suggested={suggested}
+          />
         ) : (
           <DialogBody>
             <Skeleton className="h-24" />

@@ -125,6 +125,7 @@ export function BankFoundForm({ cash, minimumCapital }: BankFoundFormProps) {
 
           <CashField
             id="bank-capital"
+            kind="bank-capital"
             label="Capital inicial"
             value={capitalText}
             onChange={setCapitalText}

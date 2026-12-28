@@ -3,17 +3,6 @@ import { displayPercent } from "@/shared/lib/utils/display";
 
 const percent = (value: string | number) => displayPercent(value, 1);
 
-export const ROE: MetricInfo = {
-  label: "ROE",
-  description: "Quanto o banco lucra para cada R$ 100 do dono",
-  definition:
-    "É o lucro dos meses fechados dividido pelo patrimônio médio do banco neles. Vale o período contado, sem converter para um ano.",
-  example: "Ex.: R$ 1.700 de lucro em 12 meses sobre R$ 10.000 de patrimônio é ROE de 17%.",
-  reading:
-    "17% em um ano é o de um banco grande. Abaixo do CDI do mesmo período, o dinheiro renderia mais fora do banco. Negativo é prejuízo.",
-  format: percent,
-};
-
 export const MARKET_SHARE: MetricInfo = {
   label: "Fatia",
   description: "Quanto do crédito da sala está em cada banco",
@@ -57,16 +46,6 @@ export const LOAN_MARGIN: MetricInfo = {
   format: percent,
 };
 
-export const RISK_WEIGHT: MetricInfo = {
-  label: "Peso do risco",
-  description: "Quanto cada empréstimo conta na Basileia",
-  definition:
-    "Crédito mais arriscado conta mais na conta da Basileia e exige mais dinheiro do banco; crédito com garantia conta menos.",
-  example: "Ex.: com peso de 50%, R$ 1.000 emprestados contam como R$ 500; com peso de 100%, como R$ 1.000.",
-  reading: "Peso menor deixa o banco emprestar mais com o mesmo dinheiro próprio.",
-  format: percent,
-};
-
 export const TARGET_BASEL: MetricInfo = {
   label: "Basileia alvo",
   description: "Até onde o banco empresta",
@@ -89,12 +68,13 @@ export const CASH_RESERVE: MetricInfo = {
 };
 
 export const PAYOUT: MetricInfo = {
-  label: "Lucro retirado",
-  description: "A parte do lucro do mês que sai para os sócios",
+  label: "Parte do lucro paga em dividendos",
+  description: "Quanto do lucro do mês vai para os sócios",
   definition:
-    "No fim do mês o banco paga esta parte do lucro a quem tem ações dele, na proporção de cada um. O que fica aumenta o patrimônio.",
-  example: "Ex.: lucro de R$ 1.000 com 40% retirado: R$ 400 vão para os sócios e R$ 600 ficam no banco.",
+    "É o payout: de cada R$ 100 de lucro do mês, quanto vira dividendo. O que fica no banco aumenta o patrimônio e a Basileia. É diferente do dividend yield, que é o dividendo de 12 meses dividido pelo preço da ação e muda com a bolsa.",
+  example: "Ex.: com 40%, de um lucro de R$ 1.000, R$ 400 vão para os sócios e R$ 600 ficam no banco.",
   reading:
-    "Retirar mais põe dinheiro no seu bolso agora; deixar no banco permite emprestar mais nos meses seguintes. O banco só paga o que sobra acima do caixa guardado e da Basileia mínima.",
+    "Pagar mais põe dinheiro no seu bolso agora; deixar no banco permite emprestar mais nos meses seguintes. O banco só paga o que sobra acima do caixa guardado e da Basileia mínima.",
   format: (value) => displayPercent(value, 0),
+  topic: "bank-profit",
 };

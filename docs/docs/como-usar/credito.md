@@ -39,7 +39,7 @@ A **Selic** é a taxa básica de juros da economia, definida pelo Banco Central 
 
 ## Contratar um empréstimo
 
-Digite o **valor**, até o limite que a sua nota permite, e escolha o **prazo**, de 6 a 60 parcelas. A tela mostra a **parcela**, o **juro total** e um aviso comparando o juro com o que a sua carteira rendeu em 12 meses.
+Preencha **Quanto você quer**, até o limite que a sua nota permite, e escolha o **prazo**, de 6 a 60 parcelas. Os botões abaixo do campo somam R$ 1.000, R$ 5.000 ou R$ 10.000 ao valor, e **Máx** pede o limite inteiro. Segurando Shift, eles viram 25%, 50% e 75% do limite. A tela mostra a **parcela**, o **juro total** e um aviso comparando o juro com o que a sua carteira rendeu em 12 meses.
 
 ![Pedindo um empréstimo pela Carteira: valor, revisão, assinatura e o empréstimo na lista](/demo/gifs/credit.gif)
 
@@ -49,16 +49,18 @@ As parcelas seguem a **Tabela Price**: o valor é sempre o mesmo, mas no começo
 
 ### Pegar no banco de um amigo
 
-Numa sala em que algum [banco](./bancos.md#emprestar-a-quem-joga) empresta a jogadores, a tela mostra as ofertas lado a lado: o **Crédito comum** e a de cada banco. Cada uma diz o juro ao ano, quanto você devolve no total para o valor e o prazo escolhidos e até quanto empresta. A que custa menos leva o selo **Mais barata**, e você escolhe qual assinar.
+Numa sala em que algum [banco](./bancos.md#emprestar-a-quem-joga) empresta a jogadores, o empréstimo ganha a linha **Onde pegar**. Ela já vem com a melhor oferta para o valor e o prazo pedidos: a que devolve menos no total e, no empate, a que empresta mais. O selo diz o que ela tem de melhor, **Mais barata** ou **Maior limite**.
+
+Clicar na linha, em **comparar**, abre as ofertas, o **Crédito comum** e a de cada banco, cada uma com o juro ao ano e até quanto empresta. Clicar numa delas escolhe quem vai assinar o empréstimo, e o juro, a parcela e o total da tela passam a ser os dela.
 
 Ex.: nota A com a SELIC a 12% ao ano, R$ 2.000 em 12 parcelas:
 
 | Quem empresta | Juro ao ano | Parcela | Você devolve |
 | --- | --- | --- | --- |
 | Crédito comum | 17% | R$ 181,28 | R$ 2.175,31 |
-| Banco com 3 pontos de desconto | 14% | R$ 178,80 | R$ 2.145,58 |
+| Banco cobrando 2 pontos abaixo do mercado | 15% | R$ 179,63 | R$ 2.155,54 |
 
-Uma oferta que não dá para pegar diz o motivo: o banco é seu, ele está sem caixa livre, ficaria abaixo da Basileia mínima ou o valor passa do que ele empresta a uma pessoa só.
+Uma oferta que não dá para pegar diz o motivo na própria linha: o banco é seu, ele não empresta à sua nota, não tem caixa livre nem crédito da sua nota para tanto, está abaixo da Basileia mínima ou o valor passa do que ele empresta a uma pessoa só.
 
 A nota de risco e o limite de dívida são os mesmos em qualquer credor, e as dívidas somam. Parcela, amortização, quitação e atraso funcionam igual, e **Seus empréstimos** mostra o **Credor** de cada um. O consignado e o crédito automático das estratégias são sempre do crédito comum.
 

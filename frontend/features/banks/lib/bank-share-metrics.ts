@@ -25,39 +25,20 @@ export const SHARE_ROE: MetricInfo = {
   format: percent,
 };
 
-export const SELIC_YEAR: MetricInfo = {
-  label: "SELIC do ano",
-  description: "O juro básico que o dinheiro rende sem risco",
-  definition: "É a taxa básica de juros da economia, ao ano. É a régua do ROE do banco.",
-  example: "Ex.: com SELIC de 12%, R$ 1.000 parados rendem cerca de R$ 120 em um ano.",
-  reading: "SELIC alta exige um banco mais lucrativo para a ação valer o mesmo.",
-  format: percent,
-};
-
-/** O prêmio e o preço de referência, explicados com os números da regra que o servidor manda. */
+/** O prêmio da ação, explicado com os números da regra que o servidor manda. */
 export function sharePremiumMetric(rules: BankShares["rules"]): MetricInfo {
   const factor = Number(rules.premium_factor);
   const limit = displayPercent(rules.premium_limit, 0);
   return {
-    label: "Prêmio sobre o patrimônio",
+    label: "Prêmio",
     description: "Quanto o preço da ação passa do patrimônio por ação",
-    definition: `É o ROE ao ano menos a SELIC, vezes ${factor}, até ${limit} para cima ou para baixo. Com menos de ${rules.premium_min_months} meses fechados, é zero.`,
-    example: `Ex.: ROE de 16% com SELIC de 12% sobra 4%; vezes ${factor} dá prêmio de ${factor * 4}%. Com patrimônio de R$ 100 por ação, o preço de referência é R$ ${100 + factor * 4}.`,
+    definition: `É o preço na bolsa comparado com o patrimônio por ação. Banco que rende mais que a SELIC vale mais: o mercado toma por referência o ROE ao ano menos a SELIC, vezes ${factor}, até ${limit}, depois de ${rules.premium_min_months} meses fechados.`,
+    example: "Ex.: patrimônio de R$ 100,00 por ação e preço de R$ 112,00 na bolsa são um prêmio de 12%.",
     reading:
-      "Positivo: o mercado paga mais que o patrimônio, e o público de fora compra na sobra das emissões. Zero ou negativo: ninguém de fora compra.",
+      "Positivo: paga-se mais que o patrimônio, sinal de que se espera lucro. Negativo: a ação sai por menos do que o banco tem por trás dela.",
     format: percent,
   };
 }
-
-export const REFERENCE_PRICE: MetricInfo = {
-  label: "Preço de referência",
-  description: "O valor em torno do qual o formador de mercado compra e vende",
-  definition:
-    "É o patrimônio por ação mais o prêmio. O formador de mercado oferece ações um pouco acima e compra um pouco abaixo dele.",
-  example: "Ex.: patrimônio de R$ 100,00 por ação e prêmio de 16% dão preço de referência de R$ 116,00.",
-  reading: "O preço da bolsa anda perto dele. Comprar muito acima é pagar caro.",
-  format: (value) => displayMoney(value),
-};
 
 export const BANK_PREFERENCE_RIGHT: MetricInfo = {
   label: "Direito de preferência",

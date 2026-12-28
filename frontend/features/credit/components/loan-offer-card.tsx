@@ -1,5 +1,6 @@
 import { CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { useDeferredValue, useState } from "react";
+import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
 import { Kpi } from "@/shared/components/kpi";
 import { MarkedSlider } from "@/shared/components/marked-slider";
 import { MetricHint } from "@/shared/components/metric-hint";
@@ -7,7 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { displaySelicSpread, gradeTone, monthlyEquivalent } from "@/shared/lib/credit";
@@ -17,6 +18,7 @@ import { formatMoney } from "@/shared/lib/utils/format";
 import { displayMoney, displayPercent, toCentsString } from "@/shared/lib/utils/display";
 import type { CreditOverview } from "@/types";
 import { useLoanQuote } from "../hooks/queries/useLoanQuote";
+import { bestOffer } from "../lib/loan-offers";
 import { InstallmentsDialog } from "./installments-dialog";
 import { LenderOptions } from "./lender-options";
 import { PayrollOffer } from "./payroll-offer";
@@ -57,8 +59,8 @@ export function LoanOfferCard({
   const [amountText, setAmountText] = useState(() =>
     formatMoney(toCentsString(String(Math.min(DEFAULT_AMOUNT, Math.floor(Number(offer.max_amount)))))),
   );
-  // O banco escolhido para emprestar; nulo no crédito comum
-  const [lender, setLender] = useState<number | null>(null);
+  // O credor que o jogador escolheu (nulo no crédito comum); sem escolha, vale a melhor oferta
+  const [picked, setPicked] = useState<{ bankId: number | null }>();
   const [termMonths, setTermMonths] = useState(DEFAULT_TERM);
   const [touched, setTouched] = useState(false);
   const [reviewing, setReviewing] = useState(false);
@@ -69,23 +71,39 @@ export function LoanOfferCard({
 
   // O cálculo acompanha a digitação sem disparar uma consulta por tecla
   const deferredAmount = useDeferredValue(amount);
-  const { data: quote } = useLoanQuote(String(deferredAmount), termMonths, currentDate, {
-    enabled: deferredAmount > 0,
-    bankId: lender,
-  });
-  const offers = quote?.offers ?? [];
-  // O banco que deixa de emprestar sai da lista, e a escolha volta ao crédito comum
-  const chosen = lender === null ? undefined : offers.find((item) => item.bank_id === lender);
+  const enabled = deferredAmount > 0;
+  // A primeira simulação traz as ofertas; a segunda detalha a do credor escolhido
+  const { data: market } = useLoanQuote(String(deferredAmount), termMonths, currentDate, { enabled });
+  const offers = market?.offers ?? [];
+  // O banco que sai da lista devolve a escolha à melhor oferta
+  const chosen = offers.find((item) => item.bank_id === picked?.bankId) ?? bestOffer(offers);
   const selected = chosen?.bank_id ?? null;
+  const { data: quote } = useLoanQuote(String(deferredAmount), termMonths, currentDate, {
+    enabled: enabled && market !== undefined,
+    bankId: selected,
+  });
   const quoteReady =
-    quote !== undefined && deferredAmount === amount && quote.term_months === termMonths && quote.bank_id === selected;
+    quote !== undefined &&
+    deferredAmount === amount &&
+    Number(quote.amount) === amount &&
+    quote.term_months === termMonths &&
+    quote.bank_id === selected;
 
   const maxAmount = Number((chosen ?? offer).max_amount);
   const excess = Math.max(amount - maxAmount, 0);
   const overLimit = excess > 0;
-  // O banco que não empresta a esta conta, ou não tem com o que emprestar, diz por quê
+  // O credor que não empresta a esta conta, ou não tem com o que emprestar, diz por quê
   const closed = chosen !== undefined && maxAmount <= 0;
   const invalid = closed || (touched && (amount <= 0 || overLimit));
+  const amountError = closed
+    ? `${chosen.unavailable}.`
+    : overLimit
+      ? chosen?.unavailable
+        ? `${chosen.unavailable}.`
+        : `Passa do seu limite em ${displayMoney(excess)}.`
+      : amount <= 0 && touched
+        ? "Digite quanto quer pegar."
+        : null;
 
   const annualRate = Number(chosen?.annual_rate ?? annualRateText);
   const portfolioReturn = overview.portfolio_return_12m;
@@ -96,9 +114,9 @@ export function LoanOfferCard({
         ? ({ variant: "success", Icon: CircleCheck } as const)
         : ({ variant: "warning", Icon: TriangleAlert } as const);
 
-  const setAmount = (value: string) => {
+  const setAmount = (text: string) => {
     setTouched(true);
-    setAmountText(formatMoney(value));
+    setAmountText(text);
   };
 
   return (
@@ -133,62 +151,53 @@ export function LoanOfferCard({
         ) : (
           <div className="grid gap-4">
             {/* Quem empresta */}
-            {offers.length > 1 && <LenderOptions offers={offers} selected={selected} onSelect={setLender} />}
+            {chosen && offers.length > 1 && (
+              <LenderOptions offers={offers} chosen={chosen} onSelect={(bankId) => setPicked({ bankId })} />
+            )}
 
-            {/* Valor e prazo */}
-            <div className="grid items-start gap-5 sm:grid-cols-2">
-              <Field data-invalid={invalid}>
-                <FieldLabel htmlFor="loan-amount">Valor</FieldLabel>
-                <Input
-                  id="loan-amount"
-                  ref={amountInputRef}
-                  fieldSize="xl"
-                  numeric
-                  inputMode="decimal"
-                  value={amountText}
-                  aria-invalid={invalid}
-                  onChange={(event) => setAmount(event.target.value)}
-                />
-                {closed ? (
-                  <FieldError>{chosen.unavailable}.</FieldError>
-                ) : overLimit ? (
-                  <>
-                    <FieldError>
-                      {chosen?.unavailable
-                        ? `${chosen.unavailable}.`
-                        : `Passa do seu limite em ${displayMoney(excess)}.`}
-                    </FieldError>
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className="justify-self-start"
-                      onClick={() => setAmount(toCentsString(String(maxAmount)))}
-                    >
-                      Usar o máximo, {displayMoney(maxAmount)}
-                    </Button>
-                  </>
-                ) : amount <= 0 && touched ? (
-                  <FieldError>Digite quanto quer pegar.</FieldError>
-                ) : (
-                  <FieldDescription>Até {displayMoney(maxAmount)}</FieldDescription>
-                )}
-              </Field>
+            {/* Valor */}
+            <Field data-invalid={invalid}>
+              <FieldLabel htmlFor="loan-amount">Quanto você quer</FieldLabel>
+              <Input
+                id="loan-amount"
+                ref={amountInputRef}
+                fieldSize="xl"
+                numeric
+                inputMode="decimal"
+                value={amountText}
+                aria-invalid={invalid}
+                onChange={(event) => setAmount(formatMoney(event.target.value))}
+              />
+              <AmountShortcuts
+                kind="credit-loan"
+                defaultMode="money"
+                value={amountText}
+                onChange={setAmount}
+                max={maxAmount}
+                baseLabel="do limite aqui"
+                limitLabel="limite aqui"
+                fixed={[1000, 5000, 10000]}
+                moneyEnd="max"
+                maxLabel="Máx"
+                error={amountError}
+              />
+            </Field>
 
-              <div className="grid gap-2">
-                <span className="flex justify-between text-sm font-medium">
-                  Prazo
-                  <span className="font-mono">{termMonths} meses</span>
-                </span>
-                <MarkedSlider
-                  aria-label="Prazo em meses"
-                  value={termMonths}
-                  onValueChange={setTermMonths}
-                  min={MIN_TERM}
-                  max={MAX_TERM}
-                  step={1}
-                  marks={TERM_MARKS}
-                />
-              </div>
+            {/* Prazo */}
+            <div className="grid gap-2">
+              <span className="flex justify-between text-sm font-medium">
+                Prazo
+                <span className="font-mono">{termMonths} meses</span>
+              </span>
+              <MarkedSlider
+                aria-label="Prazo em meses"
+                value={termMonths}
+                onValueChange={setTermMonths}
+                min={MIN_TERM}
+                max={MAX_TERM}
+                step={1}
+                marks={TERM_MARKS}
+              />
             </div>
 
             {/* Juro */}

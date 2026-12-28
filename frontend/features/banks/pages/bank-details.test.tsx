@@ -22,8 +22,18 @@ const panel: BankPanel = {
   credit: "8000",
   capture: {},
   frozen_until: null,
-  lends_to_players: false,
-  player_discount: "0",
+  credit_adjustment: "0",
+  credit_prices: [],
+  quotas: "1000",
+  nav: "2.5",
+  price: null,
+  my_quotas: "1000",
+  viewer_share: "1",
+  listed_on: null,
+  offer_quotas: null,
+  offer_remaining: null,
+  offer_price: null,
+  offer_ends_on: null,
   plan: {
     capture: {},
     grades: { AAA: "1.0000" },
@@ -31,9 +41,7 @@ const panel: BankPanel = {
     target_basel: "0.1500",
     cash_reserve: "0.2000",
     payout: "0.5000",
-    lend_to_players: false,
-    player_discount: "0",
-    player_reserve: "0.2500",
+    credit_adjustment: "0",
   },
   cash: "3000",
   free_cash: "1000",
@@ -74,11 +82,6 @@ const panel: BankPanel = {
   player_loans: "0",
   debtors: [],
   player_loan_limit: "625",
-  player_loan_room: "625",
-  max_player_discount: "0.11",
-  player_reserve_status: { cash: "0", missing: "0" },
-  max_player_reserve: "0.5",
-  player_reserve_step: "0.05",
 };
 
 const render = (data: BankPanel, tab: string) =>
@@ -98,24 +101,24 @@ describe("painel do banco de quem governa", () => {
   const frozen = { ...panel, frozen_until: "2015-12-31" };
 
   it("avisa até quando o banco segue sozinho e quando as decisões voltam, com os números à vista", () => {
-    const html = render(frozen, "overview");
+    const html = render(frozen, "actions");
 
     expect(html).toContain("o banco segue sozinho com o último plano até 31/12/2015.");
     expect(html).toContain("As decisões voltam em 01/01/2016.");
-    expect(html).toContain("Patrimônio");
-    expect(buttonTag(html, "Aportar dinheiro")).toContain("disabled");
+    expect(html).toContain("Seu patrimônio");
+    expect(buttonTag(html, ">Aportar</button>")).toContain("disabled");
   });
 
   it("desliga as alavancas", () => {
     expect(buttonTag(render(frozen, "credit"), "Salvar crédito")).toContain("disabled");
-    expect(buttonTag(render(frozen, "result"), "Salvar retirada")).toContain("disabled");
+    expect(buttonTag(render(frozen, "result"), "Salvar 50%")).toContain("disabled");
   });
 
   it("fora do mandato o dono decide", () => {
-    const html = render(panel, "overview");
+    const html = render(panel, "actions");
 
     expect(html).not.toContain("segue sozinho");
-    expect(buttonTag(html, "Aportar dinheiro")).not.toContain("disabled=");
+    expect(buttonTag(html, ">Aportar</button>")).not.toContain("disabled=");
   });
 });
 
@@ -130,11 +133,12 @@ describe("painel do banco em corrida", () => {
   };
 
   it("diz quanto sai por dia, quanto aportar e até que dia", () => {
-    const html = render(running, "overview");
+    const html = render(running, "actions");
 
     expect(html).toContain("o público tira 5% por dia");
     expect(html).toContain("para voltar a 10,5%");
     expect(html).toContain("Volte a 8% até 31/03/2016");
+    expect(html).toContain("1 para decidir");
   });
 
   it("com o aporte travado, diz o porquê no lugar de pedir o aporte", () => {
@@ -145,13 +149,10 @@ describe("painel do banco em corrida", () => {
   });
 
   it("acima do mínimo não há aviso", () => {
-    expect(render(panel, "overview")).not.toContain("Corrida para sacar");
+    expect(render(panel, "actions")).not.toContain("Corrida para sacar");
   });
 
-  it("a captação mostra o caixa guardado para os títulos que vencem", () => {
-    const html = render({ ...panel, maturing_securities: "1234" }, "capture");
-
-    expect(html).toContain("vencem nos próximos 30 dias");
-    expect(html).toContain("1.234,00");
+  it("perto do mínimo o aviso fica acima das abas, em qualquer uma delas", () => {
+    expect(render({ ...panel, basel: "0.11" }, "capture")).toContain("O capital segura o crédito.");
   });
 });
