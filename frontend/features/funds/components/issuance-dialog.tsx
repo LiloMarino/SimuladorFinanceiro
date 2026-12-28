@@ -35,7 +35,7 @@ export function IssuanceDialog({
   riskType,
 }: IssuanceDialogProps) {
   const draft = useCountDraft();
-  const { preview } = useFundIssuancePreview(fundId, draft.deferred);
+  const { preview, isPlaceholderData } = useFundIssuancePreview(fundId, draft.deferred);
   const announce = useAnnounceFundIssuance(fundId);
 
   return (
@@ -49,6 +49,7 @@ export function IssuanceDialog({
       rules={rules}
       draft={draft}
       preview={preview}
+      stale={isPlaceholderData}
       rows={
         <>
           {investorMoney && <InvestorMoneyRow money={investorMoney} riskType={riskType} />}

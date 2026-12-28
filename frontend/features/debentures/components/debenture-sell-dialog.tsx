@@ -45,7 +45,7 @@ export function DebentureSellDialog({ holding, onClose }: DebentureSellDialogPro
   const amountText = all ? shareToField(holding.market_value, 1) : partText;
   const amountString = all ? holding.market_value : normalizeNumberString(partText);
 
-  const { data: latestPreview } = useDebentureSalePreview(holding.asset_uuid, amountString);
+  const { data: latestPreview, stale } = useDebentureSalePreview(holding.asset_uuid, amountString);
   const sell = useSellDebenture(holding.asset_uuid);
   const tradeLock = useFixedIncomeLock();
   const { fund } = useActiveAccount();
@@ -56,7 +56,7 @@ export function DebentureSellDialog({ holding, onClose }: DebentureSellDialogPro
   const overMax = !all && amount > max;
   const preview = empty ? undefined : latestPreview;
   const blockedReason = empty ? "Digite quanto quer vender." : overMax ? `Você tem ${displayMoney(max)} nela.` : null;
-  const canSubmit = tradeLock === null && blockedReason === null && preview !== undefined && !sell.isPending;
+  const canSubmit = tradeLock === null && blockedReason === null && preview !== undefined && !stale && !sell.isPending;
   const mark = preview ? Number(preview.market_value) - Number(preview.curve_value) : null;
 
   const submit = () =>

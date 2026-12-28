@@ -23,7 +23,7 @@ type FundPreferenceFormProps = {
 
 function FundPreferenceForm({ fundId, fundName, issuance, rightsLeft, onClose }: FundPreferenceFormProps) {
   const draft = useCountDraft();
-  const { preview } = useFundSubscriptionPreview(fundId, Math.max(draft.deferred, 1));
+  const { preview, refused, isPlaceholderData } = useFundSubscriptionPreview(fundId, Math.max(draft.deferred, 1));
   const subscribe = useSubscribeFundIssuance(fundId);
 
   return (
@@ -35,6 +35,8 @@ function FundPreferenceForm({ fundId, fundName, issuance, rightsLeft, onClose }:
       rightsLeft={rightsLeft}
       draft={draft}
       preview={preview}
+      stale={isPlaceholderData}
+      refused={refused}
       preferenceMetric={PREFERENCE_RIGHT}
       pending={subscribe.isPending}
       onSubmit={(quotas) => subscribe.mutate({ quotas }, { onSuccess: onClose })}

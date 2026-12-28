@@ -36,6 +36,8 @@ type IssuanceDialogProps = {
   draft: CountDraft;
   /** A prévia do servidor para a quantidade que ela já acompanha */
   preview: Omit<FundIssuancePreview, "estimate"> | undefined;
+  /** A prévia na tela ainda é a do que foi pedido antes: o botão espera a de agora */
+  stale: boolean;
   /** Linhas só de quem emite, depois do dinheiro que entra */
   rows?: ReactNode;
   commissionMetric: MetricInfo;
@@ -55,6 +57,7 @@ export function IssuanceDialog({
   rules,
   draft,
   preview,
+  stale,
   rows,
   commissionMetric,
   preferenceMetric,
@@ -64,7 +67,7 @@ export function IssuanceDialog({
   const { unit, units, holders, inEntity, holder } = words;
   const { value: quotas, valid } = draft;
   const overLimit = valid && preview !== undefined && quotas > Number(preview.limit);
-  const ready = valid && preview !== undefined && draft.deferred === quotas && !overLimit;
+  const ready = valid && preview !== undefined && !stale && draft.deferred === quotas && !overLimit;
 
   const submit = () => {
     if (ready && !pending) onSubmit(quotas);

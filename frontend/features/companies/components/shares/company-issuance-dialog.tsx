@@ -23,7 +23,7 @@ type CompanyIssuanceDialogProps = {
 /** A emissão de ações da empresa, com a procura de fora. */
 export function CompanyIssuanceDialog({ open, onOpenChange, shares }: CompanyIssuanceDialogProps) {
   const draft = useCountDraft();
-  const { preview, refused } = useCompanyIssuancePreview(shares.id, draft.deferred);
+  const { preview, refused, isPlaceholderData } = useCompanyIssuancePreview(shares.id, draft.deferred);
   const announce = useAnnounceCompanyIssuance(shares.id);
   const shown = draft.valid ? preview : undefined;
 
@@ -38,6 +38,7 @@ export function CompanyIssuanceDialog({ open, onOpenChange, shares }: CompanyIss
       rules={shares.rules}
       draft={draft}
       preview={preview}
+      stale={isPlaceholderData}
       rows={
         <>
           {shown && (

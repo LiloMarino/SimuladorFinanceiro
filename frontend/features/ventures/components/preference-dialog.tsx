@@ -37,6 +37,10 @@ type PreferenceFormProps = {
   draft: CountDraft;
   /** A prévia de 1 parte já traz o teto (`max_quotas`), que os atalhos de porcentagem usam */
   preview: FundIssuanceSubscriptionPreview | undefined;
+  /** A prévia na tela ainda é a do que foi pedido antes: o botão espera a de agora */
+  stale: boolean;
+  /** Por que o servidor recusa a compra; nulo quando ela sai */
+  refused: string | null;
   preferenceMetric: MetricInfo;
   pending: boolean;
   onSubmit: (quotas: number) => void;
@@ -52,6 +56,8 @@ export function PreferenceForm({
   rightsLeft,
   draft,
   preview,
+  stale,
+  refused,
   preferenceMetric,
   pending,
   onSubmit,
@@ -61,8 +67,8 @@ export function PreferenceForm({
   const { value: quotas, valid } = draft;
   const overRights = valid && quotas > rightsLeft;
   const noCash = valid && preview !== undefined && !preview.cash_enough;
-  // A prévia vale para a quantidade digitada quando o valor adiado já a alcançou
-  const settled = preview !== undefined && draft.deferred === quotas;
+  // A prévia vale para a quantidade digitada quando o valor adiado já a alcançou e ela chegou
+  const settled = preview !== undefined && !stale && draft.deferred === quotas;
   const ready = valid && settled && !overRights && !noCash && !pending;
 
   const submit = () => {
@@ -130,6 +136,11 @@ export function PreferenceForm({
         {/* Participação */}
         <p className="text-[13px] text-muted-foreground">{preferenceShareNote(issuance, units)}</p>
 
+        {refused !== null && !overRights && (
+          <Alert variant="destructive">
+            <AlertDescription>{refused}</AlertDescription>
+          </Alert>
+        )}
         {noCash && (
           <Alert variant="destructive">
             <AlertTitle>O seu caixa pessoal não cobre</AlertTitle>

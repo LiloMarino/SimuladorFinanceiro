@@ -21,7 +21,7 @@ type BankIssuanceDialogProps = {
 /** A emissão de ações do banco, com a Basileia depois e a procura de fora. */
 export function BankIssuanceDialog({ open, onOpenChange, shares }: BankIssuanceDialogProps) {
   const draft = useCountDraft();
-  const { preview, refused } = useBankIssuancePreview(shares.id, draft.deferred);
+  const { preview, refused, isPlaceholderData } = useBankIssuancePreview(shares.id, draft.deferred);
   const announce = useAnnounceBankIssuance(shares.id);
   const shown = draft.valid ? preview : undefined;
 
@@ -36,6 +36,7 @@ export function BankIssuanceDialog({ open, onOpenChange, shares }: BankIssuanceD
       rules={shares.rules}
       draft={draft}
       preview={preview}
+      stale={isPlaceholderData}
       rows={
         <>
           <KeyValueRow

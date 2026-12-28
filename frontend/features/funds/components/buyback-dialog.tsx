@@ -18,7 +18,7 @@ type BuybackDialogProps = {
 export function BuybackDialog({ open, onOpenChange, fund }: BuybackDialogProps) {
   const quantity = useCountDraft();
   const price = usePriceDraft();
-  const { preview } = useFundBuybackPreview(fund.id, quantity.deferred, price.deferred);
+  const { preview, isPlaceholderData } = useFundBuybackPreview(fund.id, quantity.deferred, price.deferred);
   const openBuyback = useOpenFundBuyback(fund.id);
   const cashNow = Number(fund.composition.find((item) => item.asset_class === "cash")?.value ?? 0);
   const noCash = quantity.valid && Number(price.value) > 0 && preview !== undefined && !preview.cash_enough;
@@ -34,6 +34,7 @@ export function BuybackDialog({ open, onOpenChange, fund }: BuybackDialogProps) 
       totalQuotas={Number(fund.quotas)}
       marketPrice={fund.price === null ? null : Number(fund.price)}
       preview={preview}
+      stale={isPlaceholderData}
       costNote={() => `Do caixa da gestora, de ${displayMoney(cashNow)}`}
       blocked={noCash}
       alert={

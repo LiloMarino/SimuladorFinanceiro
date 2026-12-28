@@ -20,7 +20,7 @@ type CompanyPreferenceFormProps = {
 
 function CompanyPreferenceForm({ shares, issuance, rightsLeft, onClose }: CompanyPreferenceFormProps) {
   const draft = useCountDraft();
-  const { preview } = useCompanySubscriptionPreview(shares.id, Math.max(draft.deferred, 1));
+  const { preview, refused, isPlaceholderData } = useCompanySubscriptionPreview(shares.id, Math.max(draft.deferred, 1));
   const subscribe = useSubscribeCompanyIssuance(shares.id);
 
   return (
@@ -32,6 +32,8 @@ function CompanyPreferenceForm({ shares, issuance, rightsLeft, onClose }: Compan
       rightsLeft={rightsLeft}
       draft={draft}
       preview={preview}
+      stale={isPlaceholderData}
+      refused={refused}
       preferenceMetric={COMPANY_PREFERENCE_RIGHT}
       pending={subscribe.isPending}
       onSubmit={(quotas) => subscribe.mutate({ quotas }, { onSuccess: onClose })}

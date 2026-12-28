@@ -22,7 +22,7 @@ type BankBuybackDialogProps = {
 export function BankBuybackDialog({ open, onOpenChange, shares }: BankBuybackDialogProps) {
   const quantity = useCountDraft();
   const price = usePriceDraft();
-  const { preview, refused } = useBankBuybackPreview(shares.id, quantity.deferred, price.deferred);
+  const { preview, refused, isPlaceholderData } = useBankBuybackPreview(shares.id, quantity.deferred, price.deferred);
   const openBuyback = useOpenBankBuyback(shares.id);
   const valid = quantity.valid && Number(price.value) > 0;
   const overRoom = valid && preview !== undefined && !preview.within_room;
@@ -45,6 +45,7 @@ export function BankBuybackDialog({ open, onOpenChange, shares }: BankBuybackDia
       totalQuotas={Number(shares.quotas)}
       marketPrice={shares.price === null ? null : Number(shares.price)}
       preview={preview}
+      stale={isPlaceholderData}
       costNote={(shown) => `Do caixa do banco, de ${displayMoney(Number(shown.cash_after) + Number(shown.cost))}`}
       blocked={overRoom || refused !== null}
       alert={

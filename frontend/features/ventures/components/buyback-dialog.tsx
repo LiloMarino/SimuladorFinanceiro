@@ -35,6 +35,8 @@ type BuybackDialogProps = {
   /** O preço do livro hoje; nulo sem vendedor */
   marketPrice: number | null;
   preview: FundBuybackPreview | undefined;
+  /** A prévia na tela ainda é a do que foi pedido antes: o botão espera a de agora */
+  stale: boolean;
   /** De que caixa sai o custo */
   costNote: (preview: FundBuybackPreview) => string;
   /** A recompra passa do que quem compra pode gastar, com o aviso que diz por quê */
@@ -58,6 +60,7 @@ export function BuybackDialog({
   totalQuotas,
   marketPrice,
   preview,
+  stale,
   costNote,
   blocked,
   alert,
@@ -69,7 +72,8 @@ export function BuybackDialog({
   const { unit, units, theEntity, ofEntity } = words;
   const valid = quantity.valid && Number(price.value) > 0;
   const tooMany = quantity.value >= totalQuotas && quantity.value > 0;
-  const settled = preview !== undefined && quantity.deferred === quantity.value && price.deferred === price.value;
+  const settled =
+    preview !== undefined && !stale && quantity.deferred === quantity.value && price.deferred === price.value;
   const ready = valid && settled && !tooMany && !blocked;
   const premium = preview ? Number(preview.premium) : 0;
   // A projeção do controle supõe que quem recompra guarda as suas: vale enquanto elas cabem no total que fica

@@ -20,7 +20,7 @@ type BankPreferenceFormProps = {
 
 function BankPreferenceForm({ shares, issuance, rightsLeft, onClose }: BankPreferenceFormProps) {
   const draft = useCountDraft();
-  const { preview } = useBankSubscriptionPreview(shares.id, Math.max(draft.deferred, 1));
+  const { preview, refused, isPlaceholderData } = useBankSubscriptionPreview(shares.id, Math.max(draft.deferred, 1));
   const subscribe = useSubscribeBankIssuance(shares.id);
 
   return (
@@ -32,6 +32,8 @@ function BankPreferenceForm({ shares, issuance, rightsLeft, onClose }: BankPrefe
       rightsLeft={rightsLeft}
       draft={draft}
       preview={preview}
+      stale={isPlaceholderData}
+      refused={refused}
       preferenceMetric={BANK_PREFERENCE_RIGHT}
       pending={subscribe.isPending}
       onSubmit={(quotas) => subscribe.mutate({ quotas }, { onSuccess: onClose })}
