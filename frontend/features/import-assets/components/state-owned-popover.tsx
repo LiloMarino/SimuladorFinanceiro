@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Landmark } from "lucide-react";
+import { Landmark, RotateCcw } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
@@ -23,7 +23,7 @@ type StateOwnedPopoverProps = {
 
 /** Gatilho do campo "Controle" do ativo: marca a empresa como estatal, com a fatia do governo, as ações e a alavanca do preço. */
 export function StateOwnedPopover({ ticker, id }: StateOwnedPopoverProps) {
-  const { data: owned, isPending } = useStateOwnedStock(ticker);
+  const { data: owned, isPending, refetch } = useStateOwnedStock(ticker);
   const { data: suggestion } = useSegmentSuggestion(ticker);
   const [open, setOpen] = useState(false);
 
@@ -33,6 +33,15 @@ export function StateOwnedPopover({ ticker, id }: StateOwnedPopoverProps) {
       <Button id={id} variant="field" size="field" className="w-full" disabled>
         <Landmark data-icon="inline-start" />
         Carregando…
+      </Button>
+    );
+  }
+
+  if (owned === undefined) {
+    return (
+      <Button id={id} variant="field" size="field" className="w-full" onClick={() => void refetch()}>
+        <RotateCcw data-icon="inline-start" />
+        Não carregou. Tentar de novo
       </Button>
     );
   }
