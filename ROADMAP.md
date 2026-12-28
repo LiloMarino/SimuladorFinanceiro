@@ -38,10 +38,9 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | M33 · 5.5 | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
-| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | M32 · 5.4 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (41 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (42 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -84,6 +83,7 @@
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | — | — | ✅ |
 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | — | — | ✅ |
 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | — | — | ✅ |
+| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | M32 · 5.4 | — | — | — | ✅ |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | M32 · 5.4 | — | — | — | ✅ |
 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | M32 · 5.4 | — | — | — | ✅ |
 
@@ -101,7 +101,7 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 11/12 concluídos
+> **Progresso:** 12/12 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -114,7 +114,7 @@
 | 7 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | — | ✅ Concluído |
 | 8 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | — | ✅ Concluído |
 | 9 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ✅ Concluído |
-| 10 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | ⏳ Pendente |
+| 10 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | ✅ Concluído |
 | 11 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | ✅ Concluído |
 | 12 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | ✅ Concluído |
 
@@ -155,7 +155,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F492**](#f492) | Melhoria | Tela Banco redesenhada | M32 · 5.4 · 10º | 0 | Alto | Bom | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -171,7 +170,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F492** | Melhoria | Tela Banco redesenhada | N15, N23 | — | M32 · 5.4 | — | Alto | Médio | Alto | Bom |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -211,24 +209,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f492"></a>
-**F492 — Tela Banco redesenhada.** Serve N15 e N23. A Expansão Banco saiu com as telas montadas com os componentes que o jogo já tinha, sem uma passada de desenho. São a lista e o ranking de bancos, a fundação e as abas do banco.
-
-**Decidido em 28/12/2026** (duas variantes por tela, desenhadas com a impeccable):
-- **Casca:** as abas seguem a ordem da gestora: Suas ações, Resultado, Crédito, Captação, Acionistas e Assembleia. Quatro números ficam fixos no topo: lucro do mês até agora, Basileia, emprestado (com o % em atraso) e caixa livre.
-- **Lista:** blocos "Seu banco" e "Outros da sala", como nas gestoras, com o ranking inteiro embaixo.
-- **Crédito:** uma tabela só, com − e + por nota e, em cada linha, o juro, o calote, a sobra, o emprestado e quanto ainda cabe. Presets Seguro, Equilibrado e Arriscado, o botão "Só ela" e o aviso "Falta repartir X%". Na lateral, "Quanto arriscar" junta o juro, a Basileia alvo (de 10,5% para cima) e o caixa guardado em sliders coloridos, com o "Salvar crédito" no mesmo cartão.
-- **Juro do crédito:** um controle por banco, em pontos acima ou abaixo do mercado, que vale para o público e para os jogadores. Mais barato atrai mais gente e rende menos por empréstimo; mais caro, o contrário.
-- **Empréstimo a jogadores e gestoras:** cada um entra na própria nota, como o público. A nota em 0% não empresta. Falta de caixa se resolve com troca de devedor: o público daquela nota quita antes e o jogador fica com o lugar dele. O cartão "Empréstimo aos jogadores" sai.
-- **Títulos do banco:** o público compra a emissão aos poucos ao longo do mês, e sobra título para os jogadores.
-- **Quem pega emprestado:** uma linha com a melhor oferta já escolhida, que abre em "comparar N"; o valor ganha os atalhos de quantia com Shift e Máx.
-- **Resultado:** os gráficos em pilha da gestora (lucro do mês, crédito em atraso, Basileia, emprestado e captado) e, na lateral, "Este mês até agora" e "Parte do lucro paga em dividendos".
-- **Captação:** a tabela de títulos e o gráfico "Entrou e saiu por mês", sem o bloco de texto.
-- **Suas ações:** o aviso do que decidir, os botões do dono e para onde foi o dinheiro.
-- **Selos:** todo selo do app começa com maiúscula, e a regra entra no `DESIGN.md`.
-
-**O que a tela precisa responder de relance:** quanto o banco lucra, quanta folga de Basileia resta, o que está travando o crédito (capital, caixa ou procura) e o que fazer a respeito.
 
 ---
 
@@ -322,6 +302,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 |
 | **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 |
 | **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 |
+| **F492** | Melhoria | Tela Banco redesenhada | N15, N23 | — | M32 · 5.4 |
 | **F493** | Feature | O Banco no Como jogar | N25, N41 | D27, D28 | M32 · 5.4 |
 | **F494** | Correção | Período das votações anteriores num formato só | N15 | — | M32 · 5.4 |
 
@@ -474,6 +455,24 @@ Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `
 **Plano.** As cinco entram no catálogo e no avaliador, lidas dos lançamentos que as opções e os futuros já gravam (`event_derivative`), na mesma atualização do banco de dados das conquistas do Banco. Cada uma com um ícone do Lucide que não se repete, e a página do catálogo na docs com as contagens novas.
 
 **Aceite:** cada conquista sai no caso exato do critério e não sai logo abaixo dele; a sequência do Demônio de Laplace continua certa ao fechar e abrir a partida.
+
+<a id="f492"></a>
+**F492 — Tela Banco redesenhada.** Serve N15 e N23. A Expansão Banco saiu com as telas montadas com os componentes que o jogo já tinha, sem uma passada de desenho. São a lista e o ranking de bancos, a fundação e as abas do banco.
+
+**Decidido em 28/12/2026** (duas variantes por tela, desenhadas com a impeccable):
+- **Casca:** as abas seguem a ordem da gestora: Suas ações, Resultado, Crédito, Captação, Acionistas e Assembleia. Quatro números ficam fixos no topo: lucro do mês até agora, Basileia, emprestado (com o % em atraso) e caixa livre.
+- **Lista:** blocos "Seu banco" e "Outros da sala", como nas gestoras, com o ranking inteiro embaixo.
+- **Crédito:** uma tabela só, com − e + por nota e, em cada linha, o juro, o calote, a sobra, o emprestado e quanto ainda cabe. Presets Seguro, Equilibrado e Arriscado, o botão "Só ela" e o aviso "Falta repartir X%". Na lateral, "Quanto arriscar" junta o juro, a Basileia alvo (de 10,5% para cima) e o caixa guardado em sliders coloridos, com o "Salvar crédito" no mesmo cartão.
+- **Juro do crédito:** um controle por banco, em pontos acima ou abaixo do mercado, que vale para o público e para os jogadores. Mais barato atrai mais gente e rende menos por empréstimo; mais caro, o contrário.
+- **Empréstimo a jogadores e gestoras:** cada um entra na própria nota, como o público. A nota em 0% não empresta. Falta de caixa se resolve com troca de devedor: o público daquela nota quita antes e o jogador fica com o lugar dele. O cartão "Empréstimo aos jogadores" sai.
+- **Títulos do banco:** o público compra a emissão aos poucos ao longo do mês, e sobra título para os jogadores.
+- **Quem pega emprestado:** uma linha com a melhor oferta já escolhida, que abre em "comparar N"; o valor ganha os atalhos de quantia com Shift e Máx.
+- **Resultado:** os gráficos em pilha da gestora (lucro do mês, crédito em atraso, Basileia, emprestado e captado) e, na lateral, "Este mês até agora" e "Parte do lucro paga em dividendos".
+- **Captação:** a tabela de títulos e o gráfico "Entrou e saiu por mês", sem o bloco de texto.
+- **Suas ações:** o aviso do que decidir, os botões do dono e para onde foi o dinheiro.
+- **Selos:** todo selo do app começa com maiúscula, e a regra entra no `DESIGN.md`.
+
+**O que a tela precisa responder de relance:** quanto o banco lucra, quanta folga de Basileia resta, o que está travando o crédito (capital, caixa ou procura) e o que fazer a respeito.
 
 <a id="f493"></a>
 **F493 — O Banco no Como jogar.** Serve N25 e N41; condicionado por D27 e D28. Quem abre um banco pela primeira vez decide taxa, nota de crédito e retirada de lucro sem ter visto a conta por trás. O Como jogar tem trilhas de gestoras e de crédito, e nenhuma de banco.
