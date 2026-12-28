@@ -306,9 +306,11 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f525"></a>
 **F525 — yfinance atualizado, sem a trava do curl-cffi.** O `pyproject.toml` prende o `curl-cffi` abaixo da 0.17 desde 06/11/2026, porque a 0.17 travava toda requisição do yfinance até o timeout. O yfinance 1.8 exige a 0.17, então ele ficou na 1.7.0, que enche o terminal com um aviso do pandas; o `main.py` esconde esse aviso (F219).
 
-**O que mudou.** Em 28/12/2026, num ambiente isolado, o yfinance 1.9.0 com o `curl-cffi` 0.17.1 baixou um mês de PETR4, Ibovespa e AAPL em até 1,6 s cada, sem travar e sem o aviso.
+**Tentado em 28/12/2026, e a trava ficou.** O yfinance 1.9.0 com o `curl-cffi` 0.17.1 falha de forma intermitente: em quatro rodadas de histórico inteiro, vieram 3 de 23 ativos, e o perfil da PETR4 estourou o tempo nas quatro. A versão antiga, intercalada na mesma hora, trouxe tudo em até 3 s. O teste isolado de um mês, que tinha passado, caiu numa das vezes em que funciona.
 
-**O que fazer:** tirar a trava, subir o yfinance e o `curl-cffi`, e remover o filtro do aviso no `main.py`. Antes de fechar, conferir pela Central de dados o que o teste isolado não cobriu: importar um ativo novo com o histórico inteiro, a busca de ticker, o perfil do ativo e o "Atualizar todos". Se algum travar, a trava volta com a data e as versões testadas no comentário.
+**Onde falha:** na chamada direta ao Yahoo, sem o yfinance, o 0.16.3 respondeu 30 de 30 pedidos; o 0.17.1, 8 de 30; as betas 0.17.2b1 e 0.18.0b1, 1 de 30 somadas. O erro é de tempo esgotado ao resolver o endereço ou ao conectar, e o 0.17 é a primeira versão que resolve nomes pelo c-ares, em vez do sistema. É a causa provável, ainda sem confirmação.
+
+**Quando tentar de novo:** com um `curl-cffi` final mais novo que os testados. Antes de tirar a trava, repetir o pedido direto ao Yahoo dezenas de vezes, intercalado com o 0.16.3, porque um acerto só não prova nada. Passando, subir os dois, remover o filtro do aviso no `main.py` e conferir pela Central de dados: importar um ativo novo com o histórico inteiro, a busca de ticker, o perfil do ativo e o "Atualizar todos".
 
 <a id="f528"></a>
 **F528 — Ações do governo na estatal importada acompanham o desdobramento.** Serve N34. A quantidade de ações da estatal marcada na base é a atual, e a partida usa esse número em qualquer data. O preço e o provento de cada dia estão na escala daquele dia. Antes de um desdobramento, a conta multiplica o provento antigo pela quantidade de hoje, e a receita do Tesouro sai maior que a real. O valor da fatia do governo e o da privatização têm a mesma falta. Na tela, o provento de 12 meses por ação soma valores de antes e de depois do desdobramento sem ajuste, enquanto a carteira ajusta.
