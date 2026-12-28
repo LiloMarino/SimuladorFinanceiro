@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-28):** Definidas para a 5.5 as manutenções e os consertos da varredura do backend, com o código repetido em primeiro; decididos o desdobramento da estatal e o número único da pesquisa eleitoral.
+> **Última mudança (2026-12-28):** Incluídos na 5.5 o desdobramento da estatal e o número único da pesquisa eleitoral.
 
 ## Glossário
 
@@ -44,8 +44,8 @@
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | Baixo | Bom | ⏳ |
-| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | — | Médio | Bom | ⏳ |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | — | Médio | Médio | ⏳ |
+| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
@@ -121,7 +121,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 23/29 concluídos
+> **Progresso:** 23/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -154,6 +154,8 @@
 | 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ⏳ Pendente |
 | 28 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | ⏳ Pendente |
 | 29 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ⏳ Pendente |
+| 30 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | ⏳ Pendente |
+| 31 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -179,8 +181,6 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | N23, N15 | [F454](#f454) | 0 | 🔍 Em avaliação |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | N41 | [F454](#f454) | 0 | 🔍 Em avaliação |
-| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | 0 | ⏳ Pendente |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | N34 | — | 0 | ⏳ Pendente |
 
 ---
 
@@ -196,6 +196,8 @@
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 · 27º | 0 | Baixo | Bom | ⏳ |
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 · 28º | 0 | Baixo | Bom | ⏳ |
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 29º | 0 | Baixo | Bom | ⏳ |
+| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 · 30º | 0 | Médio | Bom | ⏳ |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 31º | 0 | Médio | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -203,8 +205,6 @@
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | 0 | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | 0 | — | — | 🔍 |
-| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | 0 | Médio | Bom | ⏳ |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | 0 | Médio | Médio | ⏳ |
 
 ---
 
@@ -220,8 +220,8 @@
 | **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | M33 · 5.5 | — | Baixo | Médio | Médio | Bom |
 | **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 | — | Médio | Médio | Médio | Médio |
 | **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
-| **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | — | — | Médio | Médio | Médio | Bom |
-| **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | — | — | Médio | Baixo | Médio | Médio |
+| **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
+| **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
