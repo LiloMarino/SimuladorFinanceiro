@@ -285,7 +285,7 @@ class BankBook:
             teams=teams,
         )
         engine.credit_book.lender = self.lending
-        engine.fixed_broker.issuer = self
+        engine.fixed_broker.register_issuer(self)
         self.market: VentureMarket[Bank] = VentureMarket(
             simulation_id, engine, self, participants, publish
         )

@@ -81,6 +81,7 @@ export const queryKeys = {
   treasuryCover: () => ["treasury", "cover"] as const,
   // Debaixo de "fixed-income": a troca de conta renova a carteira de debêntures junto com a renda fixa
   debentures: () => ["fixed-income", "debentures"] as const,
+  debentureMarket: (account: AccountKey) => ["fixed-income", "debentures", "market", account] as const,
   debentureProjection: (id: string, amount: string) =>
     ["fixed-income", "debentures", id, "projection", amount] as const,
   debentureSalePreview: (id: string, amount: string) =>

@@ -13,6 +13,7 @@ from uuid import UUID
 from pydantic import Field
 
 from backend.core.dto.base import BaseDTO
+from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.enum import CreditGrade, DebentureKind, RateIndexType
 
 Amount = Annotated[Decimal, Field(gt=0, decimal_places=2)]
@@ -144,3 +145,30 @@ class StockGradeDTO(BaseDTO):
 
 class DebentureAmountRequest(BaseDTO):
     amount: Amount
+
+
+class DebentureIssuanceDTO(BaseDTO):
+    """A emissão gravada: o título, a ação que o emitiu e o volume que a sala disputa."""
+
+    id: int
+    asset: FixedIncomeAssetDTO
+    stock_id: int
+    kind: DebentureKind
+    # A nota do emissor na emissão
+    grade: CreditGrade
+    volume: Decimal
+    sold: Decimal = Decimal(0)
+    issued_on: date
+    # O pregão em que saiu da venda; nulo na que está à venda
+    closed_on: date | None = None
+
+
+class StockGradeRecordDTO(BaseDTO):
+    """A nota gravada de uma ação num mês, com as duas partes da conta."""
+
+    stock_id: int
+    # O primeiro dia do mês
+    month: date
+    grade: CreditGrade
+    volatility: Decimal
+    drawdown: Decimal

@@ -322,6 +322,50 @@ def test_fewer_issuers_than_three() -> None:
     assert [plan.ticker for plan in plans] == ["ENGY3"]
 
 
+def test_a_small_room_gets_the_minimum_volume_in_each_issue() -> None:
+    plans = monthly_issuances(
+        seed=3,
+        month=date(2022, 5, 1),
+        candidates=_candidates(),
+        recent_issuers=set(),
+        room_capital=D(20_000),
+    )
+    assert [plan.volume for plan in plans] == [D(5000)] * 3
+
+
+def _share_classes() -> list[IssuerCandidate]:
+    tickers = ["PETR3", "PETR4", "TAEE11", "TAEE4", "VALE3", "BANK_A"]
+    return [IssuerCandidate(ticker, CreditGrade.A) for ticker in tickers]
+
+
+def test_one_company_issues_once_in_the_month() -> None:
+    drawn: set[str] = set()
+    for seed in range(100):
+        plans = monthly_issuances(
+            seed=seed,
+            month=date(2022, 5, 1),
+            candidates=_share_classes(),
+            recent_issuers=set(),
+            room_capital=D(1_000_000),
+        )
+        tickers = [plan.ticker for plan in plans]
+        assert len({ticker.rstrip("0123456789") for ticker in tickers}) == 3
+        drawn.update(tickers)
+    # As duas ações de cada empresa têm a sua vez
+    assert drawn == {candidate.ticker for candidate in _share_classes()}
+
+
+def test_the_cooldown_covers_every_share_of_the_company() -> None:
+    plans = monthly_issuances(
+        seed=3,
+        month=date(2022, 5, 1),
+        candidates=_share_classes(),
+        recent_issuers={"PETR3", "TAEE11"},
+        room_capital=D(1_000_000),
+    )
+    assert {plan.ticker for plan in plans} == {"VALE3", "BANK_A"}
+
+
 @pytest.mark.parametrize(
     ("sector", "segment", "kind"),
     [

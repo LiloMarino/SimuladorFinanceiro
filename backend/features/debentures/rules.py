@@ -38,6 +38,10 @@ STOCK_SCORE_CEILINGS = (
 STOCK_WINDOW_SESSIONS = 252
 # Ação com menos pregões que isto (6 meses) não tem nota nem emite
 STOCK_MIN_SESSIONS = 126
+# Dias corridos de preço que o pregão lê para alcançar a janela da nota
+STOCK_HISTORY_DAYS = 400
+# Ação sem negócio há mais dias corridos que isto saiu da bolsa: sem nota
+STOCK_STALE_DAYS = 30
 
 # ------------------------------------------------- nota da empresa de jogador
 
@@ -91,6 +95,8 @@ RECOVERY_MAX = Decimal("0.70")
 
 # ------------------------------------------------- emissões do mês
 
+# A menor compra de uma debênture, em reais: o que sobra abaixo disso é emissão esgotada
+MIN_AMOUNT = Decimal(1000)
 # Quantas debêntures de empresas da bolsa saem por mês
 MONTHLY_ISSUES = 3
 # As notas que emitem
@@ -103,6 +109,8 @@ MAX_TERM_YEARS = 5
 # O volume do mês, somado entre as emissões, sai desta faixa do que a sala aportou
 MIN_VOLUME_SHARE = Decimal("0.05")
 MAX_VOLUME_SHARE = Decimal("0.15")
+# A menor emissão, em reais: a sala pequena também tem o que comprar
+MIN_ISSUE_VOLUME = Decimal(5000)
 # Palavras do setor e do segmento da ação que fazem a debênture incentivada: energia,
 # saneamento e transporte, os setores de infraestrutura da lei
 INCENTIVIZED_KEYWORDS = (
