@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from backend import config
 from backend.core import repository
+from backend.core.decorators.transactional_method import unit_of_work
 from backend.core.dto.player import PlayerDTO, RoomPlayerDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
@@ -678,29 +679,92 @@ def test_a_bot_never_unlocks_achievements(room):
     assert repository.achievements.unlocked_codes(ana.id) is not None
 
 
-def test_the_match_end_keeps_no_achievement_when_a_player_fails(
+def test_a_player_who_fails_at_the_match_end_does_not_cost_the_others_theirs(
     room, monkeypatch: pytest.MonkeyPatch
 ):
     ana, bia = person("Ana"), person("Bia")
     SimulationLoader.create(rules())
     sim = SimulationManager.get_active_simulation()
     sim.next_tick()
-    before = repository.achievements.unlocked_codes(ana.id)
+    before = {u.id: repository.achievements.unlocked_codes(u.id) for u in (ana, bia)}
     unlock = repository.achievements.unlock
-    saved: list[list[AchievementCode]] = []
+    saved: dict[int, list[AchievementCode]] = {}
 
     def failing_for_bia(user_id: int, *args):
+        saved[user_id] = unlock(user_id, *args)
         if user_id == bia.id:
             raise RuntimeError("falha de propósito")
-        saved.append(unlock(user_id, *args))
-        return saved[-1]
+        return saved[user_id]
 
     monkeypatch.setattr(repository.achievements, "unlock", failing_for_bia)
+    notices: list[tuple[str, object]] = []
+    monkeypatch.setattr(
+        RealtimeBrokerManager,
+        "get_broker",
+        lambda: SimpleNamespace(
+            subscribed_clients=lambda _event: set(),
+            notify=lambda event, _payload, to=None: notices.append((event, to)),
+        ),
+    )
     sim.end_match()
 
-    # A conquista da Ana chegou a ser gravada antes da falha da Bia
-    assert any(saved)
-    assert repository.achievements.unlocked_codes(ana.id) == before
+    # As duas chegaram a gravar antes da falha da Bia
+    assert saved[ana.id]
+    assert saved[bia.id]
+    assert repository.achievements.unlocked_codes(ana.id) == before[ana.id] | set(
+        saved[ana.id]
+    )
+    assert repository.achievements.unlocked_codes(bia.id) == before[bia.id]
+    assert bia.id not in sim._achievements._unlocked
+    assert [to for event, to in notices if event == "achievement_unlocked"] == [
+        ana.client_id
+    ]
+
+
+def test_an_achievement_whose_write_failed_comes_out_on_the_next_day(
+    room, monkeypatch: pytest.MonkeyPatch
+):
+    ana, bia = person("Ana"), person("Bia")
+    code = AchievementCode.NETWORTH_100K
+    unlock = repository.achievements.unlock
+
+    def failing_for_bia(user_id: int, *args):
+        new_codes = unlock(user_id, *args)
+        if user_id == bia.id:
+            raise RuntimeError("falha de propósito")
+        return new_codes
+
+    # A criação da partida roda o primeiro pregão
+    with monkeypatch.context() as patch:
+        patch.setattr(repository.achievements, "unlock", failing_for_bia)
+        SimulationLoader.create(rules(starting_cash=Decimal(200_000)))
+    sim = SimulationManager.get_active_simulation()
+
+    assert code in repository.achievements.unlocked_codes(ana.id)
+    assert code not in repository.achievements.unlocked_codes(bia.id)
+
+    sim.next_tick()
+
+    assert code in repository.achievements.unlocked_codes(bia.id)
+
+
+def test_an_achievement_undone_with_its_transaction_is_tested_again(room):
+    ana = person("Ana")
+    SimulationLoader.create(rules(starting_cash=Decimal(200_000)))
+    sim = SimulationManager.get_active_simulation()
+    repository.achievements.reset(ana.id, None)
+    sim._achievements._unlocked.clear()
+
+    with pytest.raises(RuntimeError), unit_of_work():
+        sim.end_match()
+        raise RuntimeError
+    assert repository.achievements.unlocked_codes(ana.id) == set()
+
+    sim.end_match()
+
+    assert AchievementCode.NETWORTH_100K in repository.achievements.unlocked_codes(
+        ana.id
+    )
 
 
 def _overview(first_is_bot: bool, in_teams: bool = False):

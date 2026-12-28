@@ -1,9 +1,11 @@
+import logging
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from functools import cache
+from functools import cache, partial
 
 from backend.core import repository
+from backend.core.decorators.transactional_method import on_rollback, savepoint
 from backend.core.dto.achievements import (
     AchievementUnlockedEventDTO,
     UnlockedAchievementDTO,
@@ -32,6 +34,8 @@ from backend.features.achievements.metrics import (
 from backend.features.derivatives.book import DerivativeBook
 from backend.features.statistics.report import build_overview_report
 from backend.features.variable_income.income_tax import MonthlyTax
+
+logger = logging.getLogger(__name__)
 
 ALL_TRIGGERS = frozenset(Trigger)
 # Dias corridos lidos para trás ao procurar o fechamento de um pregão
@@ -111,7 +115,9 @@ class AchievementEvaluator:
             if month_changed:
                 triggers.add(Trigger.MONTH)
             context = Context(user_id, self._settings, snapshot, sources=self._sources)
-            if new := self._evaluate(context, triggers, track_progress=month_changed):
+            if new := self._evaluate_alone(
+                context, triggers, track_progress=month_changed
+            ):
                 unlocked[user_id] = new
         return unlocked
 
@@ -124,9 +130,31 @@ class AchievementEvaluator:
         unlocked = {}
         for user_id, snapshot in snapshots.items():
             context = Context(user_id, self._settings, snapshot, result, self._sources)
-            if new := self._evaluate(context, ALL_TRIGGERS, track_progress=True):
+            if new := self._evaluate_alone(context, ALL_TRIGGERS, track_progress=True):
                 unlocked[user_id] = new
         return unlocked
+
+    def _evaluate_alone(
+        self,
+        context: Context,
+        triggers: set[Trigger] | frozenset[Trigger],
+        *,
+        track_progress: bool,
+    ) -> list[Achievement]:
+        """
+        Cada jogador é avaliado no próprio savepoint: a falha de um desfaz só o que a
+        avaliação dele gravou, e os outros seguem.
+        """
+        try:
+            with savepoint():
+                return self._evaluate(context, triggers, track_progress=track_progress)
+        except Exception:
+            logger.exception(
+                "Erro ao avaliar as conquistas do jogador %s (usuário %s)",
+                context.snapshot.player_id,
+                context.user_id,
+            )
+            return []
 
     def _evaluate(
         self,
@@ -165,6 +193,7 @@ class AchievementEvaluator:
         guarda no cache da partida para o avaliador não testá-la de novo. Devolve falso
         quando o jogador já a tinha. A falha da gravação sobe para quem chamou.
         """
+        unlocked = self._unlocked_by(user_id)
         new_codes = repository.achievements.unlock(
             user_id,
             [achievement.code],
@@ -172,7 +201,7 @@ class AchievementEvaluator:
             game_date,
             self._settings.name,
         )
-        self._unlocked_by(user_id).update(new_codes)
+        unlocked.update(new_codes)
         return bool(new_codes)
 
     def reset(self, user_id: int, achievement: Achievement | None = None) -> None:
@@ -183,9 +212,17 @@ class AchievementEvaluator:
         repository.achievements.reset(
             user_id, None if achievement is None else achievement.code
         )
+        self._forget(user_id)
+
+    def _forget(self, user_id: int) -> None:
         self._unlocked.pop(user_id, None)
 
     def _unlocked_by(self, user_id: int) -> set[AchievementCode]:
+        """
+        O conjunto em memória do jogador, que quem chama lê do banco ou completa dentro
+        da transação em curso: se ela for desfeita, a partida o esquece e relê.
+        """
+        on_rollback(partial(self._forget, user_id))
         if user_id not in self._unlocked:
             self._unlocked[user_id] = repository.achievements.unlocked_codes(user_id)
         return self._unlocked[user_id]

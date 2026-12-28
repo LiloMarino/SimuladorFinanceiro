@@ -70,7 +70,7 @@ O motor grava, junto da fonte, o que seria caro de recalcular (princípio em [Da
 
 `Simulation.next_tick` roda o dia dentro de `unit_of_work` (`backend/core/decorators/transactional_method.py`). Ali, todo método `@transactional` grava na mesma sessão, e o commit sai no fim do dia, com os eventos dele. Os avisos de `notify` saem depois do commit, e a tela que relê ao recebê-los já encontra o dia gravado. Uma exceção no meio do dia desfaz tudo o que ele gravou, e a retomada parte do último dia inteiro (`test_tick_transaction`).
 
-O passo que tolera falha sem parar a partida (noticiário, conquistas, retrospectiva, publicação das telas e prévias de ordem) roda num `savepoint()`: o erro desfaz só o que ele gravou, e o dia segue. Fora desses passos, o erro de banco derruba o dia inteiro.
+O passo que tolera falha sem parar a partida (noticiário, conquistas, retrospectiva, publicação das telas e prévias de ordem) roda num `savepoint()`: o erro desfaz só o que ele gravou, com os avisos dele e o que ele registrou em `on_rollback` para a memória, e o dia segue. Nas conquistas, cada jogador tem o próprio `savepoint()`. Fora desses passos, o erro de banco derruba o dia inteiro.
 
 ## Série comum e cópia da partida
 

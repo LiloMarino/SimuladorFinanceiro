@@ -5702,7 +5702,7 @@ class Simulation:
     def end_match(self) -> None:
         """
         Conquistas que dependem do resultado: roda com a partida ainda ativa, depois
-        do último flush, e grava as de todos os jogadores ou nenhuma.
+        do último flush. A falha na avaliação de um jogador deixa as dos outros gravadas.
         """
         with unit_of_work():
             players = self._participants()
@@ -5730,10 +5730,11 @@ class Simulation:
     ) -> None:
         """
         Avalia (por id de usuário) e avisa cada jogador, uma vez, com tudo o que saiu agora (o toast é um
-        só). As conquistas são um extra: um erro ao avaliá-las desfaz só o que a avaliação
-        gravou e não interrompe a partida.
+        só). As conquistas são um extra: um erro ao avaliá-las não interrompe a partida.
         """
         try:
+            # O avaliador isola cada jogador; este savepoint cobre o que `evaluate` lê
+            # antes deles, como o ranking do resultado da partida
             with savepoint():
                 unlocked = evaluate()
         except Exception:
