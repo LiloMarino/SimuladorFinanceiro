@@ -225,8 +225,10 @@ class LoanQuoteDTO(BaseDTO):
     # Nota e pontos projetados para o fechamento do mês
     projected_grade: CreditGrade
     projected_points: int
-    # Dívida de hoje, quanto cabe no limite e quanto passa dele (0 quando cabe)
+    # Dívida de hoje, o quanto o credor simulado empresta a esta conta e quanto o valor passa
+    # disso (0 quando cabe)
     current_debt: Decimal
+    max_amount: Decimal
     excess: Decimal
     cash_after: Decimal
     # Só na conta de uma gestora: o juro do primeiro mês por cota, a parte do empréstimo que

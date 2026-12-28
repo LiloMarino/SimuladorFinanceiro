@@ -5,7 +5,7 @@ import { queryKeys } from "@/shared/lib/queryKeys";
 import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
 import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
 import type { PrepaymentPreview } from "@/types";
-import { answersRequest } from "../../lib/quote-events";
+import { answersRequest } from "@/shared/lib/realtime/preview-request";
 
 /** As duas formas de amortizar, a quitação e o caixa, para o valor digitado. */
 export function usePrepaymentPreview(loanId: string, amount: string) {

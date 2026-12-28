@@ -38,6 +38,7 @@ from backend.core.rates import compose
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
+from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import required
 from backend.features.debentures import book as debenture_book
 from backend.features.debentures.grade import StockRisk
@@ -49,12 +50,13 @@ from backend.features.debentures.rules import (
     MIN_VOLUME_SHARE,
 )
 from backend.features.fixed_income import accrual
+from backend.features.simulation.fixed_income_preview_kinds import DEBENTURE_SALE
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.routes.debentures import debentures_router
 from backend.routes.dependencies import get_acting_client_id, get_current_player
 from backend.routes.dependencies.simulation import get_active_simulation
-from tests.fakes import move_cash
+from tests.fakes import connect_tab, move_cash
 from tests.test_backtest import events, run_to_the_end  # noqa: F401
 from tests.test_fund_simulation import TICKER, empty_match, fund_match
 from tests.test_simulation_loader import started  # noqa: F401
@@ -469,6 +471,25 @@ def test_selling_pays_the_day_price_less_the_tax(room, grades):
         sim.sell_debenture(ana.client_id, offer.asset_uuid, D(1))
 
 
+def test_selling_without_a_value_takes_the_whole_title_at_the_price_of_the_day(
+    room, grades
+):
+    sim, ana, _ = room
+    offer = first_offer(sim, ana)
+    sim.buy_debenture(ana.client_id, offer.asset_uuid, D(10000))
+    opened = sim.preview_debenture_sale(ana.client_id, offer.asset_uuid, None)
+    grades["all"] = CreditGrade.BB
+    next_month(sim)
+
+    preview = sim.preview_debenture_sale(ana.client_id, offer.asset_uuid, None)
+    assert preview.amount == preview.market_value != opened.amount
+    cash = sim._engine.get_cash(ana.client_id)
+    sim.sell_debenture(ana.client_id, offer.asset_uuid, None)
+
+    assert sim.get_debentures(ana.client_id).holdings == []
+    assert sim._engine.get_cash(ana.client_id) == cash + preview.net
+
+
 @pytest.mark.parametrize(
     ("segment", "taxed"), [(BANKS, True), (POWER, False)], ids=["common", "exempt"]
 )
@@ -762,3 +783,25 @@ def test_the_notice_brings_each_account_the_player_operates(
         for payload, _ in radio.sent[-2:]
     }
     assert held == {None: [D(2000)], fund.terms.id: [D(3000)]}
+
+
+def test_the_open_sale_preview_follows_the_day(room, monkeypatch):
+    sim, ana, _ = room
+    offer = first_offer(sim, ana)
+    sim.buy_debenture(ana.client_id, offer.asset_uuid, D(5000))
+    event = f"debenture_sale_preview:{offer.asset_uuid}"
+    monkeypatch.setattr(UserManager, "get_player", lambda _client_id: ana)
+    sent = connect_tab(monkeypatch, ana.client_id, [event])
+    asked = sim.watch_preview(
+        DEBENTURE_SALE,
+        ana,
+        str(offer.asset_uuid),
+        (offer.asset_uuid, D(1000)),
+    )
+
+    sim.next_tick()
+
+    [notice] = [payload for name, payload in sent if name == event]
+    assert D(notice["amount"]) == 1000
+    assert notice["refused"] is None
+    assert notice["preview"] != asked.to_json()

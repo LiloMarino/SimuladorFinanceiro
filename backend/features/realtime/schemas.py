@@ -48,7 +48,7 @@ from backend.core.dto.credit import (
     PayrollQuoteDTO,
     PrepaymentPreviewDTO,
 )
-from backend.core.dto.debenture import DebentureMarketDTO
+from backend.core.dto.debenture import DebentureMarketDTO, DebentureSalePreviewDTO
 from backend.core.dto.derivative import (
     ClosedDerivativeDTO,
     DerivativeCallDTO,
@@ -61,7 +61,10 @@ from backend.core.dto.derivative import (
 from backend.core.dto.dividends import AssetCorporateEventsDTO
 from backend.core.dto.economy import EconomyPanelDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO, FixedIncomeOfferDTO
-from backend.core.dto.fixed_income_projection import FixedIncomeQuoteDTO
+from backend.core.dto.fixed_income_projection import (
+    FixedIncomeQuoteDTO,
+    FixedIncomeRedemptionQuoteDTO,
+)
 from backend.core.dto.fund import (
     FundAccountDTO,
     FundAudiencesDTO,
@@ -126,6 +129,7 @@ from backend.core.dto.treasury import (
     TreasuryCatalogDTO,
     TreasuryHistoryPointDTO,
     TreasuryPositionDTO,
+    TreasurySaleQuoteDTO,
 )
 from backend.core.dto.tunnel_status import TunnelStatusDTO
 from backend.core.enum import (
@@ -263,6 +267,38 @@ class LoanQuotePreviewEventDTO(BaseDTO):
     account: int | None
     # Nulo quando o pedido é recusado; `refused` traz então o motivo
     preview: LoanQuoteDTO | None
+    refused: str | None
+
+
+class RedemptionQuotePreviewEventDTO(BaseDTO):
+    """A cotação de resgate recalculada para o último pedido de quem a tem aberta, só para ele."""
+
+    # O líquido pedido, nulo no pedido de tudo: a tela só aplica a que corresponde ao dela
+    amount: Decimal | None
+    # A conta que opera: o id da gestora, nulo na pessoal
+    account: int | None
+    # Nulo quando o pedido é recusado; `refused` traz então o motivo
+    preview: FixedIncomeRedemptionQuoteDTO | None
+    refused: str | None
+
+
+class TreasurySalePreviewEventDTO(BaseDTO):
+    """A cotação de venda do Tesouro recalculada para o último pedido de quem a tem aberta, só para ele."""
+
+    # O bruto pedido; nulo é vender tudo
+    amount: Decimal | None
+    account: int | None
+    preview: TreasurySaleQuoteDTO | None
+    refused: str | None
+
+
+class DebentureSalePreviewEventDTO(BaseDTO):
+    """A prévia de venda de debênture recalculada para o último pedido de quem a tem aberta, só para ele."""
+
+    # O bruto pedido; nulo é vender tudo
+    amount: Decimal | None
+    account: int | None
+    preview: DebentureSalePreviewDTO | None
     refused: str | None
 
 
@@ -898,6 +934,9 @@ class RealtimeEventCatalog(BaseDTO):
     bank_update: BankPanelDTO
     bank_shares_update: BankSharesDTO
     loan_quote_preview: LoanQuotePreviewEventDTO
+    redemption_quote_preview: RedemptionQuotePreviewEventDTO
+    treasury_sale_preview: TreasurySalePreviewEventDTO
+    debenture_sale_preview: DebentureSalePreviewEventDTO
     payroll_quote_preview: PayrollQuotePreviewEventDTO
     prepayment_preview: PrepaymentPreviewEventDTO
     bank_offer_preview: BankOfferPreviewEventDTO

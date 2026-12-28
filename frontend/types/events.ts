@@ -154,6 +154,12 @@ export type SimulationEvents = {
 } & {
   [K in `bank_shares_update:${string}`]: RealtimeEventCatalog["bank_shares_update"];
 } & {
+  [K in `redemption_quote_preview:${string}`]: RealtimeEventCatalog["redemption_quote_preview"];
+} & {
+  [K in `treasury_sale_preview:${string}`]: RealtimeEventCatalog["treasury_sale_preview"];
+} & {
+  [K in `debenture_sale_preview:${string}`]: RealtimeEventCatalog["debenture_sale_preview"];
+} & {
   [K in `loan_quote_preview:${string}`]: RealtimeEventCatalog["loan_quote_preview"];
 } & {
   [K in `payroll_quote_preview:${string}`]: RealtimeEventCatalog["payroll_quote_preview"];

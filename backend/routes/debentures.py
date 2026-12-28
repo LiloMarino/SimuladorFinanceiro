@@ -13,9 +13,12 @@ from backend.core.dto.debenture import (
     DebentureMarketDTO,
     DebentureQuoteDTO,
     DebentureSalePreviewDTO,
+    DebentureSaleRequest,
     StockGradeDTO,
 )
+from backend.features.simulation.fixed_income_preview_kinds import DEBENTURE_SALE
 from backend.routes.dependencies import (
+    AccountId,
     ActingClient,
     ActiveSimulation,
     CurrentPlayer,
@@ -28,6 +31,10 @@ AssetUuid = Annotated[UUID, Path(description="Identificador da debênture")]
 ClaimId = Annotated[int, Path(description="Identificador do crédito do calote")]
 QueryAmount = Annotated[
     Decimal, Query(gt=0, decimal_places=2, description="Valor em reais")
+]
+SaleAmount = Annotated[
+    Decimal | None,
+    Query(gt=0, decimal_places=2, description="Sem ele, o título inteiro"),
 ]
 
 
@@ -75,28 +82,31 @@ def buy_debenture(
     "/{asset_uuid}/sale-preview",
     response_model=DebentureSalePreviewDTO,
     summary="Prever a venda de uma debênture",
-    description="O valor na curva, o preço do dia pela taxa que a nota de hoje paga, o imposto e o que entra no caixa. Não altera nada.",
+    description="Para um valor ou para o título inteiro: o valor na curva, o preço do dia pela taxa que a nota de hoje paga, o imposto e o que entra no caixa. Não altera nada.",
 )
 def preview_debenture_sale(
     simulation: ActiveSimulation,
-    client_id: ActingClient,
+    player: CurrentPlayer,
+    account: AccountId,
     asset_uuid: AssetUuid,
-    amount: QueryAmount,
+    amount: SaleAmount = None,
 ):
-    return simulation.preview_debenture_sale(client_id, asset_uuid, amount)
+    return simulation.watch_preview(
+        DEBENTURE_SALE, player, str(asset_uuid), (asset_uuid, amount), account
+    )
 
 
 @debentures_router.post(
     "/{asset_uuid}/sell",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Vender uma debênture antes do vencimento",
-    description="Vende ao preço do dia, já sem o imposto de renda.",
+    description="Vende ao preço do dia, já sem o imposto de renda, um valor ou, sem ele, o título inteiro.",
 )
 def sell_debenture(
     simulation: ActiveSimulation,
     client_id: ActingClient,
     asset_uuid: AssetUuid,
-    payload: DebentureAmountRequest,
+    payload: DebentureSaleRequest,
 ):
     simulation.sell_debenture(client_id, asset_uuid, payload.amount)
 

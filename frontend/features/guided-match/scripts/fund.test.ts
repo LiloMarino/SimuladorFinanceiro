@@ -177,7 +177,7 @@ describe("roteiro da gestora", () => {
   it("a prévia dirigida e a cotação do resgate são recusadas até existir o que cotar", () => {
     const game = setup();
     const directed = () => game.get(`${fundUrl}/directed-issuance/preview?quotas=1`);
-    const redemption = (account?: number) => game.get(`/api/fixed-income/${cdbUuid}/redemption?amount=0`, account);
+    const redemption = (account?: number) => game.get(`/api/fixed-income/${cdbUuid}/redemption`, account);
 
     game.found();
     refused(directed(), /PL por cota/);

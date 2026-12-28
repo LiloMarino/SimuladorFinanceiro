@@ -296,7 +296,7 @@ function PositionCard({
   today: string;
 }) {
   const liquid = offer.daily_liquidity;
-  const { data: redemption } = useFixedIncomeRedemption(assetId, "0", today, liquid);
+  const { preview: redemption } = useFixedIncomeRedemption(assetId, null, liquid);
   const gain = Number(position.return_value);
 
   return (

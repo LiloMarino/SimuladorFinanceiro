@@ -2,13 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { toastApiError } from "@/shared/notifications/toast-api-error";
-import type { DebentureAmountRequest } from "@/types";
+import type { DebentureSaleRequest } from "@/types";
 
 export function useSellDebenture(assetId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: DebentureAmountRequest) =>
+    mutationFn: (body: DebentureSaleRequest) =>
       apiFetch(`/api/debentures/${assetId}/sell`, { method: "POST", body, activeAccount: true }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.debentures() });

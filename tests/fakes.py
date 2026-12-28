@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import threading
 import uuid
 from collections import defaultdict
@@ -7,9 +8,11 @@ from datetime import date
 from decimal import Decimal
 from itertools import groupby
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
+import pytest
 from fastapi import FastAPI
+from socketio import AsyncServer
 
 from backend import config
 from backend.core import repository
@@ -29,6 +32,7 @@ from backend.core.enum import (
 from backend.core.networth import networth
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.runtime.equity_event_log import EquityEventLog
+from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.utils import is_business_day, next_business_day
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.derivatives.desk import DerivativesDesk
@@ -36,6 +40,8 @@ from backend.features.economy.growth import MacroMonth, aim_from
 from backend.features.fixed_income.fixed_broker import CoverSale
 from backend.features.profession.profession_book import ProfessionBook
 from backend.features.profession.real_estate_book import PropertyBook
+from backend.features.realtime import ws_broker
+from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.simulation.banks_feed import BanksFeed
 from backend.features.simulation.cash_feed import CashFeed
 from backend.features.simulation.companies_feed import CompaniesFeed
@@ -394,3 +400,25 @@ def move_cash(engine: SimulationEngine, client_id: uuid.UUID, delta: Decimal) ->
         else CashflowEventType.DEBUG_WITHDRAW
     )
     engine.add_cash(client_id, delta, kind)
+
+
+def connect_tab(
+    monkeypatch: pytest.MonkeyPatch, client_id: uuid.UUID, events: list[str]
+) -> list[tuple[str, Any]]:
+    """Liga uma aba do jogador ao broker de verdade e devolve a lista do que chegar a ela."""
+    sent: list[tuple[str, Any]] = []
+
+    async def emit(event: str, payload: Any, to: str) -> None:
+        sent.append((event, payload))
+
+    broker = SocketBroker(cast(AsyncServer, SimpleNamespace(emit=emit)))
+    broker.bind_event_loop(cast(asyncio.AbstractEventLoop, object()))
+    monkeypatch.setattr(
+        ws_broker.asyncio,
+        "run_coroutine_threadsafe",
+        lambda coro, _loop: asyncio.run(coro),
+    )
+    monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
+    broker.register_client(client_id, "tab")
+    broker.update_subscription("tab", events)
+    return sent

@@ -321,7 +321,7 @@ export interface paths {
         };
         /**
          * Cotar resgate de renda fixa
-         * @description Cota o resgate hoje de um título de liquidez diária: o bruto que sai do título, o IOF, o IR e o líquido que chega ao caixa.
+         * @description Cota o resgate hoje de um título de liquidez diária: o bruto que sai do título, o IOF, o IR e o líquido que chega ao caixa, para o valor pedido ou para tudo o que dá para receber.
          */
         get: operations["get_fixed_income_redemption_api_fixed_income__asset_uuid__redemption_get"];
         put?: never;
@@ -343,7 +343,7 @@ export interface paths {
         put?: never;
         /**
          * Resgatar ativo de renda fixa
-         * @description Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.
+         * @description Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa, ou, sem valor, tudo o que dá para receber hoje. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.
          */
         post: operations["redeem_fixed_income_api_fixed_income__asset_uuid__redeem_post"];
         delete?: never;
@@ -421,7 +421,7 @@ export interface paths {
         };
         /**
          * Cotar a venda de um título do Tesouro
-         * @description Cota a venda hoje, a mercado, de um valor bruto do título: IOF, IR, o líquido que chega ao caixa e a comparação com esperar até o vencimento.
+         * @description Cota a venda hoje, a mercado, de um valor bruto do título ou dele inteiro: IOF, IR, o líquido que chega ao caixa e a comparação com esperar até o vencimento.
          */
         get: operations["get_treasury_sale_quote_api_treasury__asset_uuid__quote_get"];
         put?: never;
@@ -5141,7 +5141,7 @@ export interface paths {
         };
         /**
          * Prever a venda de uma debênture
-         * @description O valor na curva, o preço do dia pela taxa que a nota de hoje paga, o imposto e o que entra no caixa. Não altera nada.
+         * @description Para um valor ou para o título inteiro: o valor na curva, o preço do dia pela taxa que a nota de hoje paga, o imposto e o que entra no caixa. Não altera nada.
          */
         get: operations["preview_debenture_sale_api_debentures__asset_uuid__sale_preview_get"];
         put?: never;
@@ -5163,7 +5163,7 @@ export interface paths {
         put?: never;
         /**
          * Vender uma debênture antes do vencimento
-         * @description Vende ao preço do dia, já sem o imposto de renda.
+         * @description Vende ao preço do dia, já sem o imposto de renda, um valor ou, sem ele, o título inteiro.
          */
         post: operations["sell_debenture_api_debentures__asset_uuid__sell_post"];
         delete?: never;
@@ -11648,6 +11648,24 @@ export interface components {
             net: string;
         };
         /**
+         * DebentureSalePreviewEventDTO
+         * @description A prévia de venda de debênture recalculada para o último pedido de quem a tem aberta, só para ele.
+         */
+        DebentureSalePreviewEventDTO: {
+            /** Amount */
+            amount: string | null;
+            /** Account */
+            account: number | null;
+            preview: components["schemas"]["DebentureSalePreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /** DebentureSaleRequest */
+        DebentureSaleRequest: {
+            /** Amount */
+            amount?: number | string | null;
+        };
+        /**
          * DebentureUpdateEventDTO
          * @description As ofertas do dia e a carteira de debêntures de uma conta do jogador.
          */
@@ -12743,16 +12761,18 @@ export interface components {
         };
         /**
          * FixedIncomeRedemptionQuoteDTO
-         * @description O resgate de uma posição de liquidez diária hoje, por `amount` líquido no caixa.
+         * @description O resgate de uma posição de liquidez diária hoje, por `amount` líquido no caixa; no
+         *     pedido de tudo, `amount` é o `available_amount` do dia.
          *
-         *     Os campos de valor são None quando `amount` é zero ou passa de `max_amount`,
-         *     o líquido de resgatar a posição inteira.
+         *     Os campos de valor são None quando `amount` é zero ou passa de `available_amount`.
          */
         FixedIncomeRedemptionQuoteDTO: {
             /** Amount */
             amount: string;
             /** Max Amount */
             max_amount: string;
+            /** Available Amount */
+            available_amount: string;
             /** Position Value */
             position_value: string;
             /** Total Applied */
@@ -16845,6 +16865,8 @@ export interface components {
             projected_points: number;
             /** Current Debt */
             current_debt: string;
+            /** Max Amount */
+            max_amount: string;
             /** Excess */
             excess: string;
             /** Cash After */
@@ -20251,6 +20273,9 @@ export interface components {
             bank_update: components["schemas"]["BankPanelDTO"];
             bank_shares_update: components["schemas"]["BankSharesDTO"];
             loan_quote_preview: components["schemas"]["LoanQuotePreviewEventDTO"];
+            redemption_quote_preview: components["schemas"]["RedemptionQuotePreviewEventDTO"];
+            treasury_sale_preview: components["schemas"]["TreasurySalePreviewEventDTO"];
+            debenture_sale_preview: components["schemas"]["DebentureSalePreviewEventDTO"];
             payroll_quote_preview: components["schemas"]["PayrollQuotePreviewEventDTO"];
             prepayment_preview: components["schemas"]["PrepaymentPreviewEventDTO"];
             bank_offer_preview: components["schemas"]["BankOfferPreviewEventDTO"];
@@ -20372,7 +20397,20 @@ export interface components {
         /** RedeemFixedIncomeRequest */
         RedeemFixedIncomeRequest: {
             /** Amount */
-            amount: number | string;
+            amount?: number | string | null;
+        };
+        /**
+         * RedemptionQuotePreviewEventDTO
+         * @description A cotação de resgate recalculada para o último pedido de quem a tem aberta, só para ele.
+         */
+        RedemptionQuotePreviewEventDTO: {
+            /** Amount */
+            amount: string | null;
+            /** Account */
+            account: number | null;
+            preview: components["schemas"]["FixedIncomeRedemptionQuoteDTO"] | null;
+            /** Refused */
+            refused: string | null;
         };
         /**
          * Region
@@ -23889,9 +23927,23 @@ export interface components {
             account: number | null;
         };
         /**
+         * TreasurySalePreviewEventDTO
+         * @description A cotação de venda do Tesouro recalculada para o último pedido de quem a tem aberta, só para ele.
+         */
+        TreasurySalePreviewEventDTO: {
+            /** Amount */
+            amount: string | null;
+            /** Account */
+            account: number | null;
+            preview: components["schemas"]["TreasurySaleQuoteDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * TreasurySaleQuoteDTO
-         * @description A venda de `amount` bruto do título hoje, a mercado. Os campos de valor são None quando
-         *     `amount` é zero ou passa de `max_amount`, o valor de mercado da posição inteira.
+         * @description A venda de `amount` bruto do título hoje, a mercado; na venda de tudo, `amount` é o valor de
+         *     mercado do dia. Os campos de valor são None quando `amount` é zero ou passa de `max_amount`,
+         *     o valor de mercado da posição inteira.
          */
         TreasurySaleQuoteDTO: {
             /** Amount */
@@ -25340,7 +25392,8 @@ export interface operations {
     get_fixed_income_redemption_api_fixed_income__asset_uuid__redemption_get: {
         parameters: {
             query?: {
-                amount?: number | string;
+                /** @description Sem ele, tudo o que dá para receber hoje */
+                amount?: number | string | null;
             };
             header?: {
                 /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
@@ -25549,7 +25602,8 @@ export interface operations {
     get_treasury_sale_quote_api_treasury__asset_uuid__quote_get: {
         parameters: {
             query?: {
-                gross?: number | string;
+                /** @description Sem ele, o título inteiro */
+                gross?: number | string | null;
             };
             header?: {
                 /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
@@ -36167,9 +36221,9 @@ export interface operations {
     };
     preview_debenture_sale_api_debentures__asset_uuid__sale_preview_get: {
         parameters: {
-            query: {
-                /** @description Valor em reais */
-                amount: number | string;
+            query?: {
+                /** @description Sem ele, o título inteiro */
+                amount?: number | string | null;
             };
             header?: {
                 /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
@@ -36227,7 +36281,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DebentureAmountRequest"];
+                "application/json": components["schemas"]["DebentureSaleRequest"];
             };
         };
         responses: {

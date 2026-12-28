@@ -14,8 +14,7 @@ import {
 
 describe("resgate do exemplo de renda fixa", () => {
   it("dez dias depois: o IOF de 66% leva a maior parte do rendimento e o IR de 22,5% pega o que sobra", () => {
-    const max = fakeRedemptionQuote("early", 0).max_amount;
-    expect(fakeRedemptionQuote("early", Number(max))).toMatchObject({
+    expect(fakeRedemptionQuote("early", null)).toMatchObject({
       days_held: 10,
       position_value: "5015.15",
       gross_amount: "5015.15",
@@ -34,8 +33,7 @@ describe("resgate do exemplo de renda fixa", () => {
   });
 
   it("um ano depois: o IOF é zero e o IR cai para 17,5%", () => {
-    const max = fakeRedemptionQuote("late", 0).max_amount;
-    expect(fakeRedemptionQuote("late", Number(max))).toMatchObject({
+    expect(fakeRedemptionQuote("late", null)).toMatchObject({
       days_held: 366,
       position_value: "5520.84",
       gross_amount: "5520.84",
@@ -52,7 +50,6 @@ describe("resgate do exemplo de renda fixa", () => {
   });
 
   it("um valor fora do que dá para receber vem sem os números", () => {
-    expect(fakeRedemptionQuote("late", 0)).toMatchObject({ net_amount: null, full: false });
     expect(fakeRedemptionQuote("late", 6000)).toMatchObject({ net_amount: null, full: false });
   });
 
@@ -64,7 +61,7 @@ describe("resgate do exemplo de renda fixa", () => {
   });
 
   it("um ano depois a próxima queda do IR é para 15%, passados 720 dias", () => {
-    expect(fakeRedemptionQuote("late", 0).next_tax_drop).toEqual({ on: "2025-03-04", rate: "0.15" });
+    expect(fakeRedemptionQuote("late", null).next_tax_drop).toEqual({ on: "2025-03-04", rate: "0.15" });
   });
 });
 

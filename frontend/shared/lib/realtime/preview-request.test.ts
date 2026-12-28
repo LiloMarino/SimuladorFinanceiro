@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { answersRequest, type QuoteRequest } from "./quote-events";
+import { answersRequest, type PreviewRequest } from "./preview-request";
 
-const request: QuoteRequest = { account: "personal", amount: "5000", termMonths: 24, bankId: null };
+const request: PreviewRequest = { account: "personal", amount: "5000", termMonths: 24, bankId: null };
 const event = { account: null, amount: "5000.00", term_months: 24, bank_id: null };
 
 describe("answersRequest", () => {
@@ -21,5 +21,11 @@ describe("answersRequest", () => {
 
   it("confere só a conta e o valor no pedido sem prazo nem banco", () => {
     expect(answersRequest({ account: null, amount: "0" }, { account: "personal", amount: "0" })).toBe(true);
+  });
+
+  it("o total (sem valor) só casa com o total", () => {
+    expect(answersRequest({ account: null, amount: null }, { account: "personal", amount: null })).toBe(true);
+    expect(answersRequest({ account: null, amount: null }, { account: "personal", amount: "0" })).toBe(false);
+    expect(answersRequest({ account: null, amount: "0" }, { account: "personal", amount: null })).toBe(false);
   });
 });

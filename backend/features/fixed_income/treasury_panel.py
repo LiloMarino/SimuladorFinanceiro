@@ -181,20 +181,22 @@ def build_position(
 
 def build_sale_quote(
     position: FixedIncomePosition,
-    amount: Decimal,
+    gross: Decimal | None,
     cash: Decimal,
     today: date,
     quotes: FixedIncomeQuotes,
     policy: TaxPolicy,
 ) -> TreasurySaleQuoteDTO:
-    """A venda de `amount` bruto hoje, lado a lado com esperar a mesma parte até o vencimento."""
+    """A venda de `gross` bruto hoje (None vende tudo), lado a lado com esperar a mesma parte
+    até o vencimento."""
     asset = position.asset
     market_value = position.market_value(today, quotes)
     days_held = (today - position.first_applied_date).days
     maturity = redemption_date(asset.maturity_date)
+    amount = market_value if gross is None else gross
 
     sale = (
-        position.sell_breakdown(today, amount, quotes, policy)
+        position.sell_breakdown(today, gross, quotes, policy)
         if 0 < amount <= market_value
         else None
     )

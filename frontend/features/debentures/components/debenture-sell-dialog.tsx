@@ -43,25 +43,33 @@ export function DebentureSellDialog({ holding, onClose }: DebentureSellDialogPro
   const [all, setAll] = useState(true);
   const [partText, setPartText] = useState(formatMoney("0"));
   const amountText = all ? shareToField(holding.market_value, 1) : partText;
-  const amountString = all ? holding.market_value : normalizeNumberString(partText);
+  const partString = normalizeNumberString(partText);
 
-  const { data: latestPreview, stale } = useDebentureSalePreview(holding.asset_uuid, amountString);
+  // Vender tudo vai sem valor, na prévia e na venda: o servidor usa o preço do dia
+  const amount = all ? null : partString;
+  const { preview: latestPreview, refused, stale } = useDebentureSalePreview(holding.asset_uuid, amount);
   const sell = useSellDebenture(holding.asset_uuid);
   const tradeLock = useFixedIncomeLock();
   const { fund } = useActiveAccount();
 
   const max = Number(holding.market_value);
-  const amount = Number(amountString) || 0;
-  const empty = amount <= 0;
-  const overMax = !all && amount > max;
+  const partAmount = Number(partString) || 0;
+  const empty = !all && partAmount <= 0;
+  const overMax = !all && partAmount > max;
   const preview = empty ? undefined : latestPreview;
-  const blockedReason = empty ? "Digite quanto quer vender." : overMax ? `Você tem ${displayMoney(max)} nela.` : null;
+  // O motivo do servidor vale para o pedido que está na tela
+  const refusal = stale || empty ? null : refused;
+  const blockedReason = empty
+    ? "Digite quanto quer vender."
+    : overMax
+      ? `Você tem ${displayMoney(max)} nela.`
+      : refusal;
   const canSubmit = tradeLock === null && blockedReason === null && preview !== undefined && !stale && !sell.isPending;
   const mark = preview ? Number(preview.market_value) - Number(preview.curve_value) : null;
 
   const submit = () =>
     sell.mutate(
-      { amount: amountString },
+      { amount },
       {
         onSuccess: () => {
           toast.success(`${holding.name} vendida`);
@@ -90,7 +98,7 @@ export function DebentureSellDialog({ holding, onClose }: DebentureSellDialogPro
               if (canSubmit) submit();
             }}
           >
-            <Field data-invalid={overMax}>
+            <Field data-invalid={overMax || refusal !== null}>
               <FieldLabel htmlFor="debenture-sell-amount">Quanto vender, pelo preço do dia</FieldLabel>
               <Input
                 id="debenture-sell-amount"
@@ -118,7 +126,7 @@ export function DebentureSellDialog({ holding, onClose }: DebentureSellDialogPro
                 limitLabel="título"
                 fixed={[1000, 5000, 10000]}
                 disabled={tradeLock !== null}
-                error={overMax && blockedReason}
+                error={overMax ? blockedReason : refusal}
               />
             </Field>
           </form>

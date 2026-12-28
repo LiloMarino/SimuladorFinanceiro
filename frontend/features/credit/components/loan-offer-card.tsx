@@ -19,7 +19,7 @@ import { formatMoney } from "@/shared/lib/utils/format";
 import { displayMoney, displayPercent, toCentsString } from "@/shared/lib/utils/display";
 import type { CreditOverview } from "@/types";
 import { useLoanQuote } from "../hooks/queries/useLoanQuote";
-import { bestOffer } from "../lib/loan-offers";
+import { suggestLender, type LenderSuggestion } from "../lib/loan-offers";
 import { InstallmentsDialog } from "./installments-dialog";
 import { LenderOptions } from "./lender-options";
 import { PayrollOffer } from "./payroll-offer";
@@ -57,8 +57,9 @@ export function LoanOfferCard({
   const [amountText, setAmountText] = useState(() =>
     formatMoney(toCentsString(String(Math.min(DEFAULT_AMOUNT, Math.floor(Number(offer.max_amount)))))),
   );
-  // O credor que o jogador escolheu (nulo no crédito comum); sem escolha, vale a melhor oferta
+  // O credor que o jogador escolheu (nulo no crédito comum); sem escolha, vale o sugerido
   const [picked, setPicked] = useState<{ bankId: number | null }>();
+  const [held, setHeld] = useState<LenderSuggestion>();
   const [termMonths, setTermMonths] = useState(DEFAULT_TERM);
   const [touched, setTouched] = useState(false);
   const [reviewing, setReviewing] = useState(false);
@@ -73,8 +74,13 @@ export function LoanOfferCard({
   // A primeira simulação traz as ofertas; a segunda detalha a do credor escolhido
   const market = useLoanQuote(String(settledAmount), termMonths, { enabled });
   const offers = market.preview?.offers ?? [];
-  // O banco que sai da lista devolve a escolha à melhor oferta
-  const chosen = offers.find((item) => item.bank_id === picked?.bankId) ?? bestOffer(offers);
+  // O sugerido só se resolve com as ofertas do pedido que está na tela
+  const suggestion = market.isPlaceholderData ? held : suggestLender(offers, `${settledAmount}/${termMonths}`, held);
+  if (suggestion !== held) setHeld(suggestion);
+  // O banco que sai da lista devolve a escolha ao sugerido
+  const chosen =
+    offers.find((item) => item.bank_id === picked?.bankId) ??
+    offers.find((item) => item.bank_id === suggestion?.bankId);
   const selected = chosen?.bank_id ?? null;
   const detail = useLoanQuote(String(settledAmount), termMonths, {
     enabled: enabled && market.preview !== undefined,
@@ -92,7 +98,8 @@ export function LoanOfferCard({
   const refusalOf = (read: typeof market) => (read.isPlaceholderData || settledAmount !== amount ? null : read.refused);
   const refusal = refusalOf(market) ?? refusalOf(detail);
 
-  const maxAmount = Number((chosen ?? offer).max_amount);
+  // O limite é o da simulação do credor escolhido, que não depende do valor nem do prazo
+  const maxAmount = Number(quote?.bank_id === selected ? quote.max_amount : (chosen ?? offer).max_amount);
   // O excesso da simulação é o do limite de hoje
   const excess = quoteReady ? Number(quote.excess) : Math.max(amount - maxAmount, 0);
   const overLimit = excess > 0;

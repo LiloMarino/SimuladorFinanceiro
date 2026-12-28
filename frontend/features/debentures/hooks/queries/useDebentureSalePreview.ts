@@ -1,25 +1,51 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
+import { useRealtime } from "@/shared/hooks/useRealtime";
 import { useSettledValue } from "@/shared/hooks/useSettledValue";
-import { apiFetch } from "@/shared/lib/api/apiFetch";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
+import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
+import { answersRequest } from "@/shared/lib/realtime/preview-request";
 import type { DebentureSalePreview } from "@/types";
 
 /**
- * O que vender o valor digitado faz hoje: a curva, o preço do dia, o imposto e o que entra no caixa.
- * `stale` diz que a prévia na tela ainda é a do valor anterior.
+ * O que vender `amount` reais faz hoje: a curva, o preço do dia, o imposto e o que entra no caixa.
+ * `amount` nulo é vender tudo, pelo valor do dia; zero não pede prévia. `stale` diz que a prévia na
+ * tela ainda é a de outro pedido.
  */
-export function useDebentureSalePreview(id: string, amount: string) {
-  const requested = amount || "0";
-  const debouncedAmount = useSettledValue(requested, 300);
-  const query = useQuery({
-    queryKey: queryKeys.debentureSalePreview(id, debouncedAmount),
+export function useDebentureSalePreview(id: string, amount: string | null) {
+  const debouncedAmount = useSettledValue(amount, 300);
+  const { accountKey } = useActiveAccount();
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.debentureSalePreview(id, accountKey, debouncedAmount);
+  const enabled = debouncedAmount === null || Number(debouncedAmount) > 0;
+
+  useRealtime(
+    `debenture_sale_preview:${id}`,
+    (event) => {
+      if (!answersRequest(event, { account: accountKey, amount: debouncedAmount })) return;
+      const outcome = outcomeOfPreviewEvent(event);
+      void applyRealtime<PreviewOutcome<DebentureSalePreview>>(queryClient, queryKey, outcome);
+    },
+    enabled,
+  );
+
+  const { data, ...query } = useQuery({
+    queryKey,
     queryFn: ({ signal }) =>
-      apiFetch<DebentureSalePreview>(
-        `/api/debentures/${id}/sale-preview?amount=${encodeURIComponent(debouncedAmount)}`,
+      fetchPreviewOutcome<DebentureSalePreview>(
+        `/api/debentures/${id}/sale-preview${debouncedAmount === null ? "" : `?amount=${encodeURIComponent(debouncedAmount)}`}`,
         { signal, activeAccount: true },
       ),
+    enabled,
     placeholderData: keepPreviousData,
-    enabled: Number(debouncedAmount) > 0,
+    staleTime: 0,
   });
-  return { ...query, stale: query.isPlaceholderData || debouncedAmount !== requested };
+
+  return {
+    ...query,
+    preview: data?.preview ?? undefined,
+    refused: data?.refused ?? null,
+    stale: query.isPlaceholderData || debouncedAmount !== amount,
+  };
 }

@@ -17,6 +17,24 @@ export function bestOffer(offers: Offer[]): Offer | undefined {
     : [...offers].sort((a, b) => Number(b.max_amount) - Number(a.max_amount))[0];
 }
 
+/** O credor sugerido e o pedido da tela (valor e prazo) para o qual ele foi resolvido. */
+export type LenderSuggestion = { request: string; bankId: number | null };
+
+/**
+ * A sugestão fica parada enquanto o pedido é o mesmo e o credor atende; sem nenhum que atenda, fica
+ * onde está. Devolve a própria `held` quando nada muda.
+ */
+export function suggestLender(
+  offers: Offer[],
+  request: string,
+  held: LenderSuggestion | undefined,
+): LenderSuggestion | undefined {
+  const current = held?.request === request ? offers.find((offer) => offer.bank_id === held.bankId) : undefined;
+  if (current && (open(current) || !offers.some(open))) return held;
+  const best = bestOffer(offers);
+  return best ? { request, bankId: best.bank_id } : held;
+}
+
 /** O selo da oferta escolhida: a mais barata ou, com os custos iguais, a única de maior limite. */
 export function offerHighlight(offer: Offer, offers: Offer[]): "Mais barata" | "Maior limite" | null {
   if (offer.cheapest) return "Mais barata";

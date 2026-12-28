@@ -66,10 +66,10 @@ function seedStage(client: QueryClient) {
   client.setQueryData(queryKeys.economicIndicators(), STAGE_INDICATORS);
   client.setQueryData(queryKeys.fixedIncomeProjection(STAGE_FI_IDS.invest, ZERO), fakeProjection(0));
   (["early", "late"] as const).forEach((scenario) => {
-    client.setQueryData(
-      queryKeys.fixedIncomeRedemption(STAGE_FI_IDS[scenario], ZERO, STAGE_FI_TODAY[scenario]),
-      fakeRedemptionQuote(scenario, 0),
-    );
+    client.setQueryData(queryKeys.fixedIncomeRedemption(STAGE_FI_IDS[scenario], "personal", null), {
+      preview: fakeRedemptionQuote(scenario, null),
+      refused: null,
+    });
   });
 }
 

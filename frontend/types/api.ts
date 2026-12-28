@@ -145,6 +145,7 @@ export type DebentureIssuer = components["schemas"]["DebentureIssuerDTO"];
 export type DebentureQuote = components["schemas"]["DebentureQuoteDTO"];
 export type DebentureSalePreview = components["schemas"]["DebentureSalePreviewDTO"];
 export type DebentureAmountRequest = components["schemas"]["DebentureAmountRequest"];
+export type DebentureSaleRequest = components["schemas"]["DebentureSaleRequest"];
 export type StockGrade = components["schemas"]["StockGradeDTO"];
 export type SellTreasuryRequest = components["schemas"]["SellTreasuryRequest"];
 export type TreasuryCover = components["schemas"]["TreasuryCoverDTO"];

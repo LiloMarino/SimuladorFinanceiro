@@ -3,16 +3,12 @@ atraso e o que sobrevive ao fechar e abrir a partida."""
 
 from __future__ import annotations
 
-import asyncio
 import threading
 from dataclasses import dataclass, replace
 from datetime import timedelta
-from decimal import Decimal
-from types import SimpleNamespace
-from typing import Any, cast
+from decimal import ROUND_DOWN, Decimal
 
 import pytest
-from socketio import AsyncServer
 
 from backend.core import repository
 from backend.core.dto.bank import (
@@ -32,7 +28,6 @@ from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.indicators import period_rate
 from backend.core.money import CENT
 from backend.core.runtime.event_manager import EventManager
-from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import required
@@ -40,12 +35,10 @@ from backend.features.banks.book import Bank
 from backend.features.banks.day import reserved_cash
 from backend.features.banks.rules import PRODUCTS, player_loan_floor
 from backend.features.credit.credit_book import Loan
-from backend.features.realtime import ws_broker
-from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.simulation.credit_preview_kinds import LOAN_QUOTE
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
-from tests.fakes import move_cash
+from tests.fakes import connect_tab, move_cash
 from tests.test_bank_book import book, found
 from tests.test_fund_simulation import empty_match
 from tests.test_simulation_loader import started  # noqa: F401
@@ -789,24 +782,10 @@ def test_another_banks_title_at_the_ceiling_pays_above_the_floor_only_with_high_
 def test_a_change_in_the_bank_recalculates_the_open_quote(
     room, monkeypatch: pytest.MonkeyPatch
 ):
-    sent: list[tuple[str, Any]] = []
-
-    async def emit(event: str, payload: Any, to: str) -> None:
-        sent.append((event, payload))
-
-    broker = SocketBroker(cast(AsyncServer, SimpleNamespace(emit=emit)))
-    broker.bind_event_loop(cast(asyncio.AbstractEventLoop, object()))
-    monkeypatch.setattr(
-        ws_broker.asyncio,
-        "run_coroutine_threadsafe",
-        lambda coro, _loop: asyncio.run(coro),
-    )
-    monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
     monkeypatch.setattr(UserManager, "get_player", lambda _client_id: room.beto)
     bank_id = room.bank.terms.id
     event = f"loan_quote_preview:{bank_id}"
-    broker.register_client(room.beto.client_id, "tab")
-    broker.update_subscription("tab", [event])
+    sent = connect_tab(monkeypatch, room.beto.client_id, [event])
     # Quase todo o dinheiro do banco já está emprestado: o máximo de quem pede é o caixa que sobra
     put_on_the_book(room, other_grade(room), "9000", cash="-9000")
     asked = room.sim.watch_preview(
@@ -822,3 +801,7 @@ def test_a_change_in_the_bank_recalculates_the_open_quote(
     [offer] = [o for o in quote["preview"]["offers"] if o["bank_id"] == bank_id]
     [before] = [o for o in asked.offers if o.bank_id == bank_id]
     assert Decimal(offer["max_amount"]) < before.max_amount
+    # O limite da simulação é o da oferta do banco escolhido
+    assert Decimal(quote["preview"]["max_amount"]) == Decimal(
+        offer["max_amount"]
+    ).quantize(Decimal("0.01"), ROUND_DOWN)

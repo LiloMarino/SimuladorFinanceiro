@@ -20,6 +20,7 @@ from fastapi import HTTPException
 
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.player import PlayerDTO
+from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.runtime.user_manager import UserManager
 from backend.features.realtime.client_requests import ClientRequests
 from backend.features.simulation.feed_support import (
@@ -49,6 +50,14 @@ class Reads(Flag):
     # O caixa e o crédito da conta que opera (a do pedido)
     ACCOUNT_CASH = auto()
     CREDIT = auto()
+
+
+def gone_is_refusal[T](read: Callable[[], T]) -> T:
+    """O que sai da carteira com a prévia aberta é recusa de regra: o aviso leva o motivo à tela."""
+    try:
+        return read()
+    except NotFoundError as exc:
+        raise ConflictError(exc.detail) from exc
 
 
 @dataclass(frozen=True)

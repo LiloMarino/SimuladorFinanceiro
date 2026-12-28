@@ -5,7 +5,7 @@ import { queryKeys } from "@/shared/lib/queryKeys";
 import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
 import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
 import type { PayrollQuote } from "@/types";
-import { answersRequest } from "../../lib/quote-events";
+import { answersRequest } from "@/shared/lib/realtime/preview-request";
 
 /** Simulação do consignado: parcela, juro travado, margem livre depois e o máximo por prazo. */
 export function usePayrollQuote(amount: string, termMonths: number, { enabled = true }: { enabled?: boolean } = {}) {

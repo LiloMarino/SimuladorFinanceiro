@@ -155,6 +155,11 @@ class DebentureAmountRequest(BaseDTO):
     amount: Amount
 
 
+class DebentureSaleRequest(BaseDTO):
+    # O valor bruto de mercado a vender; sem ele, o título inteiro
+    amount: Amount | None = None
+
+
 class DebentureIssuanceDTO(BaseDTO):
     """A emissão gravada: o título, quem o emitiu e o volume que a sala disputa."""
 

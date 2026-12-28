@@ -81,14 +81,18 @@ class NextTaxDropDTO(BaseDTO):
 
 class FixedIncomeRedemptionQuoteDTO(BaseDTO):
     """
-    O resgate de uma posição de liquidez diária hoje, por `amount` líquido no caixa.
+    O resgate de uma posição de liquidez diária hoje, por `amount` líquido no caixa; no
+    pedido de tudo, `amount` é o `available_amount` do dia.
 
-    Os campos de valor são None quando `amount` é zero ou passa de `max_amount`,
-    o líquido de resgatar a posição inteira.
+    Os campos de valor são None quando `amount` é zero ou passa de `available_amount`.
     """
 
     amount: Decimal
+    # O líquido de resgatar a posição inteira
     max_amount: Decimal
+    # O que dá para receber hoje: menor que `max_amount` quando parte da renda fixa está
+    # bloqueada como garantia de uma operação alavancada
+    available_amount: Decimal
     position_value: Decimal
     total_applied: Decimal
     first_applied_date: date

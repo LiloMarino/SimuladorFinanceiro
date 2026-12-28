@@ -60,9 +60,9 @@ export function SellDialog({ position, currentDate, onClose }: SellDialogProps) 
   const amountText = all ? shareToField(position.market_value, 1) : partText;
   const partString = normalizeNumberString(partText);
 
-  // Vender tudo cota o valor de mercado inteiro da posição
-  const gross = all ? position.market_value : partString;
-  const { data: latestQuote } = useTreasurySaleQuote(asset.asset_uuid, gross, currentDate);
+  // Vender tudo vai sem valor, na cotação e na venda: o servidor usa o preço do dia
+  const gross = all ? null : partString;
+  const { preview: latestQuote, refused, stale } = useTreasurySaleQuote(asset.asset_uuid, gross);
   const sell = useSellTreasury(asset.asset_uuid);
   const tradeLock = useFixedIncomeLock();
   // Com uma gestora ativa a ordem sai do caixa dela
@@ -74,16 +74,22 @@ export function SellDialog({ position, currentDate, onClose }: SellDialogProps) 
   const empty = !all && partAmount <= 0;
   // Sem valor digitado não há venda a cotar: o resumo fica em branco
   const quote = empty ? undefined : latestQuote;
-  const invalid = tradeLock !== null || overMax || empty || !quote || quote.net_amount === null;
+  // O motivo do servidor vale para o pedido que está na tela
+  const refusal = stale || empty ? null : refused;
+  const invalid = tradeLock !== null || overMax || empty || stale || !quote || quote.net_amount === null;
   // O motivo do botão apagado: o que falta para vender
-  const blockedReason = empty ? "Digite quanto quer vender." : overMax ? `Você tem ${displayMoney(max)} nele.` : null;
+  const blockedReason = empty
+    ? "Digite quanto quer vender."
+    : overMax
+      ? `Você tem ${displayMoney(max)} nele.`
+      : refusal;
   const canSubmit = !invalid && !sell.isPending;
 
   const net = quote?.net_amount;
 
   const submit = () =>
     sell.mutate(
-      { gross: all ? null : partString },
+      { gross },
       {
         onSuccess: () => {
           toast.success(`${asset.name} vendido`);
@@ -119,7 +125,7 @@ export function SellDialog({ position, currentDate, onClose }: SellDialogProps) 
               if (canSubmit) submit();
             }}
           >
-            <Field data-invalid={overMax}>
+            <Field data-invalid={overMax || refusal !== null}>
               <FieldLabel htmlFor="treasury-sell-amount">Quanto vender</FieldLabel>
               <Input
                 id="treasury-sell-amount"
@@ -147,7 +153,7 @@ export function SellDialog({ position, currentDate, onClose }: SellDialogProps) 
                 limitLabel="posição"
                 fixed={[1000, 5000, 10000]}
                 disabled={tradeLock !== null}
-                error={overMax && `Você tem ${displayMoney(max)} nele.`}
+                error={overMax ? `Você tem ${displayMoney(max)} nele.` : refusal}
                 note={!all && quote?.remaining != null && ` Fica ${displayMoney(quote.remaining)}.`}
               />
             </Field>

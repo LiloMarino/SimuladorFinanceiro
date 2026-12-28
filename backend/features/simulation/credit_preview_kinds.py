@@ -13,7 +13,6 @@ from backend.core.dto.credit import (
     PrepaymentPreviewDTO,
 )
 from backend.core.dto.player import PlayerDTO
-from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.features.realtime.schemas import (
     LoanQuotePreviewEventDTO,
     PayrollQuotePreviewEventDTO,
@@ -23,6 +22,7 @@ from backend.features.simulation.preview_feed import (
     PreviewKind,
     PreviewRequest,
     Reads,
+    gone_is_refusal,
 )
 
 if TYPE_CHECKING:
@@ -36,11 +36,9 @@ def _prepayment(
     sim: Simulation, player: PlayerDTO, request: PreviewRequest
 ) -> PrepaymentPreviewDTO:
     acting = sim.acting_client(player.client_id, request.account)
-    try:
-        return sim.preview_prepayment(player, acting, *request.params)
-    except NotFoundError as exc:
-        # O empréstimo quitado com a prévia aberta é recusa: o aviso leva o motivo à tela
-        raise ConflictError(exc.detail) from exc
+    return gone_is_refusal(
+        lambda: sim.preview_prepayment(player, acting, *request.params)
+    )
 
 
 # A oferta de cada banco lê o caixa, a taxa e a abertura dele, e a gestora lê as cotas dela

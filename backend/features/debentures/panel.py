@@ -139,22 +139,22 @@ def build_quote(
 
 def build_sale_preview(
     position: FixedIncomePosition,
-    amount: Decimal,
+    amount: Decimal | None,
     today: date,
     quotes: FixedIncomeQuotes,
     policy: TaxPolicy,
 ) -> DebentureSalePreviewDTO:
-    """A venda de `amount` bruto hoje: quanto essa parte vale na curva, o preço do dia, o
-    que os impostos levam e o que chega ao caixa."""
+    """A venda de `amount` bruto hoje, ou do título inteiro sem ele: quanto essa parte vale
+    na curva, o preço do dia, o que os impostos levam e o que chega ao caixa."""
     market = position.market_value(today, quotes)
-    if amount - market >= CENT:
+    if amount is not None and amount - market >= CENT:
         raise UnprocessableEntityError(
             f"Você pode vender até {format_money(market)} hoje."
         )
     sale = position.sell_breakdown(today, amount, quotes, policy)
     gross = _cents(sale.gross)
     return DebentureSalePreviewDTO(
-        amount=amount,
+        amount=_cents(market) if amount is None else amount,
         curve_value=_cents(sale.gross / market * position.current_value),
         market_value=gross,
         income_tax=gross - sale.net,

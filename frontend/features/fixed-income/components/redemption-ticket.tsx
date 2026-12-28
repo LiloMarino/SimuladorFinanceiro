@@ -16,6 +16,7 @@ import { DisabledHint } from "@/shared/components/disabled-hint";
 import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
 import { cn, normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
+import { shareToField } from "@/shared/lib/utils/money-field";
 import {
   displayDate,
   displayDollars,
@@ -108,32 +109,47 @@ type RedemptionFormProps = Omit<RedemptionTicketProps, "position" | "onInvest"> 
 
 function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, redeem, onDone }: RedemptionFormProps) {
   const formId = useId();
-  const [amountText, setAmountText] = useState(formatMoney("0"));
+  // `all` marca o resgate de tudo: o campo mostra o que dá para receber no dia e o envio vai sem valor
+  const [all, setAll] = useState(false);
+  const [partText, setPartText] = useState(formatMoney("0"));
   const [touched, setTouched] = useState(false);
-  const amount = Number(normalizeNumberString(amountText)) || 0;
+  const partString = normalizeNumberString(partText);
+  const partAmount = Number(partString) || 0;
+  const zero = !all && partAmount <= 0;
+  // Tudo e campo vazio vão sem valor: o servidor responde com o que dá para receber no dia
+  const requested = all || zero ? null : partString;
   const {
-    data: quote,
+    preview: quote,
+    refused,
+    stale,
     error,
     isLoading,
     refetch,
-  } = useFixedIncomeRedemption(assetId, normalizeNumberString(amountText), today, true);
+  } = useFixedIncomeRedemption(assetId, requested, true);
   // Com o automático ligado a boleta fica só para leitura
   const tradeLock = useFixedIncomeLock();
   const locked = tradeLock !== null;
   // Com uma gestora ativa a ordem sai do caixa dela
   const { fund } = useActiveAccount();
 
-  const max = quote ? Number(quote.max_amount) : 0;
-  const zero = amount <= 0;
-  const over = quote !== undefined && amount > max;
+  const max = quote ? Number(quote.available_amount) : 0;
+  // Parte da renda fixa presa como garantia deixa o teto do dia abaixo do valor da posição
+  const blocked = quote !== undefined && max < Number(quote.max_amount);
+  const nothingFree = blocked && max === 0;
+  const limit = `Dá pra receber até ${displayMoney(max)} hoje`;
+  const blockedLimit = `${limit}: o resto está bloqueado como garantia de uma operação alavancada.`;
+  const amountText = all && quote ? shareToField(quote.available_amount, 1) : partText;
+  const over = !all && quote !== undefined && partAmount > max;
   const invalid = touched && (zero || over);
   // Só vale a cotação do valor que está na tela; a anterior fica de pé até a nova chegar
-  const current = quote && !zero && !over && Number(quote.amount) === amount ? quote : undefined;
+  const current = quote && !stale && !zero && !over && quote.net_amount !== null ? quote : undefined;
+  // O motivo do servidor vale para o pedido que está na tela
+  const refusal = stale ? null : refused;
 
   const submit = () => {
     if (!current) return;
     redeem.mutate(
-      { amount: normalizeNumberString(amountText) },
+      { amount: requested },
       {
         // Resposta com mensagem é o banco que quebrou sem pagar: nada entrou no caixa
         onSuccess: ({ message }) => {
@@ -190,13 +206,19 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
 
   const canSubmit = !locked && !!current && !redeem.isPending;
   // O motivo do botão apagado: o que falta para resgatar
-  const blockedReason = zero
-    ? "Digite quanto quer receber."
-    : over
-      ? `Dá pra receber até ${displayMoney(max)} hoje.`
-      : error && !quote
-        ? "Não deu para calcular o resgate."
-        : "Calculando o resgate…";
+  const blockedReason =
+    refusal ??
+    (nothingFree
+      ? blockedLimit
+      : zero
+        ? "Digite quanto quer receber."
+        : over
+          ? blocked
+            ? blockedLimit
+            : `${limit}.`
+          : error && !quote
+            ? "Não deu para calcular o resgate."
+            : "Calculando o resgate…");
 
   return (
     <>
@@ -224,7 +246,8 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
               aria-invalid={invalid}
               onChange={(e) => {
                 setTouched(true);
-                setAmountText(formatMoney(e.target.value));
+                setAll(false);
+                setPartText(formatMoney(e.target.value));
               }}
             />
             {/* Atalhos: o máximo é o que dá para receber hoje, já descontado o IR */}
@@ -232,20 +255,26 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
               kind="fixed-income-redeem"
               defaultMode="money"
               value={amountText}
-              onChange={(text) => {
+              onChange={(text, meta) => {
                 setTouched(true);
-                setAmountText(text);
+                setAll(meta.max);
+                setPartText(text);
               }}
               max={quote ? max : undefined}
               baseLabel="do que dá para receber já sem IR"
-              limitLabel="que dá para receber sem IR"
+              limitLabel={blocked ? "que está livre da garantia" : "que dá para receber sem IR"}
               fixed={[1000, 5000, 10000]}
               disabled={locked}
               error={
-                invalid &&
-                (zero
-                  ? "Digite quanto quer receber."
-                  : `Dá pra receber até ${displayMoney(max)} hoje, já descontado o IR. Use “Tudo” pra resgatar tudo.`)
+                refusal ??
+                (nothingFree
+                  ? blockedLimit
+                  : invalid &&
+                    (zero
+                      ? "Digite quanto quer receber."
+                      : blocked
+                        ? blockedLimit
+                        : `${limit}, já descontado o IR. Use “Tudo” pra resgatar tudo.`))
               }
             />
           </Field>

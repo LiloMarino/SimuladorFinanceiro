@@ -5,7 +5,7 @@ import { queryKeys } from "@/shared/lib/queryKeys";
 import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
 import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
 import type { LoanQuote } from "@/types";
-import { answersRequest } from "../../lib/quote-events";
+import { answersRequest } from "@/shared/lib/realtime/preview-request";
 
 /**
  * Simulação do empréstimo: parcela, juro, cronograma, a nota projetada e a oferta de cada banco da sala.

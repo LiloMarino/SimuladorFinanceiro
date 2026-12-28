@@ -96,8 +96,9 @@ class TreasuryPositionDTO(BaseDTO):
 
 class TreasurySaleQuoteDTO(BaseDTO):
     """
-    A venda de `amount` bruto do título hoje, a mercado. Os campos de valor são None quando
-    `amount` é zero ou passa de `max_amount`, o valor de mercado da posição inteira.
+    A venda de `amount` bruto do título hoje, a mercado; na venda de tudo, `amount` é o valor de
+    mercado do dia. Os campos de valor são None quando `amount` é zero ou passa de `max_amount`,
+    o valor de mercado da posição inteira.
     """
 
     amount: Decimal

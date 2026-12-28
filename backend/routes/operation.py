@@ -46,6 +46,11 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.money import round_cents, to_decimal
 from backend.core.runtime.user_manager import UserManager
+from backend.features.simulation.fixed_income_preview_kinds import (
+    REDEMPTION_QUOTE,
+    TREASURY_SALE,
+    redemption_subject,
+)
 from backend.features.technical_analysis.assistance import ensure_chart_hints
 from backend.features.technical_analysis.patterns import build_candle_patterns
 from backend.features.technical_analysis.summary import price_frame
@@ -109,8 +114,9 @@ class CancelOrderRequest(BaseModel):
 
 
 class RedeemFixedIncomeRequest(BaseModel):
-    # Quanto o jogador quer receber no caixa, líquido de IOF e IR
-    amount: Decimal = Field(..., gt=0)
+    # Quanto o jogador quer receber no caixa, líquido de IOF e IR; sem ele, tudo o que dá
+    # para receber hoje
+    amount: Decimal | None = Field(default=None, gt=0)
 
 
 class BuyFixedIncomeRequest(BaseModel):
@@ -625,21 +631,28 @@ def buy_fixed_income(
     tags=[ApiTag.FIXED_INCOME],
     response_model=FixedIncomeRedemptionQuoteDTO,
     summary="Cotar resgate de renda fixa",
-    description="Cota o resgate hoje de um título de liquidez diária: o bruto que sai do título, o IOF, o IR e o líquido que chega ao caixa.",
+    description="Cota o resgate hoje de um título de liquidez diária: o bruto que sai do título, o IOF, o IR e o líquido que chega ao caixa, para o valor pedido ou para tudo o que dá para receber.",
 )
 def get_fixed_income_redemption(
     simulation: ActiveSimulation,
-    client_id: ActingClient,
+    player: CurrentPlayer,
+    account: AccountId,
     asset_uuid: str,
-    amount: Annotated[Decimal, Query(ge=0)] = Decimal(0),
+    amount: Annotated[
+        Decimal | None,
+        Query(gt=0, description="Sem ele, tudo o que dá para receber hoje"),
+    ] = None,
 ):
     """
     Cota o resgate de uma posição de liquidez diária.
     """
-    fixed = simulation.get_fixed_asset(client_id, asset_uuid)
-    if not fixed:
-        raise NotFoundError("Ativo de renda fixa não encontrado")
-    return simulation.quote_fixed_redemption(client_id, fixed, amount)
+    return simulation.watch_preview(
+        REDEMPTION_QUOTE,
+        player,
+        redemption_subject(asset_uuid, amount),
+        (asset_uuid, amount),
+        account,
+    )
 
 
 @operation_router.post(
@@ -647,7 +660,7 @@ def get_fixed_income_redemption(
     tags=[ApiTag.FIXED_INCOME],
     response_model=FixedIncomeRedemptionDTO,
     summary="Resgatar ativo de renda fixa",
-    description="Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.",
+    description="Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa, ou, sem valor, tudo o que dá para receber hoje. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.",
 )
 def redeem_fixed_income(
     simulation: ActiveSimulation,
@@ -712,18 +725,23 @@ def get_treasury_positions(simulation: ActiveSimulation, client_id: ActingClient
     tags=[ApiTag.TREASURY],
     response_model=TreasurySaleQuoteDTO,
     summary="Cotar a venda de um título do Tesouro",
-    description="Cota a venda hoje, a mercado, de um valor bruto do título: IOF, IR, o líquido que chega ao caixa e a comparação com esperar até o vencimento.",
+    description="Cota a venda hoje, a mercado, de um valor bruto do título ou dele inteiro: IOF, IR, o líquido que chega ao caixa e a comparação com esperar até o vencimento.",
 )
 def get_treasury_sale_quote(
     simulation: ActiveSimulation,
-    client_id: ActingClient,
+    player: CurrentPlayer,
+    account: AccountId,
     asset_uuid: UUID,
-    gross: Annotated[Decimal, Query(ge=0)] = Decimal(0),
+    gross: Annotated[
+        Decimal | None, Query(ge=0, description="Sem ele, o título inteiro")
+    ] = None,
 ):
     """
     Cota a venda de um título do Tesouro.
     """
-    return simulation.quote_treasury_sale(client_id, asset_uuid, gross)
+    return simulation.watch_preview(
+        TREASURY_SALE, player, str(asset_uuid), (asset_uuid, gross), account
+    )
 
 
 @operation_router.post(

@@ -2,27 +2,21 @@
 
 from __future__ import annotations
 
-import asyncio
-from decimal import Decimal
-from types import SimpleNamespace
-from typing import Any, cast
+from decimal import ROUND_DOWN, Decimal
 from uuid import UUID
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from socketio import AsyncServer
 
 from backend.core import repository
 from backend.core.enum import CreditEventType
 from backend.core.runtime.event_manager import EventManager
-from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
-from backend.features.realtime import ws_broker
 from backend.features.realtime.schemas import CreditInstallmentPaidEventDTO
-from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.simulation import feed_support
 from backend.routes.credit import credit_router
+from tests.fakes import connect_tab
 from tests.test_paused_trading import paused_match  # noqa: F401
 from tests.test_simulation_loader import in_match
 
@@ -184,20 +178,6 @@ def test_the_open_quote_follows_the_day_and_the_paid_off_prepayment_is_refused(
 ):
     sim, users, _ = paused_match
     user = users[0]
-    sent: list[tuple[str, Any]] = []
-
-    async def emit(event: str, payload: Any, to: str) -> None:
-        sent.append((event, payload))
-
-    broker = SocketBroker(cast(AsyncServer, SimpleNamespace(emit=emit)))
-    broker.bind_event_loop(cast(asyncio.AbstractEventLoop, object()))
-    monkeypatch.setattr(
-        ws_broker.asyncio,
-        "run_coroutine_threadsafe",
-        lambda coro, _loop: asyncio.run(coro),
-    )
-    monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
-    broker.register_client(user.client_id, "tab")
     app = FastAPI()
     app.include_router(credit_router)
 
@@ -205,13 +185,20 @@ def test_the_open_quote_follows_the_day_and_the_paid_off_prepayment_is_refused(
         http.cookies.set("client_id", str(user.client_id))
         sim.contract_loan(in_match(user), user.client_id, Decimal(5000), 24)
         loan_id = http.get("/api/credit").json()["loans"][0]["id"]
-        broker.update_subscription(
-            "tab", ["loan_quote_preview:common", f"prepayment_preview:{loan_id}"]
+        sent = connect_tab(
+            monkeypatch,
+            user.client_id,
+            ["loan_quote_preview:common", f"prepayment_preview:{loan_id}"],
         )
         asked = http.get(
             "/api/credit/quote", params={"amount": 1000, "term_months": 12}
         )
         assert asked.status_code == 200, asked.text
+        # A simulação traz o limite que a recusa usa: o da oferta que ela calculou
+        offer = http.get("/api/credit").json()["offer"]
+        assert Decimal(asked.json()["max_amount"]) == Decimal(
+            offer["max_amount"]
+        ).quantize(Decimal("0.01"), ROUND_DOWN)
         prepayment = http.get(
             f"/api/credit/loans/{loan_id}/prepayment", params={"amount": 100}
         )

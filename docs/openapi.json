@@ -1188,7 +1188,7 @@
           "Renda fixa"
         ],
         "summary": "Cotar resgate de renda fixa",
-        "description": "Cota o resgate hoje de um título de liquidez diária: o bruto que sai do título, o IOF, o IR e o líquido que chega ao caixa.",
+        "description": "Cota o resgate hoje de um título de liquidez diária: o bruto que sai do título, o IOF, o IR e o líquido que chega ao caixa, para o valor pedido ou para tudo o que dá para receber.",
         "operationId": "get_fixed_income_redemption_api_fixed_income__asset_uuid__redemption_get",
         "security": [
           {
@@ -1213,15 +1213,19 @@
               "anyOf": [
                 {
                   "type": "number",
-                  "minimum": 0.0
+                  "exclusiveMinimum": 0.0
                 },
                 {
                   "type": "string"
+                },
+                {
+                  "type": "null"
                 }
               ],
-              "default": "0",
+              "description": "Sem ele, tudo o que dá para receber hoje",
               "title": "Amount"
-            }
+            },
+            "description": "Sem ele, tudo o que dá para receber hoje"
           },
           {
             "name": "x-account",
@@ -1282,7 +1286,7 @@
           "Renda fixa"
         ],
         "summary": "Resgatar ativo de renda fixa",
-        "description": "Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.",
+        "description": "Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa, ou, sem valor, tudo o que dá para receber hoje. Quando o banco emissor não tem caixa para pagar, ele quebra no pedido e a resposta explica.",
         "operationId": "redeem_fixed_income_api_fixed_income__asset_uuid__redeem_post",
         "security": [
           {
@@ -1527,7 +1531,7 @@
           "Tesouro"
         ],
         "summary": "Cotar a venda de um título do Tesouro",
-        "description": "Cota a venda hoje, a mercado, de um valor bruto do título: IOF, IR, o líquido que chega ao caixa e a comparação com esperar até o vencimento.",
+        "description": "Cota a venda hoje, a mercado, de um valor bruto do título ou dele inteiro: IOF, IR, o líquido que chega ao caixa e a comparação com esperar até o vencimento.",
         "operationId": "get_treasury_sale_quote_api_treasury__asset_uuid__quote_get",
         "security": [
           {
@@ -1557,11 +1561,15 @@
                 },
                 {
                   "type": "string"
+                },
+                {
+                  "type": "null"
                 }
               ],
-              "default": "0",
+              "description": "Sem ele, o título inteiro",
               "title": "Gross"
-            }
+            },
+            "description": "Sem ele, o título inteiro"
           },
           {
             "name": "x-account",
@@ -17198,7 +17206,7 @@
           "Debêntures"
         ],
         "summary": "Prever a venda de uma debênture",
-        "description": "O valor na curva, o preço do dia pela taxa que a nota de hoje paga, o imposto e o que entra no caixa. Não altera nada.",
+        "description": "Para um valor ou para o título inteiro: o valor na curva, o preço do dia pela taxa que a nota de hoje paga, o imposto e o que entra no caixa. Não altera nada.",
         "operationId": "preview_debenture_sale_api_debentures__asset_uuid__sale_preview_get",
         "security": [
           {
@@ -17221,7 +17229,7 @@
           {
             "name": "amount",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "anyOf": [
                 {
@@ -17230,12 +17238,15 @@
                 },
                 {
                   "type": "string"
+                },
+                {
+                  "type": "null"
                 }
               ],
-              "description": "Valor em reais",
+              "description": "Sem ele, o título inteiro",
               "title": "Amount"
             },
-            "description": "Valor em reais"
+            "description": "Sem ele, o título inteiro"
           },
           {
             "name": "x-account",
@@ -17296,7 +17307,7 @@
           "Debêntures"
         ],
         "summary": "Vender uma debênture antes do vencimento",
-        "description": "Vende ao preço do dia, já sem o imposto de renda.",
+        "description": "Vende ao preço do dia, já sem o imposto de renda, um valor ou, sem ele, o título inteiro.",
         "operationId": "sell_debenture_api_debentures__asset_uuid__sell_post",
         "security": [
           {
@@ -17340,7 +17351,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DebentureAmountRequest"
+                "$ref": "#/components/schemas/DebentureSaleRequest"
               }
             }
           }
@@ -36098,6 +36109,85 @@
         "title": "DebentureSalePreviewDTO",
         "description": "O que vender hoje faz: a curva, o preço do dia e o imposto."
       },
+      "DebentureSalePreviewEventDTO": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DebentureSalePreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "account",
+          "preview",
+          "refused"
+        ],
+        "title": "DebentureSalePreviewEventDTO",
+        "description": "A prévia de venda de debênture recalculada para o último pedido de quem a tem aberta, só para ele."
+      },
+      "DebentureSaleRequest": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DebentureSaleRequest"
+      },
       "DebentureUpdateEventDTO": {
         "properties": {
           "market": {
@@ -39102,6 +39192,10 @@
             "type": "string",
             "title": "Max Amount"
           },
+          "available_amount": {
+            "type": "string",
+            "title": "Available Amount"
+          },
           "position_value": {
             "type": "string",
             "title": "Position Value"
@@ -39240,6 +39334,7 @@
         "required": [
           "amount",
           "max_amount",
+          "available_amount",
           "position_value",
           "total_applied",
           "first_applied_date",
@@ -39259,7 +39354,7 @@
           "iof_free_date"
         ],
         "title": "FixedIncomeRedemptionQuoteDTO",
-        "description": "O resgate de uma posição de liquidez diária hoje, por `amount` líquido no caixa.\n\nOs campos de valor são None quando `amount` é zero ou passa de `max_amount`,\no líquido de resgatar a posição inteira."
+        "description": "O resgate de uma posição de liquidez diária hoje, por `amount` líquido no caixa; no\npedido de tudo, `amount` é o `available_amount` do dia.\n\nOs campos de valor são None quando `amount` é zero ou passa de `available_amount`."
       },
       "FixedIncomeType": {
         "type": "string",
@@ -51006,6 +51101,10 @@
             "type": "string",
             "title": "Current Debt"
           },
+          "max_amount": {
+            "type": "string",
+            "title": "Max Amount"
+          },
           "excess": {
             "type": "string",
             "title": "Excess"
@@ -51105,6 +51204,7 @@
           "projected_grade",
           "projected_points",
           "current_debt",
+          "max_amount",
           "excess",
           "cash_after",
           "first_month_interest_per_quota",
@@ -61162,6 +61262,15 @@
           "loan_quote_preview": {
             "$ref": "#/components/schemas/LoanQuotePreviewEventDTO"
           },
+          "redemption_quote_preview": {
+            "$ref": "#/components/schemas/RedemptionQuotePreviewEventDTO"
+          },
+          "treasury_sale_preview": {
+            "$ref": "#/components/schemas/TreasurySalePreviewEventDTO"
+          },
+          "debenture_sale_preview": {
+            "$ref": "#/components/schemas/DebentureSalePreviewEventDTO"
+          },
           "payroll_quote_preview": {
             "$ref": "#/components/schemas/PayrollQuotePreviewEventDTO"
           },
@@ -61524,6 +61633,9 @@
           "bank_update",
           "bank_shares_update",
           "loan_quote_preview",
+          "redemption_quote_preview",
+          "treasury_sale_preview",
+          "debenture_sale_preview",
           "payroll_quote_preview",
           "prepayment_preview",
           "bank_offer_preview",
@@ -61666,16 +61778,73 @@
               },
               {
                 "type": "string"
+              },
+              {
+                "type": "null"
               }
             ],
             "title": "Amount"
           }
         },
         "type": "object",
-        "required": [
-          "amount"
-        ],
         "title": "RedeemFixedIncomeRequest"
+      },
+      "RedemptionQuotePreviewEventDTO": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FixedIncomeRedemptionQuoteDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "account",
+          "preview",
+          "refused"
+        ],
+        "title": "RedemptionQuotePreviewEventDTO",
+        "description": "A cotação de resgate recalculada para o último pedido de quem a tem aberta, só para ele."
       },
       "Region": {
         "type": "string",
@@ -71405,6 +71574,63 @@
         "title": "TreasuryPositionsUpdateEventDTO",
         "description": "Os títulos do Tesouro de uma conta do jogador, marcados no preço do dia."
       },
+      "TreasurySalePreviewEventDTO": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TreasurySaleQuoteDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "account",
+          "preview",
+          "refused"
+        ],
+        "title": "TreasurySalePreviewEventDTO",
+        "description": "A cotação de venda do Tesouro recalculada para o último pedido de quem a tem aberta, só para ele."
+      },
       "TreasurySaleQuoteDTO": {
         "properties": {
           "amount": {
@@ -71602,7 +71828,7 @@
           "maturity_net_amount"
         ],
         "title": "TreasurySaleQuoteDTO",
-        "description": "A venda de `amount` bruto do título hoje, a mercado. Os campos de valor são None quando\n`amount` é zero ou passa de `max_amount`, o valor de mercado da posição inteira."
+        "description": "A venda de `amount` bruto do título hoje, a mercado; na venda de tudo, `amount` é o valor de\nmercado do dia. Os campos de valor são None quando `amount` é zero ou passa de `max_amount`,\no valor de mercado da posição inteira."
       },
       "TreasuryThermometerDTO": {
         "properties": {

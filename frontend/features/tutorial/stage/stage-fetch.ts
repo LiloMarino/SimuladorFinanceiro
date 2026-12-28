@@ -62,10 +62,11 @@ async function answerFixedIncome(action: string, assetId: string, url: URL): Pro
   const scenario = scenarioOfAssetId(assetId);
   if (!scenario) return null;
   await wait(LATENCY_MS);
-  const amount = Number(url.searchParams.get("amount") ?? 0);
-  if (action === "projection") return json(fakeProjection(amount));
+  const amount = url.searchParams.get("amount");
+  if (action === "projection") return json(fakeProjection(Number(amount ?? 0)));
   if (action === "redeem") return json({});
-  return scenario === "invest" ? null : json(fakeRedemptionQuote(scenario, amount));
+  // Sem valor, o resgate é de tudo
+  return scenario === "invest" ? null : json(fakeRedemptionQuote(scenario, amount === null ? null : Number(amount)));
 }
 
 /**

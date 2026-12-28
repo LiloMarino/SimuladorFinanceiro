@@ -112,7 +112,7 @@ def test_the_purchase_pays_the_bank_and_the_redemption_leaves_it(room):
         sim.next_tick()
     assert_the_equity_closes(sim, bank, 10000)
     bank_cash, beto_cash = cash(sim, bank.account.client_id), cash(sim, beto.client_id)
-    quote = sim.quote_fixed_redemption(beto.client_id, asset, Decimal(0))
+    quote = sim.quote_fixed_redemption(beto.client_id, asset, None)
     full = sim.quote_fixed_redemption(beto.client_id, asset, quote.max_amount)
 
     sim.redeem_fixed_income(beto.client_id, asset, quote.max_amount)

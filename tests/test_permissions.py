@@ -21,6 +21,7 @@ from backend import config
 from backend.core import repository
 from backend.core.dto.user import UserDTO
 from backend.core.enum import Permission, Role
+from backend.core.metrics import metrics
 from backend.core.permissions import ROLE_PERMISSIONS
 from backend.core.runtime.user_manager import BotConfig, UserManager
 from backend.features.simulation.simulation_loop import simulation_controller
@@ -190,6 +191,8 @@ def test_a_role_is_refused_on_every_route_it_lacks(
 ):
     monkeypatch.setattr(UserManager, "_roles", {7: role})
     monkeypatch.setattr(config.toml.debug, "enabled", True)
+    # Montar o app com o debug ligado liga a coleta de desempenho do processo inteiro
+    monkeypatch.setattr(metrics, "enabled", metrics.enabled)
     app = create_api()
     ask_as(app, "Bia", 7)
     http = TestClient(app, client=LOCAL)

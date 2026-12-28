@@ -144,14 +144,14 @@ function nextTaxDrop(daysHeld: number): FixedIncomeRedemptionQuote["next_tax_dro
 
 /**
  * A cotação do resgate no mesmo cálculo do servidor: o IOF incide no rendimento, o IR no que sobra, e o
- * valor pedido é o que cai no caixa. Pedir o máximo resgata o título inteiro.
+ * valor pedido é o que cai no caixa. Pedir o máximo, ou nenhum valor, resgata o título inteiro.
  */
-export function fakeRedemptionQuote(scenario: "early" | "late", amount: number): FixedIncomeRedemptionQuote {
+export function fakeRedemptionQuote(scenario: "early" | "late", amount: number | null): FixedIncomeRedemptionQuote {
   return redemptionQuoteOn(STAGE_FI_TODAY[scenario], amount);
 }
 
 /** A mesma cotação do resgate para qualquer data de hoje (ISO) depois da compra. */
-function redemptionQuoteOn(today: string, amount: number): FixedIncomeRedemptionQuote {
+function redemptionQuoteOn(today: string, requested: number | null): FixedIncomeRedemptionQuote {
   const value = stagePositionValue(today);
   const daysHeld = daysBetween(STAGE_FI_PURCHASE_DATE, today);
   const iofRate = iofRateAt(daysHeld);
@@ -165,9 +165,12 @@ function redemptionQuoteOn(today: string, amount: number): FixedIncomeRedemption
   const fullIr = roundCents((fullYield - fullIof) * irRate);
   const maxAmount = roundCents(fullGross - fullIof - fullIr);
 
+  // O palco não tem garantia bloqueada: o que dá para receber é o título inteiro
+  const amount = requested ?? maxAmount;
   const base = {
     amount: money(amount),
     max_amount: money(maxAmount),
+    available_amount: money(maxAmount),
     position_value: money(fullGross),
     total_applied: money(STAGE_FI_APPLIED),
     first_applied_date: STAGE_FI_PURCHASE_DATE,
@@ -244,8 +247,7 @@ export const stageBusinessDays = (days: number) => businessDaysBetween(STAGE_FI_
 /** O resgate de tudo `days` dias corridos depois da compra, em números: o que o relógio do título mostra. */
 export function stageClockAt(days: number) {
   const date = stageDateAt(days);
-  const max = Number(redemptionQuoteOn(date, 0).max_amount);
-  const quote = redemptionQuoteOn(date, max);
+  const quote = redemptionQuoteOn(date, null);
   const yieldAmount = Number(quote.yield_amount);
   const iof = Number(quote.iof);
   const incomeTax = Number(quote.income_tax);

@@ -69,23 +69,24 @@ export const queryKeys = {
   fixedIncomeList: () => ["fixed-income", "list"] as const,
   fixedIncomeAsset: (id: string) => ["fixed-income", id] as const,
   fixedIncomeProjection: (id: string, amount: string) => ["fixed-income", id, "projection", amount] as const,
-  fixedIncomeRedemption: (id: string, amount: string, currentDate: string) =>
-    ["fixed-income", id, "redemption", amount, currentDate] as const,
+  fixedIncomeRedemption: (id: string, account: AccountKey, amount: string | null) =>
+    ["fixed-income", id, "redemption", account, amount] as const,
   fundAccounts: () => ["funds", "accounts"] as const,
   treasury: () => ["treasury"] as const,
   treasuryCatalog: () => ["treasury", "catalog"] as const,
   treasuryHistory: () => ["treasury", "history"] as const,
   treasuryPositions: () => ["treasury", "positions"] as const,
-  treasurySaleQuote: (id: string, gross: string, currentDate: string) =>
-    ["treasury", "quote", id, gross, currentDate] as const,
+  // `gross` nulo é vender tudo
+  treasurySaleQuote: (id: string, account: AccountKey, gross: string | null) =>
+    ["treasury", "quote", id, account, gross] as const,
   treasuryCover: () => ["treasury", "cover"] as const,
   // Debaixo de "fixed-income": a troca de conta renova a carteira de debêntures junto com a renda fixa
   debentures: () => ["fixed-income", "debentures"] as const,
   debentureMarket: (account: AccountKey) => ["fixed-income", "debentures", "market", account] as const,
   debentureProjection: (id: string, amount: string) =>
     ["fixed-income", "debentures", id, "projection", amount] as const,
-  debentureSalePreview: (id: string, amount: string) =>
-    ["fixed-income", "debentures", id, "sale-preview", amount] as const,
+  debentureSalePreview: (id: string, account: AccountKey, amount: string | null) =>
+    ["fixed-income", "debentures", id, "sale-preview", account, amount] as const,
   stockGrade: (ticker: string) => ["stock-grade", ticker] as const,
   variableIncomeList: () => ["variable-income", "list"] as const,
   variableIncomeStock: (ticker: string) => ["variable-income", ticker] as const,

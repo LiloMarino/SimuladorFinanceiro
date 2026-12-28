@@ -32,12 +32,12 @@ export const INVEST_TEXT = "500000";
 
 /** Os dígitos do resgate de tudo em cada momento: o campo recebe o líquido que o título devolve. */
 export const REDEEM_TEXT = {
-  early: fakeRedemptionQuote("early", 0).max_amount.replace(".", ""),
-  late: fakeRedemptionQuote("late", 0).max_amount.replace(".", ""),
+  early: fakeRedemptionQuote("early", null).max_amount.replace(".", ""),
+  late: fakeRedemptionQuote("late", null).max_amount.replace(".", ""),
 };
 export const CASHOUT_FINDER = lastButtonStartingWith("Resgatar tudo");
 
-const LATE_QUOTE = fakeRedemptionQuote("late", Number(fakeRedemptionQuote("late", 0).max_amount));
+const LATE_QUOTE = fakeRedemptionQuote("late", null);
 
 /** A fala de cada peça da conta do resgate, na ordem em que ela se faz. */
 export const CAPTIONS: Record<number, string> = {

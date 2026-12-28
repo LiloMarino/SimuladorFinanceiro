@@ -20,6 +20,7 @@ from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.simulation import (
     bank_preview_kinds,
     credit_preview_kinds,
+    fixed_income_preview_kinds,
     fund_preview_kinds,
 )
 from backend.features.simulation.bank_preview_kinds import (
@@ -32,6 +33,12 @@ from backend.features.simulation.credit_preview_kinds import (
     LOAN_QUOTE,
     PAYROLL_QUOTE,
     PREPAYMENT,
+)
+from backend.features.simulation.fixed_income_preview_kinds import (
+    DEBENTURE_SALE,
+    REDEMPTION_QUOTE,
+    TREASURY_SALE,
+    redemption_subject,
 )
 from backend.features.simulation.fund_preview_kinds import (
     AUDIENCES,
@@ -47,6 +54,8 @@ from backend.features.simulation.preview_feed import PreviewFeed
 FUND = 7
 BANK = 7
 LOAN = uuid4()
+TITLE = uuid4()
+DEBENTURE = uuid4()
 
 EVENT_DTOS = {
     fund_preview_kinds: (
@@ -67,6 +76,11 @@ EVENT_DTOS = {
         "LoanQuotePreviewEventDTO",
         "PayrollQuotePreviewEventDTO",
         "PrepaymentPreviewEventDTO",
+    ),
+    fixed_income_preview_kinds: (
+        "RedemptionQuotePreviewEventDTO",
+        "TreasurySalePreviewEventDTO",
+        "DebentureSalePreviewEventDTO",
     ),
 }
 
@@ -159,6 +173,21 @@ class FakeSimulation:
     def preview_prepayment(self, user: Any, acting: Any, *params: Any) -> Any:
         return self._answer(user, acting, *params)
 
+    def _answer_account(self, acting: Any, *params: Any) -> Any:
+        return self._answer(SimpleNamespace(client_id=acting), *params)
+
+    def get_fixed_asset(self, _acting: Any, asset_uuid: str) -> Any:
+        return asset_uuid
+
+    def quote_fixed_redemption(self, acting: Any, *params: Any) -> Any:
+        return self._answer_account(acting, *params)
+
+    def quote_treasury_sale(self, acting: Any, *params: Any) -> Any:
+        return self._answer_account(acting, *params)
+
+    def preview_debenture_sale(self, acting: Any, *params: Any) -> Any:
+        return self._answer_account(acting, *params)
+
 
 @pytest.fixture
 def server(monkeypatch: pytest.MonkeyPatch) -> RecordingServer:
@@ -235,6 +264,9 @@ SUBJECTS: dict[Any, str] = {
     LOAN_QUOTE: "common",
     PAYROLL_QUOTE: "personal",
     PREPAYMENT: str(LOAN),
+    REDEMPTION_QUOTE: redemption_subject("cdb", Decimal(100)),
+    TREASURY_SALE: str(TITLE),
+    DEBENTURE_SALE: str(DEBENTURE),
 }
 
 CREDIT_PARAMS: dict[Any, tuple] = {
@@ -242,6 +274,15 @@ CREDIT_PARAMS: dict[Any, tuple] = {
     PAYROLL_QUOTE: (Decimal(1000), 12),
     PREPAYMENT: (LOAN, Decimal(100)),
 }
+
+# Os pedidos sobre uma posição: o Tesouro sem valor é o título inteiro
+POSITION_PARAMS: dict[Any, tuple] = {
+    REDEMPTION_QUOTE: ("cdb", Decimal(100)),
+    TREASURY_SALE: (TITLE, None),
+    DEBENTURE_SALE: (DEBENTURE, Decimal(100)),
+}
+
+REQUEST_PARAMS = PARAMS | CREDIT_PARAMS | POSITION_PARAMS
 
 
 def event_of(kind: Any) -> str:
@@ -257,7 +298,7 @@ def watch(
 ) -> Any:
     """O pedido do cliente no assunto de sempre do tipo."""
     if params is None:
-        params = PARAMS[kind] if kind in PARAMS else CREDIT_PARAMS[kind]
+        params = REQUEST_PARAMS[kind]
     return feed.watch(kind, user_of(client), SUBJECTS[kind], params, account)
 
 
@@ -565,3 +606,87 @@ def test_a_loan_paid_off_with_the_dialog_open_goes_out_as_refused(
     [(_, payload)] = server.of(event_of(PREPAYMENT))
     assert payload["preview"] is None
     assert payload["refused"] == "Esse empréstimo não existe ou já foi quitado."
+
+
+@pytest.mark.parametrize("kind", list(POSITION_PARAMS))
+def test_each_position_preview_goes_out_on_every_trading_day_to_who_asked(
+    kind: Any, server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    mine = open_tab(server, "a", [event_of(kind)])
+    open_tab(server, "b", [event_of(kind)])
+    watch(feed, kind, mine)
+
+    for day in ("b", "c"):
+        sim.result = day
+        feed.day_passed()
+        feed.flush()
+
+    sent = server.of(event_of(kind))
+    assert [sid for sid, _ in sent] == ["a", "a"]
+    assert [payload["preview"] for _, payload in sent] == ["b", "c"]
+    assert sent[-1][1]["params"] == (POSITION_PARAMS[kind][1], None)
+
+
+@pytest.mark.parametrize("kind", list(POSITION_PARAMS))
+def test_the_cash_of_the_operating_account_recalculates_the_position_previews(
+    kind: Any, server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(kind)])
+    watch(feed, kind, client)
+    sim.result = "b"
+
+    feed.cash_moved((client,), None)
+    feed.flush()
+
+    assert [sid for sid, _ in server.of(event_of(kind))] == ["a"]
+
+
+def test_the_whole_and_the_typed_redemption_are_both_kept(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    amounts = (None, Decimal(100))
+    events = [
+        f"{REDEMPTION_QUOTE.prefix}:{redemption_subject('cdb', amount)}"
+        for amount in amounts
+    ]
+    client = open_tab(server, "a", events)
+    for amount in amounts:
+        subject = redemption_subject("cdb", amount)
+        feed.watch(REDEMPTION_QUOTE, user_of(client), subject, ("cdb", amount))
+    sim.result = "b"
+
+    feed.day_passed()
+    feed.flush()
+
+    received = [server.of(event)[0][1]["params"][0] for event in events]
+    assert received == list(amounts)
+
+
+@pytest.mark.parametrize(
+    ("kind", "method"),
+    [
+        (REDEMPTION_QUOTE, "quote_fixed_redemption"),
+        (TREASURY_SALE, "quote_treasury_sale"),
+        (DEBENTURE_SALE, "preview_debenture_sale"),
+    ],
+)
+def test_a_position_that_left_with_the_dialog_open_goes_out_as_refused(
+    kind: Any,
+    method: str,
+    server: RecordingServer,
+    sim: FakeSimulation,
+    feed: PreviewFeed,
+) -> None:
+    client = open_tab(server, "a", [event_of(kind)])
+    watch(feed, kind, client)
+
+    def gone(*_: Any) -> Any:
+        raise NotFoundError("Você não tem essa posição.")
+
+    setattr(sim, method, gone)
+    feed.cash_moved((client,), None)
+    feed.flush()
+
+    [(_, payload)] = server.of(event_of(kind))
+    assert payload["preview"] is None
+    assert payload["refused"] == "Você não tem essa posição."

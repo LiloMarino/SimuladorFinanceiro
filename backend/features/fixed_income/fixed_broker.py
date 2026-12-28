@@ -362,7 +362,7 @@ class FixedBroker:
         self,
         client_id: UUID,
         asset: FixedIncomeAssetDTO,
-        net_wanted: Decimal,
+        net_wanted: Decimal | None,
         *,
         cash_type: CashflowEventType = CashflowEventType.FIXED_INCOME_REDEEM,
         covered_type: CashflowEventType | None = None,
@@ -371,14 +371,19 @@ class FixedBroker:
         Resgata de um título de liquidez diária o que o jogador quer receber no
         caixa (`net_wanted`, líquido de IOF e IR). O título entrega esse valor
         mais os impostos; pedir o líquido máximo resgata a posição inteira.
+        Sem `net_wanted`, vai tudo o que dá para receber hoje: a posição inteira, ou
+        o que passa do bloqueio de garantia.
         Falso quando o emissor quebrou no pedido e nada foi ao caixa.
         """
         if not asset.daily_liquidity:
             raise ConflictError(f"{asset.name} só é resgatado no vencimento")
 
-        net_wanted = net_wanted.quantize(CENT, ROUND_HALF_EVEN)
-        if net_wanted <= 0:
-            raise UnprocessableEntityError("Valor do resgate deve ser maior que zero")
+        if net_wanted is not None:
+            net_wanted = net_wanted.quantize(CENT, ROUND_HALF_EVEN)
+            if net_wanted <= 0:
+                raise UnprocessableEntityError(
+                    "Valor do resgate deve ser maior que zero"
+                )
 
         with self._lock:
             today = self._simulation_engine.current_date
@@ -390,12 +395,15 @@ class FixedBroker:
             policy = self._simulation_engine.tax_policy_on(today)
             quotes = self._simulation_engine.fixed_quotes()
             maximum = position.breakdown(today, None, policy, quotes).net
-            if net_wanted > maximum:
+            if net_wanted is not None and net_wanted > maximum:
                 raise UnprocessableEntityError(
                     f"Você pode resgatar até {format_money(maximum)} hoje."
                 )
             room = self.unblocked_room(client_id)
-            if net_wanted > room:
+            if net_wanted is None:
+                net_wanted = min(maximum, room)
+            # Com tudo bloqueado, o pedido sem valor também é recusado
+            if net_wanted > room or net_wanted <= 0:
                 raise UnprocessableEntityError(
                     f"Você pode resgatar até {format_money(room)} hoje: o resto está "
                     "bloqueado como garantia de uma operação alavancada."
@@ -456,10 +464,10 @@ class FixedBroker:
         return self._sell_marked(client_id, asset, gross, cash_type, covered_type)
 
     def sell_debenture(
-        self, client_id: UUID, asset: FixedIncomeAssetDTO, gross: Decimal
+        self, client_id: UUID, asset: FixedIncomeAssetDTO, gross: Decimal | None
     ) -> Decimal:
         """Vende uma debênture antes do vencimento, pelo preço do dia; `gross` é o valor
-        bruto vendido. Devolve o líquido creditado."""
+        bruto vendido, e sem ele vai o título inteiro. Devolve o líquido creditado."""
         if asset.investment_type not in DEBENTURE_TYPES:
             raise ConflictError(f"{asset.name} não é uma debênture")
         return self._sell_marked(

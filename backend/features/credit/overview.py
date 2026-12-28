@@ -5,7 +5,7 @@ prévia da amortização. Só lê o `CreditBook`; quem altera estado são as ope
 
 from collections import Counter
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 from uuid import UUID
 
 from backend.core.dates import add_months
@@ -37,6 +37,7 @@ from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
 )
+from backend.core.money import CENT
 from backend.core.utils import next_month_turn
 from backend.core.volatility import daily_returns
 from backend.features.credit.credit_book import (
@@ -439,6 +440,8 @@ def build_quote(
     )
     if chosen is not None:
         rate, max_amount = chosen.annual_rate, chosen.max_amount
+    # O limite em centavos inteiros: o valor que o atalho "Máx" escreve cabe nele
+    max_amount = max(max_amount, ZERO).quantize(CENT, ROUND_DOWN)
 
     state = LoanState.sign(day, amount, rate, term_months)
     rows = state.schedule()
@@ -476,6 +479,7 @@ def build_quote(
         projected_grade=projected.grade,
         projected_points=projected.points,
         current_debt=debt,
+        max_amount=max_amount,
         excess=max(amount - max_amount, ZERO),
         cash_after=cash + amount - settled,
         first_month_interest_per_quota=(

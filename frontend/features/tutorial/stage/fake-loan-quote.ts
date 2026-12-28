@@ -85,6 +85,7 @@ export function fakeLoanQuote(amount: number, termMonths: number): LoanQuote {
     projected_grade: gradeFor(projectedPoints),
     projected_points: projectedPoints,
     current_debt: "0.00",
+    max_amount: money(STAGE_NETWORTH * STAGE_DEBT_LIMIT),
     excess: "0.00",
     cash_after: money(STAGE_CREDIT_CASH + amount),
     first_month_interest_per_quota: null,

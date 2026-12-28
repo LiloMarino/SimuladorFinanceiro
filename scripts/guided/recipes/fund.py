@@ -215,7 +215,7 @@ class Fund(Recipe):
         ]
         # A cotação do resgate existe para quem tem o título
         if self.holds_cdb:
-            screens.append(read(REDEMPTION, query="amount=0", asset_uuid=self.cdb_uuid))
+            screens.append(read(REDEMPTION, asset_uuid=self.cdb_uuid))
         return screens
 
     def trim(self, path: str, data: Any) -> Any:

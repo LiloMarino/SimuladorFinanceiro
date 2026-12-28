@@ -1356,7 +1356,10 @@ class Simulation:
 
     @synchronized
     def redeem_fixed_income(
-        self, client_id: UUID, asset: FixedIncomeAssetDTO, net_amount: Decimal
+        self,
+        client_id: UUID,
+        asset: FixedIncomeAssetDTO,
+        net_amount: Decimal | None,
     ) -> FixedIncomeRedemptionDTO:
         self._ensure_can_operate(client_id)
         self._ensure_not_sovereign(client_id)
@@ -4874,7 +4877,7 @@ class Simulation:
 
     @synchronized
     def quote_fixed_redemption(
-        self, client_id: UUID, asset: FixedIncomeAssetDTO, amount: Decimal
+        self, client_id: UUID, asset: FixedIncomeAssetDTO, amount: Decimal | None
     ) -> FixedIncomeRedemptionQuoteDTO:
         if not asset.daily_liquidity:
             raise ConflictError(f"{asset.name} só é resgatado no vencimento")
@@ -4886,9 +4889,11 @@ class Simulation:
         policy = self._tax_policy()
         quotes = self._engine.fixed_quotes()
         maximum = position.breakdown(today, None, policy, quotes).net
+        available = min(maximum, self._engine.fixed_broker.unblocked_room(client_id))
+        wanted = available if amount is None else amount
         redemption = (
-            position.breakdown(today, amount, policy, quotes)
-            if 0 < amount <= maximum
+            position.breakdown(today, wanted, policy, quotes)
+            if 0 < wanted <= available
             else None
         )
         cash = self.get_cash(client_id)
@@ -4896,8 +4901,9 @@ class Simulation:
         days_held = (today - first).days
         drop = next_tax_drop(asset.investment_type, first, today, policy)
         return FixedIncomeRedemptionQuoteDTO(
-            amount=amount,
+            amount=wanted,
             max_amount=maximum,
+            available_amount=available,
             position_value=position.reais_value(quotes),
             total_applied=position.total_applied,
             first_applied_date=first,
@@ -4967,11 +4973,11 @@ class Simulation:
 
     @synchronized
     def quote_treasury_sale(
-        self, client_id: UUID, asset_uuid: UUID, amount: Decimal
+        self, client_id: UUID, asset_uuid: UUID, gross: Decimal | None
     ) -> TreasurySaleQuoteDTO:
         return treasury_panel.build_sale_quote(
             self._treasury_position(client_id, asset_uuid),
-            amount,
+            gross,
             self.get_cash(client_id),
             self._current_date,
             self._engine.fixed_quotes(),
@@ -5101,7 +5107,7 @@ class Simulation:
 
     @synchronized
     def preview_debenture_sale(
-        self, client_id: UUID, asset_uuid: UUID, amount: Decimal
+        self, client_id: UUID, asset_uuid: UUID, amount: Decimal | None
     ) -> DebentureSalePreviewDTO:
         return debenture_panel.build_sale_preview(
             self._debenture_position(client_id, asset_uuid),
@@ -5113,7 +5119,7 @@ class Simulation:
 
     @synchronized
     def sell_debenture(
-        self, client_id: UUID, asset_uuid: UUID, amount: Decimal
+        self, client_id: UUID, asset_uuid: UUID, amount: Decimal | None
     ) -> None:
         self._ensure_can_operate(client_id)
         self._ensure_not_sovereign(client_id)
