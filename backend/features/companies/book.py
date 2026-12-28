@@ -1,0 +1,964 @@
+"""As empresas dos jogadores: o que é delas sobre o `VentureMarket`, a fundação, as fábricas,
+o plano e o fechamento do mês no mercado que elas disputam."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, replace
+from datetime import date
+from decimal import ROUND_DOWN, Decimal
+from functools import cached_property
+from typing import TYPE_CHECKING
+from uuid import UUID, uuid4
+
+from backend.core import repository
+from backend.core.dates import add_months
+from backend.core.decorators.transactional_method import unit_of_work
+from backend.core.dto.company import (
+    COMPANY_TICKER_PATTERN,
+    CompanyDTO,
+    CompanyFactoryRecordDTO,
+    CompanyMarketDTO,
+    CompanyMonthRecordDTO,
+    CompanyPlanDTO,
+    CompanyPlanPreviewDTO,
+    CompanyStateDTO,
+)
+from backend.core.dto.player import PlayerDTO
+from backend.core.dto.venture import FundAssemblyBlock, VentureAssemblyDTO
+from backend.core.enum import (
+    AssetClass,
+    CashflowEventType,
+    CompanySector,
+    FundAssemblyAgenda,
+    IndicatorSeries,
+    OrderAction,
+    PlayerKind,
+)
+from backend.core.exceptions.http_exceptions import (
+    ConflictError,
+    NotFoundError,
+    NotImplementedYetError,
+    UnprocessableEntityError,
+)
+from backend.core.indicators import annual_index_rate, monthly_inflation_factor
+from backend.core.money import CENT
+from backend.core.periods import MONTHS_PER_YEAR
+from backend.core.utils import format_money, subtract_business_days
+from backend.core.venture_account import VentureCashEvents
+from backend.features.companies import headlines
+from backend.features.companies.market import (
+    Economy,
+    Offer,
+    average_price,
+    factory_capacity,
+    factory_cost,
+    factory_wages,
+    market_share,
+    market_units,
+    material_price,
+    material_ratio,
+    quality_reference,
+    quality_target,
+    share_sales,
+    weight,
+)
+from backend.features.companies.month import (
+    CompanyState,
+    Factory,
+    MonthCharges,
+    MonthClose,
+    MonthCosts,
+    capacity_of,
+    close_factory,
+    close_month,
+    liquidate,
+    produce,
+    sales_limit,
+    sell,
+)
+from backend.features.companies.rules import (
+    FACTORY_BUILD_MONTHS,
+    MIN_CAPITAL_SHARE,
+)
+from backend.features.ventures.assembly import block_message
+from backend.features.ventures.founding import FIRST_NAV
+from backend.features.ventures.market import VentureMarket
+from backend.features.ventures.payout import PER_QUOTA_STEP
+from backend.features.ventures.room_money import STORED, count_contributions
+from backend.features.ventures.rules import (
+    AgendaRules,
+    AssemblyStore,
+    LeftoverClaim,
+    Noun,
+    QuotaGrant,
+    VentureHeadlines,
+    VentureWords,
+)
+from backend.features.ventures.venture import Venture
+
+if TYPE_CHECKING:
+    from backend.features.economy.growth import MacroCourse
+    from backend.features.notifications.news import Headline
+    from backend.features.simulation.simulation_engine import SimulationEngine
+
+WORDS = VentureWords(
+    venture=Noun("empresa"),
+    manager=Noun("dono", feminine=False),
+    quota="ação",
+    quotas="ações",
+)
+
+type Company = Venture[CompanyDTO, VentureAssemblyDTO]
+
+# O que só existe com a ação à venda na bolsa
+_SHARES_UNAVAILABLE = "A empresa ainda não vende ações na bolsa."
+
+
+@dataclass(frozen=True)
+class _Contender:
+    """Uma empresa entrando no mês de um setor."""
+
+    company_id: int
+    sector: CompanySector
+    plan: CompanyPlanDTO
+    opening_cash: Decimal
+    state: CompanyState
+    # O dia em que se decide quais fábricas estão prontas
+    on: date
+    charges: MonthCharges
+
+
+@dataclass(frozen=True)
+class _Outcome:
+    """O mês de uma empresa e o que saiu do caixa para o material e a folha."""
+
+    close: MonthClose
+    material: Decimal
+    wages: Decimal
+
+
+class CompanyBook:
+    """As empresas dos jogadores. A ação vale o patrimônio por ação, e o estoque, o material e
+    as fábricas, que não passam pela carteira, entram no balanço da conta como o que a
+    empresa tem a receber.
+
+    Um mercado por setor, dividido entre as empresas do setor e os concorrentes do
+    computador, fecha no primeiro pregão do mês seguinte."""
+
+    kind = PlayerKind.COMPANY
+    asset_class = AssetClass.COMPANY
+    words = WORDS
+    assembly_dto = VentureAssemblyDTO
+    contributes_when_listed = True
+    replacement_bans_founding = False
+    capital_events: tuple[CashflowEventType, CashflowEventType] = (
+        CashflowEventType.COMPANY_CAPITAL_OUT,
+        CashflowEventType.COMPANY_CAPITAL_IN,
+    )
+    cash_events = VentureCashEvents(
+        offer_proceeds=CashflowEventType.COMPANY_OFFER_PROCEEDS,
+        maker_subscription=CashflowEventType.COMPANY_MAKER_SUBSCRIPTION,
+        subscription=CashflowEventType.COMPANY_SUBSCRIPTION,
+        buyback=CashflowEventType.COMPANY_BUYBACK,
+    )
+
+    def __init__(
+        self,
+        simulation_id: int,
+        engine: SimulationEngine,
+        *,
+        starting_cash: Decimal,
+        start_date: date,
+        participants: Callable[[], list[PlayerDTO]],
+        invested: Callable[[], Mapping[int, Decimal]],
+        macro: MacroCourse,
+        fund_accounts: Callable[[], list[UUID]],
+        publish: Callable[[date, Headline], None] | None = None,
+    ) -> None:
+        self._simulation_id = simulation_id
+        self._engine = engine
+        self._starting_cash = starting_cash
+        self._start_date = start_date
+        # O aportado de cada pessoa e bot, que dá o tamanho do mercado dos setores
+        self._invested = invested
+        self._macro = macro
+        self._fund_accounts = fund_accounts
+        # O PIB real acumulado, com quantos meses fechados entraram nele
+        self._real_index = (0, Decimal(1))
+        # As fábricas abertas de cada empresa e o último mês fechado dela, pelo id
+        self._factories: dict[int, dict[int, CompanyFactoryRecordDTO]] = {}
+        self._last_months: dict[int, CompanyMonthRecordDTO] = {}
+        self.market: VentureMarket[Company] = VentureMarket(
+            simulation_id, engine, self, participants, publish
+        )
+        repository.company.drop_months_from(simulation_id, self.market.resume_date())
+        self.public = repository.company.market(simulation_id) or CompanyMarketDTO()
+        for terms in repository.company.of_simulation(simulation_id):
+            months = repository.company.months(terms.id)
+            if months:
+                self._last_months[terms.id] = months[-1]
+            if terms.broken_on is not None:
+                self.market.retire(terms)
+                continue
+            # A ação vale o patrimônio desde a retomada, antes do primeiro pregão dela
+            self.market.revalue(self._load(terms))
+
+    # =========================
+    # Consultas
+    # =========================
+
+    @property
+    def client_ids(self) -> list[UUID]:
+        return self.market.client_ids
+
+    @property
+    def engine(self) -> SimulationEngine:
+        return self._engine
+
+    @property
+    def base_capital(self) -> Decimal:
+        """O capital da data-base, de que saem o preço e a capacidade de uma fábrica."""
+        return MIN_CAPITAL_SHARE * self._starting_cash
+
+    @property
+    def minimum_capital(self) -> Decimal:
+        """O capital mínimo para fundar: uma parte do caixa inicial da sala, que pague pelo
+        menos uma ação e a primeira fábrica."""
+        economy = self.economy(self._engine.current_date)
+        return max(
+            self.base_capital, FIRST_NAV, factory_cost(self.base_capital, economy)
+        )
+
+    @cached_property
+    def start_dollar(self) -> Decimal:
+        """O dólar da data-base; a fonte dele é ligada depois de o motor nascer."""
+        return self._engine.dollar_on(self._start_date)
+
+    @cached_property
+    def factory_capacities(self) -> dict[CompanySector, int]:
+        """Quantas unidades por mês uma fábrica de cada setor produz."""
+        return {
+            sector: factory_capacity(sector, self.base_capital, self.start_dollar)
+            for sector in CompanySector
+        }
+
+    def economy(self, day: date) -> Economy:
+        """O que a economia de `day` diz aos setores."""
+        macro = self._macro.latest(day)
+        return Economy(
+            unemployment=macro.unemployment,
+            selic=annual_index_rate(IndicatorSeries.SELIC, day),
+            ipca=annual_index_rate(IndicatorSeries.IPCA, day),
+            gdp=macro.growth,
+            dollar=self._engine.dollar_on(day),
+            start_dollar=self.start_dollar,
+            price_index=monthly_inflation_factor(self._start_date, day),
+            real_index=self._real_growth(day),
+        )
+
+    def _real_growth(self, day: date) -> Decimal:
+        """Quanto o PIB real acumulou nos meses fechados desde a data-base."""
+        months = self._macro.months_until(day)
+        counted, index = self._real_index
+        if len(months) < counted:
+            counted, index = 0, Decimal(1)
+        for month in months[counted:]:
+            index *= (1 + month.growth) ** (Decimal(1) / MONTHS_PER_YEAR)
+        self._real_index = (len(months), index)
+        return index.quantize(STORED)
+
+    def market_base(self, economy: Economy) -> Decimal:
+        """O tamanho do mercado agora, em reais da data-base: o contado no último fechamento e
+        o que a sala aportou depois dele."""
+        new, _ = count_contributions(self.public.counted, self._invested())
+        return self.public.total + (new / economy.price_index).quantize(STORED)
+
+    def audience_of(self, client_id: UUID) -> tuple[tuple[UUID, ...], int] | None:
+        """A conta de uma empresa é do negócio dela: o dono a acompanha pelo painel, e o caixa
+        dela não tem destinatário; nulo nas demais contas."""
+        company = self.market.of_client(client_id)
+        if company is not None:
+            return (), company.terms.id
+        return next(
+            (
+                ((), terms.id)
+                for terms in self.market.closed.values()
+                if terms.client_id == client_id
+            ),
+            None,
+        )
+
+    def of_client(self, client_id: UUID) -> Company | None:
+        return self.market.of_client(client_id)
+
+    def closed(self, ticker: str) -> CompanyDTO | None:
+        """A empresa que quebrou e tinha este ticker."""
+        return next(
+            (terms for terms in self.broken if terms.ticker == ticker),
+            None,
+        )
+
+    @property
+    def broken(self) -> list[CompanyDTO]:
+        return [
+            terms
+            for terms in self.market.closed.values()
+            if isinstance(terms, CompanyDTO)
+        ]
+
+    def runs_a_company(self, player_id: int) -> bool:
+        return any(
+            company.terms.manager_player_id == player_id
+            for company in self.market.ventures.values()
+        )
+
+    def founding_blocked_until(self, player_id: int) -> date | None:
+        return self.market.founding.blocked_until(player_id, self._engine.current_date)
+
+    def last_month(self, company_id: int) -> CompanyMonthRecordDTO | None:
+        return self._last_months.get(company_id)
+
+    def factories(self, company: Company) -> list[CompanyFactoryRecordDTO]:
+        return list(self._factories[company.terms.id].values())
+
+    def state(self, company: Company) -> CompanyState:
+        """O que a empresa tem agora, com o caixa que as ordens dela seguram."""
+        data = company.terms.state
+        client_id = company.account.client_id
+        return CompanyState(
+            cash=self._engine.get_cash(client_id)
+            + self._engine.broker.reserved_cash_of(client_id),
+            stock_units=data.stock_units,
+            stock_value=data.stock_value,
+            material_units=data.material_units,
+            material_value=data.material_value,
+            quality=data.quality,
+            tax_loss=data.tax_loss,
+            factories=tuple(
+                Factory(
+                    record.factory_id,
+                    record.opened_on,
+                    record.ready_on,
+                    record.cost,
+                    data.book_values[record.factory_id],
+                )
+                for record in self.factories(company)
+            ),
+        )
+
+    # =========================
+    # Fundação, aporte e plano
+    # =========================
+
+    def found(
+        self,
+        *,
+        ticker: str,
+        name: str,
+        sector: CompanySector,
+        founder: PlayerDTO,
+        capital: Decimal,
+    ) -> Company:
+        """Funda a empresa com o capital do dono e compra a primeira fábrica, já pronta: toda
+        recusa vem antes de o primeiro registro nascer."""
+        if not re.fullmatch(COMPANY_TICKER_PATTERN, ticker):
+            raise UnprocessableEntityError(
+                "O ticker de uma empresa é quatro letras e o 3"
+            )
+        if self.runs_a_company(founder.id):
+            raise ConflictError("Você já tem uma empresa")
+        today = self._engine.current_date
+        until = self.founding_blocked_until(founder.id)
+        if until is not None:
+            raise ConflictError(
+                f"Você só pode fundar outra empresa em {until:%d/%m/%Y}"
+            )
+        if capital < self.minimum_capital:
+            raise UnprocessableEntityError(
+                "O capital mínimo de uma empresa é "
+                f"{format_money(self.minimum_capital)}"
+            )
+        if self.factory_capacities[sector] <= 0:
+            raise UnprocessableEntityError(
+                "O saldo inicial desta partida é baixo demais para uma fábrica deste setor"
+            )
+        if self._engine.get_cash(founder.client_id) < capital:
+            raise UnprocessableEntityError("Caixa insuficiente para integralizar")
+
+        economy = self.economy(today)
+        cost = factory_cost(self.base_capital, economy)
+        with unit_of_work():
+            stock = self.market.founding.claim_stock(ticker, name)
+            terms = repository.company.create(
+                simulation_id=self._simulation_id,
+                stock=stock,
+                client_id=uuid4(),
+                founder_player_id=founder.id,
+                manager_since=today,
+                sector=sector,
+                plan=self._initial_plan(sector, economy),
+                state=CompanyStateDTO(founded_on=today),
+            )
+            company = self._load(terms)
+            self.market.founding.contribute(company, founder.client_id, capital, {})
+            self._buy_factory(company, today, today, cost)
+            self._set_state(
+                company,
+                opening_cash=self._engine.get_cash(company.account.client_id),
+            )
+            self._record(company)
+        return company
+
+    def _initial_plan(self, sector: CompanySector, economy: Economy) -> CompanyPlanDTO:
+        """O preço médio do setor, a produção na capacidade da fábrica, o gasto que sustenta a
+        qualidade média e nenhuma retirada."""
+        capacity = self.factory_capacities[sector]
+        return CompanyPlanDTO(
+            price=average_price(sector, economy).quantize(CENT),
+            production=capacity,
+            quality_budget=quality_reference(sector, capacity, economy).quantize(CENT),
+            payout=Decimal(0),
+        )
+
+    def contribute(self, company: Company, owner: UUID, amount: Decimal) -> Decimal:
+        """O aporte em caixa do dono, a qualquer momento; devolve as ações emitidas a ele."""
+        return self.market.founding.contribute(company, owner, amount, {})
+
+    def change_plan(self, company: Company, plan: CompanyPlanDTO) -> None:
+        """Marca o plano do mês seguinte; o plano igual ao de agora desfaz a marcação."""
+        company.terms = company.terms.model_copy(
+            update={"next_plan": None if plan == company.terms.plan else plan}
+        )
+        self.market.save(company)
+
+    # =========================
+    # Fábricas
+    # =========================
+
+    def open_factory(self, company: Company) -> None:
+        """Compra uma fábrica nova, que fica pronta depois da obra."""
+        today = self._engine.current_date
+        cost = factory_cost(self.base_capital, self.economy(today))
+        if self._engine.get_cash(company.account.client_id) < cost:
+            raise UnprocessableEntityError(
+                f"O caixa da empresa não paga a fábrica, que custa {format_money(cost)}"
+            )
+        with unit_of_work():
+            self._buy_factory(
+                company, today, add_months(today, FACTORY_BUILD_MONTHS), cost
+            )
+            self._record(company)
+
+    def _buy_factory(
+        self, company: Company, today: date, ready_on: date, cost: Decimal
+    ) -> None:
+        company_id = company.terms.id
+        record = repository.company.add_factory(
+            company_id, opened_on=today, ready_on=ready_on, cost=cost
+        )
+        self._factories[company_id][record.factory_id] = record
+        self._set_state(
+            company,
+            book_values={
+                **company.terms.state.book_values,
+                record.factory_id: record.cost,
+            },
+        )
+        self._move(
+            company.account.client_id,
+            -cost,
+            CashflowEventType.COMPANY_FACTORY_BUILT,
+        )
+
+    def close_factory(self, company: Company, factory_id: int) -> None:
+        """Vende a fábrica por parte do valor contábil e paga a rescisão. A fábrica pronta
+        ainda produz e tem folha até o fim do mês."""
+        record = self._factories[company.terms.id].get(factory_id)
+        if record is None:
+            raise NotFoundError("Fábrica não encontrada")
+        today = self._engine.current_date
+        sector = company.terms.sector
+        wages = factory_wages(
+            sector, self.factory_capacities[sector], self.economy(today)
+        )
+        _, closing = close_factory(self.state(company), factory_id, wages, today)
+        client_id = company.account.client_id
+        if self._engine.get_cash(client_id) + closing.refund < closing.severance:
+            raise UnprocessableEntityError(
+                "O caixa da empresa não paga a rescisão, de "
+                f"{format_money(closing.severance)}"
+            )
+        data = company.terms.state
+        operating = record.ready_on <= self._month_day(company, today)
+        with unit_of_work():
+            repository.company.close_factories([factory_id], today)
+            del self._factories[company.terms.id][factory_id]
+            self._set_state(
+                company,
+                book_values={
+                    key: value
+                    for key, value in data.book_values.items()
+                    if key != factory_id
+                },
+                closing=data.closing + operating,
+                write_off=data.write_off + closing.write_off,
+                severance=data.severance + closing.severance,
+            )
+            self._move(
+                client_id, closing.refund, CashflowEventType.COMPANY_FACTORY_CLOSED
+            )
+            self._move(
+                client_id, -closing.severance, CashflowEventType.COMPANY_SEVERANCE
+            )
+            self._record(company)
+
+    # =========================
+    # Mercado do mês
+    # =========================
+
+    def preview(self, company: Company, plan: CompanyPlanDTO) -> CompanyPlanPreviewDTO:
+        """O que `plan` faria no mês de hoje, com as outras empresas no plano delas."""
+        today = self._engine.current_date
+        economy = self.economy(today)
+        contenders = []
+        for other in self.market.ventures.values():
+            contender = self._contender(
+                other, plan if other is company else other.terms.plan, today
+            )
+            contenders.append(
+                replace(contender, opening_cash=contender.state.cash)
+                if other is company
+                else contender
+            )
+        outcomes = self._compete(contenders, economy, self.market_base(economy))
+        month = outcomes[company.terms.id].close.month
+        return CompanyPlanPreviewDTO(
+            sold=month.sold,
+            stock_units=month.stock_units,
+            revenue=month.revenue,
+            profit=month.profit,
+            cash_change=month.cash_change,
+            limit=month.limit,
+        )
+
+    def _month_day(self, company: Company, day: date) -> date:
+        """O dia que decide as fábricas prontas no mês de `day`: o primeiro dele, ou o da
+        fundação no mês em que a empresa nasce."""
+        return max(day.replace(day=1), company.terms.state.founded_on)
+
+    def _contender(
+        self, company: Company, plan: CompanyPlanDTO, day: date
+    ) -> _Contender:
+        data = company.terms.state
+        state = self.state(company)
+        on = self._month_day(company, day)
+        # As fábricas prontas fechadas no mês seguem produzindo nele, já fora do balanço
+        closed = tuple(
+            Factory(-number, date.min, date.min, Decimal(0), Decimal(0))
+            for number in range(1, data.closing + 1)
+        )
+        return _Contender(
+            company_id=company.terms.id,
+            sector=company.terms.sector,
+            plan=plan,
+            opening_cash=data.opening_cash,
+            state=replace(state, factories=(*state.factories, *closed)),
+            on=on,
+            charges=MonthCharges(write_off=data.write_off, severance=data.severance),
+        )
+
+    def _compete(
+        self, contenders: Sequence[_Contender], economy: Economy, base: Decimal
+    ) -> dict[int, _Outcome]:
+        """O mês de cada empresa, pelo id: cada setor produz, divide o mercado dele e fecha."""
+        capacities = self.factory_capacities
+        outcomes: dict[int, _Outcome] = {}
+        for sector in CompanySector:
+            rivals = [c for c in contenders if c.sector is sector]
+            if not rivals:
+                continue
+            costs = MonthCosts(
+                material_ratio=material_ratio(sector),
+                material_price=material_price(sector, economy),
+                factory_wages=factory_wages(sector, capacities[sector], economy),
+                factory_capacity=capacities[sector],
+            )
+            made = [produce(c.state, c.plan, costs, c.on) for c in rivals]
+            units = market_units(sector, base, economy)
+            average = average_price(sector, economy)
+            sold = share_sales(
+                units,
+                [
+                    Offer(
+                        weight(sector, state.quality, rival.plan.price, average),
+                        state.stock_units,
+                    )
+                    for rival, (state, _) in zip(rivals, made, strict=True)
+                ],
+            )
+            for rival, (produced, production), share in zip(
+                rivals, made, sold, strict=True
+            ):
+                state, sale = sell(produced, share, rival.plan.price)
+                state = replace(
+                    state,
+                    factories=tuple(f for f in state.factories if f.factory_id > 0),
+                )
+                opening = replace(rival.state, cash=rival.opening_cash)
+                # A qualidade gasta só o que sobra do caixa depois das contas do mês
+                spare = close_month(
+                    opening,
+                    state,
+                    rival.plan.model_copy(
+                        update={"quality_budget": Decimal(0), "payout": Decimal(0)}
+                    ),
+                    production,
+                    sale,
+                    rival.on,
+                    Decimal(0),
+                    rival.charges,
+                ).state.cash
+                budget = max(
+                    Decimal(0), min(rival.plan.quality_budget, spare)
+                ).quantize(CENT, ROUND_DOWN)
+                reference = quality_reference(
+                    sector, capacity_of(rival.state, costs, rival.on), economy
+                )
+                close = close_month(
+                    opening,
+                    state,
+                    rival.plan.model_copy(update={"quality_budget": budget}),
+                    production,
+                    sale,
+                    rival.on,
+                    quality_target(budget, reference),
+                    rival.charges,
+                    market_share(sale.units, units),
+                    sales_limit(production, produced.stock_units, sale.units),
+                )
+                outcomes[rival.company_id] = _Outcome(
+                    close=close,
+                    material=rival.state.cash - produced.cash - production.wages,
+                    wages=production.wages,
+                )
+        return outcomes
+
+    # =========================
+    # Pregão
+    # =========================
+
+    def on_open(self, today: date) -> None:
+        """A virada do mês fecha o anterior; todo pregão leva o patrimônio por ação ao dia."""
+        previous = subtract_business_days(today, 1)
+        if previous.month != today.month:
+            self._close_month(previous, today)
+        for company in list(self.market.ventures.values()):
+            self.market.open_day(company, today)
+
+    def _close_month(self, last_day: date, today: date) -> None:
+        """Fecha o mês que terminou em `last_day`: todas disputam o mercado antes de qualquer
+        uma mexer no caixa, o plano marcado passa a valer e quem não pagou as contas quebra."""
+        economy = self.economy(last_day)
+        self._count_contributions(economy)
+        companies = list(self.market.ventures.values())
+        # A empresa fundada no último pregão do mês começa a operar no seguinte
+        operating = [c for c in companies if c.terms.state.founded_on < last_day]
+        outcomes = self._compete(
+            [self._contender(c, c.terms.plan, last_day) for c in operating],
+            economy,
+            self.public.total,
+        )
+        for company in operating:
+            self._settle(company, outcomes[company.terms.id], last_day, today)
+        for company in companies:
+            if company.terms.next_plan is not None:
+                company.terms = company.terms.model_copy(
+                    update={"plan": company.terms.next_plan, "next_plan": None}
+                )
+            self._record(company)
+        broken = []
+        for company in operating:
+            state = self.state(company)
+            if state.cash < 0 or state.equity <= 0:
+                broken.append(company)
+        self._break(broken, today)
+
+    def _count_contributions(self, economy: Economy) -> None:
+        """Soma ao mercado o que a sala aportou no mês, em reais da data-base."""
+        new, counted = count_contributions(self.public.counted, self._invested())
+        self.public = CompanyMarketDTO(
+            total=self.public.total + (new / economy.price_index).quantize(STORED),
+            counted=counted,
+        )
+        repository.company.save_market(self._simulation_id, self.public)
+
+    def _settle(
+        self, company: Company, outcome: _Outcome, last_day: date, today: date
+    ) -> None:
+        """Move o caixa do mês, paga a retirada aos donos das ações e grava o fechamento."""
+        close = outcome.close
+        month = close.month
+        client_id = company.account.client_id
+        self._move(client_id, -outcome.material, CashflowEventType.COMPANY_MATERIAL)
+        self._move(client_id, -outcome.wages, CashflowEventType.COMPANY_PAYROLL)
+        self._move(client_id, month.revenue, CashflowEventType.COMPANY_REVENUE)
+        self._move(client_id, -month.quality_cost, CashflowEventType.COMPANY_QUALITY)
+        self._move(client_id, -month.tax, CashflowEventType.COMPANY_TAX)
+        paid = Decimal(0)
+        if close.payout > 0 and company.account.quotas > 0:
+            paid, _ = self.market.pay_per_quota(
+                company,
+                (close.payout / company.account.quotas).quantize(
+                    PER_QUOTA_STEP, ROUND_DOWN
+                ),
+                self._charge_dividend,
+            )
+        # O centavo que o arredondamento por ação não distribuiu fica na empresa
+        left = close.payout - paid
+        state = close.state
+        cash = state.cash + left
+        self._set_state(
+            company,
+            stock_units=state.stock_units,
+            stock_value=state.stock_value,
+            material_units=state.material_units,
+            material_value=state.material_value,
+            quality=state.quality,
+            tax_loss=state.tax_loss,
+            book_values={f.factory_id: f.book_value for f in state.factories},
+            opening_cash=cash,
+            closing=0,
+            write_off=Decimal(0),
+            severance=Decimal(0),
+            burn=max(
+                Decimal(0),
+                outcome.material
+                + outcome.wages
+                + month.quality_cost
+                + month.interest
+                + month.fines
+                + month.tax
+                + month.severance
+                - month.revenue,
+            ),
+        )
+        record = CompanyMonthRecordDTO(
+            **month.model_dump(exclude={"month", "cash_change", "equity"}),
+            month=last_day.replace(day=1),
+            cash_change=month.cash_change + left,
+            equity=month.equity + left,
+            closed_on=today,
+            payout=paid,
+            cash=cash,
+            stock_value=state.stock_value + state.material_value,
+            factories_value=state.factories_value,
+            debt=state.debt,
+        )
+        repository.company.add_month(company.terms.id, record)
+        self._last_months[company.terms.id] = record
+
+    def _charge_dividend(self, client_id: UUID, amount: Decimal) -> None:
+        self._move(client_id, -amount, CashflowEventType.COMPANY_DIVIDEND)
+
+    # =========================
+    # Quebra
+    # =========================
+
+    def _break(self, broken: Sequence[Company], today: date) -> None:
+        """Liquida as quebradas e as tira do mercado: o estoque e as fábricas se vendem, as
+        contas saem primeiro e o que sobra vai aos donos das ações."""
+        for company in broken:
+            self._liquidate(company, today)
+        for company in broken:
+            if company.ticker in self.market.ventures:
+                self.market.bankruptcy.fail(company, today)
+
+    def _liquidate(self, company: Company, today: date) -> None:
+        client_id = company.account.client_id
+        ticker = company.ticker
+        self._engine.matching_engine.cancel_ticker(ticker)
+        state, proceeds = liquidate(self.state(company))
+        self._move(
+            client_id, proceeds.factories, CashflowEventType.COMPANY_FACTORY_CLOSED
+        )
+        self._move(client_id, proceeds.stock, CashflowEventType.COMPANY_REVENUE)
+        repository.company.close_factories(
+            list(self._factories[company.terms.id]), today
+        )
+        self._factories[company.terms.id] = {}
+        self._set_state(
+            company,
+            stock_units=0,
+            stock_value=Decimal(0),
+            material_units=Decimal(0),
+            material_value=Decimal(0),
+            book_values={},
+            closing=0,
+        )
+        self.market.publish_balances(company)
+
+        left = state.cash - state.debt
+        quotas = company.account.quotas
+        if left <= 0 or quotas <= 0:
+            return
+        per_quota = (left / quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN)
+        if per_quota <= 0:
+            return
+        paid = per_quota * company.account.maker_quotas
+        company.account.receive_yield(paid)
+        for holder, size in self.market.holders(company):
+            self._engine.broker.sell_to_fund(holder, ticker, size, per_quota)
+            paid += per_quota * size
+        self._move(client_id, -paid, CashflowEventType.COMPANY_DIVIDEND)
+
+    # =========================
+    # Estado
+    # =========================
+
+    def _move(
+        self, client_id: UUID, delta: Decimal, event_type: CashflowEventType
+    ) -> None:
+        if delta:
+            self._engine.add_cash(client_id, delta, event_type)
+
+    def _set_state(self, company: Company, **changes: object) -> None:
+        company.terms = company.terms.model_copy(
+            update={"state": company.terms.state.model_copy(update=changes)}
+        )
+
+    def _record(self, company: Company) -> None:
+        """Leva o balanço e o patrimônio por ação de agora ao motor e grava a empresa."""
+        self.market.publish_balances(company)
+        self.market.revalue(company)
+        self.market.save(company)
+
+    def _load(self, terms: CompanyDTO) -> Company:
+        """Põe a empresa no motor, com o que é dela lido do banco de dados."""
+        self._factories[terms.id] = {
+            record.factory_id: record
+            for record in repository.company.factories(terms.id)
+        }
+        days = self.market.rewind(terms, 0)
+        assemblies, assembly_votes, assembly_history = self.market.assemblies.load(
+            terms.id
+        )
+        company: Company = Venture(
+            terms=terms,
+            account=self.market.account_of(terms),
+            assemblies=assemblies,
+            assembly_votes=assembly_votes,
+            assembly_history=assembly_history,
+        )
+        self.market.register(company, days)
+        return company
+
+    # =========================
+    # O que a parte comum pede ao tipo
+    # =========================
+
+    def reference_price(self, venture: Company, nav: Decimal, today: date) -> Decimal:
+        return nav
+
+    def contribution_price(
+        self, venture: Company, nav: Decimal, value: Decimal, today: date
+    ) -> Decimal:
+        return nav
+
+    def payable(self, venture: Company) -> Decimal:
+        return Decimal(0)
+
+    def receivables(self, venture: Company) -> Decimal:
+        """O estoque, o material e as fábricas pelo valor contábil."""
+        data = venture.terms.state
+        return (
+            data.stock_value
+            + data.material_value
+            + sum(data.book_values.values(), Decimal(0))
+        )
+
+    def opening_grant(
+        self, venture: Company, wanted: Decimal, nav: Decimal
+    ) -> QuotaGrant:
+        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+
+    def leftover_grants(
+        self, claims: Sequence[LeftoverClaim[Company]]
+    ) -> list[QuotaGrant]:
+        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+
+    def grant_paid(self, grant: QuotaGrant) -> None:
+        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+
+    def on_maker_trade(
+        self, venture: Company, action: OrderAction, value: Decimal
+    ) -> None:
+        pass
+
+    def maker_budget(self, venture: Company) -> Decimal | None:
+        raise NotImplementedYetError(_SHARES_UNAVAILABLE)
+
+    def on_listed(self, venture: Company, nav: Decimal, today: date) -> None:
+        pass
+
+    def issuance_block(self, venture: Company) -> str | None:
+        return _SHARES_UNAVAILABLE
+
+    def buyback_block(self, venture: Company) -> str | None:
+        return _SHARES_UNAVAILABLE
+
+    def buyback_cost_block(self, venture: Company, cost: Decimal) -> str | None:
+        return _SHARES_UNAVAILABLE
+
+    def agendas(
+        self,
+    ) -> Mapping[FundAssemblyAgenda, AgendaRules[Company, VentureAssemblyDTO]]:
+        return {}
+
+    def assembly_store(self) -> AssemblyStore[VentureAssemblyDTO]:
+        return repository.company
+
+    def block_message(self, block: FundAssemblyBlock, next_allowed: date | None) -> str:
+        return block_message(WORDS, block, next_allowed)
+
+    def candidate_block(self, player_id: int) -> str | None:
+        if not self.runs_a_company(player_id):
+            return None
+        return "O indicado já tem uma empresa, e cada jogador comanda uma só"
+
+    def before_control_change(self, venture: Company, new_manager_id: int) -> None:
+        """O plano da empresa segue em vigor até o novo dono mudar."""
+
+    def after_assembly_replacement(
+        self, venture: Company, previous_manager_id: int, today: date
+    ) -> None:
+        pass
+
+    def outside_holders(self) -> Sequence[UUID]:
+        """As gestoras podem ter ação de empresa."""
+        return self._fund_accounts()
+
+    def before_liquidation(self, venture: Company) -> None:
+        pass
+
+    def settle_debts(self, venture: Company) -> None:
+        pass
+
+    def close_account(self, venture: Company) -> None:
+        self._engine.close_cash(venture.account.client_id)
+
+    def broke_headline(self, venture: Company) -> Headline:
+        return headlines.broke(venture.terms.name, venture.ticker)
+
+    def after_break(self, venture: Company, today: date) -> None:
+        pass
+
+    def on_leave(self, venture: Company) -> None:
+        self._factories.pop(venture.terms.id, None)
+
+    def save(self, venture: Company) -> None:
+        repository.company.save([venture.terms])
+
+    def headlines(self) -> VentureHeadlines:
+        raise NotImplementedYetError(_SHARES_UNAVAILABLE)

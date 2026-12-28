@@ -47,5 +47,10 @@ class VentureKit(ABC):
         contrato confere a conta entre a sala, a entidade e o formador."""
         del monkeypatch
 
+    def assets_bought_at_founding(self, venture: Venture[Any, Any]) -> Decimal:
+        """O que a fundação já gastou do capital no que a entidade precisa para operar."""
+        del venture
+        return Decimal(0)
+
     def give_cash(self, sim: Simulation, client_id: UUID, amount: Decimal) -> None:
         move_cash(sim._engine, client_id, amount)

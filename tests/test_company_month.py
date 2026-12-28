@@ -319,10 +319,10 @@ def test_prices_follow_the_ipca_and_the_exporter_the_dollar() -> None:
     later = Economy(
         **{**NORMAL.__dict__, "price_index": Decimal("1.1"), "dollar": Decimal(6)}
     )
-    assert average_price(RETAIL, later) == Decimal(110)
-    assert average_price(EXPORTER, later) == Decimal(120)
+    assert average_price(RETAIL, later) == Decimal(22)
+    assert average_price(EXPORTER, later) == Decimal(24)
     # A exportadora gasta em real: o custo segue o IPCA, não o dólar
-    assert material_price(EXPORTER, later) == Decimal("0.40") * 100 * Decimal("1.1")
+    assert material_price(EXPORTER, later) == Decimal("0.40") * 20 * Decimal("1.1")
 
 
 def test_material_share_of_the_sectors_that_buy_from_industry() -> None:
@@ -330,15 +330,15 @@ def test_material_share_of_the_sectors_that_buy_from_industry() -> None:
         rule = SECTORS[sector]
         cost = material_ratio(sector) * material_price(sector, NORMAL)
         assert cost == pytest.approx(rule.material_share * rule.average_price)
-    assert computer_supply_price(NORMAL) == Decimal(40) * (1 + SUPPLIER_MARKUP)
+    assert computer_supply_price(NORMAL) == Decimal(10) * (1 + SUPPLIER_MARKUP)
 
 
 def test_factory_numbers() -> None:
     capacity = factory_capacity(RETAIL, Decimal(50_000), Decimal(5))
     rule = SECTORS[RETAIL]
-    assert capacity == int(rule.factory_turnover * Decimal("0.4") * 50_000 / 100)
+    assert capacity == int(rule.factory_turnover * Decimal("0.4") * 50_000 / 20)
     wages = factory_wages(RETAIL, capacity, NORMAL)
-    assert wages == rule.wage_share * 100 * capacity
+    assert wages == rule.wage_share * 20 * capacity
 
 
 def test_market_follows_the_room_and_the_real_gdp() -> None:
@@ -393,11 +393,17 @@ def test_only_industry_supplies_retail_and_builders() -> None:
     assert not can_supply(RETAIL, INDUSTRY)
 
 
+def test_the_default_room_gives_every_sector_a_working_factory() -> None:
+    # Saldo inicial de R$ 10 mil: metade é o capital mínimo
+    for sector in CompanySector:
+        assert factory_capacity(sector, Decimal(5_000), Decimal(5)) >= 10
+
+
 def test_contract_price_band() -> None:
-    assert price_band(NORMAL) == (Decimal(28), Decimal(52))
-    assert valid_price(Decimal(28), NORMAL)
-    assert not valid_price(Decimal("27.99"), NORMAL)
-    assert not valid_price(Decimal("52.01"), NORMAL)
+    assert price_band(NORMAL) == (Decimal(7), Decimal(13))
+    assert valid_price(Decimal(7), NORMAL)
+    assert not valid_price(Decimal("6.99"), NORMAL)
+    assert not valid_price(Decimal("13.01"), NORMAL)
 
 
 def test_break_fine_example() -> None:
@@ -416,8 +422,8 @@ def test_missing_delivery_pays_a_fine() -> None:
 
 
 def test_contract_saving_against_the_computer() -> None:
-    contract = Contract(units_per_month=500, price=Decimal(40), months_left=6)
-    assert monthly_saving(contract, NORMAL) == Decimal(1_600)
+    contract = Contract(units_per_month=500, price=Decimal(10), months_left=6)
+    assert monthly_saving(contract, NORMAL) == Decimal(400)
 
 
 def test_contract_material_comes_first_and_the_rest_from_the_computer() -> None:

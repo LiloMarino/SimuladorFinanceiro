@@ -38,6 +38,7 @@ from backend.features.profession.profession_book import ProfessionBook
 from backend.features.profession.real_estate_book import PropertyBook
 from backend.features.simulation.banks_feed import BanksFeed
 from backend.features.simulation.cash_feed import CashFeed
+from backend.features.simulation.companies_feed import CompaniesFeed
 from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.fund_preview_feed import FundPreviewFeed
 from backend.features.simulation.funds_feed import FundsFeed
@@ -62,12 +63,14 @@ def bare_simulation() -> Simulation:
     simulation._cash_feed = CashFeed(simulation)
     simulation._funds_feed = FundsFeed(simulation)
     simulation._banks_feed = BanksFeed(simulation)
+    simulation._companies_feed = CompaniesFeed(simulation)
     simulation._fund_preview_feed = FundPreviewFeed(simulation)
     simulation._profession_book = ProfessionBook(0)
     simulation._property_book = PropertyBook(0)
-    # Sem as expansões: nenhuma conta é do Fundo Soberano nem de banco
+    # Sem as expansões: nenhuma conta é do Fundo Soberano, de banco nem de empresa
     simulation._government = None
     simulation._banks = None
+    simulation._companies = None
     return simulation
 
 
