@@ -40,7 +40,6 @@
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 | — | Baixo | Bom | ⏳ |
-| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
@@ -53,7 +52,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (62 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (63 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,6 +112,7 @@
 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | — | — | ✅ |
 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 | — | — | — | ✅ |
 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 | — | — | — | ✅ |
+| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | — | — | ✅ |
 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | M33 · 5.5 | — | — | — | ✅ |
 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | M33 · 5.5 | — | — | — | ✅ |
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 31/44 concluídos
+> **Progresso:** 32/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -163,7 +163,7 @@
 | 23 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | — | ✅ Concluído |
 | 24 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | — | ✅ Concluído |
 | 25 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | ✅ Concluído |
-| 26 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | ⏳ Pendente |
+| 26 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | ✅ Concluído |
 | 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ⏳ Pendente |
 | 28 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | ⏳ Pendente |
 | 29 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ⏳ Pendente |
@@ -216,7 +216,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 · 26º | 0 | Médio | Médio | ⏳ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 · 27º | 0 | Baixo | Bom | ⏳ |
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 · 28º | 0 | Baixo | Bom | ⏳ |
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 29º | 0 | Baixo | Bom | ⏳ |
@@ -247,7 +246,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | M33 · 5.5 | — | Baixo | Médio | Médio | Bom |
-| **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 | — | Médio | Médio | Médio | Médio |
 | **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
@@ -313,13 +311,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O que mudou.** Em 28/12/2026, num ambiente isolado, o yfinance 1.9.0 com o `curl-cffi` 0.17.1 baixou um mês de PETR4, Ibovespa e AAPL em até 1,6 s cada, sem travar e sem o aviso.
 
 **O que fazer:** tirar a trava, subir o yfinance e o `curl-cffi`, e remover o filtro do aviso no `main.py`. Antes de fechar, conferir pela Central de dados o que o teste isolado não cobriu: importar um ativo novo com o histórico inteiro, a busca de ticker, o perfil do ativo e o "Atualizar todos". Se algum travar, a trava volta com a data e as versões testadas no comentário.
-
-<a id="f526"></a>
-**F526 — Ordem limitada devolve a reserva quando falha.** Serve N43. `MatchingEngine.submit` reserva o caixa ou as ações da ordem limitada e só depois a leva ao livro. Se a segunda etapa falhar, a reserva fica presa e a ordem não existe para ser cancelada. A saída em par (`_place_pair`) já devolve a reserva nesse caso. A recompra das gestoras (`ventures/buyback.py`) tem a mesma falta. Nenhuma falha real foi vista; o defeito vem da leitura do código.
-
-**Conserto:** a ordem limitada e a recompra passam a tirar a ordem do livro e devolver o que ainda está reservado quando a etapa seguinte falha. O que já executou antes da falha continua valendo, e a devolução cobre só o restante. `_execute_trade` promete na docstring executar os dois lados ou nenhum, e hoje executa um e depois o outro: a conferência dos dois lados passa a vir antes da primeira mudança.
-
-**Como conferir:** testes com a falha provocada antes de qualquer execução, depois de uma execução parcial e no segundo lado do negócio; em todos, a soma de caixa livre e reservado fecha com a de antes.
 
 <a id="f527"></a>
 **F527 — Conquistas de operação contam transferência e fusão.** Os ganhos de venda a descoberto e de compra com margem (`short_cycle_gains` e `margin_buy_gains`, em `achievements/metrics.py`) refazem a posição do jogador e pulam a transferência de ações para a gestora e a fusão. A partir daí o preço médio e a quantidade ficam diferentes dos reais, e o ganho medido também. O cálculo do IR (`variable_income/income_tax.py`) trata os dois casos.
@@ -492,6 +483,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 |
 | **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | M33 · 5.5 |
 | **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | M33 · 5.5 |
+| **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 |
 | **F530** | Correção | Botões e telas que respondem com a partida rápida | N15 | — | M33 · 5.5 |
 | **F531** | Correção | Consertos pequenos da varredura do frontend | — | — | M33 · 5.5 |
 | **F532** | Performance | Barra lateral sem a carteira inteira | — | — | M33 · 5.5 |
@@ -931,6 +923,13 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 - **Prazo fixo no texto:** a manchete da oferta automática diz "por 5 pregões" escrito à mão. Passa a ler `OFFER_SESSIONS`, e o mesmo vale para as descrições das rotas de gestora, banco e empresa que repetem o prazo.
 
 **O que não muda por fora:** nenhum valor, texto ou contrato da API. **Como conferir:** os testes de gestora, banco e empresa passam sem mudar o que esperam, e o `docs/openapi.json` sai igual. Um commit por item da lista.
+
+<a id="f526"></a>
+**F526 — Ordem limitada devolve a reserva quando falha.** Serve N43. `MatchingEngine.submit` reserva o caixa ou as ações da ordem limitada e só depois a leva ao livro. Se a segunda etapa falhar, a reserva fica presa e a ordem não existe para ser cancelada. A saída em par (`_place_pair`) já devolve a reserva nesse caso. A recompra das gestoras (`ventures/buyback.py`) tem a mesma falta. Nenhuma falha real foi vista; o defeito vem da leitura do código.
+
+**Conserto:** a ordem limitada e a recompra passam a tirar a ordem do livro e devolver o que ainda está reservado quando a etapa seguinte falha. O que já executou antes da falha continua valendo, e a devolução cobre só o restante. `_execute_trade` promete na docstring executar os dois lados ou nenhum, e hoje executa um e depois o outro: a conferência dos dois lados passa a vir antes da primeira mudança.
+
+**Como conferir:** testes com a falha provocada antes de qualquer execução, depois de uma execução parcial e no segundo lado do negócio; em todos, a soma de caixa livre e reservado fecha com a de antes.
 
 <a id="f530"></a>
 **F530 — Botões e telas que respondem com a partida rápida.** Com a partida a 10×, ou com a rede de um convidado mais lenta que um pregão, o botão da ordem ficava em "Conferindo a ordem…" e algumas telas nunca terminavam de carregar. A causa comum é uma espera que recomeça a cada pregão.
