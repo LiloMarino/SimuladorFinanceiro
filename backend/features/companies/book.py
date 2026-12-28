@@ -246,8 +246,12 @@ class CompanyBook:
         desk: DebtDesk,
         publish: Callable[[date, Headline], None] | None = None,
         changed: Callable[[], None] | None = None,
+        on_month_closed: Callable[[Sequence[Company], date], None] | None = None,
     ) -> None:
         self._simulation_id = simulation_id
+        # Quem decide com o mês fechado, antes de o plano marcado passar a valer: recebe as
+        # empresas que fecharam de pé e o último dia do mês
+        self._on_month_closed = on_month_closed
         self._engine = engine
         self._starting_cash = starting_cash
         self._start_date = start_date
@@ -753,7 +757,7 @@ class CompanyBook:
         fundação no mês em que a empresa nasce."""
         return max(day.replace(day=1), company.terms.state.founded_on)
 
-    def _month_costs(self, sector: CompanySector, economy: Economy) -> MonthCosts:
+    def month_costs(self, sector: CompanySector, economy: Economy) -> MonthCosts:
         capacity = self.factory_capacities[sector]
         return MonthCosts(
             material_ratio=material_ratio(sector),
@@ -825,7 +829,7 @@ class CompanyBook:
             rivals = [c for c in contenders if c.sector is sector]
             if not rivals:
                 continue
-            costs = self._month_costs(sector, economy)
+            costs = self.month_costs(sector, economy)
             made = [
                 produce(c.state, c.plan, costs, c.on, deliveries[c.company_id])
                 for c in rivals
@@ -1023,6 +1027,17 @@ class CompanyBook:
             self._settle(company, outcomes[company.terms.id], last_day, today)
         self.contracts.finish(last_day, today)
         self.contracts.expire_proposals(today)
+        broken = [
+            company
+            for company in operating
+            if outcomes[company.terms.id].insolvent or _insolvent(self.state(company))
+        ]
+        if self._on_month_closed is not None:
+            gone = {company.terms.id for company in broken}
+            self._on_month_closed(
+                [company for company in operating if company.terms.id not in gone],
+                last_day,
+            )
         for company in companies:
             if company.terms.next_plan is not None:
                 company.terms = company.terms.model_copy(
@@ -1030,11 +1045,6 @@ class CompanyBook:
                 )
             self.debt.rate(company)
             self.record(company)
-        broken = [
-            company
-            for company in operating
-            if outcomes[company.terms.id].insolvent or _insolvent(self.state(company))
-        ]
         self.break_companies(broken, today)
 
     def _count_contributions(self, economy: Economy) -> None:
@@ -1301,7 +1311,7 @@ class CompanyBook:
         after, _ = produce(
             replace(contender.state, cash=ample),
             contender.plan,
-            self._month_costs(sector, self.economy(today)),
+            self.month_costs(sector, self.economy(today)),
             contender.on,
             deliveries,
         )
