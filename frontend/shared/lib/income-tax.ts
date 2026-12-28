@@ -10,14 +10,16 @@ export const INCOME_TAX_RATE: Record<AssetClass, number> = {
   CRYPTO: 0.15,
   FUND: 0.15,
   BANK: 0.15,
+  COMPANY: 0.15,
 };
 
 /** Classes com isenção mensal sobre as vendas, e como o texto chama essas vendas. */
 export const EXEMPT_SALES_LABEL: Partial<Record<AssetClass, string>> = {
   STOCK: "ações",
   CRYPTO: "cripto",
-  // A ação de banco soma na mesma isenção das ações
+  // A ação de banco e a de empresa de jogador somam na mesma isenção das ações
   BANK: "ações",
+  COMPANY: "ações",
 };
 
 /** Mês das vendas que geram o DARF: a cobrança sai no último dia útil do mês seguinte. */

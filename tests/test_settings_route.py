@@ -325,6 +325,7 @@ def test_notification_types_list_the_registry_in_importance_order(
         "WEEK_HIGH",
         "FUND_ISSUANCE_OPENED",
         "BANK_STOCK",
+        "COMPANY_STOCK",
     }
     assert [s["section"] for s in catalog["sections"]] == [
         "ECONOMY",

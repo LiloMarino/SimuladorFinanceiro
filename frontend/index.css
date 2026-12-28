@@ -76,6 +76,11 @@
   --color-expansion-bank-soft: var(--expansion-bank-soft);
   --color-expansion-bank-border: var(--expansion-bank-border);
   --color-expansion-bank-strong: var(--expansion-bank-strong);
+  --color-expansion-company: var(--expansion-company);
+  --color-expansion-company-foreground: var(--expansion-company-foreground);
+  --color-expansion-company-soft: var(--expansion-company-soft);
+  --color-expansion-company-border: var(--expansion-company-border);
+  --color-expansion-company-strong: var(--expansion-company-strong);
   --color-dividend: var(--dividend);
   --color-dividend-soft: var(--dividend-soft);
   --color-dividend-bar: var(--dividend-bar);
@@ -250,6 +255,11 @@
   --expansion-bank-soft: #eef1f5;
   --expansion-bank-border: #c5cedb;
   --expansion-bank-strong: #1e293b;
+  --expansion-company: #4d6b0f;
+  --expansion-company-foreground: #ffffff;
+  --expansion-company-soft: #f3f7e8;
+  --expansion-company-border: #cfdcae;
+  --expansion-company-strong: #364d08;
   /* Provento (âmbar) e desdobramento (violeta): selo, fundo de coluna, barras e marcadores do gráfico */
   --dividend: #8a5a06;
   --dividend-soft: #fdf3e1;

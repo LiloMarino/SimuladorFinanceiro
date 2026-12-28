@@ -8,6 +8,8 @@ export const INVESTMENT_TYPE_LABELS: Record<FixedIncomeOffer["investment_type"],
   LCA: "LCA",
   "Tesouro Direto": "Tesouro",
   "Conta em dólar": "Conta em dólar",
+  Debênture: "Debênture",
+  "Debênture incentivada": "Debênture incentivada",
 };
 
 export const RATE_KIND_LABELS: Record<FixedIncomeOffer["rate_index"], string> = {

@@ -10,6 +10,7 @@ export type StatementGroupId =
   | "LEVERAGE"
   | "MANAGER"
   | "BANK"
+  | "COMPANY"
   | "OTHER";
 
 /** Os grupos do filtro de tipo, na ordem em que aparecem na coluna. */
@@ -22,6 +23,7 @@ export const STATEMENT_GROUP_LABELS: Record<StatementGroupId, string> = {
   LEVERAGE: "Alavancagem",
   MANAGER: "Gestora e profissão",
   BANK: "Banco",
+  COMPANY: "Empresa",
   OTHER: "Outros",
 };
 
@@ -41,6 +43,7 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   STOCK_BUY_FORCED: { label: "Compra", group: "TRADING", subtype: "Compras" },
   FUND_SUBSCRIPTION: { label: "Compra", group: "TRADING", subtype: "Compras" },
   BANK_SUBSCRIPTION: { label: "Compra", group: "TRADING", subtype: "Compras" },
+  COMPANY_SUBSCRIPTION: { label: "Compra", group: "TRADING", subtype: "Compras" },
   STOCK_COVER: { label: "Recompra", group: "TRADING", subtype: "Compras" },
   STOCK_SELL: { label: "Venda", group: "TRADING", subtype: "Vendas" },
   STOCK_SHORT_SELL: { label: "Venda a descoberto", group: "TRADING", subtype: "Vendas" },
@@ -64,6 +67,7 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   FIXED_INCOME_AUTO_REDEEM: { label: "Resgate automático para cobrir o caixa", group: "FIXED_INCOME" },
   BANK_FGC_PAYMENT: { label: "Garantia do FGC de banco quebrado", group: "FIXED_INCOME" },
   BANK_LIQUIDATION_PAYMENT: { label: "Rateio de banco quebrado", group: "FIXED_INCOME" },
+  DEBENTURE_CLAIM_PAYMENT: { label: "Recebido de debênture em calote", group: "FIXED_INCOME" },
 
   DIVIDEND: { label: "Dividendo", group: "INCOME" },
 
@@ -138,6 +142,25 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   BANK_MAKER_SUBSCRIPTION: { label: "Subscrição do formador de mercado no banco", group: "BANK" },
   BANK_BUYBACK: { label: "Recompra de ações pelo banco", group: "BANK" },
 
+  COMPANY_CAPITAL_OUT: { label: "Aporte na sua empresa", group: "COMPANY" },
+  COMPANY_CAPITAL_IN: { label: "Aporte recebido pela empresa", group: "COMPANY" },
+  COMPANY_REVENUE: { label: "Venda da empresa", group: "COMPANY" },
+  COMPANY_MATERIAL: { label: "Material comprado pela empresa", group: "COMPANY" },
+  COMPANY_PAYROLL: { label: "Salários pagos pela empresa", group: "COMPANY" },
+  COMPANY_QUALITY: { label: "Gasto da empresa em qualidade", group: "COMPANY" },
+  COMPANY_FACTORY_BUILT: { label: "Fábrica construída pela empresa", group: "COMPANY" },
+  COMPANY_FACTORY_CLOSED: { label: "Fábrica vendida pela empresa", group: "COMPANY" },
+  COMPANY_SEVERANCE: { label: "Rescisões pagas pela empresa", group: "COMPANY" },
+  COMPANY_FINE_PAID: { label: "Multa de contrato paga pela empresa", group: "COMPANY" },
+  COMPANY_FINE_RECEIVED: { label: "Multa de contrato recebida pela empresa", group: "COMPANY" },
+  COMPANY_TAX: { label: "Imposto sobre o lucro da empresa", group: "COMPANY" },
+  COMPANY_DIVIDEND: { label: "Lucro pago pela empresa aos sócios", group: "COMPANY" },
+  COMPANY_DEBT_RAISED: { label: "Debênture vendida pela empresa", group: "COMPANY" },
+  COMPANY_DEBT_PAID: { label: "Debênture paga pela empresa", group: "COMPANY" },
+  COMPANY_OFFER_PROCEEDS: { label: "Venda da oferta de ações da empresa", group: "COMPANY" },
+  COMPANY_MAKER_SUBSCRIPTION: { label: "Subscrição do formador de mercado na empresa", group: "COMPANY" },
+  COMPANY_BUYBACK: { label: "Recompra de ações pela empresa", group: "COMPANY" },
+
   DEBUG_DEPOSIT: { label: "Ajuste do modo debug", group: "OTHER" },
   DEBUG_WITHDRAW: { label: "Ajuste do modo debug", group: "OTHER" },
   SOVEREIGN_FUND_CONTRIBUTION: { label: "Aporte do Tesouro ao fundo soberano", group: "OTHER" },
@@ -155,6 +178,7 @@ const TRADE_VERBS: Partial<Record<CashflowEventType, string>> = {
   STOCK_BUY_FORCED: "Compra",
   FUND_SUBSCRIPTION: "Compra",
   BANK_SUBSCRIPTION: "Compra",
+  COMPANY_SUBSCRIPTION: "Compra",
   STOCK_COVER: "Recompra",
   STOCK_SELL: "Venda",
   STOCK_SELL_FORCED: "Venda",

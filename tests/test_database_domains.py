@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from functools import cached_property
 from typing import Any
 
 import pytest
@@ -32,6 +33,7 @@ from backend.core.enum import (
     AchievementCode,
     AssetClass,
     CashflowEventType,
+    CompanySector,
     CreditEventType,
     EquityEventType,
     FundAssemblyAgenda,
@@ -43,6 +45,7 @@ from backend.core.enum import (
     LifeEventKey,
     LoanKind,
     OrderAction,
+    PlayerKind,
     PrepaymentMode,
     Profession,
     ProfessionAction,
@@ -55,10 +58,12 @@ from backend.core.enum import (
     StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
+    SupplyContractStatus,
     VentureIssuanceKind,
 )
 from backend.core.models.models import (
     Base,
+    Companies,
     EventCashflow,
     EventCredit,
     EventEquity,
@@ -71,8 +76,10 @@ from backend.core.models.models import (
     RealEstateProperties,
     StateCompanies,
     StrategyLog,
+    SupplyContracts,
     VentureAssemblies,
     VentureIssuances,
+    Ventures,
 )
 from backend.features.achievements.catalog import CATALOG
 from backend.features.strategy.registry import STRATEGIES
@@ -102,6 +109,52 @@ class Context:
             session.add(row)
             session.commit()
             return row.id
+
+    @cached_property
+    def companies(self) -> tuple[int, int]:
+        """Uma indústria e uma varejista, as duas pontas de um contrato de fornecimento."""
+        return (
+            self._company("INDU3", CompanySector.INDUSTRY),
+            self._company("LOJA3", CompanySector.RETAIL),
+        )
+
+    def _company(self, ticker: str, sector: CompanySector) -> int:
+        stock = repository.venture.claim_stock(
+            self.simulation_id, ticker, ticker, AssetClass.COMPANY
+        )
+        assert stock is not None
+        with Session(self.database) as session:
+            player = Players(
+                simulation_id=self.simulation_id,
+                kind=PlayerKind.COMPANY.value,
+                client_id=uuid.uuid4(),
+                starting_cash=Decimal(0),
+            )
+            session.add(player)
+            session.flush()
+            session.add(
+                Ventures(
+                    id=player.id,
+                    simulation_id=self.simulation_id,
+                    kind=PlayerKind.COMPANY.value,
+                    stock_id=stock.id,
+                    founder_player_id=self.player_id,
+                    manager_player_id=self.player_id,
+                    quotas=Decimal(1000),
+                )
+            )
+            session.flush()
+            session.add(
+                Companies(
+                    id=player.id,
+                    simulation_id=self.simulation_id,
+                    sector=sector.value,
+                    plan={},
+                    state={},
+                )
+            )
+            session.commit()
+            return player.id
 
 
 @pytest.fixture
@@ -307,6 +360,21 @@ def _opening(c: Context, **columns: Any) -> dict[str, Any]:
             **columns,
         },
     )
+
+
+def _supply_contract(c: Context, **columns: Any) -> dict[str, Any]:
+    supplier_id, buyer_id = c.companies
+    return {
+        "simulation_id": c.simulation_id,
+        "supplier_id": supplier_id,
+        "buyer_id": buyer_id,
+        "proposed_by_id": supplier_id,
+        "price": Decimal(40),
+        "units_per_month": Decimal(100),
+        "status": SupplyContractStatus.PROPOSED.value,
+        "proposed_on": DAY,
+        **columns,
+    }
 
 
 def _terms(c: Context, agenda: FundAssemblyAgenda, **columns: Any) -> dict[str, Any]:
@@ -901,6 +969,22 @@ RULES: dict[str, Rule] = {
         [
             lambda c: _property(c, status=PropertyStatus.SELLING.value),
             lambda c: _property(c, sale_due=DAY),
+        ],
+    ),
+    "supply_contracts_term_by_status_check": Rule(
+        SupplyContracts,
+        lambda c: _supply_contract(
+            c,
+            status=SupplyContractStatus.ACTIVE.value,
+            starts_on=DAY,
+            ends_on=DAY,
+        ),
+        [
+            lambda c: _supply_contract(c, status=SupplyContractStatus.ACTIVE.value),
+            lambda c: _supply_contract(c, starts_on=DAY, ends_on=DAY),
+            lambda c: _supply_contract(
+                c, status=SupplyContractStatus.ACTIVE.value, starts_on=DAY
+            ),
         ],
     ),
 }

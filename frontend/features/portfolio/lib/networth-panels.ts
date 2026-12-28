@@ -102,6 +102,12 @@ const TYPE_STYLES: Record<AssetClass, PanelStyle> = {
     areaClass: "fill-expansion-bank/12",
     dotClass: "stroke-expansion-bank",
   },
+  COMPANY: {
+    color: "var(--expansion-company)",
+    lineClass: "stroke-expansion-company",
+    areaClass: "fill-expansion-company/12",
+    dotClass: "stroke-expansion-company",
+  },
 };
 
 /** Um painel por tipo de renda variável; o dia sem o tipo em carteira vale zero. */
