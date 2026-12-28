@@ -121,6 +121,7 @@ def build_claim(
         paid=None
         if claim.paid_on is None
         else _cents(required(claim.received) - required(claim.tax)),
+        tax=None if claim.paid_on is None else _cents(required(claim.tax)),
     )
 
 

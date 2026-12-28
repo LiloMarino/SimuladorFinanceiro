@@ -456,6 +456,29 @@ def test_a_company_below_zero_breaks_at_the_close_and_pays_the_creditors(room: R
     assert company_cash(sim, company) == 0
 
 
+def test_the_creditor_paid_in_full_sees_the_tax_apart_from_what_was_received(
+    room: Room,
+):
+    sim, ana, beto, _ = room
+    company = found(sim, ana, CAPITAL)
+    issue(sim, company, D(100_000))
+    buy(sim, beto, company, D(100_000))
+    for _session in range(10):
+        sim.next_tick()
+    set_cash_after_liquidation(sim, company, D(150_000))
+    before = cash(sim, beto)
+
+    break_now(sim, company)
+
+    [claim] = sim.get_debentures(beto.client_id).claims
+    paid, tax = required(claim.paid), required(claim.tax)
+    # Tudo o que ela devia saiu, e o IR ficou com uma parte do rendimento
+    assert claim.owed > D(100_000)
+    assert 0 < tax < claim.owed - D(100_000)
+    assert abs(paid + tax - claim.owed) <= 2 * CENT
+    assert abs(cash(sim, beto) - before - paid) <= CENT
+
+
 # =========================
 # O vencimento à vista: o aviso, a recompra e a conquista
 # =========================

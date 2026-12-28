@@ -42,6 +42,12 @@ describe("credor da empresa quebrada", () => {
       "A empresa devia R$\u00a010.000,00 a você. A liquidação pagou R$\u00a04.000,00, 40% do que ela devia.",
     );
   });
+
+  it("com IR retido, a parte paga conta o bruto e o que entrou no caixa vem à parte", () => {
+    expect(claimStory({ ...claim, paid: "9800.00", tax: "200.00" })).toBe(
+      "A empresa devia R$\u00a010.000,00 a você. A liquidação pagou R$\u00a010.000,00, 100% do que ela devia. Com R$\u00a0200,00 de IR sobre o rendimento, entraram R$\u00a09.800,00 no seu caixa.",
+    );
+  });
 });
 
 describe("próximo vencimento", () => {

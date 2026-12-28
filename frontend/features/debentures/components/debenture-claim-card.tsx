@@ -63,6 +63,7 @@ export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
                   O acordo pagou {paid} em {displayIsoDate(claim.settles_on)}.
                 </>
               )}
+              {Number(claim.tax ?? 0) > 0 && <> Já saíram {displayMoney(claim.tax ?? "0")} de IR sobre o rendimento.</>}
             </p>
           ) : (
             <>

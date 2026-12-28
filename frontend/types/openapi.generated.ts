@@ -11470,6 +11470,8 @@ export interface components {
             max_recovery: string | null;
             /** Paid */
             paid: string | null;
+            /** Tax */
+            tax: string | null;
         };
         /**
          * DebentureClaimPaidEventDTO

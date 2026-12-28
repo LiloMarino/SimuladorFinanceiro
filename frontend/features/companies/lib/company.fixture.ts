@@ -286,4 +286,5 @@ export const claim: DebentureClaim = {
   min_recovery: null,
   max_recovery: null,
   paid: null,
+  tax: null,
 };

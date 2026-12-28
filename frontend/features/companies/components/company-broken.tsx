@@ -6,7 +6,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import usePageLabel from "@/shared/hooks/usePageLabel";
-import { displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
+import { displayIsoDate, displayMoney, displaySignedMoney } from "@/shared/lib/utils/display";
 import type { CompanySummary } from "@/types";
 import { useCompanyClaims } from "../hooks/queries/useCompanyClaims";
 import { claimStory, liquidationStory } from "../lib/company-debt";
@@ -29,7 +29,7 @@ function LiquidationCard({ liquidation }: { liquidation: NonNullable<CompanySumm
         <CardTitle>O acerto da quebra</CardTitle>
       </CardHeader>
       <CardContent>
-        <KeyValueRow label="Caixa no último dia" value={displayMoney(liquidation.cash)} />
+        <KeyValueRow label="Caixa no último dia" value={displaySignedMoney(liquidation.cash)} />
         <KeyValueRow label="Venda do estoque e das fábricas" value={displayMoney(liquidation.proceeds)} />
         <KeyValueRow label="Devia em debêntures" value={displayMoney(liquidation.owed)} />
         <KeyValueRow label="Pago aos credores" value={displayMoney(liquidation.paid)} />

@@ -96,8 +96,9 @@ class DebentureClaimDTO(BaseDTO):
     # A faixa do que o acordo deve pagar, em reais
     min_recovery: Decimal | None
     max_recovery: Decimal | None
-    # O que o acordo pagou; nulo antes do pagamento
+    # O que entrou no caixa, já sem o IR, e o IR retido; nulos antes do pagamento
     paid: Decimal | None
+    tax: Decimal | None
 
 
 class DebentureMarketDTO(BaseDTO):

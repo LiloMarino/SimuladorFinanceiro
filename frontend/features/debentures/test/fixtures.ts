@@ -60,6 +60,7 @@ export const CLAIM_WITH_OFFER: DebentureClaim = {
   min_recovery: "1000.00",
   max_recovery: "7000.00",
   paid: null,
+  tax: null,
 };
 
 export const PLAYER_COMPANY_CLAIM: DebentureClaim = {
@@ -72,6 +73,7 @@ export const PLAYER_COMPANY_CLAIM: DebentureClaim = {
   min_recovery: null,
   max_recovery: null,
   paid: "4000.00",
+  tax: "0.00",
 };
 
 export const MARKET: DebentureMarket = {

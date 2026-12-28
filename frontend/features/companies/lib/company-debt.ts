@@ -43,8 +43,12 @@ export function liquidationStory({ owed, paid }: NonNullable<CompanySummary["liq
 export function claimStory(claim: DebentureClaim): string {
   const owed = displayMoney(claim.owed);
   if (claim.paid !== null) {
-    const share = Number(claim.owed) > 0 ? Number(claim.paid) / Number(claim.owed) : 0;
-    return `A empresa devia ${owed} a você. A liquidação pagou ${displayMoney(claim.paid)}, ${displayPercent(share, 0)} do que ela devia.`;
+    const tax = Number(claim.tax ?? 0);
+    const received = Number(claim.paid) + tax;
+    const share = Number(claim.owed) > 0 ? received / Number(claim.owed) : 0;
+    const story = `A empresa devia ${owed} a você. A liquidação pagou ${displayMoney(received)}, ${displayPercent(share, 0)} do que ela devia.`;
+    if (tax <= 0) return story;
+    return `${story} Com ${displayMoney(tax)} de IR sobre o rendimento, entraram ${displayMoney(claim.paid)} no seu caixa.`;
   }
   return `A empresa devia ${owed} a você. A liquidação vende o que ela tinha e paga os credores até ${displayIsoDate(claim.settles_on)}, com o que essa venda render.`;
 }

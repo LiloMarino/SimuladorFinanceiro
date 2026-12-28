@@ -35638,6 +35638,17 @@
               }
             ],
             "title": "Paid"
+          },
+          "tax": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax"
           }
         },
         "additionalProperties": false,
@@ -35652,7 +35663,8 @@
           "settles_on",
           "min_recovery",
           "max_recovery",
-          "paid"
+          "paid",
+          "tax"
         ],
         "title": "DebentureClaimDTO",
         "description": "O que quem aplicou tem a receber de um emissor que deu calote.\n\nNo calote da empresa de um jogador, que paga o que a liquidação render, a oferta à\nvista e a faixa de recuperação ficam vazias."
