@@ -41,7 +41,8 @@ export function CaptureRow({ panel, info, value, disabled, editing, onEdit, onCh
   const label = PRODUCT_LABEL[product];
   const rate = percentOf(value.rate);
   const { data: preview } = useCapturePreview(panel.id, product, typedRate(value.rate, cap));
-  const held = Number(preview?.held ?? 0);
+  // O captado vem do painel, que chega a cada pregão; a prévia responde à taxa digitada
+  const held = Number(panel.public_deposits[product] ?? 0);
   const target = Number(preview?.target ?? 0);
 
   return (
@@ -91,22 +92,24 @@ export function CaptureRow({ panel, info, value, disabled, editing, onEdit, onCh
           />
         </TableCell>
         <TableCell numeric>
-          {!preview ? (
-            "—"
-          ) : (
-            <span className="grid justify-items-end gap-1">
-              <b className="font-semibold">{displayMoney(held)}</b>
-              <StackedBar
-                className="w-24"
-                segments={[
-                  { key: "held", fraction: target > 0 ? Math.min(held / target, 1) : 1, color: "bg-expansion-bank" },
-                ]}
-              />
-              <span className="text-xs text-muted-foreground">
-                {held > target ? `vai sair ${displayMoneyCompact(held - target)}` : `de ${displayMoneyCompact(target)}`}
-              </span>
-            </span>
-          )}
+          <span className="grid justify-items-end gap-1">
+            <b className="font-semibold">{displayMoney(held)}</b>
+            {preview && (
+              <>
+                <StackedBar
+                  className="w-24"
+                  segments={[
+                    { key: "held", fraction: target > 0 ? Math.min(held / target, 1) : 1, color: "bg-expansion-bank" },
+                  ]}
+                />
+                <span className="text-xs text-muted-foreground">
+                  {held > target
+                    ? `vai sair ${displayMoneyCompact(held - target)}`
+                    : `de ${displayMoneyCompact(target)}`}
+                </span>
+              </>
+            )}
+          </span>
         </TableCell>
       </TableRow>
 

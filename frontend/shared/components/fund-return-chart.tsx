@@ -1,4 +1,5 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { SeriesTooltip } from "@/shared/components/series-tooltip";
 import { CHART_TICK } from "@/shared/lib/chart-text";
 import {
   displayMoney,
@@ -42,11 +43,13 @@ export function FundReturnChart({ points, height }: { points: Points; height: nu
             const row = payload[0]?.payload as (typeof rows)[number] | undefined;
             if (!active || !row) return null;
             return (
-              <div className="grid gap-0.5 rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-                <span className="text-muted-foreground">{displayMonthYear(row.day)}</span>
-                <span className="font-mono font-semibold">Gestora {displayMoney(row.fund)}</span>
-                <span className="font-mono text-muted-foreground">CDI {displayMoney(row.cdi)}</span>
-              </div>
+              <SeriesTooltip
+                title={displayMonthYear(row.day)}
+                rows={[
+                  { label: "Gestora", value: displayMoney(row.fund), swatch: "border-fund", line: "solid" },
+                  { label: "CDI", value: displayMoney(row.cdi), swatch: "border-chart-9", line: "dashed" },
+                ]}
+              />
             );
           }}
         />

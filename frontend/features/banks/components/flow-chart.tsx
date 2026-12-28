@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { SeriesLegend } from "@/shared/components/series-legend";
+import { SeriesTooltip } from "@/shared/components/series-tooltip";
 import { CHART_TICK } from "@/shared/lib/chart-text";
 import {
   displayMoney,
@@ -65,14 +66,13 @@ export function FlowChart({ flows }: { flows: MonthFlow[] }) {
               const flow = payload[0]?.payload as MonthFlow | undefined;
               if (!active || !flow) return null;
               return (
-                <div className="grid gap-0.5 rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-                  <span className="text-muted-foreground">
-                    {displayMonthYear(flow.month)}
-                    {flow.open && " (até agora)"}
-                  </span>
-                  <span className="font-mono font-semibold">Entrou {displayMoney(flow.raised)}</span>
-                  <span className="font-mono font-semibold">Saiu {displayMoney(flow.withdrawn)}</span>
-                </div>
+                <SeriesTooltip
+                  title={`${displayMonthYear(flow.month)}${flow.open ? " (até agora)" : ""}`}
+                  rows={[
+                    { label: "Entrou", value: displayMoney(flow.raised), swatch: "bg-chart-1" },
+                    { label: "Saiu", value: displayMoney(flow.withdrawn), swatch: "bg-risk-base" },
+                  ]}
+                />
               );
             }}
           />

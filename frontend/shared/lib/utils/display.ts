@@ -161,6 +161,11 @@ export function displayCompactNumber(value: Numeric) {
   );
 }
 
+/** Valor na forma curta, sem o "R$" ("600", "1,2 mil", "12 mil", "3,4 mi"), para eixos e colunas estreitas. */
+export function displayCompactAmount(value: Numeric) {
+  return new Intl.NumberFormat("pt-BR", { notation: "compact" }).format(value as Intl.StringNumericLiteral | number);
+}
+
 /** Número com casas fixas, lido da string decimal ("0.5432" → "0,54"). */
 export function displayNumber(value: Numeric, digits = 2) {
   return new Intl.NumberFormat("pt-BR", {

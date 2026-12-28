@@ -19,7 +19,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-grou
 import { ErrorState } from "@/shared/components/error-state";
 import { OptionSelect, type SelectOption } from "@/shared/components/option-select";
 import { useSimulation } from "@/shared/hooks/useSimulation";
-import { useBanks } from "@/shared/hooks/queries/useBanks";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useEconomicIndicators } from "@/shared/hooks/queries/useEconomicIndicators";
@@ -65,7 +64,6 @@ export default function FixedIncomePage() {
   const { data: indicators } = useEconomicIndicators();
   const { simulation: match } = useSimulation();
   const showRate = match?.simulation?.show_equivalent_rate ?? true;
-  const { data: room } = useBanks({ enabled: match?.simulation?.bank_enabled ?? false });
   const [indexFilter, setIndexFilter] = useState<IndexFilter>("ALL");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
   const [onlyExempt, setOnlyExempt] = useState(false);
@@ -228,7 +226,6 @@ export default function FixedIncomePage() {
               showRate={showRate}
               topRate={topRate}
               today={today}
-              bank={room?.banks.find((bank) => bank.id === o.bank_id)}
             />
           ))}
         </TableBody>

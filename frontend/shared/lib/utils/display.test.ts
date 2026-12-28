@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   displayBytes,
+  displayCompactAmount,
   displayCompactNumber,
   displayDate,
   displayDecimal,
@@ -140,6 +141,16 @@ describe("números", () => {
     expect(displayDecimal(0.02)).toBe("0,02");
     expect(displayDecimal(1234.5)).toBe("1234,5");
     expect(displayCompactNumber(48200000)).toBe(`48,2${NBSP}mi`);
+  });
+
+  it("valor curto para coluna estreita", () => {
+    expect([105.98, 600, -1200, 12_345, 3_400_000].map((value) => displayCompactAmount(value))).toEqual([
+      "106",
+      "600",
+      `-1,2${NBSP}mil`,
+      `12${NBSP}mil`,
+      `3,4${NBSP}mi`,
+    ]);
   });
 
   it("duração em cada faixa", () => {

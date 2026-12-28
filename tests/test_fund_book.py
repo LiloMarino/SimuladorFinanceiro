@@ -1297,9 +1297,7 @@ def test_found_rejects_a_ticker_whose_letters_belong_to_an_asset(
     setup = _setup(memory)
     monkeypatch.setattr(memory, "claim_stock", lambda *_: None)
 
-    with pytest.raises(
-        ConflictError, match="quatro letras deste ticker já são de um ativo"
-    ):
+    with pytest.raises(ConflictError, match="As quatro letras são de uma empresa só"):
         setup.book.found(
             ticker="ZETA11",
             name="Zeta",

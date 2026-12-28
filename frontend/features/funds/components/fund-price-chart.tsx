@@ -3,6 +3,7 @@ import { FundSection } from "@/shared/components/fund-section";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { MetricLabel } from "@/shared/components/metric-hint";
 import { SeriesLegend, type SeriesLegendItem } from "@/shared/components/series-legend";
+import { SeriesTooltip } from "@/shared/components/series-tooltip";
 import { CHART_TICK } from "@/shared/lib/chart-text";
 import { MARKET_PRICE, NAV_PER_QUOTA, RANKING_PRICE } from "@/shared/lib/fund-metrics";
 import {
@@ -16,6 +17,13 @@ import type { ClosedFund, FundDetails } from "@/types";
 
 /** O preço no ranking fica até 30% acima ou abaixo do patrimônio por cota. */
 const RANKING_BAND_FRACTION = 0.3;
+
+/** A amostra de cada linha do gráfico, na legenda e na dica. */
+const PRICE_SERIES = {
+  price: { label: MARKET_PRICE.label, swatch: "border-chart-1", line: "solid" },
+  nav: { label: NAV_PER_QUOTA.label, swatch: "border-fund", line: "dashed" },
+  ranking: { label: RANKING_PRICE.label, swatch: "border-chart-5", line: "solid" },
+} satisfies Record<string, SeriesLegendItem>;
 
 type Row = {
   time: number;
@@ -78,18 +86,14 @@ function PriceChart({ rows }: { rows: Row[] }) {
             const row = payload[0]?.payload as Row | undefined;
             if (!active || !row) return null;
             return (
-              <div className="grid gap-0.5 rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-                <span className="text-muted-foreground">{displayShortDate(row.day)}</span>
-                <span className="font-mono font-semibold">
-                  {MARKET_PRICE.label}: {row.price === null ? "sem negócio" : displayMoney(row.price)}
-                </span>
-                <span className="font-mono text-muted-foreground">
-                  {NAV_PER_QUOTA.label}: {displayMoney(row.nav)}
-                </span>
-                <span className="font-mono text-muted-foreground">
-                  {RANKING_PRICE.label}: {row.ranking === null ? "—" : displayMoney(row.ranking)}
-                </span>
-              </div>
+              <SeriesTooltip
+                title={displayShortDate(row.day)}
+                rows={[
+                  { ...PRICE_SERIES.price, value: row.price === null ? "sem negócio" : displayMoney(row.price) },
+                  { ...PRICE_SERIES.nav, value: displayMoney(row.nav) },
+                  { ...PRICE_SERIES.ranking, value: row.ranking === null ? "—" : displayMoney(row.ranking) },
+                ]}
+              />
             );
           }}
         />
@@ -134,9 +138,9 @@ function PriceChart({ rows }: { rows: Row[] }) {
 }
 
 const PRICE_LEGEND: SeriesLegendItem[] = [
-  { label: MARKET_PRICE.label, swatch: "border-chart-1", line: "solid" },
-  { label: NAV_PER_QUOTA.label, swatch: "border-fund", line: "dashed" },
-  { label: RANKING_PRICE.label, swatch: "border-chart-5", line: "solid" },
+  PRICE_SERIES.price,
+  PRICE_SERIES.nav,
+  PRICE_SERIES.ranking,
   { label: "Faixa do ranking (±30% do patrimônio)", swatch: "bg-fund/15" },
 ];
 

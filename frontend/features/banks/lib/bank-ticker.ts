@@ -17,5 +17,8 @@ export function bankTickerFeedback(
   if (checking || !check || check.ticker !== ticker) return { tone: "neutral", message: `Conferindo ${ticker}...` };
   if (check.status === "free") return { tone: "success", message: `${ticker} está livre` };
   if (check.status === "format") return { tone: "error", message: `Use ${TICKER_LETTERS} letras` };
-  return { tone: "error", message: `${ticker} já é um ativo da partida` };
+  return {
+    tone: "error",
+    message: `${letters} já é de um ativo da partida. As quatro letras são de uma empresa só: escolha outras.`,
+  };
 }

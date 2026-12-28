@@ -6,7 +6,8 @@ const percent = (value: string | number) => displayPercent(value, 1);
 export const MARKET_SHARE: MetricInfo = {
   label: "Fatia",
   description: "Quanto do crédito da sala está em cada banco",
-  definition: "É o crédito do banco dividido por tudo o que o público da sala pode dever.",
+  definition:
+    "É o crédito do banco dividido por tudo o que o público da sala pode dever. É o que o mercado chama de market share.",
   example: "Ex.: o público pode dever R$ 200.000 e o seu banco emprestou R$ 10.000: a fatia é de 5%.",
   reading:
     "Quanto maior, mais alto no ranking. A fatia dos bancões encolhe a cada real que os bancos da sala emprestam.",

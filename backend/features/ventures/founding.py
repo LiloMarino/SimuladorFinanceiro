@@ -45,7 +45,10 @@ class Founding[V: Venture]:
             market.simulation_id, ticker, name, market.rules.asset_class
         )
         if stock is None:
-            raise ConflictError("As quatro letras deste ticker já são de um ativo")
+            raise ConflictError(
+                f"{ticker[:4]} já é de um ativo da partida. "
+                "As quatro letras são de uma empresa só: escolha outras."
+            )
         return stock
 
     def contribute(
