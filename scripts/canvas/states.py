@@ -6743,6 +6743,474 @@ def bank_list(page: Page) -> None:
     dismiss_topic(page)
 
 
+def forge_debentures(page: Page, *, claims: bool, holdings: bool) -> None:
+    """
+    Dado forjado das debêntures, no formato exato dos tipos gerados: a nota que caiu e o
+    calote aparecem sem esperar os meses da partida. As datas partem do dia da partida.
+    """
+    today = date.fromisoformat(
+        api_json(page, "/api/get-simulation-state")["current_date"]
+    )
+
+    def iso(days: int) -> str:
+        return (today + timedelta(days=days)).isoformat()
+
+    def offer(number: int, name: str, ticker: str, grade: str, **extra: Any) -> dict:
+        return {
+            "asset_uuid": f"0b7f8f8e-1111-4c1e-9d0a-00000000000{number}",
+            "name": f"Debênture {name} {today.year + 3}",
+            "issuer": {"name": name, "ticker": ticker, "company_id": None},
+            "kind": "COMMON",
+            "grade": grade,
+            "rate_index": "CDI",
+            "spread": "0.015",
+            "effective_annual_rate": "0.1165",
+            "maturity_date": iso(3 * 365),
+            "income_tax_rate_at_maturity": "0.15",
+            "volume": "3000000.00",
+            "available": "1250000.00",
+            "min_amount": "1000.00",
+            "offered_until": iso(25),
+            **extra,
+        }
+
+    offers = [
+        offer(1, "Vale", "VALE3", "A"),
+        offer(
+            2,
+            "Taesa",
+            "TAEE11",
+            "AA",
+            kind="INCENTIVIZED",
+            rate_index="IPCA",
+            spread="0.0634",
+            effective_annual_rate="0.1072",
+            maturity_date=iso(5 * 365),
+            income_tax_rate_at_maturity="0",
+            available="2400000.00",
+        ),
+        offer(
+            3,
+            "Magazine Luiza",
+            "MGLU3",
+            "BB",
+            spread="0.035",
+            effective_annual_rate="0.1385",
+            maturity_date=iso(2 * 365),
+            available="180000.00",
+            volume="1500000.00",
+        ),
+    ]
+    holding = {
+        "asset_uuid": "0b7f8f8e-1111-4c1e-9d0a-000000000009",
+        "name": f"Debênture Gol {today.year + 2}",
+        "issuer": {"name": "Gol", "ticker": "GOLL4", "company_id": None},
+        "kind": "COMMON",
+        "grade_at_purchase": "A",
+        "grade": "CCC",
+        "rate_index": "CDI",
+        "spread": "0.015",
+        "maturity_date": iso(2 * 365),
+        "invested": "10000.00",
+        "curve_value": "10000.00",
+        "market_value": "9168.97",
+        "net_sale_value": "9168.97",
+    }
+    claim = {
+        "claim_id": 7,
+        "issuer": {"name": "Oi", "ticker": "OIBR3", "company_id": None},
+        "defaulted_on": iso(-5),
+        "owed": "10000.00",
+        "cash_offer": "2000.00",
+        "cash_offer_until": iso(25),
+        "settles_on": iso(360),
+        "min_recovery": "1000.00",
+        "max_recovery": "7000.00",
+        "paid": None,
+    }
+    market = {
+        "offers": offers,
+        "holdings": [holding] if holdings else [],
+        "claims": [claim] if claims else [],
+    }
+
+    def respond(route: Route, body: dict[str, Any]) -> None:
+        route.fulfill(
+            status=200, content_type="application/json", body=json.dumps(body)
+        )
+
+    def amount_of(route: Route) -> Decimal:
+        query = parse_qs(urlparse(route.request.url).query)
+        return Decimal(query.get("amount", ["0"])[0])
+
+    def on_projection(route: Route) -> None:
+        amount = amount_of(route)
+        gross = (amount * Decimal("1.1165") ** 3).quantize(Decimal("0.01"))
+        tax = ((gross - amount) * Decimal("0.15")).quantize(Decimal("0.01"))
+        respond(
+            route,
+            {
+                "amount": str(amount),
+                "gross": str(gross),
+                "income_tax": str(tax),
+                "net": str(gross - tax),
+            },
+        )
+
+    def on_sale_preview(route: Route) -> None:
+        amount = amount_of(route)
+        share = amount / Decimal(holding["market_value"])
+        curve = (Decimal(holding["curve_value"]) * share).quantize(Decimal("0.01"))
+        respond(
+            route,
+            {
+                "amount": str(amount),
+                "curve_value": str(curve),
+                "market_value": str(amount),
+                "income_tax": "0.00",
+                "net": str(amount),
+            },
+        )
+
+    def on_grade(route: Route) -> None:
+        ticker = urlparse(route.request.url).path.rsplit("/", 1)[-1]
+        months = [
+            (today.replace(day=1) - timedelta(days=30 * back)).replace(day=1)
+            for back in range(11, -1, -1)
+        ]
+        grades = ["AA", "AA", "AA", "A", "A", "AA", "A", "A", "BBB", "A", "A", "A"]
+        respond(
+            route,
+            {
+                "ticker": ticker,
+                "grade": "A",
+                "volatility": "0.30",
+                "drawdown": "0.15",
+                "history": [
+                    {"month": month.isoformat(), "grade": grade}
+                    for month, grade in zip(months, grades, strict=True)
+                ],
+            },
+        )
+
+    page.route(
+        re.compile(r"/api/debentures(\?.*)?$"), lambda route: respond(route, market)
+    )
+    page.route(re.compile(r"/api/debentures/[^/]+/projection"), on_projection)
+    page.route(re.compile(r"/api/debentures/[^/]+/sale-preview"), on_sale_preview)
+    page.route(re.compile(r"/api/debentures/grades/"), on_grade)
+
+
+def open_debentures(page: Page, *, claims: bool, holdings: bool) -> None:
+    start_match(page)
+    forge_debentures(page, claims=claims, holdings=holdings)
+    page.goto("/fixed-income?tab=debentures")
+    page.get_by_text("Debêntures à venda").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+# ========
+# Empresas
+# ========
+# As telas leem respostas forjadas no formato do DTO: o estado nasce pronto, sem esperar os meses da partida.
+
+COMPANY_ID = 3
+COMPANY_TODAY = "2021-10-01"
+RETAIL_SECTOR = {
+    "sector": "RETAIL",
+    "driver_value": "0.104",
+    "demand_factor": "0.958",
+    "market_units": 24000,
+    "average_price": "100.00",
+    "material_price": "40.00",
+    "factory_cost": "40000.00",
+    "factory_capacity": 1200,
+    "factory_wages": "25000.00",
+    "computer_share": "0.62",
+}
+COMPANY_SECTORS = [
+    RETAIL_SECTOR,
+    RETAIL_SECTOR
+    | {
+        "sector": "BUILDER",
+        "driver_value": "0.061",
+        "demand_factor": "0.94",
+        "market_units": 2400,
+        "average_price": "1000.00",
+        "material_price": "450.00",
+        "factory_cost": "40000.00",
+        "factory_capacity": 120,
+        "factory_wages": "26400.00",
+        "computer_share": "0.71",
+    },
+    RETAIL_SECTOR
+    | {
+        "sector": "EXPORTER",
+        "driver_value": "5.32",
+        "demand_factor": "1",
+        "market_units": 90000,
+        "average_price": "106.40",
+        "material_price": "42.56",
+        "factory_cost": "40000.00",
+        "factory_capacity": 4500,
+        "factory_wages": "95760.00",
+        "computer_share": "0.88",
+    },
+    RETAIL_SECTOR
+    | {
+        "sector": "INDUSTRY",
+        "driver_value": "0.029",
+        "demand_factor": "1.036",
+        "market_units": 60000,
+        "average_price": "40.00",
+        "material_price": "18.00",
+        "factory_cost": "40000.00",
+        "factory_capacity": 3000,
+        "factory_wages": "26400.00",
+        "computer_share": "0.79",
+    },
+]
+
+
+def company_month(month: str, sold: int, price: str, limit: str = "DEMAND") -> dict:
+    """Um mês fechado no molde do exemplo da conta: 1.000 produzidas a R$ 65 cada."""
+    revenue = sold * float(price)
+    cost = sold * 65
+    before_tax = revenue - cost - 8000 - 5000 - 3500
+    tax = max(0.0, before_tax * 0.34)
+    profit = before_tax - tax
+    stocked = 1000 - sold
+    return {
+        "month": month,
+        "produced": 1000,
+        "sold": sold,
+        "stock_units": max(0, stocked),
+        "price": price,
+        "material_cost_per_unit": "40.00",
+        "revenue": f"{revenue:.2f}",
+        "cost_of_goods": f"{cost:.2f}",
+        "quality_cost": "8000.00",
+        "depreciation": "5000.00",
+        "interest": "3500.00",
+        "fines": "0.00",
+        "severance": "0.00",
+        "tax": f"{tax:.2f}",
+        "profit": f"{profit:.2f}",
+        "cash_change": f"{profit - stocked * 65 + 5000:.2f}",
+        "equity": "108400.00",
+        "market_share": f"{sold / 24000:.4f}",
+        "limit": limit,
+    }
+
+
+COMPANY_MONTHS = [
+    company_month("2021-04-01", 820, "104.00"),
+    company_month("2021-05-01", 870, "102.00"),
+    company_month("2021-06-01", 1000, "100.00", "CAPACITY"),
+    company_month("2021-07-01", 760, "100.00"),
+    company_month("2021-08-01", 880, "100.00"),
+    company_month("2021-09-01", 900, "100.00"),
+]
+COMPANY_SUMMARY = {
+    "company_id": COMPANY_ID,
+    "name": "Lojas Ipê",
+    "ticker": "LIPE3",
+    "owner_nickname": "",
+    "sector": "RETAIL",
+    "founded_on": "2021-04-01",
+    "listed": False,
+    "broken_on": None,
+    "market_share": "0.0375",
+    "grade": "BBB",
+    "is_mine": True,
+}
+ROOM_COMPANIES = [
+    COMPANY_SUMMARY,
+    COMPANY_SUMMARY
+    | {
+        "company_id": 4,
+        "name": "Aço Serra",
+        "ticker": "ASER3",
+        "owner_nickname": "Bruno",
+        "sector": "INDUSTRY",
+        "founded_on": "2021-05-03",
+        "listed": True,
+        "market_share": "0.081",
+        "grade": None,
+        "is_mine": False,
+    },
+    COMPANY_SUMMARY
+    | {
+        "company_id": 5,
+        "name": "Construtora Alvorada",
+        "ticker": "CALV3",
+        "owner_nickname": "Carla",
+        "sector": "BUILDER",
+        "founded_on": "2021-04-01",
+        "market_share": "0.052",
+        "grade": "A",
+        "is_mine": False,
+    },
+    COMPANY_SUMMARY
+    | {
+        "company_id": 6,
+        "name": "Rio Grande Export",
+        "ticker": "RGEX3",
+        "owner_nickname": "Bot Diego",
+        "sector": "EXPORTER",
+        "founded_on": "2021-04-01",
+        "broken_on": "2021-08-31",
+        "market_share": "0",
+        "grade": "CCC",
+        "is_mine": False,
+    },
+]
+
+
+def company_panel(nickname: str) -> dict:
+    """O painel do dono: 2 fábricas (1 em obra), o último mês fechado e o caixa para 2,6 meses."""
+    return (
+        COMPANY_SUMMARY
+        | {"owner_nickname": nickname}
+        | {
+            "plan": {
+                "price": "100.00",
+                "production": 1000,
+                "quality_budget": "8000.00",
+                "payout": "0.2500",
+            },
+            "next_plan": {
+                "price": "96.00",
+                "production": 1100,
+                "quality_budget": "9000.00",
+                "payout": "0.2500",
+            },
+            "quality": "1.04",
+            "balance": {
+                "cash": "21840.00",
+                "stock_units": 100,
+                "stock_value": "6500.00",
+                "factories_value": "76333.33",
+                "debt": "0.00",
+                "equity": "104673.33",
+            },
+            "factories": [
+                {
+                    "factory_id": 11,
+                    "opened_on": "2021-04-01",
+                    "ready_on": "2021-04-01",
+                    "book_value": "36333.33",
+                    "ready": True,
+                },
+                {
+                    "factory_id": 12,
+                    "opened_on": "2021-08-02",
+                    "ready_on": "2022-02-01",
+                    "book_value": "40000.00",
+                    "ready": False,
+                },
+            ],
+            "last_month": COMPANY_MONTHS[-1],
+            "months_of_cash": "2.6",
+            "sector_info": RETAIL_SECTOR,
+        }
+    )
+
+
+def forge_companies(page: Page, *, owner: bool = True) -> None:
+    """
+    Dado forjado: a sala, o painel, os meses, a prévia do plano e a sigla vêm de respostas
+    montadas no formato do DTO, porque as rotas das empresas ainda respondem 501.
+    """
+    nickname = demo_settings()["host"]["nickname"]
+    companies = [
+        company | {"owner_nickname": nickname} if company["is_mine"] else company
+        for company in ROOM_COMPANIES
+    ]
+    if not owner:
+        companies = [company for company in companies if not company["is_mine"]]
+    room = {
+        "companies": companies,
+        "sectors": COMPANY_SECTORS,
+        "min_capital": "100000.00",
+        "blocked_until": None,
+    }
+    preview = {
+        "sold": 940,
+        "stock_units": 160,
+        "revenue": "90240.00",
+        "profit": "8217.60",
+        "cash_change": "-1182.40",
+        "limit": "DEMAND",
+    }
+
+    def answer(body: Any) -> Callable[[Route], None]:
+        return lambda route: route.fulfill(json=body)
+
+    page.route(re.compile(r"/api/companies$"), answer(room))
+    page.route(
+        re.compile(rf"/api/companies/{COMPANY_ID}$"), answer(company_panel(nickname))
+    )
+    page.route(
+        re.compile(rf"/api/companies/{COMPANY_ID}/months$"),
+        answer({"months": COMPANY_MONTHS}),
+    )
+    page.route(
+        re.compile(rf"/api/companies/{COMPANY_ID}/plan-preview\?"), answer(preview)
+    )
+    page.route(
+        re.compile(r"/api/companies/ticker-check\?"),
+        lambda route: route.fulfill(
+            json={
+                "ticker": parse_qs(urlparse(route.request.url).query)["ticker"][0],
+                "status": "free",
+            }
+        ),
+    )
+
+
+def company_match(page: Page) -> None:
+    """Leva o host a uma partida com a expansão Empresas ligada; a partida que já a tem é reaproveitada."""
+    host_login(page)
+    running = api_json(page, "/api/simulation/status").get("simulation")
+    if running and not running["company_enabled"]:
+        raise RuntimeError(
+            "Há uma partida aberta sem a expansão Empresas: encerre antes."
+        )
+    if not running:
+        page.goto("/lobby")
+        page.get_by_role("button", name="Minha preparação").wait_for()
+        rules = api_json(page, "/api/simulation/settings")["simulation"] | {
+            "game_type": "CLASSIC",
+            "company_enabled": True,
+            "bank_enabled": False,
+            "funds_enabled": False,
+            "government_enabled": False,
+            "life_enabled": False,
+            "derivatives_enabled": False,
+            "first_election": None,
+            "start_date": "2021-04-01",
+            "end_date": "2025-12-01",
+            "starting_cash": "1000000",
+        }
+        api_send(page, "PUT", "/api/simulation/settings", rules)
+        api_send(page, "POST", "/api/simulation/create", rules)
+    # O último mês forjado é setembro: a partida anda até a virada dele
+    if api_json(page, "/api/get-simulation-state")["current_date"] < COMPANY_TODAY:
+        run_until(page, COMPANY_TODAY)
+
+
+def company_page(page: Page, path: str, ready: str, *, owner: bool = True) -> None:
+    """Uma tela das empresas, com as respostas forjadas."""
+    company_match(page)
+    forge_companies(page, owner=owner)
+    page.goto(path)
+    page.get_by_text(ready).first.wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
 def bank_capture(page: Page) -> None:
     """A aba de captação: os títulos do banco com a taxa e o volume mensal."""
     bank_panel(page, "capture", "Salvar captação")
@@ -6772,6 +7240,110 @@ def player_credit_offers_open(page: Page) -> None:
     player_credit_offers(page)
     page.get_by_role("button", name="comparar").click()
     page.get_by_role("radiogroup").wait_for()
+
+
+def debentures_offers(page: Page) -> None:
+    """Renda fixa, aba Debêntures, sem nada na carteira: as ofertas do mês com o aviso de que não há FGC. Dado forjado."""
+    open_debentures(page, claims=False, holdings=False)
+
+
+def debentures_holdings(page: Page) -> None:
+    """Renda fixa, aba Debêntures, com um título que caiu de A para CCC e um calote com oferta à vista no topo. Dado forjado."""
+    open_debentures(page, claims=True, holdings=True)
+    expect(page.get_by_text("Calote da Oi")).to_be_visible()
+
+
+def debentures_buy(page: Page) -> None:
+    """A compra da debênture da Vale com R$ 5.000 digitados e a prévia até o vencimento. Dado forjado."""
+    debentures_offers(page)
+    page.get_by_role("row", name=re.compile(r"^Vale")).get_by_role(
+        "button", name="Investir"
+    ).click()
+    # O campo lê centavos: 500000 é R$ 5.000,00
+    page.get_by_label("Quanto investir").fill("500000")
+    page.get_by_role("button", name=re.compile(r"^Investir R\$")).wait_for()
+
+
+def debentures_sell(page: Page) -> None:
+    """A venda do título que caiu de A para CCC, inteiro, com a perda pela nota. Dado forjado."""
+    debentures_holdings(page)
+    page.get_by_role("button", name="Vender").click()
+    page.get_by_role("button", name=re.compile(r"^Vender por")).wait_for()
+
+
+def stock_grade(page: Page) -> None:
+    """Detalhe da PETR4 com o cartão da nota de risco e o histórico mensal. Dado forjado na nota."""
+    start_match(page)
+    forge_debentures(page, claims=False, holdings=False)
+    page.goto("/variable-income/PETR4")
+    page.get_by_role("heading", name=re.compile("PETR4")).first.wait_for()
+    card = page.get_by_text("Nota de risco da empresa")
+    card.wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+    card.scroll_into_view_if_needed()
+
+
+def companies_list(page: Page) -> None:
+    """A lista das empresas da sala: a do host primeiro, uma de cada setor e uma quebrada."""
+    company_page(page, "/companies", "Empresas da sala")
+
+
+def company_found(page: Page) -> None:
+    """A fundação de uma empresa, com o varejo escolhido e a sigla conferida."""
+    company_page(page, "/companies/new", "Fundar uma empresa", owner=False)
+    page.get_by_label("Nome da empresa").fill("Lojas Ipê")
+    page.get_by_label("Sigla da ação").fill("LIPE")
+    page.get_by_role("radio", name=re.compile("^Varejo")).check()
+    page.get_by_text("LIPE3 está livre").wait_for()
+
+
+def company_overview(page: Page) -> None:
+    """A visão geral da empresa do host: o último mês, o balanço, o setor e o aviso do caixa curto."""
+    company_page(page, f"/companies/{COMPANY_ID}?tab=overview", "O que segurou a venda")
+
+
+def company_operation(page: Page) -> None:
+    """A operação, com a mudança marcada, o plano editado e a prévia do servidor."""
+    company_page(
+        page, f"/companies/{COMPANY_ID}?tab=operation", "Plano do mês seguinte"
+    )
+    page.get_by_label("Preço por unidade").fill("94,00")
+    page.get_by_text("Com este plano, no mês de hoje").wait_for()
+    page.wait_for_load_state("networkidle")
+
+
+def company_result(page: Page) -> None:
+    """O resultado: a conta do último mês linha a linha e os meses fechados."""
+    company_page(page, f"/companies/{COMPANY_ID}?tab=result", "Meses fechados")
+
+
+def company_visitor(page: Page) -> None:
+    """A empresa de outro jogador, sem as decisões do dono."""
+    company_page(page, "/companies/4", "Empresa de Bruno")
+
+
+def lobby_company_expansion(page: Page) -> None:
+    """Aba Expansões com o cartão Empresas ligado e 2 bots fundando empresa, numa Clássica."""
+    lobby_with_professions(
+        page,
+        rules={
+            "game_type": "CLASSIC",
+            "life_enabled": False,
+            "salary_mode": "EQUAL",
+            "government_enabled": False,
+            "first_election": None,
+            "company_enabled": True,
+            "bot_companies": 2,
+        },
+    )
+    page.get_by_role("button", name="Editar regras").click()
+    dialog = page.get_by_role("dialog")
+    dialog.get_by_role("tab", name=re.compile(r"^Expansões")).click()
+    dialog.get_by_role("switch", name="Ligar Empresas").evaluate(
+        "element => element.scrollIntoView({block: 'start'})"
+    )
+    page.wait_for_load_state("networkidle")
 
 
 STATES: dict[str, Callable[[Page], None]] = {
@@ -6809,6 +7381,11 @@ STATES: dict[str, Callable[[Page], None]] = {
     "carteira/vazia": portfolio_empty,
     "carteira/locador": portfolio_landlord,
     "renda-variavel/detalhe": stock_detail,
+    "renda-variavel/nota-de-risco": stock_grade,
+    "renda-fixa/debentures": debentures_offers,
+    "renda-fixa/debentures-carteira": debentures_holdings,
+    "renda-fixa/debentures-compra": debentures_buy,
+    "renda-fixa/debentures-venda": debentures_sell,
     "renda-variavel/grafico-cartao-padroes": stock_chart_card_patterns,
     "renda-variavel/grafico-cartao-padroes-aberto": stock_chart_card_patterns_open,
     "renda-variavel/grafico-tela-cheia": stock_chart_fullscreen,
@@ -7018,4 +7595,11 @@ STATES: dict[str, Callable[[Page], None]] = {
     "banco-acoes": bank_shares,
     "credito-ofertas-bancos": player_credit_offers,
     "credito-ofertas-abertas": player_credit_offers_open,
+    "lobby/expansao-empresas": lobby_company_expansion,
+    "empresas/lista": companies_list,
+    "empresas/fundar": company_found,
+    "empresas/visao-geral": company_overview,
+    "empresas/operacao": company_operation,
+    "empresas/resultado": company_result,
+    "empresas/visitante": company_visitor,
 }
