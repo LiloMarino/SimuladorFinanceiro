@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CashField } from "@/features/banks/components/cash-field";
+import { CashField } from "@/features/ventures/components/cash-field";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,

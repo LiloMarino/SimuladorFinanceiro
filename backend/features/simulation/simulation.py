@@ -420,6 +420,7 @@ from backend.features.achievements.company_facts import (
     NO_COMPANY_FACTS,
     CompanyFacts,
     CompanyRecord,
+    OwnDebenture,
     company_facts,
     recession_months,
 )
@@ -4939,6 +4940,14 @@ class Simulation:
                     founded=since == terms.state.founded_on,
                     months=[m for m in book.months(terms.id) if m.closed_on > since],
                     sector_shares=book.sector_shares(terms.sector),
+                    # O vencimento que caiu com o jogador no comando
+                    debentures=[
+                        OwnDebenture(
+                            issuance.asset.maturity_date, paid_on, issuance.defaulted_on
+                        )
+                        for issuance, paid_on in book.debt.sold_issuances(terms.id)
+                        if paid_on is None or paid_on >= since
+                    ],
                 )
             )
         return company_facts(

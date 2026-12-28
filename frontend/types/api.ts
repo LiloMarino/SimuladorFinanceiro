@@ -62,6 +62,7 @@ export type CompanyOfferPreview = components["schemas"]["CompanyOfferPreviewDTO"
 export type CompanyIssuancePreview = components["schemas"]["CompanyIssuancePreviewDTO"];
 export type CompanyBuybackPreview = components["schemas"]["CompanyBuybackPreviewDTO"];
 export type CompanyDebt = components["schemas"]["CompanyDebtDTO"];
+export type CompanyDebtMaturity = components["schemas"]["CompanyDebtMaturityDTO"];
 export type CompanyDebtPreview = components["schemas"]["CompanyDebtPreviewDTO"];
 export type CompanyDebentureRequest = components["schemas"]["CompanyDebentureRequest"];
 export type DebentureMarket = components["schemas"]["DebentureMarketDTO"];

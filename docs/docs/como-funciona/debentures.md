@@ -1,5 +1,5 @@
 ---
-description: "A debênture por dentro: o que é emprestar a uma empresa, a comum e a incentivada, a nota de risco, a taxa, o preço do dia, o calote e a recuperação, o imposto e a falta de FGC."
+description: "A debênture por dentro: o que é emprestar a uma empresa, a comum e a incentivada, a nota de risco, a taxa, o preço do dia, o calote e a recuperação, a dívida da empresa de jogador, o imposto e a falta de FGC."
 ---
 
 # Debêntures, por dentro
@@ -181,7 +181,7 @@ No jogo, a recuperação de uma empresa da bolsa é um **acordo** que paga de 10
 
 ### A empresa de jogador que quebra
 
-A empresa de jogador não tem acordo: quando ela quebra, os bens são vendidos e os credores recebem o que a venda render. Não há oferta à vista nem faixa de recuperação conhecida antes.
+A empresa de jogador não tem acordo: quando ela quebra, os bens são vendidos e os credores recebem o que a venda render. Não há oferta à vista nem faixa de recuperação conhecida antes. A conta está em [A quebra com dívida](#a-quebra-com-dívida).
 
 ## Sem FGC
 
@@ -202,6 +202,46 @@ Na virada de cada mês, saem **3 emissões** de empresas da bolsa da partida:
 - a incentivada só em empresas de energia, saneamento e transporte, pelo setor de cada uma.
 
 A empresa de jogador emite quando o dono decide, com prazo de 24 a 60 meses.
+
+## A dívida da empresa de jogador
+
+Com a expansão Empresas, o dono da empresa emite debênture quando quer: escolhe o volume e o prazo, de 24 a 60 meses, e a oferta fica à venda até o fim do mês. Compram os jogadores, os bots e as gestoras, e depois deles os [investidores de fora da sala](empresas.md), que levam uma parte do que sobrou: quanto melhor a nota, maior a parte. O dono e a gestora que ele administra não compram.
+
+### O juro que se soma até o vencimento
+
+A dívida é da emissão, e não de cada título: cada venda soma, e o conjunto rende a cada dia útil a taxa do título, o CDI mais o adicional da nota. A empresa não paga juro no meio do caminho. O juro do mês diminui o lucro dela e se soma à dívida, e ela paga o que captou e todo o juro de uma vez, no pregão do vencimento.
+
+Ex.: com o CDI a 12% o tempo todo e a nota A, R$ 20.000 vendidos a CDI + 1,5% custam 13,68% ao ano. Em 2 anos, a empresa devolve cerca de R$ 25.850, e nada antes disso.
+
+Na vida real, a escritura de emissão diz quando a debênture vence e se ela paga juro ou amortiza parte do principal antes, e pode dar à empresa o direito de resgatar antes (Lei 6.404/1976, art. 55). A debênture da empresa de jogador tem uma forma só: tudo no vencimento, sem resgate antecipado.
+
+### A revenda
+
+Quem comprou pode vender antes do vencimento, pelo [preço do dia](#o-preço-do-dia). O título vendido passa ao mercado de fora da sala, e a empresa segue devendo o mesmo: a revenda muda quem recebe, e não quanto ela deve. No vencimento, ela paga no mesmo dia quem ainda tem o título na sala e o mercado de fora.
+
+Ex.: Beto e Carla compram R$ 10.000 cada de uma emissão, e Carla revende o dela no dia seguinte. A empresa continua devendo os R$ 20.000 e o juro deles. No vencimento, Beto recebe a parte dele, e a outra metade vai para o mercado de fora.
+
+### O teto de 2 vezes o patrimônio
+
+A dívida da empresa, somada ao que ainda está à venda, vai até **2 vezes o patrimônio**. Ex.: com R$ 100.000 de patrimônio e R$ 50.000 já vendidos, cabem mais R$ 150.000. A empresa em CCC não emite, e a emissão que levaria a nota a CCC é recusada.
+
+Na vida real não há esse teto na lei: o limite antigo, de emitir até o valor do capital social, foi revogado em 2011 (Lei 6.404/1976, art. 60, revogado pela Lei 12.431/2011). Quem limita a dívida é o mercado, pela taxa que cobra e pelo quanto aceita comprar. No jogo, o teto faz esse papel.
+
+### O dia do vencimento
+
+A empresa paga com o caixa que tem no pregão do vencimento. Quando ele cai no primeiro pregão do mês, o pagamento sai antes de entrar o faturamento do mês que fechou: o dinheiro precisa estar no caixa antes da virada. Se o caixa estiver preso numa ordem da empresa na bolsa, a ordem é cancelada para pagar.
+
+Ou todos os credores recebem inteiro naquele dia, ou a empresa quebra antes de pagar o primeiro. A aba **Dívida** mostra o próximo vencimento, o valor a pagar com o juro até lá e quanto falta no caixa de hoje. A recompra de ações também guarda esse dinheiro: ela não gasta o caixa que a debênture que vence até o próximo fechamento vai pedir.
+
+Pagar no vencimento uma debênture que a empresa emitiu dá a conquista **Bom pagador**. Quebrar no vencimento não dá.
+
+### A quebra com dívida
+
+Quando a empresa quebra, pelo vencimento, pelas contas do mês ou pelo patrimônio negativo, as fábricas e o estoque são vendidos. O que a venda render, mais o caixa, vai **no mesmo dia** para os credores, na proporção do que cada um tem a receber, sem sorteio e sem acordo. O que sobrar depois de todos receberem inteiro volta ao dono.
+
+Ex.: a empresa deve R$ 100.000 e a liquidação junta R$ 40.000. Quem tem R$ 10.000 a receber leva R$ 4.000, 40% do que tinha.
+
+Na vida real, a falência paga antes os créditos trabalhistas, os que têm garantia real e os impostos, e só depois quem não tem garantia (Lei 11.101/2005, art. 83). No jogo, a empresa de jogador não tem esses outros credores, e os debenturistas repartem tudo.
 
 ## Os bots que compram debênture
 
@@ -240,6 +280,8 @@ No [backtest](../como-usar/backtest.md) não há debêntures.
 | Garantia | A escritura pode dar garantia real, garantia flutuante, nenhuma preferência ou subordinação | Não há garantia: toda debênture segue a mesma recuperação |
 | Calote | Pode acontecer com empresa de qualquer nota | Só com nota CCC; o de uma empresa real da bolsa é ficção da partida |
 | Recuperação | Recuperação judicial ou falência, que podem levar anos, e o valor recuperado varia muito | Um acordo de 10% a 70% em 12 meses, ou a liquidação da empresa de jogador |
+| Juro e principal | A escritura diz quando paga juro, quando amortiza e se a empresa pode resgatar antes | Na empresa de jogador, tudo de uma vez no vencimento |
+| Limite de emissão | Nenhum na lei desde 2011 | Até 2 vezes o patrimônio da empresa de jogador |
 | Venda antes do vencimento | No mercado secundário, que costuma ter poucos negócios por título | Pelo preço do dia, em qualquer pregão |
 | Incentivada | Isenta para pessoa física, em projetos prioritários de infraestrutura e de pesquisa e inovação | Isenta, em energia, saneamento e transporte |
 | Debênture de infraestrutura | Existe desde 2024, com o benefício para a empresa | Não existe |
@@ -250,7 +292,7 @@ No [backtest](../como-usar/backtest.md) não há debêntures.
 
 Conferidas em 27/12/2026. A debênture do jogo é uma versão simplificada, com a nota, o calote e a recuperação próprios do jogo.
 
-- Brasil. *Lei 6.404/1976*, arts. 52 e 58. [Planalto](https://planalto.gov.br/ccivil_03/leis/l6404consol.htm). O que é a debênture e as garantias que ela pode ter.
+- Brasil. *Lei 6.404/1976*, arts. 52, 55, 58 e 60. [Planalto](https://planalto.gov.br/ccivil_03/leis/l6404consol.htm). O que é a debênture, o vencimento, a amortização e o resgate que a escritura define, as garantias que ela pode ter e o limite de emissão revogado pela Lei 12.431/2011.
 - Brasil. *Lei 12.431/2011*, art. 2º, caput, inciso I, e §§ 1º e 1º-A. [Planalto](https://planalto.gov.br/ccivil_03/_Ato2011-2014/2011/Lei/L12431.htm). A alíquota zero de imposto de renda para pessoa física nas debêntures incentivadas, emitidas até 31/12/2030.
 - Brasil. *Lei 14.801/2024*, arts. 2º, 3º e 6º. [Planalto](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/l14801.htm). A debênture de infraestrutura, com o benefício para a empresa.
 - Brasil. *Lei 11.033/2004*, art. 1º. [Planalto](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033.htm). A tabela regressiva do imposto de renda.
