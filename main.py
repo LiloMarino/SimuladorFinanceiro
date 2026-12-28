@@ -57,6 +57,7 @@ import warnings
 import webbrowser
 from contextlib import asynccontextmanager
 from threading import Thread, Timer
+from typing import NoReturn
 
 import socketio  # pyright: ignore[reportMissingTypeStubs]
 import uvicorn
@@ -193,15 +194,11 @@ def create_app():
 # Entry point (equivalente ao socketio.run / app.run)
 # ---------------------------------------------------------------------
 
-if __name__ == "__main__":
+
+def serve() -> None:
+    """Sobe o app e só volta quando ele é encerrado."""
     # O app sobe com o banco já no head das migrations
-    try:
-        migrate(resolve_database_url())
-    except (MigrationError, EmbeddedPostgresError) as error:
-        logger.critical(error)
-        if getattr(sys, "frozen", False):
-            input("Pressione Enter para fechar.")
-        sys.exit(1)
+    migrate(resolve_database_url())
 
     asgi_app = create_app()
 
@@ -223,3 +220,31 @@ if __name__ == "__main__":
         proxy_headers=True,
         forwarded_allow_ips="127.0.0.1",
     )
+
+
+def _close_with_error(code: str | int) -> NoReturn:
+    """A janela do executável fecha com o processo: ela espera o Enter para o erro ser lido."""
+    if getattr(sys, "frozen", False):
+        input("Pressione Enter para fechar.")
+    sys.exit(code)
+
+
+def run() -> None:
+    """Roda o app; todo erro que o derruba fica no log e no terminal."""
+    try:
+        serve()
+    except (MigrationError, EmbeddedPostgresError) as error:
+        logger.critical(error)
+        _close_with_error(1)
+    except SystemExit as stop:
+        # O uvicorn registra a própria falha (porta ocupada) e sai com um código de erro
+        if stop.code:
+            _close_with_error(stop.code)
+        raise
+    except Exception:
+        logger.critical("O app parou por um erro inesperado", exc_info=True)
+        _close_with_error(1)
+
+
+if __name__ == "__main__":
+    run()
