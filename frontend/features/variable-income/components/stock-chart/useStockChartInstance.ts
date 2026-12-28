@@ -63,7 +63,6 @@ type StockChartInstanceParams = {
   indicators: TechnicalIndicators | undefined;
   chartType: ChartType;
   selectedScale: TimeScale;
-  hasHistory: boolean;
   /** Os painéis ligados, na ordem em que aparecem embaixo do preço */
   panels: (typeof PANEL_KEYS)[number][];
   averages: IndicatorSettings["params"]["averages"];
@@ -77,7 +76,7 @@ type StockChartInstanceParams = {
   /** A série comparada, um valor por pregão; `null` quando não há comparação */
   compare: ComparePoint[] | null;
   /** Resume painéis, médias, Bollinger e níveis do RSI: o gráfico é recriado quando ele muda */
-  layout: string;
+  chartKey: string;
   onHover: (hover: CrosshairHover | null) => void;
 };
 
@@ -104,7 +103,6 @@ export function useStockChartInstance({
   indicators,
   chartType,
   selectedScale,
-  hasHistory,
   panels,
   averages,
   showBollinger,
@@ -113,7 +111,7 @@ export function useStockChartInstance({
   heights,
   scale,
   compare,
-  layout,
+  chartKey,
   onHover,
 }: StockChartInstanceParams) {
   const chartInstance = useRef<IChartApi>(null);
@@ -364,24 +362,23 @@ export function useStockChartInstance({
       linesRef.current = new Map();
       barsRef.current = new Map();
     };
-    // O gráfico é recriado quando `chartType`, `selectedScale`, `ticker`, `hasHistory`, `hasCompare` ou `layout` mudam.
-    // `layout` resume painéis, médias, Bollinger e níveis do RSI: `panels`, `averages`, `showBollinger`,
-    // `rsiOverbought` e `rsiOversold` lidos aqui coincidem com o `layout` da criação. O `fill` troca a cada
-    // dado novo de indicador, e quem repreenche as séries é o efeito do histórico, sem recriar o gráfico.
+    // `chartKey` resume o que o gráfico desenha (tipo, período, ativo, comparação, painéis, médias, Bollinger e
+    // níveis do RSI): o que se lê aqui coincide com a chave da criação. O `fill` troca a cada dado novo de
+    // indicador, e quem repreenche as séries é o efeito do histórico, sem recriar o gráfico.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartType, selectedScale, ticker, hasHistory, hasCompare, layout]);
+  }, [chartKey]);
 
   // A altura de cada painel muda sem recriar o gráfico (`autoSize` segue o container)
   useEffect(() => {
     const [pricePane, ...panes] = chartInstance.current?.panes() ?? [];
     pricePane?.setStretchFactor(heights.price);
     for (const pane of panes) pane.setStretchFactor(heights.panel);
-  }, [heights.price, heights.panel, chartType, selectedScale, ticker, hasHistory, hasCompare, layout]);
+  }, [heights.price, heights.panel, chartKey]);
 
   // A escala muda sem recriar o gráfico; depois de recriado, o gráfico novo recebe a escolhida
   useEffect(() => {
     chartInstance.current?.priceScale("right").applyOptions({ mode: SCALE_MODES[scale] });
-  }, [scale, chartType, selectedScale, ticker, hasHistory, layout, hasCompare]);
+  }, [scale, chartKey]);
 
   return { chartRef, chartInstance, seriesRef, linesRef };
 }

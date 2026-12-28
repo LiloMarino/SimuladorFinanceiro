@@ -177,6 +177,7 @@ export function StockChart(props: StockChartProps) {
   // O gráfico é recriado quando muda o que ele desenha; os dados novos só trocam os pontos
   const { rsi_overbought, rsi_oversold } = settings.params;
   const layout = [panels.join(","), averages.length, showBollinger, rsi_overbought, rsi_oversold].join("|");
+  const chartKey = [chartType, selectedScale, ticker, hasHistory, comparing, layout].join("|");
 
   const indexByDay = useMemo(() => new Map(initialData.map((candle, index) => [dayOf(candle), index])), [initialData]);
 
@@ -187,7 +188,6 @@ export function StockChart(props: StockChartProps) {
     indicators,
     chartType,
     selectedScale,
-    hasHistory,
     panels,
     averages,
     showBollinger,
@@ -196,7 +196,7 @@ export function StockChart(props: StockChartProps) {
     heights,
     scale,
     compare: compare.series,
-    layout,
+    chartKey,
     onHover: setHover,
   });
 
@@ -221,7 +221,6 @@ export function StockChart(props: StockChartProps) {
   const periodPatterns = useMemo(() => patternsSince(allPatterns, periodStart), [allPatterns, periodStart]);
   const activePattern =
     hoverDay !== null && candleMode && showPatterns ? patternOn(periodPatterns, hoverDay) : undefined;
-  const chartKey = [chartType, selectedScale, ticker, hasHistory, comparing, layout].join("|");
   const drawings = useDrawingLayer({
     ticker,
     enabled: fullscreen && hasHistory,

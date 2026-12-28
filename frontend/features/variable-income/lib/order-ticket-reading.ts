@@ -183,24 +183,6 @@ export function readOrderTicket({
     : { target: null, protection: null };
   const targetMissing = exitActive && targetPrice === null;
   const protectionMissing = exitActive && protectionPrice === null;
-  const exitInvalid = exitErrors.target !== null || exitErrors.protection !== null;
-  const canSubmit =
-    !locked &&
-    !managedFundBuysQuota &&
-    requestMatches &&
-    !previewFailed &&
-    hasSize &&
-    !invalidSize &&
-    sovereignRefusal === null &&
-    leverageRefusal === null &&
-    (oco || !!preview?.price) &&
-    !limitMissing &&
-    !triggerMissing &&
-    !triggerEqualsPrice &&
-    !targetMissing &&
-    !protectionMissing &&
-    !exitInvalid;
-
   // O que prende parte da posição fora do Máx da venda: ordens abertas e ações emprestadas
   const lockedNote = ordered ? lockedSharesNote(ordered) : null;
   const buyMaxLabel = maxByCeiling
@@ -303,6 +285,9 @@ export function readOrderTicket({
                               : !oco && !preview.price
                                 ? "Não há preço de mercado agora."
                                 : null;
+
+  // O botão acende quando não há motivo para apagá-lo
+  const canSubmit = !locked && blockedReason === null;
 
   // O texto do botão da conta pessoal; as contas de fundo dizem a conta
   const sellVerb = leverage?.side === "short" ? "Vender a descoberto" : "Vender";
