@@ -1,0 +1,104 @@
+"""O contrato das debêntures e das empresas: as rotas existem, respondem 501 até o servidor
+entrar, e a partida salva antes da expansão abre com ela desligada."""
+
+from __future__ import annotations
+
+from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
+
+from backend.core.dto.simulation import SimulationSettingsDTO
+from backend.routes.companies import companies_router
+from backend.routes.debentures import debentures_router
+from backend.routes.dependencies import get_current_player
+from backend.routes.dependencies.simulation import get_active_simulation
+from main import create_api
+from tests.fakes import simulation_settings
+
+SAMPLE_PARAMS = {
+    "company_id": "1",
+    "factory_id": "1",
+    "contract_id": "1",
+    "claim_id": "1",
+    "asset_uuid": "00000000-0000-0000-0000-000000000001",
+    "ticker": "PETR4",
+}
+SAMPLE_QUERY = {
+    "amount": "100",
+    "ticker": "AURA3",
+    "price": "100",
+    "production": "10",
+    "quality_budget": "0",
+    "payout": "0",
+    "volume": "1000",
+    "term_months": "24",
+    "quotas": "1",
+    "quantity": "1",
+    "max_price": "1",
+}
+SAMPLE_BODIES = {
+    "/api/debentures/{asset_uuid}/buy": {"amount": "100"},
+    "/api/debentures/{asset_uuid}/sell": {"amount": "100"},
+    "/api/companies": {
+        "name": "Aura",
+        "ticker": "AURA3",
+        "sector": "RETAIL",
+        "capital": "10000",
+    },
+    "/api/companies/{company_id}/contributions": {"amount": "100"},
+    "/api/companies/{company_id}/plan": {
+        "price": "100",
+        "production": 10,
+        "quality_budget": "0",
+        "payout": "0",
+    },
+    "/api/companies/{company_id}/contracts": {
+        "partner_id": 2,
+        "price": "40",
+        "units_per_month": 500,
+    },
+    "/api/companies/{company_id}/debentures": {"volume": "1000", "term_months": 24},
+    "/api/companies/{company_id}/offer": {"quotas": 1},
+    "/api/companies/{company_id}/issuance": {"quotas": 1},
+    "/api/companies/{company_id}/issuance/subscriptions": {"quotas": 1},
+    "/api/companies/{company_id}/buyback": {"quantity": 1, "max_price": "1"},
+    "/api/companies/{company_id}/assembly": {},
+    "/api/companies/{company_id}/assembly/vote": {
+        "agenda": "REPLACE_MANAGER",
+        "in_favor": True,
+    },
+}
+
+
+def test_saved_match_without_the_expansion_opens_with_it_off():
+    saved = simulation_settings().model_dump(mode="json")
+    saved.pop("company_enabled")
+    saved.pop("bot_companies")
+
+    settings = SimulationSettingsDTO.model_validate(saved)
+
+    assert settings.company_enabled is False
+    assert settings.bot_companies == 0
+
+
+def test_every_declared_route_answers_not_implemented():
+    app = create_api()
+    app.dependency_overrides[get_active_simulation] = lambda: object()
+    app.dependency_overrides[get_current_player] = lambda: object()
+    http = TestClient(app)
+    routes = [
+        (method, route)
+        for router in (debentures_router, companies_router)
+        for route in router.routes
+        if isinstance(route, APIRoute)
+        for method in route.methods or ()
+    ]
+
+    answered = {}
+    for method, route in routes:
+        url = route.path.format(**SAMPLE_PARAMS)
+        body = SAMPLE_BODIES.get(route.path) if method != "GET" else None
+        response = http.request(method, url, params=SAMPLE_QUERY, json=body)
+        answered[f"{method} {route.path}"] = response.status_code
+
+    assert len(routes) > 40
+    assert {k: v for k, v in answered.items() if v != 501} == {}

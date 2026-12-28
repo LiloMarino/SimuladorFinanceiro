@@ -36,7 +36,14 @@ from backend.core.dto.candle_challenge import (
 )
 from backend.core.dto.candle_patterns import CandlePatternsUpdateDTO
 from backend.core.dto.chart import IbovespaPointDTO
+from backend.core.dto.company import (
+    CompanyContractsDTO,
+    CompanyPanelDTO,
+    CompanyRoomDTO,
+    CompanySharesDTO,
+)
 from backend.core.dto.credit import CreditOverviewDTO
+from backend.core.dto.debenture import DebentureMarketDTO
 from backend.core.dto.derivative import (
     ClosedDerivativeDTO,
     DerivativeCallDTO,
@@ -816,6 +823,11 @@ class RealtimeEventCatalog(BaseDTO):
     bank_issuance_preview: BankIssuancePreviewEventDTO
     bank_subscription_preview: FundSubscriptionPreviewEventDTO
     bank_buyback_preview: BankBuybackPreviewEventDTO
+    debentures_update: DebentureMarketDTO
+    companies_list_update: CompanyRoomDTO
+    company_update: CompanyPanelDTO
+    company_contracts_update: CompanyContractsDTO
+    company_shares_update: CompanySharesDTO
     fund_accounts_update: FundAccountsUpdateEventDTO
     funds_list_update: FundRoomUpdateEventDTO
     fund_offers_update: FundOffersDTO

@@ -11,8 +11,10 @@ from backend.routes.backtest import backtest_router
 from backend.routes.banks import banks_router
 from backend.routes.candle_challenge import candle_challenge_router
 from backend.routes.chart import chart_router
+from backend.routes.companies import companies_router
 from backend.routes.correlation import correlation_router
 from backend.routes.credit import credit_router
+from backend.routes.debentures import debentures_router
 from backend.routes.debug import debug_router
 from backend.routes.derivatives import derivatives_router
 from backend.routes.error import (
@@ -74,6 +76,8 @@ def register_routes(app: FastAPI):
     app.include_router(sovereign_fund_router, responses=ERROR_RESPONSES)
     app.include_router(funds_router, responses=ERROR_RESPONSES)
     app.include_router(banks_router, responses=ERROR_RESPONSES)
+    app.include_router(companies_router, responses=ERROR_RESPONSES)
+    app.include_router(debentures_router, responses=ERROR_RESPONSES)
     app.include_router(strategy_router, responses=ERROR_RESPONSES)
     app.include_router(simulation_router, responses=ERROR_RESPONSES)
     app.include_router(candle_challenge_router, responses=ERROR_RESPONSES)

@@ -14669,6 +14669,3166 @@
         }
       }
     },
+    "/api/companies": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Listar as empresas da partida",
+        "description": "O que a sala vê de cada empresa (nome, dono, setor, fatia e nota), o mercado de cada setor, o capital mínimo para fundar e até quando quem consulta não pode fundar.",
+        "operationId": "get_companies_api_companies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyRoomDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Fundar uma empresa",
+        "description": "O ticker tem quatro letras e o 3. O capital sai do caixa pessoal, vira as ações do dono, e a primeira fábrica vem com a fundação, já funcionando.",
+        "operationId": "found_company_api_companies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyFoundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/companies/ticker-check": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Conferir a sigla de uma empresa",
+        "description": "Diz se a sigla está livre, fora do formato (quatro letras e 3) ou é de um ativo, o de outra empresa incluído. Não altera nada.",
+        "operationId": "check_company_ticker_api_companies_ticker_check_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundTickerCheckDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/ranking": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Ver o ranking dos setores",
+        "description": "A fatia de cada empresa no setor dela, com os concorrentes do computador. Qualquer jogador da partida consulta.",
+        "operationId": "get_company_ranking_api_companies_ranking_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyRankingDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/companies/{company_id}": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Ler o painel da empresa",
+        "description": "O plano de agora e o do mês seguinte, a qualidade, o balanço, as fábricas, o último mês fechado e o mercado do setor. Só o dono.",
+        "operationId": "get_company_api_companies__company_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/months": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Ler o histórico mensal da empresa",
+        "description": "Os meses fechados, do mais antigo ao mais novo. Só o dono.",
+        "operationId": "get_company_months_api_companies__company_id__months_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyHistoryDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/contributions": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Aportar na empresa",
+        "description": "O dono passa caixa da própria carteira à empresa e recebe ações ao patrimônio por ação do dia.",
+        "operationId": "contribute_to_company_api_companies__company_id__contributions_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyContributionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyContributionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/plan": {
+      "put": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Mudar o plano",
+        "description": "O preço, a produção do mês, o gasto com qualidade e a retirada do lucro. Vale no mês seguinte.",
+        "operationId": "change_company_plan_api_companies__company_id__plan_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyPlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/plan-preview": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Simular um plano",
+        "description": "O que o plano venderia e lucraria no mês de hoje, o estoque que sobra e o que seguraria a venda. Não altera nada. Só o dono.",
+        "operationId": "preview_company_plan_api_companies__company_id__plan_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "price",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Price"
+            }
+          },
+          {
+            "name": "production",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "title": "Production"
+            }
+          },
+          {
+            "name": "quality_budget",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Quality Budget"
+            }
+          },
+          {
+            "name": "payout",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Payout"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPlanPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/factories": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Abrir uma fábrica",
+        "description": "A fábrica sai do caixa da empresa e fica pronta em 6 meses.",
+        "operationId": "open_company_factory_api_companies__company_id__factories_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/factories/{factory_id}": {
+      "delete": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Fechar uma fábrica",
+        "description": "Devolve metade do valor contábil ao caixa e paga 3 folhas de rescisão.",
+        "operationId": "close_company_factory_api_companies__company_id__factories__factory_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "factory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da fábrica",
+              "title": "Factory Id"
+            },
+            "description": "Identificador da fábrica"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPanelDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/contracts": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Ver os contratos de fornecimento",
+        "description": "Os contratos da empresa, as empresas com quem ela pode fechar um e a faixa do preço em torno do de mercado. Só o dono.",
+        "operationId": "get_company_contracts_api_companies__company_id__contracts_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyContractsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Propor um contrato de fornecimento",
+        "description": "Preço e quantidade fixos por 6 meses, entre a indústria e o varejo ou a construtora, com o preço a até 30% do de mercado. A outra ponta aceita ou recusa. Só o dono.",
+        "operationId": "propose_supply_contract_api_companies__company_id__contracts_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyContractRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyContractsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/contracts/{contract_id}/accept": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Aceitar um contrato de fornecimento",
+        "description": "A outra ponta aceita a proposta, e o contrato começa. Só o dono.",
+        "operationId": "accept_supply_contract_api_companies__company_id__contracts__contract_id__accept_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do contrato",
+              "title": "Contract Id"
+            },
+            "description": "Identificador do contrato"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyContractsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/contracts/{contract_id}/refuse": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Recusar um contrato de fornecimento",
+        "description": "A outra ponta recusa a proposta, e ela se encerra. Só o dono.",
+        "operationId": "refuse_supply_contract_api_companies__company_id__contracts__contract_id__refuse_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do contrato",
+              "title": "Contract Id"
+            },
+            "description": "Identificador do contrato"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyContractsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/contracts/{contract_id}/break": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Romper um contrato de fornecimento",
+        "description": "Quem rompe paga a multa de 20% de tudo o que falta entregar. Só o dono.",
+        "operationId": "break_supply_contract_api_companies__company_id__contracts__contract_id__break_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do contrato",
+              "title": "Contract Id"
+            },
+            "description": "Identificador do contrato"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyContractsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/debt": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Ver a dívida da empresa",
+        "description": "A nota de risco, o que a empresa deve, o quanto ainda pode emitir, a taxa da nota de hoje e as emissões. Só o dono.",
+        "operationId": "get_company_debt_api_companies__company_id__debt_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDebtDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/debt/preview": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Prever uma emissão de debêntures",
+        "description": "A nota depois da emissão, o adicional sobre o CDI que ela paga e os juros por mês. Não altera nada. Só o dono.",
+        "operationId": "preview_company_debt_api_companies__company_id__debt_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "volume",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Volume"
+            }
+          },
+          {
+            "name": "term_months",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 60,
+              "minimum": 24,
+              "title": "Term Months"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDebtPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/debentures": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Emitir debêntures",
+        "description": "Põe à venda um título de dívida da empresa, de 24 a 60 meses, a CDI mais o adicional da nota. Só o dono.",
+        "operationId": "issue_company_debentures_api_companies__company_id__debentures_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyDebentureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDebtDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/shares": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Ver as ações de uma empresa",
+        "description": "O preço com a conta do prêmio (patrimônio por ação, retorno sobre o patrimônio e SELIC), quem tem as ações e a oferta, a emissão e a recompra em curso. Qualquer jogador da partida consulta.",
+        "operationId": "get_company_shares_api_companies__company_id__shares_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanySharesDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/offer": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Abrir o capital da empresa",
+        "description": "O dono põe ações novas à venda ao patrimônio por ação do dia, por 5 pregões. Abre uma vez só.",
+        "operationId": "open_company_offer_api_companies__company_id__offer_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundOfferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanySharesDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Encerrar a oferta da empresa",
+        "description": "O que não vendeu não é emitido. Só o dono.",
+        "operationId": "close_company_offer_api_companies__company_id__offer_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/offer/preview": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Prever a abertura de capital",
+        "description": "O que entra no caixa, o que o formador de mercado subscreve e o controle do dono depois. Só o dono consulta; não altera nada.",
+        "operationId": "preview_company_offer_api_companies__company_id__offer_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "quotas",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Quotas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyOfferPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/issuance": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Emitir ações",
+        "description": "Ações novas ao patrimônio por ação do dia: os acionistas compram primeiro e a sobra abre a todos. Só o dono.",
+        "operationId": "announce_company_issuance_api_companies__company_id__issuance_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundIssuanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundIssuanceDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/issuance/preview": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Prever uma emissão de ações",
+        "description": "O que entra no caixa, o controle do dono e quanto o público de fora compra da sobra. Só o dono consulta; não altera nada.",
+        "operationId": "preview_company_issuance_api_companies__company_id__issuance_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "quotas",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Quotas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyIssuancePreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/issuance/subscriptions": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Comprar ações com preferência",
+        "description": "O acionista compra dentro do direito que resta, ao preço fixo do anúncio, com o caixa pessoal.",
+        "operationId": "subscribe_company_issuance_api_companies__company_id__issuance_subscriptions_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundIssuanceSubscriptionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/issuance/subscription-preview": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Prever a compra na preferência",
+        "description": "O custo, o teto que o caixa paga e a parte de quem consulta depois; não altera nada.",
+        "operationId": "preview_company_subscription_api_companies__company_id__issuance_subscription_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "quotas",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Quotas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundIssuanceSubscriptionPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/buyback": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Abrir uma recompra de ações",
+        "description": "Uma ordem de compra da empresa no livro; as ações compradas deixam de existir. Só o dono.",
+        "operationId": "open_company_buyback_api_companies__company_id__buyback_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundBuybackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundBuybackDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Cancelar a recompra",
+        "description": "O caixa reservado volta; o que já foi comprado segue queimado. Só o dono.",
+        "operationId": "cancel_company_buyback_api_companies__company_id__buyback_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/buyback/preview": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Prever uma recompra de ações",
+        "description": "O custo ao preço máximo, o quanto a empresa pode gastar e o controle do dono. Só o dono consulta; não altera nada.",
+        "operationId": "preview_company_buyback_api_companies__company_id__buyback_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          },
+          {
+            "name": "quantity",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Quantity"
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Max Price"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyBuybackPreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/assembly": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Convocar a assembleia de troca de dono",
+        "description": "Quem tem 10% ou mais das ações convoca, indicando a si mesmo ou um aliado jogador para o comando. Indicado o próprio convocador, a votação abre já por 5 pregões; um aliado tem 5 pregões para aceitar. Uma assembleia a cada 3 meses por empresa.",
+        "operationId": "convene_company_assembly_api_companies__company_id__assembly_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundAssemblyConveneRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Cancelar o convite da assembleia de uma empresa",
+        "description": "Quem convocou cancela o convite que o aliado ainda não respondeu. O cancelamento não conta no intervalo entre assembleias.",
+        "operationId": "cancel_company_assembly_api_companies__company_id__assembly_delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/assembly/acceptance": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Aceitar o convite da assembleia de uma empresa",
+        "description": "O aliado indicado aceita e a votação abre, com quem convocou a favor.",
+        "operationId": "accept_company_assembly_invite_api_companies__company_id__assembly_acceptance_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/assembly/refusal": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Recusar o convite da assembleia de uma empresa",
+        "description": "O aliado indicado recusa e a assembleia se encerra, sem contar no intervalo entre assembleias.",
+        "operationId": "refuse_company_assembly_invite_api_companies__company_id__assembly_refusal_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/companies/{company_id}/assembly/vote": {
+      "put": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Votar na assembleia de uma empresa",
+        "description": "O acionista vota a favor ou contra a troca de dono, e muda o voto até o fim da votação. O peso é o das ações dele no fechamento do último pregão. O dono não vota e as ações dele contam contra.",
+        "operationId": "vote_company_assembly_api_companies__company_id__assembly_vote_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador da empresa",
+              "title": "Company Id"
+            },
+            "description": "Identificador da empresa"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundAssemblyVoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/debentures": {
+      "get": {
+        "tags": [
+          "Debêntures"
+        ],
+        "summary": "Ver o mercado de debêntures",
+        "description": "As debêntures à venda no dia, as que quem consulta tem na carteira, com o valor na curva e o preço do dia, e os créditos dos calotes.",
+        "operationId": "get_debentures_api_debentures_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebentureMarketDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/debentures/{asset_uuid}/projection": {
+      "get": {
+        "tags": [
+          "Debêntures"
+        ],
+        "summary": "Simular uma aplicação em debênture",
+        "description": "O que a aplicação rende se levada ao vencimento: o bruto, o imposto de renda e o líquido. Não altera nada.",
+        "operationId": "project_debenture_api_debentures__asset_uuid__projection_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Identificador da debênture",
+              "title": "Asset Uuid"
+            },
+            "description": "Identificador da debênture"
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "Valor em reais",
+              "title": "Amount"
+            },
+            "description": "Valor em reais"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebentureQuoteDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/debentures/{asset_uuid}/buy": {
+      "post": {
+        "tags": [
+          "Debêntures"
+        ],
+        "summary": "Comprar uma debênture",
+        "description": "O valor sai do caixa pessoal, a partir do mínimo da oferta e até o que resta dela.",
+        "operationId": "buy_debenture_api_debentures__asset_uuid__buy_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Identificador da debênture",
+              "title": "Asset Uuid"
+            },
+            "description": "Identificador da debênture"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DebentureAmountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/debentures/{asset_uuid}/sale-preview": {
+      "get": {
+        "tags": [
+          "Debêntures"
+        ],
+        "summary": "Prever a venda de uma debênture",
+        "description": "O valor na curva, o preço do dia pela taxa que a nota de hoje paga, o imposto e o que entra no caixa. Não altera nada.",
+        "operationId": "preview_debenture_sale_api_debentures__asset_uuid__sale_preview_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Identificador da debênture",
+              "title": "Asset Uuid"
+            },
+            "description": "Identificador da debênture"
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "Valor em reais",
+              "title": "Amount"
+            },
+            "description": "Valor em reais"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebentureSalePreviewDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/debentures/{asset_uuid}/sell": {
+      "post": {
+        "tags": [
+          "Debêntures"
+        ],
+        "summary": "Vender uma debênture antes do vencimento",
+        "description": "Vende ao preço do dia, já sem o imposto de renda.",
+        "operationId": "sell_debenture_api_debentures__asset_uuid__sell_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Identificador da debênture",
+              "title": "Asset Uuid"
+            },
+            "description": "Identificador da debênture"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DebentureAmountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/debentures/claims/{claim_id}/sell": {
+      "post": {
+        "tags": [
+          "Debêntures"
+        ],
+        "summary": "Vender o crédito de um calote",
+        "description": "Aceita a oferta à vista pelo crédito e deixa de esperar o acordo. Só enquanto a oferta vale.",
+        "operationId": "sell_debenture_claim_api_debentures_claims__claim_id__sell_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Identificador do crédito do calote",
+              "title": "Claim Id"
+            },
+            "description": "Identificador do crédito do calote"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/debentures/grades/{ticker}": {
+      "get": {
+        "tags": [
+          "Debêntures"
+        ],
+        "summary": "Ver a nota de risco de uma ação",
+        "description": "A nota de uma empresa da bolsa, a oscilação anual e a queda desde o pico de 12 meses que a formam, e a nota de cada mês. Ação com menos de 6 meses de preço não tem nota.",
+        "operationId": "get_stock_grade_api_debentures_grades__ticker__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockGradeDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        }
+      }
+    },
     "/api/strategies": {
       "get": {
         "tags": [
@@ -28943,6 +32103,1598 @@
           "directed_cancelled"
         ]
       },
+      "CompanyBalanceDTO": {
+        "properties": {
+          "cash": {
+            "type": "string",
+            "title": "Cash"
+          },
+          "stock_units": {
+            "type": "integer",
+            "title": "Stock Units"
+          },
+          "stock_value": {
+            "type": "string",
+            "title": "Stock Value"
+          },
+          "factories_value": {
+            "type": "string",
+            "title": "Factories Value"
+          },
+          "debt": {
+            "type": "string",
+            "title": "Debt"
+          },
+          "equity": {
+            "type": "string",
+            "title": "Equity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cash",
+          "stock_units",
+          "stock_value",
+          "factories_value",
+          "debt",
+          "equity"
+        ],
+        "title": "CompanyBalanceDTO",
+        "description": "O balanço de hoje."
+      },
+      "CompanyBuybackPreviewDTO": {
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "max_price": {
+            "type": "string",
+            "title": "Max Price"
+          },
+          "nav": {
+            "type": "string",
+            "title": "Nav"
+          },
+          "premium": {
+            "type": "string",
+            "title": "Premium"
+          },
+          "cost": {
+            "type": "string",
+            "title": "Cost"
+          },
+          "premium_cost": {
+            "type": "string",
+            "title": "Premium Cost"
+          },
+          "cash_after": {
+            "type": "string",
+            "title": "Cash After"
+          },
+          "cash_enough": {
+            "type": "boolean",
+            "title": "Cash Enough"
+          },
+          "nav_after": {
+            "type": "string",
+            "title": "Nav After"
+          },
+          "total_after": {
+            "type": "string",
+            "title": "Total After"
+          },
+          "share_now": {
+            "type": "string",
+            "title": "Share Now"
+          },
+          "share_after": {
+            "type": "string",
+            "title": "Share After"
+          },
+          "keeps_control_after": {
+            "type": "boolean",
+            "title": "Keeps Control After"
+          },
+          "room": {
+            "type": "string",
+            "title": "Room"
+          },
+          "within_room": {
+            "type": "boolean",
+            "title": "Within Room"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quantity",
+          "max_price",
+          "nav",
+          "premium",
+          "cost",
+          "premium_cost",
+          "cash_after",
+          "cash_enough",
+          "nav_after",
+          "total_after",
+          "share_now",
+          "share_after",
+          "keeps_control_after",
+          "room",
+          "within_room"
+        ],
+        "title": "CompanyBuybackPreviewDTO",
+        "description": "O que uma recompra da empresa faz e o quanto ela pode gastar."
+      },
+      "CompanyContractsDTO": {
+        "properties": {
+          "contracts": {
+            "items": {
+              "$ref": "#/components/schemas/SupplyContractDTO"
+            },
+            "type": "array",
+            "title": "Contracts"
+          },
+          "partners": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyPartyDTO"
+            },
+            "type": "array",
+            "title": "Partners"
+          },
+          "market_price": {
+            "type": "string",
+            "title": "Market Price"
+          },
+          "min_price": {
+            "type": "string",
+            "title": "Min Price"
+          },
+          "max_price": {
+            "type": "string",
+            "title": "Max Price"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contracts",
+          "partners",
+          "market_price",
+          "min_price",
+          "max_price"
+        ],
+        "title": "CompanyContractsDTO",
+        "description": "Os contratos de uma empresa, com quem ela pode fechar um e a faixa do preço."
+      },
+      "CompanyContributionRequest": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "CompanyContributionRequest"
+      },
+      "CompanyContributionResponse": {
+        "properties": {
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas"
+        ],
+        "title": "CompanyContributionResponse"
+      },
+      "CompanyDebentureIssuanceDTO": {
+        "properties": {
+          "asset_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Uuid"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued On"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "spread": {
+            "type": "string",
+            "title": "Spread"
+          },
+          "volume": {
+            "type": "string",
+            "title": "Volume"
+          },
+          "sold": {
+            "type": "string",
+            "title": "Sold"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_uuid",
+          "issued_on",
+          "maturity_date",
+          "spread",
+          "volume",
+          "sold"
+        ],
+        "title": "CompanyDebentureIssuanceDTO",
+        "description": "Uma emissão de debêntures da empresa."
+      },
+      "CompanyDebentureRequest": {
+        "properties": {
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Volume"
+          },
+          "term_months": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 24.0,
+            "title": "Term Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "volume",
+          "term_months"
+        ],
+        "title": "CompanyDebentureRequest"
+      },
+      "CompanyDebtDTO": {
+        "properties": {
+          "grade": {
+            "$ref": "#/components/schemas/CreditGrade"
+          },
+          "debt": {
+            "type": "string",
+            "title": "Debt"
+          },
+          "limit": {
+            "type": "string",
+            "title": "Limit"
+          },
+          "available": {
+            "type": "string",
+            "title": "Available"
+          },
+          "spread": {
+            "type": "string",
+            "title": "Spread"
+          },
+          "issuances": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyDebentureIssuanceDTO"
+            },
+            "type": "array",
+            "title": "Issuances"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grade",
+          "debt",
+          "limit",
+          "available",
+          "spread",
+          "issuances"
+        ],
+        "title": "CompanyDebtDTO",
+        "description": "A dívida da empresa: a nota, o quanto ela deve e o quanto ainda pode emitir."
+      },
+      "CompanyDebtPreviewDTO": {
+        "properties": {
+          "grade_after": {
+            "$ref": "#/components/schemas/CreditGrade"
+          },
+          "spread": {
+            "type": "string",
+            "title": "Spread"
+          },
+          "monthly_interest": {
+            "type": "string",
+            "title": "Monthly Interest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "grade_after",
+          "spread",
+          "monthly_interest"
+        ],
+        "title": "CompanyDebtPreviewDTO",
+        "description": "O que uma emissão faria com a nota, a taxa e os juros do mês."
+      },
+      "CompanyFactoryDTO": {
+        "properties": {
+          "factory_id": {
+            "type": "integer",
+            "title": "Factory Id"
+          },
+          "opened_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Opened On"
+          },
+          "ready_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ready On"
+          },
+          "book_value": {
+            "type": "string",
+            "title": "Book Value"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "factory_id",
+          "opened_on",
+          "ready_on",
+          "book_value",
+          "ready"
+        ],
+        "title": "CompanyFactoryDTO",
+        "description": "Uma fábrica: quando abriu, quando fica pronta e o que vale no balanço."
+      },
+      "CompanyFoundRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 3,
+            "title": "Name"
+          },
+          "ticker": {
+            "type": "string",
+            "pattern": "^[A-Z]{4}3$",
+            "title": "Ticker"
+          },
+          "sector": {
+            "$ref": "#/components/schemas/CompanySector"
+          },
+          "capital": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Capital"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "ticker",
+          "sector",
+          "capital"
+        ],
+        "title": "CompanyFoundRequest"
+      },
+      "CompanyHistoryDTO": {
+        "properties": {
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyMonthDTO"
+            },
+            "type": "array",
+            "title": "Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "months"
+        ],
+        "title": "CompanyHistoryDTO",
+        "description": "Os meses fechados de uma empresa, do mais antigo ao mais novo."
+      },
+      "CompanyIssuancePreviewDTO": {
+        "properties": {
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "raised": {
+            "type": "string",
+            "title": "Raised"
+          },
+          "commission": {
+            "type": "string",
+            "title": "Commission"
+          },
+          "total_after": {
+            "type": "string",
+            "title": "Total After"
+          },
+          "limit": {
+            "type": "string",
+            "title": "Limit"
+          },
+          "share_now": {
+            "type": "string",
+            "title": "Share Now"
+          },
+          "share_if_skip": {
+            "type": "string",
+            "title": "Share If Skip"
+          },
+          "keeps_control_if_skip": {
+            "type": "boolean",
+            "title": "Keeps Control If Skip"
+          },
+          "share_if_buy": {
+            "type": "string",
+            "title": "Share If Buy"
+          },
+          "keeps_control_if_buy": {
+            "type": "boolean",
+            "title": "Keeps Control If Buy"
+          },
+          "manager_rights": {
+            "type": "string",
+            "title": "Manager Rights"
+          },
+          "manager_cost": {
+            "type": "string",
+            "title": "Manager Cost"
+          },
+          "public_quotas": {
+            "type": "string",
+            "title": "Public Quotas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "price",
+          "raised",
+          "commission",
+          "total_after",
+          "limit",
+          "share_now",
+          "share_if_skip",
+          "keeps_control_if_skip",
+          "share_if_buy",
+          "keeps_control_if_buy",
+          "manager_rights",
+          "manager_cost",
+          "public_quotas"
+        ],
+        "title": "CompanyIssuancePreviewDTO",
+        "description": "O que uma emissão da empresa faz, com a procura do público de fora."
+      },
+      "CompanyMonthDTO": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "produced": {
+            "type": "integer",
+            "title": "Produced"
+          },
+          "sold": {
+            "type": "integer",
+            "title": "Sold"
+          },
+          "stock_units": {
+            "type": "integer",
+            "title": "Stock Units"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "material_cost_per_unit": {
+            "type": "string",
+            "title": "Material Cost Per Unit"
+          },
+          "revenue": {
+            "type": "string",
+            "title": "Revenue"
+          },
+          "cost_of_goods": {
+            "type": "string",
+            "title": "Cost Of Goods"
+          },
+          "quality_cost": {
+            "type": "string",
+            "title": "Quality Cost"
+          },
+          "depreciation": {
+            "type": "string",
+            "title": "Depreciation"
+          },
+          "interest": {
+            "type": "string",
+            "title": "Interest"
+          },
+          "fines": {
+            "type": "string",
+            "title": "Fines"
+          },
+          "severance": {
+            "type": "string",
+            "title": "Severance"
+          },
+          "tax": {
+            "type": "string",
+            "title": "Tax"
+          },
+          "profit": {
+            "type": "string",
+            "title": "Profit"
+          },
+          "cash_change": {
+            "type": "string",
+            "title": "Cash Change"
+          },
+          "equity": {
+            "type": "string",
+            "title": "Equity"
+          },
+          "market_share": {
+            "type": "string",
+            "title": "Market Share"
+          },
+          "limit": {
+            "$ref": "#/components/schemas/CompanySalesLimit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "produced",
+          "sold",
+          "stock_units",
+          "price",
+          "material_cost_per_unit",
+          "revenue",
+          "cost_of_goods",
+          "quality_cost",
+          "depreciation",
+          "interest",
+          "fines",
+          "severance",
+          "tax",
+          "profit",
+          "cash_change",
+          "equity",
+          "market_share",
+          "limit"
+        ],
+        "title": "CompanyMonthDTO",
+        "description": "O fechamento de um mês: produção, venda, custos e o lucro."
+      },
+      "CompanyOfferPreviewDTO": {
+        "properties": {
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "raised": {
+            "type": "string",
+            "title": "Raised"
+          },
+          "commission": {
+            "type": "string",
+            "title": "Commission"
+          },
+          "maker_quotas": {
+            "type": "string",
+            "title": "Maker Quotas"
+          },
+          "maker_raised": {
+            "type": "string",
+            "title": "Maker Raised"
+          },
+          "total_after": {
+            "type": "string",
+            "title": "Total After"
+          },
+          "share_now": {
+            "type": "string",
+            "title": "Share Now"
+          },
+          "share_after": {
+            "type": "string",
+            "title": "Share After"
+          },
+          "keeps_control_after": {
+            "type": "boolean",
+            "title": "Keeps Control After"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "price",
+          "raised",
+          "commission",
+          "maker_quotas",
+          "maker_raised",
+          "total_after",
+          "share_now",
+          "share_after",
+          "keeps_control_after"
+        ],
+        "title": "CompanyOfferPreviewDTO",
+        "description": "O que abrir o capital com `quotas` ações novas faz."
+      },
+      "CompanyPanelDTO": {
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "title": "Company Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "owner_nickname": {
+            "type": "string",
+            "title": "Owner Nickname"
+          },
+          "sector": {
+            "$ref": "#/components/schemas/CompanySector"
+          },
+          "founded_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Founded On"
+          },
+          "listed": {
+            "type": "boolean",
+            "title": "Listed"
+          },
+          "broken_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broken On"
+          },
+          "market_share": {
+            "type": "string",
+            "title": "Market Share"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreditGrade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_mine": {
+            "type": "boolean",
+            "title": "Is Mine"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/CompanyPlanDTO"
+          },
+          "next_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyPlanDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quality": {
+            "type": "string",
+            "title": "Quality"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/CompanyBalanceDTO"
+          },
+          "factories": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyFactoryDTO"
+            },
+            "type": "array",
+            "title": "Factories"
+          },
+          "last_month": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyMonthDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "months_of_cash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Of Cash"
+          },
+          "sector_info": {
+            "$ref": "#/components/schemas/CompanySectorDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "company_id",
+          "name",
+          "ticker",
+          "owner_nickname",
+          "sector",
+          "founded_on",
+          "listed",
+          "broken_on",
+          "market_share",
+          "grade",
+          "is_mine",
+          "plan",
+          "next_plan",
+          "quality",
+          "balance",
+          "factories",
+          "last_month",
+          "months_of_cash",
+          "sector_info"
+        ],
+        "title": "CompanyPanelDTO",
+        "description": "O painel do dono: o plano, a qualidade, o balanço, as fábricas e o último mês."
+      },
+      "CompanyPartyDTO": {
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "title": "Company Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owner_nickname": {
+            "type": "string",
+            "title": "Owner Nickname"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "company_id",
+          "name",
+          "owner_nickname"
+        ],
+        "title": "CompanyPartyDTO",
+        "description": "Uma das pontas de um contrato de fornecimento."
+      },
+      "CompanyPlanDTO": {
+        "properties": {
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "production": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Production"
+          },
+          "quality_budget": {
+            "type": "string",
+            "title": "Quality Budget"
+          },
+          "payout": {
+            "type": "string",
+            "title": "Payout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "production",
+          "quality_budget",
+          "payout"
+        ],
+        "title": "CompanyPlanDTO",
+        "description": "As alavancas do dono: o preço, a produção, o gasto com qualidade e a retirada."
+      },
+      "CompanyPlanPreviewDTO": {
+        "properties": {
+          "sold": {
+            "type": "integer",
+            "title": "Sold"
+          },
+          "stock_units": {
+            "type": "integer",
+            "title": "Stock Units"
+          },
+          "revenue": {
+            "type": "string",
+            "title": "Revenue"
+          },
+          "profit": {
+            "type": "string",
+            "title": "Profit"
+          },
+          "cash_change": {
+            "type": "string",
+            "title": "Cash Change"
+          },
+          "limit": {
+            "$ref": "#/components/schemas/CompanySalesLimit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sold",
+          "stock_units",
+          "revenue",
+          "profit",
+          "cash_change",
+          "limit"
+        ],
+        "title": "CompanyPlanPreviewDTO",
+        "description": "O que um plano faria no mês de hoje."
+      },
+      "CompanyPlanRequest": {
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "production": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Production"
+          },
+          "quality_budget": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quality Budget"
+          },
+          "payout": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Payout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "production",
+          "quality_budget",
+          "payout"
+        ],
+        "title": "CompanyPlanRequest",
+        "description": "O plano novo, que vale no mês seguinte."
+      },
+      "CompanyRankDTO": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "share": {
+            "type": "string",
+            "title": "Share"
+          },
+          "is_mine": {
+            "type": "boolean",
+            "title": "Is Mine"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "position",
+          "company_id",
+          "name",
+          "share",
+          "is_mine"
+        ],
+        "title": "CompanyRankDTO",
+        "description": "Uma linha do ranking do setor: a empresa de um jogador ou os concorrentes do computador."
+      },
+      "CompanyRankingDTO": {
+        "properties": {
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/CompanySectorRankingDTO"
+            },
+            "type": "array",
+            "title": "Sectors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sectors"
+        ],
+        "title": "CompanyRankingDTO",
+        "description": "O ranking de cada setor."
+      },
+      "CompanyRoomDTO": {
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/CompanySummaryDTO"
+            },
+            "type": "array",
+            "title": "Companies"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/CompanySectorDTO"
+            },
+            "type": "array",
+            "title": "Sectors"
+          },
+          "min_capital": {
+            "type": "string",
+            "title": "Min Capital"
+          },
+          "blocked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "companies",
+          "sectors",
+          "min_capital",
+          "blocked_until"
+        ],
+        "title": "CompanyRoomDTO",
+        "description": "As empresas da sala, os setores e o que vale para quem consulta fundar uma."
+      },
+      "CompanySalesLimit": {
+        "type": "string",
+        "enum": [
+          "DEMAND",
+          "CAPACITY",
+          "CASH"
+        ],
+        "title": "CompanySalesLimit",
+        "description": "O que segurou a venda do mês: a procura, a capacidade das fábricas ou o caixa."
+      },
+      "CompanySector": {
+        "type": "string",
+        "enum": [
+          "RETAIL",
+          "BUILDER",
+          "EXPORTER",
+          "INDUSTRY"
+        ],
+        "title": "CompanySector",
+        "description": "O setor da empresa de um jogador: decide o indicador que move a procura e os custos."
+      },
+      "CompanySectorDTO": {
+        "properties": {
+          "sector": {
+            "$ref": "#/components/schemas/CompanySector"
+          },
+          "driver_value": {
+            "type": "string",
+            "title": "Driver Value"
+          },
+          "demand_factor": {
+            "type": "string",
+            "title": "Demand Factor"
+          },
+          "market_units": {
+            "type": "integer",
+            "title": "Market Units"
+          },
+          "average_price": {
+            "type": "string",
+            "title": "Average Price"
+          },
+          "material_price": {
+            "type": "string",
+            "title": "Material Price"
+          },
+          "factory_cost": {
+            "type": "string",
+            "title": "Factory Cost"
+          },
+          "factory_capacity": {
+            "type": "integer",
+            "title": "Factory Capacity"
+          },
+          "factory_wages": {
+            "type": "string",
+            "title": "Factory Wages"
+          },
+          "computer_share": {
+            "type": "string",
+            "title": "Computer Share"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sector",
+          "driver_value",
+          "demand_factor",
+          "market_units",
+          "average_price",
+          "material_price",
+          "factory_cost",
+          "factory_capacity",
+          "factory_wages",
+          "computer_share"
+        ],
+        "title": "CompanySectorDTO",
+        "description": "O mercado de um setor hoje: o indicador, a procura, os preços e as fábricas."
+      },
+      "CompanySectorRankingDTO": {
+        "properties": {
+          "sector": {
+            "$ref": "#/components/schemas/CompanySector"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyRankDTO"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sector",
+          "rows"
+        ],
+        "title": "CompanySectorRankingDTO",
+        "description": "O ranking de um setor."
+      },
+      "CompanyShareRulesDTO": {
+        "properties": {
+          "offer_sessions": {
+            "type": "integer",
+            "title": "Offer Sessions"
+          },
+          "preference_sessions": {
+            "type": "integer",
+            "title": "Preference Sessions"
+          },
+          "leftover_sessions": {
+            "type": "integer",
+            "title": "Leftover Sessions"
+          },
+          "premium_factor": {
+            "type": "string",
+            "title": "Premium Factor"
+          },
+          "premium_limit": {
+            "type": "string",
+            "title": "Premium Limit"
+          },
+          "premium_min_months": {
+            "type": "integer",
+            "title": "Premium Min Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "offer_sessions",
+          "preference_sessions",
+          "leftover_sessions",
+          "premium_factor",
+          "premium_limit",
+          "premium_min_months"
+        ],
+        "title": "CompanyShareRulesDTO",
+        "description": "Os prazos da venda de ações e os números da conta do preço, que a tela explica."
+      },
+      "CompanySharesDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owner_player_id": {
+            "type": "integer",
+            "title": "Owner Player Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "frozen_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen Until"
+          },
+          "quotas": {
+            "type": "string",
+            "title": "Quotas"
+          },
+          "nav": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nav"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "reference_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Price"
+          },
+          "contribution_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contribution Price"
+          },
+          "contribution_step": {
+            "type": "string",
+            "title": "Contribution Step"
+          },
+          "roe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roe"
+          },
+          "roe_months": {
+            "type": "integer",
+            "title": "Roe Months"
+          },
+          "selic": {
+            "type": "string",
+            "title": "Selic"
+          },
+          "premium": {
+            "type": "string",
+            "title": "Premium"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/CompanyShareRulesDTO"
+          },
+          "holders": {
+            "items": {
+              "$ref": "#/components/schemas/FundHolderDTO"
+            },
+            "type": "array",
+            "title": "Holders"
+          },
+          "my_quotas": {
+            "type": "string",
+            "title": "My Quotas"
+          },
+          "listed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listed On"
+          },
+          "offer_quotas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Quotas"
+          },
+          "offer_sold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Sold"
+          },
+          "offer_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Price"
+          },
+          "offer_raised": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Raised"
+          },
+          "offer_session": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Session"
+          },
+          "offer_ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Ends On"
+          },
+          "offer_closed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Closed On"
+          },
+          "offer_buyers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FundOfferBuyerDTO"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Buyers"
+          },
+          "issuance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundIssuanceStatusDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buyback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundBuybackDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buyback_room": {
+            "type": "string",
+            "title": "Buyback Room"
+          },
+          "investor_money": {
+            "$ref": "#/components/schemas/FundInvestorMoneyDTO"
+          },
+          "assembly": {
+            "$ref": "#/components/schemas/VentureAssemblyPanelDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ticker",
+          "name",
+          "owner_player_id",
+          "owner",
+          "frozen_until",
+          "quotas",
+          "nav",
+          "price",
+          "reference_price",
+          "contribution_price",
+          "contribution_step",
+          "roe",
+          "roe_months",
+          "selic",
+          "premium",
+          "rules",
+          "holders",
+          "my_quotas",
+          "listed_on",
+          "offer_quotas",
+          "offer_sold",
+          "offer_price",
+          "offer_raised",
+          "offer_session",
+          "offer_ends_on",
+          "offer_closed_on",
+          "offer_buyers",
+          "issuance",
+          "buyback",
+          "buyback_room",
+          "investor_money",
+          "assembly"
+        ],
+        "title": "CompanySharesDTO",
+        "description": "As ações de uma empresa como quem consulta as vê."
+      },
+      "CompanySummaryDTO": {
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "title": "Company Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "owner_nickname": {
+            "type": "string",
+            "title": "Owner Nickname"
+          },
+          "sector": {
+            "$ref": "#/components/schemas/CompanySector"
+          },
+          "founded_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Founded On"
+          },
+          "listed": {
+            "type": "boolean",
+            "title": "Listed"
+          },
+          "broken_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broken On"
+          },
+          "market_share": {
+            "type": "string",
+            "title": "Market Share"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreditGrade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_mine": {
+            "type": "boolean",
+            "title": "Is Mine"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "company_id",
+          "name",
+          "ticker",
+          "owner_nickname",
+          "sector",
+          "founded_on",
+          "listed",
+          "broken_on",
+          "market_share",
+          "grade",
+          "is_mine"
+        ],
+        "title": "CompanySummaryDTO",
+        "description": "O que a sala vê de uma empresa."
+      },
       "CompleteNotificationSettings": {
         "properties": {
           "news_position": {
@@ -29825,6 +34577,18 @@
             "maximum": 3.0,
             "minimum": 0.0,
             "title": "Bot Banks",
+            "default": 0
+          },
+          "company_enabled": {
+            "type": "boolean",
+            "title": "Company Enabled",
+            "default": false
+          },
+          "bot_companies": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Companies",
             "default": 0
           },
           "life_enabled": {
@@ -30973,6 +35737,430 @@
         ],
         "title": "DealStatus",
         "description": "Onde está um acordo de apoio por emenda entre o governo e a bancada de um partido."
+      },
+      "DebentureAmountRequest": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "DebentureAmountRequest"
+      },
+      "DebentureClaimDTO": {
+        "properties": {
+          "claim_id": {
+            "type": "integer",
+            "title": "Claim Id"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/DebentureIssuerDTO"
+          },
+          "defaulted_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Defaulted On"
+          },
+          "owed": {
+            "type": "string",
+            "title": "Owed"
+          },
+          "cash_offer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Offer"
+          },
+          "cash_offer_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Offer Until"
+          },
+          "settles_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Settles On"
+          },
+          "min_recovery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Recovery"
+          },
+          "max_recovery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Recovery"
+          },
+          "paid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim_id",
+          "issuer",
+          "defaulted_on",
+          "owed",
+          "cash_offer",
+          "cash_offer_until",
+          "settles_on",
+          "min_recovery",
+          "max_recovery",
+          "paid"
+        ],
+        "title": "DebentureClaimDTO",
+        "description": "O que quem aplicou tem a receber de um emissor que deu calote.\n\nNo calote da empresa de um jogador, que paga o que a liquidação render, a oferta à\nvista e a faixa de recuperação ficam vazias."
+      },
+      "DebentureHoldingDTO": {
+        "properties": {
+          "asset_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Uuid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/DebentureIssuerDTO"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DebentureKind"
+          },
+          "grade_at_purchase": {
+            "$ref": "#/components/schemas/CreditGrade"
+          },
+          "grade": {
+            "$ref": "#/components/schemas/CreditGrade"
+          },
+          "rate_index": {
+            "$ref": "#/components/schemas/RateIndexType"
+          },
+          "spread": {
+            "type": "string",
+            "title": "Spread"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "invested": {
+            "type": "string",
+            "title": "Invested"
+          },
+          "curve_value": {
+            "type": "string",
+            "title": "Curve Value"
+          },
+          "market_value": {
+            "type": "string",
+            "title": "Market Value"
+          },
+          "net_sale_value": {
+            "type": "string",
+            "title": "Net Sale Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_uuid",
+          "name",
+          "issuer",
+          "kind",
+          "grade_at_purchase",
+          "grade",
+          "rate_index",
+          "spread",
+          "maturity_date",
+          "invested",
+          "curve_value",
+          "market_value",
+          "net_sale_value"
+        ],
+        "title": "DebentureHoldingDTO",
+        "description": "Uma debênture na carteira de quem consulta."
+      },
+      "DebentureIssuerDTO": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "ticker",
+          "company_id"
+        ],
+        "title": "DebentureIssuerDTO",
+        "description": "Quem emitiu: uma empresa da bolsa (pelo ticker) ou a empresa de um jogador."
+      },
+      "DebentureKind": {
+        "type": "string",
+        "enum": [
+          "COMMON",
+          "INCENTIVIZED"
+        ],
+        "title": "DebentureKind",
+        "description": "A debênture comum, com imposto de renda, e a incentivada, isenta para quem aplica."
+      },
+      "DebentureMarketDTO": {
+        "properties": {
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/DebentureOfferDTO"
+            },
+            "type": "array",
+            "title": "Offers"
+          },
+          "holdings": {
+            "items": {
+              "$ref": "#/components/schemas/DebentureHoldingDTO"
+            },
+            "type": "array",
+            "title": "Holdings"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/DebentureClaimDTO"
+            },
+            "type": "array",
+            "title": "Claims"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "offers",
+          "holdings",
+          "claims"
+        ],
+        "title": "DebentureMarketDTO",
+        "description": "As ofertas do dia, a carteira e os créditos de quem consulta."
+      },
+      "DebentureOfferDTO": {
+        "properties": {
+          "asset_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Uuid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/DebentureIssuerDTO"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DebentureKind"
+          },
+          "grade": {
+            "$ref": "#/components/schemas/CreditGrade"
+          },
+          "rate_index": {
+            "$ref": "#/components/schemas/RateIndexType"
+          },
+          "spread": {
+            "type": "string",
+            "title": "Spread"
+          },
+          "effective_annual_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Annual Rate"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "income_tax_rate_at_maturity": {
+            "type": "string",
+            "title": "Income Tax Rate At Maturity"
+          },
+          "volume": {
+            "type": "string",
+            "title": "Volume"
+          },
+          "available": {
+            "type": "string",
+            "title": "Available"
+          },
+          "min_amount": {
+            "type": "string",
+            "title": "Min Amount"
+          },
+          "offered_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Offered Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_uuid",
+          "name",
+          "issuer",
+          "kind",
+          "grade",
+          "rate_index",
+          "spread",
+          "effective_annual_rate",
+          "maturity_date",
+          "income_tax_rate_at_maturity",
+          "volume",
+          "available",
+          "min_amount",
+          "offered_until"
+        ],
+        "title": "DebentureOfferDTO",
+        "description": "Uma debênture à venda."
+      },
+      "DebentureQuoteDTO": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "gross": {
+            "type": "string",
+            "title": "Gross"
+          },
+          "income_tax": {
+            "type": "string",
+            "title": "Income Tax"
+          },
+          "net": {
+            "type": "string",
+            "title": "Net"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "gross",
+          "income_tax",
+          "net"
+        ],
+        "title": "DebentureQuoteDTO",
+        "description": "O que uma aplicação rende se levada ao vencimento."
+      },
+      "DebentureSalePreviewDTO": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "curve_value": {
+            "type": "string",
+            "title": "Curve Value"
+          },
+          "market_value": {
+            "type": "string",
+            "title": "Market Value"
+          },
+          "income_tax": {
+            "type": "string",
+            "title": "Income Tax"
+          },
+          "net": {
+            "type": "string",
+            "title": "Net"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "curve_value",
+          "market_value",
+          "income_tax",
+          "net"
+        ],
+        "title": "DebentureSalePreviewDTO",
+        "description": "O que vender hoje faz: a curva, o preço do dia e o imposto."
       },
       "DebtCausesDTO": {
         "properties": {
@@ -55815,6 +61003,21 @@
           "bank_buyback_preview": {
             "$ref": "#/components/schemas/BankBuybackPreviewEventDTO"
           },
+          "debentures_update": {
+            "$ref": "#/components/schemas/DebentureMarketDTO"
+          },
+          "companies_list_update": {
+            "$ref": "#/components/schemas/CompanyRoomDTO"
+          },
+          "company_update": {
+            "$ref": "#/components/schemas/CompanyPanelDTO"
+          },
+          "company_contracts_update": {
+            "$ref": "#/components/schemas/CompanyContractsDTO"
+          },
+          "company_shares_update": {
+            "$ref": "#/components/schemas/CompanySharesDTO"
+          },
           "fund_accounts_update": {
             "$ref": "#/components/schemas/FundAccountsUpdateEventDTO"
           },
@@ -56141,6 +61344,11 @@
           "bank_issuance_preview",
           "bank_subscription_preview",
           "bank_buyback_preview",
+          "debentures_update",
+          "companies_list_update",
+          "company_update",
+          "company_contracts_update",
+          "company_shares_update",
           "fund_accounts_update",
           "funds_list_update",
           "fund_offers_update",
@@ -57481,6 +62689,18 @@
             "title": "Bot Banks",
             "default": 0
           },
+          "company_enabled": {
+            "type": "boolean",
+            "title": "Company Enabled",
+            "default": false
+          },
+          "bot_companies": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Companies",
+            "default": 0
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -57656,6 +62876,8 @@
           "funds_enabled",
           "bank_enabled",
           "bot_banks",
+          "company_enabled",
+          "bot_companies",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -58876,6 +64098,18 @@
             "title": "Bot Banks",
             "default": 0
           },
+          "company_enabled": {
+            "type": "boolean",
+            "title": "Company Enabled",
+            "default": false
+          },
+          "bot_companies": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Companies",
+            "default": 0
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -58978,6 +64212,8 @@
           "funds_enabled",
           "bank_enabled",
           "bot_banks",
+          "company_enabled",
+          "bot_companies",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -59272,6 +64508,18 @@
             "title": "Bot Banks",
             "default": 0
           },
+          "company_enabled": {
+            "type": "boolean",
+            "title": "Company Enabled",
+            "default": false
+          },
+          "bot_companies": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Companies",
+            "default": 0
+          },
           "life_enabled": {
             "type": "boolean",
             "title": "Life Enabled",
@@ -59557,6 +64805,18 @@
             "title": "Bot Banks",
             "default": 0
           },
+          "company_enabled": {
+            "type": "boolean",
+            "title": "Company Enabled",
+            "default": false
+          },
+          "bot_companies": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Companies",
+            "default": 0
+          },
           "fund_max_management_fee": {
             "type": "string",
             "title": "Fund Max Management Fee",
@@ -59655,6 +64915,8 @@
           "funds_enabled",
           "bank_enabled",
           "bot_banks",
+          "company_enabled",
+          "bot_companies",
           "fund_max_management_fee",
           "fund_max_performance_fee",
           "fund_grace_months",
@@ -62333,6 +67595,84 @@
         ],
         "title": "StockDetailsDTO"
       },
+      "StockGradeDTO": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreditGrade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility"
+          },
+          "drawdown": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawdown"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/StockGradeMonthDTO"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "grade",
+          "volatility",
+          "drawdown",
+          "history"
+        ],
+        "title": "StockGradeDTO",
+        "description": "A nota de risco de uma empresa da bolsa e as duas partes da conta dela."
+      },
+      "StockGradeMonthDTO": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "grade": {
+            "$ref": "#/components/schemas/CreditGrade"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "grade"
+        ],
+        "title": "StockGradeMonthDTO",
+        "description": "A nota de uma ação na virada de um mês."
+      },
       "StockPriceHistoryDTO": {
         "properties": {
           "price_date": {
@@ -63940,6 +69280,134 @@
           "sell",
           "strong_sell"
         ]
+      },
+      "SupplyContractDTO": {
+        "properties": {
+          "contract_id": {
+            "type": "integer",
+            "title": "Contract Id"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/CompanyPartyDTO"
+          },
+          "buyer": {
+            "$ref": "#/components/schemas/CompanyPartyDTO"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "units_per_month": {
+            "type": "integer",
+            "title": "Units Per Month"
+          },
+          "market_price": {
+            "type": "string",
+            "title": "Market Price"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "months_left": {
+            "type": "integer",
+            "title": "Months Left"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SupplyContractStatus"
+          },
+          "proposed_by_me": {
+            "type": "boolean",
+            "title": "Proposed By Me"
+          },
+          "break_fine": {
+            "type": "string",
+            "title": "Break Fine"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contract_id",
+          "supplier",
+          "buyer",
+          "price",
+          "units_per_month",
+          "market_price",
+          "starts_on",
+          "ends_on",
+          "months_left",
+          "status",
+          "proposed_by_me",
+          "break_fine"
+        ],
+        "title": "SupplyContractDTO",
+        "description": "Um contrato de fornecimento: preço e quantidade fixos por um prazo."
+      },
+      "SupplyContractRequest": {
+        "properties": {
+          "partner_id": {
+            "type": "integer",
+            "title": "Partner Id"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "units_per_month": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Units Per Month"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "partner_id",
+          "price",
+          "units_per_month"
+        ],
+        "title": "SupplyContractRequest"
+      },
+      "SupplyContractStatus": {
+        "type": "string",
+        "enum": [
+          "PROPOSED",
+          "ACTIVE",
+          "REFUSED",
+          "FINISHED",
+          "BROKEN"
+        ],
+        "title": "SupplyContractStatus",
+        "description": "Onde está um contrato de fornecimento entre duas empresas."
       },
       "SwitchSectorRequest": {
         "properties": {
@@ -66577,6 +72045,18 @@
             "title": "Bot Banks",
             "default": 0
           },
+          "company_enabled": {
+            "type": "boolean",
+            "title": "Company Enabled",
+            "default": false
+          },
+          "bot_companies": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Bot Companies",
+            "default": 0
+          },
           "life_enabled": {
             "type": "boolean",
             "title": "Life Enabled",
@@ -67698,6 +73178,9 @@
       "name": "Tesouro"
     },
     {
+      "name": "Debêntures"
+    },
+    {
       "name": "Opções e futuros"
     },
     {
@@ -67752,6 +73235,9 @@
       "name": "Bancos"
     },
     {
+      "name": "Empresas"
+    },
+    {
       "name": "Central de dados"
     },
     {
@@ -67784,6 +73270,7 @@
         "Renda variável",
         "Renda fixa",
         "Tesouro",
+        "Debêntures",
         "Opções e futuros",
         "Gráfico",
         "Estratégias automáticas",
@@ -67822,6 +73309,12 @@
       "name": "Bancos",
       "tags": [
         "Bancos"
+      ]
+    },
+    {
+      "name": "Empresas",
+      "tags": [
+        "Empresas"
       ]
     },
     {

@@ -13,6 +13,7 @@ class ApiBlock(StrEnum):
     GOVERNMENT = "Governo"
     FUNDS = "Gestoras"
     BANKS = "Bancos"
+    COMPANIES = "Empresas"
     SYSTEM = "Sistema"
 
 
@@ -34,6 +35,7 @@ class ApiTag(StrEnum):
     VARIABLE_INCOME = "Renda variável", ApiBlock.MARKET
     FIXED_INCOME = "Renda fixa", ApiBlock.MARKET
     TREASURY = "Tesouro", ApiBlock.MARKET
+    DEBENTURES = "Debêntures", ApiBlock.MARKET
     DERIVATIVES = "Opções e futuros", ApiBlock.MARKET
     CHART = "Gráfico", ApiBlock.MARKET
     STRATEGIES = "Estratégias automáticas", ApiBlock.MARKET
@@ -55,6 +57,7 @@ class ApiTag(StrEnum):
 
     FUNDS = "Gestoras", ApiBlock.FUNDS
     BANKS = "Bancos", ApiBlock.BANKS
+    COMPANIES = "Empresas", ApiBlock.COMPANIES
 
     DATA_CENTER = "Central de dados", ApiBlock.SYSTEM
     REALTIME = "Eventos em tempo real", ApiBlock.SYSTEM
