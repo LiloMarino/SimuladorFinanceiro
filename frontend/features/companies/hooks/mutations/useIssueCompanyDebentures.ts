@@ -11,8 +11,11 @@ export function useIssueCompanyDebentures(companyId: number) {
   return useMutation({
     mutationFn: (request: CompanyDebentureRequest) =>
       apiFetch<CompanyDebt>(`/api/companies/${companyId}/debentures`, { method: "POST", body: request }),
-    onSuccess: (debt) => queryClient.setQueryData(companyKeys.debt(companyId), debt),
-    onSettled: () => void queryClient.invalidateQueries({ queryKey: companyKeys.panel(companyId) }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: companyKeys.debts(companyId) }),
+        queryClient.invalidateQueries({ queryKey: companyKeys.panel(companyId) }),
+      ]),
     onError: (err) => toastApiError(err),
   });
 }

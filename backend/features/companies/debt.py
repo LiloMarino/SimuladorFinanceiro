@@ -75,6 +75,12 @@ if TYPE_CHECKING:
 # Os investidores de fora compram a dívida da empresa como compram a ação dela
 INVESTOR_RISK = SHARE_INVESTOR_RISK
 
+ON_SALE_BLOCK = (
+    "A empresa já tem debênture à venda: a próxima sai quando essa encerrar."
+)
+CCC_BLOCK = "A empresa está com nota CCC, e com essa nota não se emite debênture."
+LIMIT_BLOCK = "A empresa já deve o máximo que o mercado aceita hoje."
+
 # A nota e o adicional ao ano que ela paga
 type _Price = tuple[CreditGrade, Decimal]
 
@@ -509,6 +515,16 @@ class CompanyDebt:
             return Decimal(0), rate
         return self._limit(company)[1], rate
 
+    def _issue_block(
+        self, company: Company, grade: CreditGrade, available: Decimal
+    ) -> str | None:
+        """O que recusa hoje qualquer emissão da empresa, seja qual for o valor."""
+        if self._on_sale(company.terms.id) > 0:
+            return ON_SALE_BLOCK
+        if grade is CreditGrade.CCC:
+            return CCC_BLOCK
+        return LIMIT_BLOCK if available < MIN_AMOUNT else None
+
     def view(self, company: Company) -> CompanyDebtDTO:
         company_id = company.terms.id
         grade = self._current_grade(company)
@@ -519,6 +535,7 @@ class CompanyDebt:
             debt=self.debt(company_id).quantize(CENT),
             limit=limit,
             available=available,
+            issue_block=self._issue_block(company, grade, available),
             spread=spread_of(DebentureKind.COMMON, grade),
             next_maturity=self.next_maturity(company),
             issuances=[
@@ -552,9 +569,7 @@ class CompanyDebt:
                 f"A emissão mínima é de {format_money(MIN_AMOUNT)}."
             )
         if self._on_sale(terms.id) > 0:
-            raise ConflictError(
-                "A empresa já tem debênture à venda: a próxima sai quando essa encerrar."
-            )
+            raise ConflictError(ON_SALE_BLOCK)
         _, available = self._limit(company)
         if volume > available:
             raise UnprocessableEntityError(
@@ -562,9 +577,7 @@ class CompanyDebt:
                 f"{format_money(available)}."
             )
         if self._current_grade(company) is CreditGrade.CCC:
-            raise UnprocessableEntityError(
-                "A empresa está com nota CCC, e com essa nota não se emite debênture."
-            )
+            raise UnprocessableEntityError(CCC_BLOCK)
         grade, spread = self._price(company, volume)
         if grade is CreditGrade.CCC:
             raise UnprocessableEntityError(

@@ -32090,6 +32090,17 @@
             "type": "string",
             "title": "Available"
           },
+          "issue_block": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Block"
+          },
           "spread": {
             "type": "string",
             "title": "Spread"
@@ -32119,6 +32130,7 @@
           "debt",
           "limit",
           "available",
+          "issue_block",
           "spread",
           "next_maturity",
           "issuances"

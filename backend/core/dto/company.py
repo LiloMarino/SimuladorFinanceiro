@@ -381,6 +381,8 @@ class CompanyDebtDTO(BaseDTO):
     debt: Decimal
     limit: Decimal
     available: Decimal
+    # Por que a empresa não emite agora; nulo quando pode
+    issue_block: str | None
     # O adicional ao ano sobre o CDI que a nota de hoje paga, em fração
     spread: Decimal
     # O próximo vencimento com dinheiro a pagar; nulo sem debênture vendida em aberto

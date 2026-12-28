@@ -15,6 +15,11 @@ describe("emissão de debêntures", () => {
     expect(issueRefusal(1, { available: "0.00" })).toBe("A empresa já deve o máximo que o mercado aceita hoje.");
   });
 
+  it("a emissão que derruba a nota para CCC é recusada", () => {
+    expect(issueRefusal(150000, debt, "CCC")).toContain("cairia para CCC");
+    expect(issueRefusal(150000, debt, "BB")).toBeNull();
+  });
+
   it("campo vazio não é recusa", () => {
     expect(issueRefusal(0, debt)).toBeNull();
   });

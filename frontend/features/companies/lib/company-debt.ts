@@ -9,12 +9,18 @@ export type DebtTerm = (typeof DEBT_TERMS)[number];
 /** "CDI + 2,50% ao ano": o que a debênture paga com a nota de hoje. */
 export const spreadLabel = (spread: string) => `CDI + ${displayPercent(spread)} ao ano`;
 
-/** O motivo de a emissão não sair, ou nulo quando ela cabe no que a empresa ainda pode dever. */
-export function issueRefusal(volume: number, debt: Pick<CompanyDebt, "available">): string | null {
+/** O motivo de a emissão não sair, ou nulo quando ela cabe no que a empresa ainda pode dever sem cair para a nota que não emite. */
+export function issueRefusal(
+  volume: number,
+  debt: Pick<CompanyDebt, "available">,
+  gradeAfter?: CreditGrade,
+): string | null {
   if (volume <= 0) return null;
   const available = Number(debt.available);
   if (available <= 0) return "A empresa já deve o máximo que o mercado aceita hoje.";
   if (volume > available) return `Passa do limite: a empresa ainda pode emitir até ${displayMoney(available)}.`;
+  if (gradeAfter === "CCC")
+    return "Com essa emissão a nota da empresa cairia para CCC, e com essa nota não se emite debênture. Emita menos.";
   return null;
 }
 
@@ -66,9 +72,10 @@ export const COMPANY_GRADE: MetricInfo = {
 export const DEBT_LIMIT: MetricInfo = {
   label: "Limite de dívida",
   description: "O máximo que a empresa pode dever em debêntures hoje",
-  definition: "É o teto que o mercado aceita emprestar à empresa, pelo tamanho e pela nota dela.",
-  example: "Ex.: limite de R$ 200.000 com R$ 50.000 já emitidos deixa R$ 150.000 para emitir.",
-  reading: "Sobe quando o patrimônio e o lucro crescem. Uma nota pior encolhe o limite.",
+  definition: "É o dobro do patrimônio da empresa. O que já está emitido, vendido ou ainda à venda, ocupa parte dele.",
+  example: "Ex.: patrimônio de R$ 100.000 dá limite de R$ 200.000. Com R$ 50.000 já emitidos, cabem mais R$ 150.000.",
+  reading:
+    "Sobe com o patrimônio: lucro que fica na empresa aumenta o limite, e prejuízo o encolhe. Com nota CCC a empresa não emite.",
   format: (value) => displayMoney(value),
 };
 

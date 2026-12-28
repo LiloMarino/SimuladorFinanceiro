@@ -105,6 +105,15 @@ describe("calote", () => {
   });
 });
 
+describe("imposto no acerto do calote", () => {
+  it("diz o que a empresa pagou e o que entrou no caixa depois do IR", () => {
+    const html = render(<DebentureClaimCard claim={{ ...PLAYER_COMPANY_CLAIM, paid: "4000.00", tax: "500.00" }} />);
+    expect(html).toContain("4.500,00");
+    expect(html).toContain("500,00 de IR sobre o rendimento, entraram");
+    expect(html).toContain("4.000,00 no seu caixa.");
+  });
+});
+
 describe("nota na página da ação", () => {
   it("explica a nota pela oscilação e pela queda, com o histórico mensal", () => {
     const html = render(<StockGradeCard grade={GRADED_STOCK} />);

@@ -18,10 +18,12 @@ export const companyKeys = {
     ["companies", "subscription-preview", companyId, quotas] as const,
   buybackPreview: (companyId: number, quantity: number, maxPrice: string) =>
     ["companies", "buyback-preview", companyId, quantity, maxPrice] as const,
-  debt: (companyId: number) => ["companies", "debt", companyId] as const,
+  debts: (companyId: number) => ["companies", "debt", companyId] as const,
+  // A virada do mês muda a nota, o limite e o que está à venda: a chave leva o mês corrente
+  debt: (companyId: number, currentMonth: string) => ["companies", "debt", companyId, currentMonth] as const,
   // A taxa e a nota saem do dia: a data da partida entra na chave
   debtPreview: (companyId: number, volume: string, termMonths: number, currentDate: string) =>
     ["companies", "debt-preview", companyId, volume, termMonths, currentDate] as const,
-  // O que o jogador tem a receber das empresas que deram calote
-  claims: () => ["companies", "claims"] as const,
+  // O que o jogador tem a receber da empresa que quebrou
+  claims: (companyId: number) => ["companies", "claims", companyId] as const,
 };

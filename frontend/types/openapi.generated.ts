@@ -10236,6 +10236,8 @@ export interface components {
             limit: string;
             /** Available */
             available: string;
+            /** Issue Block */
+            issue_block: string | null;
             /** Spread */
             spread: string;
             next_maturity: components["schemas"]["CompanyDebtMaturityDTO"] | null;

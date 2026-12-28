@@ -59,7 +59,6 @@ type DebtContentProps = {
 
 function DebtContent({ panel, debt, onShares }: DebtContentProps) {
   const [issuing, setIssuing] = useState(false);
-  const block = Number(debt.available) <= 0 ? "A empresa já deve o máximo que o mercado aceita hoje" : null;
 
   return (
     <div className="grid gap-5 pt-3">
@@ -83,7 +82,8 @@ function DebtContent({ panel, debt, onShares }: DebtContentProps) {
             className={CELL}
             label="Ainda pode emitir"
             value={displayMoney(debt.available)}
-            tone={Number(debt.available) <= 0 ? "warning" : "default"}
+            note={debt.issue_block ?? undefined}
+            tone={debt.issue_block ? "warning" : "default"}
           />
         </div>
       </Card>
@@ -98,7 +98,7 @@ function DebtContent({ panel, debt, onShares }: DebtContentProps) {
         debtLabel="Emitir debêntures"
         onShares={onShares}
         sharesLabel="Ver as ações"
-        debtBlock={block}
+        debtBlock={debt.issue_block}
         sharesBlock={null}
       />
 

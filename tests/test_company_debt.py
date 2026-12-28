@@ -165,6 +165,7 @@ def test_each_sale_pays_the_company_and_adds_to_its_debt(room: Room):
     company = found(sim, ana, CAPITAL)
     view = book(sim).debt.view(company)
     assert (view.debt, view.limit, view.available) == (0, 2 * CAPITAL, 2 * CAPITAL)
+    assert view.issue_block is None
     assert sim.get_companies(ana).companies[0].grade is None
 
     issue(sim, company, D(20_000))
@@ -234,6 +235,8 @@ def test_the_debt_goes_up_to_twice_the_equity(room: Room):
     issue(sim, company, D(150_000))
     # O que está à venda já ocupa o limite
     assert book(sim).debt.view(company).available == D(50_000)
+    block = book(sim).debt.view(company).issue_block
+    assert "já tem debênture à venda" in required(block)
     with pytest.raises(ConflictError, match="já tem debênture à venda"):
         issue(sim, company, D(1000))
 
@@ -256,6 +259,8 @@ def test_the_grade_ccc_refuses_the_issuance(
     with pytest.raises(UnprocessableEntityError, match="cairia para CCC"):
         issue(sim, company, D(10_000))
     monkeypatch.setattr(company_debt, "company_grade", lambda **_: CreditGrade.CCC)
+    block = book(sim).debt.view(company).issue_block
+    assert "está com nota CCC" in required(block)
     with pytest.raises(UnprocessableEntityError, match="está com nota CCC"):
         issue(sim, company, D(10_000))
 

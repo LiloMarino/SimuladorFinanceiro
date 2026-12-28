@@ -252,6 +252,7 @@ export const debt: CompanyDebt = {
   debt: "50000.00",
   limit: "200000.00",
   available: "150000.00",
+  issue_block: null,
   spread: "0.025",
   next_maturity: {
     on: "2018-02-01",

@@ -20,7 +20,7 @@ type Seed = { shares?: CompanyShares; debt?: CompanyDebt };
 
 const render = (data: CompanyPanel, tab: string, seed: Seed = {}) => {
   queryClient.setQueryData(companyKeys.shares(data.company_id), seed.shares ?? shares);
-  queryClient.setQueryData(companyKeys.debt(data.company_id), seed.debt ?? debt);
+  queryClient.setQueryData(companyKeys.debt(data.company_id, ""), seed.debt ?? debt);
   return renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[`/companies/3?tab=${tab}`]}>
@@ -68,8 +68,11 @@ describe("aba Dívida do dono", () => {
   });
 
   it("no limite, a emissão fica travada com o motivo", () => {
-    const html = render(panel, "debt", { debt: { ...debt, debt: "200000.00", available: "0.00" } });
+    const html = render(panel, "debt", {
+      debt: { ...debt, debt: "200000.00", available: "0.00", issue_block: "A empresa já deve o máximo." },
+    });
 
+    expect(html).toContain("A empresa já deve o máximo.");
     expect(buttonTag(html, "Emitir debêntures</button>")).toContain("disabled");
   });
 
@@ -85,7 +88,7 @@ describe("empresa quebrada", () => {
   const own = { ...room.companies[0]!, listed: true, broken_on: "2015-06-30", liquidation };
   const other = { ...room.companies[1]!, broken_on: "2015-06-30", liquidation };
   const renderBroken = (company: CompanySummary, claims: DebentureClaim[] = [], blockedUntil: string | null = null) => {
-    queryClient.setQueryData(companyKeys.claims(), { offers: [], holdings: [], claims });
+    queryClient.setQueryData(companyKeys.claims(company.company_id), { offers: [], holdings: [], claims });
     return renderToStaticMarkup(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>

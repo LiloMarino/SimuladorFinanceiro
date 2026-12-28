@@ -33,7 +33,9 @@ export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
   const sell = useSellDebentureClaim(claim.claim_id);
   const settled = claim.paid !== null;
   const liquidated = claim.issuer.company_id !== null;
-  const paid = <b className="font-mono font-semibold">{displayMoney(claim.paid ?? "0")}</b>;
+  const tax = Number(claim.tax ?? 0);
+  // O que a empresa pagou ao credor, antes do imposto
+  const paid = <b className="font-mono font-semibold">{displayMoney(Number(claim.paid ?? 0) + tax)}</b>;
   const offer = claim.cash_offer;
   const recovery = recoveryLabel(claim.min_recovery, claim.max_recovery);
 
@@ -63,7 +65,13 @@ export function DebentureClaimCard({ claim }: DebentureClaimCardProps) {
                   O acordo pagou {paid} em {displayIsoDate(claim.settles_on)}.
                 </>
               )}
-              {Number(claim.tax ?? 0) > 0 && <> Já saíram {displayMoney(claim.tax ?? "0")} de IR sobre o rendimento.</>}
+              {tax > 0 && (
+                <>
+                  {" "}
+                  Com {displayMoney(tax)} de IR sobre o rendimento, entraram {displayMoney(claim.paid ?? "0")} no seu
+                  caixa.
+                </>
+              )}
             </p>
           ) : (
             <>

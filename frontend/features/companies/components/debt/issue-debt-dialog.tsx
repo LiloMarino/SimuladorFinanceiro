@@ -34,10 +34,13 @@ function IssueDebtForm({ companyId, debt, onClose }: IssueDebtFormProps) {
   const [term, setTerm] = useState<DebtTerm>(36);
   const issue = useIssueCompanyDebentures(companyId);
   const volume = amountOf(text);
-  const refusal = issueRefusal(volume, debt);
-  const settled = useSettledValue(volume > 0 && refusal === null ? moneyToBody(text) : null, PREVIEW_DEBOUNCE_MS);
+  const settled = useSettledValue(
+    volume > 0 && issueRefusal(volume, debt) === null ? moneyToBody(text) : null,
+    PREVIEW_DEBOUNCE_MS,
+  );
   const { data: preview } = useCompanyDebtPreview(companyId, settled, term);
   const shown = settled === null ? undefined : preview;
+  const refusal = issueRefusal(volume, debt, shown?.grade_after);
   const block = volume <= 0 ? "Diga quanto emitir" : refusal;
 
   return (
