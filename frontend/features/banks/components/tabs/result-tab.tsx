@@ -8,6 +8,7 @@ import { MetricHint } from "@/shared/components/metric-hint";
 import { MonthlySplitBars } from "@/shared/components/monthly-split-bars";
 import { RecentPicker } from "@/shared/components/recent-picker";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { BASEL } from "@/shared/lib/bank-metrics";
 import { capitalize } from "@/shared/lib/utils";
@@ -23,13 +24,19 @@ import type { BankHistory, BankPanel } from "@/types";
 import { useBankMonths } from "../../hooks/queries/useBankMonths";
 import {
   closedYears,
+  displayPoints,
   lateSeries,
+  lossSentence,
   profitBars,
+  rateSentence,
+  rateSeries,
   windowed,
   worstLate,
+  yearLines,
   yearSummary,
   type HistoryWindow,
 } from "../../lib/bank-history";
+import { holdNote } from "../../lib/bank-limit";
 import { monthLines, netMonthProfit } from "../../lib/bank-month";
 import { HistoryLines } from "../history-lines";
 import { PayoutCard } from "../payout-card";
@@ -41,12 +48,61 @@ const PROFIT_LABELS = {
   rest: "Ficou no banco",
   loss: "Prejuízo",
   partLegend: "Virou dividendo",
-  extra: "Calote",
+  extra: "Calote já descontado",
 };
 
 type Months = BankHistory["months"];
 
-/** O lucro mês a mês, um ano por vez, com a parte paga em dividendos e o calote. */
+/** A conta do lucro do ano parte por parte, ao lado da do ano anterior. */
+function YearAccount({ months, year }: { months: Months; year: number }) {
+  const columns = [year, year - 1]
+    .map((item) => ({ year: item, lines: yearLines(months, item), profit: yearSummary(months, item).profit }))
+    .filter((column) => column.lines.length > 0);
+  const shown = columns[0]?.lines ?? [];
+  const loss = lossSentence(shown);
+
+  return (
+    <div className="grid gap-2">
+      {loss && <p className="text-[13px]">{loss}</p>}
+      <Table density="compact">
+        <TableHeader>
+          <TableRow>
+            <TableHead>A conta do ano</TableHead>
+            {columns.map((column) => (
+              <TableHead key={column.year} numeric>
+                {column.year}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {shown.map((line, index) => (
+            <TableRow key={line.key}>
+              <TableCell wrap>{line.label}</TableCell>
+              {columns.map((column) => (
+                <TableCell key={column.year} numeric>
+                  {displayResult(column.lines[index]?.value ?? 0)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+          <TableRow variant="subtle">
+            <TableCell>
+              <b className="font-semibold">Lucro</b>
+            </TableCell>
+            {columns.map((column) => (
+              <TableCell key={column.year} numeric>
+                <b className="font-semibold">{displayResult(column.profit)}</b>
+              </TableCell>
+            ))}
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+/** O lucro mês a mês, um ano por vez, com a parte paga em dividendos, o calote e a conta do ano. */
 function ProfitCard({ months, today }: { months: Months; today: string | undefined }) {
   const [picked, setPicked] = useState<number | null>(null);
   const years = closedYears(months);
@@ -99,17 +155,17 @@ function ProfitCard({ months, today }: { months: Months; today: string | undefin
             {ongoing ? `Ano em andamento: ${summary.closed} de 12 meses fechados.` : "Ano fechado."}
           </p>
         </div>
+        <p className="text-[13px] text-muted-foreground">O lucro já está com o calote descontado.</p>
         <MonthlySplitBars
-          thousands
+          shortAmounts
           year={year}
           values={profitBars(months)}
           labels={PROFIT_LABELS}
           footnote={
-            ongoing && today
-              ? `Em R$ mil. ${capitalize(displayMonthName(today))} fecha no último pregão do mês.`
-              : "Em R$ mil."
+            ongoing && today ? `${capitalize(displayMonthName(today))} fecha no último pregão do mês.` : undefined
           }
         />
+        <YearAccount months={months} year={year} />
       </div>
     </FundSection>
   );
@@ -123,11 +179,12 @@ const hinted = (title: string, children: React.ReactNode) => (
   </span>
 );
 
-/** Atraso, Basileia e o quanto do captado está emprestado, mês a mês. */
+/** Juros, atraso, Basileia e o quanto do captado está emprestado, mês a mês. */
 function HistoryCards({ panel, months }: { panel: BankPanel; months: Months }) {
   const [range, setRange] = useState<HistoryWindow>("year");
   const late = lateSeries(months);
   const worst = worstLate(late);
+  const rates = rateSeries(months);
   const shown = windowed(months, range);
 
   const credit = Number(panel.credit);
@@ -137,11 +194,40 @@ function HistoryCards({ panel, months }: { panel: BankPanel; months: Months }) {
 
   return (
     <>
-      {/* Período dos três gráficos */}
+      {/* Período dos gráficos */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold">Mês a mês</h2>
         <WindowToggle value={range} onChange={setRange} />
       </div>
+
+      <FundSection
+        title={hinted(
+          "Juro cobrado e juro pago",
+          <p>
+            O banco cobra 24% ao ano de quem pega emprestado e paga 12% a quem aplica: a diferença, 12 pontos, é o
+            spread. Dela saem o calote, o custo de funcionamento e o imposto; o que sobra é o lucro.
+          </p>,
+        )}
+      >
+        <div className="grid gap-3">
+          <p className="text-[13px] text-muted-foreground">{rateSentence(rates)}</p>
+          {rates.length > 1 && (
+            <HistoryLines
+              data={windowed(rates, range)}
+              lines={[
+                { key: "charged", label: "Cobra", color: "var(--expansion-bank)", swatch: "border-expansion-bank" },
+                { key: "paid", label: "Paga", color: "var(--chart-1)", swatch: "border-chart-1" },
+              ]}
+              format={(value) => displayPercent(value, 1)}
+              tick={(value) => displayPercent(value, 0)}
+              extra={(item) => ({
+                label: "Diferença",
+                value: item.spread === null ? "—" : displayPoints(Number(item.spread)),
+              })}
+            />
+          )}
+        </div>
+      </FundSection>
 
       <FundSection
         title={hinted(
@@ -247,22 +333,28 @@ function HistoryCards({ panel, months }: { panel: BankPanel; months: Months }) {
   );
 }
 
-/** Quanto está emprestado para cada R$ 100 captados; acima disso, o banco empresta também o dinheiro dos donos. */
+/** Quanto está emprestado para cada R$ 100 captados; acima disso, o banco empresta também o dinheiro próprio dele. */
 function lentSentence(lent: number): string {
   const text = `R$ ${lent.toLocaleString("pt-BR")} estão emprestados`;
   return lent > 100
-    ? `Para cada R$ 100 captados, ${text}: o que passa de R$ 100 é dinheiro dos donos.`
+    ? `Para cada R$ 100 captados, ${text}: o que passa de R$ 100 é dinheiro próprio do banco.`
     : `De cada R$ 100 captados, ${text}.`;
 }
 
-/** A Basileia de hoje em uma frase. */
-function baselSentence({ basel, minimum_basel: minimum, plan }: BankPanel): string {
+/** A Basileia de hoje em uma frase; acima do alvo, com o que segura o crédito. */
+function baselSentence(panel: BankPanel): string {
+  const { basel, minimum_basel: minimum, plan } = panel;
   const target = displayPercent(plan.target_basel, 1);
   if (basel === null) return `O banco ainda não emprestou. Ele empresta até chegar ao alvo de ${target}.`;
   const now = displayPercent(basel, 1);
   if (Number(basel) < Number(minimum)) return `${now}, abaixo do mínimo. O banco parou de emprestar.`;
   if (Number(basel) > Number(plan.target_basel)) {
-    return `${now}, com folga. O banco empresta até chegar ao alvo de ${target}.`;
+    // O capital que entrou depois do último pregão ainda não virou empréstimo
+    if (panel.limit === "basel" && !plan.credit_paused) {
+      return `${now}, acima do alvo de ${target}. O banco volta a emprestar no próximo pregão.`;
+    }
+    const { title, detail } = holdNote(panel);
+    return `${now}, acima do alvo de ${target}. ${title} ${detail}`;
   }
   return `${now}, no alvo de ${target}. O banco só empresta de novo quando houver folga.`;
 }

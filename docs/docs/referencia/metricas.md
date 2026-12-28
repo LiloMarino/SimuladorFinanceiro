@@ -278,9 +278,21 @@ Cada linha de crédito pesa uma fração do valor emprestado: crédito pessoal 7
 
 Como ler: quanto maior, mais prejuízo o banco aguenta antes de quebrar. De 15% para cima há folga; entre 10,5% e 15% está apertado; abaixo de 10,5%, o mínimo, o banco para de emprestar, de retirar lucro e de receber dinheiro novo do público, que começa a [sacar por medo](../como-usar/bancos.md#corrida-para-sacar). Abaixo de 8%, o Banco Central dá 3 meses antes de liquidá-lo. Uma Basileia muito alta também diz que há dinheiro dos sócios parado, sem virar crédito. A conta passo a passo está em [Banco](../como-funciona/bancos.md#basileia-passo-a-passo).
 
+### Spread do banco
+
+A diferença, em pontos percentuais ao ano, entre o juro médio que o banco cobra de quem pega emprestado e o que ele paga a quem aplica nele:
+
+$$
+\text{spread} = \text{juro cobrado ao ano} - \text{juro pago ao ano}
+$$
+
+O juro cobrado de um mês é o juro recebido dos empréstimos dividido pelo crédito médio (o do fim do mês anterior com o do próprio mês). O pago é o juro de quem aplicou dividido pelo saldo médio aplicado. Os dois vão para um ano por juro composto. Ex.: receber R$ 1.800 no mês sobre um crédito médio de R$ 100.000 é cobrar 1,8% no mês, ou 23,9% ao ano. Pagar R$ 950 sobre R$ 100.000 aplicados é 0,95% no mês, ou 12% ao ano. O spread é de 11,9 pontos.
+
+Como ler: quanto maior, mais sobra para o calote, o custo de funcionamento e o imposto, desde que o juro alto não espante quem pega. O bom é o que passa do calote somado ao custo, de 1,5% ao ano sobre o crédito: com 1% de calote, 5 pontos ainda deixam lucro e 2 pontos já não cobrem as duas contas. Negativo quer dizer que o banco paga mais do que cobra. A conta exata do lucro, com o rendimento do caixa e o dinheiro próprio emprestado, é a da aba [Resultado](../como-usar/bancos.md#resultado-e-dividendos). Amostra: cada ponto do gráfico é um mês fechado levado para um ano, e o primeiro mês do banco fica sem número.
+
 ### ROE
 
-Quanto o banco lucra, depois do imposto, para cada R$ 100 do dono (do inglês *return on equity*, retorno sobre o patrimônio):
+Quanto o banco lucra, depois do imposto, para cada R$ 100 de dinheiro próprio (do inglês *return on equity*, retorno sobre o patrimônio):
 
 $$
 \text{ROE} = \frac{\text{lucro dos meses fechados, até 12}}{\text{patrimônio médio desses meses}}

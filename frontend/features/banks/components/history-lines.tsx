@@ -10,6 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import { SeriesLegend, type SeriesLegendItem } from "@/shared/components/series-legend";
+import { SeriesTooltip, type SeriesTooltipRow } from "@/shared/components/series-tooltip";
 import { CHART_TICK } from "@/shared/lib/chart-text";
 import { displayMonthShort, displayMonthSlashYear, displayMonthYear } from "@/shared/lib/utils/display";
 
@@ -32,10 +33,12 @@ type HistoryLinesProps = {
   marks?: { value: number; label: string; color: string; swatch: string }[];
   /** Faixas de fundo, de `from` até `to` */
   bands?: { from: number; to: number; color: string }[];
+  /** Uma linha a mais na dica, calculada do mês sob o ponteiro */
+  extra?: (item: HistoryLinesProps["data"][number]) => SeriesTooltipRow;
 };
 
 /** Linhas mês a mês de uma ou mais séries do banco. */
-export function HistoryLines({ data, lines, format, tick, marks = [], bands = [] }: HistoryLinesProps) {
+export function HistoryLines({ data, lines, format, tick, marks = [], bands = [], extra }: HistoryLinesProps) {
   // Até um ano o eixo diz o mês; acima, o mês com o ano
   const short = data.length <= 12;
   const legend: SeriesLegendItem[] = [
@@ -80,15 +83,14 @@ export function HistoryLines({ data, lines, format, tick, marks = [], bands = []
             content={({ active, payload }) => {
               const item = payload[0]?.payload as HistoryLinesProps["data"][number] | undefined;
               if (!active || !item) return null;
+              const rows: SeriesTooltipRow[] = lines.map((line) => ({
+                label: line.label,
+                value: item[line.key] === null ? "—" : format(Number(item[line.key])),
+                swatch: line.swatch,
+                line: "solid",
+              }));
               return (
-                <div className="grid gap-0.5 rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-                  <span className="text-muted-foreground">{displayMonthYear(item.month)}</span>
-                  {lines.map((line) => (
-                    <span key={line.key} className="font-mono font-semibold">
-                      {line.label} {item[line.key] === null ? "—" : format(Number(item[line.key]))}
-                    </span>
-                  ))}
-                </div>
+                <SeriesTooltip title={displayMonthYear(item.month)} rows={extra ? [...rows, extra(item)] : rows} />
               );
             }}
           />
@@ -98,7 +100,8 @@ export function HistoryLines({ data, lines, format, tick, marks = [], bands = []
               dataKey={line.key}
               stroke={line.color}
               strokeWidth={2}
-              dot={data.length === 1}
+              // A série com um mês só de valor não faz traço: aparece como ponto
+              dot={data.filter((item) => item[line.key] !== null).length === 1}
               isAnimationActive={false}
             />
           ))}
