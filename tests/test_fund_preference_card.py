@@ -4,22 +4,14 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from backend.features.funds.fund_details import FundDetailsBuilder
-from backend.features.funds.fund_estimate import IssuanceEstimator
+from backend.features.ventures.share_views import issuance_status
 from tests.test_fund_book import MemoryFunds, Setup, isolated, memory  # noqa: F401
 from tests.test_fund_issuance import ANA, CARLA, TICKER, _issuable
 
 
 def _issuance_of(setup: Setup, viewer):
     """O bloco da emissão que o card lê no detalhe da gestora, como o jogador `viewer` o vê."""
-    builder = FundDetailsBuilder(
-        setup.book,
-        setup.engine,
-        1,
-        lambda: {},
-        IssuanceEstimator(setup.book, setup.engine, lambda *_: Decimal(0)),
-    )
-    return builder._issuance(setup.book.get(TICKER), viewer, setup.engine.current_date)
+    return issuance_status(setup.book.get(TICKER), viewer, setup.engine.current_date)
 
 
 def test_the_card_shrinks_the_right_with_the_purchase_and_keeps_the_others(

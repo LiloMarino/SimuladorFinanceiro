@@ -23,7 +23,6 @@ from backend.core.dto.fund import (
     FundFeesDTO,
     FundHoldingClass,
     FundIssuanceRulesDTO,
-    FundIssuanceStatusDTO,
     FundMonthlyReportDTO,
     FundMovementDTO,
     FundOfferBuyerDTO,
@@ -60,6 +59,7 @@ from backend.features.variable_income.broker import replay_positions
 from backend.features.variable_income.leverage import replay_leverage
 from backend.features.ventures import views as venture_views
 from backend.features.ventures.issuance import LEFTOVER_SESSIONS, PREFERENCE_SESSIONS
+from backend.features.ventures.share_views import issuance_status
 from backend.features.ventures.views import control_quotas
 
 if TYPE_CHECKING:
@@ -283,7 +283,17 @@ class FundDetailsBuilder:
             offer_raised=offer.facts.totals.raised if offer.facts else None,
             offer_buyers=offer.buyers,
             offer_buyers_count=offer.buyers_count,
-            issuance=self._issuance(fund, viewer, today),
+            issuance=issuance_status(
+                fund,
+                viewer,
+                today,
+                lambda issuance: self._estimator.estimate(
+                    fund,
+                    issuance.quotas - issuance.sold,
+                    issuance.price,
+                    issuance.book_price,
+                ),
+            ),
             issuance_rules=FundIssuanceRulesDTO(
                 preference_sessions=PREFERENCE_SESSIONS,
                 leftover_sessions=LEFTOVER_SESSIONS,
@@ -786,33 +796,6 @@ class FundDetailsBuilder:
     # =========================
     # Emissão
     # =========================
-
-    def _issuance(
-        self, fund: Fund, viewer: PlayerDTO, today: date
-    ) -> FundIssuanceStatusDTO | None:
-        """A emissão aberta com a fase de hoje e o direito de preferência de quem consulta."""
-        issuance = fund.issuance
-        phase = fund.issuance_phase(today)
-        if issuance is None or phase is None:
-            return None
-        right = fund.issuance_rights.get(viewer.id)
-        return FundIssuanceStatusDTO(
-            **issuance.model_dump(),
-            phase=phase,
-            raised=issuance.sold * issuance.price,
-            my_rights=right.rights if right else None,
-            my_bought=right.bought if right else None,
-            estimate=(
-                None
-                if issuance.closed_on is not None
-                else self._estimator.estimate(
-                    fund,
-                    issuance.quotas - issuance.sold,
-                    issuance.price,
-                    issuance.book_price,
-                )
-            ),
-        )
 
     # =========================
     # Oferta

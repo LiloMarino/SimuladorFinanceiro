@@ -3,19 +3,21 @@ tem, a oferta, a emissão e a recompra em curso e a prévia de abrir o capital."
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from backend.core import repository
 from backend.core.dto.fund import (
+    FundIssuanceEstimateDTO,
     FundIssuanceStatusDTO,
     VentureOfferPreviewDTO,
     VentureShareRulesDTO,
     VentureSharesDTO,
 )
 from backend.core.dto.player import PlayerDTO
+from backend.core.dto.venture import FundIssuanceDTO
 from backend.core.enum import IndicatorSeries
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.indicators import annual_index_rate
@@ -126,7 +128,7 @@ def shares[V: Venture](
         offer_buyers=(
             venture_views.offer_buyers(sales, players, colors) if offering else None
         ),
-        issuance=_issuance(venture, viewer, today),
+        issuance=issuance_status(venture, viewer, today),
         buyback=market.buyback.current(venture),
         buyback_room=buyback_room,
         investor_money=listing.investor_money(venture, None if venture.listed else nav),
@@ -172,9 +174,14 @@ def offer_preview[V: Venture](
     )
 
 
-def _issuance(
-    venture: Venture, viewer: PlayerDTO, today: date
+def issuance_status(
+    venture: Venture,
+    viewer: PlayerDTO,
+    today: date,
+    estimate: Callable[[FundIssuanceDTO], FundIssuanceEstimateDTO | None] | None = None,
 ) -> FundIssuanceStatusDTO | None:
+    """A emissão aberta com a fase de hoje e o direito de preferência de quem consulta. A
+    captação é estimada só com a emissão ainda por encerrar."""
     issuance = venture.issuance
     phase = venture.issuance_phase(today)
     if issuance is None or phase is None:
@@ -186,5 +193,9 @@ def _issuance(
         raised=issuance.sold * issuance.price,
         my_rights=right.rights if right else None,
         my_bought=right.bought if right else None,
-        estimate=None,
+        estimate=(
+            None
+            if estimate is None or issuance.closed_on is not None
+            else estimate(issuance)
+        ),
     )
