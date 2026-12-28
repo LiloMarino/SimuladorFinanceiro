@@ -18,7 +18,7 @@ from backend.core import repository
 from backend.core.dates import add_months
 from backend.core.dto.company import CompanyMarketDTO, CompanyPlanDTO
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import CompanySector
+from backend.core.enum import AchievementCode, CompanySector
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     NotFoundError,
@@ -29,6 +29,10 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_business_day, required
+from backend.features.achievements.company_facts import (
+    NO_COMPANY_FACTS,
+    CompanyFacts,
+)
 from backend.features.companies.book import Company, CompanyBook
 from backend.features.companies.market import (
     average_price,
@@ -676,6 +680,50 @@ def client_of(sim: Simulation) -> Callable[[PlayerDTO], TestClient]:
         return TestClient(app)
 
     return build
+
+
+def test_the_ranking_puts_the_room_against_the_computer(room: Room):
+    sim, ana, beto = room
+    company = found(sim, ana)
+    next_month(sim)
+    [closed] = months(company)
+
+    response = client_of(sim)(beto).get("/api/companies/ranking")
+
+    assert response.status_code == 200
+    sectors = {item["sector"]: item["rows"] for item in response.json()["sectors"]}
+    assert set(sectors) == {sector.value for sector in CompanySector}
+    [mine] = [row for row in sectors["RETAIL"] if row["company_id"] is not None]
+    assert (mine["name"], mine["is_mine"]) == ("Loja", False)
+    assert abs(Decimal(mine["share"]) - closed.market_share) <= Decimal("0.001")
+    assert all(row["company_id"] is None for row in sectors["BUILDER"])
+
+
+def test_the_company_gives_marks_to_who_runs_it_since_taking_over(
+    room: Room, monkeypatch: pytest.MonkeyPatch
+):
+    """Sozinha no setor, a empresa lidera todo mês; quem a assume conta só os meses dele."""
+    sim, ana, beto = room
+    monkeypatch.setattr("backend.features.companies.market.COMPUTER_WEIGHT", Decimal(0))
+    company = found(sim, ana)
+    assert sim._company_facts(beto.id) == NO_COMPANY_FACTS
+    assert sim._company_facts(ana.id) == CompanyFacts(founded=True)
+
+    next_month(sim)
+    next_month(sim)
+
+    assert sim._company_facts(ana.id).lead_streak == 2
+    assert AchievementCode.FIRST_COMPANY in repository.achievements.unlocked_codes(
+        required(ana.user_id)
+    )
+
+    company.terms = company.terms.model_copy(
+        update={"manager_player_id": beto.id, "manager_since": sim._current_date}
+    )
+    next_month(sim)
+
+    assert sim._company_facts(ana.id) == NO_COMPANY_FACTS
+    assert sim._company_facts(beto.id) == CompanyFacts(founded=False, lead_streak=1)
 
 
 def test_the_room_sees_the_public_side_and_only_the_owner_the_panel(room: Room):

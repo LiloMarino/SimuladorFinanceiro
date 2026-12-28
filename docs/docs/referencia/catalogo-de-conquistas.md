@@ -1,10 +1,10 @@
 ---
-description: A lista completa das 92 conquistas, por categoria, com o que cada uma pede.
+description: A lista completa das 96 conquistas, por categoria, com o que cada uma pede.
 ---
 
 # Catálogo de conquistas
 
-São 92 conquistas: 67 do jogo base (Primeiros passos, Patrimônio, Mercado, Partida, Carreira e Secretas) e 25 das expansões (Governo & Política, Gestoras e Banco). Como ver o progresso, as notificações e a busca está em [Conquistas](../como-usar/conquistas.md).
+São 96 conquistas: 67 do jogo base (Primeiros passos, Patrimônio, Mercado, Partida, Carreira e Secretas) e 29 das expansões (Governo & Política, Gestoras, Banco e Empresas). Como ver o progresso, as notificações e a busca está em [Conquistas](../como-usar/conquistas.md).
 
 | Categoria | Conquistas |
 | --- | --- |
@@ -17,6 +17,7 @@ São 92 conquistas: 67 do jogo base (Primeiros passos, Patrimônio, Mercado, Par
 | Governo & Política (expansão) | 13 |
 | Gestoras (expansão) | 9 |
 | Banco (expansão) | 3 |
+| Empresas (expansão) | 4 |
 
 As conquistas das expansões aparecem sempre na lista, com o emblema da expansão, mas só saem nas partidas com a expansão ligada. Nenhuma conquista sai em partida com a intensidade do governo fora do Real nem na partida guiada.
 
@@ -166,3 +167,20 @@ Conquistas da expansão Banco.
 | Teste de estresse | Atravesse uma recessão inteira com a Basileia do seu banco em 10,5% ou mais. |
 
 As três saem na virada do mês. Para o **Teste de estresse**, a recessão é uma sequência de 3 meses ou mais com o PIB de 12 meses negativo, e acaba no primeiro mês fechado sem PIB negativo, quando a conquista sai. O banco precisa ser seu desde antes do primeiro mês, ter crédito dado em todos eles e fechar cada um com a [Basileia](../como-funciona/bancos.md#basileia-passo-a-passo) em 10,5% ou mais.
+
+## Empresas
+
+Conquistas da expansão Empresas.
+
+| Conquista | O que fazer |
+| --- | --- |
+| Abriu o CNPJ | Funde uma empresa. |
+| Líder de mercado | Deixe a sua empresa em 1º no ranking do setor por 12 meses seguidos. |
+| À prova de crise | Feche no lucro um ano com recessão na sua empresa. |
+| Bom pagador | Quite no vencimento uma debênture emitida pela sua empresa. |
+
+As quatro saem na virada do mês.
+
+- **Líder de mercado**: conta cada mês fechado em que nenhuma empresa da sala nem concorrente do computador vendeu uma fatia do setor maior que a da sua. Quem empata em 1º também conta. Um mês abaixo zera a contagem, e a contagem não passa de uma empresa para outra: se a sua quebrar, a próxima começa do zero.
+- **À prova de crise**: o ano é o do calendário, de janeiro a dezembro, com os 12 meses fechados pela mesma empresa. Algum deles precisa estar numa recessão, a sequência de 3 meses ou mais com o PIB de 12 meses negativo, e a soma do lucro do ano, já sem o imposto, precisa ficar acima de zero.
+- **Bom pagador**: a empresa paga tudo o que deve na debênture quando ela vence, sem ter dado calote. Pagar antes do vencimento não conta.

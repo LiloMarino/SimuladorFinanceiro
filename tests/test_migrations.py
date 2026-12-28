@@ -929,6 +929,15 @@ def test_the_company_goes_down_and_leaves_the_cash_and_the_wealth_of_the_other_p
     with engine.begin() as connection:
         for statement in _COMPANY_MATCH:
             connection.execute(text(statement))
+        for code in ("first_company", "first_time_banker"):
+            connection.execute(
+                text(
+                    "INSERT INTO achievements (user_id, code, unlocked_at, game_date)"
+                    " SELECT id, CAST(:code AS achievement_code), now(), current_date"
+                    " FROM users LIMIT 1"
+                ),
+                {"code": code},
+            )
     engine.dispose()
 
     command.downgrade(config, "f2b6d8a41c39")
@@ -963,6 +972,10 @@ def test_the_company_goes_down_and_leaves_the_cash_and_the_wealth_of_the_other_p
     assert _scalar(scratch_url, "SELECT total_networth::int FROM snapshots") == 800
     assert _scalar(scratch_url, "SELECT rules::text FROM simulations") == "{}"
     assert _scalar(scratch_url, "SELECT count(*) FROM news") == 0
+    assert (
+        _scalar(scratch_url, "SELECT string_agg(code::text, ',') FROM achievements")
+        == "first_time_banker"
+    )
 
     # A partida que voltou à versão antiga sobe de novo
     command.upgrade(config, "head")

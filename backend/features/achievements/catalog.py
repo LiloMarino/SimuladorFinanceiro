@@ -11,8 +11,8 @@ podem mudar quando quiser.
 
 A descrição diz o que fazer e o valor, numa frase em texto corrido; o termo do jogo que
 ela cita entra em `terms`, com o trecho como a frase o escreve. As conquistas de Governo &
-Política, de Gestoras e de Banco ficam no catálogo mesmo para quem nunca ligou a expansão: a
-medida só cresce numa partida com a expansão ligada.
+Política, de Gestoras, de Banco e de Empresas ficam no catálogo mesmo para quem nunca ligou
+a expansão: a medida só cresce numa partida com a expansão ligada.
 """
 
 from dataclasses import dataclass
@@ -840,6 +840,42 @@ CATALOG: tuple[Achievement, ...] = (
             TermMention("recessão", Term.RECESSION),
             TermMention("Basileia", Term.BASEL),
         ),
+    ),
+    # Empresas
+    Achievement(
+        AchievementCode.FIRST_COMPANY,
+        "Abriu o CNPJ",
+        "Funde uma empresa.",
+        Icon.FACTORY,
+        Category.COMPANIES,
+        "founded_company",
+    ),
+    Achievement(
+        AchievementCode.MARKET_LEADER,
+        "Líder de mercado",
+        "Deixe a sua empresa em 1º no ranking do setor por 12 meses seguidos.",
+        Icon.AWARD,
+        Category.COMPANIES,
+        "company_lead_streak",
+        Decimal(12),
+        Unit.MONTHS,
+    ),
+    Achievement(
+        AchievementCode.CRISIS_PROOF,
+        "À prova de crise",
+        "Feche no lucro um ano com recessão na sua empresa.",
+        Icon.UMBRELLA,
+        Category.COMPANIES,
+        "company_recession_profit",
+        terms=(TermMention("recessão", Term.RECESSION),),
+    ),
+    Achievement(
+        AchievementCode.GOOD_PAYER,
+        "Bom pagador",
+        "Quite no vencimento uma debênture emitida pela sua empresa.",
+        Icon.CALENDAR_CHECK,
+        Category.COMPANIES,
+        "company_debenture_paid",
     ),
     # Secretas
     Achievement(
