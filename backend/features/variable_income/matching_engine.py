@@ -155,7 +155,7 @@ class MatchingEngine:
         if isinstance(order, LimitOrder):
             # Reserva o cash/posição em LIMIT para evitar que seja gasto em outro trade antes de ser executado
             self.broker.reserve_limit_order(order)
-            self._rest_limit(order)
+            self._rest_reserved_limit(order)
 
     def submit_pair(self, target: LimitOrder, protection: StopOrder) -> None:
         """Envia a saída em par (alvo limitado e proteção stop) como uma operação só.
@@ -420,6 +420,16 @@ class MatchingEngine:
                 payload=OrderEventDTO(order=order.to_dto()).to_json(),
             )
 
+    def _rest_reserved_limit(self, order: LimitOrder) -> None:
+        """A limitada avulsa, já com a reserva, casa e entra no book; a falha nessa etapa a tira."""
+        try:
+            self._rest_limit(order)
+        except Exception:
+            # O que já executou vale; a ordem ainda aberta sai e devolve o que segura
+            if order.status in (OrderStatus.PENDING, OrderStatus.PARTIAL):
+                self._cancel_leg(order)
+            raise
+
     def _arm_stop(self, order: StopOrder) -> None:
         """O stop guarda o lado do gatilho pelo último fechamento, reserva o que segura e fica armado."""
         last = self.market_data.get_last(order.ticker)
@@ -649,7 +659,7 @@ class MatchingEngine:
         if target is not None:
             self._hold_again(limit)
         if limit.status is not OrderStatus.CANCELED:
-            self._rest_limit(limit)
+            self._rest_reserved_limit(limit)
         # A limitada que ficou no book entra por `order_added`; a cancelada atualiza a lista do dono
         if limit.status is OrderStatus.CANCELED:
             self._notify_book_update(limit)
@@ -678,12 +688,14 @@ class MatchingEngine:
         has_counter = self._has_counter(market)
         refusal: str | None = None
         try:
-            executed = self._consume_book(market)
+            self._consume_book(market)
         except LeverageLimitError as error:
-            executed, refusal = Decimal(0), str(error.detail)
+            refusal = str(error.detail)
         except (InsufficentCashError, InsufficentPositionError):
-            executed = Decimal(0)
+            pass
 
+        # A recusa no meio do consumo mantém o que já executou
+        executed = market.executed
         if executed == 0:
             market.status = OrderStatus.CANCELED
             market.remaining = Decimal(0)
@@ -926,8 +938,10 @@ class MatchingEngine:
         self, taker: Order, maker: LimitOrder, price: float, qty: Decimal
     ):
         """
-        Executa trade atomicamente entre taker (ordem ativa) e maker (ordem do book).
-        Se falhar, maker é removido do book e notificado com rejeição.
+        Executa o negócio entre a taker (ordem ativa) e a maker (ordem do book) e atualiza as duas.
+
+        O broker confere os dois lados antes da primeira mudança: a recusa de um deles sobe
+        como exceção, o negócio não acontece e a maker segue no book.
         """
         logger.debug(
             "Ordem casada: %s %sx %s a R$ %s (taker %s, maker %s)",

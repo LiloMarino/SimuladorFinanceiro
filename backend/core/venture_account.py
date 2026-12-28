@@ -5,6 +5,7 @@ from uuid import UUID
 
 from backend.core.enum import CashflowEventType, OrderAction
 from backend.core.maker_account import MakerAccount
+from backend.core.utils import required
 
 
 @dataclass(frozen=True)
@@ -42,12 +43,21 @@ class VentureAccount(MakerAccount):
 
         Sem saldo a vender a oferta está encerrada: `offer_remaining` volta a ser nulo.
         """
-        if self.offer_remaining is None or size > self.offer_remaining:
-            raise ValueError("Não há oferta aberta para emitir essa quantidade")
+        self.require_offer(size)
         self.quotas += size
-        self.offer_remaining -= size
+        self.offer_remaining = required(self.offer_remaining) - size
         if self.offer_remaining <= 0:
             self.offer_remaining = None
+
+    def require_offer(self, size: Decimal) -> None:
+        """A oferta só vende o saldo que tem aberto."""
+        if self.offer_remaining is None or size > self.offer_remaining:
+            raise ValueError("Não há oferta aberta para emitir essa quantidade")
+
+    def require_quotas(self, size: Decimal) -> None:
+        """A recompra só queima cotas que existem."""
+        if size > self.quotas:
+            raise ValueError("Não há essa quantidade de cotas para recomprar")
 
     def subscribe(self, size: Decimal) -> None:
         """A preferência da emissão: `size` cotas passam a existir para quem as comprou direto."""
@@ -55,6 +65,5 @@ class VentureAccount(MakerAccount):
 
     def burn(self, size: Decimal) -> None:
         """A recompra comprou `size` cotas: elas deixam de existir."""
-        if size > self.quotas:
-            raise ValueError("Não há essa quantidade de cotas para recomprar")
+        self.require_quotas(size)
         self.quotas -= size

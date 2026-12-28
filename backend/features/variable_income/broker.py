@@ -726,17 +726,17 @@ class Broker:
         size: Decimal,
         price: float,
     ) -> None:
-        """Executa uma trade entre taker e maker.
+        """Executa uma trade entre taker e maker: os dois lados ou nenhum.
 
         Se maker_client_id for MARKET_CLIENT_ID, faz bypass (sem evento/notificação).
-        Valida cash/posição para ordens de clientes reais (não MARKET) antes de executar.
         """
         if size <= 0:
             raise ValueError("Quantidade deve ser maior que zero")
 
         with self._lock:
-            if isinstance(taker_order, MarketOrder):
-                self._validate_market_order(taker_order, size, price)
+            # A conferência dos dois lados vem antes da primeira mudança
+            self._validate_execution(taker_order, size, price)
+            self._validate_execution(maker_order, size, price)
 
             # =========================
             # EXECUÇÃO
@@ -876,9 +876,59 @@ class Broker:
                 to_decimal(price),
             )
 
-    def _validate_market_order(self, order: MarketOrder, size: Decimal, price: float):
-        if order.client_id in UNRESERVED_CLIENT_IDS:
+    def _validate_execution(self, order: Order, size: Decimal, price: float) -> None:
+        """Levanta o que a execução de `order` recusaria, só lendo."""
+        client_id = order.client_id
+        if client_id in UNRESERVED_CLIENT_IDS:
+            if client_id == MARKET_MAKER_CLIENT_ID and order.action == OrderAction.SELL:
+                self.maker_accounts[order.ticker].require_stock(size)
+            elif client_id == FUND_ISSUER_CLIENT_ID:
+                self._venture_account(order.ticker).require_offer(size)
+        elif isinstance(order, MarketOrder):
+            self._validate_market_order(order, size, price)
+        elif isinstance(order, LimitOrder):
+            self._validate_limit_order(order, size, price)
+
+    def _validate_limit_order(
+        self, order: LimitOrder, size: Decimal, price: float
+    ) -> None:
+        """A reserva paga a limitada; a posição, as cotas e a margem se conferem com o estado de agora."""
+        client_id = order.client_id
+        ticker = order.ticker
+        if order.action == OrderAction.SELL:
+            # O que a venda alavancada passa das ações abre a descoberto, com a garantia que couber
+            if order.leveraged:
+                return
+            position = self._positions[client_id].get(ticker)
+            # A limitada tem reservado o próprio tamanho da execução
+            if self._owned_reached(position, size) < size:
+                raise (
+                    position.shortage(Decimal(0))
+                    if position is not None
+                    else InsufficentPositionError()
+                )
             return
+
+        account = self.maker_accounts.get(ticker)
+        if isinstance(account, VentureAccount) and client_id == account.client_id:
+            account.require_quotas(size)
+        elif order.leveraged:
+            covered = min(size, self._short_size(client_id, ticker))
+            if covered == size:
+                return
+            engine = self._simulation_engine
+            money_price = to_decimal(price)
+            refund = OPENING_SHARE * to_decimal(order.reserved_price) * size
+            # O caixa que a margem encontra: o de agora, a reserva devolvida e o que a recompra solta, menos o que ela custa
+            cash = (
+                engine.leverage.cover_funds(
+                    client_id, ticker, engine.get_cash(client_id) + refund, covered
+                )
+                - money_price * covered
+            )
+            engine.leverage.margin_split(client_id, size - covered, money_price, cash)
+
+    def _validate_market_order(self, order: MarketOrder, size: Decimal, price: float):
         engine = self._simulation_engine
         desk = engine.leverage
         money_price = to_decimal(price)
@@ -1292,18 +1342,11 @@ class Broker:
         passa do que ele tem abre a venda a descoberto, cujo dinheiro vira garantia. `released` é
         a quantidade que uma ordem limite tinha reservada na posição.
 
-        As ações próprias que a venda alcança são as livres (tamanho menos o reservado por outras
-        ordens) mais as que esta própria ordem tinha reservadas, medidas antes de mexer na posição.
+        As ações próprias que a venda alcança se medem antes de mexer na posição.
         """
         engine = self._simulation_engine
         position = self._positions[client_id].get(ticker)
-        free = position.free if position else Decimal(0)
-        owned = (
-            min(free + released, max(position.size, Decimal(0)))
-            if position
-            else Decimal(0)
-        )
-        owned_sold = min(size, owned)
+        owned_sold = min(size, self._owned_reached(position, released))
         borrowed = size - owned_sold
         if borrowed > 0 and not leveraged:
             raise (
@@ -1353,6 +1396,13 @@ class Broker:
             client_id, EquityEventType.SELL, ticker, size, price, order_type
         )
         engine.record_settlement(client_id, EquityEventType.SELL, ticker, size, price)
+
+    @staticmethod
+    def _owned_reached(position: Position | None, released: Decimal) -> Decimal:
+        """As ações próprias que a venda alcança: as livres mais as que a própria ordem reservou, até o que a posição tem comprado."""
+        if position is None:
+            return Decimal(0)
+        return min(position.free + released, max(position.size, Decimal(0)))
 
     def force_close(
         self, client_id: UUID, ticker: str, quantity: Decimal, price: Decimal

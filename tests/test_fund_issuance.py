@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from decimal import Decimal
+from typing import Any
 
 import pytest
 
@@ -334,6 +335,11 @@ def test_an_issuance_in_progress_survives_stopping_and_resuming(memory: MemoryFu
     assert reloaded.issuance_rights[ANA.id].bought == 12
 
 
+def _fail(*_args: object, **_kwargs: object) -> None:
+    """A falha provocada pelo teste."""
+    raise RuntimeError("falha provocada")
+
+
 def _seller(setup: Setup, user: PlayerDTO, quotas: int, price: float) -> None:
     """O jogador põe cotas à venda no livro."""
     setup.engine.matching_engine.submit(
@@ -439,6 +445,63 @@ def test_resuming_cancels_the_buyback_that_was_open(memory: MemoryFunds):
     assert reloaded.buyback is None
     [stored] = memory.buybacks(reloaded.terms.id)
     assert stored.state is FundBuybackState.CANCELED
+
+
+def test_a_buyback_that_fails_before_executing_returns_the_reserve_and_reopens(
+    memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
+):
+    setup = _issuable(memory)
+    fund = setup.book.get(TICKER)
+    cash = setup.engine.cash[setup.fund_client]
+    with monkeypatch.context() as patch:
+        # A ordem falha depois da reserva e antes de qualquer execução
+        patch.setattr(setup.engine.matching_engine, "_consume_book", _fail)
+        with pytest.raises(RuntimeError):
+            setup.book.open_buyback(TICKER, Decimal(20), Decimal("99.90"))
+
+    assert setup.engine.cash[setup.fund_client] == cash
+    assert fund.buyback is None
+    [stored] = memory.buybacks(fund.terms.id)
+    assert (stored.bought, stored.state) == (0, FundBuybackState.CANCELED)
+    setup.book.open_buyback(TICKER, Decimal(20), Decimal("99.90"))
+    assert fund.buyback is not None
+
+
+def test_a_buyback_that_fails_after_a_partial_execution_keeps_what_it_bought(
+    memory: MemoryFunds, monkeypatch: pytest.MonkeyPatch
+):
+    """A primeira venda de 5 cotas a R$ 99,80 é queimada; a falha na segunda devolve o resto da reserva."""
+    setup = _issuable(memory)
+    fund = setup.book.get(TICKER)
+    cash = setup.engine.cash[setup.fund_client]
+    quotas = fund.account.quotas
+    _seller(setup, CARLA, 5, 99.80)
+    _seller(setup, CARLA, 5, 99.80)
+    execute = setup.engine.broker.execute_trade
+    calls: list[None] = []
+
+    def fail_on_second(**kwargs: Any) -> None:
+        calls.append(None)
+        if len(calls) > 1:
+            _fail()
+        execute(**kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(setup.engine.broker, "execute_trade", fail_on_second)
+        with pytest.raises(RuntimeError):
+            setup.book.open_buyback(TICKER, Decimal(20), Decimal("99.90"))
+
+    # O preço do negócio é o da ordem que descansava no livro
+    assert setup.engine.cash[setup.fund_client] == cash - 499
+    assert fund.account.quotas == quotas - 5
+    assert fund.buyback is None
+    [stored] = memory.buybacks(fund.terms.id)
+    assert (stored.bought, stored.paid, stored.state) == (
+        5,
+        499,
+        FundBuybackState.CANCELED,
+    )
+    setup.book.open_buyback(TICKER, Decimal(10), Decimal("99.90"))
 
 
 def test_a_buyback_cannot_take_all_the_quotas(memory: MemoryFunds):

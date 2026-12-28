@@ -523,16 +523,24 @@ class LeverageDesk:
     ) -> None:
         """A compra com margem: metade em dinheiro do jogador (caixa, depois renda fixa bloqueada) e o resto emprestado."""
         with self._lock:
-            cost = cents(price * quantity)
-            own = cents(cost * OPENING_SHARE)
-            free = max(self._engine.get_cash(client_id), ZERO)
-            from_cash = min(own, free)
-            from_fi = own - from_cash
-            self._require_blockable(client_id, from_fi)
+            cost, from_cash, from_fi = self.margin_split(
+                client_id, quantity, price, self._engine.get_cash(client_id)
+            )
             self._write(
                 client_id, ticker, Kind.LEVERAGE_LOAN_PROCEEDS, cost - from_cash
             )
             self._write(client_id, ticker, Kind.LEVERAGE_FI_BLOCK, from_fi)
+
+    def margin_split(
+        self, client_id: UUID, quantity: Decimal, price: Decimal, cash: Decimal
+    ) -> tuple[Decimal, Decimal, Decimal]:
+        """O custo da compra com margem e a parte do jogador, do `cash` e depois da renda fixa; recusa a que não dá para bloquear."""
+        cost = cents(price * quantity)
+        own = cents(cost * OPENING_SHARE)
+        from_cash = min(own, max(cash, ZERO))
+        from_fi = own - from_cash
+        self._require_blockable(client_id, from_fi)
+        return cost, from_cash, from_fi
 
     def _require_blockable(self, client_id: UUID, amount: Decimal) -> None:
         if amount > 0 and amount > self.blockable(client_id):

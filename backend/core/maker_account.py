@@ -68,10 +68,14 @@ class MakerAccount:
             self.maker_quotas += size
             self.maker_cash -= size * price
             return
-        if size > self.maker_quotas:
-            raise InsufficentPositionError()
+        self.require_stock(size)
         self.maker_quotas -= size
         self.maker_cash += size * price
+
+    def require_stock(self, size: Decimal) -> None:
+        """O formador só vende o que tem em estoque."""
+        if size > self.maker_quotas:
+            raise InsufficentPositionError()
 
     def receive_yield(self, amount: Decimal) -> None:
         """O rendimento das cotas do formador entra no caixa sintético dele."""
