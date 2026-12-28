@@ -1,137 +1,35 @@
+import { Block, Lid, Pane, type Point, Poly, Rect } from "./building-parts";
 import { DEPTH, TOWER } from "./building-sizes";
+import { LEAVES, LIT, tones, WOOD } from "./building-tones";
 import { SvgText } from "./svg-text";
 
 // Os imóveis de uma rua: fachada, lado na sombra, telhado e janelas que acendem. Cada prédio desenha com o pé
 // esquerdo da fachada em (0, 0), e `on(j)` diz quanto a janela `j` está acesa, de 0 a 1
 
-const mix = (color: string, share: number, other: string) => `color-mix(in srgb, ${color} ${share}%, ${other})`;
-
-const GREY = mix("var(--faint-foreground)", 55, "var(--card)");
-const LIT = {
-  glass: mix("var(--chart-3)", 80, "var(--card)"),
-  floor: mix("var(--chart-3)", 55, "var(--card)"),
-  blind: mix("var(--chart-3)", 25, "var(--card)"),
-};
-const LEAVES = mix("var(--success)", 80, "var(--card)");
-const WOOD = mix("var(--warning)", 50, "var(--foreground)");
-
-type Point = readonly [number, number];
-
-/** Os tons de um prédio saem do token dele; `life` vai de desbotado (vago) a cheio (alugado). */
-function tones(token: string, life: number) {
-  const base = mix(`var(${token})`, Math.round(58 + 42 * life), GREY);
-  return {
-    front: base,
-    side: mix(base, 74, "var(--foreground)"),
-    roof: mix(base, 56, "var(--foreground)"),
-    top: mix(base, 60, "var(--card)"),
-    trim: mix(base, 16, "var(--card)"),
-    pale: mix(base, 34, "var(--card)"),
-    dark: mix(base, 34, "var(--foreground)"),
-  };
-}
-
-type Tones = ReturnType<typeof tones>;
 type Lights = (window: number) => number;
 
-function Rect({ x, y, w, h, fill, rx, opacity }: Record<"x" | "y" | "w" | "h", number> & SvgPaint) {
-  if (w <= 0 || h <= 0) return null;
-  return <rect x={x} y={y} width={w} height={h} rx={rx} fill={fill} opacity={opacity} />;
-}
-
-type SvgPaint = { fill: string; rx?: number; opacity?: number };
-
-function Poly({ points, fill, opacity }: { points: readonly Point[] } & SvgPaint) {
-  return <polygon points={points.map((point) => point.join(",")).join(" ")} fill={fill} opacity={opacity} />;
-}
-
-/** Janela: moldura clara, vidro escuro e a luz por cima. */
-function Pane({
-  x,
-  y,
-  w,
-  h,
-  on,
-  c,
-  cross = true,
-  sill = true,
-  blind = 0,
-}: Record<"x" | "y" | "w" | "h" | "on", number> & {
-  c: Tones;
-  cross?: boolean;
-  sill?: boolean;
-  blind?: number;
-}) {
-  return (
-    <>
-      <Rect x={x - 1.8} y={y - 1.8} w={w + 3.6} h={h + 3.6} fill={c.trim} rx={1} />
-      <Rect x={x} y={y} w={w} h={h} fill={c.dark} />
-      <Poly
-        points={[
-          [x, y + h * 0.75],
-          [x, y + h * 0.3],
-          [x + w * 0.5, y],
-          [x + w * 0.85, y],
-        ]}
-        fill="var(--card)"
-        opacity={0.13 * (1 - on)}
-      />
-      {on > 0 ? (
-        <g opacity={on}>
-          <Rect x={x} y={y} w={w} h={h} fill={LIT.glass} />
-          <Rect x={x} y={y + h * 0.62} w={w} h={h * 0.38} fill={LIT.floor} />
-          <Rect x={x} y={y} w={w} h={h * blind} fill={LIT.blind} />
-        </g>
-      ) : null}
-      {cross ? <Rect x={x + w / 2 - 0.7} y={y} w={1.4} h={h} fill={c.trim} /> : null}
-      {sill ? <Rect x={x - 3.2} y={y + h + 1.6} w={w + 6.4} h={2.4} fill={c.trim} /> : null}
-    </>
-  );
-}
-
-/** Bloco em perspectiva: o lado na sombra e a frente. */
-function Block({ x, y, w, h, c }: Record<"x" | "y" | "w" | "h", number> & { c: Tones }) {
-  return (
-    <>
-      <Poly
-        points={[
-          [x + w, y],
-          [x + w + DEPTH.x, y - DEPTH.y],
-          [x + w + DEPTH.x, y - h - DEPTH.y],
-          [x + w, y - h],
-        ]}
-        fill={c.side}
-      />
-      <Rect x={x} y={y - h} w={w} h={h} fill={c.front} />
-    </>
-  );
-}
-
-function Lid({ x, y, w, fill }: Record<"x" | "y" | "w", number> & { fill: string }) {
-  return (
-    <Poly
-      points={[
-        [x, y],
-        [x + DEPTH.x, y - DEPTH.y],
-        [x + w + DEPTH.x, y - DEPTH.y],
-        [x + w, y],
-      ]}
-      fill={fill}
-    />
-  );
-}
-
-export function Tree({ x, y, r }: Record<"x" | "y" | "r", number>) {
+/** Árvore; `leaves` vai da copa cheia aos galhos nus. */
+export function Tree({ x, y, r, leaves = 1 }: Record<"x" | "y" | "r", number> & { leaves?: number }) {
   return (
     <g transform={`translate(${x},${y})`}>
       <ellipse cx={r * 0.3} cy={0} rx={r * 0.95} ry={2.6} className="fill-foreground" opacity={0.12} />
       <Rect x={-1.6} y={-r * 1.5} w={3.2} h={r * 1.5} fill={WOOD} />
-      <circle cy={-r * 2} r={r} fill={LEAVES} />
-      <path
-        d={`M0,${-r * 3} A${r},${r} 0 0 1 0,${-r} A${r * 1.35},${r * 1.35} 0 0 0 0,${-r * 3}Z`}
-        className="fill-success"
-        opacity={0.55}
-      />
+      {leaves < 1 ? (
+        <path
+          d={`M0,${-r * 1.3}V${-r * 2.7}M0,${-r * 1.4}L${-r * 0.75},${-r * 2.3}M0,${-r * 1.6}L${r * 0.8},${-r * 2.5}M${-r * 0.4},${-r * 1.9}L${-r * 0.35},${-r * 2.6}M${r * 0.4},${-r * 2.05}L${r * 0.85},${-r * 2}`}
+          stroke={WOOD}
+          strokeWidth={1.3}
+          strokeLinecap="round"
+        />
+      ) : null}
+      <g opacity={leaves}>
+        <circle cy={-r * 2} r={r} fill={LEAVES} />
+        <path
+          d={`M0,${-r * 3} A${r},${r} 0 0 1 0,${-r} A${r * 1.35},${r * 1.35} 0 0 0 0,${-r * 3}Z`}
+          className="fill-success"
+          opacity={0.55}
+        />
+      </g>
     </g>
   );
 }

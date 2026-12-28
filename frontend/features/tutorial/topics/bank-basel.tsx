@@ -1,6 +1,7 @@
 import { House, UserRound, type LucideIcon } from "lucide-react";
 import { displayMoneyWhole, displayNumber, displayPercent } from "@/shared/lib/utils/display";
-import { BankFront, Banknote, FlyingNote, Person } from "../figure/bank-scene";
+import { BankFront } from "../figure/bank-front";
+import { Banknote, FlyingNote, Person } from "../figure/bank-scene";
 import { crowdSpot, MONEY, type CrowdBox } from "../figure/bank-scene-tokens";
 import { Figure } from "../figure/figure";
 import { useSceneClock } from "../figure/motion-core";

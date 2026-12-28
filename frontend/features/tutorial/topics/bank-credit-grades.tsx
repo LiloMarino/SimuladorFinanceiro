@@ -1,16 +1,17 @@
-import { CloudRain, Sun } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { displayMoneyWhole, displayPercent } from "@/shared/lib/utils/display";
-import { BankFront, Person } from "../figure/bank-scene";
+import { BankFront } from "../figure/bank-front";
+import { Person } from "../figure/bank-scene";
 import { crowdSpot, MONEY, NEUTRAL_PERSON, type CrowdBox } from "../figure/bank-scene-tokens";
 import { Figure } from "../figure/figure";
 import { signedMoney } from "../figure/format";
 import { useSceneClock } from "../figure/motion-core";
 import { Narrated, type NarrationLines } from "../figure/narrated";
 import { ScenePill } from "../figure/scene-chart";
-import { glide, kick, lerp, overshoot, settle } from "../figure/scene-math";
+import { kick, lerp, overshoot, settle } from "../figure/scene-math";
 import { Block, Bounce } from "../figure/shapes";
 import { SvgText } from "../figure/svg-text";
+import { TownWeather } from "../figure/town-weather";
 import { BANK_GRADES, BANK_RATES, bankGradesExample } from "../lib/bank-examples";
 import { BANK_GRADES_TIMELINE } from "../lib/concept-examples";
 import type { IllustrationProps } from "../lib/topics";
@@ -103,58 +104,25 @@ type SizeProps = { t: number; width: number; height: number };
 type BankEntry = typeof A | typeof B;
 
 const COLUMN_GAP = 28;
+/** O meio do banco e o da placa do juro, em fração da coluna. */
+const BANK_AT = 0.35;
+const SIGN_AT = 0.77;
 
 function Town({ t, width, height }: SizeProps) {
   const ground = Math.round(Math.min(height * 0.33, 215));
-  const rain = glide(t, AT.recession, 1);
-  const sun = settle(t, AT.boom, 0.7) * (1 - rain);
   const column = (width - COLUMN_GAP) / 2;
 
   return (
     <>
-      {/* O tempo lá fora */}
-      <Block x={0} y={0} width={width} height={ground} radius={10} className="fill-info-soft" />
-      <Block
-        x={0}
-        y={0}
+      <TownWeather
+        t={t}
         width={width}
-        height={ground}
-        radius={10}
-        className="fill-muted-foreground/35"
-        opacity={rain}
+        ground={ground}
+        boom={AT.boom}
+        recession={AT.recession}
+        banks={[column * BANK_AT, width - column * (1 - BANK_AT)]}
+        shop={width / 2 + 5}
       />
-      {rain > 0
-        ? Array.from({ length: 34 }, (_, drop) => {
-            const x = ((drop * 61) % 97) / 97;
-            const y = (((drop * 37) % 89) / 89 + t * 0.9) % 1;
-            // As gotas somem atrás do que está escrito no céu
-            const label = x > 0.42 && x < 0.58 ? y < 0.36 : x % 0.53 > 0.28 && y > 0.52;
-            return label ? null : (
-              <line
-                key={drop}
-                x1={4 + x * width}
-                x2={1 + x * width}
-                y1={y * (ground - 12)}
-                y2={y * (ground - 12) + 9}
-                opacity={rain * 0.6}
-                className="stroke-info"
-              />
-            );
-          })
-        : null}
-      <g opacity={sun}>
-        <Sun x={width / 2 - 15} y={8} width={30} height={30} className="text-warning" />
-        <SvgText kind="strong" textAnchor="middle" x={width / 2} y={56}>
-          ano bom
-        </SvgText>
-      </g>
-      <g opacity={rain}>
-        <CloudRain x={width / 2 - 15} y={8} width={30} height={30} className="text-foreground" />
-        <SvgText kind="strong" textAnchor="middle" x={width / 2} y={56}>
-          recessão
-        </SvgText>
-      </g>
-      <line x1={0} x2={width} y1={ground} y2={ground} strokeWidth={2} className="stroke-input" />
 
       <GradeBank
         t={t}
@@ -195,6 +163,7 @@ function GradeBank({
   recession,
 }: SizeProps & { x: number; ground: number; entry: BankEntry; shown: number; boom: number; recession: number }) {
   const center = x + width / 2;
+  const sign = x + width * SIGN_AT;
   const columns = 20;
   const cell = width / columns;
   const crowd: CrowdBox = { x, base: ground + 22 + cell * 5, columns, rows: 5, cell };
@@ -230,14 +199,27 @@ function GradeBank({
   return (
     <g>
       <BankFront
-        x={center - width * 0.15}
+        x={x + width * BANK_AT}
         base={ground}
         width={Math.min(108, width * 0.5)}
         height={Math.min(ground - 14, 138)}
         name={`Nota ${entry.grade}`}
       />
+      {/* Placa do juro */}
+      <g opacity={lent}>
+        <Block x={sign - 26} y={ground - 10} width={3} height={11} className="fill-expansion-bank" />
+        <Block x={sign + 23} y={ground - 10} width={3} height={11} className="fill-expansion-bank" />
+        <Block
+          x={sign - 33}
+          y={ground - 57}
+          width={66}
+          height={51}
+          radius={5}
+          className="fill-card stroke-expansion-bank stroke-2"
+        />
+      </g>
       <Bounce
-        x={center + width * 0.27}
+        x={sign}
         y={ground - 32}
         scale={kick(t, shown + 0.5)}
         opacity={lent}
@@ -245,7 +227,7 @@ function GradeBank({
       >
         {percent(entry.rate)}
       </Bounce>
-      <SvgText kind="strong" textAnchor="middle" x={center + width * 0.27} y={ground - 13} opacity={lent}>
+      <SvgText kind="strong" textAnchor="middle" x={sign} y={ground - 13} opacity={lent}>
         ao ano
       </SvgText>
 

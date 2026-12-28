@@ -1,6 +1,7 @@
 import { cn } from "@/shared/lib/utils";
 import { displayMoneyWhole, displayNumber, displayPercent } from "@/shared/lib/utils/display";
-import { Account, BankFront, FlyingNote, NoteStrip, Person } from "../figure/bank-scene";
+import { BankFront } from "../figure/bank-front";
+import { Account, FlyingNote, NoteStrip, Person } from "../figure/bank-scene";
 import { crowdSpot, MONEY, NEUTRAL_PERSON, type CrowdBox } from "../figure/bank-scene-tokens";
 import { Figure } from "../figure/figure";
 import { useSceneClock } from "../figure/motion-core";
