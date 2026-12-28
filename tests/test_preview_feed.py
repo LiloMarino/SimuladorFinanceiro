@@ -1,0 +1,567 @@
+"""As prévias entregues pelo tempo real, com o broker de verdade e uma simulação de mentira."""
+
+from __future__ import annotations
+
+import asyncio
+from decimal import Decimal
+from types import SimpleNamespace
+from typing import Any, cast
+from uuid import UUID, uuid4
+
+import pytest
+from fastapi import HTTPException
+from socketio import AsyncServer
+
+from backend.core.exceptions.http_exceptions import NotFoundError
+from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
+from backend.core.runtime.user_manager import UserManager
+from backend.features.realtime import ws_broker
+from backend.features.realtime.ws_broker import SocketBroker
+from backend.features.simulation import (
+    bank_preview_kinds,
+    credit_preview_kinds,
+    fund_preview_kinds,
+)
+from backend.features.simulation.bank_preview_kinds import (
+    BANK_BUYBACK,
+    BANK_ISSUANCE,
+    BANK_OFFER,
+    BANK_SUBSCRIPTION,
+)
+from backend.features.simulation.credit_preview_kinds import (
+    LOAN_QUOTE,
+    PAYROLL_QUOTE,
+    PREPAYMENT,
+)
+from backend.features.simulation.fund_preview_kinds import (
+    AUDIENCES,
+    BUYBACK,
+    DIRECTED,
+    ISSUANCE,
+    MERGE,
+    SUBSCRIPTION,
+)
+from backend.features.simulation.preview_feed import PreviewFeed
+
+# A gestora e o banco têm o mesmo número: cada conta é de um deles
+FUND = 7
+BANK = 7
+LOAN = uuid4()
+
+EVENT_DTOS = {
+    fund_preview_kinds: (
+        "FundIssuancePreviewEventDTO",
+        "FundSubscriptionPreviewEventDTO",
+        "FundDirectedPreviewEventDTO",
+        "FundMergePreviewEventDTO",
+        "FundBuybackPreviewEventDTO",
+        "FundAudiencesPreviewEventDTO",
+    ),
+    bank_preview_kinds: (
+        "BankOfferPreviewEventDTO",
+        "BankIssuancePreviewEventDTO",
+        "FundSubscriptionPreviewEventDTO",
+        "BankBuybackPreviewEventDTO",
+    ),
+    credit_preview_kinds: (
+        "LoanQuotePreviewEventDTO",
+        "PayrollQuotePreviewEventDTO",
+        "PrepaymentPreviewEventDTO",
+    ),
+}
+
+
+class RecordingServer:
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, str, Any]] = []
+        self.broker: SocketBroker | None = None
+
+    async def emit(self, event: str, payload: Any, to: str) -> None:
+        self.sent.append((event, to, payload))
+
+    def of(self, event: str) -> list[tuple[str, Any]]:
+        return [(sid, payload) for name, sid, payload in self.sent if name == event]
+
+
+class Payload:
+    """Um DTO de mentira: o feed só pede o JSON dele."""
+
+    def __init__(self, data: Any) -> None:
+        self.data = data
+
+    def to_json(self) -> Any:
+        return self.data
+
+
+class FakeSimulation:
+    """O que o feed lê da partida: cada prévia devolve o que estiver programado, ou recusa."""
+
+    def __init__(self) -> None:
+        self.result: Any = "a"
+        self.refusal: str | None = None
+        self.calls: list[tuple[UUID, tuple]] = []
+
+    def _ensure_funds(self) -> None:
+        """A partida tem a expansão ligada."""
+
+    def _ensure_banks(self) -> None:
+        """A partida tem a expansão ligada."""
+
+    def _answer(self, user: Any, *params: Any) -> Any:
+        self.calls.append((user.client_id, params))
+        if self.refusal is not None:
+            raise HTTPException(409, self.refusal)
+        return self.result
+
+    def preview_fund_issuance(self, user: Any, _fund: int, quotas: Any) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_fund_subscription(self, user: Any, _fund: int, quotas: Any) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_fund_directed(self, user: Any, _fund: int, quotas: Any) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_fund_merge(self, user: Any, _fund: int, daughter: Any) -> Any:
+        return self._answer(user, daughter)
+
+    def preview_fund_buyback(
+        self, user: Any, _fund: int, quantity: Any, price: Any
+    ) -> Any:
+        return self._answer(user, quantity, price)
+
+    def preview_fund_audiences(self, user: Any, _fund: int, rate: Any) -> Any:
+        return self._answer(user, rate)
+
+    def preview_bank_offer(self, user: Any, _bank: int, quotas: Any) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_bank_issuance(self, user: Any, _bank: int, quotas: Any) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_bank_subscription(self, user: Any, _bank: int, quotas: Any) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_bank_buyback(
+        self, user: Any, _bank: int, quantity: Any, price: Any
+    ) -> Any:
+        return self._answer(user, quantity, price)
+
+    def acting_client(self, client_id: UUID, account: int | None) -> Any:
+        return client_id if account is None else ("gestora", account)
+
+    def quote_loan(self, user: Any, acting: Any, *params: Any) -> Any:
+        return self._answer(user, acting, *params)
+
+    def quote_payroll(self, user: Any, acting: Any, *params: Any) -> Any:
+        return self._answer(user, acting, *params)
+
+    def preview_prepayment(self, user: Any, acting: Any, *params: Any) -> Any:
+        return self._answer(user, acting, *params)
+
+
+@pytest.fixture
+def server(monkeypatch: pytest.MonkeyPatch) -> RecordingServer:
+    recording = RecordingServer()
+    broker = SocketBroker(cast(AsyncServer, recording))
+    broker.bind_event_loop(cast(asyncio.AbstractEventLoop, object()))
+    monkeypatch.setattr(
+        ws_broker.asyncio,
+        "run_coroutine_threadsafe",
+        lambda coro, _loop: asyncio.run(coro),
+    )
+    monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
+    monkeypatch.setattr(
+        UserManager,
+        "get_player",
+        lambda client_id: SimpleNamespace(client_id=client_id, id=1),
+    )
+    # Os eventos reais têm a prévia inteira: o feed só repassa o que recebeu
+    for module, names in EVENT_DTOS.items():
+        for name in names:
+            monkeypatch.setattr(
+                module,
+                name,
+                lambda preview, refused, **params: Payload(
+                    {
+                        "params": tuple(params.values()),
+                        "preview": preview,
+                        "refused": refused,
+                    }
+                ),
+            )
+    recording.broker = broker
+    return recording
+
+
+def open_tab(server: RecordingServer, sid: str, events: list[str]) -> UUID:
+    assert server.broker is not None
+    client = uuid4()
+    server.broker.register_client(client, sid)
+    server.broker.update_subscription(sid, events)
+    return client
+
+
+@pytest.fixture
+def sim() -> FakeSimulation:
+    return FakeSimulation()
+
+
+@pytest.fixture
+def feed(sim: FakeSimulation) -> PreviewFeed:
+    return PreviewFeed(cast(Any, sim))
+
+
+def user_of(client: UUID) -> Any:
+    return SimpleNamespace(client_id=client, id=1)
+
+
+# Os pedidos das gestoras e dos bancos: o aviso devolve os parâmetros como vieram
+PARAMS: dict[Any, tuple] = {
+    ISSUANCE: (10,),
+    SUBSCRIPTION: (10,),
+    DIRECTED: (10,),
+    MERGE: (3,),
+    BUYBACK: (5, 12),
+    AUDIENCES: (0.5,),
+    BANK_OFFER: (10,),
+    BANK_ISSUANCE: (10,),
+    BANK_SUBSCRIPTION: (10,),
+    BANK_BUYBACK: (5, 12),
+}
+
+SUBJECTS: dict[Any, str] = {
+    **dict.fromkeys(PARAMS, str(FUND)),
+    LOAN_QUOTE: "common",
+    PAYROLL_QUOTE: "personal",
+    PREPAYMENT: str(LOAN),
+}
+
+CREDIT_PARAMS: dict[Any, tuple] = {
+    LOAN_QUOTE: (Decimal(1000), 12, None),
+    PAYROLL_QUOTE: (Decimal(1000), 12),
+    PREPAYMENT: (LOAN, Decimal(100)),
+}
+
+
+def event_of(kind: Any) -> str:
+    return f"{kind.prefix}:{SUBJECTS[kind]}"
+
+
+def watch(
+    feed: PreviewFeed,
+    kind: Any,
+    client: UUID,
+    params: tuple | None = None,
+    account: int | None = None,
+) -> Any:
+    """O pedido do cliente no assunto de sempre do tipo."""
+    if params is None:
+        params = PARAMS[kind] if kind in PARAMS else CREDIT_PARAMS[kind]
+    return feed.watch(kind, user_of(client), SUBJECTS[kind], params, account)
+
+
+def test_the_request_answers_now_and_nothing_goes_out_until_something_changes(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(ISSUANCE)])
+
+    assert watch(feed, ISSUANCE, client) == "a"
+    feed.flush()
+
+    assert server.sent == []
+
+
+@pytest.mark.parametrize("kind", list(PARAMS))
+def test_each_preview_is_recalculated_with_the_request_params_for_who_subscribes(
+    kind: Any, server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    mine = open_tab(server, "a", [event_of(kind)])
+    open_tab(server, "b", [event_of(kind)])
+    watch(feed, kind, mine)
+    sim.result = "b"
+
+    feed.ventures_changed()
+    feed.flush()
+
+    [(sid, payload)] = server.of(event_of(kind))
+    assert sid == "a"
+    assert payload == {"params": PARAMS[kind], "preview": "b", "refused": None}
+
+
+def test_a_preview_equal_to_the_last_one_is_not_sent_again(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(ISSUANCE)])
+    watch(feed, ISSUANCE, client)
+
+    feed.ventures_changed()
+    feed.flush()
+
+    assert server.of(event_of(ISSUANCE)) == []
+
+
+def test_a_refused_request_sends_the_reason_once(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(SUBSCRIPTION)])
+    watch(feed, SUBSCRIPTION, client)
+    sim.refusal = "Oferta encerrada"
+
+    feed.ventures_changed()
+    feed.flush()
+    feed.ventures_changed()
+    feed.flush()
+
+    [(_, payload)] = server.of(event_of(SUBSCRIPTION))
+    assert payload == {
+        "params": (10,),
+        "preview": None,
+        "refused": "Oferta encerrada",
+    }
+
+
+def test_a_request_refused_at_first_is_kept_and_the_preview_comes_when_it_fits(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(DIRECTED)])
+    sim.refusal = "Caixa insuficiente"
+    with pytest.raises(HTTPException):
+        watch(feed, DIRECTED, client)
+    sim.refusal = None
+
+    feed.ventures_changed()
+    feed.flush()
+
+    [(_, payload)] = server.of(event_of(DIRECTED))
+    assert payload["preview"] == "a"
+
+
+def test_a_request_without_permission_is_not_registered(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(DIRECTED)])
+    sim.refusal = "Só quem gere a gestora consulta"
+
+    def forbid(*_: Any) -> Any:
+        raise HTTPException(403, "Só quem gere a gestora consulta")
+
+    sim.preview_fund_directed = forbid  # type: ignore[method-assign]
+    with pytest.raises(HTTPException):
+        watch(feed, DIRECTED, client)
+
+    feed.ventures_changed()
+    feed.flush()
+
+    assert server.of(event_of(DIRECTED)) == []
+
+
+def test_a_status_that_is_not_a_rule_refusal_does_not_go_out_as_refused(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(DIRECTED)])
+    watch(feed, DIRECTED, client)
+
+    def fail(*_: Any) -> Any:
+        raise HTTPException(500, "Falha do servidor")
+
+    sim.preview_fund_directed = fail  # type: ignore[method-assign]
+    feed.ventures_changed()
+    feed.flush()
+
+    assert server.of(event_of(DIRECTED)) == []
+
+
+def test_the_personal_cash_of_who_asked_recalculates_only_the_previews_that_read_it(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(
+        server,
+        "a",
+        [event_of(SUBSCRIPTION), event_of(ISSUANCE), event_of(DIRECTED)],
+    )
+    for kind in cast("tuple[Any, ...]", (SUBSCRIPTION, ISSUANCE, DIRECTED)):
+        watch(feed, kind, client)
+    sim.result = "b"
+
+    feed.cash_moved((client,), None)
+    feed.flush()
+
+    assert [sid for sid, _ in server.of(event_of(SUBSCRIPTION))] == ["a"]
+    assert [sid for sid, _ in server.of(event_of(DIRECTED))] == ["a"]
+    assert server.of(event_of(ISSUANCE)) == []
+
+
+def test_the_cash_of_another_player_does_not_recalculate_the_personal_previews(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(SUBSCRIPTION)])
+    watch(feed, SUBSCRIPTION, client)
+    sim.result = "b"
+
+    feed.cash_moved((uuid4(),), None)
+    feed.flush()
+
+    assert server.sent == []
+
+
+def test_the_fund_cash_recalculates_the_previews_that_read_it_for_every_subscriber(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(
+        server, "a", [event_of(BUYBACK), event_of(DIRECTED), event_of(MERGE)]
+    )
+    for kind in cast("tuple[Any, ...]", (BUYBACK, DIRECTED, MERGE)):
+        watch(feed, kind, client)
+    sim.result = "b"
+
+    feed.cash_moved((uuid4(),), FUND)
+    feed.flush()
+
+    assert [sid for sid, _ in server.of(event_of(BUYBACK))] == ["a"]
+    assert [sid for sid, _ in server.of(event_of(DIRECTED))] == ["a"]
+    assert server.of(event_of(MERGE)) == []
+
+
+def test_the_close_of_the_day_recalculates_every_preview(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(kind) for kind in SUBJECTS])
+    for kind in SUBJECTS:
+        watch(feed, kind, client)
+    sim.result = "b"
+
+    feed.day_passed()
+    feed.flush()
+
+    assert sorted(event for event, _, _ in server.sent) == sorted(
+        event_of(kind) for kind in SUBJECTS
+    )
+
+
+def test_a_closed_dialog_is_no_longer_recalculated(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(ISSUANCE)])
+    watch(feed, ISSUANCE, client)
+    assert server.broker is not None
+    server.broker.update_subscription("a", [])
+    calls = len(sim.calls)
+
+    feed.day_passed()
+    feed.flush()
+
+    assert server.sent == []
+    assert len(sim.calls) == calls
+
+
+def test_a_failure_in_one_preview_does_not_stop_the_others(
+    server: RecordingServer,
+    sim: FakeSimulation,
+    feed: PreviewFeed,
+) -> None:
+    first = open_tab(server, "a", [event_of(ISSUANCE)])
+    second = open_tab(server, "b", [event_of(MERGE)])
+    watch(feed, ISSUANCE, first)
+    watch(feed, MERGE, second)
+    sim.result = "b"
+
+    def broken(*_args: Any) -> Any:
+        raise RuntimeError("falhou")
+
+    sim.preview_fund_issuance = broken  # type: ignore[method-assign]
+    feed.day_passed()
+    feed.flush()
+
+    assert [sid for sid, _ in server.of(event_of(MERGE))] == ["b"]
+
+
+def test_the_cash_of_the_fund_with_the_same_number_does_not_recalculate_the_bank(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(BANK_BUYBACK)])
+    watch(feed, BANK_BUYBACK, client)
+    calls = len(sim.calls)
+
+    feed.cash_moved((uuid4(),), BANK)
+    feed.flush()
+
+    assert len(sim.calls) == calls
+
+
+def test_the_market_quote_and_the_chosen_bank_quote_are_both_kept(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    common, chosen = "loan_quote_preview:common", "loan_quote_preview:3"
+    client = open_tab(server, "a", [common, chosen])
+    for subject, bank_id in (("common", None), ("3", 3)):
+        params = (Decimal(1000), 12, bank_id)
+        feed.watch(LOAN_QUOTE, user_of(client), subject, params)
+    sim.result = "b"
+
+    feed.day_passed()
+    feed.flush()
+
+    [(_, market)] = server.of(common)
+    [(_, detail)] = server.of(chosen)
+    assert market["params"] == (Decimal(1000), 12, None, None)
+    assert detail["params"] == (Decimal(1000), 12, 3, None)
+
+
+@pytest.mark.parametrize("kind", list(CREDIT_PARAMS))
+def test_the_cash_and_the_credit_of_the_operating_account_recalculate_the_credit(
+    kind: Any, server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(kind)])
+    watch(feed, kind, client, account=FUND)
+    # A conta pessoal de quem pediu é outra conta
+    feed.cash_moved((client,), None)
+    feed.credit_changed((client,), None)
+    feed.flush()
+    assert server.sent == []
+
+    sim.result = "b"
+    feed.cash_moved((client,), FUND)
+    feed.flush()
+    sim.result = "c"
+    feed.credit_changed((client,), FUND)
+    feed.flush()
+
+    assert [payload["preview"] for _, payload in server.of(event_of(kind))] == [
+        "b",
+        "c",
+    ]
+
+
+def test_the_account_of_the_last_request_is_the_one_recalculated(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(LOAN_QUOTE)])
+    watch(feed, LOAN_QUOTE, client)
+    watch(feed, LOAN_QUOTE, client, account=FUND)
+    sim.result = "b"
+
+    feed.day_passed()
+    feed.flush()
+
+    [(_, payload)] = server.of(event_of(LOAN_QUOTE))
+    assert payload["params"] == (Decimal(1000), 12, None, FUND)
+    assert sim.calls[-1][1][0] == ("gestora", FUND)
+
+
+def test_a_loan_paid_off_with_the_dialog_open_goes_out_as_refused(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(PREPAYMENT)])
+    watch(feed, PREPAYMENT, client)
+
+    def gone(*_: Any) -> Any:
+        raise NotFoundError("Esse empréstimo não existe ou já foi quitado.")
+
+    sim.preview_prepayment = gone  # type: ignore[method-assign]
+    feed.credit_changed((client,), None)
+    feed.flush()
+
+    [(_, payload)] = server.of(event_of(PREPAYMENT))
+    assert payload["preview"] is None
+    assert payload["refused"] == "Esse empréstimo não existe ou já foi quitado."

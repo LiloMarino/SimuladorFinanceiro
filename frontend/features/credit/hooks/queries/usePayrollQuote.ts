@@ -1,26 +1,38 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
-import { apiFetch } from "@/shared/lib/api/apiFetch";
+import { useRealtime } from "@/shared/hooks/useRealtime";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
+import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
 import type { PayrollQuote } from "@/types";
+import { answersRequest } from "../../lib/quote-events";
 
-/** Simulação do consignado: parcela, juro travado, margem livre depois e o máximo por prazo. O dia da partida entra na chave. */
-export function usePayrollQuote(
-  amount: string,
-  termMonths: number,
-  currentDate: string,
-  { enabled = true }: { enabled?: boolean } = {},
-) {
+/** Simulação do consignado: parcela, juro travado, margem livre depois e o máximo por prazo. */
+export function usePayrollQuote(amount: string, termMonths: number, { enabled = true }: { enabled?: boolean } = {}) {
   const { accountKey } = useActiveAccount();
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.payrollQuote(accountKey, amount, termMonths);
 
-  return useQuery({
-    queryKey: queryKeys.payrollQuote(accountKey, amount, termMonths, currentDate),
+  useRealtime(
+    "payroll_quote_preview:personal",
+    (event) => {
+      if (!answersRequest(event, { account: accountKey, amount, termMonths })) return;
+      void applyRealtime<PreviewOutcome<PayrollQuote>>(queryClient, queryKey, outcomeOfPreviewEvent(event));
+    },
+    enabled,
+  );
+
+  const { data, ...query } = useQuery({
+    queryKey,
     queryFn: ({ signal }) =>
-      apiFetch<PayrollQuote>(`/api/credit/payroll/quote?amount=${amount}&term_months=${termMonths}`, {
+      fetchPreviewOutcome<PayrollQuote>(`/api/credit/payroll/quote?amount=${amount}&term_months=${termMonths}`, {
         signal,
         activeAccount: true,
       }),
     enabled,
     placeholderData: keepPreviousData,
+    staleTime: 0,
   });
+
+  return { ...query, preview: data?.preview ?? undefined, refused: data?.refused ?? null };
 }

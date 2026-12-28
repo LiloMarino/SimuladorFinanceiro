@@ -5,8 +5,9 @@ import type { CreditOverview, PayrollQuote } from "@/types";
 import { PayrollOffer } from "./payroll-offer";
 
 const quoteState = vi.hoisted(() => ({
-  current: { data: undefined, error: null, refetch: () => Promise.resolve() } as {
-    data: PayrollQuote | undefined;
+  current: { preview: undefined, refused: null, error: null, refetch: () => Promise.resolve() } as {
+    preview: PayrollQuote | undefined;
+    refused: string | null;
     error: ApiError | null;
     refetch: () => Promise<unknown>;
   },
@@ -46,16 +47,16 @@ const quote = (partial: Partial<PayrollQuote>): PayrollQuote => ({
 });
 
 function render() {
-  return renderToStaticMarkup(<PayrollOffer overview={overview} currentDate="2030-01-02" />);
+  return renderToStaticMarkup(<PayrollOffer overview={overview} />);
 }
 
 describe("PayrollOffer", () => {
   beforeEach(() => {
-    quoteState.current = { data: undefined, error: null, refetch: () => Promise.resolve() };
+    quoteState.current = { preview: undefined, refused: null, error: null, refetch: () => Promise.resolve() };
   });
 
   it("mostra a parcela e o juro a menos quando o valor cabe na margem", () => {
-    quoteState.current.data = quote({});
+    quoteState.current.preview = quote({});
     const html = render();
     expect(html).toContain("Parcela mensal");
     expect(html).toContain("a menos que no comum");
@@ -63,14 +64,14 @@ describe("PayrollOffer", () => {
   });
 
   it("lê do servidor a margem que sobra depois da parcela e oferece o cronograma", () => {
-    quoteState.current.data = quote({ margin_free_after: "777" });
+    quoteState.current.preview = quote({ margin_free_after: "777" });
     const html = render();
     expect(html).toContain("777");
     expect(html).toContain("Ver as 12 parcelas");
   });
 
   it("oferece o máximo do prazo quando o valor passa da margem", () => {
-    quoteState.current.data = quote({
+    quoteState.current.preview = quote({
       fits_margin: false,
       max_amount: "3000",
       margin_used: "400",
@@ -82,14 +83,14 @@ describe("PayrollOffer", () => {
   });
 
   it("avisa quando a margem foi toda usada", () => {
-    quoteState.current.data = quote({ fits_margin: false, margin_used: "1400", margin_free: "0", max_amount: "0" });
+    quoteState.current.preview = quote({ fits_margin: false, margin_used: "1400", margin_free: "0", max_amount: "0" });
     const html = render();
     expect(html).toContain("Sem margem livre.");
     expect(html).not.toContain("Usar o máximo");
   });
 
   it("avisa quando o limite de dívida acabou", () => {
-    quoteState.current.data = quote({ fits_debt_limit: false, debt_limit_room: "0" });
+    quoteState.current.preview = quote({ fits_debt_limit: false, debt_limit_room: "0" });
     expect(render()).toContain("Sem limite de dívida.");
   });
 
@@ -99,7 +100,7 @@ describe("PayrollOffer", () => {
   });
 
   it("mostra a recusa do servidor com a mensagem dele", () => {
-    quoteState.current.error = new ApiError("O consignado é da conta pessoal, não da gestora.", 409, null);
+    quoteState.current.refused = "O consignado é da conta pessoal, não da gestora.";
     const html = render();
     expect(html).toContain("O consignado é da conta pessoal, não da gestora.");
     expect(html).not.toContain("A simulação não respondeu");

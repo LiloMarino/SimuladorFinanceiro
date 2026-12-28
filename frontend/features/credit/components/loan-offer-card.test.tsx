@@ -6,7 +6,7 @@ import { LoanOfferCard } from "./loan-offer-card";
 
 const quote = vi.hoisted(() => ({ data: undefined as unknown }));
 
-vi.mock("../hooks/queries/useLoanQuote", () => ({ useLoanQuote: () => ({ data: quote.data }) }));
+vi.mock("../hooks/queries/useLoanQuote", () => ({ useLoanQuote: () => ({ preview: quote.data, refused: null }) }));
 vi.mock("./payroll-offer", () => ({ PayrollOffer: () => null }));
 vi.mock("./sign-impact", () => ({ SignImpact: () => null }));
 
@@ -29,9 +29,7 @@ const overview = {
 } as unknown as CreditOverview;
 
 function render(payroll: boolean) {
-  return renderToStaticMarkup(
-    <LoanOfferCard overview={overview} spread="0.02" annualRate="0.15" currentDate="2030-01-02" payroll={payroll} />,
-  );
+  return renderToStaticMarkup(<LoanOfferCard overview={overview} spread="0.02" annualRate="0.15" payroll={payroll} />);
 }
 
 describe("LoanOfferCard", () => {

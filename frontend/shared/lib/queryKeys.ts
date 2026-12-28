@@ -161,18 +161,12 @@ export const queryKeys = {
   balances: () => ["government", "balances"] as const,
   credit: () => ["credit"] as const,
   creditOverview: (account: AccountKey) => ["credit", account, "overview"] as const,
-  loanQuote: (
-    account: AccountKey,
-    amount: string,
-    termMonths: number,
-    currentDate: string,
-    bankId: number | null,
-    banksUpdatedAt: number,
-  ) => ["credit", account, "quote", amount, termMonths, currentDate, bankId, banksUpdatedAt] as const,
-  payrollQuote: (account: AccountKey, amount: string, termMonths: number, currentDate: string) =>
-    ["credit", account, "payroll-quote", amount, termMonths, currentDate] as const,
-  prepaymentPreview: (account: AccountKey, loanId: string, amount: string, currentDate: string) =>
-    ["credit", account, "prepayment", loanId, amount, currentDate] as const,
+  loanQuote: (account: AccountKey, amount: string, termMonths: number, bankId: number | null) =>
+    ["credit", account, "quote", amount, termMonths, bankId] as const,
+  payrollQuote: (account: AccountKey, amount: string, termMonths: number) =>
+    ["credit", account, "payroll-quote", amount, termMonths] as const,
+  prepaymentPreview: (account: AccountKey, loanId: string, amount: string) =>
+    ["credit", account, "prepayment", loanId, amount] as const,
   changelog: () => ["changelog"] as const,
   strategies: () => ["strategies"] as const,
   strategyList: () => ["strategies", "list"] as const,

@@ -3,12 +3,16 @@ atraso e o que sobrevive ao fechar e abrir a partida."""
 
 from __future__ import annotations
 
+import asyncio
 import threading
 from dataclasses import dataclass, replace
 from datetime import timedelta
 from decimal import Decimal
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
+from socketio import AsyncServer
 
 from backend.core import repository
 from backend.core.dto.bank import (
@@ -28,12 +32,17 @@ from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.indicators import period_rate
 from backend.core.money import CENT
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
+from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import required
 from backend.features.banks.book import Bank
 from backend.features.banks.day import reserved_cash
 from backend.features.banks.rules import PRODUCTS, player_loan_floor
 from backend.features.credit.credit_book import Loan
+from backend.features.realtime import ws_broker
+from backend.features.realtime.ws_broker import SocketBroker
+from backend.features.simulation.credit_preview_kinds import LOAN_QUOTE
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from tests.fakes import move_cash
@@ -269,7 +278,7 @@ def test_a_person_owes_up_to_a_quarter_of_the_bank_equity(room):
     with pytest.raises(ConflictError, match="uma pessoa só"):
         room.borrow(room.beto, CENT)
     # O limite é de cada pessoa: outro jogador tem o dele
-    room.borrow(room.caio, Decimal(1000))
+    room.borrow(room.caio, Decimal(200))
 
 
 def test_the_bank_lends_down_to_the_minimum_basel(room):
@@ -775,3 +784,41 @@ def test_another_banks_title_at_the_ceiling_pays_above_the_floor_only_with_high_
         assert (gain > 0) is (selic >= Decimal("0.15"))
     gain = net_yearly(cdi_of(Decimal("0.30")), ceiling, years, tax) - Decimal("0.32")
     assert gain == pytest.approx(Decimal("0.032"), abs=Decimal("0.001"))
+
+
+def test_a_change_in_the_bank_recalculates_the_open_quote(
+    room, monkeypatch: pytest.MonkeyPatch
+):
+    sent: list[tuple[str, Any]] = []
+
+    async def emit(event: str, payload: Any, to: str) -> None:
+        sent.append((event, payload))
+
+    broker = SocketBroker(cast(AsyncServer, SimpleNamespace(emit=emit)))
+    broker.bind_event_loop(cast(asyncio.AbstractEventLoop, object()))
+    monkeypatch.setattr(
+        ws_broker.asyncio,
+        "run_coroutine_threadsafe",
+        lambda coro, _loop: asyncio.run(coro),
+    )
+    monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
+    monkeypatch.setattr(UserManager, "get_player", lambda _client_id: room.beto)
+    bank_id = room.bank.terms.id
+    event = f"loan_quote_preview:{bank_id}"
+    broker.register_client(room.beto.client_id, "tab")
+    broker.update_subscription("tab", [event])
+    # Quase todo o dinheiro do banco já está emprestado: o máximo de quem pede é o caixa que sobra
+    put_on_the_book(room, other_grade(room), "9000", cash="-9000")
+    asked = room.sim.watch_preview(
+        LOAN_QUOTE, room.beto, str(bank_id), (Decimal(100), 12, bank_id)
+    )
+
+    # O empréstimo de outra pessoa mexe no caixa do banco, e só o livro dele avisa beto
+    room.borrow(room.caio, Decimal(200))
+    # A próxima operação sincronizada publica o que ficou marcado
+    room.sim.get_credit(room.beto, room.beto.client_id)
+
+    [quote] = [p for e, p in sent if e == event]
+    [offer] = [o for o in quote["preview"]["offers"] if o["bank_id"] == bank_id]
+    [before] = [o for o in asked.offers if o.bank_id == bank_id]
+    assert Decimal(offer["max_amount"]) < before.max_amount

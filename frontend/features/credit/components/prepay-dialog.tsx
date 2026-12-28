@@ -1,4 +1,4 @@
-import { useDeferredValue, useState } from "react";
+import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
@@ -17,6 +17,7 @@ import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { cn, normalizeNumberString } from "@/shared/lib/utils";
 import { displayMoney, displayPercent, toCentsString } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
@@ -39,27 +40,21 @@ type PrepayDialogProps = {
   initialChoice: PrepayChoice;
   /** Valor já preenchido, em reais (vem das sugestões de nota) */
   initialAmount?: string | undefined;
-  /** O dia da partida: a prévia vale para ele */
-  currentDate: string;
 };
 
 /** "Pagar antes": amortiza uma parte (encurta o prazo ou reduz a parcela) ou quita o empréstimo. */
-export function PrepayDialog({
-  loan,
-  name,
-  open,
-  onOpenChange,
-  initialChoice,
-  initialAmount,
-  currentDate,
-}: PrepayDialogProps) {
+export function PrepayDialog({ loan, name, open, onOpenChange, initialChoice, initialAmount }: PrepayDialogProps) {
   const [choice, setChoice] = useState<PrepayChoice>(initialChoice);
   const [amountText, setAmountText] = useState(() => (initialAmount ? formatMoney(toCentsString(initialAmount)) : ""));
   const [mode, setMode] = useState<PrepaymentMode>("SHORTEN_TERM");
 
   const amount = Number(normalizeNumberString(amountText)) || 0;
-  const deferredAmount = useDeferredValue(amount);
-  const { data: preview } = usePrepaymentPreview(loan.id, String(choice === "part" ? deferredAmount : 0), currentDate);
+  // A consulta sai quando a digitação para
+  const settledAmount = useSettledValue(amount, 300);
+  const { preview, refused, isPlaceholderData } = usePrepaymentPreview(
+    loan.id,
+    String(choice === "part" ? settledAmount : 0),
+  );
 
   const prepay = usePrepayLoan(loan.id);
   const payoff = usePayoffLoan(loan.id);
@@ -72,13 +67,18 @@ export function PrepayDialog({
   const payoffAmount = preview ? Number(preview.payoff_amount) : 0;
   const missingCash = Math.max(payoffAmount - cash, 0);
 
-  const partError =
-    amount > cash
-      ? `Você tem ${displayMoney(cash)} em caixa.`
-      : amount >= balance && amount > 0
-        ? "Esse valor quita o empréstimo: use Quitar tudo."
-        : null;
-  const canPrepay = preview !== undefined && amount > 0 && partError === null && deferredAmount === amount;
+  const typedError =
+    amount <= 0
+      ? null
+      : amount > cash
+        ? `Você tem ${displayMoney(cash)} em caixa.`
+        : amount >= balance
+          ? "Esse valor quita o empréstimo: use Quitar tudo."
+          : null;
+  // A recusa do servidor vale para qualquer valor, e vem antes do erro do digitado
+  const partError = refused ?? typedError;
+  const canPrepay =
+    preview !== undefined && !isPlaceholderData && amount > 0 && partError === null && settledAmount === amount;
   const canPayoff = preview !== undefined && missingCash === 0;
 
   // O teto dos atalhos: pagar o saldo inteiro é quitar, então a parte para um centavo antes
@@ -91,12 +91,9 @@ export function PrepayDialog({
   };
 
   // O motivo de cada botão apagado
-  const prepayReason = !preview
-    ? "Carregando o saldo e o caixa."
-    : amount <= 0
-      ? "Digite quanto quer pagar."
-      : partError;
-  const payoffReason = missingCash > 0 ? `Faltam ${displayMoney(missingCash)} no caixa.` : null;
+  const prepayReason =
+    refused ?? (!preview ? "Carregando o saldo e o caixa." : amount <= 0 ? "Digite quanto quer pagar." : typedError);
+  const payoffReason = refused ?? (missingCash > 0 ? `Faltam ${displayMoney(missingCash)} no caixa.` : null);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -131,7 +128,7 @@ export function PrepayDialog({
                     submitPart();
                   }}
                 >
-                  <Field data-invalid={amount > 0 && partError !== null}>
+                  <Field data-invalid={partError !== null}>
                     <FieldLabel htmlFor="prepay-amount">Quanto pagar agora</FieldLabel>
                     <Input
                       id="prepay-amount"
@@ -140,7 +137,7 @@ export function PrepayDialog({
                       numeric
                       inputMode="decimal"
                       value={amountText}
-                      aria-invalid={amount > 0 && partError !== null}
+                      aria-invalid={partError !== null}
                       onChange={(event) => setAmountText(formatMoney(event.target.value))}
                     />
                     {/* Atalhos: o teto é o menor entre o caixa e o saldo devedor (menos um centavo) */}
@@ -154,7 +151,7 @@ export function PrepayDialog({
                       limitLabel="menor entre caixa e saldo devedor"
                       fixed={[1000, 5000, 10000]}
                       maxLabel="Máx"
-                      error={amount > 0 && partError}
+                      error={partError}
                       note={
                         <>
                           {" "}
@@ -210,6 +207,12 @@ export function PrepayDialog({
                   />
                   <KeyValueRow total label="Para quitar hoje" value={preview ? displayMoney(payoffAmount) : "—"} />
                 </div>
+                {refused !== null && (
+                  <Alert variant="destructive">
+                    <TriangleAlert />
+                    <AlertTitle>{refused}</AlertTitle>
+                  </Alert>
+                )}
                 {missingCash > 0 && (
                   <Alert variant="destructive">
                     <TriangleAlert />

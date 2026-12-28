@@ -35,7 +35,7 @@ from backend.core.dto.fund import (
 )
 from backend.core.dto.venture import FundBuybackDTO, FundIssuanceDTO
 from backend.core.enum import BankProduct
-from backend.features.simulation.fund_preview_feed import (
+from backend.features.simulation.bank_preview_kinds import (
     BANK_BUYBACK,
     BANK_ISSUANCE,
     BANK_OFFER,
@@ -251,7 +251,7 @@ def preview_bank_offer(
     bank_id: BankId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(BANK_OFFER, player, bank_id, (quotas,))
+    return simulation.watch_preview(BANK_OFFER, player, str(bank_id), (quotas,))
 
 
 @banks_router.post(
@@ -282,7 +282,7 @@ def preview_bank_issuance(
     bank_id: BankId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(BANK_ISSUANCE, player, bank_id, (quotas,))
+    return simulation.watch_preview(BANK_ISSUANCE, player, str(bank_id), (quotas,))
 
 
 @banks_router.post(
@@ -312,7 +312,7 @@ def preview_bank_subscription(
     bank_id: BankId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(BANK_SUBSCRIPTION, player, bank_id, (quotas,))
+    return simulation.watch_preview(BANK_SUBSCRIPTION, player, str(bank_id), (quotas,))
 
 
 @banks_router.post(
@@ -356,8 +356,8 @@ def preview_bank_buyback(
     quantity: Annotated[int, Query(gt=0)],
     max_price: Annotated[Decimal, Query(gt=0, decimal_places=2)],
 ):
-    return simulation.watch_fund_preview(
-        BANK_BUYBACK, player, bank_id, (quantity, max_price)
+    return simulation.watch_preview(
+        BANK_BUYBACK, player, str(bank_id), (quantity, max_price)
     )
 
 

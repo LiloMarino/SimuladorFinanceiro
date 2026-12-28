@@ -1,5 +1,5 @@
 import { Info, RefreshCw, TriangleAlert } from "lucide-react";
-import { useDeferredValue, useState } from "react";
+import { useState } from "react";
 import { Kpi } from "@/shared/components/kpi";
 import { MarkedSlider } from "@/shared/components/marked-slider";
 import { MetricHint } from "@/shared/components/metric-hint";
@@ -8,6 +8,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/compo
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { PAYROLL_MARGIN } from "@/shared/lib/credit-metrics";
 import { isConnectionFailure } from "@/shared/lib/models/ApiError";
 import { normalizeNumberString } from "@/shared/lib/utils";
@@ -33,27 +34,38 @@ const TERM_MARKS = [6, 12, 24, 36, 48, 60].map((months) => ({ value: months, lab
 
 type PayrollOfferProps = {
   overview: CreditOverview;
-  /** O dia da partida: a simulação vale para ele */
-  currentDate: string;
 };
 
 /** A aba "Consignado" do novo empréstimo: valor e prazo contra a margem do salário e o limite de dívida. */
-export function PayrollOffer({ overview, currentDate }: PayrollOfferProps) {
+export function PayrollOffer({ overview }: PayrollOfferProps) {
   const [amountText, setAmountText] = useState(() => formatMoney(toCentsString(String(DEFAULT_AMOUNT))));
   const [termMonths, setTermMonths] = useState(DEFAULT_TERM);
   const [reviewing, setReviewing] = useState(false);
   const [listing, setListing] = useState(false);
 
   const amount = Number(normalizeNumberString(amountText)) || 0;
-  const deferredAmount = useDeferredValue(amount);
+  // A consulta sai quando a digitação para
+  const settledAmount = useSettledValue(amount, 300);
   const {
-    data: quote,
+    preview: quote,
+    refused,
     error,
+    isPlaceholderData,
     refetch,
-  } = usePayrollQuote(String(deferredAmount), termMonths, currentDate, {
-    enabled: deferredAmount > 0,
+  } = usePayrollQuote(String(settledAmount), termMonths, {
+    enabled: settledAmount > 0,
   });
-  const quoteReady = quote !== undefined && deferredAmount === amount && quote.term_months === termMonths;
+  const current = !isPlaceholderData && settledAmount === amount;
+  const quoteReady = quote !== undefined && current && quote.term_months === termMonths;
+  // Por que não há parcela: a recusa de agora ou a consulta que falhou
+  const failure =
+    current && refused !== null
+      ? refused
+      : error && !quote
+        ? isConnectionFailure(error.status)
+          ? "A simulação não respondeu. O valor e o prazo continuam aí."
+          : error.message
+        : null;
 
   const maxAmount = quoteReady ? Number(quote.max_amount) : 0;
   const overMargin = quoteReady && !quote.fits_margin;
@@ -98,11 +110,13 @@ export function PayrollOffer({ overview, currentDate }: PayrollOfferProps) {
               </Button>
             </>
           ) : (
-            <FieldDescription>
-              {quoteReady
-                ? `Até ${displayMoney(maxAmount)} em ${termMonths} meses · o que cabe na margem livre`
-                : "Calculando o que cabe na margem livre…"}
-            </FieldDescription>
+            failure === null && (
+              <FieldDescription>
+                {quoteReady
+                  ? `Até ${displayMoney(maxAmount)} em ${termMonths} meses · o que cabe na margem livre`
+                  : "Calculando o que cabe na margem livre…"}
+              </FieldDescription>
+            )
           )}
         </Field>
 
@@ -123,15 +137,11 @@ export function PayrollOffer({ overview, currentDate }: PayrollOfferProps) {
         </div>
       </div>
 
-      {error && !quote ? (
+      {failure !== null ? (
         <Alert variant="destructive">
           <TriangleAlert />
           <AlertTitle>Não deu para calcular a parcela</AlertTitle>
-          <AlertDescription>
-            {isConnectionFailure(error.status)
-              ? "A simulação não respondeu. O valor e o prazo continuam aí."
-              : error.message}
-          </AlertDescription>
+          <AlertDescription>{failure}</AlertDescription>
           <AlertAction>
             <Button size="sm" variant="outline" onClick={() => void refetch()}>
               <RefreshCw />

@@ -16865,6 +16865,23 @@ export interface components {
             offers: components["schemas"]["LoanOfferDTO"][];
         };
         /**
+         * LoanQuotePreviewEventDTO
+         * @description A simulação de empréstimo recalculada para o último pedido de quem a tem aberta, só para ele.
+         */
+        LoanQuotePreviewEventDTO: {
+            /** Amount */
+            amount: string;
+            /** Term Months */
+            term_months: number;
+            /** Bank Id */
+            bank_id: number | null;
+            /** Account */
+            account: number | null;
+            preview: components["schemas"]["LoanQuoteDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * LockedAssetDTO
          * @description Um patrimônio da profissão que fica fora do caixa, com a regra de saída dele.
          */
@@ -18769,6 +18786,21 @@ export interface components {
             interest_saved: string | null;
         };
         /**
+         * PayrollQuotePreviewEventDTO
+         * @description A simulação de consignado recalculada para o último pedido do servidor, só para ele.
+         */
+        PayrollQuotePreviewEventDTO: {
+            /** Amount */
+            amount: string;
+            /** Term Months */
+            term_months: number;
+            /** Account */
+            account: number | null;
+            preview: components["schemas"]["PayrollQuoteDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * PayrollTermMaxDTO
          * @description O maior valor de consignado que a margem livre sustenta num prazo.
          */
@@ -19629,6 +19661,19 @@ export interface components {
             payoff_amount: string;
         };
         /**
+         * PrepaymentPreviewEventDTO
+         * @description A prévia de pagar antes recalculada para o último pedido no empréstimo do evento.
+         */
+        PrepaymentPreviewEventDTO: {
+            /** Amount */
+            amount: string;
+            /** Account */
+            account: number | null;
+            preview: components["schemas"]["PrepaymentPreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * PresetAppliedEventDTO
          * @description Nulo quando as regras não vêm de preset (ou o preset carregado foi apagado).
          */
@@ -20205,6 +20250,9 @@ export interface components {
             banks_list_update: components["schemas"]["BankRoomDTO"];
             bank_update: components["schemas"]["BankPanelDTO"];
             bank_shares_update: components["schemas"]["BankSharesDTO"];
+            loan_quote_preview: components["schemas"]["LoanQuotePreviewEventDTO"];
+            payroll_quote_preview: components["schemas"]["PayrollQuotePreviewEventDTO"];
+            prepayment_preview: components["schemas"]["PrepaymentPreviewEventDTO"];
             bank_offer_preview: components["schemas"]["BankOfferPreviewEventDTO"];
             bank_issuance_preview: components["schemas"]["BankIssuancePreviewEventDTO"];
             bank_subscription_preview: components["schemas"]["FundSubscriptionPreviewEventDTO"];

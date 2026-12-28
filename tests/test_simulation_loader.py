@@ -114,6 +114,7 @@ def started(market: Engine, monkeypatch: pytest.MonkeyPatch) -> list[str]:
         "get_broker",
         lambda: SimpleNamespace(
             subscribed_clients=lambda _event: set(),
+            remember_request=lambda *_args: None,
             notify=lambda *_args, **_kwargs: None,
         ),
     )

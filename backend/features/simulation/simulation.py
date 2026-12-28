@@ -649,10 +649,6 @@ from backend.features.simulation.companies_feed import CompaniesFeed
 from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.debenture_feed import DebentureFeed
 from backend.features.simulation.derivative_feed import DerivativeFeed
-from backend.features.simulation.fund_preview_feed import (
-    FundPreviewFeed,
-    FundPreviewKind,
-)
 from backend.features.simulation.funds_feed import FundsFeed
 from backend.features.simulation.government_feed import GovernmentFeed
 from backend.features.simulation.life_events import (
@@ -669,6 +665,7 @@ from backend.features.simulation.life_history import (
 from backend.features.simulation.life_history import (
     build_history as build_life_history,
 )
+from backend.features.simulation.preview_feed import PreviewFeed, PreviewKind
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.simulation.simulation_loop import simulation_controller
 from backend.features.sovereign_fund import headlines as fund_headlines
@@ -866,7 +863,7 @@ class Simulation:
         self._debenture_feed = DebentureFeed(self)
         self._companies_feed = CompaniesFeed(self)
         self._government_feed = GovernmentFeed(self)
-        self._fund_preview_feed = FundPreviewFeed(self)
+        self._preview_feed = PreviewFeed(self)
         self._engine = SimulationEngine(
             self._current_date,
             settings.id,
@@ -1047,7 +1044,7 @@ class Simulation:
                 investor_pool=required(investor_pool),
                 grows_investor_pool=not funds_pooled,
                 publish=lambda day, headline: news.publish(settings.id, day, headline),
-                changed=self._banks_feed.mark,
+                changed=self._banks_changed,
             )
             if banking
             else None
@@ -3842,15 +3839,16 @@ class Simulation:
         return view
 
     @synchronized
-    def watch_fund_preview[T: BaseDTO](
+    def watch_preview[T: BaseDTO](
         self,
-        kind: FundPreviewKind[T],
+        kind: PreviewKind[T],
         player: PlayerDTO,
-        fund_id: int,
+        subject: str,
         params: tuple[Any, ...],
+        account: int | None = None,
     ) -> T:
-        """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `{kind.prefix}:{fund_id}`."""
-        return self._fund_preview_feed.watch(kind, player, fund_id, params)
+        """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `{kind.prefix}:{subject}`."""
+        return self._preview_feed.watch(kind, player, subject, params, account)
 
     def _fund_previews(self, manager: PlayerDTO) -> FundPreviewBuilder:
         book = self._ensure_funds()
@@ -3908,12 +3906,17 @@ class Simulation:
         self._notify_funds_update()
         return book.summary(fund)
 
+    def _banks_changed(self) -> None:
+        """O livro dos bancos mudou: o painel e as prévias que o leem saem ao fechar a operação em curso."""
+        self._banks_feed.mark()
+        self._preview_feed.ventures_changed()
+
     def _notify_banks_update(self) -> None:
         """Marca que os bancos mudaram pela ação de um dono; a publicação sai como a das
         gestoras."""
         with self.lock:
             self._banks_feed.mark()
-            self._fund_preview_feed.funds_changed()
+            self._preview_feed.ventures_changed()
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
@@ -3922,7 +3925,7 @@ class Simulation:
         gestoras."""
         with self.lock:
             self._companies_feed.mark()
-            self._fund_preview_feed.funds_changed()
+            self._preview_feed.ventures_changed()
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
@@ -3932,7 +3935,7 @@ class Simulation:
         operação em curso e, sem operação em curso, na hora."""
         with self.lock:
             self._funds_feed.mark()
-            self._fund_preview_feed.funds_changed()
+            self._preview_feed.ventures_changed()
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
@@ -3945,15 +3948,17 @@ class Simulation:
         """O caixa de uma conta mexeu: quem a opera recebe o dado que depende dele ao fechar a operação em curso."""
         with self.lock:
             self._cash_feed.cash_moved(audience, account, event_type)
-            self._fund_preview_feed.cash_moved(audience, account)
+            self._preview_feed.cash_moved(audience, account)
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
     def _credit_changed(self, client_id: UUID) -> None:
         """O crédito de uma conta mudou: quem a vê recebe o panorama e a lista de pendências ao fechar a operação em curso."""
         with self.lock:
+            audience, account = self._engine.audience(client_id)
             self._cash_feed.credit_changed(client_id)
-            self._cash_feed.pending_changed(self._engine.audience(client_id)[0][:1])
+            self._cash_feed.pending_changed(audience[:1])
+            self._preview_feed.credit_changed(audience, account)
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
@@ -3993,7 +3998,7 @@ class Simulation:
             self._debenture_feed.flush()
             self._companies_feed.flush()
             self._cash_feed.flush()
-            self._fund_preview_feed.flush()
+            self._preview_feed.flush()
         finally:
             self._sync_depth -= 1
 
@@ -5420,7 +5425,7 @@ class Simulation:
                 self._debenture_feed.mark()
             if self._companies is not None:
                 self._companies_feed.mark()
-            self._fund_preview_feed.day_passed()
+            self._preview_feed.day_passed()
             self._cash_feed.day_passed()
             self._day_feed.publish(month_changed=month_changed)
             self._publish_government_panels()

@@ -42,7 +42,12 @@ from backend.core.dto.company import (
     CompanyRoomDTO,
     CompanySharesDTO,
 )
-from backend.core.dto.credit import CreditOverviewDTO
+from backend.core.dto.credit import (
+    CreditOverviewDTO,
+    LoanQuoteDTO,
+    PayrollQuoteDTO,
+    PrepaymentPreviewDTO,
+)
 from backend.core.dto.debenture import DebentureMarketDTO
 from backend.core.dto.derivative import (
     ClosedDerivativeDTO,
@@ -243,6 +248,40 @@ class FundIssuancePreviewEventDTO(BaseDTO):
     quotas: int
     # Nulo quando o pedido não cabe; `refused` traz então o motivo
     preview: FundIssuancePreviewDTO | None
+    refused: str | None
+
+
+class LoanQuotePreviewEventDTO(BaseDTO):
+    """A simulação de empréstimo recalculada para o último pedido de quem a tem aberta, só para ele."""
+
+    # O pedido que gerou a simulação: a tela só aplica a que corresponde ao que está nela
+    amount: Decimal
+    term_months: int
+    # O banco simulado; nulo no crédito comum
+    bank_id: int | None
+    # A conta que opera: o id da gestora, nulo na pessoal
+    account: int | None
+    # Nulo quando o pedido é recusado; `refused` traz então o motivo
+    preview: LoanQuoteDTO | None
+    refused: str | None
+
+
+class PayrollQuotePreviewEventDTO(BaseDTO):
+    """A simulação de consignado recalculada para o último pedido do servidor, só para ele."""
+
+    amount: Decimal
+    term_months: int
+    account: int | None
+    preview: PayrollQuoteDTO | None
+    refused: str | None
+
+
+class PrepaymentPreviewEventDTO(BaseDTO):
+    """A prévia de pagar antes recalculada para o último pedido no empréstimo do evento."""
+
+    amount: Decimal
+    account: int | None
+    preview: PrepaymentPreviewDTO | None
     refused: str | None
 
 
@@ -858,6 +897,9 @@ class RealtimeEventCatalog(BaseDTO):
     banks_list_update: BankRoomDTO
     bank_update: BankPanelDTO
     bank_shares_update: BankSharesDTO
+    loan_quote_preview: LoanQuotePreviewEventDTO
+    payroll_quote_preview: PayrollQuotePreviewEventDTO
+    prepayment_preview: PrepaymentPreviewEventDTO
     bank_offer_preview: BankOfferPreviewEventDTO
     bank_issuance_preview: BankIssuancePreviewEventDTO
     bank_subscription_preview: FundSubscriptionPreviewEventDTO

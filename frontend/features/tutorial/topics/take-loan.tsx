@@ -25,7 +25,6 @@ import {
 } from "./take-loan-script";
 
 const CREDIT_PATH = ["Crédito"];
-const CURRENT_DATE = "2023-03-14";
 
 const { offer } = STAGE_CREDIT_OVERVIEW;
 const quote = fakeLoanQuote(LOAN_AMOUNT, LONG_TERM);
@@ -53,7 +52,6 @@ export default function TakeLoanIllustration({ beat, still = false }: Illustrati
           overview={STAGE_CREDIT_OVERVIEW}
           spread={offer.spread ?? "0"}
           annualRate={offer.annual_rate ?? "0"}
-          currentDate={CURRENT_DATE}
           payroll={false}
         />
         {beat >= AMOUNT && (

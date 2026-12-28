@@ -51117,6 +51117,73 @@
         ],
         "title": "LoanQuoteDTO"
       },
+      "LoanQuotePreviewEventDTO": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "term_months": {
+            "type": "integer",
+            "title": "Term Months"
+          },
+          "bank_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Id"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LoanQuoteDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "term_months",
+          "bank_id",
+          "account",
+          "preview",
+          "refused"
+        ],
+        "title": "LoanQuotePreviewEventDTO",
+        "description": "A simulação de empréstimo recalculada para o último pedido de quem a tem aberta, só para ele."
+      },
       "LockedAssetDTO": {
         "properties": {
           "kind": {
@@ -56676,6 +56743,61 @@
         ],
         "title": "PayrollQuoteDTO"
       },
+      "PayrollQuotePreviewEventDTO": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "term_months": {
+            "type": "integer",
+            "title": "Term Months"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PayrollQuoteDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "term_months",
+          "account",
+          "preview",
+          "refused"
+        ],
+        "title": "PayrollQuotePreviewEventDTO",
+        "description": "A simulação de consignado recalculada para o último pedido do servidor, só para ele."
+      },
       "PayrollTermMaxDTO": {
         "properties": {
           "term_months": {
@@ -59326,6 +59448,56 @@
         ],
         "title": "PrepaymentPreviewDTO"
       },
+      "PrepaymentPreviewEventDTO": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrepaymentPreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "account",
+          "preview",
+          "refused"
+        ],
+        "title": "PrepaymentPreviewEventDTO",
+        "description": "A prévia de pagar antes recalculada para o último pedido no empréstimo do evento."
+      },
       "PresetAppliedEventDTO": {
         "properties": {
           "applied": {
@@ -60987,6 +61159,15 @@
           "bank_shares_update": {
             "$ref": "#/components/schemas/BankSharesDTO"
           },
+          "loan_quote_preview": {
+            "$ref": "#/components/schemas/LoanQuotePreviewEventDTO"
+          },
+          "payroll_quote_preview": {
+            "$ref": "#/components/schemas/PayrollQuotePreviewEventDTO"
+          },
+          "prepayment_preview": {
+            "$ref": "#/components/schemas/PrepaymentPreviewEventDTO"
+          },
           "bank_offer_preview": {
             "$ref": "#/components/schemas/BankOfferPreviewEventDTO"
           },
@@ -61342,6 +61523,9 @@
           "banks_list_update",
           "bank_update",
           "bank_shares_update",
+          "loan_quote_preview",
+          "payroll_quote_preview",
+          "prepayment_preview",
           "bank_offer_preview",
           "bank_issuance_preview",
           "bank_subscription_preview",

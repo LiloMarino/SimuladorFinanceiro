@@ -1,10 +1,11 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useBanks } from "@/shared/hooks/queries/useBanks";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
-import { useSimulation } from "@/shared/hooks/useSimulation";
-import { apiFetch } from "@/shared/lib/api/apiFetch";
+import { useRealtime } from "@/shared/hooks/useRealtime";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
+import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
 import type { LoanQuote } from "@/types";
+import { answersRequest } from "../../lib/quote-events";
 
 /**
  * Simulação do empréstimo: parcela, juro, cronograma, a nota projetada e a oferta de cada banco da sala.
@@ -13,22 +14,32 @@ import type { LoanQuote } from "@/types";
 export function useLoanQuote(
   amount: string,
   termMonths: number,
-  currentDate: string,
   { enabled = true, bankId = null }: { enabled?: boolean; bankId?: number | null } = {},
 ) {
   const { accountKey } = useActiveAccount();
-  const { simulation: match } = useSimulation();
-  // O aviso dos bancos refaz a simulação: as notas que cada um atende mudam sem mudar o resumo da sala
-  const { dataUpdatedAt: banksUpdatedAt } = useBanks({ enabled: match?.simulation?.bank_enabled ?? false });
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.loanQuote(accountKey, amount, termMonths, bankId);
 
-  return useQuery({
-    queryKey: queryKeys.loanQuote(accountKey, amount, termMonths, currentDate, bankId, banksUpdatedAt),
+  useRealtime(
+    `loan_quote_preview:${bankId ?? "common"}`,
+    (event) => {
+      if (!answersRequest(event, { account: accountKey, amount, termMonths, bankId })) return;
+      void applyRealtime<PreviewOutcome<LoanQuote>>(queryClient, queryKey, outcomeOfPreviewEvent(event));
+    },
+    enabled,
+  );
+
+  const { data, ...query } = useQuery({
+    queryKey,
     queryFn: ({ signal }) =>
-      apiFetch<LoanQuote>(
+      fetchPreviewOutcome<LoanQuote>(
         `/api/credit/quote?amount=${amount}&term_months=${termMonths}${bankId === null ? "" : `&bank_id=${bankId}`}`,
         { signal, activeAccount: true },
       ),
     enabled,
     placeholderData: keepPreviousData,
+    staleTime: 0,
   });
+
+  return { ...query, preview: data?.preview ?? undefined, refused: data?.refused ?? null };
 }

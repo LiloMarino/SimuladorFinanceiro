@@ -1,5 +1,5 @@
 import { CircleCheck, Info, TriangleAlert } from "lucide-react";
-import { useDeferredValue, useState } from "react";
+import { useState } from "react";
 import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
 import { Kpi } from "@/shared/components/kpi";
 import { MarkedSlider } from "@/shared/components/marked-slider";
@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui
 import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { displaySelicSpread, gradeTone, monthlyEquivalent } from "@/shared/lib/credit";
 import { PRICE_TABLE, SPREAD } from "@/shared/lib/credit-metrics";
 import { normalizeNumberString } from "@/shared/lib/utils";
@@ -38,8 +39,6 @@ type LoanOfferCardProps = {
   annualRate: string;
   /** O campo de valor recebe o foco quando a tela pede "Simular um empréstimo" */
   amountInputRef?: React.Ref<HTMLInputElement>;
-  /** O dia da partida: a simulação vale para ele */
-  currentDate: string;
   /** O Servidor ganha a aba "Consignado", exclusiva da profissão */
   payroll: boolean;
 };
@@ -52,7 +51,6 @@ export function LoanOfferCard({
   spread,
   annualRate: annualRateText,
   amountInputRef,
-  currentDate,
   payroll,
 }: LoanOfferCardProps) {
   const { offer } = overview;
@@ -69,41 +67,49 @@ export function LoanOfferCard({
 
   const amount = Number(normalizeNumberString(amountText)) || 0;
 
-  // O cálculo acompanha a digitação sem disparar uma consulta por tecla
-  const deferredAmount = useDeferredValue(amount);
-  const enabled = deferredAmount > 0;
+  // A consulta sai quando a digitação para
+  const settledAmount = useSettledValue(amount, 300);
+  const enabled = settledAmount > 0;
   // A primeira simulação traz as ofertas; a segunda detalha a do credor escolhido
-  const { data: market } = useLoanQuote(String(deferredAmount), termMonths, currentDate, { enabled });
-  const offers = market?.offers ?? [];
+  const market = useLoanQuote(String(settledAmount), termMonths, { enabled });
+  const offers = market.preview?.offers ?? [];
   // O banco que sai da lista devolve a escolha à melhor oferta
   const chosen = offers.find((item) => item.bank_id === picked?.bankId) ?? bestOffer(offers);
   const selected = chosen?.bank_id ?? null;
-  const { data: quote } = useLoanQuote(String(deferredAmount), termMonths, currentDate, {
-    enabled: enabled && market !== undefined,
+  const detail = useLoanQuote(String(settledAmount), termMonths, {
+    enabled: enabled && market.preview !== undefined,
     bankId: selected,
   });
+  const quote = detail.preview;
   const quoteReady =
     quote !== undefined &&
-    deferredAmount === amount &&
+    !detail.isPlaceholderData &&
+    settledAmount === amount &&
     Number(quote.amount) === amount &&
     quote.term_months === termMonths &&
     quote.bank_id === selected;
+  // O motivo do servidor vale para o que está na tela: enquanto a consulta nova não volta, ele sai
+  const refusalOf = (read: typeof market) => (read.isPlaceholderData || settledAmount !== amount ? null : read.refused);
+  const refusal = refusalOf(market) ?? refusalOf(detail);
 
   const maxAmount = Number((chosen ?? offer).max_amount);
-  const excess = Math.max(amount - maxAmount, 0);
+  // O excesso da simulação é o do limite de hoje
+  const excess = quoteReady ? Number(quote.excess) : Math.max(amount - maxAmount, 0);
   const overLimit = excess > 0;
   // O credor que não empresta a esta conta, ou não tem com o que emprestar, diz por quê
   const closed = chosen !== undefined && maxAmount <= 0;
-  const invalid = closed || (touched && (amount <= 0 || overLimit));
-  const amountError = closed
-    ? `${chosen.unavailable}.`
-    : overLimit
-      ? chosen?.unavailable
-        ? `${chosen.unavailable}.`
-        : `Passa do seu limite em ${displayMoney(excess)}.`
-      : amount <= 0 && touched
-        ? "Digite quanto quer pegar."
-        : null;
+  const invalid = refusal !== null || closed || (touched && (amount <= 0 || overLimit));
+  const amountError =
+    refusal ??
+    (closed
+      ? `${chosen.unavailable}.`
+      : overLimit
+        ? chosen?.unavailable
+          ? `${chosen.unavailable}.`
+          : `Passa do seu limite em ${displayMoney(excess)}.`
+        : amount <= 0 && touched
+          ? "Digite quanto quer pegar."
+          : null);
 
   const annualRate = Number(chosen?.annual_rate ?? annualRateText);
   const portfolioReturn = overview.portfolio_return_12m;
@@ -147,7 +153,7 @@ export function LoanOfferCard({
 
       <CardContent>
         {payroll && mode === "payroll" ? (
-          <PayrollOffer overview={overview} currentDate={currentDate} />
+          <PayrollOffer overview={overview} />
         ) : (
           <div className="grid gap-4">
             {/* Quem empresta */}
@@ -221,7 +227,13 @@ export function LoanOfferCard({
                   </>
                 }
                 value={quoteReady ? displayMoney(quote.installment) : "—"}
-                note={quoteReady ? `${quote.term_months} vezes, todo dia ${quote.due_day}` : "Calculando…"}
+                note={
+                  quoteReady
+                    ? `${quote.term_months} vezes, todo dia ${quote.due_day}`
+                    : refusal === null
+                      ? "Calculando…"
+                      : undefined
+                }
               />
               <Kpi
                 label="Juro no prazo todo"

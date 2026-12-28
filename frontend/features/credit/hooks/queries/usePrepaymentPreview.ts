@@ -1,20 +1,33 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
-import { apiFetch } from "@/shared/lib/api/apiFetch";
+import { useRealtime } from "@/shared/hooks/useRealtime";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
+import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
 import type { PrepaymentPreview } from "@/types";
+import { answersRequest } from "../../lib/quote-events";
 
-/** As duas formas de amortizar, a quitação e o caixa, para o valor digitado; a data do dia entra na chave. */
-export function usePrepaymentPreview(loanId: string, amount: string, currentDate: string) {
+/** As duas formas de amortizar, a quitação e o caixa, para o valor digitado. */
+export function usePrepaymentPreview(loanId: string, amount: string) {
   const { accountKey } = useActiveAccount();
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.prepaymentPreview(accountKey, loanId, amount);
 
-  return useQuery({
-    queryKey: queryKeys.prepaymentPreview(accountKey, loanId, amount, currentDate),
+  useRealtime(`prepayment_preview:${loanId}`, (event) => {
+    if (!answersRequest(event, { account: accountKey, amount })) return;
+    void applyRealtime<PreviewOutcome<PrepaymentPreview>>(queryClient, queryKey, outcomeOfPreviewEvent(event));
+  });
+
+  const { data, ...query } = useQuery({
+    queryKey,
     queryFn: ({ signal }) =>
-      apiFetch<PrepaymentPreview>(`/api/credit/loans/${loanId}/prepayment?amount=${amount}`, {
+      fetchPreviewOutcome<PrepaymentPreview>(`/api/credit/loans/${loanId}/prepayment?amount=${amount}`, {
         signal,
         activeAccount: true,
       }),
     placeholderData: keepPreviousData,
+    staleTime: 0,
   });
+
+  return { ...query, preview: data?.preview ?? undefined, refused: data?.refused ?? null };
 }

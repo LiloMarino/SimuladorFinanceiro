@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ErrorState } from "@/shared/components/error-state";
 import { Card, CardContent } from "@/shared/components/ui/card";
-import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { PAY_OVERDUE_PARAM } from "@/shared/lib/credit";
@@ -31,12 +30,11 @@ export default function CreditPage() {
   // O papel da conta ativa trava a tela sem consulta; o 403 tipado do servidor é a garantia
   const accountLock = creditLockOfAccount(active);
   const { data: overview, error, refetch } = useCredit({ enabled: accountLock === null });
-  const { data: simulation } = useSimulationState();
 
   const lock = accountLock ?? creditLockOfError(error);
   if (lock) return <CreditLocked lock={lock} />;
 
-  if (!overview || !simulation?.current_date) {
+  if (!overview) {
     return error ? (
       <Card>
         <CardContent>
@@ -48,14 +46,14 @@ export default function CreditPage() {
     );
   }
 
-  return <CreditContent overview={overview} fundName={fund?.name ?? null} currentDate={simulation.current_date} />;
+  return <CreditContent overview={overview} fundName={fund?.name ?? null} />;
 }
 
 type PrepayTarget = { loanId: string; choice: PrepayChoice; amount?: string };
 
-type CreditContentProps = { overview: CreditOverview; fundName: string | null; currentDate: string };
+type CreditContentProps = { overview: CreditOverview; fundName: string | null };
 
-function CreditContent({ overview, fundName, currentDate }: CreditContentProps) {
+function CreditContent({ overview, fundName }: CreditContentProps) {
   const [params, setParams] = useSearchParams();
   const [prepay, setPrepay] = useState<PrepayTarget | null>(null);
   const amountInput = useRef<HTMLInputElement>(null);
@@ -101,7 +99,6 @@ function CreditContent({ overview, fundName, currentDate }: CreditContentProps) 
             overview={overview}
             {...openOffer}
             amountInputRef={amountInput}
-            currentDate={currentDate}
             payroll={offersPayroll(life?.profession, fundName)}
           />
         ) : (
@@ -139,7 +136,6 @@ function CreditContent({ overview, fundName, currentDate }: CreditContentProps) 
           onOpenChange={() => setPrepay(null)}
           initialChoice={prepay.choice}
           initialAmount={prepay.amount}
-          currentDate={currentDate}
         />
       )}
       {overdueLoan && (

@@ -13,7 +13,17 @@ from backend.core.dto.credit import (
     PrepayLoanRequestDTO,
     PrepaymentPreviewDTO,
 )
-from backend.routes.dependencies import ActingClient, ActiveSimulation, CurrentPlayer
+from backend.features.simulation.credit_preview_kinds import (
+    LOAN_QUOTE,
+    PAYROLL_QUOTE,
+    PREPAYMENT,
+)
+from backend.routes.dependencies import (
+    AccountId,
+    ActingClient,
+    ActiveSimulation,
+    CurrentPlayer,
+)
 from backend.routes.tags import ApiTag
 
 credit_router = APIRouter(prefix="/api/credit", tags=[ApiTag.CREDIT])
@@ -40,14 +50,20 @@ def get_credit(
 def quote_loan(
     simulation: ActiveSimulation,
     player: CurrentPlayer,
-    acting: ActingClient,
+    account: AccountId,
     amount: Annotated[Decimal, Query(gt=0)],
     term_months: Annotated[int, Query()],
     bank_id: Annotated[
         int | None, Query(description="Banco de jogador a simular")
     ] = None,
 ):
-    return simulation.quote_loan(player, acting, amount, term_months, bank_id)
+    return simulation.watch_preview(
+        LOAN_QUOTE,
+        player,
+        "common" if bank_id is None else str(bank_id),
+        (amount, term_months, bank_id),
+        account,
+    )
 
 
 @credit_router.post(
@@ -76,11 +92,13 @@ def contract_loan(
 def quote_payroll(
     simulation: ActiveSimulation,
     player: CurrentPlayer,
-    acting: ActingClient,
+    account: AccountId,
     amount: Annotated[Decimal, Query(gt=0)],
     term_months: Annotated[int, Query()],
 ):
-    return simulation.quote_payroll(player, acting, amount, term_months)
+    return simulation.watch_preview(
+        PAYROLL_QUOTE, player, "personal", (amount, term_months), account
+    )
 
 
 @credit_router.post(
@@ -109,11 +127,13 @@ def contract_payroll(
 def preview_prepayment(
     simulation: ActiveSimulation,
     player: CurrentPlayer,
-    acting: ActingClient,
+    account: AccountId,
     loan_id: UUID,
     amount: Annotated[Decimal, Query(ge=0)] = Decimal(0),
 ):
-    return simulation.preview_prepayment(player, acting, loan_id, amount)
+    return simulation.watch_preview(
+        PREPAYMENT, player, str(loan_id), (loan_id, amount), account
+    )
 
 
 @credit_router.post(

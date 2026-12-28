@@ -56,7 +56,7 @@ from backend.core.dto.venture import (
 )
 from backend.core.repository.strategy import LogFilter
 from backend.features.funds.leverage_limit import leverage_rules
-from backend.features.simulation.fund_preview_feed import (
+from backend.features.simulation.fund_preview_kinds import (
     AUDIENCES,
     BUYBACK,
     DIRECTED,
@@ -276,7 +276,7 @@ def preview_fund_issuance(
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(ISSUANCE, player, fund_id, (quotas,))
+    return simulation.watch_preview(ISSUANCE, player, str(fund_id), (quotas,))
 
 
 @funds_router.post(
@@ -351,7 +351,7 @@ def preview_fund_directed(
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(DIRECTED, player, fund_id, (quotas,))
+    return simulation.watch_preview(DIRECTED, player, str(fund_id), (quotas,))
 
 
 @funds_router.get(
@@ -366,7 +366,7 @@ def preview_fund_subscription(
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(SUBSCRIPTION, player, fund_id, (quotas,))
+    return simulation.watch_preview(SUBSCRIPTION, player, str(fund_id), (quotas,))
 
 
 @funds_router.post(
@@ -469,7 +469,7 @@ def preview_fund_merge(
     fund_id: int,
     daughter_fund_id: int,
 ):
-    return simulation.watch_fund_preview(MERGE, player, fund_id, (daughter_fund_id,))
+    return simulation.watch_preview(MERGE, player, str(fund_id), (daughter_fund_id,))
 
 
 @funds_router.delete(
@@ -620,8 +620,8 @@ def preview_fund_buyback(
     quantity: Annotated[int, Query(gt=0)],
     max_price: Annotated[Decimal, Query(gt=0, decimal_places=2)],
 ):
-    return simulation.watch_fund_preview(
-        BUYBACK, player, fund_id, (quantity, max_price)
+    return simulation.watch_preview(
+        BUYBACK, player, str(fund_id), (quantity, max_price)
     )
 
 
@@ -637,8 +637,8 @@ def preview_fund_audiences(
     fund_id: int,
     distribution_rate: Annotated[DistributionRate, Query()],
 ):
-    return simulation.watch_fund_preview(
-        AUDIENCES, player, fund_id, (distribution_rate,)
+    return simulation.watch_preview(
+        AUDIENCES, player, str(fund_id), (distribution_rate,)
     )
 
 

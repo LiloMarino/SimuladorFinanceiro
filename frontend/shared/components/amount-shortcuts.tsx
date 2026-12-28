@@ -183,7 +183,7 @@ export function AmountShortcuts({
         <FieldDescription>
           {mode === "percent" ? (
             max === undefined ? (
-              <Skeleton className="inline-block h-3 w-48 align-middle" />
+              <Skeleton inline className="h-3 w-48" />
             ) : empty ? (
               <>
                 O máximo está em <span className="font-mono">{displayMoney(0)}</span>: não há do que tirar porcentagem.

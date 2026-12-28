@@ -41,8 +41,8 @@ from backend.features.simulation.cash_feed import CashFeed
 from backend.features.simulation.companies_feed import CompaniesFeed
 from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.debenture_feed import DebentureFeed
-from backend.features.simulation.fund_preview_feed import FundPreviewFeed
 from backend.features.simulation.funds_feed import FundsFeed
+from backend.features.simulation.preview_feed import PreviewFeed
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.statistics.score import day_stats, market_on
@@ -66,7 +66,7 @@ def bare_simulation() -> Simulation:
     simulation._banks_feed = BanksFeed(simulation)
     simulation._debenture_feed = DebentureFeed(simulation)
     simulation._companies_feed = CompaniesFeed(simulation)
-    simulation._fund_preview_feed = FundPreviewFeed(simulation)
+    simulation._preview_feed = PreviewFeed(simulation)
     simulation._profession_book = ProfessionBook(0)
     simulation._property_book = PropertyBook(0)
     # Sem as expansões: nenhuma conta é do Fundo Soberano, de banco nem de empresa

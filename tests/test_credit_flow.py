@@ -2,18 +2,25 @@
 
 from __future__ import annotations
 
+import asyncio
 from decimal import Decimal
+from types import SimpleNamespace
+from typing import Any, cast
 from uuid import UUID
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from socketio import AsyncServer
 
 from backend.core import repository
 from backend.core.enum import CreditEventType
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
+from backend.features.realtime import ws_broker
 from backend.features.realtime.schemas import CreditInstallmentPaidEventDTO
+from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.simulation import feed_support
 from backend.routes.credit import credit_router
 from tests.test_paused_trading import paused_match  # noqa: F401
@@ -169,3 +176,60 @@ def test_the_loan_read_back_from_the_database_has_the_state_of_the_live_one(
     for _ in range(12):
         live_state, back_state = live_state.advance(), back_state.advance()
     assert back_state.cycle_balance == live_state.cycle_balance
+
+
+def test_the_open_quote_follows_the_day_and_the_paid_off_prepayment_is_refused(
+    paused_match,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    sim, users, _ = paused_match
+    user = users[0]
+    sent: list[tuple[str, Any]] = []
+
+    async def emit(event: str, payload: Any, to: str) -> None:
+        sent.append((event, payload))
+
+    broker = SocketBroker(cast(AsyncServer, SimpleNamespace(emit=emit)))
+    broker.bind_event_loop(cast(asyncio.AbstractEventLoop, object()))
+    monkeypatch.setattr(
+        ws_broker.asyncio,
+        "run_coroutine_threadsafe",
+        lambda coro, _loop: asyncio.run(coro),
+    )
+    monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
+    broker.register_client(user.client_id, "tab")
+    app = FastAPI()
+    app.include_router(credit_router)
+
+    with TestClient(app) as http:
+        http.cookies.set("client_id", str(user.client_id))
+        sim.contract_loan(in_match(user), user.client_id, Decimal(5000), 24)
+        loan_id = http.get("/api/credit").json()["loans"][0]["id"]
+        broker.update_subscription(
+            "tab", ["loan_quote_preview:common", f"prepayment_preview:{loan_id}"]
+        )
+        asked = http.get(
+            "/api/credit/quote", params={"amount": 1000, "term_months": 12}
+        )
+        assert asked.status_code == 200, asked.text
+        prepayment = http.get(
+            f"/api/credit/loans/{loan_id}/prepayment", params={"amount": 100}
+        )
+        assert prepayment.status_code == 200, prepayment.text
+        sent.clear()
+
+        sim.next_tick()
+        [quote] = [p for e, p in sent if e == "loan_quote_preview:common"]
+        assert Decimal(quote["amount"]) == 1000
+        assert quote["account"] is None
+        assert quote["refused"] is None
+        assert quote["preview"]["schedule"] != asked.json()["schedule"]
+        sent.clear()
+
+        sim.payoff_loan(in_match(user), user.client_id, UUID(loan_id))
+        [refused] = [p for e, p in sent if e == f"prepayment_preview:{loan_id}"]
+        assert refused["preview"] is None
+        assert refused["refused"] == "Esse empréstimo não existe ou já foi quitado."
+        # O empréstimo quitado muda a dívida da simulação aberta
+        [after] = [p for e, p in sent if e == "loan_quote_preview:common"]
+        assert Decimal(after["preview"]["current_debt"]) == 0
