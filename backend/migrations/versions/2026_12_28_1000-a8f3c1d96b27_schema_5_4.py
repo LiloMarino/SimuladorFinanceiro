@@ -1,8 +1,8 @@
 """schema da 5.4: a parte comum de gestoras e bancos, o banco dos jogadores, a quebra e as ações dele
 
-Revision ID: d5a9c3e71b48
+Revision ID: a8f3c1d96b27
 Revises: c3a9f1d72b84
-Create Date: 2026-12-27 17:00:00.000000
+Create Date: 2026-12-28 10:00:00.000000
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "d5a9c3e71b48"
+revision: str = "a8f3c1d96b27"
 down_revision: str | Sequence[str] | None = "c3a9f1d72b84"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
@@ -768,6 +768,7 @@ def _create_banks() -> None:
         sa.Column("closed_on", sa.Date(), nullable=False),
         *(_money(name) for name in MONTH_COLUMNS),
         sa.Column("basel", MONEY),
+        sa.Column("overdue", MONEY),
         _bank_key("bank_months_bank_fkey"),
         sa.PrimaryKeyConstraint("bank_id", "month", name="bank_months_pkey"),
     )
