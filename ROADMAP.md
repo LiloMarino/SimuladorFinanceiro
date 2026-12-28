@@ -23,14 +23,14 @@
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397), [F504](#f504), [F510](#f510), [F514](#f514) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F499](#f499), [F500](#f500), [F503](#f503), [F511](#f511) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F499](#f499), [F500](#f500), [F503](#f503), [F511](#f511), [F530](#f530), [F534](#f534), [F539](#f539), [F540](#f540) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517) | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F528](#f528), [F529](#f529) | — | — | — |
-| **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509), [F512](#f512), [F513](#f513), [F515](#f515), [F516](#f516), [F517](#f517), [F518](#f518), [F519](#f519) | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F526](#f526) | — | — | — |
+| **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509), [F512](#f512), [F513](#f513), [F515](#f515), [F516](#f516), [F517](#f517), [F518](#f518), [F519](#f519), [F536](#f536) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F526](#f526), [F535](#f535) | — | — | — |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
@@ -46,9 +46,18 @@
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
+| [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | M33 · 5.5 | — | Alto | Bom | ⏳ |
+| [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | Médio | Médio | ⏳ |
+| [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 | — | Baixo | Bom | ⏳ |
+| [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (58 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,7 +90,7 @@
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | — | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F455](#f455), [F499](#f499), [F504](#f504), [F506](#f506), [F518](#f518), [F519](#f519) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
-| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517), [F523](#f523) | — | — | ✅ |
+| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517), [F523](#f523), [F542](#f542) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F499](#f499), [F506](#f506), [F508](#f508), [F513](#f513), [F515](#f515), [F518](#f518), [F519](#f519) | — | — | ✅ |
 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | ✅ |
@@ -106,6 +115,10 @@
 | [**F519**](#f519) | Docs | Debêntures na documentação | M33 · 5.5 | — | — | — | ✅ |
 | [**F520**](#f520) | Correção | Fim da partida gravado inteiro ou não gravado | M33 · 5.5 | — | — | — | ✅ |
 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | — | — | ✅ |
+| [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | M33 · 5.5 | — | — | — | ✅ |
+| [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
+| [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | M33 · 5.5 | — | — | — | ✅ |
+| [**F533**](#f533) | Manutenção | Manutenções pequenas da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -121,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 23/31 concluídos
+> **Progresso:** 27/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -156,6 +169,19 @@
 | 29 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ⏳ Pendente |
 | 30 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | ⏳ Pendente |
 | 31 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | ⏳ Pendente |
+| 32 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | — | ✅ Concluído |
+| 33 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | — | ✅ Concluído |
+| 34 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | — | ✅ Concluído |
+| 35 | [**F533**](#f533) | Manutenção | Manutenções pequenas da varredura do frontend | — | ✅ Concluído |
+| 36 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | — | ⏳ Pendente |
+| 37 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | — | ⏳ Pendente |
+| 38 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | — | ⏳ Pendente |
+| 39 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ⏳ Pendente |
+| 40 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ⏳ Pendente |
+| 41 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ⏳ Pendente |
+| 42 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ⏳ Pendente |
+| 43 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ⏳ Pendente |
+| 44 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -198,6 +224,15 @@
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 29º | 0 | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 · 30º | 0 | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 31º | 0 | Médio | Médio | ⏳ |
+| [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | M33 · 5.5 · 36º | 0 | Alto | Bom | ⏳ |
+| [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 · 37º | 0 | Médio | Bom | ⏳ |
+| [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
+| [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 39º | 0 | Médio | Bom | ⏳ |
+| [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 40º | 0 | Médio | Médio | ⏳ |
+| [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 · 41º | 0 | Baixo | Bom | ⏳ |
+| [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 · 42º | 0 | Médio | Bom | ⏳ |
+| [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 · 43º | 0 | Médio | Bom | ⏳ |
+| [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 · 44º | 0 | Alto | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -222,6 +257,15 @@
 | **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
+| **F534** | Correção | Cotações que acompanham o pregão sem recarregar | N15 | — | M33 · 5.5 | — | Alto | Médio | Alto | Bom |
+| **F535** | Correção | Preço combinado da opção parado na escolha | N43 | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
+| **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 | — | Médio | Baixo | Alto | Bom |
+| **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
+| **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
+| **F539** | Manutenção | Peças comuns das boletas de ação, opção e futuro | N15 | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
+| **F540** | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | N15 | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
+| **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
+| **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 | — | Alto | Médio | Médio | Médio |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -336,6 +380,83 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 
 **Aceite:** em toda pesquisa, a média dos estados pesada pelo eleitorado dá o número do país com diferença menor que 0,01 ponto, e nenhum partido fica negativo. O teste conta também quantos estados passam da margem anunciada depois do ajuste; se passarem, a margem do estado é revista no mesmo card.
 
+<a id="f534"></a>
+**F534 — Cotações que acompanham o pregão sem recarregar.** Dois sintomas da mesma falta. Com 200 ms de atraso na rede a 10×, a simulação do empréstimo não termina nunca: em 5 s de medida, o botão "Revisar e assinar" não acendeu uma vez. E nas prévias de empresa acontece o contrário: o número envelhece com a tela aberta.
+
+**Causa.** Estas consultas levam o dia da partida na chave, e cada pregão descarta a leitura e começa outra: `useLoanQuote` (leva também o `dataUpdatedAt` dos bancos), `usePayrollQuote`, `usePrepaymentPreview`, `useFixedIncomeRedemption`, `useTreasurySaleQuote` e `useCompanyPlanPreview`. Estas não têm aviso nenhum: `useDebentureSalePreview` e as de oferta, emissão, subscrição e recompra de empresa. `useStrategySignal` e `useStrategyView` também levam o dia e só leem quando a tela pede: conferir e tratar igual se travarem.
+
+**Conserto:** o molde das prévias de banco e de contrato futuro. A rota responde e registra o pedido; a cada pregão o servidor recalcula para quem ainda assina e entrega só a ele, com o pedido e a prévia ou o motivo da recusa (`refused`). A chave no front leva só o que o jogador digitou. As quatro de empresa seguem as irmãs de banco (`useBankOfferPreview`). O `useBanks` sai do `useLoanQuote`: a mudança num banco marca a cotação para recalcular no servidor.
+
+**Aceite:** a 10× com 200 ms de atraso, os botões de crédito, resgate, venda do Tesouro e da debênture e plano da empresa ficam clicáveis em pelo menos 85% do tempo (a boleta de ação, já consertada, fica em 88%).
+
+<a id="f535"></a>
+**F535 — Preço combinado da opção parado na escolha.** Serve N43. Na aba de opções a 10×, o botão de enviar fica clicável em 40% do tempo, e em 16% com 200 ms de atraso na rede.
+
+**Causa.** Quem não escolhe um preço combinado recebe o mais próximo do padrão (5% de distância), e `resolveOptionChoice` refaz essa conta a cada pregão. Quando o preço da ação anda, a ordem na tela vira outra sozinha, e a conferência recomeça. Mesmo com a escolha feita à mão, a tabela acompanha o preço da ação: o preço escolhido pode sair dela, e a tela troca para o vizinho.
+
+**Conserto:**
+- O padrão é resolvido uma vez, quando a aba abre ou o jogador troca de objetivo ou de prazo, e entra no rascunho como escolha.
+- O pedido da tabela leva o preço combinado que está na tela, e o servidor o mantém na lista enquanto a aba está aberta, mesmo fora das distâncias do dia. A conferência da ordem (`derivatives/desk.py`), que hoje só aceita os preços do dia, passa a aceitar também esse.
+- O prazo que vence com a aba aberta passa para o seguinte, com o preço mantido.
+
+**Aceite:** a 10× com 200 ms de atraso, o botão fica clicável em pelo menos 85% do tempo, e o preço combinado na tela só muda por ação do jogador.
+
+<a id="f536"></a>
+**F536 — Alíquota do imposto lida do servidor.** A tela escreve à mão alíquotas que o governo da partida pode mudar. O valor em reais vem certo do servidor; o percentual e o texto ao lado, não. No day trade o servidor cobra 20% e a boleta diz 15%.
+
+**Onde está escrito à mão:** `shared/lib/income-tax.ts` (`INCOME_TAX_RATE`, usado em `order-tax-estimate.tsx`, com "R$ 20 mil" fixo na dica), a tabela de regras de `income-tax-card.tsx`, o "22,5% →" de `offer-row.tsx` e `debenture-offers-card.tsx`, e os textos de `offer-metrics.ts`, `achievements/lib/terms.ts` e `statistics/lib/metrics.ts`.
+
+**Conserto:** a prévia da ordem (`OrderPreviewDTO`) ganha a alíquota que usou, e a oferta de renda fixa e de debênture, a alíquota inicial (a do vencimento já vem). A carteira já traz os limites de isenção. A tela mostra o que recebe, `INCOME_TAX_RATE` sai, e os textos de conquista e de estatística dizem a regra sem o número.
+
+**Como conferir:** teste do servidor para day trade, operação comum e alíquota mudada por medida do governo, e uma partida com a medida aprovada mostrando o percentual novo na boleta, na oferta e na carteira.
+
+<a id="f537"></a>
+**F537 — Carteira montada só para a tela que a mostra.** O `NewsPresenterProvider`, montado em toda página, assina a carteira inteira só para saber quais ativos o jogador tem. O servidor só monta a carteira de quem a assina, então essa assinatura faz ele montá-la para todos os jogadores, a cada pregão, em qualquer página.
+
+**Conserto:** o provider passa a ler uma lista leve com os códigos em carteira, que só muda quando o jogador compra ou vende, com rota e aviso próprios.
+
+**Como medir:** perfil da partida com 4 jogadores fora da tela da Carteira, a 100×, comparando o tempo por pregão e as chamadas a `get_portfolio` antes e depois. A medida de hoje sai no começo do card.
+
+**Aceite:** nenhuma chamada a `get_portfolio` no pregão quando ninguém está com uma tela que mostra a carteira.
+
+<a id="f538"></a>
+**F538 — Números de regra no texto vindos da regra.** Se uma regra mudar no backend, o texto da tela continua com o número velho, sem erro nenhum.
+
+- **Votos do impeachment:** 51, 68 e 101 escritos em oito telas do governo e em `government-metrics.ts`. `SEAT_TOTAL` e `IMPEACHMENT_VOTES` já existem no front, e os textos passam a usá-los.
+- **Prazo de 5 pregões** das ofertas e assembleias, em cerca de 15 textos de gestora, banco e empresa: vem de `offer_sessions`, que `shares.rules` já traz; as telas de gestora passam a receber o mesmo campo.
+- **Efeito do comício** (4× e 6×) em `campaign.ts`: vem do servidor, junto do painel da campanha.
+- **63 pregões** da nota, em três telas de estatísticas: vem de `min_score_days`.
+
+O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como conferir:** mudar cada número no backend de teste e ver o texto acompanhar.
+
+<a id="f539"></a>
+**F539 — Peças comuns das boletas de ação, opção e futuro.** `order-ticket.tsx`, `option-ticket.tsx` e `future-ticket.tsx` repetem três peças: a cor do botão conforme a conta e o lado, os avisos da conferência ("Conferindo a ordem…", "Atualize a prévia antes de enviar.", "Não deu para conferir a ordem") e a leitura da conta ativa.
+
+**O que muda por dentro:** um hook `useTicketAccount` com a conta, a trava e a cor do botão, e um componente com o estado da prévia. Os corpos das três boletas seguem separados: cada uma pede dados diferentes.
+
+**O que não muda por fora:** nenhum texto, cor ou ordem dos campos. **Como conferir:** os testes das três boletas passam sem mudar o que esperam, e a tela de cada uma, na conta pessoal e na de gestora, fica igual à de antes.
+
+<a id="f540"></a>
+**F540 — Campo de valor único na renda fixa, no Tesouro e na debênture.** O bloco "Quanto investir" (campo grande, atalhos de valor e mensagem de erro) já é igual na tela e está escrito três vezes: `investment-ticket.tsx`, `treasury/buy-dialog.tsx` e `debenture-buy-dialog.tsx`. As vendas e resgates repetem o mesmo.
+
+**O que muda por dentro:** um componente `AmountField` em `shared/components`, usado nas seis boletas, e uma moldura comum para os dois diálogos de compra, do Tesouro e da debênture, que só diferem no texto do meio. `displayGain`, `timeToMaturity` e `StockGradeSection` sobem para `shared`, o que desfaz a importação em círculo entre renda fixa, Tesouro e debênture.
+
+**O que não muda por fora:** a renda fixa segue como página e as outras duas como diálogo, cada uma com as suas informações. **Como conferir:** as seis boletas lado a lado com as de antes, na conta pessoal e na de gestora.
+
+<a id="f541"></a>
+**F541 — Edição do bot num lugar só.** O diálogo do bot no lobby (`shared/components/bot-dialog.tsx`) e o editor de participante do backtest (`participant-editor.tsx`) são o mesmo formulário com outro caminho dos campos. `backtest/lib/form.ts` repete regras de `shared/lib/bot-form.ts`, e os grupos de estratégia aparecem de novo em `strategies-tab.tsx` e `strategy-list.tsx`.
+
+**O que muda por dentro:** um hook `useBotDraft` com a troca de estratégia e a volta aos valores padrão, o botão de restaurar dentro do `StrategyParamsForm`, e os grupos em `shared/lib/strategy-groups.ts`.
+
+**O que não muda por fora:** as duas telas ficam como estão. **Como conferir:** criar, editar e restaurar um bot no lobby e no backtest, e os testes dos dois formulários.
+
+<a id="f542"></a>
+**F542 — Ações de banco e de empresa na mesma base.** Condicionado por D31. As telas de abrir o capital, emitir, recomprar e votar existem duas vezes: `banks/components/shares` e `companies/components/shares`, com as contas em `bank-share*.ts` e `company-share*.ts`, cerca de 1.960 linhas somadas. `premiumMath` e `holderRole` são idênticos, e `conveneBlockReason` só troca uma palavra. É o lado da tela do card "Gestora, banco e empresa sem código repetido".
+
+**O que muda por dentro:** as peças vão para `features/ventures`, com as palavras de cada tipo como parâmetro. O que é só do banco (o índice de Basileia e o texto do aporte) entra como peça passada pela página dele. `useContributeToCompany` passa a renovar também a renda variável, como o do banco.
+
+**O que não muda por fora:** nenhum texto ou ordem das telas. **Como conferir:** os testes das contas, juntos num arquivo que roda para os dois tipos, e as telas de banco e empresa antes e depois de abrir o capital.
+
 ---
 
 ## 🔍 Em avaliação
@@ -420,6 +541,10 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F519** | Docs | Debêntures na documentação | N41 | D29, D32 | M33 · 5.5 |
 | **F520** | Correção | Fim da partida gravado inteiro ou não gravado | — | — | M33 · 5.5 |
 | **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 |
+| **F530** | Correção | Botões e telas que respondem com a partida rápida | N15 | — | M33 · 5.5 |
+| **F531** | Correção | Consertos pequenos da varredura do frontend | — | — | M33 · 5.5 |
+| **F532** | Performance | Barra lateral sem a carteira inteira | — | — | M33 · 5.5 |
+| **F533** | Manutenção | Manutenções pequenas da varredura do frontend | — | — | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -831,6 +956,44 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 3. **Tela Vida lida no meio do pregão.** `get_life_status` ganha `@synchronized`, como as outras leituras da partida.
 4. **Fundar gestora em várias gravações.** `FundBook.found` passa a usar uma `unit_of_work()`, como já fazem o banco e a empresa: a falha no meio não deixa o ticker ocupado.
 5. **Erro ao iniciar sem explicação.** O `main.py` só trata dois tipos de erro na subida. Qualquer outro passa a ir para o log com a mensagem no terminal, e o executável espera o Enter antes de fechar a janela.
+
+<a id="f530"></a>
+**F530 — Botões e telas que respondem com a partida rápida.** Com a partida a 10×, ou com a rede de um convidado mais lenta que um pregão, o botão da ordem ficava em "Conferindo a ordem…" e algumas telas nunca terminavam de carregar. A causa comum é uma espera que recomeça a cada pregão.
+
+**O que foi feito:**
+- **Espera da digitação:** `useSettledValue` compara o pedido pelo conteúdo, e todas as telas o usam. O lint recusa o `useDebounce` direto.
+- **Primeira leitura:** `applyRealtimeDelta` guarda numa fila os avisos que chegam durante a leitura e os aplica sobre a resposta, sem cancelá-la.
+- **Reprodução do mapa:** o segundo de cada ponto segue contando enquanto os pregões passam.
+- **Regra escrita** em `docs/docs/desenvolvimento/convencoes-frontend.md`, seção "A tela responde com a partida rápida".
+
+**Medido** no app, em 5 a 6 s por linha, com o botão conferido a cada 50 ms (o tempo em que dá para clicar):
+
+| Tela | Situação | Antes | Depois |
+|---|---|---|---|
+| Boleta de ação | 10×, rede local | 51% | 91% |
+| Boleta de ação | 10×, 200 ms de atraso | 18% | 88% |
+| Abrir uma ação | 10×, 200 ms de atraso | 0% | 89% |
+
+**O que sobra** está nos cards das cotações de crédito, resgate e empresa e do preço combinado das opções.
+
+<a id="f531"></a>
+**F531 — Consertos pequenos da varredura do frontend.** Lote de defeitos achados na varredura de dívida técnica do frontend:
+
+- **Ponto do menu:** 15 dos 25 tipos de pendência apareciam na lista e não acendiam item nenhum do menu. O ponto passa a sair do destino do botão da pendência (`menuDotSeverity`), então toda pendência acende o item da página aonde ela leva, inclusive as da conta de uma gestora.
+- **Título do mapa:** ao voltar no tempo, o título mostra a data do momento escolhido.
+- **Participação estatal:** quando a leitura falha, o campo oferece tentar de novo no lugar de dizer "Sem participação estatal".
+- **Partido no lobby:** quando o fundador sai da sala, a escolha do jogador cai junto e deixa de ser reenviada.
+
+<a id="f532"></a>
+**F532 — Barra lateral sem a carteira inteira.** A barra lateral, montada em toda página, assinava a carteira inteira só para acender o ponto do Crédito. O ponto passou a sair das pendências, e o campo `credit_alert` saiu da API.
+
+**Medido** em 10 s a 10×, com uma ação em carteira, no servidor de desenvolvimento do front: de 90 renders e 1.193 ms de trabalho do navegador para 1 render e 17 ms.
+
+<a id="f533"></a>
+**F533 — Manutenções pequenas da varredura do frontend.** Duas regras que viviam em mais de um lugar:
+
+- **Envio da ordem:** `canSubmit` e `blockedReason` (`order-ticket-reading.ts`) repetiam a mesma lista de cerca de 13 condições. O botão agora acende quando não há motivo de bloqueio, e a lista é uma só.
+- **Recriação do gráfico:** a chave que decide quando o gráfico nasce de novo é calculada uma vez, em `stock-chart/index.tsx`, e os três efeitos de `useStockChartInstance` a recebem.
 
 ---
 
