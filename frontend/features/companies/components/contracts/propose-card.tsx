@@ -28,8 +28,6 @@ type ProposeCardProps = {
   range: CompanyContracts;
   /** A ponta da empresa nos contratos */
   side: ContractRole;
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
 };
 
 /** O que a proposta faz por mês, perto do fornecedor do computador e do preço de mercado. */
@@ -100,12 +98,12 @@ export function ProposalComparison({
 }
 
 /** A proposta a outra empresa da sala: a empresa, o preço dentro da faixa e a quantidade, com a comparação. */
-export function ProposeCard({ panel, range, side: role, lockReason }: ProposeCardProps) {
+export function ProposeCard({ panel, range, side: role }: ProposeCardProps) {
   const fresh: ProposalFields = { partnerId: null, price: moneyToField(range.market_price), units: "" };
   const [fields, setFields] = useState<ProposalFields>(fresh);
   const propose = useProposeSupplyContract(panel.company_id);
   const update = (patch: Partial<ProposalFields>) => setFields({ ...fields, ...patch });
-  const block = lockReason ?? proposalBlock(fields, range);
+  const block = proposalBlock(fields, range);
   const request = proposalRequestOf(fields, range);
   // O motivo do preço aparece no campo também: é o erro que o dono mais precisa ver
   const priceReason = block?.startsWith("O preço") ? block : null;
@@ -137,7 +135,6 @@ export function ProposeCard({ panel, range, side: role, lockReason }: ProposeCar
                 value={fields.partnerId === null ? null : String(fields.partnerId)}
                 onChange={(value) => update({ partnerId: Number(value) })}
                 placeholder="Escolha a empresa"
-                disabled={lockReason !== null}
               />
             </Field>
 
@@ -150,7 +147,6 @@ export function ProposeCard({ panel, range, side: role, lockReason }: ProposeCar
                   inputMode="decimal"
                   placeholder="R$ 0,00"
                   value={fields.price}
-                  disabled={lockReason !== null}
                   onChange={(event) => update({ price: formatMoney(event.target.value) })}
                 />
                 <FieldDescription>
@@ -166,7 +162,6 @@ export function ProposeCard({ panel, range, side: role, lockReason }: ProposeCar
                   inputMode="numeric"
                   placeholder="0"
                   value={fields.units}
-                  disabled={lockReason !== null}
                   onChange={(event) => update({ units: formatPositiveInteger(event.target.value) })}
                 />
                 <FieldDescription>

@@ -25,7 +25,7 @@ const render = (data: CompanyPanel, tab: string) =>
     renderToStaticMarkup(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={[`/companies/3?tab=${tab}`]}>
-          <CompanyDetailsContent panel={data} playerId={OWNER_ID} blockedUntil={null} />
+          <CompanyDetailsContent panel={data} playerId={OWNER_ID} />
         </MemoryRouter>
       </QueryClientProvider>,
     ),
@@ -75,20 +75,6 @@ describe("painel da empresa do dono", () => {
 
     expect(html).toContain("O caixa paga 2,0 meses no ritmo de agora.");
     expect(html).toContain("1 fábrica vai ficar parada.");
-  });
-});
-
-describe("empresa quebrada", () => {
-  const broken = { ...panel, broken_on: "2015-06-30" };
-
-  it("diz quando quebrou e desliga as decisões", () => {
-    const overview = render(broken, "overview");
-    const operation = render(broken, "operation");
-
-    expect(overview).toContain("A empresa quebrou em 30/06/2015.");
-    expect(buttonTag(overview, "Aportar dinheiro")).toContain("disabled");
-    expect(buttonTag(operation, "Salvar plano")).toContain("disabled");
-    expect(buttonTag(operation, "Abrir uma fábrica")).toContain("disabled");
   });
 });
 
@@ -177,14 +163,6 @@ describe("aba Contratos", () => {
     expect(html).toContain("R$ 43,20 por unidade");
     expect(html).toContain("Nenhum contrato em vigor");
     expect(html).not.toContain("Enviar a proposta");
-  });
-
-  it("a empresa quebrada não responde, não propõe e não rompe", () => {
-    const html = renderContracts({ ...panel, broken_on: "2015-06-30" });
-
-    expect(buttonTag(html, "Aceitar")).toContain("disabled");
-    expect(buttonTag(html, "Romper")).toContain("disabled");
-    expect(buttonTag(html, "Enviar a proposta")).toContain("disabled");
   });
 
   it("a exportadora não tem a aba", () => {

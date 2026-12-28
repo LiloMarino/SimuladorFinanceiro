@@ -7,12 +7,10 @@ import { PlanCard } from "../plan-card";
 
 type OperationTabProps = {
   panel: CompanyPanel;
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
 };
 
 /** O que o dono decide: o plano do mês seguinte e as fábricas. */
-export function OperationTab({ panel, lockReason }: OperationTabProps) {
+export function OperationTab({ panel }: OperationTabProps) {
   const next = panel.next_plan;
 
   return (
@@ -29,8 +27,8 @@ export function OperationTab({ panel, lockReason }: OperationTabProps) {
         </Alert>
       )}
 
-      <PlanCard panel={panel} lockReason={lockReason} />
-      <FactoriesCard panel={panel} lockReason={lockReason} />
+      <PlanCard panel={panel} />
+      <FactoriesCard panel={panel} />
     </div>
   );
 }

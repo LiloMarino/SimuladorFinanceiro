@@ -1,8 +1,6 @@
-import { TriangleAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricLabel } from "@/shared/components/metric-hint";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card } from "@/shared/components/ui/card";
 import usePageLabel from "@/shared/hooks/usePageLabel";
@@ -10,8 +8,6 @@ import { displayIsoDate } from "@/shared/lib/utils/display";
 import type { CompanySectorInfo, CompanySummary } from "@/types";
 import { SECTORS } from "../lib/company-labels";
 import { MARKET_SHARE } from "../lib/company-metrics";
-import { useCompanyClaims } from "../hooks/queries/useCompanyClaims";
-import { CreditorClaims } from "./company-broken-card";
 import { SectorCard } from "./sector-card";
 import { SharesTab } from "./tabs/shares-tab";
 
@@ -27,9 +23,6 @@ type CompanyVisitorProps = {
 /** A empresa de outro jogador: o que a sala vê dela, sem as decisões do dono. */
 export function CompanyVisitor({ company, sector, playerId }: CompanyVisitorProps) {
   usePageLabel(company.name);
-  const broken = company.broken_on !== null;
-  // Quem tinha debêntures dela vê o que a liquidação paga
-  const { data: claims } = useCompanyClaims(company.company_id, { enabled: broken });
 
   return (
     <div className="grid gap-5">
@@ -45,25 +38,12 @@ export function CompanyVisitor({ company, sector, playerId }: CompanyVisitorProp
         </p>
       </header>
 
-      {broken && company.broken_on && (
-        <Alert variant="destructive">
-          <TriangleAlert />
-          <AlertDescription>
-            <p>
-              <b className="font-semibold">A empresa quebrou em {displayIsoDate(company.broken_on)}.</b> Ela saiu do
-              mercado do setor, e o que ela tinha foi vendido para pagar os credores.
-            </p>
-            {claims && <CreditorClaims claims={claims} />}
-          </AlertDescription>
-        </Alert>
-      )}
-
       <Card size="flush">
         <div className="grid grid-cols-2 xl:grid-cols-4">
           <Kpi
             className={CELL}
             label={<MetricLabel metric={MARKET_SHARE} />}
-            value={broken ? "—" : MARKET_SHARE.format(company.market_share)}
+            value={MARKET_SHARE.format(company.market_share)}
             note={`do que o setor ${SECTORS[company.sector].label.toLowerCase()} vendeu no último mês`}
           />
           <Kpi

@@ -22,8 +22,6 @@ import { closingOutcome, openFactoryBlock } from "../lib/company-plan";
 
 type FactoriesCardProps = {
   panel: CompanyPanel;
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
 };
 
 type CloseDialogProps = {
@@ -72,10 +70,10 @@ function CloseFactoryDialog({ panel, factory, onClose }: CloseDialogProps) {
 }
 
 /** As fábricas: quando cada uma fica pronta, o que vale no balanço, abrir e fechar. */
-export function FactoriesCard({ panel, lockReason }: FactoriesCardProps) {
+export function FactoriesCard({ panel }: FactoriesCardProps) {
   const [closing, setClosing] = useState<CompanyFactory | null>(null);
   const open = useOpenCompanyFactory(panel.company_id);
-  const block = lockReason ?? openFactoryBlock(panel);
+  const block = openFactoryBlock(panel);
   const { sector_info: sector } = panel;
 
   return (
@@ -118,12 +116,7 @@ export function FactoriesCard({ panel, lockReason }: FactoriesCardProps) {
                   </TableCell>
                   <TableCell numeric>{displayMoney(factory.book_value)}</TableCell>
                   <TableCell numeric>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={lockReason !== null}
-                      onClick={() => setClosing(factory)}
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => setClosing(factory)}>
                       Fechar
                     </Button>
                   </TableCell>

@@ -21,6 +21,7 @@ from backend.core.dto.company import (
     COMPANY_TICKER_PATTERN,
     CompanyDTO,
     CompanyFactoryRecordDTO,
+    CompanyLiquidationDTO,
     CompanyMarketDTO,
     CompanyMonthRecordDTO,
     CompanyPlanDTO,
@@ -409,6 +410,13 @@ class CompanyBook:
             *(company.terms for company in self.market.ventures.values()),
             *self.broken,
         ]
+
+    def terms_of(self, company_id: int) -> CompanyDTO:
+        """A empresa de `company_id`, em atividade ou quebrada."""
+        terms = next((t for t in self.everyone if t.id == company_id), None)
+        if terms is None:
+            raise NotFoundError("Empresa não encontrada")
+        return terms
 
     def runs_a_company(self, player_id: int) -> bool:
         return any(
@@ -1157,7 +1165,8 @@ class CompanyBook:
         ticker = company.ticker
         self._engine.matching_engine.cancel_ticker(ticker)
         self._engine.matching_engine.cancel_all(client_id)
-        state, proceeds = liquidate(self.state(company))
+        opening = self.state(company)
+        state, proceeds = liquidate(opening)
         self._move(
             client_id, proceeds.factories, CashflowEventType.COMPANY_FACTORY_CLOSED
         )
@@ -1177,6 +1186,15 @@ class CompanyBook:
         )
         owed, paid_debt = self.debt.default(company, state.cash)
         self._move(client_id, -paid_debt, CashflowEventType.COMPANY_DEBT_PAID)
+        self._set_state(
+            company,
+            liquidation=CompanyLiquidationDTO(
+                cash=opening.cash,
+                proceeds=proceeds.factories + proceeds.stock,
+                owed=owed,
+                paid=paid_debt,
+            ),
+        )
         self.market.publish_balances(company)
 
         left = state.cash - owed

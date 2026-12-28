@@ -25,8 +25,6 @@ type OwnerCapture = {
   spread: string | null;
   /** Leva à aba Dívida */
   onDebt: () => void;
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
 };
 
 type SharesContentProps = { shares: CompanyShares; playerId: number; capture: OwnerCapture | undefined };
@@ -52,10 +50,7 @@ function SharesContent({ shares, playerId, capture }: SharesContentProps) {
           onShares={() => setDialog(shares.listed_on === null ? "offer" : "issuance")}
           sharesLabel={shares.listed_on === null ? "Abrir o capital" : "Emitir ações"}
           debtBlock={null}
-          sharesBlock={
-            capture.lockReason ??
-            (offering ? "A oferta pública está aberta" : issuing ? "Já há uma emissão aberta" : null)
-          }
+          sharesBlock={offering ? "A oferta pública está aberta" : issuing ? "Já há uma emissão aberta" : null}
         />
       )}
 
@@ -84,11 +79,7 @@ function SharesContent({ shares, playerId, capture }: SharesContentProps) {
 
       {/* O que cada um faz e quem são os acionistas */}
       <div className="grid items-start gap-5 xl:grid-cols-2">
-        {owner ? (
-          <OwnerActions shares={shares} onOpen={setDialog} lockReason={capture?.lockReason ?? undefined} />
-        ) : (
-          <InvestorActions shares={shares} />
-        )}
+        {owner ? <OwnerActions shares={shares} onOpen={setDialog} /> : <InvestorActions shares={shares} />}
         <ShareHoldersCard shares={shares} />
       </div>
 

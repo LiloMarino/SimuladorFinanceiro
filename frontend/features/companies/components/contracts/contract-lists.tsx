@@ -1,5 +1,4 @@
 import { FileSignature } from "lucide-react";
-import { DisabledHint } from "@/shared/components/disabled-hint";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -15,8 +14,6 @@ import { counterpartOf, marketEdge } from "../../lib/company-contracts";
 type ListProps = {
   companyId: number;
   contracts: SupplyContract[];
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
 };
 
 /** A outra empresa, com o dono e a ponta que ela faz no contrato. */
@@ -61,7 +58,6 @@ const monthsLabel = (months: number) => `${months} ${months === 1 ? "mês" : "me
 export function ActiveContractsCard({
   companyId,
   contracts,
-  lockReason,
   onBreak,
 }: ListProps & { onBreak: (contract: SupplyContract) => void }) {
   return (
@@ -109,12 +105,7 @@ export function ActiveContractsCard({
                   <EdgeCell contract={contract} companyId={companyId} />
                   <TableCell>
                     <div className="flex justify-end">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={lockReason !== null}
-                        onClick={() => onBreak(contract)}
-                      >
+                      <Button variant="ghost" size="sm" onClick={() => onBreak(contract)}>
                         Romper
                       </Button>
                     </div>
@@ -130,47 +121,27 @@ export function ActiveContractsCard({
 }
 
 /** Aceitar e recusar a proposta recebida, cada uma com o seu botão girando. */
-function AnswerButtons({
-  companyId,
-  contract,
-  lockReason,
-}: Omit<ListProps, "contracts"> & { contract: SupplyContract }) {
+function AnswerButtons({ companyId, contract }: Omit<ListProps, "contracts"> & { contract: SupplyContract }) {
   const accept = useSupplyContractAction(companyId, "accept");
   const refuse = useSupplyContractAction(companyId, "refuse");
   const busy = accept.isPending || refuse.isPending;
 
   return (
     <div className="flex justify-end gap-1.5">
-      <Button
-        variant="ghost"
-        size="sm"
-        disabled={lockReason !== null || busy}
-        onClick={() => refuse.mutate(contract.contract_id)}
-      >
+      <Button variant="ghost" size="sm" disabled={busy} onClick={() => refuse.mutate(contract.contract_id)}>
         {refuse.isPending && <Spinner />}
         Recusar
       </Button>
-      <DisabledHint reason={lockReason}>
-        <Button
-          variant="company"
-          size="sm"
-          disabled={lockReason !== null || busy}
-          onClick={() => accept.mutate(contract.contract_id)}
-        >
-          {accept.isPending && <Spinner />}
-          Aceitar
-        </Button>
-      </DisabledHint>
+      <Button variant="company" size="sm" disabled={busy} onClick={() => accept.mutate(contract.contract_id)}>
+        {accept.isPending && <Spinner />}
+        Aceitar
+      </Button>
     </div>
   );
 }
 
 /** A proposta enviada espera a outra ponta, e quem propôs pode retirá-la. */
-function WithdrawButton({
-  companyId,
-  contract,
-  lockReason,
-}: Omit<ListProps, "contracts"> & { contract: SupplyContract }) {
+function WithdrawButton({ companyId, contract }: Omit<ListProps, "contracts"> & { contract: SupplyContract }) {
   const withdraw = useSupplyContractAction(companyId, "refuse");
 
   return (
@@ -181,7 +152,7 @@ function WithdrawButton({
       <Button
         variant="ghost"
         size="sm"
-        disabled={lockReason !== null || withdraw.isPending}
+        disabled={withdraw.isPending}
         onClick={() => withdraw.mutate(contract.contract_id)}
       >
         {withdraw.isPending && <Spinner />}
@@ -197,7 +168,7 @@ type ProposalsCardProps = Omit<ListProps, "contracts"> & {
 };
 
 /** As propostas: as recebidas primeiro, com aceitar e recusar, e depois as enviadas, à espera da outra ponta. */
-export function ProposalsCard({ companyId, received, sent, lockReason }: ProposalsCardProps) {
+export function ProposalsCard({ companyId, received, sent }: ProposalsCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -231,9 +202,9 @@ export function ProposalsCard({ companyId, received, sent, lockReason }: Proposa
                 <EdgeCell contract={contract} companyId={companyId} />
                 <TableCell>
                   {contract.proposed_by_me ? (
-                    <WithdrawButton companyId={companyId} contract={contract} lockReason={lockReason} />
+                    <WithdrawButton companyId={companyId} contract={contract} />
                   ) : (
-                    <AnswerButtons companyId={companyId} contract={contract} lockReason={lockReason} />
+                    <AnswerButtons companyId={companyId} contract={contract} />
                   )}
                 </TableCell>
               </TableRow>
@@ -252,7 +223,7 @@ const CLOSED: Partial<Record<SupplyContractStatus, string>> = {
 };
 
 /** Os contratos que acabaram: recusados, rompidos e cumpridos até o fim. */
-export function ClosedContractsCard({ companyId, contracts }: Omit<ListProps, "lockReason">) {
+export function ClosedContractsCard({ companyId, contracts }: ListProps) {
   return (
     <Card>
       <CardHeader>

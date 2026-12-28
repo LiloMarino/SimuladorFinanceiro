@@ -3038,8 +3038,12 @@ class Simulation:
     def get_company_months(
         self, player: PlayerDTO, company_id: int
     ) -> CompanyHistoryDTO:
-        company = self._owned_company(player, company_id)
-        return company_views.history(repository.company.months(company.terms.id))
+        """Os meses fechados, que o dono segue lendo depois da quebra."""
+        self._ensure_not_eliminated(player)
+        terms = self._ensure_companies().terms_of(company_id)
+        if terms.manager_player_id != player.id:
+            raise ForbiddenError("Só o dono vê e opera esta empresa.")
+        return company_views.history(repository.company.months(terms.id))
 
     @synchronized
     def check_company_ticker(

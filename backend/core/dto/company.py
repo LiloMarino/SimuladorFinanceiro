@@ -111,6 +111,17 @@ class CompanyMonthDTO(BaseDTO):
     limit: CompanySalesLimit
 
 
+class CompanyLiquidationDTO(BaseDTO):
+    """O fim de uma empresa que quebrou: o que ela tinha, o que devia e o que pagou."""
+
+    # O caixa do dia da quebra, antes da venda
+    cash: Decimal
+    # Quanto a venda do estoque e das fábricas rendeu
+    proceeds: Decimal
+    owed: Decimal
+    paid: Decimal
+
+
 class CompanySummaryDTO(BaseDTO):
     """O que a sala vê de uma empresa."""
 
@@ -123,6 +134,8 @@ class CompanySummaryDTO(BaseDTO):
     # As ações estão na bolsa
     listed: bool
     broken_on: date | None
+    # Nula na empresa em atividade
+    liquidation: CompanyLiquidationDTO | None
     market_share: Decimal
     # A nota de risco; nula enquanto não há como dar nota
     grade: CreditGrade | None
@@ -217,6 +230,8 @@ class CompanyStateDTO(BaseDTO):
     burn: Decimal = Decimal(0)
     # A nota de crédito, refeita no fechamento do mês e em cada emissão
     grade: CreditGrade | None = None
+    # O acerto com os credores; nulo na empresa em atividade
+    liquidation: CompanyLiquidationDTO | None = None
 
 
 class CompanyDTO(VentureDTO):

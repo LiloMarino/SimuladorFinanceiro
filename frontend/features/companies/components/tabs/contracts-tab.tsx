@@ -11,12 +11,10 @@ import { NoPartnersCard, ProposeCard } from "../contracts/propose-card";
 
 type ContractsTabProps = {
   panel: CompanyPanel;
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
 };
 
 /** Os contratos de fornecimento da empresa: o que está em vigor, as propostas e a proposta nova. */
-export function ContractsTab({ panel, lockReason }: ContractsTabProps) {
+export function ContractsTab({ panel }: ContractsTabProps) {
   const { data, error, refetch } = useCompanyContracts(panel.company_id);
   const role = contractRole(panel.sector);
   if (role === null) return null;
@@ -37,13 +35,13 @@ export function ContractsTab({ panel, lockReason }: ContractsTabProps) {
     );
   }
 
-  return <ContractsContent panel={panel} data={data} side={role} lockReason={lockReason} />;
+  return <ContractsContent panel={panel} data={data} side={role} />;
 }
 
 type ContractsContentProps = ContractsTabProps & { data: CompanyContracts; side: ContractRole };
 
 /** A aba com os contratos já lidos, para a ponta que a empresa faz. */
-function ContractsContent({ panel, data, side: role, lockReason }: ContractsContentProps) {
+function ContractsContent({ panel, data, side: role }: ContractsContentProps) {
   const [breaking, setBreaking] = useState<SupplyContract | null>(null);
   const groups = groupContracts(data.contracts);
   const companyId = panel.company_id;
@@ -59,18 +57,11 @@ function ContractsContent({ panel, data, side: role, lockReason }: ContractsCont
 
       <div className="grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(22rem,26rem)]">
         <div className="grid gap-5">
-          {proposals && (
-            <ProposalsCard
-              companyId={companyId}
-              received={groups.received}
-              sent={groups.sent}
-              lockReason={lockReason}
-            />
-          )}
+          {proposals && <ProposalsCard companyId={companyId} received={groups.received} sent={groups.sent} />}
           <ActiveContractsCard
             companyId={companyId}
             contracts={groups.active}
-            lockReason={lockReason}
+
             onBreak={setBreaking}
           />
           {groups.closed.length > 0 && <ClosedContractsCard companyId={companyId} contracts={groups.closed} />}
@@ -79,7 +70,7 @@ function ContractsContent({ panel, data, side: role, lockReason }: ContractsCont
         {data.partners.length === 0 ? (
           <NoPartnersCard range={data} side={role} />
         ) : (
-          <ProposeCard panel={panel} range={data} side={role} lockReason={lockReason} />
+          <ProposeCard panel={panel} range={data} side={role} />
         )}
       </div>
 

@@ -77,7 +77,6 @@ export function closingOutcome(factory: CompanyFactory, wages: string) {
 
 /** Por que a empresa não abre uma fábrica agora; nulo quando abre. */
 export function openFactoryBlock(panel: CompanyPanel): string | null {
-  if (panel.broken_on !== null) return "A empresa quebrou.";
   if (Number(panel.balance.cash) < Number(panel.sector_info.factory_cost)) return "O caixa não paga a fábrica.";
   return null;
 }

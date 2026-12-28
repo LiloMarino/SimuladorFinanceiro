@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { DisabledHint } from "@/shared/components/disabled-hint";
 import { InfoHint } from "@/shared/components/info-hint";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricLabel } from "@/shared/components/metric-hint";
@@ -18,8 +17,6 @@ const CELL = "px-4 py-3.5 nth-[2n]:border-l xl:not-first:border-l";
 
 type OverviewTabProps = {
   panel: CompanyPanel;
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
 };
 
 /** Por que o lucro e o caixa do mês não são o mesmo número. */
@@ -44,7 +41,7 @@ function ProfitCashHint() {
   );
 }
 
-export function OverviewTab({ panel, lockReason }: OverviewTabProps) {
+export function OverviewTab({ panel }: OverviewTabProps) {
   const [contributing, setContributing] = useState(false);
   const month = panel.last_month;
   const profit = month === null ? null : Number(month.profit);
@@ -113,11 +110,9 @@ export function OverviewTab({ panel, lockReason }: OverviewTabProps) {
                 </p>
                 {gap && <p className="text-[13px] text-muted-foreground">{gap}</p>}
                 <div className="flex flex-wrap items-center gap-3">
-                  <DisabledHint reason={lockReason}>
-                    <Button variant="company" disabled={lockReason !== null} onClick={() => setContributing(true)}>
-                      Aportar dinheiro
-                    </Button>
-                  </DisabledHint>
+                  <Button variant="company" onClick={() => setContributing(true)}>
+                    Aportar dinheiro
+                  </Button>
                   {panel.months_of_cash !== null && (
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                       <MetricLabel metric={MONTHS_OF_CASH} />

@@ -32360,6 +32360,36 @@
         "title": "CompanyIssuancePreviewDTO",
         "description": "O que uma emissão da empresa faz, com a procura do público de fora."
       },
+      "CompanyLiquidationDTO": {
+        "properties": {
+          "cash": {
+            "type": "string",
+            "title": "Cash"
+          },
+          "proceeds": {
+            "type": "string",
+            "title": "Proceeds"
+          },
+          "owed": {
+            "type": "string",
+            "title": "Owed"
+          },
+          "paid": {
+            "type": "string",
+            "title": "Paid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cash",
+          "proceeds",
+          "owed",
+          "paid"
+        ],
+        "title": "CompanyLiquidationDTO",
+        "description": "O fim de uma empresa que quebrou: o que ela tinha, o que devia e o que pagou."
+      },
       "CompanyMonthDTO": {
         "properties": {
           "month": {
@@ -32572,6 +32602,16 @@
             ],
             "title": "Broken On"
           },
+          "liquidation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyLiquidationDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "market_share": {
             "type": "string",
             "title": "Market Share"
@@ -32653,6 +32693,7 @@
           "founded_on",
           "listed",
           "broken_on",
+          "liquidation",
           "market_share",
           "grade",
           "is_mine",
@@ -33406,6 +33447,16 @@
             ],
             "title": "Broken On"
           },
+          "liquidation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyLiquidationDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "market_share": {
             "type": "string",
             "title": "Market Share"
@@ -33436,6 +33487,7 @@
           "founded_on",
           "listed",
           "broken_on",
+          "liquidation",
           "market_share",
           "grade",
           "is_mine"

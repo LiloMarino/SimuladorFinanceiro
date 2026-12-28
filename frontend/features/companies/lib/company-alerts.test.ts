@@ -15,8 +15,7 @@ describe("avisos da empresa", () => {
     expect(companyAlerts(idle).map((alert) => alert.key)).toEqual(["idle"]);
   });
 
-  it("fica calado com fôlego e fábrica ocupada, e na empresa quebrada", () => {
+  it("fica calado com fôlego e fábrica ocupada", () => {
     expect(companyAlerts({ ...panel, months_of_cash: "6" })).toEqual([]);
-    expect(companyAlerts({ ...panel, months_of_cash: "1", broken_on: "2015-06-30" })).toEqual([]);
   });
 });

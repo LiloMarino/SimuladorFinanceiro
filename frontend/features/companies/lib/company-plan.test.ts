@@ -68,11 +68,10 @@ describe("abrir e fechar fábrica", () => {
     expect(closingOutcome(factory, "25000.00")).toEqual({ refund: 20000, severance: 0, net: 20000 });
   });
 
-  it("abre a fábrica só com caixa para ela e com a empresa de pé", () => {
+  it("abre a fábrica só com caixa para ela", () => {
     expect(openFactoryBlock(panel)).toBeNull();
     expect(openFactoryBlock({ ...panel, balance: { ...panel.balance, cash: "39999.99" } })).toBe(
       "O caixa não paga a fábrica.",
     );
-    expect(openFactoryBlock({ ...panel, broken_on: "2015-06-30" })).toBe("A empresa quebrou.");
   });
 });

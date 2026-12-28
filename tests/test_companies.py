@@ -21,6 +21,7 @@ from backend.core.dto.player import PlayerDTO
 from backend.core.enum import AchievementCode, CompanySector
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
+    ForbiddenError,
     NotFoundError,
     UnprocessableEntityError,
 )
@@ -520,6 +521,27 @@ def test_the_broken_company_is_sold_and_the_rest_goes_to_the_shareholders(
         found(sim, ana, ticker="OUTR3")
     [summary] = sim.get_companies(ana).companies
     assert summary.market_share == 0
+    # Sem dívida, a sala lê a venda e que não havia credor
+    settled = required(summary.liquidation)
+    assert settled.proceeds == proceeds
+    assert (settled.owed, settled.paid) == (0, 0)
+
+
+def test_the_owner_still_reads_the_months_of_the_broken_company(room: Room):
+    sim, ana, beto = room
+    company = found(sim, ana)
+    next_month(sim)
+    with sim.lock:
+        book(sim).break_companies([company], sim._current_date)
+        EventManager.flush()
+    company_id = company.terms.id
+
+    [month] = sim.get_company_months(ana, company_id).months
+    assert month.month < sim._current_date
+    with pytest.raises(ForbiddenError):
+        sim.get_company_months(beto, company_id)
+    with pytest.raises(NotFoundError):
+        sim.get_company_months(ana, company_id + 1)
 
 
 @pytest.mark.parametrize(

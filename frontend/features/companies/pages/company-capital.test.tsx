@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CompanyDebt, CompanyPanel, CompanyShares } from "@/types";
-import { CompanyVisitor } from "../components/company-visitor";
+import type { CompanyDebt, CompanyPanel, CompanyShares, CompanySummary, DebentureClaim } from "@/types";
+import { CompanyBroken } from "../components/company-broken";
 import { companyKeys } from "../hooks/company-keys";
 import { claim, debt, OWNER_ID, panel, room, shares } from "../lib/company.fixture";
 import { CompanyDetailsContent } from "./company-details";
@@ -18,13 +18,13 @@ afterEach(() => queryClient.clear());
 
 type Seed = { shares?: CompanyShares; debt?: CompanyDebt };
 
-const render = (data: CompanyPanel, tab: string, seed: Seed = {}, blockedUntil: string | null = null) => {
+const render = (data: CompanyPanel, tab: string, seed: Seed = {}) => {
   queryClient.setQueryData(companyKeys.shares(data.company_id), seed.shares ?? shares);
   queryClient.setQueryData(companyKeys.debt(data.company_id), seed.debt ?? debt);
   return renderToStaticMarkup(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[`/companies/3?tab=${tab}`]}>
-        <CompanyDetailsContent panel={data} playerId={OWNER_ID} blockedUntil={blockedUntil} />
+        <CompanyDetailsContent panel={data} playerId={OWNER_ID} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -80,61 +80,50 @@ describe("aba Dívida do dono", () => {
   });
 });
 
-describe("empresa quebrada vista pelo dono", () => {
-  const broken: CompanyPanel = { ...panel, broken_on: "2015-06-30", balance: { ...panel.balance, debt: "50000.00" } };
+describe("empresa quebrada", () => {
+  const liquidation = { cash: "17000.00", proceeds: "8000.00", owed: "50000.00", paid: "25000.00" };
+  const own = { ...room.companies[0]!, listed: true, broken_on: "2015-06-30", liquidation };
+  const other = { ...room.companies[1]!, broken_on: "2015-06-30", liquidation };
+  const renderBroken = (company: CompanySummary, claims: DebentureClaim[] = [], blockedUntil: string | null = null) => {
+    queryClient.setQueryData(companyKeys.claims(), { offers: [], holdings: [], claims });
+    return renderToStaticMarkup(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <CompanyBroken company={company} blockedUntil={blockedUntil} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+  };
 
-  it("conta o que aconteceu, o que fica com os credores e quando dá para fundar outra", () => {
-    const html = render(broken, "overview", {}, "2015-12-31");
+  it("conta ao dono o acerto com os credores, os meses dela e quando dá para fundar outra", () => {
+    const html = renderBroken(own, [], "2015-12-31");
 
     expect(html).toContain("A empresa quebrou em 30/06/2015.");
-    expect(html).toContain("R$\u00a050.000,00");
-    expect(html).toContain("Os credores recebem o que a venda do estoque e das fábricas render");
+    expect(html).toContain("Os credores receberam R$\u00a025.000,00 de R$\u00a050.000,00, 50% do que ela devia.");
+    expect(html).toContain("Meses fechados");
     expect(html).toContain("Você poderá fundar outra empresa depois de 31/12/2015.");
   });
 
   it("passado o bloqueio, leva a fundar outra", () => {
-    const html = render(broken, "overview", {}, null);
-
-    expect(html).toContain("Fundar outra empresa");
+    expect(renderBroken(own)).toContain("Fundar outra empresa");
   });
 
-  it("as decisões de dívida e de ações ficam travadas", () => {
-    expect(buttonTag(render(broken, "debt"), "Emitir debêntures</button>")).toContain("disabled");
-    expect(buttonTag(render(broken, "shares"), "Abrir o capital</button>")).toContain("disabled");
-  });
-});
+  it("sem dívida, o que sobra da venda é dos donos das ações", () => {
+    const html = renderBroken({ ...own, liquidation: { ...liquidation, owed: "0.00", paid: "0.00" } });
 
-describe("empresa quebrada vista por um credor", () => {
-  const other = { ...room.companies[1]!, listed: false, broken_on: "2015-06-30" };
-  const renderVisitor = () =>
-    renderToStaticMarkup(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter>
-          <CompanyVisitor company={other} sector={null} playerId={OWNER_ID} />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    );
-
-  it("mostra quanto a empresa devia a ele e até quando a liquidação paga", () => {
-    queryClient.setQueryData(companyKeys.claims(), { offers: [], holdings: [], claims: [claim] });
-    const html = renderVisitor();
-
-    expect(html).toContain("A empresa quebrou em 30/06/2015.");
-    expect(html).toContain("A empresa devia R$\u00a010.000,00 a você.");
-    expect(html).toContain("30/06/2016");
+    expect(html).toContain("não havia credor a pagar");
+    expect(html).toContain("R$\u00a025.000,00");
   });
 
-  it("depois do pagamento, mostra quanto recebeu", () => {
-    queryClient.setQueryData(companyKeys.claims(), {
-      offers: [],
-      holdings: [],
-      claims: [{ ...claim, paid: "4000.00" }],
-    });
-    expect(renderVisitor()).toContain("A liquidação pagou R$\u00a04.000,00, 40% do que ela devia.");
+  it("o credor vê quanto recebeu, sem os meses nem a fundação do dono", () => {
+    const html = renderBroken(other, [{ ...claim, paid: "4000.00" }]);
+
+    expect(html).toContain("A liquidação pagou R$\u00a04.000,00, 40% do que ela devia.");
+    expect(html).not.toContain("Meses fechados");
+    expect(html).not.toContain("Fundar outra empresa");
   });
 
   it("quem não tinha debênture vê só a quebra", () => {
-    queryClient.setQueryData(companyKeys.claims(), { offers: [], holdings: [], claims: [] });
-    expect(renderVisitor()).not.toContain("a você");
+    expect(renderBroken(other)).not.toContain("a você");
   });
 });

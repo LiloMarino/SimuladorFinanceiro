@@ -62,6 +62,7 @@ def summary(
         founded_on=terms.state.founded_on,
         listed=terms.listed_on is not None,
         broken_on=terms.broken_on,
+        liquidation=terms.state.liquidation,
         market_share=Decimal(0)
         if last is None or terms.broken_on is not None
         else last.market_share,

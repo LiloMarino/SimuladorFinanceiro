@@ -36,6 +36,7 @@ def company(
         founded_on=date(2015, 1, 2),
         listed=False,
         broken_on=date(2016, 1, 1) if broken else None,
+        liquidation=None,
         market_share=Decimal(share),
         grade=None,
         is_mine=mine,

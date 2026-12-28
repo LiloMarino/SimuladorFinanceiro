@@ -31,8 +31,6 @@ const PAYOUT_MARKS = [0, 25, 50, 75, 100].map((value) => ({ value, label: `${val
 
 type PlanCardProps = {
   panel: CompanyPanel;
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
 };
 
 /** O que o plano do formulário faria no mês de hoje, pela conta do servidor. */
@@ -63,7 +61,7 @@ function PlanPreview({ panel, fields }: { panel: CompanyPanel; fields: PlanField
 }
 
 /** As quatro alavancas do dono, com a prévia do servidor antes de salvar. */
-export function PlanCard({ panel, lockReason }: PlanCardProps) {
+export function PlanCard({ panel }: PlanCardProps) {
   const upcoming = upcomingPlan(panel);
   // Sem edição, o formulário segue o plano que chega do servidor; a edição fica até salvar
   const [edit, setEdit] = useState<PlanFields | null>(null);
@@ -73,8 +71,7 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
   const update = (patch: Partial<PlanFields>) => setEdit({ ...fields, ...patch });
   const warning = request === null ? null : productionWarning(panel, request.production);
   const changed = planChanged(fields, upcoming);
-  const reason =
-    lockReason ?? (request === null ? "Dê um preço ao produto." : !changed ? "Nada mudou no plano." : null);
+  const reason = request === null ? "Dê um preço ao produto." : !changed ? "Nada mudou no plano." : null;
 
   return (
     <Card>
@@ -93,7 +90,6 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
                   inputMode="decimal"
                   placeholder="R$ 0,00"
                   value={fields.price}
-                  disabled={lockReason !== null}
                   onChange={(event) => update({ price: formatMoney(event.target.value) })}
                 />
                 <FieldDescription>
@@ -109,7 +105,6 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
                   inputMode="numeric"
                   placeholder="0"
                   value={fields.production}
-                  disabled={lockReason !== null}
                   onChange={(event) => update({ production: formatPositiveInteger(event.target.value) })}
                 />
                 <FieldDescription>
@@ -125,7 +120,6 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
                   inputMode="decimal"
                   placeholder="R$ 0,00"
                   value={fields.qualityBudget}
-                  disabled={lockReason !== null}
                   onChange={(event) => update({ qualityBudget: formatMoney(event.target.value) })}
                 />
                 <FieldDescription>
@@ -144,7 +138,6 @@ export function PlanCard({ panel, lockReason }: PlanCardProps) {
                   max={100}
                   step={5}
                   marks={PAYOUT_MARKS}
-                  disabled={lockReason !== null}
                 />
                 <FieldDescription>O que sai para você no fim do mês; o resto fica no caixa.</FieldDescription>
               </Field>

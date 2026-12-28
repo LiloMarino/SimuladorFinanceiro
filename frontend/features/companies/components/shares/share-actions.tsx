@@ -55,16 +55,12 @@ export function InvestorActions({ shares }: { shares: CompanyShares }) {
 type OwnerActionsProps = {
   shares: CompanyShares;
   onOpen: (dialog: ShareDialog) => void;
-  /** Por que o dono não decide agora, além de governar o país */
-  lockReason?: string | undefined;
 };
 
 /** O que só o dono faz: abrir o capital, encerrar a oferta, emitir e recomprar. */
-export function OwnerActions({ shares, onOpen, lockReason }: OwnerActionsProps) {
+export function OwnerActions({ shares, onOpen }: OwnerActionsProps) {
   const closeOffer = useCloseCompanyOffer(shares.id);
-  const frozen =
-    lockReason ??
-    (shares.frozen_until ? `Você governa o país. ${frozenNotice(shares.frozen_until).detail}` : undefined);
+  const frozen = shares.frozen_until ? `Você governa o país. ${frozenNotice(shares.frozen_until).detail}` : undefined;
   const offering = offerOpen(shares);
   const issuing = shares.issuance !== null && shares.issuance.closed_on === null;
   const buying = shares.buyback?.state === "open";

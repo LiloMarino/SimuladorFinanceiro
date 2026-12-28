@@ -54,14 +54,12 @@ function MaturityCard({ maturity }: { maturity: CompanyDebtMaturity }) {
 type DebtContentProps = {
   panel: CompanyPanel;
   debt: CompanyDebt;
-  lockReason: string | null;
   onShares: () => void;
 };
 
-function DebtContent({ panel, debt, lockReason, onShares }: DebtContentProps) {
+function DebtContent({ panel, debt, onShares }: DebtContentProps) {
   const [issuing, setIssuing] = useState(false);
-  const block =
-    lockReason ?? (Number(debt.available) <= 0 ? "A empresa já deve o máximo que o mercado aceita hoje" : null);
+  const block = Number(debt.available) <= 0 ? "A empresa já deve o máximo que o mercado aceita hoje" : null;
 
   return (
     <div className="grid gap-5 pt-3">
@@ -155,14 +153,12 @@ function DebtContent({ panel, debt, lockReason, onShares }: DebtContentProps) {
 
 type DebtTabProps = {
   panel: CompanyPanel;
-  /** Por que o dono não decide agora; nulo quando decide */
-  lockReason: string | null;
   /** Leva à aba Ações */
   onShares: () => void;
 };
 
 /** A dívida da empresa: a nota, quanto deve, quanto ainda pode dever, as emissões e a escolha entre dívida e sócios. */
-export function DebtTab({ panel, lockReason, onShares }: DebtTabProps) {
+export function DebtTab({ panel, onShares }: DebtTabProps) {
   const { data: debt, error, refetch } = useCompanyDebt(panel.company_id);
 
   if (!debt) {
@@ -180,5 +176,5 @@ export function DebtTab({ panel, lockReason, onShares }: DebtTabProps) {
     );
   }
 
-  return <DebtContent panel={panel} debt={debt} lockReason={lockReason} onShares={onShares} />;
+  return <DebtContent panel={panel} debt={debt} onShares={onShares} />;
 }

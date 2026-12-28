@@ -10347,6 +10347,20 @@ export interface components {
             public_quotas: string;
         };
         /**
+         * CompanyLiquidationDTO
+         * @description O fim de uma empresa que quebrou: o que ela tinha, o que devia e o que pagou.
+         */
+        CompanyLiquidationDTO: {
+            /** Cash */
+            cash: string;
+            /** Proceeds */
+            proceeds: string;
+            /** Owed */
+            owed: string;
+            /** Paid */
+            paid: string;
+        };
+        /**
          * CompanyMonthDTO
          * @description O fechamento de um mês: produção, venda, custos e o lucro.
          */
@@ -10443,6 +10457,7 @@ export interface components {
             listed: boolean;
             /** Broken On */
             broken_on: string | null;
+            liquidation: components["schemas"]["CompanyLiquidationDTO"] | null;
             /** Market Share */
             market_share: string;
             grade: components["schemas"]["CreditGrade"] | null;
@@ -10709,6 +10724,7 @@ export interface components {
             listed: boolean;
             /** Broken On */
             broken_on: string | null;
+            liquidation: components["schemas"]["CompanyLiquidationDTO"] | null;
             /** Market Share */
             market_share: string;
             grade: components["schemas"]["CreditGrade"] | null;

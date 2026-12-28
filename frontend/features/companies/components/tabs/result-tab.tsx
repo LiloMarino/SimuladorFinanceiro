@@ -1,26 +1,9 @@
-import { CardState } from "@/shared/components/card-state";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { Skeleton } from "@/shared/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmptyRow,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/components/ui/table";
-import {
-  displayMoney,
-  displayMonthNameYear,
-  displayMonthSlashYear,
-  displayNumber,
-  displayResult,
-} from "@/shared/lib/utils/display";
+import { displayMoney, displayMonthNameYear, displayNumber, displayResult } from "@/shared/lib/utils/display";
 import type { CompanyMonth, CompanyPanel } from "@/types";
-import { useCompanyMonths } from "../../hooks/queries/useCompanyMonths";
+import { ClosedMonthsCard } from "../closed-months-card";
 import { SALES_LIMIT_SHORT } from "../../lib/company-labels";
 import { MARKET_SHARE } from "../../lib/company-metrics";
 import { monthLines, profitCashGap } from "../../lib/company-month";
@@ -77,8 +60,6 @@ function MonthUnits({ month }: { month: CompanyMonth }) {
 }
 
 export function ResultTab({ panel }: { panel: CompanyPanel }) {
-  const { data: history, error, refetch } = useCompanyMonths(panel.company_id);
-  const months = history ? [...history.months].reverse() : [];
   const last = panel.last_month;
 
   return (
@@ -99,61 +80,7 @@ export function ResultTab({ panel }: { panel: CompanyPanel }) {
         </div>
       )}
 
-      {/* Meses fechados */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Meses fechados</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!history ? (
-            <CardState
-              bare
-              label="Carregando os meses"
-              error={error}
-              onRetry={() => void refetch()}
-              errorTitle="Não deu para carregar os meses"
-            >
-              <Skeleton className="h-32" />
-            </CardState>
-          ) : (
-            <Table density="compact">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mês</TableHead>
-                  <TableHead numeric>Produzido</TableHead>
-                  <TableHead numeric>Vendido</TableHead>
-                  <TableHead numeric>Preço</TableHead>
-                  <TableHead numeric>Receita</TableHead>
-                  <TableHead numeric>Lucro</TableHead>
-                  <TableHead numeric>Caixa</TableHead>
-                  <TableHead numeric>Patrimônio</TableHead>
-                  <TableHead numeric>Fatia</TableHead>
-                  <TableHead>Segurou a venda</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {months.length === 0 && <TableEmptyRow colSpan={10}>Nenhum mês fechado ainda.</TableEmptyRow>}
-                {months.map((month) => (
-                  <TableRow key={month.month}>
-                    <TableCell>{displayMonthSlashYear(month.month)}</TableCell>
-                    <TableCell numeric>{displayNumber(month.produced, 0)}</TableCell>
-                    <TableCell numeric>{displayNumber(month.sold, 0)}</TableCell>
-                    <TableCell numeric>{displayMoney(month.price)}</TableCell>
-                    <TableCell numeric>{displayMoney(month.revenue)}</TableCell>
-                    <TableCell numeric tone={Number(month.profit) < 0 ? "destructive" : undefined}>
-                      {displayResult(month.profit)}
-                    </TableCell>
-                    <TableCell numeric>{displayResult(month.cash_change)}</TableCell>
-                    <TableCell numeric>{displayMoney(month.equity)}</TableCell>
-                    <TableCell numeric>{MARKET_SHARE.format(month.market_share)}</TableCell>
-                    <TableCell>{SALES_LIMIT_SHORT[month.limit]}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      <ClosedMonthsCard companyId={panel.company_id} />
     </div>
   );
 }

@@ -9,7 +9,6 @@ type CompanyAlert = { key: "cash" | "idle"; title: string; detail: string };
 
 /** Os avisos do painel: caixa curto e fábrica sem o que fazer. */
 export function companyAlerts(panel: CompanyPanel): CompanyAlert[] {
-  if (panel.broken_on !== null) return [];
   const alerts: CompanyAlert[] = [];
   const months = panel.months_of_cash === null ? null : Number(panel.months_of_cash);
   if (months !== null && months < LOW_CASH_MONTHS) {

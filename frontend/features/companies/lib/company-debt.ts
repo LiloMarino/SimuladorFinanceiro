@@ -1,6 +1,6 @@
 import type { MetricInfo } from "@/shared/lib/metric-info";
 import { displayIsoDate, displayMoney, displayPercent } from "@/shared/lib/utils/display";
-import type { CompanyDebt, CompanyDebtMaturity, CreditGrade, DebentureClaim } from "@/types";
+import type { CompanyDebt, CompanyDebtMaturity, CompanySummary, CreditGrade, DebentureClaim } from "@/types";
 
 /** Os prazos que a emissão oferece, em meses: de 2 a 5 anos. */
 export const DEBT_TERMS = [24, 36, 48, 60] as const;
@@ -31,6 +31,13 @@ export function maturityStory(maturity: CompanyDebtMaturity): string {
 const GRADE_ORDER: CreditGrade[] = ["AAA", "AA", "A", "BBB", "BB", "B", "CCC", "D"];
 export const gradeDrops = (before: CreditGrade, after: CreditGrade) =>
   GRADE_ORDER.indexOf(after) > GRADE_ORDER.indexOf(before);
+
+/** Quanto os credores receberam do que a empresa quebrada devia. */
+export function liquidationStory({ owed, paid }: NonNullable<CompanySummary["liquidation"]>): string {
+  if (Number(owed) <= 0) return "Ela não devia nada em debêntures: não havia credor a pagar.";
+  const share = displayPercent(Number(paid) / Number(owed), 0);
+  return `Os credores receberam ${displayMoney(paid)} de ${displayMoney(owed)}, ${share} do que ela devia.`;
+}
 
 /** O que o credor lê da sua parte num calote: quanto devia, quanto recebeu ou até quando espera. */
 export function claimStory(claim: DebentureClaim): string {

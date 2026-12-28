@@ -403,6 +403,10 @@ def test_who_holds_ten_thousand_of_a_hundred_thousand_gets_four(
     [claim] = sim.get_debentures(beto.client_id).claims
     assert (claim.owed, claim.paid) == (D(10_000), D(4000))
     assert claim.settles_on == sim._current_date
+    # A sala lê o acerto inteiro, e não só a parte de cada credor
+    settled = required(sim.get_companies(carla).companies[0].liquidation)
+    assert (settled.owed, settled.paid) == (D(100_000), D(40_000))
+    assert settled.cash + settled.proceeds == D(40_000)
     [(_, payload, to)] = [e for e in sent if e[0] == "debenture_default"]
     assert to == beto.client_id
     assert (D(payload["owed"]), D(payload["received"])) == (D(10_000), D(4000))
