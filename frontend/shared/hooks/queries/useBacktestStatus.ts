@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
+import { applyRealtime, applyRealtimeDelta } from "@/shared/lib/realtime/apply-realtime";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import type { BacktestStatus } from "@/types";
@@ -10,16 +11,16 @@ export function useBacktestStatus() {
   const queryClient = useQueryClient();
 
   useRealtime("backtest_started", (status) => {
-    queryClient.setQueryData(queryKeys.backtestStatus(), status);
+    void applyRealtime(queryClient, queryKeys.backtestStatus(), status);
   });
   useRealtime("backtest_progress", (event) => {
-    const current = queryClient.getQueryData<BacktestStatus>(queryKeys.backtestStatus());
     // Sem o início guardado (aba aberta no meio), a consulta traz o estado inteiro
-    if (!current?.progress) void queryClient.invalidateQueries({ queryKey: queryKeys.backtestStatus() });
-    else queryClient.setQueryData(queryKeys.backtestStatus(), applyProgress(current, event));
+    void applyRealtimeDelta<BacktestStatus>(queryClient, queryKeys.backtestStatus(), (current) =>
+      current.progress ? applyProgress(current, event) : null,
+    );
   });
   useRealtime("backtest_ended", () => {
-    queryClient.setQueryData(queryKeys.backtestStatus(), EMPTY_STATUS);
+    void applyRealtime(queryClient, queryKeys.backtestStatus(), EMPTY_STATUS);
     void queryClient.invalidateQueries({ queryKey: queryKeys.simulationList() });
   });
 

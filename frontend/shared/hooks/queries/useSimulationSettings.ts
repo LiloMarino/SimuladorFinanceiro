@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
+import { applyRealtimeDelta } from "@/shared/lib/realtime/apply-realtime";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import type { SimulationSettings } from "@/types";
@@ -14,26 +15,16 @@ export function useSimulationSettings({ enabled = true }: { enabled?: boolean } 
     enabled,
   });
 
-  useRealtime("simulation_settings_update", (simulation) => {
-    queryClient.setQueryData<SimulationSettings>(
-      queryKeys.simulationSettings(),
-      (prev) => prev && { ...prev, simulation },
-    );
-  });
-  // Qual preset vale e o que mudou nele chegam juntos de cada mudança de regras
-  useRealtime("preset_applied_update", ({ applied }) => {
-    queryClient.setQueryData<SimulationSettings>(
-      queryKeys.simulationSettings(),
-      (prev) => prev && { ...prev, applied_preset: applied },
-    );
-  });
+  const update = (changes: Partial<SimulationSettings>) =>
+    applyRealtimeDelta<SimulationSettings>(queryClient, queryKeys.simulationSettings(), (current) => ({
+      ...current,
+      ...changes,
+    }));
 
-  useRealtime("role_update", ({ role, permissions }) => {
-    queryClient.setQueryData<SimulationSettings>(
-      queryKeys.simulationSettings(),
-      (prev) => prev && { ...prev, role, permissions },
-    );
-  });
+  useRealtime("simulation_settings_update", (simulation) => void update({ simulation }));
+  // Qual preset vale e o que mudou nele chegam juntos de cada mudança de regras
+  useRealtime("preset_applied_update", ({ applied }) => void update({ applied_preset: applied }));
+  useRealtime("role_update", ({ role, permissions }) => void update({ role, permissions }));
 
   return query;
 }

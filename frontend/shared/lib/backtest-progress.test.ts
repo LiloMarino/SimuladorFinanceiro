@@ -25,4 +25,15 @@ describe("applyProgress", () => {
     const again = applyProgress(first, { progress, points: [point("2011-02-01")], failures: [] });
     expect(again.points).toHaveLength(1);
   });
+
+  it("a falha que a leitura já trouxe não aparece duas vezes", () => {
+    const failure = { nickname: "Robô", day: "2011-02-01", message: "erro" };
+    const first = applyProgress(EMPTY_STATUS, { progress, points: [], failures: [failure] });
+    const again = applyProgress(first, {
+      progress,
+      points: [],
+      failures: [failure, { ...failure, nickname: "Outro" }],
+    });
+    expect(again.failures.map((f) => f.nickname)).toEqual(["Robô", "Outro"]);
+  });
 });
