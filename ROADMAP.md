@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | Médio | Bom | ⏳ |
@@ -50,7 +49,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (65 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (66 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,6 +109,7 @@
 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | — | — | ✅ |
 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 | — | — | — | ✅ |
 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 | — | — | — | ✅ |
+| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 | — | — | — | ✅ |
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | — | — | 🚫 |
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | — | — | ✅ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | — | — | ✅ |
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 33/43 concluídos
+> **Progresso:** 34/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -165,7 +165,7 @@
 | 25 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | ✅ Concluído |
 | 26 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | ✅ Concluído |
 | 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ✅ Concluído |
-| 28 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ⏳ Pendente |
+| 28 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ✅ Concluído |
 | 29 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | ⏳ Pendente |
 | 30 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | ⏳ Pendente |
 | 31 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | — | ✅ Concluído |
@@ -215,7 +215,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 28º | 0 | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 30º | 0 | Médio | Médio | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 · 37º | 0 | Médio | Bom | ⏳ |
@@ -241,7 +240,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 | — | Médio | Baixo | Alto | Bom |
@@ -290,15 +288,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f524"></a>
-**F524 — Manutenções pequenas da varredura do backend.** Três ajustes que não mudam nada para o jogador:
-
-- **Dependências sem uso:** `matplotlib` e `pyyaml` saem do grupo dev e da exceção do deptry no `pyproject.toml`; nenhum arquivo do repositório as importa. No `SimuladorFinanceiro.spec`, sai a linha do `beautifulsoup4`, que não exclui nada (o módulo se chama `bs4`). A do `matplotlib` sai depois de conferir que nenhuma outra dependência o traz.
-- **Limpeza do jogador em cada dono:** `Simulation.clear_user_cache` apaga quatro dicionários internos de outros objetos (caixa, aportes, ações e renda fixa). Cada dono ganha o seu `forget(client_id)`, como o crédito e os derivativos já têm.
-- **Testes sem memória compartilhada:** a fixture `team_room` não isola `_client_user_cache`, `_parties`, `_saved_parties` e `_activities` do `UserManager`, e o que um teste grava ali vale para o seguinte. As quatro entram na fixture, e as gravações diretas dos testes passam pelo `monkeypatch`.
-
-**Como conferir:** `pnpm run check` inteiro, e o executável montado e aberto uma vez depois de mexer no `.spec`.
 
 <a id="f528"></a>
 **F528 — Ações do governo na estatal importada acompanham o desdobramento.** Serve N34. A quantidade de ações da estatal marcada na base é a atual, e a partida usa esse número em qualquer data. O preço e o provento de cada dia estão na escala daquele dia. Antes de um desdobramento, a conta multiplica o provento antigo pela quantidade de hoje, e a receita do Tesouro sai maior que a real. O valor da fatia do governo e o da privatização têm a mesma falta. Na tela, o provento de 12 meses por ação soma valores de antes e de depois do desdobramento sem ajuste, enquanto a carteira ajusta.
@@ -464,6 +453,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F521** | Correção | Consertos pequenos da varredura do backend | — | — | M33 · 5.5 |
 | **F522** | Correção | Falha no meio de uma operação não deixa rastro | — | — | M33 · 5.5 |
 | **F523** | Manutenção | Gestora, banco e empresa sem código repetido | — | D31 | M33 · 5.5 |
+| **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | M33 · 5.5 |
 | **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 |
 | **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 |
 | **F530** | Correção | Botões e telas que respondem com a partida rápida | N15 | — | M33 · 5.5 |
@@ -905,6 +895,15 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 - **Prazo fixo no texto:** a manchete da oferta automática diz "por 5 pregões" escrito à mão. Passa a ler `OFFER_SESSIONS`, e o mesmo vale para as descrições das rotas de gestora, banco e empresa que repetem o prazo.
 
 **O que não muda por fora:** nenhum valor, texto ou contrato da API. **Como conferir:** os testes de gestora, banco e empresa passam sem mudar o que esperam, e o `docs/openapi.json` sai igual. Um commit por item da lista.
+
+<a id="f524"></a>
+**F524 — Manutenções pequenas da varredura do backend.** Três ajustes que não mudam nada para o jogador:
+
+- **Dependências sem uso:** `matplotlib` e `pyyaml` saem do grupo dev e da exceção do deptry no `pyproject.toml`; nenhum arquivo do repositório as importa. No `SimuladorFinanceiro.spec`, sai a linha do `beautifulsoup4`, que não exclui nada (o módulo se chama `bs4`). A do `matplotlib` sai depois de conferir que nenhuma outra dependência o traz.
+- **Limpeza do jogador em cada dono:** `Simulation.clear_user_cache` apaga quatro dicionários internos de outros objetos (caixa, aportes, ações e renda fixa). Cada dono ganha o seu `forget(client_id)`, como o crédito e os derivativos já têm.
+- **Testes sem memória compartilhada:** a fixture `team_room` não isola `_client_user_cache`, `_parties`, `_saved_parties` e `_activities` do `UserManager`, e o que um teste grava ali vale para o seguinte. As quatro entram na fixture, e as gravações diretas dos testes passam pelo `monkeypatch`.
+
+**Como conferir:** `pnpm run check` inteiro, e o executável montado e aberto uma vez depois de mexer no `.spec`.
 
 <a id="f526"></a>
 **F526 — Ordem limitada devolve a reserva quando falha.** Serve N43. `MatchingEngine.submit` reserva o caixa ou as ações da ordem limitada e só depois a leva ao livro. Se a segunda etapa falhar, a reserva fica presa e a ordem não existe para ser cancelada. A saída em par (`_place_pair`) já devolve a reserva nesse caso. A recompra das gestoras (`ventures/buyback.py`) tem a mesma falta. Nenhuma falha real foi vista; o defeito vem da leitura do código.
