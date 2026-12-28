@@ -39,7 +39,6 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 | — | Baixo | Bom | ⏳ |
-| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | Médio | Bom | ⏳ |
@@ -51,7 +50,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (64 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (65 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -111,6 +110,7 @@
 | [**F521**](#f521) | Correção | Consertos pequenos da varredura do backend | M33 · 5.5 | — | — | — | ✅ |
 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | M33 · 5.5 | — | — | — | ✅ |
 | [**F523**](#f523) | Manutenção | Gestora, banco e empresa sem código repetido | M33 · 5.5 | — | — | — | ✅ |
+| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | — | — | 🚫 |
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | — | — | ✅ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | — | — | ✅ |
 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | M33 · 5.5 | — | — | — | ✅ |
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 33/44 concluídos
+> **Progresso:** 33/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -165,23 +165,22 @@
 | 25 | [**F522**](#f522) | Correção | Falha no meio de uma operação não deixa rastro | — | ✅ Concluído |
 | 26 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | ✅ Concluído |
 | 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ✅ Concluído |
-| 28 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | ⏳ Pendente |
-| 29 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ⏳ Pendente |
-| 30 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | ⏳ Pendente |
-| 31 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | ⏳ Pendente |
-| 32 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | — | ✅ Concluído |
-| 33 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | — | ✅ Concluído |
-| 34 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | — | ✅ Concluído |
-| 35 | [**F533**](#f533) | Manutenção | Manutenções pequenas da varredura do frontend | — | ✅ Concluído |
-| 36 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | — | ✅ Concluído |
-| 37 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | — | ✅ Concluído |
-| 38 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | — | ⏳ Pendente |
-| 39 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ⏳ Pendente |
-| 40 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ⏳ Pendente |
-| 41 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ⏳ Pendente |
-| 42 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ⏳ Pendente |
-| 43 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ⏳ Pendente |
-| 44 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ⏳ Pendente |
+| 28 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ⏳ Pendente |
+| 29 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | ⏳ Pendente |
+| 30 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | ⏳ Pendente |
+| 31 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | — | ✅ Concluído |
+| 32 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | — | ✅ Concluído |
+| 33 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | — | ✅ Concluído |
+| 34 | [**F533**](#f533) | Manutenção | Manutenções pequenas da varredura do frontend | — | ✅ Concluído |
+| 35 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | — | ✅ Concluído |
+| 36 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | — | ✅ Concluído |
+| 37 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | — | ⏳ Pendente |
+| 38 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ⏳ Pendente |
+| 39 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ⏳ Pendente |
+| 40 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ⏳ Pendente |
+| 41 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ⏳ Pendente |
+| 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ⏳ Pendente |
+| 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -216,17 +215,16 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | M33 · 5.5 · 28º | 0 | Baixo | Bom | ⏳ |
-| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 29º | 0 | Baixo | Bom | ⏳ |
-| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 · 30º | 0 | Médio | Bom | ⏳ |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 31º | 0 | Médio | Médio | ⏳ |
-| [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
-| [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 39º | 0 | Médio | Bom | ⏳ |
-| [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 40º | 0 | Médio | Médio | ⏳ |
-| [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 · 41º | 0 | Baixo | Bom | ⏳ |
-| [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 · 42º | 0 | Médio | Bom | ⏳ |
-| [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 · 43º | 0 | Médio | Bom | ⏳ |
-| [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 · 44º | 0 | Alto | Médio | ⏳ |
+| [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 28º | 0 | Baixo | Bom | ⏳ |
+| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 · 29º | 0 | Médio | Bom | ⏳ |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 30º | 0 | Médio | Médio | ⏳ |
+| [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 · 37º | 0 | Médio | Bom | ⏳ |
+| [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
+| [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 39º | 0 | Médio | Médio | ⏳ |
+| [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 · 40º | 0 | Baixo | Bom | ⏳ |
+| [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 · 41º | 0 | Médio | Bom | ⏳ |
+| [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 · 42º | 0 | Médio | Bom | ⏳ |
+| [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 · 43º | 0 | Alto | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -244,7 +242,6 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
-| **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | M33 · 5.5 | — | Baixo | Médio | Médio | Bom |
 | **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 | — | Médio | Baixo | Alto | Bom |
@@ -302,15 +299,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Testes sem memória compartilhada:** a fixture `team_room` não isola `_client_user_cache`, `_parties`, `_saved_parties` e `_activities` do `UserManager`, e o que um teste grava ali vale para o seguinte. As quatro entram na fixture, e as gravações diretas dos testes passam pelo `monkeypatch`.
 
 **Como conferir:** `pnpm run check` inteiro, e o executável montado e aberto uma vez depois de mexer no `.spec`.
-
-<a id="f525"></a>
-**F525 — yfinance atualizado, sem a trava do curl-cffi.** O `pyproject.toml` prende o `curl-cffi` abaixo da 0.17 desde 06/11/2026, porque a 0.17 travava toda requisição do yfinance até o timeout. O yfinance 1.8 exige a 0.17, então ele ficou na 1.7.0, que enche o terminal com um aviso do pandas; o `main.py` esconde esse aviso (F219).
-
-**Tentado em 28/12/2026, e a trava ficou.** O yfinance 1.9.0 com o `curl-cffi` 0.17.1 falha de forma intermitente: em quatro rodadas de histórico inteiro, vieram 3 de 23 ativos, e o perfil da PETR4 estourou o tempo nas quatro. A versão antiga, intercalada na mesma hora, trouxe tudo em até 3 s. O teste isolado de um mês, que tinha passado, caiu numa das vezes em que funciona.
-
-**Onde falha:** na chamada direta ao Yahoo, sem o yfinance, o 0.16.3 respondeu 30 de 30 pedidos; o 0.17.1, 8 de 30; as betas 0.17.2b1 e 0.18.0b1, 1 de 30 somadas. O erro é de tempo esgotado ao resolver o endereço ou ao conectar, e o 0.17 é a primeira versão que resolve nomes pelo c-ares, em vez do sistema. É a causa provável, ainda sem confirmação.
-
-**Quando tentar de novo:** com um `curl-cffi` final mais novo que os testados. Antes de tirar a trava, repetir o pedido direto ao Yahoo dezenas de vezes, intercalado com o 0.16.3, porque um acerto só não prova nada. Passando, subir os dois, remover o filtro do aviso no `main.py` e conferir pela Central de dados: importar um ativo novo com o histórico inteiro, a busca de ticker, o perfil do ativo e o "Atualizar todos".
 
 <a id="f528"></a>
 **F528 — Ações do governo na estatal importada acompanham o desdobramento.** Serve N34. A quantidade de ações da estatal marcada na base é a atual, e a partida usa esse número em qualquer data. O preço e o provento de cada dia estão na escala daquele dia. Antes de um desdobramento, a conta multiplica o provento antigo pela quantidade de hoje, e a receita do Tesouro sai maior que a real. O valor da fatia do governo e o da privatização têm a mesma falta. Na tela, o provento de 12 meses por ação soma valores de antes e de depois do desdobramento sem ajuste, enquanto a carteira ajusta.
@@ -995,4 +983,9 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 
 ## 🚫 Descartado
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve |
+| --- | --- | --- | --- |
+| **F525** | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — |
+
+<a id="f525"></a>
+**F525 — Descartado.** 🚫 Testado em 28/12/2026 e não funcionou: do curl-cffi 0.17 em diante (0.17.1 e as betas 0.17.2b1 e 0.18.0b1) as requisições ao Yahoo estouram o tempo, e o yfinance novo exige essa versão. O yfinance 1.7.0 com o curl-cffi 0.16 segue importando tudo, e a trava do pyproject.toml guarda as versões testadas.
