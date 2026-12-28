@@ -67,10 +67,10 @@ EXPORTER = CompanySector.EXPORTER
 INDUSTRY = CompanySector.INDUSTRY
 
 NORMAL = Economy(
-    unemployment=Decimal("0.09"),
-    selic=Decimal("0.10"),
+    unemployment=Decimal("0.08"),
+    selic=Decimal("0.12"),
     ipca=Decimal("0.05"),
-    gdp=Decimal("0.02"),
+    gdp=Decimal("0.015"),
     dollar=Decimal(5),
     start_dollar=Decimal(5),
 )
@@ -299,12 +299,12 @@ def test_sales_limit() -> None:
 def test_demand_follows_each_sector_driver() -> None:
     assert demand_factor(RETAIL, NORMAL) == 1
     jobless = Economy(**{**NORMAL.__dict__, "unemployment": Decimal("0.12")})
-    assert demand_factor(RETAIL, jobless) == Decimal("0.91")
-    tight = Economy(**{**NORMAL.__dict__, "selic": Decimal("0.14")})
-    # Juro real de 9%: quatro pontos acima de 5%
+    assert demand_factor(RETAIL, jobless) == Decimal("0.80")
+    tight = Economy(**{**NORMAL.__dict__, "selic": Decimal("0.16")})
+    # Juro real de 11%: quatro pontos acima de 7%
     assert demand_factor(BUILDER, tight) == Decimal("0.76")
     boom = Economy(**{**NORMAL.__dict__, "gdp": Decimal("0.05")})
-    assert demand_factor(INDUSTRY, boom) == Decimal("1.12")
+    assert demand_factor(INDUSTRY, boom) == Decimal("1.35")
     assert demand_factor(EXPORTER, boom) == 1
 
 
