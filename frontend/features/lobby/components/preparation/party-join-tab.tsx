@@ -46,7 +46,11 @@ export function PartyJoinTab({
   onClose,
 }: PartyModeProps) {
   const joined = me?.kind === "JOIN" ? me.founder : null;
-  const [founder, setFounder] = useState(joined);
+  const parties = preparations.players.filter((p) => p.kind === "FOUND" && p.party && p.nickname !== nickname);
+  const [picked, setPicked] = useState(joined);
+  // A escolha vale enquanto o partido está na sala
+  const chosen = parties.find((p) => p.nickname === picked);
+  const founder = chosen?.nickname ?? null;
   const [amount, setAmount] = useState(contributionText(contribution));
   const saveContribution = useSavePartyContribution();
   const prepare = useSetPreparation();
@@ -66,8 +70,6 @@ export function PartyJoinTab({
     },
   });
 
-  const parties = preparations.players.filter((p) => p.kind === "FOUND" && p.party && p.nickname !== nickname);
-  const chosen = parties.find((p) => p.nickname === founder);
   const membersOf = (owner: string) =>
     preparations.players.filter((p) => p.kind === "JOIN" && p.founder === owner).map((p) => p.nickname);
 
@@ -118,7 +120,7 @@ export function PartyJoinTab({
                     members={membersOf(party.nickname)}
                     humans={humans}
                     state={party.nickname === joined ? "here" : party.nickname === founder ? "entering" : null}
-                    onPick={() => setFounder(party.nickname)}
+                    onPick={() => setPicked(party.nickname)}
                   />
                 ))}
               </div>
