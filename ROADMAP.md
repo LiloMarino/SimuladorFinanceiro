@@ -40,10 +40,9 @@
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | 🔍 |
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | M32 · 5.4 | — | Alto | Bom | ⏳ |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | M32 · 5.4 | — | Médio | Bom | ⏳ |
-| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | M32 · 5.4 | — | Baixo | Alto | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -86,6 +85,7 @@
 | [**F489**](#f489) | Feature | Ações do banco na bolsa e assembleia | M32 · 5.4 | — | — | — | ✅ |
 | [**F490**](#f490) | Feature | Bots que fundam banco e compram os títulos dos jogadores | M32 · 5.4 | — | — | — | ✅ |
 | [**F491**](#f491) | Feature | Conquistas de opções e contratos futuros | M32 · 5.4 | — | — | — | ✅ |
+| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | M32 · 5.4 | — | — | — | ✅ |
 
 </details>
 
@@ -101,7 +101,7 @@
 >
 > **Serve:** N23, N41, N15, N8
 >
-> **Progresso:** 9/12 concluídos
+> **Progresso:** 10/12 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -116,7 +116,7 @@
 | 9 | [**F483**](#f483) | Melhoria | Ícones das conquistas revisados, com desenho próprio | — | ✅ Concluído |
 | 10 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | — | ⏳ Pendente |
 | 11 | [**F493**](#f493) | Feature | O Banco no Como jogar | — | ⏳ Pendente |
-| 12 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | ⏳ Pendente |
+| 12 | [**F494**](#f494) | Correção | Período das votações anteriores num formato só | — | ✅ Concluído |
 
 ### 5.5 — Expansão Empresas e crédito privado (M33)
 
@@ -157,7 +157,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F492**](#f492) | Melhoria | Tela Banco redesenhada | M32 · 5.4 · 10º | 0 | Alto | Bom | ⏳ |
 | [**F493**](#f493) | Feature | O Banco no Como jogar | M32 · 5.4 · 11º | 0 | Médio | Bom | ⏳ |
-| [**F494**](#f494) | Correção | Período das votações anteriores num formato só | M32 · 5.4 · 12º | 0 | Baixo | Alto | ⏳ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 · 1º | 1 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -175,7 +174,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F492** | Melhoria | Tela Banco redesenhada | N15, N23 | — | M32 · 5.4 | — | Alto | Médio | Alto | Bom |
 | **F493** | Feature | O Banco no Como jogar | N25, N41 | D27, D28 | M32 · 5.4 | — | Médio | Baixo | Alto | Bom |
-| **F494** | Correção | Período das votações anteriores num formato só | N15 | — | M32 · 5.4 | — | Baixo | Baixo | Baixo | Alto |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -248,13 +246,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Ligações.** Os ⓘ das telas do Banco abrem o tópico do conceito que explicam, e o "Saiba mais" leva à docs de bancos.
 
 **Aceite:** os números de cada cena têm teste, e cada resultado em reais que o texto cita aparece na figura.
-
-<a id="f494"></a>
-**F494 — Período das votações anteriores num formato só.** Serve N15. A tabela "Votações anteriores", da gestora e do banco, escreve o começo por extenso e o fim em números: "22 mar a 28/03/2018".
-
-**Como.** Em `frontend/features/ventures/components/assembly-history-card.tsx`, o começo usa `displayDayMonth` ("22 mar") e o fim, `displayIsoDate` ("28/03/2018"). O período passa a "22/03 a 28/03/2018", e leva o ano nas duas pontas quando a votação atravessa a virada: "28/12/2017 a 03/01/2018". A gestora e o banco usam o mesmo cartão, então a correção vale para os dois.
-
-**Aceite:** teste do cartão com um período dentro do ano e outro que atravessa a virada.
 
 ---
 
@@ -348,6 +339,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F489** | Feature | Ações do banco na bolsa e assembleia | N23 | D31 | M32 · 5.4 |
 | **F490** | Feature | Bots que fundam banco e compram os títulos dos jogadores | N8, N23 | — | M32 · 5.4 |
 | **F491** | Feature | Conquistas de opções e contratos futuros | N15 | — | M32 · 5.4 |
+| **F494** | Correção | Período das votações anteriores num formato só | N15 | — | M32 · 5.4 |
 
 <a id="f453"></a>
 **F453 — Expansão Banco: fundar um banco, captar e emprestar ao público.** Serve N23 e N41. Ideia do playtest de 23/12, inspirada na expansão de bancos do Capitalism Lab, com o índice de Basileia, que lá não existe.
@@ -498,6 +490,13 @@ Reaproveita `core/fund_account.py`, `core/maker_account.py`, `market_maker/` e `
 **Plano.** As cinco entram no catálogo e no avaliador, lidas dos lançamentos que as opções e os futuros já gravam (`event_derivative`), na mesma atualização do banco de dados das conquistas do Banco. Cada uma com um ícone do Lucide que não se repete, e a página do catálogo na docs com as contagens novas.
 
 **Aceite:** cada conquista sai no caso exato do critério e não sai logo abaixo dele; a sequência do Demônio de Laplace continua certa ao fechar e abrir a partida.
+
+<a id="f494"></a>
+**F494 — Período das votações anteriores num formato só.** Serve N15. A tabela "Votações anteriores", da gestora e do banco, escreve o começo por extenso e o fim em números: "22 mar a 28/03/2018".
+
+**Como.** Em `frontend/features/ventures/components/assembly-history-card.tsx`, o começo usa `displayDayMonth` ("22 mar") e o fim, `displayIsoDate` ("28/03/2018"). O período passa a "22/03 a 28/03/2018", e leva o ano nas duas pontas quando a votação atravessa a virada: "28/12/2017 a 03/01/2018". A gestora e o banco usam o mesmo cartão, então a correção vale para os dois.
+
+**Aceite:** teste do cartão com um período dentro do ano e outro que atravessa a virada.
 
 ---
 
