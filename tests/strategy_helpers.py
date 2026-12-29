@@ -71,6 +71,7 @@ def offer(
         index_rate=Decimal("0.14"),
         effective_annual_rate=Decimal("0.14"),
         tax_exempt=False,
+        income_tax_rate_at_start=Decimal("0.225"),
         income_tax_rate_at_maturity=Decimal(tax),
     )
 

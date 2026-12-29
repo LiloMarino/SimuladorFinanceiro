@@ -19,6 +19,7 @@ import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { CREDIT_GRADE } from "@/shared/lib/debenture-metrics";
 import { EQUIVALENT_TODAY } from "@/shared/lib/treasury-metrics";
+import { displayTaxRange } from "@/shared/lib/income-tax";
 import { displayIsoDate, displayMoneyCompact, displayPercent } from "@/shared/lib/utils/display";
 import { timeToMaturity } from "@/features/fixed-income/lib/labels";
 import type { DebentureOffer } from "@/types";
@@ -158,7 +159,9 @@ function OfferRow({
         {Number(offer.income_tax_rate_at_maturity) === 0 ? (
           <Badge variant="success">Isenta</Badge>
         ) : (
-          <Badge variant="secondary">22,5% → {displayPercent(offer.income_tax_rate_at_maturity, 1)}</Badge>
+          <Badge variant="secondary">
+            {displayTaxRange(offer.income_tax_rate_at_start, offer.income_tax_rate_at_maturity)}
+          </Badge>
         )}
       </TableCell>
       <TableCell numeric>

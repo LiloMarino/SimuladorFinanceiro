@@ -14,6 +14,7 @@ const offer: FixedIncomeOffer = {
   maturity_date: "2033-11-01",
   daily_liquidity: false,
   tax_exempt: false,
+  income_tax_rate_at_start: "0.225",
   income_tax_rate_at_maturity: "0.15",
   risk_premium: null,
   index_rate: "0",
@@ -42,6 +43,17 @@ function render(value: FixedIncomeOffer) {
 describe("OfferRow", () => {
   it("marca com o selo da profissão o CDB que só o Bancário recebe", () => {
     expect(render(offer)).toContain("Da sua profissão");
+  });
+
+  it("mostra a alíquota do resgate imediato e a do vencimento", () => {
+    expect(render(offer)).toContain("22,5% → 15,0%");
+  });
+
+  it("mostra uma alíquota só quando ela não muda com o prazo", () => {
+    const flat = render({ ...offer, income_tax_rate_at_start: "0.18", income_tax_rate_at_maturity: "0.18" });
+
+    expect(flat).toContain("18,0%");
+    expect(flat).not.toContain("→");
   });
 
   it("não põe o selo na oferta do catálogo público", () => {

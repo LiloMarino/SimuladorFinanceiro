@@ -47,7 +47,8 @@ class DebentureOfferDTO(BaseDTO):
     # A taxa ao ano que o título paga hoje, já com o índice; nula com a ajuda desligada
     effective_annual_rate: Decimal | None
     maturity_date: date
-    # O imposto de renda sobre o rendimento se levada ao vencimento; zero na incentivada
+    # O imposto de renda sobre o rendimento no resgate imediato e no vencimento; zero na incentivada
+    income_tax_rate_at_start: Decimal
     income_tax_rate_at_maturity: Decimal
     volume: Decimal
     available: Decimal

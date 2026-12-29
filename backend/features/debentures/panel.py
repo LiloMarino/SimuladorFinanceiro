@@ -62,6 +62,7 @@ def build_offer(
         if show_equivalent_rate
         else None,
         maturity_date=asset.maturity_date,
+        income_tax_rate_at_start=income_tax_rate(asset.investment_type, 0, policy),
         income_tax_rate_at_maturity=income_tax_rate(
             asset.investment_type, days_to_maturity, policy
         ),

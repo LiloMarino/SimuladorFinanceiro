@@ -12,6 +12,7 @@ export const VALE_OFFER: DebentureOffer = {
   spread: "0.015",
   effective_annual_rate: "0.1165",
   maturity_date: "2027-03-15",
+  income_tax_rate_at_start: "0.225",
   income_tax_rate_at_maturity: "0.15",
   volume: "3000000.00",
   available: "1250000.00",
@@ -30,6 +31,7 @@ export const ENERGY_OFFER: DebentureOffer = {
   spread: "0.0634",
   effective_annual_rate: "0.1072",
   maturity_date: "2029-03-15",
+  income_tax_rate_at_start: "0",
   income_tax_rate_at_maturity: "0",
 };
 

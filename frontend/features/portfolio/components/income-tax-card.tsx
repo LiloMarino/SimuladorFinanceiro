@@ -8,24 +8,42 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/shared/components/ui/popover";
-import { displayDate, displayMoney, parseLocalDate } from "@/shared/lib/utils/display";
+import {
+  displayDate,
+  displayMoney,
+  displayMoneyWhole,
+  displayPercent,
+  parseLocalDate,
+} from "@/shared/lib/utils/display";
 import { salesMonthName } from "@/shared/lib/income-tax";
 import type { PortfolioState } from "@/types";
 
-const RULES = [
-  ["Ações", "15% do lucro · isento se as vendas de ações do mês somarem até R$ 20 mil"],
-  ["FII e day trade", "20% do lucro"],
-  ["ETF e BDR", "15%, sem isenção"],
-  ["Cripto", "15% do lucro · isento se as vendas de cripto do mês somarem até R$ 35 mil"],
-] as const;
+type TaxRules = PortfolioState["income_tax_rules"];
+
+/** As regras de hoje, em linhas de quem paga quanto. */
+function ruleRows({ common, day_trade, fii, crypto }: TaxRules): [kind: string, rule: string][] {
+  const rate = (rule: TaxRules["common"]) => displayPercent(rule.rate, 2, { trim: true });
+  const exemption = ({ exemption_limit }: TaxRules["common"], noun: string) =>
+    Number(exemption_limit) > 0
+      ? ` · isento se as vendas de ${noun} do mês somarem até ${displayMoneyWhole(exemption_limit ?? 0)}`
+      : "";
+  return [
+    ["Ações", `${rate(common)} do lucro${exemption(common, "ações")}`],
+    ["ETF, BDR e cota de gestora", `${rate(common)} do lucro, sem isenção`],
+    ["FII", `${rate(fii)} do lucro`],
+    ["Day trade", `${rate(day_trade)} do lucro de comprar e vender no mesmo dia (menos FII e cripto)`],
+    ["Cripto", `${rate(crypto)} do lucro${exemption(crypto, "cripto")}`],
+  ];
+}
 
 /** IR da renda variável: o que já saiu, o que vai sair e a régua da isenção do mês. */
 export function IncomeTaxCard({ portfolio }: { portfolio: PortfolioState }) {
-  // A régua de cripto só aparece no mês em que houve venda dela
+  const { common, crypto } = portfolio.income_tax_rules;
+  // A régua existe com isenção em vigor; a de cripto, só no mês em que houve venda dela
   const rulers = [
-    { noun: "ações", sales: Number(portfolio.month_stock_sales), limit: Number(portfolio.stock_sales_exemption) },
-    { noun: "cripto", sales: Number(portfolio.month_crypto_sales), limit: Number(portfolio.crypto_sales_exemption) },
-  ].filter((ruler) => ruler.noun === "ações" || ruler.sales > 0);
+    { noun: "ações", sales: Number(portfolio.month_stock_sales), limit: Number(common.exemption_limit) },
+    { noun: "cripto", sales: Number(portfolio.month_crypto_sales), limit: Number(crypto.exemption_limit) },
+  ].filter((ruler) => ruler.limit > 0 && (ruler.noun === "ações" || ruler.sales > 0));
   const due = Number(portfolio.income_tax_due) > 0;
   const dueDate = portfolio.income_tax_due_date;
 
@@ -42,7 +60,7 @@ export function IncomeTaxCard({ portfolio }: { portfolio: PortfolioState }) {
                 <PopoverDescription>Lucro apurado por mês, sobre o preço médio.</PopoverDescription>
               </PopoverHeader>
               <dl className="grid gap-2 text-[13px]">
-                {RULES.map(([kind, rule]) => (
+                {ruleRows(portfolio.income_tax_rules).map(([kind, rule]) => (
                   <div key={kind} className="grid grid-cols-[110px_1fr] gap-2">
                     <dt className="font-medium">{kind}</dt>
                     <dd className="text-muted-foreground">{rule}</dd>

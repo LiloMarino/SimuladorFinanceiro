@@ -61,7 +61,7 @@ export const ACHIEVEMENT_TERMS = {
   sale_tax_exemption: {
     name: "Isenção de IR",
     summary:
-      "Vendendo até R$ 20.000 em ações no mês, o lucro não paga imposto de renda. Conta o valor vendido: vender R$ 15.000 com R$ 3.000 de lucro não paga nada. FII, ETF, BDR e day trade não têm isenção, e o governo pode mudar o limite.",
+      "Quem vende pouco em ações no mês, até o limite da lei, não paga imposto de renda sobre o lucro. Conta o valor vendido, e não o lucro. FII, ETF, BDR, cota de gestora e day trade (comprar e vender no mesmo dia) não têm isenção, e o governo pode mudar o limite ou acabar com ela.",
     topic: "sale-tax",
   },
   margin_buy: {

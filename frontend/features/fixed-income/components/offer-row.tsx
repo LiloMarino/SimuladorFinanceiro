@@ -8,6 +8,7 @@ import { DailyLiquidityBadge } from "@/shared/components/daily-liquidity-badge";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { useEconomicIndicators } from "@/shared/hooks/queries/useEconomicIndicators";
+import { displayTaxRange } from "@/shared/lib/income-tax";
 import {
   displayDate,
   displayMoney,
@@ -84,11 +85,7 @@ export function OfferRow({ offer, position, showApplied, showRate, topRate, toda
         )}
       </TableCell>
       <TableCell>
-        {offer.tax_exempt ? (
-          <Badge variant="success">Isento</Badge>
-        ) : (
-          <Badge variant="secondary">22,5% → {displayPercent(offer.income_tax_rate_at_maturity, 1)}</Badge>
-        )}
+        {offer.tax_exempt ? <Badge variant="success">Isento</Badge> : <RegressiveTaxBadge offer={offer} />}
       </TableCell>
       <InvestCell offer={offer} />
     </OfferRowShell>
@@ -187,15 +184,25 @@ export function PinnedOfferRow({ offer, position, showApplied, showRate, topRate
       <TableCell>
         {dollar ? (
           <span className="inline-flex items-center gap-1.5">
-            <Badge variant="secondary">15% do ganho</Badge>
+            <Badge variant="secondary">
+              {displayPercent(offer.income_tax_rate_at_maturity, 1, { trim: true })} do ganho
+            </Badge>
             <MetricHint metric={DOLLAR_ACCOUNT_TAX} />
           </span>
         ) : (
-          <Badge variant="secondary">22,5% → {displayPercent(offer.income_tax_rate_at_maturity, 1)}</Badge>
+          <RegressiveTaxBadge offer={offer} />
         )}
       </TableCell>
       <InvestCell offer={offer} />
     </OfferRowShell>
+  );
+}
+
+function RegressiveTaxBadge({ offer }: { offer: FixedIncomeOffer }) {
+  return (
+    <Badge variant="secondary">
+      {displayTaxRange(offer.income_tax_rate_at_start, offer.income_tax_rate_at_maturity)}
+    </Badge>
   );
 }
 

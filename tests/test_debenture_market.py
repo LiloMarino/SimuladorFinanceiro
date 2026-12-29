@@ -183,6 +183,7 @@ def test_the_first_session_grades_the_stocks_and_issues_three(room, market_input
         assert offer.kind is DebentureKind.COMMON
         assert offer.rate_index is RateIndexType.CDI
         assert offer.spread == GRADE_SPREAD[CreditGrade.A]
+        assert offer.income_tax_rate_at_start == D("0.225")
         assert offer.income_tax_rate_at_maturity == D("0.15")
         assert offer.issuer.company_id is None
     grade = sim.get_stock_grade(required(market.offers[0].issuer.ticker))
@@ -201,6 +202,7 @@ def test_infrastructure_stocks_issue_incentivized_titles(started, market_inputs)
 
     assert offer.kind is DebentureKind.INCENTIVIZED
     assert offer.rate_index is RateIndexType.IPCA
+    assert offer.income_tax_rate_at_start == 0
     assert offer.income_tax_rate_at_maturity == 0
     # Sobre o IPCA: o juro real do Tesouro de prazo parecido mais 60% do adicional da nota
     assert offer.spread > D("0.6") * GRADE_SPREAD[CreditGrade.A]

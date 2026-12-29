@@ -15,6 +15,7 @@ from backend.core.enum import (
     FixedIncomeEventType,
     FixedIncomeType,
     IndicatorSeries,
+    MeasureKind,
     RateIndexType,
 )
 from backend.core.utils import next_business_day
@@ -34,8 +35,10 @@ from backend.features.fixed_income.accrual import (
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
 )
+from backend.features.government.measures import PolicyTimeline
 from tests.conftest import SetIndicator
 from tests.fakes import daily_series, monthly_series
+from tests.test_government_rules import measure
 
 CDI_2020 = Path(__file__).parent / "fixtures" / "cdi_2020.json"
 
@@ -500,3 +503,13 @@ def test_offer_shows_today_rate_exemption_and_tax_at_maturity():
     assert cdb_offer.income_tax_rate_at_maturity == Decimal("0.15")
     assert lci_offer.tax_exempt
     assert lci_offer.income_tax_rate_at_maturity == 0
+    assert cdb_offer.income_tax_rate_at_start == Decimal("0.225")
+    assert lci_offer.income_tax_rate_at_start == 0
+
+    single = PolicyTimeline(
+        [measure(MeasureKind.FIXED_INCOME_TABLE, "0.18", effective=on)]
+    ).on(on)
+    flat = offer(cdb, on, single)
+
+    assert flat.income_tax_rate_at_start == Decimal("0.18")
+    assert flat.income_tax_rate_at_maturity == Decimal("0.18")

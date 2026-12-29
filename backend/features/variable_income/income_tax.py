@@ -32,14 +32,23 @@ from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from backend.core.dto.events.equity import EquityEventDTO
+from backend.core.dto.order_preview import TaxFreeCause, TaxPartDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.enum import AssetClass, EquityEventType
 from backend.core.money import CENT
 from backend.core.utils import is_business_day
-from backend.features.tax_policy import LossPool, PolicyOn, default_policy_on
+from backend.features.tax_policy import (
+    LossPool,
+    PolicyOn,
+    SectorRule,
+    TaxPolicy,
+    default_policy_on,
+)
 from backend.features.variable_income.entities.position import Position
 
 ZERO = Decimal(0)
+# A casa mais fina de uma quantidade (cripto): o lucro por alíquota é arredondado nela
+SHARE_PRECISION = Decimal("0.00000001")
 DARF_MINIMUM = Decimal(10)
 
 
@@ -68,6 +77,8 @@ class DayTrade:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PoolResult:
     taxable: Decimal
+    # A base por alíquota: o `tax` é a soma de alíquota vezes base, nunca abaixo de zero
+    bases: Mapping[Decimal, Decimal]
     tax: Decimal
     loss_after: Decimal
 
@@ -228,21 +239,105 @@ def darf_due_date(year: int, month: int) -> date:
     return day
 
 
-def _surcharge(
+def sector_rule_of(
+    ticker: str,
+    policy: TaxPolicy,
+    classification: Mapping[str, StockSegmentDTO] | None,
+) -> SectorRule | None:
+    """A regra de setor que vale para o ativo na política dada."""
+    located = (classification or {}).get(ticker)
+    return policy.sector_rule(
+        located.sector if located else None, located.segment if located else None
+    )
+
+
+def _bases_by_rate(
     members: Sequence[_Category], taxable: Decimal, net: Decimal, base: Decimal
-) -> Decimal:
-    """Os pontos de setor sobre o ganho dele (negativos no setor abaixo da geral), na
-    mesma fração em que a compensação de prejuízo reduziu a base do conjunto. A
-    alíquota `base` do conjunto é o piso: o desconto leva o setor a 0%, nunca a menos."""
+) -> dict[Decimal, Decimal]:
+    """A base do conjunto por alíquota. O ganho de setor com alíquota própria sai da geral
+    `base` na mesma fração em que a compensação de prejuízo reduziu a base do conjunto, e o
+    desconto leva o setor a 0%, nunca a menos."""
     if taxable <= ZERO:
-        return ZERO
+        return {}
     by_extra: defaultdict[Decimal, Decimal] = defaultdict(Decimal)
     for item in members:
         for extra, result in item.taxed.items():
             by_extra[extra] += result
-    return sum(
-        (max(gain, ZERO) * max(extra, -base) for extra, gain in by_extra.items()), ZERO
-    ) * (taxable / net)
+    bases: defaultdict[Decimal, Decimal] = defaultdict(Decimal, {base: taxable})
+    for extra, gain in by_extra.items():
+        moved = max(gain, ZERO) * taxable / net
+        bases[base] -= moved
+        bases[base + max(extra, -base)] += moved
+    return dict(bases)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SaleTax:
+    """O que uma venda muda no imposto do mês: a apuração com ela menos a apuração sem ela."""
+
+    tax: Decimal
+    parts: list[TaxPartDTO]
+    free_cause: TaxFreeCause | None
+
+
+def sale_tax(
+    without: MonthlyTax | None,
+    with_sale: MonthlyTax,
+    *,
+    profit: Decimal,
+    exempt_sector: bool,
+) -> SaleTax:
+    """O imposto que a venda acrescenta ao mês e o lucro que ela põe na conta, por alíquota.
+
+    As partes somam o imposto: a alíquota vezes o lucro de cada uma, em centavos, é o `tax`. Sem
+    imposto a mais, ou sem divisão em lucros positivos, a lista vem vazia."""
+    before = without.pools.values() if without else ()
+    after = with_sale.pools.values()
+    # A diferença é arredondada uma vez só, para as partes fecharem com ela
+    tax = (
+        sum((p.tax for p in after), ZERO) - sum((p.tax for p in before), ZERO)
+    ).quantize(CENT, ROUND_HALF_UP)
+
+    moved: defaultdict[Decimal, Decimal] = defaultdict(Decimal)
+    for pool in after:
+        for rate, base in pool.bases.items():
+            moved[rate] += base
+    for pool in before:
+        for rate, base in pool.bases.items():
+            moved[rate] -= base
+    # A base que passa a 0% não paga; o resíduo da divisão da compensação sai no arredondamento
+    parts = [
+        TaxPartDTO(rate=rate, profit=amount)
+        for rate, base in sorted(moved.items(), reverse=True)
+        if rate and (amount := base.quantize(SHARE_PRECISION, ROUND_HALF_UP))
+    ]
+    total = sum((part.rate * part.profit for part in parts), ZERO)
+    if (
+        tax <= ZERO
+        or any(part.profit < ZERO for part in parts)
+        or total.quantize(CENT, ROUND_HALF_UP) != tax
+    ):
+        parts = []
+
+    free_cause: TaxFreeCause | None = None
+    if tax == ZERO:
+        if profit <= ZERO:
+            free_cause = "no_profit"
+        elif exempt_sector:
+            free_cause = "exempt_sector"
+        elif with_sale.exempt_profit > (without.exempt_profit if without else ZERO):
+            free_cause = "exempt_sales"
+        elif without and any(
+            with_sale.pools[pool].loss_after < without.pools[pool].loss_after
+            for pool in LossPool
+        ):
+            free_cause = "loss"
+        # Lucro sobre o preço médio com prejuízo no day trade: o imposto casa a venda com a compra de hoje
+        elif with_sale.pools[LossPool.DAY_TRADE].loss_after > (
+            without.pools[LossPool.DAY_TRADE].loss_after if without else ZERO
+        ):
+            free_cause = "day_trade_loss"
+    return SaleTax(tax=tax, parts=parts, free_cause=free_cause)
 
 
 @dataclass(frozen=True, slots=True)
@@ -361,10 +456,7 @@ def _run(
     ) -> None:
         # A venda de setor isento conta no volume do mês e sai do ganho e do prejuízo
         item.sales += sales
-        located = (classification or {}).get(ticker)
-        rule = policy_on(day).sector_rule(
-            located.sector if located else None, located.segment if located else None
-        )
+        rule = sector_rule_of(ticker, policy_on(day), classification)
         if rule is not None and rule.exempt:
             return
         item.result += result
@@ -436,13 +528,11 @@ def _run(
                 taxable = ZERO
                 losses[pool] -= net
             # O imposto do conjunto nunca é negativo: o desconto de setor abate só o que a alíquota cobraria
-            base_rate = policy.rates[pool]
+            bases = _bases_by_rate(members, taxable, net, policy.rates[pool])
             pools[pool] = PoolResult(
                 taxable=taxable,
-                tax=max(
-                    ZERO,
-                    taxable * base_rate + _surcharge(members, taxable, net, base_rate),
-                ),
+                bases=bases,
+                tax=max(ZERO, sum((r * b for r, b in bases.items()), ZERO)),
                 loss_after=losses[pool],
             )
 

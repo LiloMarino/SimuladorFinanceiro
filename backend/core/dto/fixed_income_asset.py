@@ -28,13 +28,14 @@ class FixedIncomeAssetDTO(BaseDTO):
 
 
 class FixedIncomeOfferDTO(FixedIncomeAssetDTO):
-    """O título com o que ele rende hoje e o IR que paga se levado ao vencimento."""
+    """O título com o que ele rende hoje e o IR que paga no primeiro dia e no vencimento."""
 
     index_rate: Decimal
     # Taxa do título combinada com o indexador do dia: o que ele rende ao ano hoje.
     # None quando a partida esconde a taxa equivalente
     effective_annual_rate: Decimal | None
     tax_exempt: bool
+    income_tax_rate_at_start: Decimal
     income_tax_rate_at_maturity: Decimal
     # Só a conta em dólar: o dólar de hoje em reais e o IOF do câmbio cobrado na entrada
     fx_rate: Decimal | None = None

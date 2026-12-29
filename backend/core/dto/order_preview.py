@@ -41,6 +41,19 @@ class OrderPreviewRequest(BaseModel):
 type SovereignMaxLimit = Literal["cash", "ceiling"]
 
 
+# Por que a venda não acrescenta imposto ao mês
+type TaxFreeCause = Literal[
+    "no_profit", "exempt_sector", "exempt_sales", "loss", "day_trade_loss"
+]
+
+
+class TaxPartDTO(BaseDTO):
+    """Uma parte do lucro do mês que a venda põe na conta do imposto, com a alíquota dela."""
+
+    rate: Decimal
+    profit: Decimal
+
+
 class SovereignOrderPreviewDTO(BaseDTO):
     """O que a compra pelo Fundo Soberano muda na fatia da empresa ou da gestora, para a boleta do fundo."""
 
@@ -111,9 +124,15 @@ class OrderPreviewDTO(BaseDTO):
     # Só na venda: lucro sobre o preço médio e o IR que a venda acrescenta ao mês
     profit: Decimal | None
     tax: Decimal | None
-    # Vendas do mês na classe do ativo (ação ou cripto) com esta venda, e o teto da isenção dela
+    # A alíquota vezes o lucro de cada parte soma o `tax`; vazia sem imposto a mais ou sem divisão em lucros positivos
+    tax_parts: list[TaxPartDTO]
+    # Só na venda com `tax` zero; nulo também quando nenhuma das causas explica
+    tax_free_cause: TaxFreeCause | None
+    # Vendas do mês na classe do ativo (ações ou cripto) sem e com esta venda; nulas na classe sem isenção
+    month_sales_before: Decimal | None
     month_sales_after: Decimal | None
-    exemption_limit: Decimal
+    # O teto de vendas da isenção: nulo na classe sem isenção, zero quando o governo acabou com ela
+    exemption_limit: Decimal | None
     tax_due_date: date | None
     # Só quando a conta que opera é o Fundo Soberano e a ordem é de compra
     sovereign: SovereignOrderPreviewDTO | None = None

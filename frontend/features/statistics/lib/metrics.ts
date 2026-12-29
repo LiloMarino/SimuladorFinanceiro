@@ -212,8 +212,8 @@ export const INCOME_TAX_PAID: MetricInfo = {
   label: "IR pago",
   description: "Imposto sobre o lucro das vendas que já saiu do caixa",
   definition:
-    "Os DARFs da renda variável pagos na partida: 15% em ações acima dos R$ 20 mil vendidos no mês, 20% em FII e day trade.",
-  example: "Ex.: R$ 5.000 de lucro vendendo R$ 30.000 → R$ 750.",
+    "Os DARFs (as guias do imposto) da renda variável pagos na partida, sobre o lucro de cada mês. A alíquota depende do tipo de operação, e as vendas de ações e de cripto até o limite do mês são isentas.",
+  example: "Ex.: um mês que fecha com lucro tributado gera uma guia, paga no mês seguinte.",
   reading: "Já está descontado do patrimônio.",
   format: (value) => displayMoney(value),
   topic: "sale-tax",

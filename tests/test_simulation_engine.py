@@ -26,12 +26,14 @@ from backend.core.enum import (
     EquityEventType,
     FixedIncomeEventType,
     FixedIncomeType,
+    MeasureKind,
     OrderAction,
     RateIndexType,
 )
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.repository.portfolio import DividendTotal
 from backend.core.runtime.event_manager import EventManager
+from backend.features.government.measures import PolicyTimeline
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.statistics.cache import ReportCache
@@ -40,6 +42,7 @@ from backend.features.variable_income.entities.candle import Candle
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import LeveredState
 from tests.fakes import PLAYER_ID, USER_ID, bare_simulation, client
+from tests.test_government_rules import measure
 
 PLAYER = client("player")
 TODAY = date(2020, 1, 6)
@@ -670,6 +673,64 @@ def test_preview_sell_takes_the_closed_months_loss_from_the_ledger(
     assert preview.profit == Decimal("24900.0")
     assert preview.tax == Decimal("3727.50")
     assert preview.month_sales_after == Decimal("25000.0")
+
+
+@pytest.mark.parametrize("asset_class", [AssetClass.FII, AssetClass.ETF])
+def test_preview_of_a_class_without_exemption_has_no_limit_nor_month_sales(
+    player_book, monkeypatch: pytest.MonkeyPatch, asset_class: AssetClass
+):
+    monkeypatch.setattr(
+        repository.stock,
+        "get_stocks",
+        lambda: [StockDTO(id=1, ticker="ABCD", name="Abcd", asset_class=asset_class)],
+    )
+
+    preview = _next_day_engine().preview_order(
+        PLAYER, "ABCD", OrderAction.SELL, Decimal(10), 15.0
+    )
+
+    assert preview.exemption_limit is None
+    assert preview.month_sales_before is None
+    assert preview.month_sales_after is None
+    assert preview.tax == Decimal("10.00" if asset_class is AssetClass.FII else "7.50")
+    assert preview.tax_parts[0].profit == Decimal(50)
+
+
+def test_preview_month_sales_leave_out_the_short_part_of_the_sale(player_book):
+    """Vender 30 com 10 em carteira: só as 10 entram nas vendas do mês."""
+    preview = _next_day_engine().preview_order(
+        PLAYER, "ABCD", OrderAction.SELL, Decimal(30), 15.0
+    )
+
+    assert preview.month_sales_before == 0
+    assert preview.month_sales_after == Decimal(150)
+
+
+def test_preview_and_portfolio_follow_the_measure_of_the_government(player_book):
+    """Alíquota a 30% e isenção zerada: a venda pequena paga, e a carteira mostra as regras novas."""
+    engine = _next_day_engine()
+    engine.use_tax_policy(
+        PolicyTimeline(
+            [
+                measure(MeasureKind.STOCK_PROFIT_RATE, "0.30", effective=TODAY, id=1),
+                measure(MeasureKind.STOCK_EXEMPTION, "0", effective=TODAY, id=2),
+            ]
+        ).on
+    )
+    preview = engine.preview_order(PLAYER, "ABCD", OrderAction.SELL, Decimal(10), 15.0)
+    rules = engine.get_portfolio(PLAYER).income_tax_rules
+
+    assert preview.exemption_limit == 0
+    assert [(p.rate, p.profit) for p in preview.tax_parts] == [
+        (Decimal("0.30"), Decimal(50))
+    ]
+    assert (rules.common.rate, rules.common.exemption_limit) == (Decimal("0.30"), 0)
+    assert (rules.day_trade.rate, rules.day_trade.exemption_limit) == (
+        Decimal("0.20"),
+        None,
+    )
+    assert rules.fii.rate == Decimal("0.20")
+    assert rules.crypto.exemption_limit == Decimal(35000)
 
 
 def test_player_joining_mid_match_gets_the_starting_deposit_and_the_day_snapshot(

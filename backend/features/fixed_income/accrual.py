@@ -386,7 +386,7 @@ def offer(
     policy: TaxPolicy = DEFAULT_TAX_POLICY,
     dollar: Decimal | None = None,
 ) -> FixedIncomeOfferDTO:
-    """O título com a taxa equivalente de `on` e a alíquota de IR se levado ao vencimento; a conta em dólar leva o dólar de `on`."""
+    """O título com a taxa equivalente de `on` e a alíquota de IR no primeiro dia e no vencimento; a conta em dólar leva o dólar de `on`."""
     index_rate = index_rate_on(asset.rate_index, on)
     in_dollar = asset.investment_type is FixedIncomeType.DOLLAR_ACCOUNT
     return FixedIncomeOfferDTO(
@@ -398,6 +398,7 @@ def offer(
             asset.investment_type in (FixedIncomeType.LCI, FixedIncomeType.LCA)
             and policy.lci_lca_rate == 0
         ),
+        income_tax_rate_at_start=income_tax_rate(asset.investment_type, 0, policy),
         income_tax_rate_at_maturity=income_tax_rate(
             asset.investment_type,
             (redemption_date(asset.maturity_date) - on).days,

@@ -34,6 +34,24 @@ class PortfolioDefaultClaimsDTO(BaseDTO):
     networth_pct: Decimal
 
 
+class IncomeTaxRuleDTO(BaseDTO):
+    """A alíquota de um conjunto de operações e a isenção dele."""
+
+    rate: Decimal
+    # O lucro é isento com as vendas do mês até este valor; nulo no conjunto sem isenção
+    exemption_limit: Decimal | None
+
+
+class IncomeTaxRulesDTO(BaseDTO):
+    """O IR da renda variável por conjunto de operações."""
+
+    # Ações, ETF, BDR e cota de gestora; a isenção é só das vendas de ações
+    common: IncomeTaxRuleDTO
+    day_trade: IncomeTaxRuleDTO
+    fii: IncomeTaxRuleDTO
+    crypto: IncomeTaxRuleDTO
+
+
 class PortfolioDTO(BaseDTO):
     starting_cash: Decimal
     cash: Decimal
@@ -77,12 +95,11 @@ class PortfolioDTO(BaseDTO):
     # Proventos recebidos na partida inteira e nos 12 meses-calendário até o mês de hoje
     dividends_total: Decimal
     dividends_12m: Decimal
-    # Vendas de ações no mês da simulação e o teto da isenção mensal
+    # Vendas de ações e de cripto no mês da simulação
     month_stock_sales: Decimal
-    stock_sales_exemption: Decimal
-    # Vendas de cripto no mês da simulação e o teto da isenção mensal
     month_crypto_sales: Decimal
-    crypto_sales_exemption: Decimal
+    # As alíquotas e isenções de hoje
+    income_tax_rules: IncomeTaxRulesDTO
     variable_income: list[PortfolioPositionDTO]
     # Renda variável por setor e segmento; as frações são sobre a renda variável
     sectors: list[SectorAllocationDTO]

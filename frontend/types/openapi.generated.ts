@@ -11659,6 +11659,8 @@ export interface components {
              * Format: date
              */
             maturity_date: string;
+            /** Income Tax Rate At Start */
+            income_tax_rate_at_start: string;
             /** Income Tax Rate At Maturity */
             income_tax_rate_at_maturity: string;
             /** Volume */
@@ -12662,7 +12664,7 @@ export interface components {
         };
         /**
          * FixedIncomeOfferDTO
-         * @description O título com o que ele rende hoje e o IR que paga se levado ao vencimento.
+         * @description O título com o que ele rende hoje e o IR que paga no primeiro dia e no vencimento.
          */
         FixedIncomeOfferDTO: {
             /**
@@ -12700,6 +12702,8 @@ export interface components {
             effective_annual_rate: string | null;
             /** Tax Exempt */
             tax_exempt: boolean;
+            /** Income Tax Rate At Start */
+            income_tax_rate_at_start: string;
             /** Income Tax Rate At Maturity */
             income_tax_rate_at_maturity: string;
             /** Fx Rate */
@@ -15952,6 +15956,26 @@ export interface components {
             /** Rate */
             rate: string;
         };
+        /**
+         * IncomeTaxRuleDTO
+         * @description A alíquota de um conjunto de operações e a isenção dele.
+         */
+        IncomeTaxRuleDTO: {
+            /** Rate */
+            rate: string;
+            /** Exemption Limit */
+            exemption_limit: string | null;
+        };
+        /**
+         * IncomeTaxRulesDTO
+         * @description O IR da renda variável por conjunto de operações.
+         */
+        IncomeTaxRulesDTO: {
+            common: components["schemas"]["IncomeTaxRuleDTO"];
+            day_trade: components["schemas"]["IncomeTaxRuleDTO"];
+            fii: components["schemas"]["IncomeTaxRuleDTO"];
+            crypto: components["schemas"]["IncomeTaxRuleDTO"];
+        };
         /** @enum {string} */
         IndicatorKey: "averages" | "bollinger" | "volume" | "rsi" | "macd" | "stochastic" | "atr" | "obv";
         /**
@@ -18326,10 +18350,15 @@ export interface components {
             profit: string | null;
             /** Tax */
             tax: string | null;
+            /** Tax Parts */
+            tax_parts: components["schemas"]["TaxPartDTO"][];
+            tax_free_cause: components["schemas"]["TaxFreeCause"] | null;
+            /** Month Sales Before */
+            month_sales_before: string | null;
             /** Month Sales After */
             month_sales_after: string | null;
             /** Exemption Limit */
-            exemption_limit: string;
+            exemption_limit: string | null;
             /** Tax Due Date */
             tax_due_date: string | null;
             sovereign: components["schemas"]["SovereignOrderPreviewDTO"] | null;
@@ -19382,12 +19411,9 @@ export interface components {
             dividends_12m: string;
             /** Month Stock Sales */
             month_stock_sales: string;
-            /** Stock Sales Exemption */
-            stock_sales_exemption: string;
             /** Month Crypto Sales */
             month_crypto_sales: string;
-            /** Crypto Sales Exemption */
-            crypto_sales_exemption: string;
+            income_tax_rules: components["schemas"]["IncomeTaxRulesDTO"];
             /** Variable Income */
             variable_income: components["schemas"]["PortfolioPositionDTO"][];
             /** Sectors */
@@ -23467,6 +23493,18 @@ export interface components {
          * @enum {string}
          */
         TaxBase: "PERSONAL" | "CORPORATE" | "CONSUMPTION";
+        /** @enum {string} */
+        TaxFreeCause: "no_profit" | "exempt_sector" | "exempt_sales" | "loss" | "day_trade_loss";
+        /**
+         * TaxPartDTO
+         * @description Uma parte do lucro do mês que a venda põe na conta do imposto, com a alíquota dela.
+         */
+        TaxPartDTO: {
+            /** Rate */
+            rate: string;
+            /** Profit */
+            profit: string;
+        };
         /** TaxRowDTO */
         TaxRowDTO: {
             kind: components["schemas"]["MeasureKind"];

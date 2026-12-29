@@ -18,6 +18,8 @@ from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
 from backend.core.dto.order_preview import LeveragePreviewDTO, OrderPreviewDTO
 from backend.core.dto.portfolio import (
+    IncomeTaxRuleDTO,
+    IncomeTaxRulesDTO,
     PortfolioClaimsDTO,
     PortfolioDefaultClaimsDTO,
     PortfolioDerivativesDTO,
@@ -73,7 +75,12 @@ from backend.features.funds.leverage_limit import (
 )
 from backend.features.realtime.schemas import AutoRedeemEventDTO, CashUpdateEventDTO
 from backend.features.statistics.sectors import effective_sectors
-from backend.features.tax_policy import DEFAULT_TAX_POLICY, PolicyOn, TaxPolicy
+from backend.features.tax_policy import (
+    DEFAULT_TAX_POLICY,
+    LossPool,
+    PolicyOn,
+    TaxPolicy,
+)
 from backend.features.variable_income.broker import Broker
 from backend.features.variable_income.corporate_actions import PlayerCorporateActions
 from backend.features.variable_income.corporate_event_log import CorporateEventLog
@@ -103,6 +110,8 @@ from backend.features.variable_income.income_tax import (
     assess,
     close_months,
     darf_due_date,
+    sale_tax,
+    sector_rule_of,
 )
 from backend.features.variable_income.leverage import (
     MARGIN_BUY_WHILE_SHORT_REFUSAL,
@@ -1228,6 +1237,8 @@ class SimulationEngine:
         cash = self.get_cash(client_id)
         policy = self.tax_policy_on(self.current_date)
         asset_class = self.asset_class(ticker)
+        tax_class = (asset_class or AssetClass.STOCK).tax_class
+        exemption_limit = policy.exemption_limits.get(tax_class)
 
         price = self.estimated_price(ticker, action, limit_price)
         buying = action == OrderAction.BUY
@@ -1351,10 +1362,11 @@ class SimulationEngine:
             networth_share_after=ratio(held_after * mark, assets_after),
             profit=None,
             tax=None,
+            tax_parts=[],
+            tax_free_cause=None,
+            month_sales_before=None,
             month_sales_after=None,
-            exemption_limit=policy.exemption_limits.get(
-                asset_class or AssetClass.STOCK, policy.stock_exemption_limit
-            ),
+            exemption_limit=exemption_limit,
             tax_due_date=None,
             leverage=leverage,
             fund_leverage=None if exposure is None else fund_leverage_dto(exposure),
@@ -1380,21 +1392,34 @@ class SimulationEngine:
         )
         today = self.current_date
         without = _month(self._assess(player_id, events, today, ledger), today)
-        with_sale = _month(
-            self._assess(player_id, [*events, sale], today, ledger), today
+        with_sale = required(
+            _month(self._assess(player_id, [*events, sale], today, ledger), today)
         )
+        profit = (price - position.avg_price) * quantity
+        rule = sector_rule_of(ticker, policy, self.classification)
+        change = sale_tax(
+            without,
+            with_sale,
+            profit=profit,
+            exempt_sector=rule is not None and rule.exempt,
+        )
+
+        def month_sales(month: MonthlyTax | None) -> Decimal | None:
+            if exemption_limit is None:
+                return None
+            if month is None:
+                return Decimal(0)
+            crypto = tax_class is AssetClass.CRYPTO
+            return month.crypto_sales if crypto else month.stock_sales
+
         return preview.model_copy(
             update={
-                "profit": (price - position.avg_price) * quantity,
-                "tax": (with_sale.tax if with_sale else Decimal(0))
-                - (without.tax if without else Decimal(0)),
-                "month_sales_after": (
-                    with_sale.crypto_sales
-                    if asset_class is AssetClass.CRYPTO
-                    else with_sale.stock_sales
-                )
-                if with_sale
-                else Decimal(0),
+                "profit": profit,
+                "tax": change.tax,
+                "tax_parts": change.parts,
+                "tax_free_cause": change.free_cause,
+                "month_sales_before": month_sales(without),
+                "month_sales_after": month_sales(with_sale),
                 "tax_due_date": darf_due_date(today.year, today.month),
             }
         )
@@ -1764,9 +1789,8 @@ class SimulationEngine:
             dividends_total=sum((r.total for r in received.values()), Decimal(0)),
             dividends_12m=sum((r.recent for r in received.values()), Decimal(0)),
             month_stock_sales=this_month.stock_sales if this_month else Decimal(0),
-            stock_sales_exemption=policy.stock_exemption_limit,
             month_crypto_sales=this_month.crypto_sales if this_month else Decimal(0),
-            crypto_sales_exemption=policy.crypto_exemption_limit,
+            income_tax_rules=_income_tax_rules(policy),
             variable_income=[
                 self._position_dto(
                     pos, names, invested_value, per_share, received.get(pos.ticker)
@@ -1866,6 +1890,18 @@ class SimulationEngine:
 
         # Aplica juros dos ativos de renda fixa
         self.fixed_broker.apply_daily_interest(current_date)
+
+
+def _income_tax_rules(policy: TaxPolicy) -> IncomeTaxRulesDTO:
+    def rule(pool: LossPool, limit: Decimal | None = None) -> IncomeTaxRuleDTO:
+        return IncomeTaxRuleDTO(rate=policy.rates[pool], exemption_limit=limit)
+
+    return IncomeTaxRulesDTO(
+        common=rule(LossPool.COMMON, policy.stock_exemption_limit),
+        day_trade=rule(LossPool.DAY_TRADE),
+        fii=rule(LossPool.FII),
+        crypto=rule(LossPool.CRYPTO, policy.crypto_exemption_limit),
+    )
 
 
 def _month(months: list[MonthlyTax], today: date) -> MonthlyTax | None:

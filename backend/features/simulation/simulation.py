@@ -7976,6 +7976,9 @@ class Simulation:
                 return preview.model_copy(
                     update={
                         "tax": None,
+                        "tax_parts": [],
+                        "tax_free_cause": None,
+                        "month_sales_before": None,
                         "month_sales_after": None,
                         "tax_due_date": None,
                     }

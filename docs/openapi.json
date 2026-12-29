@@ -36217,6 +36217,10 @@
             "format": "date",
             "title": "Maturity Date"
           },
+          "income_tax_rate_at_start": {
+            "type": "string",
+            "title": "Income Tax Rate At Start"
+          },
           "income_tax_rate_at_maturity": {
             "type": "string",
             "title": "Income Tax Rate At Maturity"
@@ -36251,6 +36255,7 @@
           "spread",
           "effective_annual_rate",
           "maturity_date",
+          "income_tax_rate_at_start",
           "income_tax_rate_at_maturity",
           "volume",
           "available",
@@ -38984,6 +38989,10 @@
             "type": "boolean",
             "title": "Tax Exempt"
           },
+          "income_tax_rate_at_start": {
+            "type": "string",
+            "title": "Income Tax Rate At Start"
+          },
           "income_tax_rate_at_maturity": {
             "type": "string",
             "title": "Income Tax Rate At Maturity"
@@ -39055,6 +39064,7 @@
           "index_rate",
           "effective_annual_rate",
           "tax_exempt",
+          "income_tax_rate_at_start",
           "income_tax_rate_at_maturity",
           "fx_rate",
           "fx_iof_rate",
@@ -39063,7 +39073,7 @@
           "available"
         ],
         "title": "FixedIncomeOfferDTO",
-        "description": "O título com o que ele rende hoje e o IR que paga se levado ao vencimento."
+        "description": "O título com o que ele rende hoje e o IR que paga no primeiro dia e no vencimento."
       },
       "FixedIncomePositionDTO": {
         "properties": {
@@ -49010,6 +49020,59 @@
         ],
         "title": "IncomeTaxBracketDTO"
       },
+      "IncomeTaxRuleDTO": {
+        "properties": {
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "exemption_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exemption Limit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rate",
+          "exemption_limit"
+        ],
+        "title": "IncomeTaxRuleDTO",
+        "description": "A alíquota de um conjunto de operações e a isenção dele."
+      },
+      "IncomeTaxRulesDTO": {
+        "properties": {
+          "common": {
+            "$ref": "#/components/schemas/IncomeTaxRuleDTO"
+          },
+          "day_trade": {
+            "$ref": "#/components/schemas/IncomeTaxRuleDTO"
+          },
+          "fii": {
+            "$ref": "#/components/schemas/IncomeTaxRuleDTO"
+          },
+          "crypto": {
+            "$ref": "#/components/schemas/IncomeTaxRuleDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "common",
+          "day_trade",
+          "fii",
+          "crypto"
+        ],
+        "title": "IncomeTaxRulesDTO",
+        "description": "O IR da renda variável por conjunto de operações."
+      },
       "IndicatorKey": {
         "type": "string",
         "enum": [
@@ -55490,6 +55553,34 @@
             ],
             "title": "Tax"
           },
+          "tax_parts": {
+            "items": {
+              "$ref": "#/components/schemas/TaxPartDTO"
+            },
+            "type": "array",
+            "title": "Tax Parts"
+          },
+          "tax_free_cause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaxFreeCause"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "month_sales_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Sales Before"
+          },
           "month_sales_after": {
             "anyOf": [
               {
@@ -55502,7 +55593,14 @@
             "title": "Month Sales After"
           },
           "exemption_limit": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Exemption Limit"
           },
           "tax_due_date": {
@@ -55565,6 +55663,9 @@
           "networth_share_after",
           "profit",
           "tax",
+          "tax_parts",
+          "tax_free_cause",
+          "month_sales_before",
           "month_sales_after",
           "exemption_limit",
           "tax_due_date",
@@ -58740,17 +58841,12 @@
             "type": "string",
             "title": "Month Stock Sales"
           },
-          "stock_sales_exemption": {
-            "type": "string",
-            "title": "Stock Sales Exemption"
-          },
           "month_crypto_sales": {
             "type": "string",
             "title": "Month Crypto Sales"
           },
-          "crypto_sales_exemption": {
-            "type": "string",
-            "title": "Crypto Sales Exemption"
+          "income_tax_rules": {
+            "$ref": "#/components/schemas/IncomeTaxRulesDTO"
           },
           "variable_income": {
             "items": {
@@ -58818,9 +58914,8 @@
           "dividends_total",
           "dividends_12m",
           "month_stock_sales",
-          "stock_sales_exemption",
           "month_crypto_sales",
-          "crypto_sales_exemption",
+          "income_tax_rules",
           "variable_income",
           "sectors",
           "effective_sectors",
@@ -70179,6 +70274,36 @@
         ],
         "title": "TaxBase",
         "description": "O imposto cujo desvio contra a lei aumenta ou corta a renda líquida."
+      },
+      "TaxFreeCause": {
+        "type": "string",
+        "enum": [
+          "no_profit",
+          "exempt_sector",
+          "exempt_sales",
+          "loss",
+          "day_trade_loss"
+        ]
+      },
+      "TaxPartDTO": {
+        "properties": {
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "profit": {
+            "type": "string",
+            "title": "Profit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rate",
+          "profit"
+        ],
+        "title": "TaxPartDTO",
+        "description": "Uma parte do lucro do mês que a venda põe na conta do imposto, com a alíquota dela."
       },
       "TaxRowDTO": {
         "properties": {
