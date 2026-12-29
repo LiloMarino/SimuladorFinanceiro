@@ -429,3 +429,15 @@ def test_folders_lists_the_paths_for_the_host(opener: _FolderOpener) -> None:
         "config": str(app_files_dir().resolve()),
         "logs": str((app_files_dir() / config.toml.logging.logs_path).resolve()),
     }
+
+
+def test_put_of_the_preferences_ignores_profile_keys_sent_by_the_client(
+    client: TestClient, stored: _FakeSettingsRepository
+) -> None:
+    client.put("/api/settings/party/contribution", json={"amount": "2500"})
+
+    sent = {**PREFERENCES, "party_contribution": "abc", "profession": "x"}
+    assert client.put("/api/settings", json=sent).status_code == 200
+
+    assert stored.stored["party_contribution"] == "2500"
+    assert "profession" not in stored.stored

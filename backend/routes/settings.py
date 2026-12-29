@@ -130,15 +130,16 @@ def update_settings(client_id: ClientID, data: SettingsRequest):
     """
     user_id = UserManager.get_user_id(client_id)
 
-    # O debug é do servidor: o cliente não o grava (`extra="allow"` deixaria passar);
-    # as chaves do perfil têm rotas próprias e atravessam a gravação das preferências
+    # O `extra="allow"` aceita qualquer chave: o debug é do servidor, e as do perfil são
+    # gravadas e validadas nas rotas próprias; aqui valem as que já estavam gravadas
     kept = {
         key: value
         for key, value in repository.settings.get_by_user_id(user_id).items()
         if key in PROFILE_KEYS
     }
     repository.settings.update_by_user_id(
-        user_id, {**data.model_dump(mode="json", exclude={"debug"}), **kept}
+        user_id,
+        {**data.model_dump(mode="json", exclude={"debug", *PROFILE_KEYS}), **kept},
     )
     settings = repository.settings.get_by_user_id(user_id)
 
