@@ -28,6 +28,7 @@ import {
   displaySignedMoney,
   displaySignedPercent,
   parseLocalDate,
+  timeToMaturity,
 } from "@/shared/lib/utils/display";
 import type { FixedIncomeOffer, FixedIncomePosition, FixedIncomeQuote } from "@/types";
 import { TradePanel, type TradeTab } from "../components/trade-panel";
@@ -37,7 +38,7 @@ import { useFixedIncomeProjection } from "@/shared/hooks/queries/useFixedIncomeP
 import { useFixedIncomeRedemption } from "../hooks/queries/useFixedIncomeRedemption";
 import { isDollarAccount, isPermanentCdb, isRareOffer } from "../lib/daily-liquidity";
 import { DOLLAR_BALANCE } from "../lib/dollar-account-metrics";
-import { INVESTMENT_TYPE_LABELS, RATE_KIND_LABELS, timeToMaturity } from "../lib/labels";
+import { INVESTMENT_TYPE_LABELS, RATE_KIND_LABELS } from "../lib/labels";
 import { OFFER_RATE, OFFER_REDEMPTION, OFFER_TAX } from "../lib/offer-metrics";
 
 const NOT_FOUND = (

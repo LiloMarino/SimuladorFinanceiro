@@ -10,11 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
-import { Field, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { DisabledHint } from "@/shared/components/disabled-hint";
-import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
+import { AmountField } from "@/shared/components/amount-field";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { TradeLockNotice } from "@/shared/components/trade-lock-notice";
 import { AccountOriginNotice } from "@/shared/components/account-origin-notice";
@@ -23,11 +21,11 @@ import { useFixedIncomeLock } from "@/shared/hooks/useTradeLock";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
 import { shareToField } from "@/shared/lib/utils/money-field";
-import { displayMoney } from "@/shared/lib/utils/display";
+import { displayGain, displayMoney } from "@/shared/lib/utils/display";
 import type { TreasuryPosition, TreasurySaleQuote } from "@/types";
 import { useSellTreasury } from "../hooks/mutations/useSellTreasury";
 import { useTreasurySaleQuote } from "../hooks/queries/useTreasurySaleQuote";
-import { displayDay, displayGain, percentOf, termLabel, treasuryRateLabel } from "../lib/treasury";
+import { displayDay, percentOf, termLabel, treasuryRateLabel } from "../lib/treasury";
 
 type SellDialogProps = {
   position: TreasuryPosition;
@@ -125,38 +123,26 @@ export function SellDialog({ position, currentDate, onClose }: SellDialogProps) 
               if (canSubmit) submit();
             }}
           >
-            <Field data-invalid={overMax || refusal !== null}>
-              <FieldLabel htmlFor="treasury-sell-amount">Quanto vender</FieldLabel>
-              <Input
-                id="treasury-sell-amount"
-                fieldSize="xl"
-                numeric
-                inputMode="decimal"
-                aria-invalid={overMax}
-                value={amountText}
-                onChange={(event) => {
-                  setAll(false);
-                  setPartText(formatMoney(event.target.value));
-                }}
-              />
-              {/* Atalhos: as frações valem sobre o valor de mercado da posição; Tudo vende o título inteiro */}
-              <AmountShortcuts
-                kind="treasury-sell"
-                defaultMode="percent"
-                value={amountText}
-                onChange={(text, meta) => {
-                  setAll(meta.max);
-                  setPartText(text);
-                }}
-                max={max}
-                baseLabel="da posição"
-                limitLabel="posição"
-                fixed={[1000, 5000, 10000]}
-                disabled={tradeLock !== null}
-                error={overMax ? `Você tem ${displayMoney(max)} nele.` : refusal}
-                note={!all && quote?.remaining != null && ` Fica ${displayMoney(quote.remaining)}.`}
-              />
-            </Field>
+            {/* Atalhos: as frações valem sobre o valor de mercado da posição; Tudo vende o título inteiro */}
+            <AmountField
+              id="treasury-sell-amount"
+              label="Quanto vender"
+              kind="treasury-sell"
+              defaultMode="percent"
+              value={amountText}
+              onChange={(text, meta) => {
+                setAll(meta.max);
+                setPartText(text);
+              }}
+              invalid={overMax || refusal !== null}
+              inputInvalid={overMax}
+              max={max}
+              baseLabel="da posição"
+              limitLabel="posição"
+              disabled={tradeLock !== null}
+              error={overMax ? `Você tem ${displayMoney(max)} nele.` : refusal}
+              note={!all && quote?.remaining != null && ` Fica ${displayMoney(quote.remaining)}.`}
+            />
           </form>
 
           {selic ? (

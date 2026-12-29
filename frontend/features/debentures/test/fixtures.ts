@@ -1,4 +1,4 @@
-import type { DebentureClaim, DebentureHolding, DebentureMarket, DebentureOffer, StockGrade } from "@/types";
+import type { DebentureClaim, DebentureHolding, DebentureMarket, DebentureOffer } from "@/types";
 
 // Dados montados a partir dos tipos gerados, enquanto o servidor das debêntures não responde
 
@@ -82,17 +82,4 @@ export const MARKET: DebentureMarket = {
   offers: [VALE_OFFER, ENERGY_OFFER],
   holdings: [DOWNGRADED_HOLDING],
   claims: [CLAIM_WITH_OFFER],
-};
-
-export const GRADED_STOCK: StockGrade = {
-  ticker: "VALE3",
-  can_issue: true,
-  grade: "A",
-  volatility: "0.30",
-  drawdown: "0.15",
-  history: [
-    { month: "2023-12-01", grade: "AA" },
-    { month: "2024-01-01", grade: "A" },
-    { month: "2024-02-01", grade: "A" },
-  ],
 };

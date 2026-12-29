@@ -20,8 +20,7 @@ import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { CREDIT_GRADE } from "@/shared/lib/debenture-metrics";
 import { EQUIVALENT_TODAY } from "@/shared/lib/treasury-metrics";
 import { displayTaxRange } from "@/shared/lib/income-tax";
-import { displayIsoDate, displayMoneyCompact, displayPercent } from "@/shared/lib/utils/display";
-import { timeToMaturity } from "@/features/fixed-income/lib/labels";
+import { displayIsoDate, displayMoneyCompact, displayPercent, timeToMaturity } from "@/shared/lib/utils/display";
 import type { DebentureOffer } from "@/types";
 import { availableShare, debentureRateLabel, KIND_LABELS } from "../lib/debentures";
 

@@ -6,6 +6,7 @@ import {
   displayDate,
   displayDecimal,
   displayDuration,
+  displayGain,
   displayIsoDate,
   displayList,
   displayMoney,
@@ -212,5 +213,16 @@ describe("displayNumericDayMonth", () => {
   it("mostra o dia e o mês com dois dígitos, sem o recuo de um dia do fuso", () => {
     expect(displayNumericDayMonth("2026-11-20")).toBe("20/11");
     expect(displayNumericDayMonth("2026-01-03")).toBe("03/01");
+  });
+});
+
+describe("displayGain", () => {
+  it("mostra o sinal do ganho e da perda", () => {
+    expect(displayGain("6682.67")).toBe(`+R$${NBSP}6.682,67`);
+    expect(displayGain("-2416.42")).toBe(`−R$${NBSP}2.416,42`);
+  });
+
+  it("valores de nove dígitos viram a escala curta", () => {
+    expect(displayGain("-987700000")).toBe("−R$ 988 mi");
   });
 });

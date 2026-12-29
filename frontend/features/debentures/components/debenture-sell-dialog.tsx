@@ -10,11 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
-import { Field, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { AccountOriginNotice } from "@/shared/components/account-origin-notice";
-import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
+import { AmountField } from "@/shared/components/amount-field";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { MetricHint } from "@/shared/components/metric-hint";
@@ -25,8 +23,7 @@ import { CURVE_VALUE, DAY_PRICE } from "@/shared/lib/debenture-metrics";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
 import { shareToField } from "@/shared/lib/utils/money-field";
-import { displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
-import { displayGain } from "@/features/treasury/lib/treasury";
+import { displayGain, displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
 import type { DebentureHolding } from "@/types";
 import { useSellDebenture } from "../hooks/mutations/useSellDebenture";
 import { useDebentureSalePreview } from "../hooks/queries/useDebentureSalePreview";
@@ -98,37 +95,25 @@ export function DebentureSellDialog({ holding, onClose }: DebentureSellDialogPro
               if (canSubmit) submit();
             }}
           >
-            <Field data-invalid={overMax || refusal !== null}>
-              <FieldLabel htmlFor="debenture-sell-amount">Quanto vender, pelo preço do dia</FieldLabel>
-              <Input
-                id="debenture-sell-amount"
-                fieldSize="xl"
-                numeric
-                inputMode="decimal"
-                aria-invalid={overMax}
-                value={amountText}
-                onChange={(event) => {
-                  setAll(false);
-                  setPartText(formatMoney(event.target.value));
-                }}
-              />
-              {/* Atalhos: as frações valem sobre o preço do dia do título; Tudo vende o título inteiro */}
-              <AmountShortcuts
-                kind="debenture-sell"
-                defaultMode="percent"
-                value={amountText}
-                onChange={(text, meta) => {
-                  setAll(meta.max);
-                  setPartText(text);
-                }}
-                max={max}
-                baseLabel="do título"
-                limitLabel="título"
-                fixed={[1000, 5000, 10000]}
-                disabled={tradeLock !== null}
-                error={overMax ? blockedReason : refusal}
-              />
-            </Field>
+            {/* Atalhos: as frações valem sobre o preço do dia do título; Tudo vende o título inteiro */}
+            <AmountField
+              id="debenture-sell-amount"
+              label="Quanto vender, pelo preço do dia"
+              kind="debenture-sell"
+              defaultMode="percent"
+              value={amountText}
+              onChange={(text, meta) => {
+                setAll(meta.max);
+                setPartText(text);
+              }}
+              invalid={overMax || refusal !== null}
+              inputInvalid={overMax}
+              max={max}
+              baseLabel="do título"
+              limitLabel="título"
+              disabled={tradeLock !== null}
+              error={overMax ? blockedReason : refusal}
+            />
           </form>
 
           <p className="rounded-lg bg-subtle px-2.5 py-2 text-xs leading-normal text-muted-foreground">

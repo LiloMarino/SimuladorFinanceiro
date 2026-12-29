@@ -1,7 +1,5 @@
 import { addDays, differenceInMonths, format, subMonths } from "date-fns";
 import {
-  displayMoney,
-  displayMoneyLarge,
   displayMonthName,
   displayPercent,
   displayRateIndex,
@@ -78,17 +76,6 @@ export function baseRateCaption(rateIndex: RateIndex, base: string | number) {
 export function baseShare(base: string | number, rate: string | number) {
   const total = Number(rate);
   return total <= 0 ? 100 : (Number(base) / total) * 100;
-}
-
-/** "+R$ 6.682,67" ou "−R$ 2.416,42": o sinal sempre aparece, para ganho e perda. */
-export function displayGain(value: string | number) {
-  const amount = Number(value);
-  return `${amount < 0 ? "−" : "+"}${treasuryMoney(Math.abs(amount))}`;
-}
-
-/** Reais com centavos até a casa dos milhões; de 100 milhões para cima, na escala curta ("R$ 665,7 mi"). */
-export function treasuryMoney(value: string | number) {
-  return Math.abs(Number(value)) >= 100_000_000 ? displayMoneyLarge(value) : displayMoney(value);
 }
 
 const shortMonth = (date: Date) => new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(date).replace(".", "");

@@ -17,10 +17,11 @@ import { Kpi } from "@/shared/components/kpi";
 import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { cn } from "@/shared/lib/utils";
 import { MARK_TO_MARKET, YIELDED } from "@/shared/lib/treasury-metrics";
+import { displayGain, displayMoneyScaled } from "@/shared/lib/utils/display";
 import type { TreasuryPosition } from "@/types";
 import { useTreasuryCover } from "../hooks/queries/useTreasuryCover";
 import { useSetTreasuryCover } from "../hooks/mutations/useSetTreasuryCover";
-import { displayDay, displayGain, indexDotClass, treasuryMoney, treasuryRateLabel } from "../lib/treasury";
+import { displayDay, indexDotClass, treasuryRateLabel } from "../lib/treasury";
 
 const COLUMNS = 8;
 
@@ -51,7 +52,7 @@ export function HoldingsCard({ positions, onSell }: HoldingsCardProps) {
         </CardDescription>
         <CardAction>
           <div className="flex gap-6">
-            <Kpi size="sm" label="Aplicado" value={treasuryMoney(sum(positions, "total_applied"))} />
+            <Kpi size="sm" label="Aplicado" value={displayMoneyScaled(sum(positions, "total_applied"))} />
             <Kpi
               size="sm"
               label={
@@ -62,7 +63,7 @@ export function HoldingsCard({ positions, onSell }: HoldingsCardProps) {
               value={displayGain(mark)}
               tone={markTone(mark)}
             />
-            <Kpi size="sm" label="Vale hoje" value={treasuryMoney(sum(positions, "market_value"))} />
+            <Kpi size="sm" label="Vale hoje" value={displayMoneyScaled(sum(positions, "market_value"))} />
           </div>
         </CardAction>
       </CardHeader>
@@ -135,7 +136,7 @@ export function HoldingsCard({ positions, onSell }: HoldingsCardProps) {
                   {displayGain(position.yield_amount)}
                 </TableCell>
                 <TableCell numeric>{treasuryRateLabel(asset.rate_index, position.today_rate)}</TableCell>
-                <TableCell numeric>{treasuryMoney(position.total_applied)}</TableCell>
+                <TableCell numeric>{displayMoneyScaled(position.total_applied)}</TableCell>
                 <TableCell numeric>
                   {asset.rate_index === "SELIC" ? (
                     <div className="grid gap-0.5">
@@ -149,7 +150,7 @@ export function HoldingsCard({ positions, onSell }: HoldingsCardProps) {
                   )}
                 </TableCell>
                 <TableCell numeric>
-                  <span className="font-semibold">{treasuryMoney(position.market_value)}</span>
+                  <span className="font-semibold">{displayMoneyScaled(position.market_value)}</span>
                 </TableCell>
                 <TableCell>
                   <Button variant="outline" size="sm" onClick={() => onSell(position)}>

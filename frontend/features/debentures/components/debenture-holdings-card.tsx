@@ -8,8 +8,7 @@ import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { isDowngrade } from "@/shared/lib/credit";
 import { CREDIT_GRADE, CURVE_VALUE, DAY_PRICE } from "@/shared/lib/debenture-metrics";
 import { cn } from "@/shared/lib/utils";
-import { displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
-import { displayGain } from "@/features/treasury/lib/treasury";
+import { displayGain, displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
 import type { DebentureHolding } from "@/types";
 import { debentureRateLabel, markOf } from "../lib/debentures";
 

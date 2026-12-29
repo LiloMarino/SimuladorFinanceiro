@@ -8,12 +8,10 @@ import { useFixedIncomeLock } from "@/shared/hooks/useTradeLock";
 import { TradeLockNotice } from "@/shared/components/trade-lock-notice";
 import { DailyLiquidityBadge } from "@/shared/components/daily-liquidity-badge";
 import { Button } from "@/shared/components/ui/button";
-import { Field, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { DisabledHint } from "@/shared/components/disabled-hint";
-import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
+import { AmountField } from "@/shared/components/amount-field";
 import { cn, normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
 import { shareToField } from "@/shared/lib/utils/money-field";
@@ -234,50 +232,36 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
             if (canSubmit) submit();
           }}
         >
-          <Field data-invalid={invalid}>
-            <FieldLabel htmlFor="redeem-amount">Quanto quer receber no caixa</FieldLabel>
-            <Input
-              id="redeem-amount"
-              autoFocus
-              fieldSize="xl"
-              numeric
-              inputMode="decimal"
-              value={amountText}
-              aria-invalid={invalid}
-              onChange={(e) => {
-                setTouched(true);
-                setAll(false);
-                setPartText(formatMoney(e.target.value));
-              }}
-            />
-            {/* Atalhos: o máximo é o que dá para receber hoje, já descontado o IR */}
-            <AmountShortcuts
-              kind="fixed-income-redeem"
-              defaultMode="money"
-              value={amountText}
-              onChange={(text, meta) => {
-                setTouched(true);
-                setAll(meta.max);
-                setPartText(text);
-              }}
-              max={quote ? max : undefined}
-              baseLabel="do que dá para receber já sem IR"
-              limitLabel={blocked ? "que está livre da garantia" : "que dá para receber sem IR"}
-              fixed={[1000, 5000, 10000]}
-              disabled={locked}
-              error={
-                refusal ??
-                (nothingFree
-                  ? blockedLimit
-                  : invalid &&
-                    (zero
-                      ? "Digite quanto quer receber."
-                      : blocked
-                        ? blockedLimit
-                        : `${limit}, já descontado o IR. Use “Tudo” pra resgatar tudo.`))
-              }
-            />
-          </Field>
+          {/* Atalhos: o máximo é o que dá para receber hoje, já descontado o IR */}
+          <AmountField
+            id="redeem-amount"
+            label="Quanto quer receber no caixa"
+            autoFocus
+            kind="fixed-income-redeem"
+            defaultMode="money"
+            value={amountText}
+            onChange={(text, meta) => {
+              setTouched(true);
+              setAll(meta.max);
+              setPartText(text);
+            }}
+            invalid={invalid}
+            max={quote ? max : undefined}
+            baseLabel="do que dá para receber já sem IR"
+            limitLabel={blocked ? "que está livre da garantia" : "que dá para receber sem IR"}
+            disabled={locked}
+            error={
+              refusal ??
+              (nothingFree
+                ? blockedLimit
+                : invalid &&
+                  (zero
+                    ? "Digite quanto quer receber."
+                    : blocked
+                      ? blockedLimit
+                      : `${limit}, já descontado o IR. Use “Tudo” pra resgatar tudo.`))
+            }
+          />
         </form>
 
         {error && !quote ? (

@@ -5,7 +5,6 @@ import {
   buyBlockedReason,
   debentureRateLabel,
   gradeChangeSentence,
-  gradeReading,
   issuerLabel,
   markOf,
   recoveryLabel,
@@ -23,19 +22,6 @@ describe("textos da debênture", () => {
   it("põe o código da ação ao lado da empresa da bolsa, e só o nome na de jogador", () => {
     expect(issuerLabel(VALE_OFFER.issuer)).toBe("Vale · VALE3");
     expect(issuerLabel({ name: "Padaria do Zé", ticker: null, company_id: 3 })).toBe("Padaria do Zé");
-  });
-
-  it("lê a nota da ação pelas duas partes da conta", () => {
-    expect(gradeReading({ grade: "A", volatility: "0.30", drawdown: "0.15" })).toBe(
-      "A ação oscila 30% ao ano e está 15% abaixo do pico de 12 meses: 30 + 15 = 45, nota A.",
-    );
-    expect(gradeReading({ grade: "AAA", volatility: "0.22", drawdown: "0" })).toBe(
-      "A ação oscila 22% ao ano e está no pico de 12 meses: 22 + 0 = 22, nota AAA.",
-    );
-  });
-
-  it("sem nota não há leitura", () => {
-    expect(gradeReading({ grade: null, volatility: null, drawdown: null })).toBeNull();
   });
 
   it("diz o que a nota fez com o preço desde a compra", () => {

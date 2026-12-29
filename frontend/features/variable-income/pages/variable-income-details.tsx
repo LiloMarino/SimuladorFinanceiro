@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui
 import { ErrorPage } from "@/pages/error";
 import { ErrorState } from "@/shared/components/error-state";
 import { useFund } from "@/shared/hooks/queries/useFund";
-import { StockGradeSection } from "@/features/debentures/components/stock-grade-card";
+import { StockGradeSection } from "../components/stock-grade-card";
 import { FundAnswersCard } from "../components/fund-answers-card";
 import { FundSaleCard } from "../components/fund-sale-card";
 import { StockAnalysis } from "../components/stock-analysis";

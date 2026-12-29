@@ -9,6 +9,7 @@
  * de ação chegam como number, porque a própria fonte deles é float.
  */
 
+import { differenceInCalendarMonths } from "date-fns";
 import type { RateIndex } from "@/types";
 
 type Numeric = string | number;
@@ -121,6 +122,17 @@ export function displayMoneyLarge(value: Numeric) {
   const rounded = Number(magnitude.toPrecision(3));
   const unit = LARGE_MONEY_UNITS.find(({ from }) => rounded >= from)!;
   return `${sign}R$ ${LARGE_MONEY_FORMAT.format(rounded / unit.from)} ${unit.suffix}`;
+}
+
+/** Reais com centavos até a casa dos milhões; de 100 milhões para cima, na escala curta ("R$ 665,7 mi"). */
+export function displayMoneyScaled(value: Numeric) {
+  return Math.abs(Number(value)) >= 100_000_000 ? displayMoneyLarge(value) : displayMoney(value);
+}
+
+/** "+R$ 6.682,67" ou "−R$ 2.416,42": o sinal sempre aparece, para ganho e perda. */
+export function displayGain(value: Numeric) {
+  const amount = Number(value);
+  return `${amount < 0 ? "−" : "+"}${displayMoneyScaled(Math.abs(amount))}`;
 }
 
 /** A fração como percentual (0.1234 → "12,34%"); com `trim`, as casas aparecem só quando há (0.4 → "40%", 0.0025 → "0,25%"). */
@@ -247,6 +259,16 @@ export function displayDate(date: Date | string) {
     month: "2-digit",
     year: "numeric",
   }).format(d);
+}
+
+/** "em 2 anos", "em 8 meses": quanto falta para o vencimento, contado da data da simulação. */
+export function timeToMaturity(maturity: string, today: string) {
+  const months = differenceInCalendarMonths(parseLocalDate(maturity), parseLocalDate(today));
+  if (months >= 12) {
+    const years = Math.floor(months / 12);
+    return `em ${years} ${years === 1 ? "ano" : "anos"}`;
+  }
+  return months > 0 ? `em ${months} ${months === 1 ? "mês" : "meses"}` : "este mês";
 }
 
 /** "2020-01-02" exibido como data local, sem o recuo de um dia do fuso. */

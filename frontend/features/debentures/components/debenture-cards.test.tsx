@@ -3,18 +3,10 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  CLAIM_WITH_OFFER,
-  DOWNGRADED_HOLDING,
-  ENERGY_OFFER,
-  GRADED_STOCK,
-  PLAYER_COMPANY_CLAIM,
-  VALE_OFFER,
-} from "../test/fixtures";
+import { CLAIM_WITH_OFFER, DOWNGRADED_HOLDING, ENERGY_OFFER, PLAYER_COMPANY_CLAIM, VALE_OFFER } from "../test/fixtures";
 import { DebentureClaimCard } from "./debenture-claim-card";
 import { DebentureHoldingsCard } from "./debenture-holdings-card";
 import { DebentureOffersCard } from "./debenture-offers-card";
-import { StockGradeCard } from "./stock-grade-card";
 
 const client = new QueryClient();
 afterEach(() => client.clear());
@@ -111,23 +103,5 @@ describe("imposto no acerto do calote", () => {
     expect(html).toContain("4.500,00");
     expect(html).toContain("500,00 de IR sobre o rendimento, entraram");
     expect(html).toContain("4.000,00 no seu caixa.");
-  });
-});
-
-describe("nota na página da ação", () => {
-  it("explica a nota pela oscilação e pela queda, com o histórico mensal", () => {
-    const html = render(<StockGradeCard grade={GRADED_STOCK} />);
-    expect(html).toContain("A ação oscila 30% ao ano e está 15% abaixo do pico de 12 meses: 30 + 15 = 45, nota A.");
-    expect(html).toContain("dez/23");
-    expect(html).toContain("fev/24");
-  });
-
-  it("ação nova fica sem nota e diz por quê", () => {
-    const html = render(
-      <StockGradeCard
-        grade={{ ticker: "NOVA3", can_issue: true, grade: null, volatility: null, drawdown: null, history: [] }}
-      />,
-    );
-    expect(html).toContain("menos de 6 meses de preço");
   });
 });

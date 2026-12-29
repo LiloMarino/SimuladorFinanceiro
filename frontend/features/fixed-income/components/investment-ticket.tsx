@@ -9,12 +9,10 @@ import { TradeLockNotice } from "@/shared/components/trade-lock-notice";
 import { cn } from "@/shared/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
-import { Field, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
 import { Progress } from "@/shared/components/ui/progress";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { DisabledHint } from "@/shared/components/disabled-hint";
-import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
+import { AmountField } from "@/shared/components/amount-field";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
 import {
@@ -134,41 +132,29 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
             if (canSubmit) submit();
           }}
         >
-          <Field data-invalid={invalid} data-guided-target="invest-amount">
-            <FieldLabel htmlFor="invest-amount">Quanto investir</FieldLabel>
-            <Input
-              id="invest-amount"
-              autoFocus
-              fieldSize="xl"
-              numeric
-              inputMode="decimal"
-              value={amountText}
-              aria-invalid={invalid}
-              onChange={(e) => {
-                setTouched(true);
-                onAmountChange(formatMoney(e.target.value));
-              }}
-            />
-            {/* Atalhos: o máximo é o que cabe no caixa e no limite da oferta */}
-            <AmountShortcuts
-              kind="fixed-income-invest"
-              defaultMode="money"
-              value={amountText}
-              onChange={(text) => {
-                setTouched(true);
-                onAmountChange(text);
-              }}
-              max={Number(quote.max_amount)}
-              baseLabel={
-                limitedBy === null ? "do caixa" : `do que cabe ${limitedBy === "cap" ? "no teto" : "na emissão"}`
-              }
-              limitLabel={limitedBy === null ? "caixa" : limit[limitedBy]}
-              fixed={[1000, 5000, 10000]}
-              maxLabel={maxLabel}
-              disabled={locked}
-              error={(invalid && errorText) || (!zero && guidedRefusal)}
-            />
-          </Field>
+          {/* Atalhos: o máximo é o que cabe no caixa e no limite da oferta */}
+          <AmountField
+            id="invest-amount"
+            guidedTarget="invest-amount"
+            label="Quanto investir"
+            autoFocus
+            kind="fixed-income-invest"
+            defaultMode="money"
+            value={amountText}
+            onChange={(text) => {
+              setTouched(true);
+              onAmountChange(text);
+            }}
+            invalid={invalid}
+            max={Number(quote.max_amount)}
+            baseLabel={
+              limitedBy === null ? "do caixa" : `do que cabe ${limitedBy === "cap" ? "no teto" : "na emissão"}`
+            }
+            limitLabel={limitedBy === null ? "caixa" : limit[limitedBy]}
+            maxLabel={maxLabel}
+            disabled={locked}
+            error={(invalid && errorText) || (!zero && guidedRefusal)}
+          />
         </form>
 
         <dl className="grid gap-1.5 border-t border-muted pt-3 text-[13px]">

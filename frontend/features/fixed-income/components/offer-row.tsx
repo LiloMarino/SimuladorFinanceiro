@@ -16,12 +16,13 @@ import {
   displayPercent,
   displayRateLabel,
   parseLocalDate,
+  timeToMaturity,
 } from "@/shared/lib/utils/display";
 import type { FixedIncomeOffer, PortfolioState } from "@/types";
 import { breakEvenDollarRise } from "../lib/carry";
 import { displayCap, isDollarAccount, isRareOffer } from "../lib/daily-liquidity";
 import { BREAK_EVEN, DOLLAR_ACCOUNT_TAX, FED_RATE } from "../lib/dollar-account-metrics";
-import { INVESTMENT_TYPE_LABELS, timeToMaturity } from "../lib/labels";
+import { INVESTMENT_TYPE_LABELS } from "../lib/labels";
 
 type OfferRowProps = {
   offer: FixedIncomeOffer;

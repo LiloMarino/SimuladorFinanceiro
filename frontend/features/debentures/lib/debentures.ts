@@ -1,6 +1,6 @@
 import { isDowngrade } from "@/shared/lib/credit";
 import { displayMoney, displayPercent, displayRateIndex } from "@/shared/lib/utils/display";
-import type { DebentureHolding, DebentureIssuer, DebentureOffer, StockGrade } from "@/types";
+import type { DebentureHolding, DebentureIssuer, DebentureOffer } from "@/types";
 
 /** A taxa como o mercado escreve a debênture: o índice mais o adicional da nota ("CDI + 1,5%", "IPCA + 6,8%"). */
 export function debentureRateLabel(rateIndex: DebentureOffer["rate_index"], spread: string | number) {
@@ -36,21 +36,6 @@ export function gradeChangeSentence(holding: Pick<DebentureHolding, "grade_at_pu
   if (isDowngrade(before, now))
     return `A nota caiu de ${before} para ${now} desde a sua compra: quem compra hoje quer o juro maior da nota nova, então paga menos que a curva.`;
   return `A nota subiu de ${before} para ${now} desde a sua compra: quem compra hoje aceita um juro menor, então paga mais que a curva.`;
-}
-
-const wholePercent = (fraction: string | number) => `${Math.round(Number(fraction) * 100)}%`;
-
-/**
- * A leitura da nota de uma ação em uma frase, com os dois números da conta:
- * "A ação oscila 30% ao ano e está 15% abaixo do pico de 12 meses: 30 + 15 = 45, nota A."
- */
-export function gradeReading(stock: Pick<StockGrade, "grade" | "volatility" | "drawdown">) {
-  const { grade, volatility, drawdown } = stock;
-  if (grade === null || volatility === null || drawdown === null) return null;
-  const points = Math.round(Number(volatility) * 100);
-  const fall = Math.round(Number(drawdown) * 100);
-  const where = fall === 0 ? "está no pico de 12 meses" : `está ${wholePercent(drawdown)} abaixo do pico de 12 meses`;
-  return `A ação oscila ${wholePercent(volatility)} ao ano e ${where}: ${points} + ${fall} = ${points + fall}, nota ${grade}.`;
 }
 
 /** O que esperar o acordo paga, em reais: a faixa do acordo ou, sem ela, o que a liquidação render. */

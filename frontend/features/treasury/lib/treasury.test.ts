@@ -5,7 +5,6 @@ import {
   baseRateCaption,
   baseShare,
   closingLabel,
-  displayGain,
   gaugePosition,
   displayDay,
   displayMonthYear,
@@ -19,9 +18,6 @@ import {
   termLabel,
   treasuryRateLabel,
 } from "./treasury";
-
-// O Intl separa "R$" do número com espaço não separável
-const plain = (text: string) => text.replace(/ /g, " ");
 
 describe("gaugePosition", () => {
   it("a régua vai de 0% a 150%: 88,7% cai em 59,13% da largura", () => {
@@ -55,17 +51,6 @@ describe("taxa em base e prêmio", () => {
   it("pontos de zero ficam sem casas", () => {
     expect(pointsOf("0.0234")).toBe("2,34");
     expect(pointsOf(0)).toBe("0");
-  });
-});
-
-describe("displayGain", () => {
-  it("mostra o sinal do ganho e da perda", () => {
-    expect(plain(displayGain("6682.67"))).toBe("+R$ 6.682,67");
-    expect(plain(displayGain("-2416.42"))).toBe("−R$ 2.416,42");
-  });
-
-  it("valores de nove dígitos viram a escala curta", () => {
-    expect(plain(displayGain("-987700000"))).toBe("−R$ 988 mi");
   });
 });
 

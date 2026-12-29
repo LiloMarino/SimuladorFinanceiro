@@ -1,11 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { MetricHint } from "@/shared/components/metric-hint";
+import { useStockGrade } from "../hooks/queries/useStockGrade";
 import { CREDIT_GRADE } from "@/shared/lib/debenture-metrics";
+import { gradeReading } from "../lib/stock-grade";
 import { displayShortMonthYear } from "@/shared/lib/utils/display";
 import type { StockGrade } from "@/types";
-import { useStockGrade } from "../hooks/queries/useStockGrade";
-import { gradeReading } from "../lib/debentures";
 
 // O histórico mostra o último ano: a nota se refaz a cada virada de mês
 const HISTORY_MONTHS = 12;
