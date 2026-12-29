@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-28):** Incluídos na 5.5 o desdobramento da estatal e o número único da pesquisa eleitoral.
+> **Última mudança (2026-12-29):** Incluídos na 5.5 os negócios do jogador num menu só, as ofertas públicas dos três tipos, a renda fixa numa lista só e a página da empresa no molde do banco; decididos os impostos do presidente sobre os negócios (5.6) e o mapa da empresa que cresce sozinho (5.7).
 
 ## Glossário
 
@@ -23,21 +23,33 @@
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397), [F504](#f504), [F510](#f510), [F514](#f514) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F499](#f499), [F500](#f500), [F503](#f503), [F511](#f511), [F530](#f530), [F534](#f534), [F539](#f539), [F540](#f540) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F499](#f499), [F500](#f500), [F503](#f503), [F511](#f511), [F530](#f530), [F534](#f534), [F539](#f539), [F540](#f540), [F544](#f544), [F545](#f545), [F546](#f546), [F547](#f547), [F554](#f554) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517), [F544](#f544), [F545](#f545), [F546](#f546), [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553), [F554](#f554) | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F528](#f528), [F529](#f529) | — | — | — |
-| **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509), [F512](#f512), [F513](#f513), [F515](#f515), [F516](#f516), [F517](#f517), [F518](#f518), [F519](#f519), [F536](#f536) | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F528](#f528), [F529](#f529), [F548](#f548) | — | — | — |
+| **N41** | — | Aprender como a economia real funciona, jogando | — | [F454](#f454), [F455](#f455), [F499](#f499), [F500](#f500), [F501](#f501), [F502](#f502), [F504](#f504), [F505](#f505), [F506](#f506), [F507](#f507), [F508](#f508), [F509](#f509), [F512](#f512), [F513](#f513), [F515](#f515), [F516](#f516), [F517](#f517), [F518](#f518), [F519](#f519), [F536](#f536), [F547](#f547), [F548](#f548), [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553), [F555](#f555) | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F526](#f526), [F535](#f535), [F543](#f543) | — | — | — |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
-| [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
+| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
+| [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 | — | Médio | Excelente | ⏳ |
+| [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 | — | Alto | Bom | ⏳ |
+| [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | Médio | Bom | ⏳ |
+| [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 | — | — | — | 🔍 |
+| [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | M35 · 5.7 | — | — | — | 🔍 |
+| [**F551**](#f551) | Feature | Setor novo: tecnologia | M35 · 5.7 | — | — | — | 🔍 |
+| [**F552**](#f552) | Feature | Setor novo: hardware | M35 · 5.7 | — | — | — | 🔍 |
+| [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
+| [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | M33 · 5.5 | — | Médio | Bom | ⏳ |
+| [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | M33 · 5.5 | — | Baixo | Excelente | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (76 itens — clique pra expandir)</strong></summary>
@@ -73,7 +85,7 @@
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | — | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F455](#f455), [F499](#f499), [F504](#f504), [F506](#f506), [F518](#f518), [F519](#f519) | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
-| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517), [F523](#f523), [F542](#f542) | — | — | ✅ |
+| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F454](#f454), [F500](#f500), [F501](#f501), [F502](#f502), [F503](#f503), [F504](#f504), [F505](#f505), [F507](#f507), [F508](#f508), [F509](#f509), [F510](#f510), [F511](#f511), [F513](#f513), [F514](#f514), [F515](#f515), [F516](#f516), [F517](#f517), [F523](#f523), [F542](#f542), [F544](#f544), [F545](#f545), [F546](#f546), [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553), [F554](#f554) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | [F455](#f455), [F499](#f499), [F506](#f506), [F508](#f508), [F513](#f513), [F515](#f515), [F518](#f518), [F519](#f519) | — | — | ✅ |
 | [**F454**](#f454) | Feature | Expansão Empresas: fundar e operar uma empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | M33 · 5.5 | — | — | — | ✅ |
@@ -135,7 +147,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 44/44 concluídos
+> **Progresso:** 44/50 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -183,6 +195,12 @@
 | 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ✅ Concluído |
 | 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ✅ Concluído |
 | 44 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | — | ✅ Concluído |
+| 45 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | — | ⏳ Pendente |
+| 46 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | — | ⏳ Pendente |
+| 47 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | — | ⏳ Pendente |
+| 48 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | — | ⏳ Pendente |
+| 49 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | — | ⏳ Pendente |
+| 50 | [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | — | ⏳ Pendente |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -190,7 +208,7 @@
 >
 > **Serve:** N8, N4, N10, N43, N34
 >
-> **Progresso:** 0/5 concluídos
+> **Progresso:** 0/6 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -199,6 +217,24 @@
 | 3 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 🔍 Em avaliação |
 | 4 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | ⏳ Pendente |
 | 5 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | ⏳ Pendente |
+| 6 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | — | ⏳ Pendente |
+
+### 5.7 — Setores novos e crédito entre jogadores (M35)
+
+> **Objetivo:** A empresa do jogador pode ser fazenda, tecnologia, hardware ou energia, cada uma com um jeito próprio de ganhar e de perder dinheiro, e a construtora e a fazenda tomam crédito no banco de outro jogador, que financia isso com LCI e LCA.
+>
+> **Serve:** N23, N41
+>
+> **Progresso:** 0/6 concluídos
+
+| # | ID | Tipo | Resumo | Depende de | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [**F549**](#f549) | Feature | Setor novo: fazenda | — | 🔍 Em avaliação |
+| 2 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | [F454](#f454) | 🔍 Em avaliação |
+| 3 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | [F549](#f549) | 🔍 Em avaliação |
+| 4 | [**F551**](#f551) | Feature | Setor novo: tecnologia | — | 🔍 Em avaliação |
+| 5 | [**F552**](#f552) | Feature | Setor novo: hardware | — | 🔍 Em avaliação |
+| 6 | [**F553**](#f553) | Feature | Setor novo: energia | — | 🔍 Em avaliação |
 
 ### Sem versão
 
@@ -206,7 +242,6 @@
 
 | ID | Tipo | Resumo | Serve | Depende de | Destrava | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [**F511**](#f511) | Feature | Cenário que cresce com a empresa | N23, N15 | [F454](#f454) | 0 | 🔍 Em avaliação |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | N41 | [F454](#f454) | 0 | 🔍 Em avaliação |
 
 ---
@@ -217,12 +252,23 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 · 45º | 0 | Médio | Excelente | ⏳ |
+| [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 · 46º | 0 | Alto | Bom | ⏳ |
+| [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 · 47º | 0 | Médio | Bom | ⏳ |
+| [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 · 48º | 0 | Médio | Bom | ⏳ |
+| [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | M33 · 5.5 · 49º | 0 | Médio | Bom | ⏳ |
+| [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | M33 · 5.5 · 50º | 0 | Baixo | Excelente | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 · 4º | 0 | Alto | Médio | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
-| [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | 0 | — | — | 🔍 |
+| [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 · 6º | 0 | Médio | Bom | ⏳ |
+| [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 · 1º | 1 | — | — | 🔍 |
+| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 · 2º | 0 | — | — | 🔍 |
+| [**F551**](#f551) | Feature | Setor novo: tecnologia | M35 · 5.7 · 4º | 0 | — | — | 🔍 |
+| [**F552**](#f552) | Feature | Setor novo: hardware | M35 · 5.7 · 5º | 0 | — | — | 🔍 |
+| [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 · 6º | 0 | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | 0 | — | — | 🔍 |
 
 ---
@@ -233,6 +279,13 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
+| **F544** | Melhoria | Ofertas públicas de gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 | — | Médio | Baixo | Alto | Excelente |
+| **F545** | Melhoria | Meus negócios na barra lateral e cards de fundar | N23, N15 | D31 | M33 · 5.5 | — | Alto | Médio | Alto | Bom |
+| **F546** | Melhoria | Preparação do lobby com gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
+| **F547** | Melhoria | Renda fixa numa lista só, com as debêntures | N15, N41 | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
+| **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 | — | Médio | Médio | Alto | Bom |
+| **F554** | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | N15, N23 | D31 | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
+| **F555** | Manutenção | Comandos de nota e de calote no console do modo debug | N41 | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Excelente |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -273,6 +326,102 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
+<a id="f544"></a>
+**F544 — Ofertas públicas de gestora, banco e empresa.** Serve N23 e N15; segue a D31.
+
+**Como é hoje.** Os três tipos abrem o capital e emitem pela mesma parte comum (`backend/features/ventures/`), mas a página Ofertas públicas lista só gestoras (`get_fund_offers`, `offers_panel.py`) e aparece só com a expansão Gestoras. A oferta de um banco ou de uma empresa sai no jornal e na página do emissor. O contador da barra lateral soma só as ofertas abertas a todos e deixa de fora a preferência, que tem prazo.
+
+**O que muda.**
+- **Uma página para os três:** preferência do jogador, abertas a todos e encerradas, com gestora, banco e empresa juntos e um filtro por tipo. A consulta passa a ler os três livros, e o DTO da oferta troca `fund_id` pelo tipo e pelo id do emissor. O que é só da gestora (as taxas) fica opcional.
+- **Lugar:** item "Ofertas públicas" no grupo Mercado, visível com qualquer uma das três expansões ligada.
+- **Tipo à vista:** cada oferta leva a cor da expansão e o ícone dela (gestora, banco, empresa). A cor vem sempre com o ícone, porque os três tons são escuros e próximos.
+- **Contador:** soma as abertas e as preferências que o jogador ainda pode usar.
+- **Fora:** a debênture, que é dívida e mora na Renda fixa.
+
+**Aceite:** com as três expansões ligadas, a oferta de abertura e a emissão de cada tipo aparecem na página; só com Empresas ligada, a página existe e lista as empresas; a preferência de um acionista de banco conta no número da barra lateral.
+
+<a id="f545"></a>
+**F545 — Meus negócios na barra lateral e cards de fundar.** Serve N23 e N15; segue a D31. Pede desenho antes do código, com duas variantes.
+
+**Como é hoje.** Gestoras, Banco e Empresas são três grupos na barra lateral, cada um com a sua lista e o seu botão de fundar. Para chegar ao próprio negócio, o jogador abre a lista e clica nele toda vez.
+
+**O que muda.**
+- **Grupo "Meus negócios":** uma linha por negócio que o jogador comanda, com o nome e o ícone do tipo, que abre direto a página dele. Entra a gestora em que ele é co-gestor. O negócio em que ele só tem cotas ou ações fica de fora: a assembleia chega pelas pendências, e a emissão, pelas Ofertas públicas. O ponto de pendência passa a ficar na linha do negócio. O jogador pode gerir várias gestoras; banco e empresa são um de cada.
+- **"Fundar negócio":** último item do grupo, com um card por tipo, no espírito de uma escolha de classe. Todos respondem às mesmas perguntas: como ganha dinheiro, quanto custa abrir, o que se decide no dia a dia e como quebra. Os cards ficam lado a lado, sem carrossel. O tipo que o jogador já tem mostra "Abrir"; o bloqueado depois de uma quebra mostra a data em que libera; o de expansão desligada não aparece. O item some quando não há mais o que fundar.
+- **"Negócios da sala":** item no grupo Mercado que junta as três listas e o ranking, com uma aba por tipo.
+- **Sem trava entre tipos:** o mesmo jogador pode ter gestora, banco e empresa. Banco e empresa já pedem metade do caixa inicial cada um.
+- A barra lateral aparece em toda página e lê um resumo leve feito para ela: id, tipo, nome e papel do jogador.
+
+**Aceite:** aceitar um convite de co-gestor, vencer uma assembleia, perder o comando e quebrar mudam as linhas do grupo na hora; em 1366×768 nada passa da borda com seis negócios.
+
+<a id="f546"></a>
+**F546 — Preparação do lobby com gestora, banco e empresa.** Serve N23 e N15; segue a D31.
+
+**Como é hoje.** A Minha preparação tem uma aba só para a gestora, e o perfil guarda o nome, a sigla e o tipo de risco dela. A gestora fundada no lobby nasce com taxa zero: a taxa nova só vale no mês seguinte, e subir a taxa com a gestora na bolsa pede assembleia. Banco e empresa não têm preparação nem ficam no perfil.
+
+**O que muda.**
+- **Uma aba "Meus negócios"** no lugar da aba Gestora, com os cards dos três tipos em cima e o formulário do escolhido embaixo. Cada tipo fica salvo no perfil por conta própria: trocar de card, ou de partida, traz de volta o que foi digitado.
+- **"Fundar no 1º dia"** é uma escolha de cada card, e dá para ligar mais de um.
+- **O que o perfil guarda:** na gestora, nome, sigla, tipo de risco e as duas taxas; no banco, nome, sigla e capital; na empresa, nome, sigla, setor e capital. O capital é uma parte do caixa inicial da sala, porque o caixa muda de sala para sala.
+- **O que a sala ajusta:** a taxa acima do teto da sala entra no teto, e o capital abaixo do mínimo entra no mínimo; o formulário mostra o valor que vai valer. A soma dos capitais acima do caixa inicial impede ligar o segundo, com a conta à vista.
+- **Aquisição hostil:** a carteira inteira entra na gestora no 1º dia, e banco e empresa ficam indisponíveis no lobby, com o motivo.
+- `RoomFundPreparation` vira a preparação dos três tipos, e `simulation_loader.py` funda cada um no 1º dia. A sigla repetida na sala é recusada entre os três.
+- Dentro da partida, o formulário de fundar abre com o que está no perfil.
+
+O desenho sai na mesma rodada dos cards de fundar, que as duas telas dividem.
+
+**Aceite:** salvar os três, sair e abrir outra sala traz os três preenchidos; a gestora fundada no lobby cobra a taxa escolhida desde o 1º mês; uma sala com teto menor funda no teto e avisa antes.
+
+<a id="f547"></a>
+**F547 — Renda fixa numa lista só, com as debêntures.** Serve N15 e N41. Pede desenho antes do código, com duas variantes.
+
+**Como é hoje.** As debêntures ficam numa aba com uma tabela fora do padrão da dos bancos: sem ordenação e sem filtro, com a taxa equivalente dentro da coluna Taxa, com rolagem horizontal e com a linha que não abre nada (só o botão Investir, num diálogo). Quem quer comparar um CDB com uma debênture troca de aba. O selo "Incentivada" não diz o que é. E o filtro "Na carteira" procura só entre as ofertas do mês: o título que saiu do catálogo não aparece nele.
+
+**O que muda.**
+- **Uma tabela só,** com CDB, LCI, LCA e debênture nas mesmas colunas e a mesma ordenação. O servidor entrega a debênture no formato da oferta de renda fixa.
+- **Coluna de proteção:** "FGC" no título de banco e a nota de risco na debênture, que não tem FGC. O aviso de calote continua à vista quando há debênture na lista.
+- **Filtros numa coluna lateral,** como na Renda variável: busca, na carteira, tipo (com debênture), indexador, proteção, liquidez diária e isentos de IR.
+- **A linha inteira abre a página do título,** e uma seta no fim dela toma o lugar do botão Investir. A debênture ganha página própria, com a compra que hoje mora no diálogo.
+- **"Na carteira" lista o que o jogador tem,** inclusive o que saiu do catálogo, com o valor de hoje. As debêntures da carteira entram no mesmo filtro.
+- **"Incentivada" ganha dica ⓘ:** é a dívida de empresa de energia, saneamento ou transporte, que financia infraestrutura; quem compra não paga imposto de renda, e por isso ela paga uma taxa menor.
+
+**Aceite:** comprar um CDB, virar o mês e ligar "Na carteira" mostra o CDB; o mesmo com o título ainda no catálogo; em 1366×768 a tabela não tem rolagem horizontal; clicar em qualquer linha abre o título.
+
+<a id="f548"></a>
+**F548 — Impostos do presidente que chegam à empresa e ao banco do jogador.** Serve N34 e N41.
+
+**Como é hoje.** O presidente já muda o imposto de renda das empresas e cria imposto ou isenção por setor, mas o negócio do jogador não sente: a empresa paga 34% do lucro e o banco 45%, os dois fixos (`TAX_RATE` em `companies/rules.py` e `banks/rules.py`). O governo só chega neles pela economia: Selic, inflação, PIB, desemprego e dólar.
+
+**Decidido em 29/12/2026.**
+- **Empresa:** paga a alíquota que o presidente fixou, 34% no início.
+- **Banco:** paga a mesma alíquota mais a CSLL dos bancos, 11 pontos no início (os 45% de hoje). A CSLL é a contribuição sobre o lucro que toda empresa paga e que é maior nos bancos.
+- **CSLL dos bancos** vira medida do presidente, de 0 a 20 pontos, com a votação e os limites das outras medidas.
+- **Imposto e isenção por setor** valem também para a empresa do jogador daquele setor.
+- Sem a expansão de governo, os dois seguem em 34% e 45%.
+
+**Aceite:** com a alíquota das empresas em 25%, a empresa paga 25% do lucro e o banco 36%; com a CSLL dos bancos em zero, os dois pagam o mesmo; a partida sem governo dá o mesmo resultado de antes.
+
+<a id="f554"></a>
+**F554 — Página da empresa no molde do banco, e a nota de risco com um selo só.** Serve N15 e N23; segue a D31. Pede desenho antes do código, com duas variantes.
+
+**Como é hoje.** As abas da empresa (Visão geral, Operação, Resultado, Contratos, Ações, Dívida) não seguem as do banco e da gestora, e o visitante vê uma página sem abas. O card "Dívida ou sócios" aparece em duas abas. A nota de risco sai como texto na aba Dívida, na página do visitante, no diálogo de emissão e em partes do Crédito, enquanto as outras telas usam o selo colorido `CreditGradeMark`.
+
+**O que muda.**
+- **Abas:** Suas ações, Resultado, Contratos, Captação, Acionistas e Assembleia. O visitante vê as que são públicas, como no banco. O endereço `?tab=` das pendências acompanha os nomes novos.
+- **"Dívida ou sócios"** fica só na Captação, junto da dívida, da abertura de capital e da emissão.
+- **Nota de risco:** todo lugar que mostra uma nota usa o `CreditGradeMark`.
+
+**Aceite:** nenhum card se repete entre as abas; as pendências de assembleia e de contrato abrem a aba certa; em 1366×768 nada passa da borda.
+
+<a id="f555"></a>
+**F555 — Comandos de nota e de calote no console do modo debug.** Serve N41.
+
+**Como é hoje.** O calote de uma debênture é um sorteio mensal entre as empresas com a pior nota, e quem quer conferir a tela depende da sorte.
+
+**O que muda.** O console do modo debug ganha um comando que põe uma empresa da bolsa na nota escolhida e outro que dispara o calote dela no pregão seguinte, pelo mesmo caminho do sorteio: manchete, acordo com os credores e aviso na Renda fixa.
+
+**Aceite:** com uma debênture na carteira, os dois comandos levam a partida ao calote e à escolha entre vender na hora e esperar o acordo.
+
 ---
 
 ## 🔍 Em avaliação
@@ -282,8 +431,13 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | M34 · 5.6 | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | M34 · 5.6 | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.6 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F511** | Feature | Cenário que cresce com a empresa | N23, N15 | D31 | — | [F454](#f454) | Escolher o estilo do desenho e quantos estágios cada setor tem |
+| **F511** | Feature | Mapa da empresa que cresce com ela | N23, N15 | D31 | M35 · 5.7 | [F454](#f454) | Escolher o estilo do desenho entre os dois protótipos: blocos quadrados em perspectiva ou hexágonos |
 | **F512** | Feature | Procura de fora que varia para a exportadora | N41 | — | — | [F454](#f454) | Decidir se a onda é da economia inteira ou só do setor |
+| **F549** | Feature | Setor novo: fazenda | N23, N41 | D31 | M35 · 5.7 | — | Quantas safras por ano; de onde vem o clima (sorteio igual para todos ou por empresa); se há estoque de grão para vender depois |
+| **F550** | Feature | Crédito do banco para a construtora e a fazenda | N23, N41 | D31 | M35 · 5.7 | [F549](#f549) | Se o pedido é uma proposta entre jogadores, como os contratos, ou uma linha automática do banco; a garantia; o que acontece no calote; se o banco do computador também empresta |
+| **F551** | Feature | Setor novo: tecnologia | N23, N41 | D31 | M35 · 5.7 | — | O que faz o papel da fábrica (equipe, servidores) e como os clientes se acumulam e vão embora |
+| **F552** | Feature | Setor novo: hardware | N23, N41 | D31 | M35 · 5.7 | — | Em quanto tempo o estoque perde valor; se a indústria de outro jogador pode fornecer parte das peças |
+| **F553** | Feature | Setor novo: energia | N23, N41 | D31 | M35 · 5.7 | — | Quem reajusta o preço regulado (regra anual pela inflação ou medida do presidente) e o tamanho da obra em caixa e em meses |
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
@@ -307,11 +461,13 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
 
 <a id="f511"></a>
-**F511 — Cenário que cresce com a empresa.** Serve N23 e N15.
+**F511 — Mapa da empresa que cresce com ela.** Serve N23 e N15; segue a D31.
 
-Um desenho da empresa que muda com o tamanho dela, para o resultado aparecer na tela sem ler número: a loja vira rede, o galpão vira parque industrial, e a empresa em crise mostra a fábrica parada.
+Um mapa da empresa que mostra o tamanho dela sem ler número: a fazenda ganha campos, a indústria vira parque industrial, o varejo vira rede de lojas, e a empresa em crise mostra a fábrica parada.
 
-**Por que fica para depois.** Pede desenho antes do código, e o que ele mostra (fábricas, estoque, crise) só se fecha com a expansão jogada.
+**Decidido em 29/12/2026.** O mapa cresce sozinho, como uma cidade: o jogador abre uma fábrica ou amplia a fazenda pela tela de hoje, e a construção aparece no lugar que o mapa escolhe. Nenhuma regra do jogo muda, e a posição não precisa ser gravada, porque sai do estado da empresa. O mapa se arrasta, tem zoom pela roda do mouse e pelos botões de mais e menos, e abre em tela cheia para a foto.
+
+**Fica para depois:** um mapa global, com as empresas de todos os jogadores.
 
 <a id="f512"></a>
 **F512 — Procura de fora que varia para a exportadora.** Serve N41.
@@ -321,6 +477,39 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 **A ideia.** A procura de fora sobe e desce em ondas de alguns anos, como a procura dos outros setores acompanha o desemprego, os juros e o PIB. A exportadora vende menos quando o mundo compra menos, mesmo com o dólar alto.
 
 **A conferir antes:** se a onda entra no gerador de futuros, junto do resto da economia, ou se é só do setor, e o que o histórico importado usa no lugar dela.
+
+<a id="f549"></a>
+**F549 — Setor novo: fazenda.** Serve N23 e N41; segue a D31.
+
+**A ideia.** Uma empresa do agronegócio, com um ritmo que nenhum dos quatro setores tem: planta, espera e colhe, com a receita concentrada em poucos meses. O preço da safra acompanha o dólar, e o clima pode quebrar a colheita. O caixa tem de atravessar os meses sem venda, e é daí que vem a procura por crédito rural.
+
+**A diferença para a exportadora:** ela vende um volume fixo todo mês em dólar; a fazenda vende pouco tempo por ano e carrega o risco do clima.
+
+<a id="f550"></a>
+**F550 — Crédito do banco para a construtora e a fazenda.** Serve N23 e N41; segue a D31.
+
+**Como é hoje.** O banco do jogador já emite LCI até o valor do crédito imobiliário que concedeu e LCA até o do crédito rural (`BACKING_LINE` em `banks/rules.py`), mas esse crédito vai só para o público do computador. Nenhuma empresa de jogador toma dinheiro ali.
+
+**A ideia.** A construtora pede crédito imobiliário e a fazenda pede crédito rural ao banco de outro jogador. O empréstimo entra na carteira do banco e abre espaço para ele emitir LCI ou LCA, que os outros jogadores compram na Renda fixa. Um jogador constrói, outro empresta e um terceiro financia os dois, que é o caminho do dinheiro na vida real.
+
+<a id="f551"></a>
+**F551 — Setor novo: tecnologia.** Serve N23 e N41; segue a D31.
+
+**A ideia.** Uma empresa que quase não tem fábrica nem estoque: o gasto é com equipe, e o produto pronto se vende para muita gente quase sem custo a mais. Ela perde dinheiro no começo, enquanto junta clientes, e depois cresce com a margem alta. A decisão é quanto gastar em crescer e por quanto tempo o caixa aguenta, e por isso é o setor que mais depende de sócios e de abrir o capital.
+
+**O obstáculo:** as regras de hoje giram em torno de fábrica, matéria-prima e estoque (`SectorRule` em `companies/rules.py`). A tecnologia pede outra forma de produzir.
+
+<a id="f552"></a>
+**F552 — Setor novo: hardware.** Serve N23 e N41; segue a D31.
+
+**A ideia.** Uma fábrica de eletrônicos com peça importada. O dólar alto encarece cada unidade, o contrário da exportadora, então os dois setores reagem em sentidos opostos à mesma notícia. O produto envelhece rápido: o estoque parado perde valor, e produzir demais custa caro.
+
+**A diferença para a indústria:** a de hoje acompanha o PIB e fornece para os outros setores; o hardware depende do câmbio e vende para o consumidor.
+
+<a id="f553"></a>
+**F553 — Setor novo: energia.** Serve N23 e N41; segue a D31.
+
+**A ideia.** Uma usina cara e demorada para construir, com venda estável depois de pronta e preço regulado. É o setor de quem aceita ganhar pouco e sempre, e o que mais depende de dívida longa: a empresa de energia pode emitir debênture incentivada, isenta de imposto para quem compra, como já acontece com as empresas da bolsa. O preço regulado conversa com o presidente, que controla os impostos e as obras.
 
 ---
 
