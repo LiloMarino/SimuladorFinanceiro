@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 | — | Alto | Bom | ⏳ |
 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | Médio | Bom | ⏳ |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 | — | — | — | 🔍 |
 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | M35 · 5.7 | — | — | — | 🔍 |
@@ -47,7 +46,7 @@
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (81 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (82 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -128,6 +127,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | — | — | ✅ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 | — | — | — | ✅ |
+| [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 | — | — | — | ✅ |
 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 | — | — | — | ✅ |
 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | M33 · 5.5 | — | — | — | ✅ |
@@ -147,7 +147,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 49/50 concluídos
+> **Progresso:** 50/50 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -196,7 +196,7 @@
 | 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ✅ Concluído |
 | 44 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | — | ✅ Concluído |
 | 45 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | — | ✅ Concluído |
-| 46 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | — | ⏳ Pendente |
+| 46 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | — | ✅ Concluído |
 | 47 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | — | ✅ Concluído |
 | 48 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | — | ✅ Concluído |
 | 49 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | — | ✅ Concluído |
@@ -252,7 +252,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 · 46º | 0 | Alto | Bom | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -274,7 +273,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F545** | Melhoria | Meus negócios na barra lateral e cards de fundar | N23, N15 | D31 | M33 · 5.5 | — | Alto | Médio | Alto | Bom |
 | **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 | — | Médio | Médio | Alto | Bom |
 
 <a id="f176"></a>
@@ -315,22 +313,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f545"></a>
-**F545 — Meus negócios na barra lateral e cards de fundar.** Serve N23 e N15; segue a D31.
-
-**Como é hoje.** Gestoras, Banco e Empresas são três grupos na barra lateral, cada um com a sua lista e o seu botão de fundar. Para chegar ao próprio negócio, o jogador abre a lista e clica nele toda vez.
-
-**O que muda.**
-- **Grupo "Meus negócios":** uma linha por negócio que o jogador comanda, com o nome e o ícone do tipo, que abre direto a página dele. Entra a gestora em que ele é co-gestor. O negócio em que ele só tem cotas ou ações fica de fora: a assembleia chega pelas pendências, e a emissão, pelas Ofertas públicas. O ponto de pendência passa a ficar na linha do negócio. O jogador pode gerir várias gestoras; banco e empresa são um de cada.
-- **"Fundar negócio":** último item do grupo, com um card por tipo, no espírito de uma escolha de classe. Todos respondem às mesmas perguntas: como ganha dinheiro, quanto custa abrir, o que se decide no dia a dia e como quebra. Os cards ficam lado a lado, sem carrossel. O tipo que o jogador já tem mostra "Abrir"; o bloqueado depois de uma quebra mostra a data em que libera; o de expansão desligada não aparece. O item some quando não há mais o que fundar.
-- **"Negócios da sala":** item no grupo Mercado que junta as três listas e o ranking, com uma aba por tipo.
-- **Sem trava entre tipos:** o mesmo jogador pode ter gestora, banco e empresa. Banco e empresa já pedem metade do caixa inicial cada um.
-- A barra lateral aparece em toda página e lê um resumo leve feito para ela: id, tipo, nome e papel do jogador.
-
-**Desenho decidido em 29/12/2026:** três cards inteiros lado a lado, com as mesmas quatro perguntas alinhadas e o botão no pé; Negócios da sala com uma aba por tipo, cada uma com as colunas do tipo.
-
-**Aceite:** aceitar um convite de co-gestor, vencer uma assembleia, perder o comando e quebrar mudam as linhas do grupo na hora; em 1366×768 nada passa da borda com seis negócios.
 
 <a id="f548"></a>
 **F548 — Impostos do presidente que chegam à empresa e ao banco do jogador.** Serve N34 e N41.
@@ -492,6 +474,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 |
 | **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
 | **F544** | Melhoria | Ofertas públicas de gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 |
+| **F545** | Melhoria | Meus negócios na barra lateral e cards de fundar | N23, N15 | D31 | M33 · 5.5 |
 | **F546** | Melhoria | Preparação do lobby com gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 |
 | **F547** | Melhoria | Renda fixa numa lista só, com as debêntures | N15, N41 | — | M33 · 5.5 |
 | **F554** | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | N15, N23 | D31 | M33 · 5.5 |
@@ -1126,6 +1109,22 @@ Vem primeiro o 1, o único que encerra a partida.
 - **Fora:** a debênture, que é dívida e mora na Renda fixa.
 
 **Aceite:** com as três expansões ligadas, a oferta de abertura e a emissão de cada tipo aparecem na página; só com Empresas ligada, a página existe e lista as empresas; a preferência de um acionista de banco conta no número da barra lateral.
+
+<a id="f545"></a>
+**F545 — Meus negócios na barra lateral e cards de fundar.** Serve N23 e N15; segue a D31.
+
+**Como é hoje.** Gestoras, Banco e Empresas são três grupos na barra lateral, cada um com a sua lista e o seu botão de fundar. Para chegar ao próprio negócio, o jogador abre a lista e clica nele toda vez.
+
+**O que muda.**
+- **Grupo "Meus negócios":** uma linha por negócio que o jogador comanda, com o nome e o ícone do tipo, que abre direto a página dele. Entra a gestora em que ele é co-gestor. O negócio em que ele só tem cotas ou ações fica de fora: a assembleia chega pelas pendências, e a emissão, pelas Ofertas públicas. O ponto de pendência passa a ficar na linha do negócio. O jogador pode gerir várias gestoras; banco e empresa são um de cada.
+- **"Fundar negócio":** último item do grupo, com um card por tipo, no espírito de uma escolha de classe. Todos respondem às mesmas perguntas: como ganha dinheiro, quanto custa abrir, o que se decide no dia a dia e como quebra. Os cards ficam lado a lado, sem carrossel. O tipo que o jogador já tem mostra "Abrir"; o bloqueado depois de uma quebra mostra a data em que libera; o de expansão desligada não aparece. O item some quando não há mais o que fundar.
+- **"Negócios da sala":** item no grupo Mercado que junta as três listas e o ranking, com uma aba por tipo.
+- **Sem trava entre tipos:** o mesmo jogador pode ter gestora, banco e empresa. Banco e empresa já pedem metade do caixa inicial cada um.
+- A barra lateral aparece em toda página e lê um resumo leve feito para ela: id, tipo, nome e papel do jogador.
+
+**Desenho decidido em 29/12/2026:** três cards inteiros lado a lado, com as mesmas quatro perguntas alinhadas e o botão no pé; Negócios da sala com uma aba por tipo, cada uma com as colunas do tipo.
+
+**Aceite:** aceitar um convite de co-gestor, vencer uma assembleia, perder o comando e quebrar mudam as linhas do grupo na hora; em 1366×768 nada passa da borda com seis negócios.
 
 <a id="f546"></a>
 **F546 — Preparação do lobby com gestora, banco e empresa.** Serve N23 e N15; segue a D31.
