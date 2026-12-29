@@ -19,6 +19,7 @@ export function useContributeToCompany(companyId: number) {
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: companyKeys.panel(companyId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.portfolio() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.variableIncome() }),
       ]),
     onError: (err) => toastApiError(err),
   });

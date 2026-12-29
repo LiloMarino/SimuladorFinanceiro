@@ -1,6 +1,7 @@
 import { Info, Lock, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router-dom";
+import { frozenNotice } from "@/features/ventures/lib/share-rules";
 import { CardState } from "@/shared/components/card-state";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
@@ -23,10 +24,10 @@ import { CreditTab } from "../components/tabs/credit-tab";
 import { HoldersTab } from "../components/tabs/holders-tab";
 import { ResultTab } from "../components/tabs/result-tab";
 import { useBank } from "../hooks/queries/useBank";
-import { frozenNotice } from "../lib/bank-freeze";
 import { holdNote } from "../lib/bank-limit";
 import { bankPendingCount } from "../lib/bank-room";
 import { BANK_TAB_LABEL, tabFrom, visibleTabs, type BankTab } from "../lib/bank-tabs";
+import { BANK_WORDS } from "../lib/bank-words";
 
 export default function BankDetailsPage() {
   const id = Number(useParams().bankId);
@@ -147,7 +148,7 @@ export function BankDetailsContent({ panel }: { panel: BankPanel }) {
   const { data: pending = [] } = usePending();
   // O aporte aberto e o valor com que ele abre; nulo com o diálogo fechado
   const [contribution, setContribution] = useState<string | null>(null);
-  const notice = panel.frozen_until ? frozenNotice(panel.frozen_until) : null;
+  const notice = panel.frozen_until ? frozenNotice(panel.frozen_until, BANK_WORDS) : null;
   // O motivo que desliga as alavancas e o aporte; nulo quando o dono decide
   const frozenReason = notice?.detail ?? null;
   const hold = holdNote(panel);

@@ -2,13 +2,13 @@ import { useState } from "react";
 import { BuybackCard } from "@/features/ventures/components/buyback-card";
 import { IssuanceCard } from "@/features/ventures/components/issuance-card";
 import { OfferCard } from "@/features/ventures/components/offer-card";
+import { ShareHoldersCard } from "@/features/ventures/components/share-holders-card";
 import type { BankShares } from "@/types";
 import { useCancelBankBuyback } from "../../hooks/mutations/useCancelBankBuyback";
 import { BANK_PREFERENCE_RIGHT } from "../../lib/bank-share-metrics";
 import { BANK_WORDS } from "../../lib/bank-words";
 import { BankPreferenceDialog } from "../shares/bank-preference-dialog";
 import { BankSharesGate } from "../shares/bank-shares-gate";
-import { ShareHoldersCard } from "../shares/share-holders-card";
 import { SharePriceCard } from "../shares/share-price-card";
 
 type HoldersProps = { shares: BankShares; playerId: number };
@@ -44,7 +44,7 @@ function Holders({ shares, playerId }: HoldersProps) {
         />
       )}
 
-      <ShareHoldersCard shares={shares} playerId={playerId} />
+      <ShareHoldersCard shares={shares} currentPlayerId={playerId} />
       <BankPreferenceDialog open={buying} onOpenChange={setBuying} shares={shares} />
     </div>
   );

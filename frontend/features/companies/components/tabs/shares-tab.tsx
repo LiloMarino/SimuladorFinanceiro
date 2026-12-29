@@ -2,6 +2,8 @@ import { useState } from "react";
 import { BuybackCard } from "@/features/ventures/components/buyback-card";
 import { IssuanceCard } from "@/features/ventures/components/issuance-card";
 import { OfferCard } from "@/features/ventures/components/offer-card";
+import { InvestorActions, type ShareDialog } from "@/features/ventures/components/share-actions";
+import { ShareHoldersCard } from "@/features/ventures/components/share-holders-card";
 import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import type { CompanyShares } from "@/types";
@@ -15,8 +17,7 @@ import { CompanyBuybackDialog } from "../shares/company-buyback-dialog";
 import { CompanyIssuanceDialog } from "../shares/company-issuance-dialog";
 import { CompanyOfferDialog } from "../shares/company-offer-dialog";
 import { CompanyPreferenceDialog } from "../shares/company-preference-dialog";
-import { InvestorActions, OwnerActions, type ShareDialog } from "../shares/share-actions";
-import { ShareHoldersCard } from "../shares/share-holders-card";
+import { OwnerActions } from "../shares/share-actions";
 import { SharePriceCard } from "../shares/share-price-card";
 
 /** O que o dono vê no topo: a dívida ao lado dos sócios, antes de captar. */
@@ -79,7 +80,11 @@ function SharesContent({ shares, playerId, capture }: SharesContentProps) {
 
       {/* O que cada um faz e quem são os acionistas */}
       <div className="grid items-start gap-5 xl:grid-cols-2">
-        {owner ? <OwnerActions shares={shares} onOpen={setDialog} /> : <InvestorActions shares={shares} />}
+        {owner ? (
+          <OwnerActions shares={shares} onOpen={setDialog} />
+        ) : (
+          <InvestorActions words={COMPANY_WORDS} shares={shares} />
+        )}
         <ShareHoldersCard shares={shares} />
       </div>
 

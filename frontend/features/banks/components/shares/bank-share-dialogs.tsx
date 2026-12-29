@@ -1,9 +1,9 @@
+import type { ShareDialog } from "@/features/ventures/components/share-actions";
 import type { BankShares } from "@/types";
 import { BankBuybackDialog } from "./bank-buyback-dialog";
 import { BankIssuanceDialog } from "./bank-issuance-dialog";
 import { BankOfferDialog } from "./bank-offer-dialog";
 import { BankPreferenceDialog } from "./bank-preference-dialog";
-import type { ShareDialog } from "./share-actions";
 
 export type ShareDialogName = ShareDialog | "preference";
 

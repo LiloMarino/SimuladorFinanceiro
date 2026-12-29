@@ -17,4 +17,15 @@ export type VentureWords = {
   inEntity: string;
 };
 
+/** O que o banco e a empresa dizem a mais, nas telas das ações. */
+export type ShareWords = VentureWords & {
+  /** O artigo antes do nome: "do Banco Aurora", "da Lojas Ipê" */
+  of: "do" | "da";
+  pronoun: "ele" | "ela";
+  /** "sozinho", "sozinha" */
+  alone: string;
+  /** O limite de um comando por jogador, dito a quem convoca */
+  oneEach: string;
+};
+
 export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

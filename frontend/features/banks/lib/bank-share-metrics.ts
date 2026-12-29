@@ -1,29 +1,23 @@
+import { shareMetrics } from "@/features/ventures/lib/share-metrics";
 import type { MetricInfo } from "@/shared/lib/metric-info";
-import { displayMoney, displayPercent } from "@/shared/lib/utils/display";
+import { displayPercent } from "@/shared/lib/utils/display";
 import type { BankShares } from "@/types";
+import { BANK_WORDS } from "./bank-words";
 
 const percent = (value: string | number) => displayPercent(value, 1);
 
-export const SHARE_NAV: MetricInfo = {
-  label: "Patrimônio por ação",
-  description: "Quanto do banco há por trás de cada ação",
-  definition:
-    "É o que o banco tem menos o que deve, dividido pelas ações em circulação. A oferta e a emissão vendem ações novas por este valor.",
-  example: "Ex.: patrimônio de R$ 100.000,00 dividido em 1.000 ações dá R$ 100,00 por ação.",
-  reading: "Sobe quando o banco lucra e guarda o lucro. Cai com calote e prejuízo.",
-  format: (value) => displayMoney(value),
-};
+const metrics = shareMetrics(BANK_WORDS, {
+  navDrop: "calote e prejuízo",
+  investorPool: "todos os bancos e gestoras",
+  investorTaker: "um banco ou gestora",
+});
 
-export const SHARE_ROE: MetricInfo = {
-  label: "ROE ao ano",
-  description: "Quanto o banco lucra por ano para cada R$ 100 de patrimônio",
-  definition:
-    "É o lucro dos últimos meses fechados (até 12) dividido pelo patrimônio médio deles, convertido para um ano.",
-  example: "Ex.: R$ 1.000 de lucro em 6 meses sobre R$ 10.000 de patrimônio são 20% ao ano.",
-  reading:
-    "Acima da SELIC a ação vale mais que o patrimônio; abaixo, vale menos, porque o dinheiro renderia mais parado no juro.",
-  format: percent,
-};
+export const SHARE_NAV = metrics.nav;
+export const SHARE_ROE = metrics.roe;
+export const BANK_PREFERENCE_RIGHT = metrics.preferenceRight;
+export const BANK_OFFER_COMMISSION = metrics.offerCommission;
+export const BANK_BUYBACK_PREMIUM = metrics.buybackPremium;
+export const BANK_INVESTOR_MONEY = metrics.investorMoney;
 
 /** O prêmio da ação, explicado com os números da regra que o servidor manda. */
 export function sharePremiumMetric(rules: BankShares["rules"]): MetricInfo {
@@ -39,46 +33,3 @@ export function sharePremiumMetric(rules: BankShares["rules"]): MetricInfo {
     format: percent,
   };
 }
-
-export const BANK_PREFERENCE_RIGHT: MetricInfo = {
-  label: "Direito de preferência",
-  description: "Quantas ações novas só você pode comprar nos primeiros pregões",
-  definition:
-    "Na emissão, quem já tem ação compra primeiro. O direito de cada um é a sua parte das ações no dia do anúncio, aplicada às ações novas.",
-  example: "Ex.: você tem 10% das ações e a emissão é de 500 ações novas: seu direito é 10% × 500 = 50 ações.",
-  reading:
-    "Usar o direito mantém a sua parte do banco, ao preço fixo do anúncio. Direito que ninguém usa vai para a sobra, aberta a todos.",
-  format: (value) => String(value),
-};
-
-export const BANK_OFFER_COMMISSION: MetricInfo = {
-  label: "Comissão dos banqueiros de ofertas",
-  description: "A parte da captação que vai para os jogadores com essa profissão",
-  definition:
-    "Cada oferta pública ou emissão de ações paga uma comissão aos jogadores que são Banqueiros de ofertas, dividida em partes iguais. Ela sai do que o banco receberia: o comprador paga o mesmo.",
-  example: "Ex.: com comissão de 1%, uma captação de R$ 100.000,00 deixa R$ 99.000,00 no caixa do banco.",
-  reading: "Sem nenhum Banqueiro de ofertas na sala, nada é descontado.",
-  format: (value) => displayMoney(value),
-};
-
-export const BANK_BUYBACK_PREMIUM: MetricInfo = {
-  label: "Custo do ágio",
-  description: "O quanto a recompra paga acima do patrimônio das ações",
-  definition:
-    "É a quantidade recomprada vezes o que o preço máximo passa do patrimônio por ação. Esse dinheiro sai do banco e diminui o patrimônio por ação de quem fica.",
-  example:
-    "Ex.: recomprar 300 ações a R$ 130,00 com o patrimônio por ação em R$ 125,00 custa 300 × R$ 5,00 = R$ 1.500,00 de ágio.",
-  reading: "Recomprar abaixo do patrimônio por ação faz o de quem ficou subir; acima, ele cai.",
-  format: (value) => displayMoney(value),
-};
-
-export const BANK_INVESTOR_MONEY: MetricInfo = {
-  label: "Dinheiro dos investidores",
-  description: "O que paga as compras de ações do público de fora da sala",
-  definition:
-    "É o dinheiro de quem investe de fora da sala, um só para todos os bancos e gestoras. Ele paga o formador de mercado e quem compra na sobra das emissões.",
-  example: "Ex.: com R$ 10.000,00 livres e a ação a R$ 100,00, o público compra no máximo 100 ações.",
-  reading:
-    "O que um banco ou gestora leva falta para os outros. Ele cresce com o que a sala aporta e com a economia, e recebe de volta o que os investidores vendem.",
-  format: (value) => displayMoney(value),
-};

@@ -1,5 +1,6 @@
 import { PiggyBank } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { InvestorActions } from "@/features/ventures/components/share-actions";
 import { preferenceLeftOf } from "@/features/ventures/lib/preference";
 import { ActionGroup } from "@/shared/components/action-card";
 import { ActionRow } from "@/shared/components/action-row";
@@ -13,9 +14,10 @@ import type { BankPanel, BankShares, Pending } from "@/types";
 import { useBankShares } from "../../hooks/queries/useBankShares";
 import { holdNote, type HoldNote } from "../../lib/bank-limit";
 import type { BankTab } from "../../lib/bank-tabs";
+import { BANK_WORDS } from "../../lib/bank-words";
 import { BankShareDialogs, type ShareDialogName } from "../shares/bank-share-dialogs";
 import { BankSharesGate } from "../shares/bank-shares-gate";
-import { InvestorActions, OwnerActions } from "../shares/share-actions";
+import { OwnerActions } from "../shares/share-actions";
 
 const HOLD_BUTTON = { contribute: "Aportar", credit: "Ver o Crédito", capture: "Ver a Captação" } as const;
 
@@ -205,7 +207,7 @@ function VisitorContent({ shares, onTab }: VisitorProps) {
   return (
     <div className="grid gap-5 pt-3">
       <Decisions bankId={shares.id} shares={shares} onTab={onTab} onPreference={() => setDialog("preference")} />
-      <InvestorActions shares={shares} />
+      <InvestorActions words={BANK_WORDS} shares={shares} />
       <BankShareDialogs shares={shares} owner={false} open={dialog} onClose={() => setDialog(null)} />
     </div>
   );

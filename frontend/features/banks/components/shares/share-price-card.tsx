@@ -1,10 +1,10 @@
+import { premiumMath } from "@/features/ventures/lib/share-rules";
 import { FundSection } from "@/shared/components/fund-section";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { displayMoney, displayPercent } from "@/shared/lib/utils/display";
 import type { BankShares } from "@/types";
 import { BANK_INVESTOR_MONEY, SHARE_NAV, SHARE_ROE, sharePremiumMetric } from "../../lib/bank-share-metrics";
-import { premiumMath } from "../../lib/bank-shares";
 
 const moneyOrDash = (value: string | null) => (value === null ? "—" : displayMoney(value));
 

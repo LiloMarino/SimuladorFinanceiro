@@ -1,3 +1,4 @@
+import { premiumMath } from "@/features/ventures/lib/share-rules";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -11,7 +12,6 @@ import {
   SHARE_ROE,
   sharePremiumMetric,
 } from "../../lib/company-share-metrics";
-import { premiumMath } from "../../lib/company-shares";
 
 const moneyOrDash = (value: string | null) => (value === null ? "—" : displayMoney(value));
 
