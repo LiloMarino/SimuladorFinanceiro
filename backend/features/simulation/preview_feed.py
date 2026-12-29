@@ -53,7 +53,7 @@ class Reads(Flag):
 
 
 def gone_is_refusal[T](read: Callable[[], T]) -> T:
-    """O que sai da carteira com a prévia aberta é recusa de regra: o aviso leva o motivo à tela."""
+    """Pedir de novo a prévia do que saiu da carteira é recusa de regra: o diálogo aberto mostra o motivo."""
     try:
         return read()
     except NotFoundError as exc:
@@ -195,6 +195,11 @@ class PreviewFeed:
         try:
             preview = kind.compute(self._simulation, player, watched.request)
             seen: Any = preview
+        except NotFoundError as exc:
+            # O pedido já foi aceito: o que sumiu depois dele (a empresa que quebrou, o título
+            # vendido) é recusa, e o motivo vai à tela
+            refused = str(exc.detail)
+            seen = refusal_mark(refused)
         except HTTPException as exc:
             refused = refusal_reason(exc)
             if refused is None:

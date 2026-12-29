@@ -1,42 +1,48 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { ErrorState } from "@/shared/components/error-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import type { StrategyViewData, StrategyViewKind } from "@/types";
+import type { StrategyViewKind } from "@/types";
+import type { useStrategyView } from "../hooks/queries/useStrategyView";
 import { AllocationBlock } from "./strategy-allocation";
 import { RankingBlock } from "./strategy-ranking";
 import { ThermometerBlock } from "./strategy-thermometer";
 
 type StrategyDataBlockProps = {
   kind: Extract<StrategyViewKind, "ranking" | "allocation" | "thermometer">;
-  query: UseQueryResult<StrategyViewData>;
+  view: ReturnType<typeof useStrategyView>;
 };
 
 /** O ranking, a alocação ou o termômetro da estratégia: esqueleto ao carregar, erro com nova tentativa e o bloco pronto. */
-export function StrategyDataBlock({ kind, query }: StrategyDataBlockProps) {
-  if (query.isError) {
+export function StrategyDataBlock({ kind, view }: StrategyDataBlockProps) {
+  if (view.isError) {
     return (
       <ErrorState
         title="Não deu para carregar"
         description="O servidor não respondeu. Seus parâmetros continuam como estão."
-        error={query.error}
-        onRetry={() => void query.refetch()}
+        error={view.error}
+        onRetry={() => void view.refetch()}
       />
     );
   }
-  if (!query.data) return <DataBlockSkeleton kind={kind} />;
+  if (view.refused) return <DataBlockNotice>{view.refused}</DataBlockNotice>;
+  if (!view.preview) return <DataBlockSkeleton kind={kind} />;
 
-  const { ranking, allocation, thermometer, errors } = query.data;
+  const { ranking, allocation, thermometer, errors } = view.preview;
   if (Object.keys(errors).length > 0) {
-    return (
-      <div className="grid h-40 place-items-center rounded-lg bg-subtle text-sm text-muted-foreground">
-        Corrija os parâmetros para ver o resultado.
-      </div>
-    );
+    return <DataBlockNotice>Corrija os parâmetros para ver o resultado.</DataBlockNotice>;
   }
   if (ranking) return <RankingBlock ranking={ranking} />;
   if (allocation) return <AllocationBlock allocation={allocation} />;
   if (thermometer) return <ThermometerBlock thermometer={thermometer} />;
   return null;
+}
+
+/** O lugar do bloco quando não há resultado, com o motivo. */
+function DataBlockNotice({ children }: { children: string }) {
+  return (
+    <div className="grid h-40 place-items-center rounded-lg bg-subtle px-4 text-center text-sm text-muted-foreground">
+      {children}
+    </div>
+  );
 }
 
 function DataBlockSkeleton({ kind }: Pick<StrategyDataBlockProps, "kind">) {

@@ -33,16 +33,17 @@ export function planRequestOf(fields: PlanFields): CompanyPlanRequest | null {
   };
 }
 
+/** Os valores se comparam como número: "95.5" e "95.50" são o mesmo plano. */
+export const samePlan = (a: CompanyPlanRequest, b: CompanyPlanRequest) =>
+  Number(a.price) === Number(b.price) &&
+  a.production === b.production &&
+  Number(a.quality_budget) === Number(b.quality_budget) &&
+  Number(a.payout) === Number(b.payout);
+
 /** Se o formulário mudou alguma coisa do plano que vale no mês seguinte. */
 export function planChanged(fields: PlanFields, plan: CompanyPlan): boolean {
   const request = planRequestOf(fields);
-  if (request === null) return true;
-  return (
-    Number(request.price) !== Number(plan.price) ||
-    request.production !== plan.production ||
-    Number(request.quality_budget) !== Number(plan.quality_budget) ||
-    Number(request.payout) !== Number(plan.payout)
-  );
+  return request === null || !samePlan(request, plan);
 }
 
 /** O plano que vai valer no mês seguinte: o marcado, ou o de agora quando não há mudança. */

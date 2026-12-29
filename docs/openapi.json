@@ -31920,6 +31920,49 @@
         "title": "CompanyBuybackPreviewDTO",
         "description": "O que uma recompra da empresa faz e o quanto ela pode gastar."
       },
+      "CompanyBuybackPreviewEventDTO": {
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "max_price": {
+            "type": "string",
+            "title": "Max Price"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyBuybackPreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quantity",
+          "max_price",
+          "preview",
+          "refused"
+        ],
+        "title": "CompanyBuybackPreviewEventDTO",
+        "description": "A prévia da recompra da empresa recalculada para o último pedido do dono."
+      },
       "CompanyContractsDTO": {
         "properties": {
           "contracts": {
@@ -32209,6 +32252,44 @@
         "title": "CompanyDebtPreviewDTO",
         "description": "O que uma emissão faria com a nota, a taxa e os juros do mês."
       },
+      "CompanyDebtPreviewEventDTO": {
+        "properties": {
+          "volume": {
+            "type": "string",
+            "title": "Volume"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyDebtPreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "volume",
+          "preview",
+          "refused"
+        ],
+        "title": "CompanyDebtPreviewEventDTO",
+        "description": "A prévia da emissão de debêntures recalculada para o último pedido do dono."
+      },
       "CompanyFactoryDTO": {
         "properties": {
           "factory_id": {
@@ -32382,6 +32463,44 @@
         ],
         "title": "CompanyIssuancePreviewDTO",
         "description": "O que uma emissão da empresa faz, com a procura do público de fora."
+      },
+      "CompanyIssuancePreviewEventDTO": {
+        "properties": {
+          "quotas": {
+            "type": "integer",
+            "title": "Quotas"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyIssuancePreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "preview",
+          "refused"
+        ],
+        "title": "CompanyIssuancePreviewEventDTO",
+        "description": "A prévia da emissão da empresa recalculada para o último pedido do dono."
       },
       "CompanyLiquidationDTO": {
         "properties": {
@@ -32582,6 +32701,44 @@
         ],
         "title": "CompanyOfferPreviewDTO",
         "description": "O que abrir o capital com `quotas` ações novas faz."
+      },
+      "CompanyOfferPreviewEventDTO": {
+        "properties": {
+          "quotas": {
+            "type": "integer",
+            "title": "Quotas"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyOfferPreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "preview",
+          "refused"
+        ],
+        "title": "CompanyOfferPreviewEventDTO",
+        "description": "A prévia da abertura de capital recalculada para o último pedido do dono da empresa."
       },
       "CompanyPanelDTO": {
         "properties": {
@@ -32826,6 +32983,43 @@
         ],
         "title": "CompanyPlanPreviewDTO",
         "description": "O que um plano faria no mês de hoje."
+      },
+      "CompanyPlanPreviewEventDTO": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/CompanyPlanDTO"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyPlanPreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request",
+          "preview",
+          "refused"
+        ],
+        "title": "CompanyPlanPreviewEventDTO",
+        "description": "A prévia do plano recalculada para o último pedido do dono da empresa."
       },
       "CompanyPlanRequest": {
         "properties": {
@@ -61304,6 +61498,30 @@
           "company_shares_update": {
             "$ref": "#/components/schemas/CompanySharesDTO"
           },
+          "company_plan_preview": {
+            "$ref": "#/components/schemas/CompanyPlanPreviewEventDTO"
+          },
+          "company_debt_preview": {
+            "$ref": "#/components/schemas/CompanyDebtPreviewEventDTO"
+          },
+          "company_offer_preview": {
+            "$ref": "#/components/schemas/CompanyOfferPreviewEventDTO"
+          },
+          "company_issuance_preview": {
+            "$ref": "#/components/schemas/CompanyIssuancePreviewEventDTO"
+          },
+          "company_subscription_preview": {
+            "$ref": "#/components/schemas/FundSubscriptionPreviewEventDTO"
+          },
+          "company_buyback_preview": {
+            "$ref": "#/components/schemas/CompanyBuybackPreviewEventDTO"
+          },
+          "strategy_signal_preview": {
+            "$ref": "#/components/schemas/StrategySignalPreviewEventDTO"
+          },
+          "strategy_view_preview": {
+            "$ref": "#/components/schemas/StrategyViewPreviewEventDTO"
+          },
           "fund_accounts_update": {
             "$ref": "#/components/schemas/FundAccountsUpdateEventDTO"
           },
@@ -61647,6 +61865,14 @@
           "company_update",
           "company_contracts_update",
           "company_shares_update",
+          "company_plan_preview",
+          "company_debt_preview",
+          "company_offer_preview",
+          "company_issuance_preview",
+          "company_subscription_preview",
+          "company_buyback_preview",
+          "strategy_signal_preview",
+          "strategy_view_preview",
           "fund_accounts_update",
           "funds_list_update",
           "fund_offers_update",
@@ -64286,6 +64512,11 @@
           "ticker": {
             "type": "string",
             "title": "Ticker"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "Saved",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -69285,6 +69516,47 @@
         "title": "StrategyPresetLevel",
         "description": "A dificuldade de um preset de estratégia: o quanto ele rende contra o 100% CDI nos futuros de teste."
       },
+      "StrategySignalPreviewEventDTO": {
+        "properties": {
+          "params": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StrategyParamValue"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignalDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "params",
+          "preview",
+          "refused"
+        ],
+        "title": "StrategySignalPreviewEventDTO",
+        "description": "O sinal recalculado para o último pedido do cliente no assunto."
+      },
       "StrategyUpdateEventDTO": {
         "properties": {
           "account": {
@@ -69373,6 +69645,59 @@
         ],
         "title": "StrategyViewDTO",
         "description": "O bloco do detalhe que depende da carteira do jogador."
+      },
+      "StrategyViewPreviewEventDTO": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "params": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StrategyParamValue"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StrategyViewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account",
+          "params",
+          "preview",
+          "refused"
+        ],
+        "title": "StrategyViewPreviewEventDTO",
+        "description": "O ranking ou a alocação recalculados para o último pedido do cliente."
       },
       "StrategyViewRequestDTO": {
         "properties": {

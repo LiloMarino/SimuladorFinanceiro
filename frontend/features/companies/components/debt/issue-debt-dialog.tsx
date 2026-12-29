@@ -38,9 +38,10 @@ function IssueDebtForm({ companyId, debt, onClose }: IssueDebtFormProps) {
     volume > 0 && issueRefusal(volume, debt) === null ? moneyToBody(text) : null,
     PREVIEW_DEBOUNCE_MS,
   );
-  const { data: preview } = useCompanyDebtPreview(companyId, settled, term);
+  const { preview, refused } = useCompanyDebtPreview(companyId, settled, term);
   const shown = settled === null ? undefined : preview;
-  const refusal = issueRefusal(volume, debt, shown?.grade_after);
+  // A recusa que só o servidor sabe aparece no mesmo lugar do limite
+  const refusal = issueRefusal(volume, debt, shown?.grade_after) ?? (settled === null ? null : refused);
   const block = volume <= 0 ? "Diga quanto emitir" : refusal;
 
   return (

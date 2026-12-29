@@ -40,8 +40,6 @@ type StrategyDetailProps = {
   cash: string;
   /** Como o formulário chama esse caixa; omitido, vale o texto da conta pessoal */
   cashLabel?: string;
-  /** Dia da partida; o gráfico acompanha */
-  currentDate: string | undefined;
   tickerOptions: BotTicker[];
   heldTickers: string[];
   saving: boolean;
@@ -58,7 +56,6 @@ export function StrategyDetail({
   missingTickers,
   cash,
   cashLabel,
-  currentDate,
   tickerOptions,
   heldTickers,
   saving,
@@ -93,37 +90,37 @@ export function StrategyDetail({
       ? pickedTicker
       : (tickers[0] ?? null);
 
-  const signal = useStrategySignal(strategy.key, hasChart && values ? watched : null, values ?? saved, currentDate);
-  const savedSignal = useStrategySignal(strategy.key, previewing ? watched : null, saved, currentDate);
-  const signalReady = !!signal.data && !signal.isPlaceholderData;
-  const dataView = useStrategyView(strategy.key, dataKind && values ? values : null, currentDate);
-  const dataReady = !!dataView.data && !dataView.isPlaceholderData;
+  const signal = useStrategySignal(strategy.key, hasChart ? watched : null, values);
+  const savedSignal = useStrategySignal(strategy.key, previewing ? watched : null, saved, true);
+  const dataView = useStrategyView(strategy.key, dataKind ? values : null);
+  // As respostas do pedido que está na tela; a do pedido anterior só enfeita enquanto a nova chega
+  const signalAnswer = signal.stale ? undefined : signal.preview;
+  const savedAnswer = savedSignal.stale ? undefined : savedSignal.preview;
+  const viewAnswer = dataView.stale ? undefined : dataView.preview;
 
   // Erro do servidor (por campo) e o que a digitação ainda não permite
-  const errors: Record<string, string> = signalReady
-    ? { ...signal.data.errors }
-    : dataReady
-      ? { ...dataView.data.errors }
-      : {};
+  const errors: Record<string, string> = { ...(signalAnswer ?? viewAnswer)?.errors };
   Object.assign(errors, draftErrors(strategy.params, draft));
   const valid =
-    values !== null && Object.keys(errors).length === 0 && (!hasChart || signalReady) && (!dataKind || dataReady);
+    values !== null && Object.keys(errors).length === 0 && (!hasChart || !!signalAnswer) && (!dataKind || !!viewAnswer);
+  // Recusa de regra sobre o pedido da tela (a carteira congelada durante o mandato, por exemplo)
+  const refusal = (signal.stale ? null : signal.refused) ?? (dataView.stale ? null : dataView.refused);
 
   const savedLines: SavedSignalLine[] = [];
-  if (previewing && signalReady && savedSignal.data && !savedSignal.isPlaceholderData) {
-    for (const line of savedSignal.data.lines) {
-      const current = signal.data.lines.find((candidate) => candidate.key === line.key);
+  if (previewing && signalAnswer && savedAnswer) {
+    for (const line of savedAnswer.lines) {
+      const current = signalAnswer.lines.find((candidate) => candidate.key === line.key);
       if (line.style !== "price" && current && current.label !== line.label)
         savedLines.push({ ...line, legend: `${line.label.replace(/ dias$/, "")} (salva)` });
     }
   }
 
   // O gráfico anterior fica na tela enquanto o novo chega; a validade só vale com o dado novo
-  const lines = signal.data?.lines ?? [];
-  const levels = signal.data?.levels ?? [];
+  const lines = signal.preview?.lines ?? [];
+  const levels = signal.preview?.levels ?? [];
   const shortHistory =
-    signalReady && signal.data.available_days < signal.data.needed_days
-      ? `${watched} tem ${signal.data.available_days} dias de histórico nesta partida, e a estratégia pede ${signal.data.needed_days}.`
+    signalAnswer && signalAnswer.available_days < signalAnswer.needed_days
+      ? `${watched} tem ${signalAnswer.available_days} dias de histórico nesta partida, e a estratégia pede ${signalAnswer.needed_days}.`
       : null;
 
   // O motivo dos botões apagados: o que falta para salvar ou ligar a estratégia
@@ -131,9 +128,7 @@ export function StrategyDetail({
     ? null
     : values === null || Object.keys(errors).length > 0
       ? "Corrija os parâmetros marcados."
-      : active && !changed
-        ? "Mude algum parâmetro para salvar."
-        : null;
+      : (refusal ?? (active && !changed ? "Mude algum parâmetro para salvar." : null));
 
   return (
     <Card>
@@ -188,7 +183,7 @@ export function StrategyDetail({
               )}
             </div>
 
-            {dataKind && <StrategyDataBlock kind={dataKind} query={dataView} />}
+            {dataKind && <StrategyDataBlock kind={dataKind} view={dataView} />}
 
             {hasChart && (
               <>
@@ -196,14 +191,14 @@ export function StrategyDetail({
                   <SignalChart
                     lines={lines}
                     levels={levels}
-                    markers={signal.data?.markers ?? []}
+                    markers={signal.preview?.markers ?? []}
                     savedLines={savedLines}
                   />
                 ) : (
                   <div className="grid h-52.5 place-items-center rounded-lg bg-subtle text-sm text-muted-foreground">
                     {Object.keys(errors).length > 0
                       ? "Corrija os parâmetros para ver o gráfico."
-                      : "Carregando o gráfico…"}
+                      : (signal.refused ?? "Carregando o gráfico…")}
                   </div>
                 )}
 

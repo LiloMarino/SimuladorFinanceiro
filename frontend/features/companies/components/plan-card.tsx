@@ -3,6 +3,7 @@ import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { MarkedSlider } from "@/shared/components/marked-slider";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
@@ -36,7 +37,7 @@ type PlanCardProps = {
 /** O que o plano do formulário faria no mês de hoje, pela conta do servidor. */
 function PlanPreview({ panel, fields }: { panel: CompanyPanel; fields: PlanFields }) {
   const settled = useSettledValue(fields, PREVIEW_DEBOUNCE_MS);
-  const { data: preview, isFetching } = useCompanyPlanPreview(panel.company_id, planRequestOf(settled));
+  const { preview, refused, isFetching } = useCompanyPlanPreview(panel.company_id, planRequestOf(settled));
 
   return (
     <div className="grid content-start gap-1 rounded-lg bg-subtle px-3 py-2.5">
@@ -44,7 +45,11 @@ function PlanPreview({ panel, fields }: { panel: CompanyPanel; fields: PlanField
         Com este plano, no mês de hoje
         {isFetching && <Spinner className="size-3" />}
       </span>
-      {!preview ? (
+      {refused !== null ? (
+        <Alert variant="destructive">
+          <AlertDescription>{refused}</AlertDescription>
+        </Alert>
+      ) : !preview ? (
         <Skeleton className="h-40" />
       ) : (
         <>

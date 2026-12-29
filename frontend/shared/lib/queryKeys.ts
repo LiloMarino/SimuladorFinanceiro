@@ -175,8 +175,8 @@ export const queryKeys = {
   myStrategy: () => ["strategies", "me"] as const,
   myStrategyOf: (account: AccountKey) => ["strategies", "me", account] as const,
   strategyLog: (account: AccountKey, kind: string) => ["strategies", "log", account, kind] as const,
-  strategySignal: (key: string, ticker: string, params: object, date: string | undefined) =>
-    ["strategies", "signal", key, ticker, params, date] as const,
-  strategyView: (account: AccountKey, key: string, params: object, date: string | undefined) =>
-    ["strategies", "view", account, key, params, date] as const,
+  strategySignal: (key: string, ticker: string, params: object, saved: boolean) =>
+    ["strategies", "signal", key, ticker, params, saved] as const,
+  strategyView: (account: AccountKey, key: string, params: object) =>
+    ["strategies", "view", account, key, params] as const,
 } as const;

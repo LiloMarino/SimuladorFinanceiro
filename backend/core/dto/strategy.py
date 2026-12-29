@@ -188,6 +188,8 @@ class SetStrategyRequestDTO(BaseDTO):
 class SignalRequestDTO(BaseDTO):
     params: dict[str, StrategyParamValue]
     ticker: str
+    # As linhas da configuração salva, pedidas ao lado das do rascunho: cada uma tem o seu aviso
+    saved: bool = False
 
 
 class SignalPointDTO(BaseDTO):

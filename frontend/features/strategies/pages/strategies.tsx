@@ -285,7 +285,6 @@ function StrategiesWorkspace({
             missingTickers={drafts[selected.key] ? [] : initial.missing}
             cash={cash}
             {...(fund && { cashLabel: "o caixa da gestora hoje" })}
-            currentDate={state?.current_date}
             tickerOptions={tickerOptions}
             heldTickers={heldTickers}
             saving={setStrategy.isPending}

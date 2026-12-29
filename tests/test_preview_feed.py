@@ -19,15 +19,25 @@ from backend.features.realtime import ws_broker
 from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.simulation import (
     bank_preview_kinds,
+    company_preview_kinds,
     credit_preview_kinds,
     fixed_income_preview_kinds,
     fund_preview_kinds,
+    strategy_preview_kinds,
 )
 from backend.features.simulation.bank_preview_kinds import (
     BANK_BUYBACK,
     BANK_ISSUANCE,
     BANK_OFFER,
     BANK_SUBSCRIPTION,
+)
+from backend.features.simulation.company_preview_kinds import (
+    COMPANY_BUYBACK,
+    COMPANY_DEBT,
+    COMPANY_ISSUANCE,
+    COMPANY_OFFER,
+    COMPANY_PLAN,
+    COMPANY_SUBSCRIPTION,
 )
 from backend.features.simulation.credit_preview_kinds import (
     LOAN_QUOTE,
@@ -49,10 +59,16 @@ from backend.features.simulation.fund_preview_kinds import (
     SUBSCRIPTION,
 )
 from backend.features.simulation.preview_feed import PreviewFeed
+from backend.features.simulation.strategy_preview_kinds import (
+    STRATEGY_SIGNAL,
+    STRATEGY_VIEW,
+    signal_subject,
+)
 
-# A gestora e o banco têm o mesmo número: cada conta é de um deles
+# A gestora, o banco e a empresa têm o mesmo número: cada conta é de um deles
 FUND = 7
 BANK = 7
+COMPANY = 7
 LOAN = uuid4()
 TITLE = uuid4()
 DEBENTURE = uuid4()
@@ -72,6 +88,14 @@ EVENT_DTOS = {
         "FundSubscriptionPreviewEventDTO",
         "BankBuybackPreviewEventDTO",
     ),
+    company_preview_kinds: (
+        "CompanyPlanPreviewEventDTO",
+        "CompanyDebtPreviewEventDTO",
+        "CompanyOfferPreviewEventDTO",
+        "CompanyIssuancePreviewEventDTO",
+        "FundSubscriptionPreviewEventDTO",
+        "CompanyBuybackPreviewEventDTO",
+    ),
     credit_preview_kinds: (
         "LoanQuotePreviewEventDTO",
         "PayrollQuotePreviewEventDTO",
@@ -81,6 +105,10 @@ EVENT_DTOS = {
         "RedemptionQuotePreviewEventDTO",
         "TreasurySalePreviewEventDTO",
         "DebentureSalePreviewEventDTO",
+    ),
+    strategy_preview_kinds: (
+        "StrategySignalPreviewEventDTO",
+        "StrategyViewPreviewEventDTO",
     ),
 }
 
@@ -119,6 +147,9 @@ class FakeSimulation:
         """A partida tem a expansão ligada."""
 
     def _ensure_banks(self) -> None:
+        """A partida tem a expansão ligada."""
+
+    def _ensure_companies(self) -> None:
         """A partida tem a expansão ligada."""
 
     def _answer(self, user: Any, *params: Any) -> Any:
@@ -160,6 +191,38 @@ class FakeSimulation:
         self, user: Any, _bank: int, quantity: Any, price: Any
     ) -> Any:
         return self._answer(user, quantity, price)
+
+    def preview_company_plan(self, user: Any, _company: int, plan: Any) -> Any:
+        return self._answer(user, plan)
+
+    def preview_company_debt(self, user: Any, _company: int, volume: Any) -> Any:
+        return self._answer(user, volume)
+
+    def preview_company_offer(self, user: Any, _company: int, quotas: Any) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_company_issuance(self, user: Any, _company: int, quotas: Any) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_company_subscription(
+        self, user: Any, _company: int, quotas: Any
+    ) -> Any:
+        return self._answer(user, quotas)
+
+    def preview_company_buyback(
+        self, user: Any, _company: int, quantity: Any, price: Any
+    ) -> Any:
+        return self._answer(user, quantity, price)
+
+    def get_strategy_signal(self, *params: Any) -> Any:
+        # O sinal é do mercado: a partida não recebe o jogador
+        return self._answer_account(None, *params)
+
+    def get_strategy_view(self, user: Any, *params: Any) -> Any:
+        return self._answer(user, "personal", *params)
+
+    def get_fund_strategy_view(self, user: Any, *params: Any) -> Any:
+        return self._answer(user, *params)
 
     def acting_client(self, client_id: UUID, account: int | None) -> Any:
         return client_id if account is None else ("gestora", account)
@@ -245,7 +308,17 @@ def user_of(client: UUID) -> Any:
     return SimpleNamespace(client_id=client, id=1)
 
 
-# Os pedidos das gestoras e dos bancos: o aviso devolve os parâmetros como vieram
+# Os pedidos das empresas
+COMPANY_PARAMS: dict[Any, tuple] = {
+    COMPANY_PLAN: ("plano",),
+    COMPANY_DEBT: (Decimal(1000),),
+    COMPANY_OFFER: (10,),
+    COMPANY_ISSUANCE: (10,),
+    COMPANY_SUBSCRIPTION: (10,),
+    COMPANY_BUYBACK: (5, 12),
+}
+
+# Os pedidos das gestoras, dos bancos e das empresas: o aviso devolve os parâmetros como vieram
 PARAMS: dict[Any, tuple] = {
     ISSUANCE: (10,),
     SUBSCRIPTION: (10,),
@@ -257,6 +330,7 @@ PARAMS: dict[Any, tuple] = {
     BANK_ISSUANCE: (10,),
     BANK_SUBSCRIPTION: (10,),
     BANK_BUYBACK: (5, 12),
+    **COMPANY_PARAMS,
 }
 
 SUBJECTS: dict[Any, str] = {
@@ -267,6 +341,8 @@ SUBJECTS: dict[Any, str] = {
     REDEMPTION_QUOTE: redemption_subject("cdb", Decimal(100)),
     TREASURY_SALE: str(TITLE),
     DEBENTURE_SALE: str(DEBENTURE),
+    STRATEGY_SIGNAL: signal_subject("rsi", "PETR4", False),
+    STRATEGY_VIEW: "rsi",
 }
 
 CREDIT_PARAMS: dict[Any, tuple] = {
@@ -282,7 +358,13 @@ POSITION_PARAMS: dict[Any, tuple] = {
     DEBENTURE_SALE: (DEBENTURE, Decimal(100)),
 }
 
-REQUEST_PARAMS = PARAMS | CREDIT_PARAMS | POSITION_PARAMS
+# Os pedidos das estratégias: a estratégia, os parâmetros e, no sinal, o ativo
+STRATEGY_PARAMS: dict[Any, tuple] = {
+    STRATEGY_SIGNAL: ("rsi", {"period": 14}, "PETR4"),
+    STRATEGY_VIEW: ("rsi", {"period": 14}),
+}
+
+REQUEST_PARAMS = PARAMS | CREDIT_PARAMS | POSITION_PARAMS | STRATEGY_PARAMS
 
 
 def event_of(kind: Any) -> str:
@@ -517,11 +599,12 @@ def test_a_failure_in_one_preview_does_not_stop_the_others(
     assert [sid for sid, _ in server.of(event_of(MERGE))] == ["b"]
 
 
-def test_the_cash_of_the_fund_with_the_same_number_does_not_recalculate_the_bank(
-    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+@pytest.mark.parametrize("kind", [BANK_BUYBACK, COMPANY_BUYBACK])
+def test_the_cash_of_the_fund_with_the_same_number_does_not_recalculate_the_venture(
+    kind: Any, server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
 ) -> None:
-    client = open_tab(server, "a", [event_of(BANK_BUYBACK)])
-    watch(feed, BANK_BUYBACK, client)
+    client = open_tab(server, "a", [event_of(kind)])
+    watch(feed, kind, client)
     calls = len(sim.calls)
 
     feed.cash_moved((uuid4(),), BANK)
@@ -690,3 +773,147 @@ def test_a_position_that_left_with_the_dialog_open_goes_out_as_refused(
     [(_, payload)] = server.of(event_of(kind))
     assert payload["preview"] is None
     assert payload["refused"] == "Você não tem essa posição."
+
+
+@pytest.mark.parametrize("kind", list(COMPANY_PARAMS))
+def test_each_company_preview_goes_out_on_every_day_and_a_refusal_comes_back(
+    kind: Any, server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    mine = open_tab(server, "a", [event_of(kind)])
+    open_tab(server, "b", [event_of(kind)])
+    watch(feed, kind, mine)
+
+    for result, refusal in (("b", None), ("b", "Recusado"), ("c", None)):
+        sim.result, sim.refusal = result, refusal
+        feed.day_passed()
+        feed.flush()
+
+    sent = server.of(event_of(kind))
+    assert [sid for sid, _ in sent] == ["a", "a", "a"]
+    assert [(p["preview"], p["refused"]) for _, p in sent] == [
+        ("b", None),
+        (None, "Recusado"),
+        ("c", None),
+    ]
+    assert sent[-1][1]["params"] == COMPANY_PARAMS[kind]
+
+
+@pytest.mark.parametrize("kind", list(STRATEGY_PARAMS))
+def test_each_strategy_preview_goes_out_on_every_day_and_a_refusal_comes_back(
+    kind: Any, server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    mine = open_tab(server, "a", [event_of(kind)])
+    open_tab(server, "b", [event_of(kind)])
+    watch(feed, kind, mine)
+
+    for result, refusal in (("b", None), ("b", "Recusado"), ("c", None)):
+        sim.result, sim.refusal = result, refusal
+        feed.day_passed()
+        feed.flush()
+
+    sent = server.of(event_of(kind))
+    assert [sid for sid, _ in sent] == ["a", "a", "a"]
+    assert [(p["preview"], p["refused"]) for _, p in sent] == [
+        ("b", None),
+        (None, "Recusado"),
+        ("c", None),
+    ]
+    assert {"period": 14} in sent[-1][1]["params"]
+
+
+def test_the_signal_of_the_draft_and_of_the_saved_config_are_both_kept(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    requests = {False: {"period": 10}, True: {"period": 14}}
+    events = {
+        saved: f"{STRATEGY_SIGNAL.prefix}:{signal_subject('rsi', 'PETR4', saved)}"
+        for saved in requests
+    }
+    client = open_tab(server, "a", list(events.values()))
+    for saved, params in requests.items():
+        subject = signal_subject("rsi", "PETR4", saved)
+        feed.watch(STRATEGY_SIGNAL, user_of(client), subject, ("rsi", params, "PETR4"))
+    sim.result = "b"
+
+    feed.day_passed()
+    feed.flush()
+
+    for saved, params in requests.items():
+        [(_, payload)] = server.of(events[saved])
+        assert payload["params"] == (params,)
+
+
+def test_the_strategy_view_is_recalculated_for_the_account_of_the_last_request(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(STRATEGY_VIEW)])
+    key, params = STRATEGY_PARAMS[STRATEGY_VIEW]
+    watch(feed, STRATEGY_VIEW, client)
+    watch(feed, STRATEGY_VIEW, client, account=FUND)
+
+    # A carteira pessoal é outra conta
+    feed.cash_moved((client,), None)
+    feed.flush()
+    assert server.sent == []
+
+    sim.result = "b"
+    feed.cash_moved((client,), FUND)
+    feed.flush()
+    assert sim.calls[-1][1] == (FUND, key, params)
+
+    watch(feed, STRATEGY_VIEW, client)
+    sim.result = "c"
+    feed.cash_moved((client,), None)
+    feed.flush()
+    assert sim.calls[-1][1] == ("personal", key, params)
+
+    sent = [payload for _, payload in server.of(event_of(STRATEGY_VIEW))]
+    assert [(p["params"][0], p["preview"]) for p in sent] == [(FUND, "b"), (None, "c")]
+
+
+@pytest.mark.parametrize(
+    ("kind", "method", "reason"),
+    [
+        (COMPANY_PLAN, "preview_company_plan", "Essa empresa não existe mais."),
+        (BANK_OFFER, "preview_bank_offer", "Esse banco não existe mais."),
+    ],
+)
+def test_a_venture_gone_with_the_preview_open_goes_out_as_refused_once(
+    kind: Any,
+    method: str,
+    reason: str,
+    server: RecordingServer,
+    sim: FakeSimulation,
+    feed: PreviewFeed,
+) -> None:
+    client = open_tab(server, "a", [event_of(kind)])
+    watch(feed, kind, client)
+
+    def gone(*_: Any) -> Any:
+        raise NotFoundError(reason)
+
+    setattr(sim, method, gone)
+    for _ in range(2):
+        feed.ventures_changed()
+        feed.flush()
+
+    [(_, payload)] = server.of(event_of(kind))
+    assert (payload["preview"], payload["refused"]) == (None, reason)
+
+
+def test_asking_for_what_does_not_exist_is_not_registered(
+    server: RecordingServer, sim: FakeSimulation, feed: PreviewFeed
+) -> None:
+    client = open_tab(server, "a", [event_of(COMPANY_PLAN)])
+
+    def gone(*_: Any) -> Any:
+        raise NotFoundError("Essa empresa não existe.")
+
+    sim.preview_company_plan = gone  # type: ignore[method-assign]
+    with pytest.raises(NotFoundError):
+        watch(feed, COMPANY_PLAN, client)
+
+    feed.day_passed()
+    feed.flush()
+
+    assert server.sent == []

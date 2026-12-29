@@ -1,7 +1,5 @@
-import { hashKey } from "@tanstack/react-query";
 import { useDebounce } from "use-debounce";
-
-const sameContent = (left: unknown, right: unknown) => hashKey([{ value: left }]) === hashKey([{ value: right }]);
+import { sameContent } from "@/shared/lib/utils/same-content";
 
 /**
  * O valor depois que o jogador para de mexer nele. A comparação é pelo conteúdo: um objeto

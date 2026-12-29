@@ -64,6 +64,7 @@ from backend.features.simulation.fund_preview_kinds import (
     MERGE,
     SUBSCRIPTION,
 )
+from backend.features.simulation.strategy_preview_kinds import STRATEGY_VIEW
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
 from backend.routes.tags import ApiTag
 
@@ -730,7 +731,9 @@ def get_fund_strategy_view(
     key: str,
     payload: StrategyViewRequestDTO,
 ):
-    return simulation.get_fund_strategy_view(player, fund_id, key, payload.params)
+    return simulation.watch_preview(
+        STRATEGY_VIEW, player, key, (key, payload.params), account=fund_id
+    )
 
 
 @funds_router.get(

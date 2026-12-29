@@ -1,12 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "@/shared/lib/api/apiFetch";
-import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRealtime } from "@/shared/hooks/useRealtime";
+import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
+import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
 import type { CompanyPlanPreview, CompanyPlanRequest } from "@/types";
+import { samePlan } from "../../lib/company-plan";
 import { companyKeys } from "../company-keys";
 
 /** O que o plano venderia e lucraria no mês de hoje; nula enquanto o plano não está completo. */
 export function useCompanyPlanPreview(companyId: number, plan: CompanyPlanRequest | null) {
-  const { data: simulation } = useSimulationState();
+  const queryClient = useQueryClient();
   const params =
     plan === null
       ? ""
@@ -16,12 +18,25 @@ export function useCompanyPlanPreview(companyId: number, plan: CompanyPlanReques
           quality_budget: String(plan.quality_budget),
           payout: String(plan.payout),
         }).toString();
+  const queryKey = companyKeys.planPreview(companyId, params);
 
-  return useQuery({
-    queryKey: companyKeys.planPreview(companyId, params, simulation?.current_date ?? ""),
+  useRealtime(
+    `company_plan_preview:${companyId}`,
+    (event) => {
+      if (plan === null || !samePlan(event.request, plan)) return;
+      void applyRealtime<PreviewOutcome<CompanyPlanPreview>>(queryClient, queryKey, outcomeOfPreviewEvent(event));
+    },
+    plan !== null,
+  );
+
+  const { data, ...query } = useQuery({
+    queryKey,
     queryFn: ({ signal }) =>
-      apiFetch<CompanyPlanPreview>(`/api/companies/${companyId}/plan-preview?${params}`, { signal }),
+      fetchPreviewOutcome<CompanyPlanPreview>(`/api/companies/${companyId}/plan-preview?${params}`, { signal }),
     enabled: plan !== null,
-    placeholderData: (previous) => previous,
+    placeholderData: keepPreviousData,
+    staleTime: 0,
   });
+
+  return { ...query, preview: data?.preview ?? undefined, refused: data?.refused ?? null };
 }

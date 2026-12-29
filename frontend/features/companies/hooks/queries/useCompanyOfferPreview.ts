@@ -1,12 +1,26 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { fetchPreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRealtime } from "@/shared/hooks/useRealtime";
+import { applyRealtime } from "@/shared/lib/realtime/apply-realtime";
+import { fetchPreviewOutcome, outcomeOfPreviewEvent, type PreviewOutcome } from "@/shared/lib/realtime/preview-outcome";
 import type { CompanyOfferPreview } from "@/types";
 import { companyKeys } from "../company-keys";
 
 /** O que abrir o capital com `quotas` ações faz: o que entra e o controle do dono. */
 export function useCompanyOfferPreview(companyId: number, quotas: number) {
+  const queryClient = useQueryClient();
+  const queryKey = companyKeys.offerPreview(companyId, quotas);
+
+  useRealtime(
+    `company_offer_preview:${companyId}`,
+    (event) => {
+      if (event.quotas !== quotas) return;
+      void applyRealtime<PreviewOutcome<CompanyOfferPreview>>(queryClient, queryKey, outcomeOfPreviewEvent(event));
+    },
+    quotas > 0,
+  );
+
   const { data, ...query } = useQuery({
-    queryKey: companyKeys.offerPreview(companyId, quotas),
+    queryKey,
     queryFn: ({ signal }) =>
       fetchPreviewOutcome<CompanyOfferPreview>(`/api/companies/${companyId}/offer/preview?quotas=${quotas}`, {
         signal,

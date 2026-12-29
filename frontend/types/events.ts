@@ -152,6 +152,22 @@ export type SimulationEvents = {
 } & {
   [K in `company_shares_update:${string}`]: RealtimeEventCatalog["company_shares_update"];
 } & {
+  [K in `company_plan_preview:${string}`]: RealtimeEventCatalog["company_plan_preview"];
+} & {
+  [K in `company_debt_preview:${string}`]: RealtimeEventCatalog["company_debt_preview"];
+} & {
+  [K in `company_offer_preview:${string}`]: RealtimeEventCatalog["company_offer_preview"];
+} & {
+  [K in `company_issuance_preview:${string}`]: RealtimeEventCatalog["company_issuance_preview"];
+} & {
+  [K in `company_subscription_preview:${string}`]: RealtimeEventCatalog["company_subscription_preview"];
+} & {
+  [K in `company_buyback_preview:${string}`]: RealtimeEventCatalog["company_buyback_preview"];
+} & {
+  [K in `strategy_signal_preview:${string}`]: RealtimeEventCatalog["strategy_signal_preview"];
+} & {
+  [K in `strategy_view_preview:${string}`]: RealtimeEventCatalog["strategy_view_preview"];
+} & {
   [K in `bank_shares_update:${string}`]: RealtimeEventCatalog["bank_shares_update"];
 } & {
   [K in `redemption_quote_preview:${string}`]: RealtimeEventCatalog["redemption_quote_preview"];

@@ -10159,6 +10159,19 @@ export interface components {
             within_room: boolean;
         };
         /**
+         * CompanyBuybackPreviewEventDTO
+         * @description A prévia da recompra da empresa recalculada para o último pedido do dono.
+         */
+        CompanyBuybackPreviewEventDTO: {
+            /** Quantity */
+            quantity: number;
+            /** Max Price */
+            max_price: string;
+            preview: components["schemas"]["CompanyBuybackPreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * CompanyContractsDTO
          * @description Os contratos de uma empresa, com quem ela pode fechar um e a faixa do preço.
          */
@@ -10275,6 +10288,17 @@ export interface components {
             monthly_interest: string;
         };
         /**
+         * CompanyDebtPreviewEventDTO
+         * @description A prévia da emissão de debêntures recalculada para o último pedido do dono.
+         */
+        CompanyDebtPreviewEventDTO: {
+            /** Volume */
+            volume: string;
+            preview: components["schemas"]["CompanyDebtPreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * CompanyFactoryDTO
          * @description Uma fábrica: quando abriu, quando fica pronta e o que vale no balanço.
          */
@@ -10347,6 +10371,17 @@ export interface components {
             manager_cost: string;
             /** Public Quotas */
             public_quotas: string;
+        };
+        /**
+         * CompanyIssuancePreviewEventDTO
+         * @description A prévia da emissão da empresa recalculada para o último pedido do dono.
+         */
+        CompanyIssuancePreviewEventDTO: {
+            /** Quotas */
+            quotas: number;
+            preview: components["schemas"]["CompanyIssuancePreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
         };
         /**
          * CompanyLiquidationDTO
@@ -10437,6 +10472,17 @@ export interface components {
             keeps_control_after: boolean;
         };
         /**
+         * CompanyOfferPreviewEventDTO
+         * @description A prévia da abertura de capital recalculada para o último pedido do dono da empresa.
+         */
+        CompanyOfferPreviewEventDTO: {
+            /** Quotas */
+            quotas: number;
+            preview: components["schemas"]["CompanyOfferPreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * CompanyPanelDTO
          * @description O painel do dono: o plano, a qualidade, o balanço, as fábricas e o último mês.
          */
@@ -10519,6 +10565,16 @@ export interface components {
             /** Cash Change */
             cash_change: string;
             limit: components["schemas"]["CompanySalesLimit"];
+        };
+        /**
+         * CompanyPlanPreviewEventDTO
+         * @description A prévia do plano recalculada para o último pedido do dono da empresa.
+         */
+        CompanyPlanPreviewEventDTO: {
+            request: components["schemas"]["CompanyPlanDTO"];
+            preview: components["schemas"]["CompanyPlanPreviewDTO"] | null;
+            /** Refused */
+            refused: string | null;
         };
         /**
          * CompanyPlanRequest
@@ -20287,6 +20343,14 @@ export interface components {
             company_update: components["schemas"]["CompanyPanelDTO"];
             company_contracts_update: components["schemas"]["CompanyContractsDTO"];
             company_shares_update: components["schemas"]["CompanySharesDTO"];
+            company_plan_preview: components["schemas"]["CompanyPlanPreviewEventDTO"];
+            company_debt_preview: components["schemas"]["CompanyDebtPreviewEventDTO"];
+            company_offer_preview: components["schemas"]["CompanyOfferPreviewEventDTO"];
+            company_issuance_preview: components["schemas"]["CompanyIssuancePreviewEventDTO"];
+            company_subscription_preview: components["schemas"]["FundSubscriptionPreviewEventDTO"];
+            company_buyback_preview: components["schemas"]["CompanyBuybackPreviewEventDTO"];
+            strategy_signal_preview: components["schemas"]["StrategySignalPreviewEventDTO"];
+            strategy_view_preview: components["schemas"]["StrategyViewPreviewEventDTO"];
             fund_accounts_update: components["schemas"]["FundAccountsUpdateEventDTO"];
             funds_list_update: components["schemas"]["FundRoomUpdateEventDTO"];
             fund_offers_update: components["schemas"]["FundOffersDTO"];
@@ -21365,6 +21429,11 @@ export interface components {
             };
             /** Ticker */
             ticker: string;
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
         };
         /** SimulationDTO */
         SimulationDTO: {
@@ -23206,6 +23275,19 @@ export interface components {
          */
         StrategyPresetLevel: "easy" | "medium" | "hard" | "very_hard" | "legendary";
         /**
+         * StrategySignalPreviewEventDTO
+         * @description O sinal recalculado para o último pedido do cliente no assunto.
+         */
+        StrategySignalPreviewEventDTO: {
+            /** Params */
+            params: {
+                [key: string]: components["schemas"]["StrategyParamValue"];
+            };
+            preview: components["schemas"]["SignalDTO"] | null;
+            /** Refused */
+            refused: string | null;
+        };
+        /**
          * StrategyUpdateEventDTO
          * @description O automático de uma conta mudou: ligou, trocou, desligou, deu erro ou o painel andou com as ordens.
          */
@@ -23232,6 +23314,21 @@ export interface components {
             ranking: components["schemas"]["RankingViewDTO"] | null;
             allocation: components["schemas"]["AllocationViewDTO"] | null;
             thermometer: components["schemas"]["ThermometerViewDTO"] | null;
+        };
+        /**
+         * StrategyViewPreviewEventDTO
+         * @description O ranking ou a alocação recalculados para o último pedido do cliente.
+         */
+        StrategyViewPreviewEventDTO: {
+            /** Account */
+            account: number | null;
+            /** Params */
+            params: {
+                [key: string]: components["schemas"]["StrategyParamValue"];
+            };
+            preview: components["schemas"]["StrategyViewDTO"] | null;
+            /** Refused */
+            refused: string | null;
         };
         /** StrategyViewRequestDTO */
         StrategyViewRequestDTO: {

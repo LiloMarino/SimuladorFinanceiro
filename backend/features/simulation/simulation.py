@@ -1066,7 +1066,7 @@ class Simulation:
                 fund_operators=self._fund_operators,
                 desk=required(self._debentures),
                 publish=lambda day, headline: news.publish(settings.id, day, headline),
-                changed=self._companies_feed.mark,
+                changed=self._companies_changed,
                 on_month_closed=self._run_bot_managers,
             )
             if companying
@@ -3909,6 +3909,11 @@ class Simulation:
         self._notify_funds_update()
         return book.summary(fund)
 
+    def _companies_changed(self) -> None:
+        """O livro das empresas mudou: o painel e as prévias que o leem saem ao fechar a operação em curso."""
+        self._companies_feed.mark()
+        self._preview_feed.ventures_changed()
+
     def _banks_changed(self) -> None:
         """O livro dos bancos mudou: o painel e as prévias que o leem saem ao fechar a operação em curso."""
         self._banks_feed.mark()
@@ -3927,8 +3932,7 @@ class Simulation:
         """Marca que as empresas mudaram pela ação de um dono; a publicação sai como a das
         gestoras."""
         with self.lock:
-            self._companies_feed.mark()
-            self._preview_feed.ventures_changed()
+            self._companies_changed()
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 

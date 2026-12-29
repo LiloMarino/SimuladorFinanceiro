@@ -14,9 +14,13 @@ from backend.core.dto.strategy import (
     StrategyViewRequestDTO,
 )
 from backend.core.repository.strategy import LogFilter
+from backend.features.simulation.strategy_preview_kinds import (
+    STRATEGY_SIGNAL,
+    STRATEGY_VIEW,
+    signal_subject,
+)
 from backend.routes.dependencies import (
     ActiveSimulation,
-    ClientID,
     CurrentPlayer,
     CurrentUser,
 )
@@ -82,11 +86,16 @@ def mark_error_seen(simulation: ActiveSimulation, player: CurrentPlayer):
 )
 def get_signal(
     simulation: ActiveSimulation,
+    player: CurrentPlayer,
     key: str,
     payload: SignalRequestDTO,
-    _client_id: ClientID,
 ):
-    return simulation.get_strategy_signal(key, payload.params, payload.ticker)
+    return simulation.watch_preview(
+        STRATEGY_SIGNAL,
+        player,
+        signal_subject(key, payload.ticker, payload.saved),
+        (key, payload.params, payload.ticker),
+    )
 
 
 @strategy_router.post(
@@ -101,7 +110,7 @@ def get_view(
     key: str,
     payload: StrategyViewRequestDTO,
 ):
-    return simulation.get_strategy_view(player, key, payload.params)
+    return simulation.watch_preview(STRATEGY_VIEW, player, key, (key, payload.params))
 
 
 @strategy_router.get(

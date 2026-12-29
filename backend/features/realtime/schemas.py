@@ -37,8 +37,14 @@ from backend.core.dto.candle_challenge import (
 from backend.core.dto.candle_patterns import CandlePatternsUpdateDTO
 from backend.core.dto.chart import IbovespaPointDTO
 from backend.core.dto.company import (
+    CompanyBuybackPreviewDTO,
     CompanyContractsDTO,
+    CompanyDebtPreviewDTO,
+    CompanyIssuancePreviewDTO,
+    CompanyOfferPreviewDTO,
     CompanyPanelDTO,
+    CompanyPlanDTO,
+    CompanyPlanPreviewDTO,
     CompanyRoomDTO,
     CompanySharesDTO,
 )
@@ -117,8 +123,11 @@ from backend.core.dto.state_company import (
 )
 from backend.core.dto.strategy import (
     MyStrategyDTO,
+    SignalDTO,
     StrategyLogRowDTO,
     StrategyOrderLineDTO,
+    StrategyParamValue,
+    StrategyViewDTO,
 )
 from backend.core.dto.summaries import SummaryDTO
 from backend.core.dto.technical_indicators import (
@@ -343,6 +352,67 @@ class BankBuybackPreviewEventDTO(BaseDTO):
     quantity: int
     max_price: Decimal
     preview: BankBuybackPreviewDTO | None
+    refused: str | None
+
+
+class CompanyPlanPreviewEventDTO(BaseDTO):
+    """A prévia do plano recalculada para o último pedido do dono da empresa."""
+
+    # O plano que gerou a prévia: a tela só aplica a que corresponde ao que está nela
+    request: CompanyPlanDTO
+    preview: CompanyPlanPreviewDTO | None
+    refused: str | None
+
+
+class CompanyDebtPreviewEventDTO(BaseDTO):
+    """A prévia da emissão de debêntures recalculada para o último pedido do dono."""
+
+    volume: Decimal
+    preview: CompanyDebtPreviewDTO | None
+    refused: str | None
+
+
+class CompanyOfferPreviewEventDTO(BaseDTO):
+    """A prévia da abertura de capital recalculada para o último pedido do dono da empresa."""
+
+    quotas: int
+    preview: CompanyOfferPreviewDTO | None
+    refused: str | None
+
+
+class CompanyIssuancePreviewEventDTO(BaseDTO):
+    """A prévia da emissão da empresa recalculada para o último pedido do dono."""
+
+    quotas: int
+    preview: CompanyIssuancePreviewDTO | None
+    refused: str | None
+
+
+class CompanyBuybackPreviewEventDTO(BaseDTO):
+    """A prévia da recompra da empresa recalculada para o último pedido do dono."""
+
+    quantity: int
+    max_price: Decimal
+    preview: CompanyBuybackPreviewDTO | None
+    refused: str | None
+
+
+class StrategySignalPreviewEventDTO(BaseDTO):
+    """O sinal recalculado para o último pedido do cliente no assunto."""
+
+    # Os parâmetros do pedido, como o servidor os validou: o cliente reconhece a resposta por eles
+    params: dict[str, StrategyParamValue]
+    preview: SignalDTO | None
+    refused: str | None
+
+
+class StrategyViewPreviewEventDTO(BaseDTO):
+    """O ranking ou a alocação recalculados para o último pedido do cliente."""
+
+    # A gestora da conta que opera; nulo na conta pessoal
+    account: int | None
+    params: dict[str, StrategyParamValue]
+    preview: StrategyViewDTO | None
     refused: str | None
 
 
@@ -948,6 +1018,14 @@ class RealtimeEventCatalog(BaseDTO):
     company_update: CompanyPanelDTO
     company_contracts_update: CompanyContractsDTO
     company_shares_update: CompanySharesDTO
+    company_plan_preview: CompanyPlanPreviewEventDTO
+    company_debt_preview: CompanyDebtPreviewEventDTO
+    company_offer_preview: CompanyOfferPreviewEventDTO
+    company_issuance_preview: CompanyIssuancePreviewEventDTO
+    company_subscription_preview: FundSubscriptionPreviewEventDTO
+    company_buyback_preview: CompanyBuybackPreviewEventDTO
+    strategy_signal_preview: StrategySignalPreviewEventDTO
+    strategy_view_preview: StrategyViewPreviewEventDTO
     fund_accounts_update: FundAccountsUpdateEventDTO
     funds_list_update: FundRoomUpdateEventDTO
     fund_offers_update: FundOffersDTO

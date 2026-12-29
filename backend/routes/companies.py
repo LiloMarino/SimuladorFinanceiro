@@ -41,6 +41,14 @@ from backend.core.dto.fund import (
     FundTickerCheckDTO,
 )
 from backend.core.dto.venture import FundBuybackDTO, FundIssuanceDTO
+from backend.features.simulation.company_preview_kinds import (
+    COMPANY_BUYBACK,
+    COMPANY_DEBT,
+    COMPANY_ISSUANCE,
+    COMPANY_OFFER,
+    COMPANY_PLAN,
+    COMPANY_SUBSCRIPTION,
+)
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
 from backend.routes.tags import ApiTag
 
@@ -174,7 +182,7 @@ def preview_company_plan(
         quality_budget=quality_budget,
         payout=payout,
     )
-    return simulation.preview_company_plan(player, company_id, plan)
+    return simulation.watch_preview(COMPANY_PLAN, player, str(company_id), (plan,))
 
 
 @companies_router.post(
@@ -316,7 +324,7 @@ def preview_company_debt(
     ],
 ):
     # A nota, a taxa e os juros do mês saem iguais em qualquer prazo da faixa
-    return simulation.preview_company_debt(player, company_id, volume)
+    return simulation.watch_preview(COMPANY_DEBT, player, str(company_id), (volume,))
 
 
 @companies_router.post(
@@ -391,7 +399,7 @@ def preview_company_offer(
     company_id: CompanyId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.preview_company_offer(player, company_id, quotas)
+    return simulation.watch_preview(COMPANY_OFFER, player, str(company_id), (quotas,))
 
 
 @companies_router.post(
@@ -422,7 +430,9 @@ def preview_company_issuance(
     company_id: CompanyId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.preview_company_issuance(player, company_id, quotas)
+    return simulation.watch_preview(
+        COMPANY_ISSUANCE, player, str(company_id), (quotas,)
+    )
 
 
 @companies_router.post(
@@ -452,7 +462,9 @@ def preview_company_subscription(
     company_id: CompanyId,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.preview_company_subscription(player, company_id, quotas)
+    return simulation.watch_preview(
+        COMPANY_SUBSCRIPTION, player, str(company_id), (quotas,)
+    )
 
 
 @companies_router.post(
@@ -496,7 +508,9 @@ def preview_company_buyback(
     quantity: Annotated[int, Query(gt=0)],
     max_price: Annotated[Decimal, Query(gt=0, decimal_places=2)],
 ):
-    return simulation.preview_company_buyback(player, company_id, quantity, max_price)
+    return simulation.watch_preview(
+        COMPANY_BUYBACK, player, str(company_id), (quantity, max_price)
+    )
 
 
 @companies_router.post(

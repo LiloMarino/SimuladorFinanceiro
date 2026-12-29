@@ -8,6 +8,7 @@ import {
   planFieldsOf,
   planRequestOf,
   productionWarning,
+  samePlan,
 } from "./company-plan";
 
 const twoFactories = {
@@ -74,4 +75,19 @@ describe("abrir e fechar fábrica", () => {
       "O caixa não paga a fábrica.",
     );
   });
+});
+
+describe("a prévia que chega pelo aviso", () => {
+  const onScreen = planRequestOf({ ...planFieldsOf(panel.plan), price: "95,50" })!;
+
+  it("vale para o plano da tela com o número escrito de outro jeito", () => {
+    expect(samePlan({ ...onScreen, price: "95.5", payout: Number(onScreen.payout) }, onScreen)).toBe(true);
+  });
+
+  it.each([{ price: "96.00" }, { production: 1 }, { quality_budget: "1.00" }, { payout: "0.9500" }])(
+    "não vale para outro plano: %o",
+    (change) => {
+      expect(samePlan({ ...onScreen, ...change }, onScreen)).toBe(false);
+    },
+  );
 });
