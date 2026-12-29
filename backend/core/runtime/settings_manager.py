@@ -233,74 +233,49 @@ class SettingsManager:
             cls._selected_simulation_id = simulation_id
 
     @classmethod
-    def effective_grouping(cls) -> PlayerGrouping:
-        """Como a sala joga: a partida salva selecionada manda; sem ela, as regras da nova."""
+    def _room_rules(cls) -> SimulationSettingsDTO:
+        """As regras com que a sala joga: a partida salva selecionada manda; sem ela, as da nova."""
         selected_id = cls.get_selected_simulation_id()
         if selected_id is not None:
             summary = repository.simulation.get_simulation(selected_id)
             if summary is not None:
-                return summary.player_grouping
-        return cls.get().player_grouping
+                return summary
+        return cls.get()
+
+    @classmethod
+    def effective_grouping(cls) -> PlayerGrouping:
+        """Como a sala joga."""
+        return cls._room_rules().player_grouping
 
     @classmethod
     def effective_takeover_teams(cls) -> bool:
-        """A sala joga a aquisição hostil em equipes: a partida salva selecionada manda; sem ela, as regras da nova."""
-        selected_id = cls.get_selected_simulation_id()
-        if selected_id is not None:
-            summary = repository.simulation.get_simulation(selected_id)
-            if summary is not None:
-                return summary.is_takeover_teams
-        return cls.get().is_takeover_teams
+        """A sala joga a aquisição hostil em equipes."""
+        return cls._room_rules().is_takeover_teams
 
     @classmethod
     def effective_uses_professions(cls) -> bool:
-        """A sala joga com profissões: a partida salva selecionada manda; sem ela, as regras da nova."""
-        selected_id = cls.get_selected_simulation_id()
-        if selected_id is not None:
-            summary = repository.simulation.get_simulation(selected_id)
-            if summary is not None:
-                return summary.uses_professions
-        return cls.get().uses_professions
+        """A sala joga com profissões."""
+        return cls._room_rules().uses_professions
 
     @classmethod
     def effective_start_date(cls) -> date:
-        """A data em que a sala começa: a partida salva selecionada manda; sem ela, as regras da nova."""
-        selected_id = cls.get_selected_simulation_id()
-        if selected_id is not None:
-            summary = repository.simulation.get_simulation(selected_id)
-            if summary is not None:
-                return summary.start_date
-        return cls.get().start_date
+        """A data em que a sala começa."""
+        return cls._room_rules().start_date
 
     @classmethod
     def effective_inflation_adjusted(cls) -> bool:
-        """A sala corrige a renda pela inflação: a partida salva selecionada manda; sem ela, as regras da nova."""
-        selected_id = cls.get_selected_simulation_id()
-        if selected_id is not None:
-            summary = repository.simulation.get_simulation(selected_id)
-            if summary is not None:
-                return summary.inflation_adjusted
-        return cls.get().inflation_adjusted
+        """A sala corrige a renda pela inflação."""
+        return cls._room_rules().inflation_adjusted
 
     @classmethod
     def effective_government_enabled(cls) -> bool:
-        """A sala tem a expansão Governo & Política: a partida salva selecionada manda; sem ela, as regras da nova."""
-        selected_id = cls.get_selected_simulation_id()
-        if selected_id is not None:
-            summary = repository.simulation.get_simulation(selected_id)
-            if summary is not None:
-                return summary.government_enabled
-        return cls.get().government_enabled
+        """A sala tem a expansão Governo & Política."""
+        return cls._room_rules().government_enabled
 
     @classmethod
     def effective_funds_enabled(cls) -> bool:
-        """A sala tem a expansão Gestoras: a partida salva selecionada manda; sem ela, as regras da nova."""
-        selected_id = cls.get_selected_simulation_id()
-        if selected_id is not None:
-            summary = repository.simulation.get_simulation(selected_id)
-            if summary is not None:
-                return summary.funds_enabled
-        return cls.get().funds_enabled
+        """A sala tem a expansão Gestoras."""
+        return cls._room_rules().funds_enabled
 
     @classmethod
     def clear(cls) -> None:
