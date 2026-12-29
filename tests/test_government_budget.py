@@ -91,7 +91,13 @@ def test_investment_taxes_collect_sixty_nine_hundredths_of_gdp():
 
 def test_country_taxes_pay_most_of_the_base_spending():
     rows = {r.key: r for r in budget.tax_rows(DEFAULT_TAX_POLICY)}
-    country = ("CONSUMPTION", "PAYROLL", "PERSONAL_INCOME", "CORPORATE_INCOME")
+    country = (
+        "CONSUMPTION",
+        "PAYROLL",
+        "PERSONAL_INCOME",
+        "CORPORATE_INCOME",
+        "BANK_CSLL",
+    )
 
     assert sum(rows[key].revenue for key in country) == Decimal("0.1831")
 

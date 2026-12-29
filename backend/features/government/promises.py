@@ -41,6 +41,7 @@ GENERAL_KINDS = tuple(
 TAX_LIMITS: dict[MeasureKind, Decimal] = {
     MeasureKind.CONSUMPTION_TAX_RATE: Decimal("0.40"),
     MeasureKind.CORPORATE_INCOME_TAX_RATE: Decimal("0.60"),
+    MeasureKind.BANK_CSLL_RATE: Decimal("0.20"),
     MeasureKind.PERSONAL_INCOME_TAX_RATE: Decimal("0.40"),
     MeasureKind.PAYROLL_TAX_RATE: Decimal("0.40"),
 }

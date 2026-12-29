@@ -46,6 +46,8 @@ def apply_measure(policy: TaxPolicy, measure: Measure) -> TaxPolicy:
             return replace(policy, consumption_rate=required(value))
         case MeasureKind.CORPORATE_INCOME_TAX_RATE:
             return replace(policy, corporate_rate=required(value))
+        case MeasureKind.BANK_CSLL_RATE:
+            return replace(policy, bank_csll_rate=required(value))
         case MeasureKind.PERSONAL_INCOME_TAX_RATE:
             return replace(policy, personal_rate=required(value))
         case MeasureKind.PAYROLL_TAX_RATE:
@@ -93,6 +95,8 @@ def general_value(policy: TaxPolicy, kind: MeasureKind) -> Decimal | None:
             return policy.consumption_rate
         case MeasureKind.CORPORATE_INCOME_TAX_RATE:
             return policy.corporate_rate
+        case MeasureKind.BANK_CSLL_RATE:
+            return policy.bank_csll_rate
         case MeasureKind.PERSONAL_INCOME_TAX_RATE:
             return policy.personal_rate
         case MeasureKind.PAYROLL_TAX_RATE:
@@ -164,6 +168,8 @@ def title(measure: Measure) -> str:
             return f"Consumo: imposto de {percent(value)}"
         case MeasureKind.CORPORATE_INCOME_TAX_RATE:
             return f"Empresas: IR de {percent(value)} sobre o lucro"
+        case MeasureKind.BANK_CSLL_RATE:
+            return f"Bancos: CSLL de {percent(value)} sobre o lucro"
         case MeasureKind.PERSONAL_INCOME_TAX_RATE:
             return f"Pessoas: IR médio de {percent(value)}"
         case MeasureKind.PAYROLL_TAX_RATE:

@@ -46,13 +46,14 @@ from backend.features.banks.rules import (
     ISSUANCE_FILL,
     PRODUCTS,
     SESSIONS_PER_MONTH,
-    TAX_RATE,
 )
 from backend.features.credit.rules import LADDER
 from backend.features.fixed_income.accrual import income_tax_rate
+from backend.features.tax_policy import DEFAULT_TAX_POLICY
 from backend.features.ventures.profit_tax import profit_tax
 from backend.features.ventures.room_money import STORED
 
+BANK_RATE = DEFAULT_TAX_POLICY.bank_rate
 PERSONAL = BankCreditLine.PERSONAL
 MORTGAGE = BankCreditLine.MORTGAGE
 RURAL = BankCreditLine.RURAL
@@ -158,12 +159,12 @@ def test_the_overdue_turns_into_loss_after_three_months(line, recovered):
     )
 
     for _ in range(3):
-        close = close_month(state)
+        close = close_month(state, BANK_RATE)
         state = close.state
         assert close.recovered == 0
         assert sum(state.cells[0].overdue) == 100
 
-    close = close_month(state)
+    close = close_month(state, BANK_RATE)
 
     assert close.recovered == Decimal(recovered)
     assert close.totals.losses == 100 - Decimal(recovered)
@@ -178,7 +179,7 @@ def test_a_month_of_each_term_security_matures_at_the_turn():
         ]
     )
 
-    close = close_month(state)
+    close = close_month(state, BANK_RATE)
 
     left = {held.product: held.balance for held in close.state.deposits}
     assert left == {
@@ -201,7 +202,7 @@ def test_a_month_of_each_term_security_matures_at_the_turn():
     ],
 )
 def test_the_tax_offsets_the_accumulated_loss(result, tax_loss, tax, remaining):
-    assert profit_tax(Decimal(result), Decimal(tax_loss), TAX_RATE) == (
+    assert profit_tax(Decimal(result), Decimal(tax_loss), BANK_RATE) == (
         Decimal(tax),
         Decimal(remaining),
     )
@@ -255,7 +256,7 @@ def test_one_cent_below_the_minimum_ratio_neither_lends_nor_pays():
     below = balance(cash="5000", current="1000", deposits="5921.26")
     plan = only_personal_a(target_basel=BASEL_MINIMUM, payout=Decimal(1))
     close = close_month(
-        BankStateDTO(month=BankMonthTotalsDTO(interest_income=Decimal(100)))
+        BankStateDTO(month=BankMonthTotalsDTO(interest_income=Decimal(100))), BANK_RATE
     )
 
     assert at.basel == BASEL_MINIMUM
@@ -267,7 +268,7 @@ def test_one_cent_below_the_minimum_ratio_neither_lends_nor_pays():
 
 def test_the_payout_is_what_fits_above_the_ratio_and_the_cash_reserve():
     close = close_month(
-        BankStateDTO(month=BankMonthTotalsDTO(interest_income=Decimal(1000)))
+        BankStateDTO(month=BankMonthTotalsDTO(interest_income=Decimal(1000))), BANK_RATE
     )
     plan = only_personal_a(payout=Decimal("0.4"), cash_reserve=Decimal("0.35"))
     # O lucro sem o imposto é 550, e o dono quer 220
@@ -540,5 +541,5 @@ def test_borrowing_to_buy_the_banks_security_loses_for_the_two_together(percent)
         earned = (1 + daily * rules.rate_cap) ** BUSINESS_DAYS_PER_YEAR - 1
         buyer = earned * (1 - income_tax_rate(rules.investment_type, 3650))
         # O banco deixa o dinheiro rendendo a SELIC, e o prejuízo abate o imposto inteiro
-        owner = (selic - earned) * (1 - TAX_RATE)
+        owner = (selic - earned) * (1 - BANK_RATE)
         assert buyer + owner < loan

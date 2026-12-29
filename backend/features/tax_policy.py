@@ -67,6 +67,8 @@ class TaxPolicy:
     # Alíquota efetiva dos impostos que financiam o gasto-base do país
     consumption_rate: Decimal
     corporate_rate: Decimal
+    # A CSLL que o banco paga sobre o lucro além da alíquota das empresas
+    bank_csll_rate: Decimal
     personal_rate: Decimal
     payroll_rate: Decimal
     # Da regra mais antiga para a mais nova
@@ -79,6 +81,11 @@ class TaxPolicy:
             AssetClass.STOCK: self.stock_exemption_limit,
             AssetClass.CRYPTO: self.crypto_exemption_limit,
         }
+
+    @property
+    def bank_rate(self) -> Decimal:
+        """A alíquota sobre o lucro do banco: a das empresas mais a CSLL dos bancos."""
+        return self.corporate_rate + self.bank_csll_rate
 
     @property
     def fixed_income_top_rate(self) -> Decimal:
@@ -110,8 +117,17 @@ class TaxPolicy:
         return pool[-1] if pool else None
 
     def sector_rate(self, sector: str | None, segment: str | None) -> Decimal:
-        """A alíquota do ganho comum que o ativo paga: a geral mais a distância da regra, nunca abaixo de zero."""
-        base = self.rates[LossPool.COMMON]
+        """A alíquota do ganho comum que o ativo paga."""
+        return self._ruled_rate(self.rates[LossPool.COMMON], sector, segment)
+
+    def business_rate(self, sector: str, segment: str | None) -> Decimal:
+        """A alíquota sobre o lucro de uma empresa do setor, a partir da alíquota das empresas."""
+        return self._ruled_rate(self.corporate_rate, sector, segment)
+
+    def _ruled_rate(
+        self, base: Decimal, sector: str | None, segment: str | None
+    ) -> Decimal:
+        """A alíquota `base` mais a distância da regra do setor, nunca abaixo de zero; isento paga zero."""
         rule = self.sector_rule(sector, segment)
         if rule is None:
             return base
@@ -149,6 +165,7 @@ DEFAULT_TAX_POLICY = TaxPolicy(
     fx_iof_rate=Decimal("0.011"),
     consumption_rate=Decimal("0.18"),
     corporate_rate=Decimal("0.34"),
+    bank_csll_rate=Decimal("0.11"),
     personal_rate=Decimal("0.15"),
     payroll_rate=Decimal("0.20"),
 )

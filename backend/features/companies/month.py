@@ -30,7 +30,6 @@ from backend.features.companies.rules import (
     FACTORY_LIFE_MONTHS,
     LIQUIDATION_SHARE,
     SEVERANCE_WAGES,
-    TAX_RATE,
 )
 from backend.features.ventures.profit_tax import profit_tax
 from backend.features.ventures.room_money import STORED
@@ -348,6 +347,8 @@ def close_month(
     charges: MonthCharges = NO_CHARGES,
     market_share: Decimal = Decimal(0),
     limit: CompanySalesLimit = CompanySalesLimit.DEMAND,
+    *,
+    tax_rate: Decimal,
 ) -> MonthClose:
     """Fecha o mês: paga a qualidade, as multas e a rescisão, desconta o desgaste e fecha o
     lucro e o imposto; o dono retira a parte do plano; a qualidade anda até o nível que o
@@ -367,7 +368,7 @@ def close_month(
         - charges.break_fines
         - charges.severance
     )
-    tax, tax_loss = profit_tax(pretax, state.tax_loss, TAX_RATE)
+    tax, tax_loss = profit_tax(pretax, state.tax_loss, tax_rate)
     profit = pretax - tax
     cash = state.cash - quality_cost - charges.fines - tax
     payout = payout_amount(profit, plan.payout, cash)

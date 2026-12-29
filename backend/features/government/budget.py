@@ -85,6 +85,16 @@ CORPORATE_INCOME = Tax(
     DEFAULT_TAX_POLICY.corporate_rate,
     Decimal("0.45"),
 )
+BANK_CSLL = Tax(Decimal("0.001"), DEFAULT_TAX_POLICY.bank_csll_rate, Decimal("0.45"))
+# A CSLL dos bancos sai de dentro da fatia do imposto sobre o lucro: com a alíquota padrão
+# dela, as duas linhas somam o que CORPORATE_INCOME arrecada
+_DEFAULT_BANK_CSLL = BANK_CSLL.revenue(DEFAULT_TAX_POLICY.bank_csll_rate)
+
+
+def corporate_revenue(rate: Decimal) -> Decimal:
+    """A receita do IR das empresas, sem a parte que a CSLL dos bancos arrecada."""
+    return max(CORPORATE_INCOME.revenue(rate) - _DEFAULT_BANK_CSLL, ZERO)
+
 
 # A isenção das vendas até R$ 20 mil deixa 30% do ganho comum fora do IR; a fração
 # cresce com a raiz do teto, até 90%
@@ -248,8 +258,16 @@ def tax_rows(policy: TaxPolicy) -> list[TaxRow]:
             "Empresas · IR sobre o lucro",
             policy.corporate_rate,
             default.corporate_rate,
-            CORPORATE_INCOME.revenue(policy.corporate_rate),
-            CORPORATE_INCOME.revenue(default.corporate_rate),
+            corporate_revenue(policy.corporate_rate),
+            corporate_revenue(default.corporate_rate),
+        ),
+        row(
+            "BANK_CSLL",
+            "Bancos · CSLL sobre o lucro",
+            policy.bank_csll_rate,
+            default.bank_csll_rate,
+            BANK_CSLL.revenue(policy.bank_csll_rate),
+            _DEFAULT_BANK_CSLL,
         ),
     ]
     # O setor com regra ajusta o IR do ganho comum da linha de cima: isento tira a fatia dele

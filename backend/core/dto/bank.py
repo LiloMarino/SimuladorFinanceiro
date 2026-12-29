@@ -464,6 +464,8 @@ class BankPanelDTO(BankSummaryDTO):
     securities: Decimal
     # O imposto sobre o resultado do mês até agora
     tax: Decimal
+    # A alíquota sobre o lucro dos bancos em vigor, em fração
+    tax_rate: Decimal
     risk_assets: Decimal
     minimum_basel: Decimal
     # Quanto o patrimônio pode cair antes de a Basileia ficar abaixo do mínimo

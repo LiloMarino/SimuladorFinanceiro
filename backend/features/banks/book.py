@@ -260,7 +260,7 @@ class BankBook:
         self._grows_investor_pool = grows_investor_pool
         # O ROE anualizado de cada banco e os meses fechados que entram nele
         # O balanço sem o caixa de cada banco, com o estado de que ele saiu
-        self._positions: dict[int, tuple[BankStateDTO, BankBalance]] = {}
+        self._positions: dict[int, tuple[BankStateDTO, Decimal, BankBalance]] = {}
         # O que o pregão mudou e vai ao banco de dados no fim dele, pelo id
         self._unsaved_issuances: dict[int, BankIssuanceDTO] = {}
         # Os bancos a gravar no fim do fechamento; nulo fora dele, quando a gravação é na hora
@@ -394,13 +394,18 @@ class BankBook:
         )
 
     def _position(self, bank: Bank) -> BankBalance:
-        """O balanço sem o caixa, montado uma vez a cada estado do banco."""
+        """O balanço sem o caixa, montado uma vez a cada estado do banco e alíquota."""
         state = bank.terms.state
+        rate = self.tax_rate(self._engine.current_date)
         cached = self._positions.get(bank.terms.id)
-        if cached is None or cached[0] is not state:
-            cached = (state, BankBalance.of(Decimal(0), state))
+        if cached is None or cached[0] is not state or cached[1] != rate:
+            cached = (state, rate, BankBalance.of(Decimal(0), state, rate))
             self._positions[bank.terms.id] = cached
-        return cached[1]
+        return cached[2]
+
+    def tax_rate(self, day: date) -> Decimal:
+        """A alíquota sobre o lucro dos bancos no dia."""
+        return self._engine.tax_policy_on(day).bank_rate
 
     @property
     def engine(self) -> SimulationEngine:
@@ -1250,7 +1255,9 @@ class BankBook:
 
     def _close_month(self, bank: Bank, today: date) -> None:
         """Fecha o mês que acabou: perdas, vencimentos, imposto e a retirada do dono."""
-        close = close_month(bank.terms.state)
+        # O mês que fecha paga a alíquota do último pregão dele
+        rate = self.tax_rate(subtract_business_days(today, 1))
+        close = close_month(bank.terms.state, rate)
         # Até o vencimento sair, o público segue com o saldo inteiro a receber
         self._set_state(
             bank,

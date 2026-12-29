@@ -173,9 +173,11 @@ EFFECT_STEPS: dict[MeasureKind, Decimal] = {
     MeasureKind.FIXED_INCOME_TABLE: Decimal("0.05"),
     MeasureKind.LCI_LCA_RATE: Decimal("0.15"),
     MeasureKind.SECTOR_TAX: Decimal("0.05"),
-    # 2 pontos nos impostos sobre consumo, folha e renda das pessoas; 5 no das empresas
+    # 2 pontos nos impostos sobre consumo, folha e renda das pessoas; 5 no das empresas e
+    # na CSLL dos bancos
     MeasureKind.CONSUMPTION_TAX_RATE: Decimal("0.02"),
     MeasureKind.CORPORATE_INCOME_TAX_RATE: Decimal("0.05"),
+    MeasureKind.BANK_CSLL_RATE: Decimal("0.05"),
     MeasureKind.PERSONAL_INCOME_TAX_RATE: Decimal("0.02"),
     MeasureKind.PAYROLL_TAX_RATE: Decimal("0.02"),
     # Meio ponto do PIB no auxílio, nas obras e no custeio; 3 pontos nos reajustes
@@ -228,6 +230,12 @@ EFFECTS: dict[MeasureKind, dict[VoterValue, Decimal]] = {
         V.DEVELOPMENT: Decimal("0.8"),
         V.STABILITY: Decimal("-0.3"),
     },
+    # Por corte de 5 pontos na CSLL dos bancos
+    MeasureKind.BANK_CSLL_RATE: {
+        V.FREE_MARKET: Decimal("0.3"),
+        V.SOCIAL_JUSTICE: Decimal("-0.4"),
+        V.STABILITY: Decimal("-0.2"),
+    },
     # Por corte de 2 pontos no IR médio das pessoas
     MeasureKind.PERSONAL_INCOME_TAX_RATE: {
         V.FREE_MARKET: Decimal("0.5"),
@@ -273,6 +281,10 @@ DIRECT: dict[MeasureKind, dict[VoterGroup, Decimal]] = {
         G.RETIREES: Decimal("0.5"),
     },
     MeasureKind.CORPORATE_INCOME_TAX_RATE: {G.ENTREPRENEURS: Decimal("1.0")},
+    MeasureKind.BANK_CSLL_RATE: {
+        G.INVESTORS: Decimal("0.5"),
+        G.ENTREPRENEURS: Decimal("0.3"),
+    },
     MeasureKind.PERSONAL_INCOME_TAX_RATE: {
         G.INVESTORS: Decimal("0.8"),
         G.ENTREPRENEURS: Decimal("0.5"),
@@ -300,6 +312,7 @@ _CUT_IS_POSITIVE = frozenset(
         MeasureKind.FIXED_INCOME_TABLE,
         MeasureKind.CONSUMPTION_TAX_RATE,
         MeasureKind.CORPORATE_INCOME_TAX_RATE,
+        MeasureKind.BANK_CSLL_RATE,
         MeasureKind.PERSONAL_INCOME_TAX_RATE,
         MeasureKind.PAYROLL_TAX_RATE,
     }

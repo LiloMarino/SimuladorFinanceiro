@@ -12,7 +12,7 @@ Algumas siglas aparecem muito. **IPCA** é a inflação oficial: o IPCA de 12 me
 
 As medidas são de três tipos. Todas passam pela votação do [Congresso](./governo-congresso-e-impeachment.md) e valem 90 dias depois de aprovadas.
 
-- **Imposto geral:** muda a alíquota do imposto sobre o lucro de ações, o teto de isenção de ações (R$ por mês), a tabela de imposto da renda fixa, a alíquota das LCI/LCA ou um dos quatro impostos que pagam o gasto do país: consumo, IR das empresas, IR das pessoas e contribuição sobre a folha. Alíquotas vão de 0% a 100%; cada medida anda até 2 pontos nos impostos de consumo, folha e pessoas, e até 5 no das empresas.
+- **Imposto geral:** muda a alíquota do imposto sobre o lucro de ações, o teto de isenção de ações (R$ por mês), a tabela de imposto da renda fixa, a alíquota das LCI/LCA ou um dos quatro impostos que pagam o gasto do país (consumo, IR das empresas, IR das pessoas e contribuição sobre a folha) ou a CSLL dos bancos, o que o banco paga sobre o lucro além do IR das empresas. Alíquotas vão de 0% a 100%, menos a CSLL dos bancos, que vai de 0 a 20 pontos; cada medida anda até 2 pontos nos impostos de consumo, folha e pessoas, e até 5 no das empresas e na CSLL dos bancos.
 - **Por setor ou segmento:** define a alíquota própria dos ativos de um setor, numa régua só que vai de 0% (isento) até a alíquota geral mais 20 pontos. A régua começa na alíquota de hoje do setor. Ex.: com a geral em 15%, a régua vai de 0% a 35%; parada em 20%, o setor paga 20% sobre o lucro dos ativos dele, 5 pontos a mais que os demais. A alíquota fica guardada como a distância da geral: se a geral mudar depois, o setor muda junto, e o day trade dele anda a mesma distância sobre o day trade geral. Se a geral cair abaixo do desconto do setor, ele paga 0%, mas a venda continua contando para o ganho e o prejuízo, como qualquer outra. Abaixo da geral é benefício fiscal: o setor arrecada menos e as ações dele sobem, na proporção do desconto. A isenção (0%) leva a alta cheia: 10% em 6 meses, em linha reta, mantida enquanto o benefício durar. Ex.: uma ação de R$ 20 num setor isento passa a R$ 22 depois de 6 meses; num setor a 10% com a geral em 15%, o desconto é um terço da geral e a alta é de um terço dos 10%, uns 3,3%. Para os eleitores, o desconto pesa a fração da isenção que ele representa (7,5% com a geral em 15% é meia isenção), e uma alíquota acima da geral pesa ao contrário. A promessa de campanha do setor continua sendo só a de isentar.
 
 - **Gasto público:** muda o auxílio, as obras e o custeio (em % do PIB por ano) ou o reajuste dos servidores e o das aposentadorias (ganho real ao ano, acima da inflação). Cada medida anda um passo: até 0,5 ponto do PIB no auxílio, nas obras e no custeio, até 3 pontos nos reajustes, para cima ou para baixo. O custeio (a manutenção da máquina pública) parte de 2,0% do PIB e desce até zero; a saúde e a educação (3,5% do PIB) ficam fixas. O reajuste pode ficar negativo, uma perda real de poder de compra, até −10% ao ano. Todo janeiro a folha sobe a inflação mais o ganho real em vigor. Os tetos são 5% do PIB no auxílio, 3% nas obras, 3,5% no custeio e 15% ao ano nos reajustes.
@@ -24,6 +24,24 @@ O auxílio e as obras aceitam um nome de programa (até 30 caracteres, opcional)
 - **Extinguir:** levar a verba do programa a zero soma rejeição ao seu partido nos grupos que recebiam o dinheiro (o auxílio atinge os beneficiários; as obras, empresários e trabalhadores formais). A rejeição é a lembrança da traição e demora para sumir. Reduzir a verba sem zerar não pesa.
 - **Rebatizar:** propor o mesmo valor com outro nome. A medida passa pelo Congresso como as outras e vale depois da vigência; a verba e o apoio ficam, e a aprovação geral cai uma vez uns 2 pontos (some pela metade em 6 meses). O Jornal conta a troca.
 - **Manter o nome:** uma medida de ajuste de verba com o campo do nome como veio mantém o programa em vigor.
+
+### O imposto da empresa e do banco do jogador
+
+As expansões [Empresas](./empresas.md) e [Banco](./bancos.md) pagam imposto sobre o lucro do mês pela política em vigor no último pregão do mês que fechou.
+
+- **A empresa** paga o IR das empresas (34% no padrão). O imposto por setor e a isenção aprovados valem para ela: a alíquota é o IR das empresas mais a distância do setor, nunca abaixo de zero, e o setor isento paga zero. Ex.: com o IR das empresas em 25% e um setor com 5 pontos a menos, a empresa daquele setor paga 20%.
+- **O banco** paga o IR das empresas mais a CSLL dos bancos (11 pontos no padrão, 45% no total). O imposto por setor não vale para ele. Ex.: com o IR das empresas em 25% e a CSLL dos bancos em 11 pontos, o banco paga 36%; com a CSLL em zero, paga os mesmos 25% das empresas.
+
+Cada setor de empresa do jogador é um setor ou um segmento da bolsa:
+
+| Empresa do jogador | Setor ou segmento da bolsa |
+| --- | --- |
+| Varejo | Segmento Specialty Retail, do setor Consumo Cíclico |
+| Construtora | Segmento Residential Construction, do setor Consumo Cíclico |
+| Exportadora | Setor Materiais Básicos |
+| Indústria | Setor Bens Industriais |
+
+A medida de um segmento vale para a empresa do jogador daquele segmento, e a medida do setor inteiro vale também para os segmentos dele.
 
 ## O Fundo Soberano
 
@@ -78,7 +96,7 @@ Cada conceito tem uma página, com a conta, um exemplo e a fonte. As ligações 
 
 ### Os impostos que fecham a conta
 
-Os quatro impostos do país (consumo, IR das empresas, IR das pessoas e folha) pagam, juntos, 18,3% do PIB com as alíquotas padrão (18% no consumo, 34% nas empresas, 15% nas pessoas e 20% na folha), e os impostos do investimento pagam 0,7%: a soma é o gasto-base de 19% do PIB, então quem não mexe em nada arrecada e gasta o de sempre. Um imposto não rende em linha reta: a arrecadação sobe menos do que a alíquota (cada um tem uma elasticidade, a parte do aumento que a economia devolve em evasão e em atividade menor). Ex.: subir o consumo de 18% para 22% é 22% a mais de alíquota, mas só 18,6% a mais de arrecadação. Um presidente que sobe o consumo para 22%, a folha para 22% e as pessoas para 17%, e corta o custeio em 1 ponto do PIB e o reajuste dos servidores em 3 pontos, muda o resultado primário em uns 3,4 pontos do PIB em 4 anos, e paga por isso: IPCA de 12 meses até 1,6 ponto acima, desemprego mais de 1 ponto acima, PIB até 1,5 ponto abaixo e bolsa uns 13% abaixo no fim do mandato.
+Os impostos do país (consumo, IR das empresas, CSLL dos bancos, IR das pessoas e folha) pagam, juntos, 18,3% do PIB com as alíquotas padrão (18% no consumo, 34% nas empresas, 11 pontos de CSLL dos bancos, 15% nas pessoas e 20% na folha), e os impostos do investimento pagam 0,7%: a soma é o gasto-base de 19% do PIB, então quem não mexe em nada arrecada e gasta o de sempre. Um imposto não rende em linha reta: a arrecadação sobe menos do que a alíquota (cada um tem uma elasticidade, a parte do aumento que a economia devolve em evasão e em atividade menor). Ex.: subir o consumo de 18% para 22% é 22% a mais de alíquota, mas só 18,6% a mais de arrecadação. Um presidente que sobe o consumo para 22%, a folha para 22% e as pessoas para 17%, e corta o custeio em 1 ponto do PIB e o reajuste dos servidores em 3 pontos, muda o resultado primário em uns 3,4 pontos do PIB em 4 anos, e paga por isso: IPCA de 12 meses até 1,6 ponto acima, desemprego mais de 1 ponto acima, PIB até 1,5 ponto abaixo e bolsa uns 13% abaixo no fim do mandato.
 
 ### A reação do Banco Central e o crescimento
 

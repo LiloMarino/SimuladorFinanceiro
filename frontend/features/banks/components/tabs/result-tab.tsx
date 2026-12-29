@@ -359,12 +359,33 @@ function baselSentence(panel: BankPanel): string {
   return `${now}, no alvo de ${target}. O banco só empresta de novo quando houver folga.`;
 }
 
+/** O imposto do mês com a alíquota em vigor e o que entra nela. */
+function TaxLabel({ label, rate }: { label: string; rate: BankPanel["tax_rate"] }) {
+  const percent = displayPercent(rate, 1, { trim: true });
+  return (
+    <span className="inline-flex items-center gap-1">
+      {label} ({percent})
+      <InfoHint label="Como o imposto do banco é cobrado" topic="taxes-spending">
+        <p>
+          O banco paga {percent} do lucro de cada mês: o imposto das empresas mais a CSLL dos bancos (a contribuição
+          sobre o lucro que toda empresa paga; nos bancos ela é maior). Prejuízo de meses anteriores abate até 30% do
+          lucro antes da conta.
+        </p>
+      </InfoHint>
+    </span>
+  );
+}
+
 /** O lucro do mês até agora, linha a linha. */
 function MonthCard({ panel }: { panel: BankPanel }) {
   return (
     <FundSection title="Este mês até agora">
       {monthLines(panel).map((line) => (
-        <KeyValueRow key={line.label} label={line.label} value={displayResult(line.value)} />
+        <KeyValueRow
+          key={line.key}
+          label={line.key === "tax" ? <TaxLabel label={line.label} rate={panel.tax_rate} /> : line.label}
+          value={displayResult(line.value)}
+        />
       ))}
       <KeyValueRow label="Lucro até agora" value={displayResult(netMonthProfit(panel))} total />
     </FundSection>

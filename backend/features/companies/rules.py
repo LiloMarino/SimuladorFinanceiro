@@ -13,18 +13,20 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from backend.core.enum import CompanySector, CreditGrade
+from backend.features.tax_policy import TaxPolicy
 
 # Capital mínimo para fundar: fração do caixa inicial da sala, como no banco
 MIN_CAPITAL_SHARE = Decimal("0.5")
-
-# O imposto sobre o lucro do mês (IRPJ e CSLL do lucro real)
-TAX_RATE = Decimal("0.34")
 
 
 @dataclass(frozen=True)
 class SectorRule:
     """Um setor: o que move a procura, o preço médio e como ele se divide em custo."""
 
+    # O setor e o segmento da classificação da bolsa, com os nomes que o governo usa nas
+    # regras de imposto; sem segmento, só a regra do setor inteiro alcança a empresa
+    market_sector: str
+    market_segment: str | None
     # O preço médio da unidade na data-base; em dólar na exportadora. Baixo o bastante para
     # uma fábrica da sala padrão fazer várias unidades por mês, que são sempre inteiras
     average_price: Decimal
@@ -53,6 +55,8 @@ class SectorRule:
 SECTORS: dict[CompanySector, SectorRule] = {
     # Desemprego: cada ponto acima de 8% tira 5% da procura
     CompanySector.RETAIL: SectorRule(
+        market_sector="Consumo Cíclico",
+        market_segment="Specialty Retail",
         average_price=Decimal(20),
         material_share=Decimal("0.65"),
         wage_share=Decimal("0.20"),
@@ -66,6 +70,8 @@ SECTORS: dict[CompanySector, SectorRule] = {
     ),
     # Juro real (SELIC menos IPCA): cada ponto acima de 7% tira 6% da procura
     CompanySector.BUILDER: SectorRule(
+        market_sector="Consumo Cíclico",
+        market_segment="Residential Construction",
         average_price=Decimal(50),
         material_share=Decimal("0.45"),
         wage_share=Decimal("0.28"),
@@ -79,6 +85,8 @@ SECTORS: dict[CompanySector, SectorRule] = {
     ),
     # Dólar: vende sempre o mesmo volume, em dólar, e gasta em real
     CompanySector.EXPORTER: SectorRule(
+        market_sector="Materiais Básicos",
+        market_segment=None,
         average_price=Decimal(4),
         material_share=Decimal("0.40"),
         wage_share=Decimal("0.20"),
@@ -89,6 +97,8 @@ SECTORS: dict[CompanySector, SectorRule] = {
     ),
     # PIB de 12 meses: cada ponto acima de 1,5% soma 10% à procura
     CompanySector.INDUSTRY: SectorRule(
+        market_sector="Bens Industriais",
+        market_segment=None,
         average_price=Decimal(10),
         material_share=Decimal("0.45"),
         wage_share=Decimal("0.30"),
@@ -100,6 +110,14 @@ SECTORS: dict[CompanySector, SectorRule] = {
         market_revenue_share=Decimal("0.043"),
     ),
 }
+
+
+def tax_rate(sector: CompanySector, policy: TaxPolicy) -> Decimal:
+    """A alíquota sobre o lucro da empresa do setor: a das empresas, com o imposto ou a
+    isenção que o governo deu ao setor dela."""
+    rule = SECTORS[sector]
+    return policy.business_rate(rule.market_sector, rule.market_segment)
+
 
 # A procura fica entre 40% e 160% da normal
 MIN_DEMAND = Decimal("0.4")

@@ -1715,6 +1715,8 @@ class MeasureKind(Enum):
     # Os impostos que financiam o gasto-base: a alíquota efetiva de cada base do país
     CONSUMPTION_TAX_RATE = "CONSUMPTION_TAX_RATE"
     CORPORATE_INCOME_TAX_RATE = "CORPORATE_INCOME_TAX_RATE"
+    # A CSLL que o banco paga sobre o lucro além do IR das empresas
+    BANK_CSLL_RATE = "BANK_CSLL_RATE"
     PERSONAL_INCOME_TAX_RATE = "PERSONAL_INCOME_TAX_RATE"
     PAYROLL_TAX_RATE = "PAYROLL_TAX_RATE"
     SECTOR_EXEMPT = "SECTOR_EXEMPT"

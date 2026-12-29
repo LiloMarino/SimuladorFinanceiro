@@ -50,6 +50,7 @@ export function SectorPicker({ sectors, value, onChange }: SectorPickerProps) {
                       Preço médio {displayMoney(today.average_price)}. Fábrica por {displayMoney(today.factory_cost)},
                       faz {displayNumber(today.factory_capacity, 0)} unidades por mês.
                     </span>
+                    <span>Imposto sobre o lucro: {displayPercent(today.tax_rate, 1, { trim: true })}.</span>
                   </span>
                 )}
               </FieldContent>

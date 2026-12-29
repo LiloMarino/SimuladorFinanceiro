@@ -32,6 +32,7 @@ export const GENERAL_KINDS = [
   "LCI_LCA_RATE",
   "CONSUMPTION_TAX_RATE",
   "CORPORATE_INCOME_TAX_RATE",
+  "BANK_CSLL_RATE",
   "PERSONAL_INCOME_TAX_RATE",
   "PAYROLL_TAX_RATE",
 ] as const satisfies readonly GeneralKind[];
@@ -70,6 +71,8 @@ export function generalLabel(kind: GeneralKind, value: string) {
       return "Imposto sobre o consumo";
     case "CORPORATE_INCOME_TAX_RATE":
       return "IR das empresas";
+    case "BANK_CSLL_RATE":
+      return "CSLL dos bancos";
     case "PERSONAL_INCOME_TAX_RATE":
       return "IR das pessoas";
     case "PAYROLL_TAX_RATE":

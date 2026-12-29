@@ -226,8 +226,9 @@ class Estates:
     def close_month(self) -> list[BankDTO]:
         """O atrasado de cada massa envelhece, e o que se recupera entra no caixa."""
         changed: list[BankDTO] = []
+        rate = self._engine.tax_policy_on(self._engine.current_date).bank_rate
         for terms in self.open():
-            close = close_month(terms.state.model_copy(update={"deposits": []}))
+            close = close_month(terms.state.model_copy(update={"deposits": []}), rate)
             self._engine.move_bank_cash(
                 terms.client_id, close.recovered, CashflowEventType.BANK_LOAN_REPAID
             )

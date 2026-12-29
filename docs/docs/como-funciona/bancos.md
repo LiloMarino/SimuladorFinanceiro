@@ -362,7 +362,7 @@ O custo de operar é de 1,5% ao ano sobre o crédito em dia.
 
 ### Imposto e prejuízo acumulado
 
-O banco paga **45%** sobre o resultado de cada mês que deu lucro. Mês com prejuízo não paga, e o prejuízo fica guardado para abater os lucros seguintes, até 30% do lucro de cada mês.
+O banco paga **45%** sobre o resultado de cada mês que deu lucro: os 34% que as empresas pagam mais 11 pontos de CSLL dos bancos (a CSLL é a contribuição sobre o lucro que toda empresa paga, e nos bancos ela é maior). Com a expansão Governo, o presidente muda as duas parcelas ([Governo](./governo-medidas-e-economia.md#o-imposto-da-empresa-e-do-banco-do-jogador)), e o banco paga a alíquota que vale no último pregão do mês que fechou. Mês com prejuízo não paga, e o prejuízo fica guardado para abater os lucros seguintes, até 30% do lucro de cada mês.
 
 Ex.: o banco perdeu R$ 1.000 em um mês e lucrou R$ 600 no seguinte. O abatimento vai até 30% de 600, ou R$ 180. O imposto é 45% de 420, ou R$ 189, em vez de R$ 270. Sobram R$ 820 de prejuízo para os próximos meses.
 
@@ -494,7 +494,7 @@ Com o banco abaixo de 10,5%, o bot resgata na hora o que tem liquidez diária, e
 | Divisão por nota de um banco novo | 10% AAA, 15% AA, 25% A, 30% BBB, 20% BB |
 | Divisão por linha de um banco novo | 40% pessoal, 40% imobiliário, 20% rural |
 | Custo de operar | 1,5% ao ano sobre o crédito em dia |
-| Imposto sobre o lucro | 45% |
+| Imposto sobre o lucro | 45% (muda com o presidente, na partida com governo) |
 | Abatimento do prejuízo | até 30% do lucro do mês |
 | Lugares contados no mercado do público | no mínimo 4; o lugar vazio vale um caixa inicial |
 | Procura de crédito e bolso dos depósitos | 10 e 5 vezes a base da sala |

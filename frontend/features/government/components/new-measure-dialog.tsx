@@ -22,6 +22,8 @@ import { formatMoney } from "@/shared/lib/utils/format";
 import type { GovernmentPanel, MeasureKind, ProposeMeasureRequest } from "@/types";
 import { useProposeMeasure } from "../hooks/mutations/useProposeMeasure";
 import { useMeasurePreview } from "../hooks/queries/useMeasurePreview";
+import { TAX_PRICE, TAX_SUMMARY } from "../lib/government-metrics";
+import { TaxPriceHint } from "./tax-price-hint";
 import { MeasureBudgetEffect } from "./measure-budget-effect";
 import { MeasureInflationEffect } from "./measure-inflation-effect";
 import { MeasureReactions } from "./measure-reactions";
@@ -239,7 +241,10 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
           {mode === "general" && row && (
             <>
               <Field>
-                <FieldLabel>Imposto</FieldLabel>
+                <div className="flex items-center gap-1.5">
+                  <FieldLabel>Imposto</FieldLabel>
+                  {TAX_PRICE[kind] && <TaxPriceHint label={generalLabel(kind, row.value)} price={TAX_PRICE[kind]} />}
+                </div>
                 <OptionSelect
                   value={kind}
                   options={generalRows.map((tax) => ({
@@ -257,6 +262,7 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
                   aria-label="Imposto"
                   className="w-full"
                 />
+                {TAX_SUMMARY[kind] && <FieldDescription>{TAX_SUMMARY[kind]}</FieldDescription>}
               </Field>
 
               {kind === "STOCK_EXEMPTION" ? (

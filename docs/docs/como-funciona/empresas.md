@@ -80,7 +80,7 @@ Sobram 100 unidades no estoque, que valem R$ 6.500.
 
 **Lucro não é caixa.** O caixa do mesmo mês sobe R$ 8.400, e não R$ 9.900: as 100 unidades do estoque já foram pagas, mas só viram custo quando venderem; o desgaste é custo, mas não sai do caixa. Em todo mês, o lucro menos a retirada é a variação do **patrimônio**: o caixa, o estoque, o material guardado e as fábricas, menos a dívida.
 
-**O imposto** é 34% do lucro do mês. O prejuízo de meses anteriores abate até 30% do lucro de cada mês seguinte, até se esgotar.
+**O imposto** é 34% do lucro do mês. Com a expansão Governo, a alíquota é a que o presidente mantém para a sua empresa: o IR das empresas, mais ou menos o que o setor dela paga, ou zero se o setor estiver isento ([Governo](./governo-medidas-e-economia.md#o-imposto-da-empresa-e-do-banco-do-jogador)). O prejuízo de meses anteriores abate até 30% do lucro de cada mês seguinte, até se esgotar.
 
 ## Qualidade
 
@@ -246,7 +246,7 @@ Estes números não vêm da vida real. Eles existem para o mercado ter tamanho, 
 | Espera para fundar de novo depois de uma quebra | 6 meses |
 | Fábrica | 40% do capital mínimo, pronta em 6 meses, desgaste em 10 anos |
 | Fechar fábrica | devolve metade do valor no balanço e paga 3 folhas de rescisão |
-| Imposto sobre o lucro | 34% |
+| Imposto sobre o lucro | 34% (muda com o presidente, na partida com governo) |
 | Abatimento do prejuízo | até 30% do lucro do mês |
 | Gasto de referência da qualidade | 4% do que as fábricas cheias faturam ao preço médio |
 | Contrato de fornecimento | 6 meses, preço a até 30% do de mercado |

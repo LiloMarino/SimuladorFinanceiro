@@ -147,6 +147,11 @@ export const REVENUE: MetricInfo = {
 
 export type TaxPrice = { definition: string; example: string; reading: string };
 
+/** A frase curta sob o seletor, no imposto cujo nome pede explicação. */
+export const TAX_SUMMARY: Partial<Record<GeneralKind, string>> = {
+  BANK_CSLL_RATE: "O que o banco paga sobre o lucro além do IR das empresas.",
+};
+
 /** O que cada imposto do país cobra além da arrecadação: o preço que o presidente paga ao mexer na alíquota. */
 export const TAX_PRICE: Partial<Record<GeneralKind, TaxPrice>> = {
   CONSUMPTION_TAX_RATE: {
@@ -162,6 +167,14 @@ export const TAX_PRICE: Partial<Record<GeneralKind, TaxPrice>> = {
       "Imposto sobre o lucro das empresas. Quem paga mais vê o lucro encolher, e a bolsa desconta isso no preço das ações. É o imposto que mais reage à alíquota: subir muito arrecada menos que o esperado.",
     example: "Ex.: alíquota 5 pontos acima da padrão (39% contra 34%) tira 6% da bolsa; 5 pontos abaixo levanta 6%.",
     reading: "Cortar levanta a bolsa e agrada empreendedores e investidores; subir enche o caixa, mas pesa nas ações.",
+  },
+  BANK_CSLL_RATE: {
+    definition:
+      "CSLL: contribuição sobre o lucro que toda empresa paga; nos bancos ela é maior. Aqui se muda o que o banco paga a mais, além do IR das empresas.",
+    example:
+      "Ex.: IR das empresas em 34% e CSLL dos bancos em 11% fazem o banco pagar 45%: de R$ 10.000 de lucro, ficam R$ 5.500.",
+    reading:
+      "Subir arrecada um pouco mais e agrada quem quer os bancos pagando mais; investidores e empreendedores reclamam.",
   },
   PERSONAL_INCOME_TAX_RATE: {
     definition:

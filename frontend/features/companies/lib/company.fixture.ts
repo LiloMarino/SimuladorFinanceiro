@@ -22,6 +22,9 @@ const retail: CompanySectorInfo = {
   factory_capacity: 1200,
   factory_wages: "25000.00",
   computer_share: "0.62",
+  tax_rate: "0.34",
+  tax_sector: "Consumo Cíclico",
+  tax_segment: "Specialty Retail",
 };
 
 /** O mês do exemplo da conta: 1.000 produzidas, 900 vendidas a R$ 100. */

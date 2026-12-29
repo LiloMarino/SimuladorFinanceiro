@@ -222,8 +222,6 @@ BIG_BANK_CREDIT: dict[BigBank, Decimal] = {
 
 # Custo de operar, ao ano, sobre o crédito
 OPERATING_COST = Decimal("0.015")
-# Imposto sobre o lucro do mês
-TAX_RATE = Decimal("0.45")
 # Meses que o calote fica em atraso antes de virar perda
 WRITE_OFF_MONTHS = 3
 

@@ -27866,6 +27866,10 @@
             "type": "string",
             "title": "Tax"
           },
+          "tax_rate": {
+            "type": "string",
+            "title": "Tax Rate"
+          },
           "risk_assets": {
             "type": "string",
             "title": "Risk Assets"
@@ -27991,6 +27995,7 @@
           "player_securities",
           "securities",
           "tax",
+          "tax_rate",
           "risk_assets",
           "minimum_basel",
           "equity_above_minimum",
@@ -33846,6 +33851,25 @@
           "computer_share": {
             "type": "string",
             "title": "Computer Share"
+          },
+          "tax_rate": {
+            "type": "string",
+            "title": "Tax Rate"
+          },
+          "tax_sector": {
+            "type": "string",
+            "title": "Tax Sector"
+          },
+          "tax_segment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Segment"
           }
         },
         "additionalProperties": false,
@@ -33860,7 +33884,10 @@
           "factory_cost",
           "factory_capacity",
           "factory_wages",
-          "computer_share"
+          "computer_share",
+          "tax_rate",
+          "tax_sector",
+          "tax_segment"
         ],
         "title": "CompanySectorDTO",
         "description": "O mercado de um setor hoje: o indicador, a procura, os preços e as fábricas."
@@ -53588,6 +53615,7 @@
           "LCI_LCA_RATE",
           "CONSUMPTION_TAX_RATE",
           "CORPORATE_INCOME_TAX_RATE",
+          "BANK_CSLL_RATE",
           "PERSONAL_INCOME_TAX_RATE",
           "PAYROLL_TAX_RATE",
           "SECTOR_EXEMPT",

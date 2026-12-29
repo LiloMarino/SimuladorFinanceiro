@@ -94,6 +94,7 @@ from backend.features.companies.rules import (
     FACTORY_BUILD_MONTHS,
     MIN_CAPITAL_SHARE,
 )
+from backend.features.companies.rules import tax_rate as sector_tax_rate
 from backend.features.companies.supply import (
     Settlement,
     break_fine,
@@ -155,6 +156,8 @@ class _Contender:
     # O dia em que se decide quais fábricas estão prontas
     on: date
     charges: MonthCharges
+    # A alíquota sobre o lucro em vigor no dia do fechamento
+    tax_rate: Decimal
 
 
 @dataclass(frozen=True)
@@ -797,7 +800,12 @@ class CompanyBook:
                 write_off=data.write_off,
                 severance=data.severance,
             ),
+            tax_rate=self.tax_rate(company.terms.sector, day),
         )
+
+    def tax_rate(self, sector: CompanySector, day: date) -> Decimal:
+        """A alíquota sobre o lucro das empresas do setor no dia."""
+        return sector_tax_rate(sector, self._engine.tax_policy_on(day))
 
     def _compete(
         self,
@@ -938,6 +946,7 @@ class CompanyBook:
             rival.on,
             Decimal(0),
             charges,
+            tax_rate=rival.tax_rate,
         ).state.cash
         budget = max(Decimal(0), min(rival.plan.quality_budget, spare)).quantize(
             CENT, ROUND_DOWN
@@ -954,6 +963,7 @@ class CompanyBook:
             charges,
             share,
             limit,
+            tax_rate=rival.tax_rate,
         )
 
     # =========================

@@ -163,6 +163,11 @@ class CompanySectorDTO(BaseDTO):
     factory_wages: Decimal
     # A fatia dos concorrentes do computador, em fração
     computer_share: Decimal
+    # O imposto sobre o lucro em vigor para a empresa do setor, em fração
+    tax_rate: Decimal
+    # O setor e o segmento da bolsa cujas regras de imposto alcançam a empresa
+    tax_sector: str
+    tax_segment: str | None
 
 
 class CompanyRoomDTO(BaseDTO):

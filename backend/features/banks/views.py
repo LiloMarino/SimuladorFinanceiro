@@ -192,6 +192,7 @@ def panel(
         },
         securities=balance.securities,
         tax=balance.tax,
+        tax_rate=book.tax_rate(today),
         risk_assets=balance.risk_assets,
         minimum_basel=BASEL_MINIMUM,
         equity_above_minimum=balance.spare_equity.quantize(STORED, ROUND_DOWN),

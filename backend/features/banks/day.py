@@ -37,7 +37,6 @@ from backend.features.banks.rules import (
     PEAK_UNEMPLOYMENT,
     PRODUCTS,
     SESSIONS_PER_MONTH,
-    TAX_RATE,
     UNEMPLOYMENT_WEIGHT,
     WRITE_OFF_MONTHS,
 )
@@ -219,7 +218,7 @@ def accrue_day(
     return state, DayFlows(interest + cash_interest, cost, repaid)
 
 
-def close_month(state: BankStateDTO) -> MonthClose:
+def close_month(state: BankStateDTO, tax_rate: Decimal) -> MonthClose:
     """A virada do mês: o atrasado envelhece e o mais antigo vira perda, menos o que se
     recupera; vence a fração de um mês de cada título com prazo; e o resultado paga imposto."""
     recovered = Decimal(0)
@@ -242,7 +241,7 @@ def close_month(state: BankStateDTO) -> MonthClose:
 
     totals = state.month.model_copy(update={"losses": state.month.losses + losses})
     profit = month_result(totals)
-    tax, tax_loss = profit_tax(profit, state.tax_loss, TAX_RATE)
+    tax, tax_loss = profit_tax(profit, state.tax_loss, tax_rate)
     closed = state.model_copy(
         update={
             "cells": cells,

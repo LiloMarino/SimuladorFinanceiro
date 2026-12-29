@@ -31,7 +31,7 @@ A aba Suas ações organiza as ações pelo seu papel: **Como presidente** (Nova
 
 O presidente propõe medidas pelo botão **Nova medida**, e a medida vai para a fila do Congresso. Há três tipos:
 
-- Imposto geral: muda a alíquota de um dos impostos do jogo, como o do lucro de ações, o teto de isenção de ações, a tabela da renda fixa ou um dos impostos que pagam o gasto do país (consumo, empresas, pessoas e folha).
+- Imposto geral: muda a alíquota de um dos impostos do jogo, como o do lucro de ações, o teto de isenção de ações, a tabela da renda fixa, um dos impostos que pagam o gasto do país (consumo, empresas, pessoas e folha) ou a CSLL dos bancos, o que o banco paga sobre o lucro além do IR das empresas. O IR das empresas e o imposto por setor também mudam o que a empresa e o banco dos jogadores pagam ([como](../como-funciona/governo-medidas-e-economia.md#o-imposto-da-empresa-e-do-banco-do-jogador)).
 - Por setor ou segmento: define uma alíquota própria para os ativos de um setor, numa régua que vai de 0% (isento) até a alíquota geral mais 20 pontos. A régua começa na alíquota de hoje do setor.
 - Gasto público: muda o auxílio, as obras e o custeio (em % do PIB por ano) ou o reajuste dos servidores e o das aposentadorias.
 

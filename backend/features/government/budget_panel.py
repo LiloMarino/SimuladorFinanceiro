@@ -42,6 +42,7 @@ ROW_OF_KIND: dict[MeasureKind, str] = {
     MeasureKind.PAYROLL_TAX_RATE: "PAYROLL",
     MeasureKind.PERSONAL_INCOME_TAX_RATE: "PERSONAL_INCOME",
     MeasureKind.CORPORATE_INCOME_TAX_RATE: "CORPORATE_INCOME",
+    MeasureKind.BANK_CSLL_RATE: "BANK_CSLL",
 }
 
 

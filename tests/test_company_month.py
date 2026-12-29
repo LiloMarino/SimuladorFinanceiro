@@ -48,7 +48,6 @@ from backend.features.companies.rules import (
     QUALITY_FLOOR,
     SECTORS,
     SUPPLIER_MARKUP,
-    TAX_RATE,
 )
 from backend.features.companies.supply import (
     Contract,
@@ -58,9 +57,11 @@ from backend.features.companies.supply import (
     settle,
     valid_price,
 )
+from backend.features.tax_policy import DEFAULT_TAX_POLICY
 from backend.features.ventures.profit_tax import profit_tax
 
 MONTH = date(2026, 3, 1)
+CORPORATE_RATE = DEFAULT_TAX_POLICY.corporate_rate
 RETAIL = CompanySector.RETAIL
 BUILDER = CompanySector.BUILDER
 EXPORTER = CompanySector.EXPORTER
@@ -112,6 +113,7 @@ def example_month(payout: str = "0"):
         MONTH,
         quality_target=Decimal(1),
         charges=MonthCharges(interest=Decimal(3_500)),
+        tax_rate=CORPORATE_RATE,
     )
 
 
@@ -158,6 +160,7 @@ def test_interest_lowers_the_profit_and_raises_the_debt_without_cash() -> None:
             MONTH,
             quality_target=Decimal(1),
             charges=MonthCharges(interest=interest),
+            tax_rate=CORPORATE_RATE,
         )
         for interest in (Decimal(0), Decimal(3_500))
     )
@@ -190,6 +193,7 @@ def test_month_without_production_pays_the_wages_as_cost() -> None:
         sell(state, 0, Decimal(1))[1],
         MONTH,
         Decimal(1),
+        tax_rate=CORPORATE_RATE,
     )
     assert close.month.cost_of_goods == Decimal(25_000)
     assert close.state.equity - opening.equity == close.month.profit
@@ -254,6 +258,7 @@ def test_factory_wears_out_in_its_life_and_stops_at_zero() -> None:
             sell(state, 0, Decimal(1))[1],
             MONTH,
             Decimal(1),
+            tax_rate=CORPORATE_RATE,
         )
         state = CompanyState(cash=Decimal(0), factories=close.state.factories)
     assert state.factories_value == 0
@@ -293,6 +298,7 @@ def test_closing_a_factory_goes_through_the_profit() -> None:
         MONTH,
         Decimal(1),
         charges=MonthCharges(write_off=closing.write_off, severance=closing.severance),
+        tax_rate=CORPORATE_RATE,
     )
     assert close.month.depreciation == Decimal(30_000)
     assert close.month.severance == Decimal(15_000)
@@ -301,12 +307,12 @@ def test_closing_a_factory_goes_through_the_profit() -> None:
 
 
 def test_loss_carried_forward_offsets_part_of_the_tax() -> None:
-    assert profit_tax(Decimal(-10_000), Decimal(0), TAX_RATE) == (
+    assert profit_tax(Decimal(-10_000), Decimal(0), CORPORATE_RATE) == (
         Decimal(0),
         Decimal(10_000),
     )
     # O prejuízo abate até 30% do lucro
-    tax, left = profit_tax(Decimal(20_000), Decimal(10_000), TAX_RATE)
+    tax, left = profit_tax(Decimal(20_000), Decimal(10_000), CORPORATE_RATE)
     assert tax == Decimal(14_000) * Decimal("0.34")
     assert left == Decimal(4_000)
 

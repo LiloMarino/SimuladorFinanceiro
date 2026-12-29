@@ -37,6 +37,7 @@ from backend.features.companies.market import (
     market_units,
     material_price,
 )
+from backend.features.companies.rules import SECTORS
 from backend.features.companies.supply import (
     break_fine,
     can_supply,
@@ -78,6 +79,7 @@ def sector_info(
 ) -> CompanySectorDTO:
     """O mercado do setor hoje; `base` é o tamanho do mercado de `book.market_base`."""
     capacity = book.factory_capacities[sector]
+    rule = SECTORS[sector]
     # O que as empresas do setor não venderam no último mês é dos concorrentes do computador
     players = sum(
         (
@@ -99,6 +101,9 @@ def sector_info(
         factory_capacity=capacity,
         factory_wages=factory_wages(sector, capacity, economy).quantize(CENT),
         computer_share=max(Decimal(0), 1 - players),
+        tax_rate=book.tax_rate(sector, book.engine.current_date),
+        tax_sector=rule.market_sector,
+        tax_segment=rule.market_segment,
     )
 
 

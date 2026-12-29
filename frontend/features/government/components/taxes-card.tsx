@@ -8,7 +8,8 @@ import { displayMonthYear } from "@/shared/lib/utils/display";
 import { useToday } from "@/shared/hooks/useToday";
 import { shareLabel, signedShareLabel } from "../lib/budget";
 import { generalLabel, generalToday, isGeneral, isSectorBenefit, measureTarget, sectorEffect } from "../lib/government";
-import { REVENUE, TAX_PRICE, type TaxPrice } from "../lib/government-metrics";
+import { REVENUE, TAX_PRICE } from "../lib/government-metrics";
+import { TaxPriceHint } from "./tax-price-hint";
 import { MeasureAction } from "./measure-action";
 import { PromisedBadge } from "./promised-badge";
 
@@ -225,19 +226,5 @@ function TaxRateRow({ row, exemption, isPresident, onPropose }: TaxRateRowProps)
         <MeasureAction pending={row.pending} isPresident={isPresident} onPropose={() => onPropose(kind)} />
       </TableCell>
     </TableRow>
-  );
-}
-
-type TaxPriceHintProps = { label: string; price: TaxPrice };
-
-function TaxPriceHint({ label, price }: TaxPriceHintProps) {
-  return (
-    <InfoHint label={`O que ${label} cobra`} topic="taxes-spending">
-      <div className="space-y-1 text-left">
-        <p>{price.definition}</p>
-        <p>{price.example}</p>
-        <p>{price.reading}</p>
-      </div>
-    </InfoHint>
   );
 }

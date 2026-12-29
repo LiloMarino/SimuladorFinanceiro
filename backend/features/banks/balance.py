@@ -17,7 +17,6 @@ from backend.features.banks.rules import (
     PLAYER_LOAN_WEIGHT,
     PRODUCTS,
     RUN_PER_DAY,
-    TAX_RATE,
 )
 from backend.features.ventures.profit_tax import profit_tax
 from backend.features.ventures.room_money import STORED
@@ -65,7 +64,11 @@ class BankBalance:
 
     @classmethod
     def of(
-        cls, cash: Decimal, state: BankStateDTO, held: Decimal = Decimal(0)
+        cls,
+        cash: Decimal,
+        state: BankStateDTO,
+        tax_rate: Decimal,
+        held: Decimal = Decimal(0),
     ) -> BankBalance:
         return cls(
             cash=cash,
@@ -77,7 +80,7 @@ class BankBalance:
             deposits={d.product: d.balance for d in state.deposits},
             securities=state.securities,
             player_loans=sum((loan.carried for loan in state.player_loans), Decimal(0)),
-            tax=profit_tax(month_result(state.month), state.tax_loss, TAX_RATE)[0],
+            tax=profit_tax(month_result(state.month), state.tax_loss, tax_rate)[0],
         )
 
     @property

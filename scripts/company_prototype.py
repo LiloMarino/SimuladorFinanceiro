@@ -41,8 +41,10 @@ from backend.features.companies.rules import (
     FACTORY_BUILD_MONTHS,
     FACTORY_COST_SHARE,
     SECTORS,
+    tax_rate,
 )
 from backend.features.companies.supply import Contract, market_price, settle
+from backend.features.tax_policy import DEFAULT_TAX_POLICY
 
 YEARS = 10
 MONTHS = 12 * YEARS
@@ -356,6 +358,7 @@ class Company:
             charges,
             market.market_share(sold_units, total),
             sales_limit(self.production, offered, sold_units),
+            tax_rate=tax_rate(self.sector, DEFAULT_TAX_POLICY),
         )
         identity = close.state.equity - self.opening.equity
         assert abs(identity - (close.month.profit - close.payout)) < Decimal("0.01")
@@ -765,6 +768,7 @@ class BotCompany(Company):
             charges,
             market.market_share(sold_units, total),
             sales_limit(self.production, offered, sold_units),
+            tax_rate=tax_rate(self.sector, DEFAULT_TAX_POLICY),
         )
         self.state = close.state
         self.payouts += close.payout * self.owner_fraction

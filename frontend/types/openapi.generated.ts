@@ -8834,6 +8834,8 @@ export interface components {
             securities: string;
             /** Tax */
             tax: string;
+            /** Tax Rate */
+            tax_rate: string;
             /** Risk Assets */
             risk_assets: string;
             /** Minimum Basel */
@@ -10849,6 +10851,12 @@ export interface components {
             factory_wages: string;
             /** Computer Share */
             computer_share: string;
+            /** Tax Rate */
+            tax_rate: string;
+            /** Tax Sector */
+            tax_sector: string;
+            /** Tax Segment */
+            tax_segment: string | null;
         };
         /**
          * CompanySectorRankingDTO
@@ -17640,7 +17648,7 @@ export interface components {
          * @description O que uma medida muda: um imposto geral, a regra de um setor ou segmento ou um gasto público.
          * @enum {string}
          */
-        MeasureKind: "STOCK_PROFIT_RATE" | "DAY_TRADE_RATE" | "STOCK_EXEMPTION" | "FIXED_INCOME_TABLE" | "LCI_LCA_RATE" | "CONSUMPTION_TAX_RATE" | "CORPORATE_INCOME_TAX_RATE" | "PERSONAL_INCOME_TAX_RATE" | "PAYROLL_TAX_RATE" | "SECTOR_EXEMPT" | "SECTOR_TAX" | "WELFARE_SPENDING" | "SERVANT_RAISE" | "RETIREE_RAISE" | "PUBLIC_WORKS" | "OPERATING_COST" | "FOUND_STATE_COMPANY" | "PRIVATIZE_STATE_COMPANY" | "CONTRIBUTE_SOVEREIGN_FUND";
+        MeasureKind: "STOCK_PROFIT_RATE" | "DAY_TRADE_RATE" | "STOCK_EXEMPTION" | "FIXED_INCOME_TABLE" | "LCI_LCA_RATE" | "CONSUMPTION_TAX_RATE" | "CORPORATE_INCOME_TAX_RATE" | "BANK_CSLL_RATE" | "PERSONAL_INCOME_TAX_RATE" | "PAYROLL_TAX_RATE" | "SECTOR_EXEMPT" | "SECTOR_TAX" | "WELFARE_SPENDING" | "SERVANT_RAISE" | "RETIREE_RAISE" | "PUBLIC_WORKS" | "OPERATING_COST" | "FOUND_STATE_COMPANY" | "PRIVATIZE_STATE_COMPANY" | "CONTRIBUTE_SOVEREIGN_FUND";
         /** MeasurePreviewDTO */
         MeasurePreviewDTO: {
             /** Title */

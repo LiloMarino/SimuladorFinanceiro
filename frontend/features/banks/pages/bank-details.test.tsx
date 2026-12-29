@@ -54,6 +54,7 @@ const panel: BankPanel = {
   player_securities: {},
   securities: "0",
   tax: "10",
+  tax_rate: "0.45",
   equity: "2500",
   risk_assets: "8000",
   minimum_basel: "0.105",

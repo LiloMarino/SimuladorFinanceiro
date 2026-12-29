@@ -10,8 +10,10 @@ import { formatMoney } from "@/shared/lib/utils/format";
 import type { PromisesPanel } from "@/types";
 import { isRaise, isSpending, SPENDING_LABEL } from "@/shared/lib/spending-kinds";
 import { generalLabel, isGeneral, percentLabel, RATE_SLIDER_STEP, rateToFraction } from "../lib/government";
+import { TAX_PRICE, TAX_SUMMARY } from "../lib/government-metrics";
 import { spendingValue } from "../lib/spending";
 import type { PromiseDraft, PromiseOption } from "../lib/promises";
+import { TaxPriceHint } from "./tax-price-hint";
 
 const WHOLE_SECTOR = "all";
 const SPENDING_SLIDER_STEP = 0.1;
@@ -98,11 +100,16 @@ function optionLabel(candidate: PromiseOption) {
 
 function GeneralFields({ spending, draft, option, panel, taken, disabled, onChange }: GeneralFieldsProps) {
   const kinds = panel.options.filter((candidate) => isSpending(candidate.kind) === spending);
+  const price = isGeneral(draft.kind) ? TAX_PRICE[draft.kind] : undefined;
+  const summary = isGeneral(draft.kind) ? TAX_SUMMARY[draft.kind] : undefined;
 
   return (
     <div className="grid gap-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <Field data-guided-target="promise-kind" data-guided-value={draft.kind}>
-        <FieldLabel>Medida</FieldLabel>
+        <div className="flex items-center gap-1.5">
+          <FieldLabel>Medida</FieldLabel>
+          {price && <TaxPriceHint label={optionLabel(option)} price={price} />}
+        </div>
         <OptionSelect
           value={draft.kind}
           disabled={disabled}
@@ -122,7 +129,9 @@ function GeneralFields({ spending, draft, option, panel, taken, disabled, onChan
           aria-label="Medida"
           className="w-full"
         />
-        <FieldDescription>Uma medida que o governo pode propor, com o alvo que a chapa promete.</FieldDescription>
+        <FieldDescription>
+          {summary ?? "Uma medida que o governo pode propor, com o alvo que a chapa promete."}
+        </FieldDescription>
       </Field>
 
       {/* O controle remonta ao trocar de medida: o texto digitado nasce do alvo dela */}
