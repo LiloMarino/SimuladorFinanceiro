@@ -82,7 +82,6 @@ from backend.core.dto.fund import (
     FundIssuancePreviewDTO,
     FundIssuanceSubscriptionPreviewDTO,
     FundMergePreviewDTO,
-    FundOffersDTO,
     FundPageDTO,
     FundRoomItemDTO,
 )
@@ -144,6 +143,7 @@ from backend.core.dto.treasury import (
     TreasurySaleQuoteDTO,
 )
 from backend.core.dto.tunnel_status import TunnelStatusDTO
+from backend.core.dto.venture import VentureOffersDTO, VentureOffersSummaryDTO
 from backend.core.enum import (
     CampaignActionKind,
     CreditGrade,
@@ -1035,7 +1035,8 @@ class RealtimeEventCatalog(BaseDTO):
     strategy_view_preview: StrategyViewPreviewEventDTO
     fund_accounts_update: FundAccountsUpdateEventDTO
     funds_list_update: FundRoomUpdateEventDTO
-    fund_offers_update: FundOffersDTO
+    venture_offers_update: VentureOffersDTO
+    venture_offers_summary_update: VentureOffersSummaryDTO
     fund_update: FundPageDTO
     fund_issuance_preview: FundIssuancePreviewEventDTO
     fund_subscription_preview: FundSubscriptionPreviewEventDTO

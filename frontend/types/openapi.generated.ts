@@ -3156,26 +3156,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/funds/offers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Listar as ofertas públicas
-         * @description A preferência de quem consulta nas emissões abertas, as vendas abertas a qualquer investidor (oferta de abertura de gestora nova e sobra de emissão) e as encerradas com o preço da cota hoje ao lado do preço da oferta.
-         */
-        get: operations["get_fund_offers_api_funds_offers_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/funds/ticker-check": {
         parameters: {
             query?: never;
@@ -5085,6 +5065,46 @@ export interface paths {
          * @description O acionista vota a favor ou contra a troca de dono, e muda o voto até o fim da votação. O peso é o das ações dele no fechamento do último pregão. O dono não vota e as ações dele contam contra.
          */
         put: operations["vote_company_assembly_api_companies__company_id__assembly_vote_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ventures/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar as ofertas públicas
+         * @description Gestoras, bancos e empresas juntos: a preferência de quem consulta nas emissões abertas, as vendas abertas a qualquer investidor (oferta de abertura e sobra de emissão) e as encerradas com o preço de hoje ao lado do preço da oferta.
+         */
+        get: operations["get_venture_offers_api_ventures_offers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ventures/offers/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contar as ofertas públicas do menu
+         * @description As vendas abertas que ainda têm o que comprar mais as preferências que quem consulta ainda pode usar.
+         */
+        get: operations["get_venture_offers_summary_api_ventures_offers_summary_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -13533,34 +13553,6 @@ export interface components {
          * @enum {string}
          */
         FundBuybackState: "open" | "done" | "canceled";
-        /**
-         * FundClosedOfferDTO
-         * @description Uma oferta ou emissão que já encerrou, com o preço dela e o da cota no mercado hoje.
-         */
-        FundClosedOfferDTO: {
-            /** Fund Id */
-            fund_id: number;
-            /** Ticker */
-            ticker: string;
-            /** Name */
-            name: string;
-            kind: components["schemas"]["FundClosedOfferKind"];
-            /** Price */
-            price: string;
-            /** Quotas */
-            quotas: string;
-            /** Sold */
-            sold: string;
-            /**
-             * Closed On
-             * Format: date
-             */
-            closed_on: string;
-            /** Market Price */
-            market_price: string | null;
-        };
-        /** @enum {string} */
-        FundClosedOfferKind: "initial" | "issuance";
         /** FundComanagerAnswerRequest */
         FundComanagerAnswerRequest: {
             /** Owner */
@@ -14515,58 +14507,6 @@ export interface components {
             quotas: number;
         };
         /**
-         * FundOffersDTO
-         * @description A página Ofertas públicas como quem consulta a vê.
-         */
-        FundOffersDTO: {
-            /** Preference */
-            preference: components["schemas"]["FundPreferenceOfferDTO"][];
-            /** Open */
-            open: components["schemas"]["FundOpenOfferDTO"][];
-            /** Closed */
-            closed: components["schemas"]["FundClosedOfferDTO"][];
-        };
-        /**
-         * FundOpenOfferDTO
-         * @description Uma venda de cotas novas aberta a qualquer investidor, a preço fixo.
-         */
-        FundOpenOfferDTO: {
-            /** Fund Id */
-            fund_id: number;
-            /** Ticker */
-            ticker: string;
-            /** Name */
-            name: string;
-            /** Manager Nickname */
-            manager_nickname: string | null;
-            kind: components["schemas"]["FundOpenOfferKind"];
-            /** Price */
-            price: string;
-            /** Quotas */
-            quotas: string;
-            /** Remaining */
-            remaining: string;
-            /** Session */
-            session: number | null;
-            /**
-             * Ends On
-             * Format: date
-             */
-            ends_on: string;
-            /** Sessions Left */
-            sessions_left: number;
-            /** Management Fee */
-            management_fee: string;
-            /** Performance Fee */
-            performance_fee: string;
-            /** Preference Ends On */
-            preference_ends_on: string | null;
-            /** Preference Bought */
-            preference_bought: string | null;
-        };
-        /** @enum {string} */
-        FundOpenOfferKind: "initial" | "leftover";
-        /**
          * FundPositionDTO
          * @description Uma posição da gestora: o caixa, uma ação (com quantidade) ou um título de renda fixa.
          */
@@ -14582,37 +14522,6 @@ export interface components {
             value: string;
             /** Fraction */
             fraction: string;
-        };
-        /**
-         * FundPreferenceOfferDTO
-         * @description A preferência de quem consulta numa emissão aberta: o que ele ainda pode comprar antes do público.
-         */
-        FundPreferenceOfferDTO: {
-            /** Fund Id */
-            fund_id: number;
-            /** Ticker */
-            ticker: string;
-            /** Name */
-            name: string;
-            /** Issuance Quotas */
-            issuance_quotas: string;
-            /** Price */
-            price: string;
-            /** My Rights */
-            my_rights: string;
-            /** My Left */
-            my_left: string;
-            /** Holders Bought */
-            holders_bought: string;
-            /**
-             * Preference Ends On
-             * Format: date
-             */
-            preference_ends_on: string;
-            /** Sessions Left */
-            sessions_left: number;
-            /** Leftover Sessions */
-            leftover_sessions: number;
         };
         /**
          * FundPreparationComanagerStatus
@@ -18119,6 +18028,8 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        /** @enum {string} */
+        OfferIssuerKind: "fund" | "bank" | "company";
         /**
          * OffersBankerMechanicDTO
          * @description As comissões do Banqueiro de ofertas.
@@ -20526,7 +20437,8 @@ export interface components {
             strategy_view_preview: components["schemas"]["StrategyViewPreviewEventDTO"];
             fund_accounts_update: components["schemas"]["FundAccountsUpdateEventDTO"];
             funds_list_update: components["schemas"]["FundRoomUpdateEventDTO"];
-            fund_offers_update: components["schemas"]["FundOffersDTO"];
+            venture_offers_update: components["schemas"]["VentureOffersDTO"];
+            venture_offers_summary_update: components["schemas"]["VentureOffersSummaryDTO"];
             /** Fund Update */
             fund_update: components["schemas"]["FundDetailsDTO"] | components["schemas"]["ClosedFundDTO"];
             fund_issuance_preview: components["schemas"]["FundIssuancePreviewEventDTO"];
@@ -24751,6 +24663,128 @@ export interface components {
             my_vote: boolean | null;
             /** Can Vote */
             can_vote: boolean;
+        };
+        /**
+         * VentureClosedOfferDTO
+         * @description Uma oferta ou emissão que já encerrou, com o preço dela e o do papel no mercado hoje.
+         */
+        VentureClosedOfferDTO: {
+            issuer_kind: components["schemas"]["OfferIssuerKind"];
+            /** Issuer Id */
+            issuer_id: number;
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["VentureClosedOfferKind"];
+            /** Price */
+            price: string;
+            /** Quotas */
+            quotas: string;
+            /** Sold */
+            sold: string;
+            /**
+             * Closed On
+             * Format: date
+             */
+            closed_on: string;
+            /** Market Price */
+            market_price: string | null;
+        };
+        /** @enum {string} */
+        VentureClosedOfferKind: "initial" | "issuance";
+        /**
+         * VentureOffersDTO
+         * @description A página Ofertas públicas como quem consulta a vê.
+         */
+        VentureOffersDTO: {
+            /** Preference */
+            preference: components["schemas"]["VenturePreferenceOfferDTO"][];
+            /** Open */
+            open: components["schemas"]["VentureOpenOfferDTO"][];
+            /** Closed */
+            closed: components["schemas"]["VentureClosedOfferDTO"][];
+        };
+        /**
+         * VentureOffersSummaryDTO
+         * @description O número de Ofertas públicas no menu de quem consulta.
+         */
+        VentureOffersSummaryDTO: {
+            /** Count */
+            count: number;
+        };
+        /**
+         * VentureOpenOfferDTO
+         * @description Uma venda de cotas ou de ações novas aberta a qualquer investidor, a preço fixo.
+         */
+        VentureOpenOfferDTO: {
+            issuer_kind: components["schemas"]["OfferIssuerKind"];
+            /** Issuer Id */
+            issuer_id: number;
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Manager Nickname */
+            manager_nickname: string | null;
+            kind: components["schemas"]["VentureOpenOfferKind"];
+            /** Price */
+            price: string;
+            /** Quotas */
+            quotas: string;
+            /** Remaining */
+            remaining: string;
+            /** Session */
+            session: number | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Sessions Left */
+            sessions_left: number;
+            /** Management Fee */
+            management_fee: string | null;
+            /** Performance Fee */
+            performance_fee: string | null;
+            /** Preference Ends On */
+            preference_ends_on: string | null;
+            /** Preference Bought */
+            preference_bought: string | null;
+        };
+        /** @enum {string} */
+        VentureOpenOfferKind: "initial" | "leftover";
+        /**
+         * VenturePreferenceOfferDTO
+         * @description A preferência de quem consulta numa emissão aberta: o que ele ainda pode comprar antes do público.
+         */
+        VenturePreferenceOfferDTO: {
+            issuer_kind: components["schemas"]["OfferIssuerKind"];
+            /** Issuer Id */
+            issuer_id: number;
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Issuance Quotas */
+            issuance_quotas: string;
+            /** Price */
+            price: string;
+            /** My Rights */
+            my_rights: string;
+            /** My Left */
+            my_left: string;
+            /** Holders Bought */
+            holders_bought: string;
+            /**
+             * Preference Ends On
+             * Format: date
+             */
+            preference_ends_on: string;
+            /** Sessions Left */
+            sessions_left: number;
+            /** Leftover Sessions */
+            leftover_sessions: number;
         };
         /**
          * VentureShareRulesDTO
@@ -31916,44 +31950,6 @@ export interface operations {
             };
         };
     };
-    get_fund_offers_api_funds_offers_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FundOffersDTO"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     check_fund_ticker_api_funds_ticker_check_get: {
         parameters: {
             query: {
@@ -36412,6 +36408,82 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_venture_offers_api_ventures_offers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VentureOffersDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_venture_offers_summary_api_ventures_offers_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VentureOffersSummaryDTO"];
+                };
             };
             /** @description Unprocessable Content */
             422: {

@@ -89,7 +89,7 @@ Para crescer além do caixa, há três caminhos:
 
 - **Aportar:** pôr mais dinheiro do seu bolso, a qualquer hora.
 - **Dívida:** emitir uma debênture, que rende o CDI mais um adicional. O juro diminui o lucro todo mês e se soma à dívida, e a empresa paga tudo de uma vez no vencimento, de 2 a 5 anos depois. O adicional sai da nota da empresa, que vem do balanço: quanto mais o lucro cobre os juros, menor ele é. A dívida vai até 2 vezes o patrimônio, e empresa com a nota CCC não emite. A aba **Captação** mostra a nota, quanto ainda dá para dever, a prévia do juro antes de emitir e o próximo vencimento, com o valor a pagar e quanto falta no caixa.
-- **Sócios:** abrir o capital na bolsa e vender ações novas. O dinheiro não vence, mas os sócios ficam com parte do lucro e do voto, e numa assembleia os votos podem trocar quem comanda.
+- **Sócios:** abrir o capital na bolsa e vender ações novas. O dinheiro não vence, mas os sócios ficam com parte do lucro e do voto, e numa assembleia os votos podem trocar quem comanda. As ofertas de ações de empresas aparecem em [Ofertas públicas](./gestoras.md#comprar-cotas-de-uma-gestora).
 
 A dívida cobra juro e precisa ser paga mesmo no ano ruim. Os sócios não cobram juro, mas levam parte de todo lucro que vier.
 

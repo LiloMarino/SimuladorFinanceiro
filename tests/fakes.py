@@ -49,6 +49,7 @@ from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.debenture_feed import DebentureFeed
 from backend.features.simulation.fixed_income_feed import FixedIncomeFeed
 from backend.features.simulation.funds_feed import FundsFeed
+from backend.features.simulation.offers_feed import OffersFeed
 from backend.features.simulation.preview_feed import PreviewFeed
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_engine import SimulationEngine
@@ -74,6 +75,7 @@ def bare_simulation() -> Simulation:
     simulation._debenture_feed = DebentureFeed(simulation)
     simulation._fixed_income_feed = FixedIncomeFeed(simulation)
     simulation._companies_feed = CompaniesFeed(simulation)
+    simulation._offers_feed = OffersFeed(simulation)
     simulation._preview_feed = PreviewFeed(simulation)
     simulation._profession_book = ProfessionBook(0)
     simulation._property_book = PropertyBook(0)

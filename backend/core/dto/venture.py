@@ -13,6 +13,13 @@ from backend.core.enum import FundAssemblyAgenda, FundAssemblyStatus, FundBuybac
 
 type FundIssuancePhase = Literal["preference", "leftover"]
 
+# O tipo de entidade que vende nas ofertas públicas
+type OfferIssuerKind = Literal["fund", "bank", "company"]
+# O que está à venda para qualquer investidor: a oferta de abertura ou a sobra de uma emissão
+type VentureOpenOfferKind = Literal["initial", "leftover"]
+# O que já encerrou: a oferta de abertura ou uma emissão
+type VentureClosedOfferKind = Literal["initial", "issuance"]
+
 # Por que uma pauta não pode ser convocada. "manager_only" é a que só o gestor principal
 # propõe; "no_partner" é a fusão sem outra gestora que o mesmo gestor gere, e "busy" a que tem
 # emissão, recompra, oferta ou operação alavancada em aberto; "frozen" é a entidade congelada
@@ -192,3 +199,78 @@ class VentureDayDTO(BaseDTO):
     payable: Decimal = Decimal(0)
     # O saldo devedor dos empréstimos da entidade no fim do pregão
     loan_debt: Decimal = Decimal(0)
+
+
+class VenturePreferenceOfferDTO(BaseDTO):
+    """A preferência de quem consulta numa emissão aberta: o que ele ainda pode comprar antes do público."""
+
+    issuer_kind: OfferIssuerKind
+    issuer_id: int
+    ticker: str
+    name: str
+    issuance_quotas: Decimal
+    price: Decimal
+    # O direito no anúncio, o que falta usar e o que os sócios já compraram da emissão
+    my_rights: Decimal
+    my_left: Decimal
+    holders_bought: Decimal
+    preference_ends_on: date
+    # Pregões que restam da preferência, contando hoje, e os da sobra que vêm depois
+    sessions_left: int
+    leftover_sessions: int
+
+
+class VentureOpenOfferDTO(BaseDTO):
+    """Uma venda de cotas ou de ações novas aberta a qualquer investidor, a preço fixo."""
+
+    issuer_kind: OfferIssuerKind
+    issuer_id: int
+    ticker: str
+    name: str
+    manager_nickname: str | None
+    kind: VentureOpenOfferKind
+    price: Decimal
+    # O que foi posto à venda (na oferta ou na emissão) e o que ainda não foi vendido
+    quotas: Decimal
+    remaining: Decimal
+    # O pregão de hoje na oferta de abertura e quantos pregões ainda restam depois de hoje
+    session: int | None
+    ends_on: date
+    sessions_left: int
+    # As taxas que a gestora cobra; nulas no banco e na empresa
+    management_fee: Decimal | None
+    performance_fee: Decimal | None
+    # Só na sobra de emissão: até quando valeu a preferência dos sócios e quanto eles compraram
+    preference_ends_on: date | None
+    preference_bought: Decimal | None
+
+
+class VentureClosedOfferDTO(BaseDTO):
+    """Uma oferta ou emissão que já encerrou, com o preço dela e o do papel no mercado hoje."""
+
+    issuer_kind: OfferIssuerKind
+    issuer_id: int
+    ticker: str
+    name: str
+    kind: VentureClosedOfferKind
+    price: Decimal
+    quotas: Decimal
+    sold: Decimal
+    closed_on: date
+    # O preço do papel no mercado; nulo antes do primeiro fechamento
+    market_price: Decimal | None
+
+
+class VentureOffersDTO(BaseDTO):
+    """A página Ofertas públicas como quem consulta a vê."""
+
+    preference: list[VenturePreferenceOfferDTO]
+    open: list[VentureOpenOfferDTO]
+    closed: list[VentureClosedOfferDTO]
+
+
+class VentureOffersSummaryDTO(BaseDTO):
+    """O número de Ofertas públicas no menu de quem consulta."""
+
+    # As vendas abertas com o que comprar e as preferências que ele ainda pode usar
+    count: int

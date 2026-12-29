@@ -44,6 +44,7 @@ class ApiTag(StrEnum):
     MONTE_CARLO = "Muitos futuros", ApiBlock.MARKET
     CANDLE_CHALLENGE = "Desafio de velas", ApiBlock.MARKET
     NEWS = "Jornal", ApiBlock.MARKET
+    OFFERS = "Ofertas públicas", ApiBlock.MARKET
 
     PORTFOLIO = "Carteira", ApiBlock.PORTFOLIO
     STATEMENT = "Extrato", ApiBlock.PORTFOLIO

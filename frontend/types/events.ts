@@ -40,7 +40,8 @@ export type SimulationEvents = {
   banks_list_update: RealtimeEventCatalog["banks_list_update"];
   companies_list_update: RealtimeEventCatalog["companies_list_update"];
   funds_list_update: RealtimeEventCatalog["funds_list_update"];
-  fund_offers_update: RealtimeEventCatalog["fund_offers_update"];
+  venture_offers_update: RealtimeEventCatalog["venture_offers_update"];
+  venture_offers_summary_update: RealtimeEventCatalog["venture_offers_summary_update"];
   comanager_update: RealtimeEventCatalog["comanager_update"];
   budget_update: RealtimeEventCatalog["budget_update"];
   economy_update: RealtimeEventCatalog["economy_update"];

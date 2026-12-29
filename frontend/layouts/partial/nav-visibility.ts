@@ -29,7 +29,7 @@ export function isNavItemVisible(item: NavItem, match: NavMatch | null | undefin
     (!item.goalOnly || hasGoal(match.game_type)) &&
     (!item.professionsOnly || hasProfessions(match)) &&
     (!item.outsideIndependence || !hasIndependenceGoal(match.game_type)) &&
-    (!item.expansion || expansionOn[item.expansion]) &&
+    (!item.expansion || [item.expansion].flat().some((key) => expansionOn[key])) &&
     (!item.derivativesOnly || match.derivatives_enabled)
   );
 }

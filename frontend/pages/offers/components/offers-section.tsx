@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/utils";
 
 const TONE = {
   warning: { chip: "bg-warning-soft text-warning", badge: "warning" },
-  fund: { chip: "bg-fund-soft text-fund", badge: "secondary" },
+  info: { chip: "bg-info-soft text-info", badge: "secondary" },
   muted: { chip: "bg-muted text-muted-foreground", badge: "secondary" },
 } as const;
 

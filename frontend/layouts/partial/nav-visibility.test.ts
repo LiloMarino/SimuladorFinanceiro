@@ -40,6 +40,17 @@ describe("menu da vida financeira", () => {
   });
 });
 
+describe("menu de Ofertas públicas", () => {
+  const offers: NavItem = { ...base, key: "offers", expansion: ["funds", "bank", "company"] };
+
+  it("aparece com qualquer uma das expansões que vendem ligada", () => {
+    expect(visible(offers)).toBe(false);
+    expect(visible(offers, { funds_enabled: true })).toBe(true);
+    expect(visible(offers, { bank_enabled: true })).toBe(true);
+    expect(visible(offers, { company_enabled: true })).toBe(true);
+  });
+});
+
 describe("menu dos contratos futuros", () => {
   const futures: NavItem = { ...base, key: "futures", derivativesOnly: true };
 

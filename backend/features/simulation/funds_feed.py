@@ -1,6 +1,6 @@
 """
-Os avisos das gestoras: as contas do jogador, a lista da sala, as ofertas públicas e a
-página de cada gestora chegam a quem tem a tela aberta, já montados para ele.
+Os avisos das gestoras: as contas do jogador, a lista da sala e a página de cada gestora
+chegam a quem tem a tela aberta, já montados para ele.
 
 Uma operação de gestora muda vários desses dados (a cota, o caixa, a oferta, as taxas) e
 o pregão muda todos: cada mudança só marca, e a publicação sai uma vez, ao fechar a
@@ -63,13 +63,6 @@ class FundsFeed:
                 ],
             ),
             "a lista das gestoras",
-        )
-        guarded(
-            lambda: publish_each(
-                "fund_offers_update",
-                lambda player: [simulation.get_fund_offers(player)],
-            ),
-            "as ofertas das gestoras",
         )
         # A encerrada também avisa: quem está com a página aberta vê a troca
         ids = [fund.terms.id for fund in funds.funds()]

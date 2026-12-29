@@ -34,7 +34,6 @@ from backend.core.dto.fund import (
     FundMergeProposalRequest,
     FundMonthlyReportDTO,
     FundOfferRequest,
-    FundOffersDTO,
     FundPageDTO,
     FundReturnsDTO,
     FundRiskTypeRequest,
@@ -104,16 +103,6 @@ def found_fund(
 )
 def get_fund_accounts(simulation: ActiveSimulation, player: CurrentPlayer):
     return simulation.get_fund_accounts(player)
-
-
-@funds_router.get(
-    "/offers",
-    response_model=FundOffersDTO,
-    summary="Listar as ofertas públicas",
-    description="A preferência de quem consulta nas emissões abertas, as vendas abertas a qualquer investidor (oferta de abertura de gestora nova e sobra de emissão) e as encerradas com o preço da cota hoje ao lado do preço da oferta.",
-)
-def get_fund_offers(simulation: ActiveSimulation, player: CurrentPlayer):
-    return simulation.get_fund_offers(player)
 
 
 @funds_router.get(

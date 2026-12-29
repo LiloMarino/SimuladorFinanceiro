@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FundOffers } from "@/types";
+import type { VentureOffers } from "@/types";
 import {
   cashFallsShort,
   cashQuotas,
@@ -12,14 +12,15 @@ import {
   preferenceShare,
   sessionsLeftLabel,
   soldPercent,
-} from "./fund-offers";
+} from "./offers";
 
-type OpenOffer = FundOffers["open"][number];
-type ClosedOffer = FundOffers["closed"][number];
-type PreferenceOffer = FundOffers["preference"][number];
+type OpenOffer = VentureOffers["open"][number];
+type ClosedOffer = VentureOffers["closed"][number];
+type PreferenceOffer = VentureOffers["preference"][number];
 
 const open = (over: Partial<OpenOffer> = {}): OpenOffer => ({
-  fund_id: 1,
+  issuer_kind: "fund",
+  issuer_id: 1,
   ticker: "CEDR11",
   name: "Cedro Capital",
   manager_nickname: "Duda",
@@ -38,7 +39,8 @@ const open = (over: Partial<OpenOffer> = {}): OpenOffer => ({
 });
 
 const closed = (over: Partial<ClosedOffer> = {}): ClosedOffer => ({
-  fund_id: 1,
+  issuer_kind: "fund",
+  issuer_id: 1,
   ticker: "AURO11",
   name: "Aurora Gestão",
   kind: "issuance",
@@ -51,7 +53,8 @@ const closed = (over: Partial<ClosedOffer> = {}): ClosedOffer => ({
 });
 
 const preference = (over: Partial<PreferenceOffer> = {}): PreferenceOffer => ({
-  fund_id: 2,
+  issuer_kind: "fund",
+  issuer_id: 2,
   ticker: "AURO11",
   name: "Aurora Gestão",
   issuance_quotas: "3574",
@@ -159,6 +162,10 @@ describe("feesText", () => {
     expect(feesText(open())).toBe(
       "Taxa de administração de 1,5% ao ano e de performance de 20% do que passar do CDI. Sem histórico: a carteira começa com o dinheiro da oferta.",
     );
+  });
+
+  it("banco e empresa não têm taxa a mostrar", () => {
+    expect(feesText(open({ issuer_kind: "bank", management_fee: null, performance_fee: null }))).toBeNull();
   });
 
   it("a sobra da emissão fica só nas taxas", () => {

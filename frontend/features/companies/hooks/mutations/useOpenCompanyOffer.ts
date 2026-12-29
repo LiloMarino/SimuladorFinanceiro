@@ -15,6 +15,7 @@ export function useOpenCompanyOffer(companyId: number) {
     onSettled: () =>
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: companyKeys.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.ventureOffers() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.portfolio() }),
       ]),
     onError: (err) => toastApiError(err),

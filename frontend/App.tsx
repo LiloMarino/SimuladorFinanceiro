@@ -47,7 +47,6 @@ import CompanyDetailsPage from "./features/companies/pages/company-details";
 import CompanyFoundPage from "./features/companies/pages/company-found";
 import FundDetailsPage from "./features/funds/pages/fund-details";
 import FundFoundPage from "./features/funds/pages/fund-found";
-import FundOffersPage from "./features/funds/pages/fund-offers";
 import FundsPage from "./features/funds/pages/funds";
 import PortfolioPage from "./features/portfolio/pages/portfolio";
 import StatementPage from "./features/statement/pages/statement";
@@ -79,6 +78,7 @@ import CorrelationPage from "./features/correlation/pages/correlation";
 import { LoginPage } from "./features/auth/pages/login";
 import { AuthProvider } from "./shared/context/auth";
 import { ErrorPage } from "./pages/error";
+import OffersPage from "./pages/offers/offers";
 import { NotificationSettingsProvider } from "@/shared/context/notifications-settings";
 import { AchievementToaster, AppToaster, ConnectionNotifications, GlobalNotifications } from "./shared/notifications";
 import { SummaryNotifications } from "./features/statistics/components/summary-notifications";
@@ -105,6 +105,15 @@ const navItems: NavItem[] = [
     icon: CalendarClock,
     group: "Mercado",
     derivativesOnly: true,
+  },
+  {
+    key: "offers",
+    label: "Ofertas públicas",
+    endpoint: "/offers",
+    icon: Megaphone,
+    group: "Mercado",
+    expansion: ["funds", "bank", "company"],
+    offersCount: true,
   },
   { key: "economy", label: "Economia", endpoint: "/economy", icon: LineChart, group: "Mercado" },
   { key: "journal", label: "Jornal", endpoint: "/journal", icon: Newspaper, group: "Mercado" },
@@ -152,15 +161,6 @@ const navItems: NavItem[] = [
     icon: ChartPie,
     group: "Gestoras",
     expansion: "funds",
-  },
-  {
-    key: "offers",
-    label: "Ofertas públicas",
-    endpoint: "/offers",
-    icon: Megaphone,
-    group: "Gestoras",
-    expansion: "funds",
-    offersCount: true,
   },
   { key: "banks", label: "Bancos", endpoint: "/banks", icon: Vault, group: "Banco", expansion: "bank" },
   {
@@ -282,7 +282,7 @@ export default function App() {
                               <Route path="/funds" element={<FundsPage />} />
                               <Route path="/funds/new" element={<FundFoundPage />} />
                               <Route path="/funds/:fundId" element={<FundDetailsPage />} />
-                              <Route path="/offers" element={<FundOffersPage />} />
+                              <Route path="/offers" element={<OffersPage />} />
                             </Route>
                             <Route element={<SimulationModeLayout navItems={navItems} />}>
                               <Route path="/correlation" element={<CorrelationPage />} />

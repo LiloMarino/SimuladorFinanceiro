@@ -47,6 +47,7 @@ from backend.routes.summaries import summaries_router
 from backend.routes.timespeed import timespeed_router
 from backend.routes.tunnel import tunnel_router
 from backend.routes.validation_messages import format_validation_errors, to_items
+from backend.routes.ventures import ventures_router
 from backend.routes.version import version_router
 
 logger = logging.getLogger(__name__)
@@ -77,6 +78,7 @@ def register_routes(app: FastAPI):
     app.include_router(funds_router, responses=ERROR_RESPONSES)
     app.include_router(banks_router, responses=ERROR_RESPONSES)
     app.include_router(companies_router, responses=ERROR_RESPONSES)
+    app.include_router(ventures_router, responses=ERROR_RESPONSES)
     app.include_router(debentures_router, responses=ERROR_RESPONSES)
     app.include_router(strategy_router, responses=ERROR_RESPONSES)
     app.include_router(simulation_router, responses=ERROR_RESPONSES)

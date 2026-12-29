@@ -6,9 +6,9 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core.enum import NewsLevel, NewsType
-from backend.features.funds.offers_panel import FundOffersBuilder
 from backend.features.notifications.news import Headline
 from backend.features.notifications.registry import news_levels
+from backend.features.ventures.offers_panel import VentureOffersBuilder
 from tests.test_fund_book import (
     TICKER,
     TODAY,
@@ -31,7 +31,9 @@ from tests.test_fund_issuance import (
 
 def _offers(setup: Setup, viewer):
     """A página Ofertas públicas no dia que o motor marca."""
-    return FundOffersBuilder(setup.book, setup.engine.current_date).build(viewer)
+    return VentureOffersBuilder([setup.book.market], setup.engine.current_date).build(
+        viewer
+    )
 
 
 def test_the_opening_offer_is_open_to_everyone_with_session_and_deadline(

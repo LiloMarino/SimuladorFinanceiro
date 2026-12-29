@@ -39,8 +39,10 @@ export const progressIndicatorVariants = cva("h-full rounded-full transition-all
       success: "bg-success",
       warning: "bg-warning",
       destructive: "bg-destructive",
-      // Vendas das gestoras: a cor da expansão
+      // Vendas de cotas e de ações: a cor da expansão de quem vende
       fund: "bg-fund",
+      bank: "bg-expansion-bank",
+      company: "bg-expansion-company",
     },
   },
   defaultVariants: { tone: "default" },

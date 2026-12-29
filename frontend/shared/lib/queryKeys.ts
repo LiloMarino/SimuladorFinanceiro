@@ -9,6 +9,10 @@ export const queryKeys = {
   savedSimulation: (simulationId: number | undefined) => ["simulation", "saved", simulationId] as const,
   presets: () => ["presets"] as const,
   pending: () => ["pending"] as const,
+  // A página Ofertas públicas e o número dela no menu: quem abre ou fecha venda relê as duas
+  ventureOffers: () => ["venture-offers"] as const,
+  ventureOffersPage: () => ["venture-offers", "page"] as const,
+  ventureOffersSummary: () => ["venture-offers", "summary"] as const,
   heldTickers: () => ["held-tickers"] as const,
   goalProgress: (simulationId: number) => ["simulation", "goal-progress", simulationId] as const,
   professionAll: () => ["simulation", "profession"] as const,

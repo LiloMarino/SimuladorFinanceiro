@@ -2,7 +2,6 @@
 export const fundKeys = {
   all: () => ["funds"] as const,
   list: () => ["funds", "list"] as const,
-  offers: () => ["funds", "offers"] as const,
   closed: (liveIds: number[]) => ["funds", "closed", ...liveIds] as const,
   leverageRules: () => ["funds", "leverage-rules"] as const,
   detail: (fundId: number) => ["funds", "detail", fundId] as const,

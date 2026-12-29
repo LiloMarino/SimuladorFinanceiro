@@ -13,6 +13,7 @@ export function useCloseBankOffer(bankId: number) {
     onSettled: () =>
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: bankKeys.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.ventureOffers() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.portfolio() }),
       ]),
     onError: (err) => toastApiError(err),

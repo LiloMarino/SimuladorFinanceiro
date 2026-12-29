@@ -132,13 +132,15 @@ Com o automático ligado, as boletas da gestora travam e a estratégia opera a c
 
 ## Comprar cotas de uma gestora
 
-O menu **Ofertas públicas**, logo depois de **Gestoras**, reúne as vendas de cotas novas a preço fixo e por tempo limitado. O número ao lado do nome é a quantidade de ofertas abertas agora. A página tem três blocos:
+A página **Ofertas públicas**, no grupo **Mercado** do menu, reúne as vendas de cotas novas de gestora e de ações novas de [banco](./bancos.md) e de [empresa](./empresas.md), a preço fixo e por tempo limitado. Ela aparece quando a partida tem gestoras, bancos ou empresas. Cada oferta leva a cor e o ícone de quem vende, e o filtro **Todas, Gestoras, Bancos, Empresas** mostra um tipo por vez, entre os ligados na partida. A debênture é dívida e fica na renda fixa.
 
-- **Sua preferência** lista as emissões em que você já é cotista e ainda pode comprar antes dos outros, com a quantidade a que você tem direito, o custo, o prazo e quanto dos cotistas já comprou. Só aparece quando você tem direito. O botão **Comprar até N cotas** abre o diálogo de compra: você escolhe a quantidade (com os atalhos 25%, 50% e Máx, o menor entre o seu direito e o que o caixa paga), vê o preço fixo, o total e o prazo, e a compra sai direto da gestora, fora do livro. A sobra da emissão se compra depois, pelo livro.
-- **Abertas a qualquer investidor** traz a oferta pública inicial de uma gestora nova e a sobra de uma emissão, com o preço fixo, quantas cotas ainda estão à venda, até quando vai e as taxas. Se o seu caixa compra menos do que resta, o cartão avisa quantas cotas ele alcança. Com uma gestora ativa, o cartão avisa que a compra sai da carteira pessoal e oferece voltar para ela.
-- **Encerradas** mostra as ofertas que já fecharam, com o preço pago na oferta ao lado do preço da cota hoje e a diferença. Ex.: uma oferta a R$ 100,00 com a cota hoje a R$ 101,80 aparece como "1,8% acima da oferta".
+O número ao lado do nome, no menu, soma as ofertas abertas que ainda têm o que comprar e as emissões em que você ainda pode usar a preferência. A página tem três blocos:
 
-A compra sai pelo detalhe da cota, na renda variável: os botões **Comprar na oferta** e **Ver cota** levam até lá. Quando uma gestora abre oferta pública, o [Jornal](./jornal.md) mostra a manchete numa janela central, com o botão **Comprar cotas**.
+- **Sua preferência** lista as emissões em que você já é cotista ou acionista e ainda pode comprar antes dos outros, com a quantidade a que você tem direito, o custo, o prazo e quanto os sócios já compraram. Só aparece quando você tem direito. O botão **Comprar até N cotas** (ou **ações**) abre o diálogo de compra: você escolhe a quantidade, vê o preço fixo, o total e o prazo, e a compra sai direto de quem emite, fora do livro. A sobra da emissão se compra depois, pelo livro.
+- **Abertas a qualquer investidor** traz a oferta de abertura e a sobra de uma emissão, com o preço fixo, quanto ainda está à venda e até quando vai. A de gestora mostra também as taxas. Se o seu caixa compra menos do que resta, o cartão avisa quanto ele alcança. A gestora ativa não compra cota de gestora e o [Fundo Soberano](./governo.md) não compra ação de banco nem de empresa: nesses casos, o cartão explica e oferece voltar para a carteira pessoal.
+- **Encerradas** mostra as ofertas que já fecharam, com o preço pago na oferta ao lado do preço de hoje e a diferença. Ex.: uma oferta a R$ 100,00 com o papel hoje a R$ 101,80 aparece como "1,8% acima da oferta".
+
+A compra de uma oferta aberta sai pelo detalhe do papel, na renda variável, aonde leva o botão **Comprar na oferta**. O outro botão abre a página da gestora, do banco ou da empresa. Quando uma gestora abre oferta pública, o [Jornal](./jornal.md) mostra a manchete numa janela central, com o botão **Comprar cotas**.
 
 Na página da cota, um quadro responde se a gestora dá lucro, se ganha do CDI, onde o dinheiro está e quanto custa, e o link **Mês a mês na gestora** leva à aba **Resultado**.
 

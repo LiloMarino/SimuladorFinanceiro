@@ -203,7 +203,7 @@ Na mesma aba **Resultado**, em **Parte do lucro paga em dividendos**, você esco
 
 ## Ações na bolsa
 
-O dono **abre o capital** pelo botão **Abrir o capital** da aba **Suas ações**: põe ações novas à venda, por 5 pregões, ao patrimônio por ação do dia. Só nascem as ações vendidas, e a oferta abre uma vez só. O dinheiro entra no caixa e no patrimônio do banco no mesmo dia, então a Basileia sobe na hora. Abrir o capital vale também com a Basileia abaixo de 10,5%: levantar capital é um dos remédios.
+O dono **abre o capital** pelo botão **Abrir o capital** da aba **Suas ações**: põe ações novas à venda, por 5 pregões, ao patrimônio por ação do dia. Só nascem as ações vendidas, e a oferta abre uma vez só. A oferta, as emissões e a preferência de quem já é acionista aparecem em [Ofertas públicas](./gestoras.md#comprar-cotas-de-uma-gestora). O dinheiro entra no caixa e no patrimônio do banco no mesmo dia, então a Basileia sobe na hora. Abrir o capital vale também com a Basileia abaixo de 10,5%: levantar capital é um dos remédios.
 
 Depois a ação é negociada na [Renda variável](./renda-variavel.md) como a de qualquer empresa, com o imposto de ação, sem aluguel para venda a descoberto e fora das [estratégias automáticas](./estrategias.md).
 

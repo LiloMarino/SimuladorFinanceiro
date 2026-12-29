@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
-import { FundMark } from "@/shared/components/fund-mark";
+import { ExpansionEmblem } from "@/shared/components/expansion-emblem";
 import { Button } from "@/shared/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { displayIsoDate, displayMoney, displayQuantity } from "@/shared/lib/utils/display";
-import type { FundOffers } from "@/types";
-import { closedKindLabel, marketGapLabel } from "../lib/fund-offers";
+import type { VentureOffers } from "@/types";
+import { ISSUERS } from "../lib/issuers";
+import { closedKindLabel, marketGapLabel } from "../lib/offers";
 
-type ClosedOffersTableProps = { offers: FundOffers["closed"] };
+type ClosedOffersTableProps = { offers: VentureOffers["closed"] };
 
 /** As vendas encerradas, cada uma com o preço que se pagou na oferta e o de hoje no mercado. */
 export function ClosedOffersTable({ offers }: ClosedOffersTableProps) {
@@ -14,7 +15,7 @@ export function ClosedOffersTable({ offers }: ClosedOffersTableProps) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Gestora</TableHead>
+          <TableHead>Emissor</TableHead>
           <TableHead>Tipo</TableHead>
           <TableHead numeric>Preço da oferta</TableHead>
           <TableHead numeric>Vendidas</TableHead>
@@ -26,15 +27,18 @@ export function ClosedOffersTable({ offers }: ClosedOffersTableProps) {
       <TableBody>
         {offers.map((offer) => {
           const gap = marketGapLabel(offer);
+          const { words, expansion, noun, path } = ISSUERS[offer.issuer_kind];
           return (
-            <TableRow key={`${offer.fund_id}-${offer.kind}-${offer.closed_on}`}>
-              {/* Gestora */}
+            <TableRow key={`${offer.issuer_kind}-${offer.issuer_id}-${offer.kind}-${offer.closed_on}`}>
+              {/* Emissor */}
               <TableCell>
-                <Link to={`/funds/${offer.fund_id}`} className="flex items-center gap-2.5 hover:text-primary">
-                  <FundMark name={offer.name} size="md" />
+                <Link to={`${path}/${offer.issuer_id}`} className="flex items-center gap-2.5 hover:text-primary">
+                  <ExpansionEmblem expansion={expansion} />
                   <span className="grid min-w-0">
                     <b className="font-semibold">{offer.name}</b>
-                    <span className="text-xs text-muted-foreground">{offer.ticker}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {offer.ticker} · {noun}
+                    </span>
                   </span>
                 </Link>
               </TableCell>
@@ -55,7 +59,7 @@ export function ClosedOffersTable({ offers }: ClosedOffersTableProps) {
                   nativeButton={false}
                   render={<Link to={`/variable-income/${offer.ticker}`} />}
                 >
-                  Ver cota
+                  Ver {words.unit}
                 </Button>
               </TableCell>
             </TableRow>

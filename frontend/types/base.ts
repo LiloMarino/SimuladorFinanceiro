@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { ExpansionKey } from "@/shared/lib/expansions";
 
 /** Item de navegação (menu lateral, abas etc.) */
 
@@ -34,10 +35,10 @@ export interface NavItem {
   strategyStatus?: boolean;
   /** Abre a janela Como jogar em vez de navegar; só aparece quando o jogador escolheu o acesso pelo menu */
   tutorial?: boolean;
-  /** O selo mostra quantas ofertas públicas estão abertas, enquanto há alguma */
+  /** O selo mostra o que há para comprar em Ofertas públicas, enquanto há algo */
   offersCount?: boolean;
-  /** Só aparece nas partidas com a expansão ligada */
-  expansion?: "government" | "funds" | "life" | "bank" | "company";
+  /** Só aparece nas partidas com a expansão ligada; com várias, basta uma delas */
+  expansion?: ExpansionKey | ExpansionKey[];
   /** Só aparece nas partidas com a regra de opções e futuros ligada */
   derivativesOnly?: boolean;
 }

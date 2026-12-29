@@ -151,7 +151,6 @@ from backend.core.dto.fund import (
     FundMergeProposalRequest,
     FundMonthlyReportDTO,
     FundOfferRequest,
-    FundOffersDTO,
     FundReturnsDTO,
     FundRiskTypeRequest,
     FundRoomItemDTO,
@@ -295,6 +294,8 @@ from backend.core.dto.treasury import (
 from backend.core.dto.venture import (
     FundBuybackDTO,
     FundIssuanceDTO,
+    VentureOffersDTO,
+    VentureOffersSummaryDTO,
 )
 from backend.core.entrepreneur import BOT_SELL_SHARE, negative_quarters
 from backend.core.enum import (
@@ -500,7 +501,6 @@ from backend.features.funds.fund_book import Fund, FundBook, selic_income_share
 from backend.features.funds.fund_details import FundDetailsBuilder, closed_summary
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.funds.fund_preview import FundPreviewBuilder
-from backend.features.funds.offers_panel import FundOffersBuilder
 from backend.features.government import presidency
 from backend.features.government.base_panel import build_base
 from backend.features.government.base_panel import (
@@ -673,6 +673,7 @@ from backend.features.simulation.life_history import (
 from backend.features.simulation.life_history import (
     build_history as build_life_history,
 )
+from backend.features.simulation.offers_feed import OffersFeed
 from backend.features.simulation.preview_feed import PreviewFeed, PreviewKind
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.simulation.simulation_loop import simulation_controller
@@ -706,6 +707,7 @@ from backend.features.variable_income.price_impact import PriceImpact
 from backend.features.ventures import views as venture_views
 from backend.features.ventures.investor_pool import InvestorPool
 from backend.features.ventures.market import VentureMarket
+from backend.features.ventures.offers_panel import VentureOffersBuilder, count_offers
 from backend.features.ventures.venture import Venture
 
 if TYPE_CHECKING:
@@ -874,6 +876,7 @@ class Simulation:
         self._fixed_income_feed = FixedIncomeFeed(self)
         self._companies_feed = CompaniesFeed(self)
         self._government_feed = GovernmentFeed(self)
+        self._offers_feed = OffersFeed(self)
         self._preview_feed = PreviewFeed(self)
         self._engine = SimulationEngine(
             self._current_date,
@@ -2302,10 +2305,25 @@ class Simulation:
         return room
 
     @synchronized
-    def get_fund_offers(self, player: PlayerDTO) -> FundOffersDTO:
+    def get_venture_offers(self, player: PlayerDTO) -> VentureOffersDTO:
         """As ofertas públicas como `player` as vê: a preferência dele, as abertas a todos e as encerradas."""
-        book = self._ensure_funds()
-        return FundOffersBuilder(book, self._engine.current_date).build(player)
+        return VentureOffersBuilder(
+            self._venture_markets(), self._engine.current_date
+        ).build(player)
+
+    @synchronized
+    def get_venture_offers_summary(self, player: PlayerDTO) -> VentureOffersSummaryDTO:
+        """O número de Ofertas públicas no menu de `player`."""
+        return VentureOffersSummaryDTO(
+            count=count_offers(
+                self._venture_markets(), player, self._engine.current_date
+            )
+        )
+
+    def _venture_markets(self) -> list[VentureMarket]:
+        """Os mercados das expansões ligadas que vendem cotas ou ações ao público."""
+        books = (self._funds, self._banks, self._companies)
+        return [book.market for book in books if book is not None]
 
     @synchronized
     def get_closed_funds(self) -> list[ClosedFundSummaryDTO]:
@@ -3936,19 +3954,20 @@ class Simulation:
     def _companies_changed(self) -> None:
         """O livro das empresas mudou: o painel e as prévias que o leem saem ao fechar a operação em curso."""
         self._companies_feed.mark()
+        self._offers_feed.mark()
         self._preview_feed.ventures_changed()
 
     def _banks_changed(self) -> None:
         """O livro dos bancos mudou: o painel e as prévias que o leem saem ao fechar a operação em curso."""
         self._banks_feed.mark()
+        self._offers_feed.mark()
         self._preview_feed.ventures_changed()
 
     def _notify_banks_update(self) -> None:
         """Marca que os bancos mudaram pela ação de um dono; a publicação sai como a das
         gestoras."""
         with self.lock:
-            self._banks_feed.mark()
-            self._preview_feed.ventures_changed()
+            self._banks_changed()
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
@@ -3966,6 +3985,7 @@ class Simulation:
         operação em curso e, sem operação em curso, na hora."""
         with self.lock:
             self._funds_feed.mark()
+            self._offers_feed.mark()
             self._preview_feed.ventures_changed()
             if self._sync_depth == 0:
                 self._publish_changed_screens()
@@ -4040,6 +4060,7 @@ class Simulation:
             # Depois dos bancos e das debêntures, que marcam a lista
             self._fixed_income_feed.flush()
             self._companies_feed.flush()
+            self._offers_feed.flush()
             self._cash_feed.flush()
             self._preview_feed.flush()
         finally:
@@ -5551,6 +5572,8 @@ class Simulation:
             self._fixed_income_feed.mark()
             if self._companies is not None:
                 self._companies_feed.mark()
+            if self._venture_markets():
+                self._offers_feed.mark()
             self._preview_feed.day_passed()
             self._cash_feed.day_passed()
             self._day_feed.publish(month_changed=month_changed)

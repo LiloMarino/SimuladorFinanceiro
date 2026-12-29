@@ -24,7 +24,7 @@ import { useSimulation } from "@/shared/hooks/useSimulation";
 import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { useMyStrategy } from "@/shared/hooks/queries/useMyStrategy";
 import { useAchievementTally } from "@/shared/hooks/queries/useAchievementTally";
-import { useFundOffers } from "@/shared/hooks/queries/useFundOffers";
+import { useVentureOffersSummary } from "@/shared/hooks/queries/useVentureOffersSummary";
 import { useGoalProgress } from "@/shared/hooks/queries/useGoalProgress";
 import { displayGoalPercent, ownStanding } from "@/shared/lib/goal";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
@@ -64,7 +64,13 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
   const tally = useAchievementTally();
   const { data: myStrategy } = useMyStrategy();
   const { data: pending } = usePending();
-  const { data: offers } = useFundOffers({ enabled: !!simulation?.simulation?.funds_enabled });
+  const { data: offers } = useVentureOffersSummary({
+    enabled: !!(
+      simulation?.simulation?.funds_enabled ||
+      simulation?.simulation?.bank_enabled ||
+      simulation?.simulation?.company_enabled
+    ),
+  });
 
   const guided = useGuidedSession();
   const debug = useDebugMode();
@@ -168,8 +174,8 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
                           )}
                         </SidebarMenuBadge>
                       )}
-                      {item.offersCount && offers && offers.open.length > 0 && (
-                        <SidebarMenuBadge>{offers.open.length}</SidebarMenuBadge>
+                      {item.offersCount && offers && offers.count > 0 && (
+                        <SidebarMenuBadge>{offers.count}</SidebarMenuBadge>
                       )}
                       {item.achievementTally && tally && (
                         <SidebarMenuBadge>
