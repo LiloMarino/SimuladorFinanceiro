@@ -38,10 +38,9 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (75 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (76 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -115,6 +114,7 @@
 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 | — | — | — | ✅ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | — | — | ✅ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | — | — | ✅ |
+| [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | — | — | ✅ |
 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 | — | — | — | ✅ |
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 | — | — | — | ✅ |
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | — | — | ✅ |
@@ -135,7 +135,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 43/44 concluídos
+> **Progresso:** 44/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -177,7 +177,7 @@
 | 36 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | — | ✅ Concluído |
 | 37 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | — | ✅ Concluído |
 | 38 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ✅ Concluído |
-| 39 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ⏳ Pendente |
+| 39 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ✅ Concluído |
 | 40 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ✅ Concluído |
 | 41 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ✅ Concluído |
 | 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ✅ Concluído |
@@ -217,7 +217,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 39º | 0 | Médio | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -234,7 +233,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -274,16 +272,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f538"></a>
-**F538 — Números de regra no texto vindos da regra.** Se uma regra mudar no backend, o texto da tela continua com o número velho, sem erro nenhum.
-
-- **Votos do impeachment:** 51, 68 e 101 escritos em oito telas do governo e em `government-metrics.ts`. `SEAT_TOTAL` e `IMPEACHMENT_VOTES` já existem no front, e os textos passam a usá-los.
-- **Prazo de 5 pregões** das ofertas e assembleias, em cerca de 15 textos de gestora, banco e empresa: vem de `offer_sessions`, que `shares.rules` já traz; as telas de gestora passam a receber o mesmo campo.
-- **Efeito do comício** (4× e 6×) em `campaign.ts`: vem do servidor, junto do painel da campanha.
-- **63 pregões** da nota, em três telas de estatísticas: vem de `min_score_days`.
-
-O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como conferir:** mudar cada número no backend de teste e ver o texto acompanhar.
 
 ---
 
@@ -384,6 +372,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F535** | Correção | Preço combinado da opção parado na escolha | N43 | — | M33 · 5.5 |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 |
 | **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 |
+| **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 |
 | **F539** | Manutenção | Peças comuns das boletas de ação, opção e futuro | N15 | — | M33 · 5.5 |
 | **F540** | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | N15 | — | M33 · 5.5 |
 | **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 |
@@ -949,6 +938,16 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 **Como medir:** perfil da partida com 4 jogadores fora da tela da Carteira, a 100×, comparando o tempo por pregão e as chamadas a `get_portfolio` antes e depois. A medida de hoje sai no começo do card.
 
 **Aceite:** nenhuma chamada a `get_portfolio` no pregão quando ninguém está com uma tela que mostra a carteira.
+
+<a id="f538"></a>
+**F538 — Números de regra no texto vindos da regra.** Se uma regra mudar no backend, o texto da tela continua com o número velho, sem erro nenhum.
+
+- **Votos do impeachment:** 51, 68 e 101 escritos em oito telas do governo e em `government-metrics.ts`. `SEAT_TOTAL` e `IMPEACHMENT_VOTES` já existem no front, e os textos passam a usá-los.
+- **Prazo de 5 pregões** das ofertas e assembleias, em cerca de 15 textos de gestora, banco e empresa: vem de `offer_sessions`, que `shares.rules` já traz; as telas de gestora passam a receber o mesmo campo.
+- **Efeito do comício** (4× e 6×) em `campaign.ts`: vem do servidor, junto do painel da campanha.
+- **63 pregões** da nota, em três telas de estatísticas: vem de `min_score_days`.
+
+O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como conferir:** mudar cada número no backend de teste e ver o texto acompanhar.
 
 <a id="f539"></a>
 **F539 — Peças comuns das boletas de ação, opção e futuro.** `order-ticket.tsx`, `option-ticket.tsx` e `future-ticket.tsx` repetem três peças: a cor do botão conforme a conta e o lado, os avisos da conferência ("Conferindo a ordem…", "Atualize a prévia antes de enviar.", "Não deu para conferir a ordem") e a leitura da conta ativa.
