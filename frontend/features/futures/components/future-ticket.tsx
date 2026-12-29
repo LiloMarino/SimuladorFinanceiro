@@ -1,10 +1,9 @@
 import { DisabledHint } from "@/shared/components/disabled-hint";
-import { ErrorState } from "@/shared/components/error-state";
 import { InfoHint } from "@/shared/components/info-hint";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { QuantityStepper } from "@/shared/components/quantity-stepper";
 import { TradeLockNotice } from "@/shared/components/trade-lock-notice";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { PreviewChecking, PreviewError, PreviewRefusal } from "@/shared/components/ticket-preview-state";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -12,9 +11,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { TicketAccountBand } from "@/shared/components/ticket-account-band";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { useSubmitFutureOrder } from "@/shared/hooks/mutations/useSubmitFutureOrder";
-import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
-import { useTradeLock } from "@/shared/hooks/useTradeLock";
-import { accountTone } from "@/shared/lib/active-account";
+import { useTicketAccount } from "@/shared/hooks/useTicketAccount";
 import { FUTURE_CONTRACT_TEXT, futureHolding, futurePriceText } from "@/shared/lib/derivative-text";
 import { ticketAccountHeading } from "@/shared/lib/ticket-account-heading";
 import { cn } from "@/shared/lib/utils";
@@ -34,14 +31,11 @@ type FutureTicketProps = {
 
 /** Boleta do contrato escolhido: o que entra e sai a cada 1%, a garantia e o caixa depois. */
 export function FutureTicket({ quote, action, quantity, onAction, onQuantity }: FutureTicketProps) {
-  const { fund } = useActiveAccount();
-  const tradeLock = useTradeLock();
+  const { fund, tone, tradeLock, locked, submitVariant } = useTicketAccount();
   const submit = useSubmitFutureOrder({ activeAccount: true });
   const order = { contract: quote.contract, expiry: quote.expiry, action, quantity };
   const preview = useFutureContractPreview(order);
   const text = FUTURE_CONTRACT_TEXT[quote.contract];
-  const tone = accountTone(fund);
-  const locked = tradeLock !== null;
   const selling = action === "sell";
   const canSend =
     !!preview.data && preview.data.refusal === null && !preview.isPlaceholderData && !preview.error && !locked;
@@ -92,34 +86,23 @@ export function FutureTicket({ quote, action, quantity, onAction, onQuantity }: 
             )}
 
             {preview.error ? (
-              <ErrorState
-                title="Não deu para conferir a ordem"
-                description="Atualize a prévia antes de enviar."
-                error={preview.error}
-                onRetry={() => void preview.refetch()}
-              />
+              <PreviewError error={preview.error} onRetry={() => void preview.refetch()} />
             ) : preview.data ? (
               <Summary quote={quote} preview={preview.data} />
             ) : (
               <Skeleton className="h-44" />
             )}
 
-            {preview.isPlaceholderData && (
-              <p role="status" className="text-sm text-muted-foreground">
-                Conferindo a ordem…
-              </p>
-            )}
+            {preview.isPlaceholderData && <PreviewChecking />}
             {preview.data?.refusal && !preview.isPlaceholderData && (
-              <Alert variant="warning">
-                <AlertDescription>{preview.data.refusal}</AlertDescription>
-              </Alert>
+              <PreviewRefusal>{preview.data.refusal}</PreviewRefusal>
             )}
 
             <DisabledHint reason={submit.isPending ? null : (preview.data?.refusal ?? null)} className="flex *:flex-1">
               <Button
                 type="button"
                 size="lg-wrap"
-                variant={tone === "personal" ? (selling ? "destructive" : "success") : tone}
+                variant={submitVariant(selling)}
                 disabled={!canSend || submit.isPending}
                 onClick={() => submit.mutate(order)}
               >

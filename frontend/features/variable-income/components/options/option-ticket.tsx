@@ -1,21 +1,19 @@
 import { useState } from "react";
 import { DisabledHint } from "@/shared/components/disabled-hint";
-import { ErrorState } from "@/shared/components/error-state";
 import type ApiError from "@/shared/lib/models/ApiError";
 import { InfoHint } from "@/shared/components/info-hint";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { QuantityStepper } from "@/shared/components/quantity-stepper";
 import { TradeLockNotice } from "@/shared/components/trade-lock-notice";
+import { PreviewChecking, PreviewError, PreviewRefusal } from "@/shared/components/ticket-preview-state";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
-import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
+import { useTicketAccount } from "@/shared/hooks/useTicketAccount";
 import { useSubmitOptionOrder } from "@/shared/hooks/mutations/useSubmitOptionOrder";
-import { useTradeLock } from "@/shared/hooks/useTradeLock";
-import { accountTone } from "@/shared/lib/active-account";
 import { optionName } from "@/shared/lib/derivative-text";
 import type { TopicId } from "@/shared/lib/tutorial-topic-ids";
 import { cn } from "@/shared/lib/utils";
@@ -72,13 +70,10 @@ export function OptionTicket({
   onRetry,
   onQuantity,
 }: OptionTicketProps) {
-  const { fund } = useActiveAccount();
-  const tradeLock = useTradeLock();
+  const { fund, tone, tradeLock, locked, submitVariant } = useTicketAccount();
   const submit = useSubmitOptionOrder({ activeAccount: true });
   const [confirming, setConfirming] = useState(false);
   const { order, chosen, quantity, lot, goal, kind } = choice;
-  const tone = accountTone(fund);
-  const locked = tradeLock !== null;
 
   if (!order || !chosen) return null;
 
@@ -141,23 +136,14 @@ export function OptionTicket({
             </div>
 
             {error ? (
-              <ErrorState
-                title="Não deu para conferir a ordem"
-                description="Atualize a prévia antes de enviar."
-                error={error}
-                onRetry={onRetry}
-              />
+              <PreviewError error={error} onRetry={onRetry} />
             ) : preview ? (
               <Summary ticker={ticker} goal={goal} preview={preview} />
             ) : (
               <Skeleton className="h-40" />
             )}
 
-            {checking && (
-              <p role="status" className="text-sm text-muted-foreground">
-                Conferindo a ordem…
-              </p>
-            )}
+            {checking && <PreviewChecking />}
 
             {/* Avisos */}
             {preview && isNakedCallSale(preview) && (
@@ -168,17 +154,13 @@ export function OptionTicket({
                 </AlertDescription>
               </Alert>
             )}
-            {preview?.refusal && !checking && (
-              <Alert variant="warning">
-                <AlertDescription>{preview.refusal}</AlertDescription>
-              </Alert>
-            )}
+            {preview?.refusal && !checking && <PreviewRefusal>{preview.refusal}</PreviewRefusal>}
 
             <DisabledHint reason={submit.isPending ? null : (preview?.refusal ?? null)} className="flex *:flex-1">
               <Button
                 type="button"
                 size="lg-wrap"
-                variant={tone === "personal" ? (selling ? "destructive" : "success") : tone}
+                variant={submitVariant(selling)}
                 disabled={!canSend || submit.isPending}
                 onClick={submitOrder}
               >

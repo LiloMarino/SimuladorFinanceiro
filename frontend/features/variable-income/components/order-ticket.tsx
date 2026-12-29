@@ -5,11 +5,10 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/shared/c
 import { Spinner } from "@/shared/components/ui/spinner";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 import { PersonalAccountNotice } from "@/shared/components/personal-account-notice";
-import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
-import { accountTone, isManagedFundAccount, isSovereignAccount } from "@/shared/lib/active-account";
-import { useTradeLock } from "@/shared/hooks/useTradeLock";
+import { useTicketAccount } from "@/shared/hooks/useTicketAccount";
+import { isManagedFundAccount, isSovereignAccount } from "@/shared/lib/active-account";
 import { TradeLockNotice } from "@/shared/components/trade-lock-notice";
-import { ErrorState } from "@/shared/components/error-state";
+import { PreviewChecking, PreviewError } from "@/shared/components/ticket-preview-state";
 import { cn } from "@/shared/lib/utils";
 import { isLeverageable } from "@/shared/lib/asset-class";
 import { displayMoney } from "@/shared/lib/utils/display";
@@ -82,7 +81,7 @@ export function OrderTicket({
   compact = false,
 }: OrderTicketProps) {
   // A carteira pessoal e a gestora vendem a descoberto e compram com margem; o Fundo Soberano opera só à vista
-  const { fund } = useActiveAccount();
+  const { fund, tone, tradeLock, locked, submitVariant } = useTicketAccount();
   const canLeverage = !isSovereignAccount(fund) && isLeverageable(assetClass);
   // A posição (já em cache na tela do ativo) dá o preço médio, base do alvo e da proteção em %
   const { data: position } = usePortfolioPosition(ticker);
@@ -123,12 +122,8 @@ export function OrderTicket({
   const previewFailed = !!error || refused !== null;
 
   const submit = useSubmitOrder(ticker);
-  // Com o automático ligado a boleta fica só para leitura
-  const tradeLock = useTradeLock();
-  const locked = tradeLock !== null;
   // Com uma gestora ou o Fundo Soberano ativo a ordem sai do caixa dele
   const sovereign = isSovereignAccount(fund);
-  const tone = accountTone(fund);
   const cashLabel = sovereign ? "Caixa do fundo" : fund ? "Caixa da gestora" : "Caixa";
   // A cota de gestora se negocia na carteira pessoal e no Fundo Soberano, e não na conta de outra gestora
   const managedFundBuysQuota = quotaFund !== undefined && fund !== null && isManagedFundAccount(fund);
@@ -333,19 +328,8 @@ export function OrderTicket({
   // Resumo da ordem e o estado da prévia que o alimenta
   const summary = (
     <>
-      {previewFailed && (
-        <ErrorState
-          title="Não deu para conferir a ordem"
-          description={refused ?? "Atualize a prévia antes de enviar."}
-          error={error}
-          onRetry={() => void refetch()}
-        />
-      )}
-      {(isLoading || !ticket.requestMatches) && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Conferindo a ordem…
-        </p>
-      )}
+      {previewFailed && <PreviewError reason={refused} error={error} onRetry={() => void refetch()} />}
+      {(isLoading || !ticket.requestMatches) && <PreviewChecking />}
       {oco &&
       ticket.targetPrice !== null &&
       ticket.protectionPrice !== null &&
@@ -412,7 +396,7 @@ export function OrderTicket({
         data-guided-target="order-submit"
         form={orderFieldId("form", compact)}
         size={pane ? "default" : "lg-wrap"}
-        variant={tone === "personal" ? (selling ? "destructive" : "success") : tone}
+        variant={submitVariant(selling)}
         disabled={!canSubmit || submit.isPending}
       >
         {submit.isPending && <Spinner />}
