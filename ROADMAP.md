@@ -39,7 +39,6 @@
 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 | — | Alto | Bom | ⏳ |
-| [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | Médio | Bom | ⏳ |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 | — | — | — | 🔍 |
 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | M35 · 5.7 | — | — | — | 🔍 |
@@ -48,7 +47,7 @@
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (80 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (81 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -129,6 +128,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | — | — | ✅ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 | — | — | — | ✅ |
+| [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 | — | — | — | ✅ |
 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | M33 · 5.5 | — | — | — | ✅ |
 | [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | M33 · 5.5 | — | — | — | ✅ |
@@ -147,7 +147,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 48/50 concluídos
+> **Progresso:** 49/50 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -197,7 +197,7 @@
 | 44 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | — | ✅ Concluído |
 | 45 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | — | ✅ Concluído |
 | 46 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | — | ⏳ Pendente |
-| 47 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | — | ⏳ Pendente |
+| 47 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | — | ✅ Concluído |
 | 48 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | — | ✅ Concluído |
 | 49 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | — | ✅ Concluído |
 | 50 | [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | — | ✅ Concluído |
@@ -253,7 +253,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 · 46º | 0 | Alto | Bom | ⏳ |
-| [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 · 47º | 0 | Médio | Bom | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -276,7 +275,6 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F545** | Melhoria | Meus negócios na barra lateral e cards de fundar | N23, N15 | D31 | M33 · 5.5 | — | Alto | Médio | Alto | Bom |
-| **F546** | Melhoria | Preparação do lobby com gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 | — | Médio | Médio | Alto | Bom |
 
 <a id="f176"></a>
@@ -333,24 +331,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Desenho decidido em 29/12/2026:** três cards inteiros lado a lado, com as mesmas quatro perguntas alinhadas e o botão no pé; Negócios da sala com uma aba por tipo, cada uma com as colunas do tipo.
 
 **Aceite:** aceitar um convite de co-gestor, vencer uma assembleia, perder o comando e quebrar mudam as linhas do grupo na hora; em 1366×768 nada passa da borda com seis negócios.
-
-<a id="f546"></a>
-**F546 — Preparação do lobby com gestora, banco e empresa.** Serve N23 e N15; segue a D31.
-
-**Como é hoje.** A Minha preparação tem uma aba só para a gestora, e o perfil guarda o nome, a sigla e o tipo de risco dela. A gestora fundada no lobby nasce com taxa zero: a taxa nova só vale no mês seguinte, e subir a taxa com a gestora na bolsa pede assembleia. Banco e empresa não têm preparação nem ficam no perfil.
-
-**O que muda.**
-- **Uma aba "Meus negócios"** no lugar da aba Gestora, com os cards dos três tipos em cima e o formulário do escolhido embaixo. Cada tipo fica salvo no perfil por conta própria: trocar de card, ou de partida, traz de volta o que foi digitado.
-- **"Fundar no 1º dia"** é uma escolha de cada card, e dá para ligar mais de um.
-- **O que o perfil guarda:** na gestora, nome, sigla, tipo de risco e as duas taxas; no banco, nome, sigla e capital; na empresa, nome, sigla, setor e capital. O capital é uma parte do caixa inicial da sala, porque o caixa muda de sala para sala.
-- **O que a sala ajusta:** a taxa acima do teto da sala entra no teto, e o capital abaixo do mínimo entra no mínimo; o formulário mostra o valor que vai valer. A soma dos capitais acima do caixa inicial impede ligar o segundo, com a conta à vista.
-- **Aquisição hostil:** a carteira inteira entra na gestora no 1º dia, e banco e empresa ficam indisponíveis no lobby, com o motivo.
-- `RoomFundPreparation` vira a preparação dos três tipos, e `simulation_loader.py` funda cada um no 1º dia. A sigla repetida na sala é recusada entre os três.
-- Dentro da partida, o formulário de fundar abre com o que está no perfil.
-
-**Desenho decidido em 29/12/2026:** cards dos três tipos em cima, formulário do escolhido embaixo com a chave "Fundar no 1º dia", e no fim a barra "Seu caixa no 1º dia", que mostra quanto vai para cada negócio e quanto fica com o jogador.
-
-**Aceite:** salvar os três, sair e abrir outra sala traz os três preenchidos; a gestora fundada no lobby cobra a taxa escolhida desde o 1º mês; uma sala com teto menor funda no teto e avisa antes.
 
 <a id="f548"></a>
 **F548 — Impostos do presidente que chegam à empresa e ao banco do jogador.** Serve N34 e N41.
@@ -512,6 +492,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 |
 | **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
 | **F544** | Melhoria | Ofertas públicas de gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 |
+| **F546** | Melhoria | Preparação do lobby com gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 |
 | **F547** | Melhoria | Renda fixa numa lista só, com as debêntures | N15, N41 | — | M33 · 5.5 |
 | **F554** | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | N15, N23 | D31 | M33 · 5.5 |
 | **F555** | Manutenção | Comandos de nota e de calote no console do modo debug | N41 | — | M33 · 5.5 |
@@ -1145,6 +1126,24 @@ Vem primeiro o 1, o único que encerra a partida.
 - **Fora:** a debênture, que é dívida e mora na Renda fixa.
 
 **Aceite:** com as três expansões ligadas, a oferta de abertura e a emissão de cada tipo aparecem na página; só com Empresas ligada, a página existe e lista as empresas; a preferência de um acionista de banco conta no número da barra lateral.
+
+<a id="f546"></a>
+**F546 — Preparação do lobby com gestora, banco e empresa.** Serve N23 e N15; segue a D31.
+
+**Como é hoje.** A Minha preparação tem uma aba só para a gestora, e o perfil guarda o nome, a sigla e o tipo de risco dela. A gestora fundada no lobby nasce com taxa zero: a taxa nova só vale no mês seguinte, e subir a taxa com a gestora na bolsa pede assembleia. Banco e empresa não têm preparação nem ficam no perfil.
+
+**O que muda.**
+- **Uma aba "Meus negócios"** no lugar da aba Gestora, com os cards dos três tipos em cima e o formulário do escolhido embaixo. Cada tipo fica salvo no perfil por conta própria: trocar de card, ou de partida, traz de volta o que foi digitado.
+- **"Fundar no 1º dia"** é uma escolha de cada card, e dá para ligar mais de um.
+- **O que o perfil guarda:** na gestora, nome, sigla, tipo de risco e as duas taxas; no banco, nome, sigla e capital; na empresa, nome, sigla, setor e capital. O capital é uma parte do caixa inicial da sala, porque o caixa muda de sala para sala.
+- **O que a sala ajusta:** a taxa acima do teto da sala entra no teto, e o capital abaixo do mínimo entra no mínimo; o formulário mostra o valor que vai valer. A soma dos capitais acima do caixa inicial impede ligar o segundo, com a conta à vista.
+- **Aquisição hostil:** a carteira inteira entra na gestora no 1º dia, e banco e empresa ficam indisponíveis no lobby, com o motivo.
+- `RoomFundPreparation` vira a preparação dos três tipos, e `simulation_loader.py` funda cada um no 1º dia. A sigla repetida na sala é recusada entre os três.
+- Dentro da partida, o formulário de fundar abre com o que está no perfil.
+
+**Desenho decidido em 29/12/2026:** cards dos três tipos em cima, formulário do escolhido embaixo com a chave "Fundar no 1º dia", e no fim a barra "Seu caixa no 1º dia", que mostra quanto vai para cada negócio e quanto fica com o jogador.
+
+**Aceite:** salvar os três, sair e abrir outra sala traz os três preenchidos; a gestora fundada no lobby cobra a taxa escolhida desde o 1º mês; uma sala com teto menor funda no teto e avisa antes.
 
 <a id="f547"></a>
 **F547 — Renda fixa numa lista só, com as debêntures.** Serve N15 e N41.
