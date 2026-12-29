@@ -27,6 +27,7 @@ from backend.core.enum import (
     PlayerGrouping,
     Profession,
 )
+from backend.core.metrics import metrics
 from backend.core.migration import (
     copy_database,
     drop_databases,
@@ -503,6 +504,12 @@ def isolated_economy_histories(monkeypatch: pytest.MonkeyPatch) -> None:
 def isolated_player_colors(monkeypatch: pytest.MonkeyPatch) -> None:
     """Cada teste começa sem cores de partida em memória: o banco de teste reaproveita os ids."""
     monkeypatch.setattr(repository.player, "_colors", {})
+
+
+@pytest.fixture(autouse=True)
+def idle_metrics(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cada teste começa sem medir desempenho: montar o app com o modo debug do config.toml liga a coleta no processo inteiro."""
+    monkeypatch.setattr(metrics, "enabled", False)
 
 
 @pytest.fixture(autouse=True)
