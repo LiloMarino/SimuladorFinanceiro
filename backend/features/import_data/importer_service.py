@@ -137,6 +137,11 @@ CSV_COLUMNS = {
     "Mínima": "Low",
     "Vol.": "Volume",
 }
+CSV_HEADER = ("Data", *CSV_COLUMNS)
+CSV_HEADER_HINT = (
+    f"A primeira linha precisa ter as colunas {', '.join(CSV_HEADER)}, "
+    "separadas por vírgula. Nada foi importado."
+)
 VOLUME_SCALE = {"K": 1e3, "M": 1e6, "B": 1e9}
 
 
@@ -175,7 +180,28 @@ def _refuse_csv_line(readable: list[bool], lines: list[int], problem: str) -> No
 def from_csv(file: UploadFile) -> pd.DataFrame:
     """Lê o CSV do Investing.com. A linha que não dá para ler recusa o arquivo inteiro."""
     logger.debug("Lendo o arquivo CSV '%s'", file.filename)
-    df = pd.read_csv(file.file, dtype=str, skip_blank_lines=False).dropna(how="all")
+    try:
+        df = pd.read_csv(file.file, dtype=str, skip_blank_lines=False)
+    except UnicodeDecodeError as exc:
+        raise UnprocessableEntityError(
+            "Não deu para ler os acentos do CSV: salve o arquivo em UTF-8. Nada foi importado."
+        ) from exc
+    # O arquivo vazio e a linha solta com colunas a mais (EmptyDataError e ParserError são ValueError)
+    except ValueError as exc:
+        raise UnprocessableEntityError(
+            f"O arquivo não é um CSV no formato esperado. {CSV_HEADER_HINT}"
+        ) from exc
+    # Com colunas a mais em todas as linhas, o pandas faz das primeiras o índice
+    if not isinstance(df.index, pd.RangeIndex):
+        raise UnprocessableEntityError(
+            f"As linhas do CSV têm mais colunas do que o cabeçalho. {CSV_HEADER_HINT}"
+        )
+    df = df.dropna(how="all")
+    missing = [name for name in CSV_HEADER if name not in df.columns]
+    if missing:
+        raise UnprocessableEntityError(
+            f"Não achei no CSV: {', '.join(missing)}. {CSV_HEADER_HINT}"
+        )
     logger.debug(
         "CSV '%s': %s linhas, colunas %s", file.filename, len(df), list(df.columns)
     )

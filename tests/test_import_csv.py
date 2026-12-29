@@ -59,3 +59,23 @@ def test_a_line_that_cannot_be_read_refuses_the_file(line: str, problem: str):
 
     assert "Linha 4" in str(refused.value.detail)
     assert problem in str(refused.value.detail)
+
+
+@pytest.mark.parametrize(
+    ("content", "problem"),
+    [
+        (b"Date,Price,Open,High,Low,Vol.\n01/02/2024,10,10,10,10,1K\n", "Último"),
+        (f"{HEADER}\n{GOOD}".encode("latin-1"), "UTF-8"),
+        (f"{HEADER}\n{GOOD}".replace('","', '";"').encode(), "vírgula"),
+        (f"{HEADER}\n{GOOD},1,2".encode(), "vírgula"),
+        (b"", "vírgula"),
+    ],
+    ids=["colunas", "codificacao", "separador", "colunas_a_mais", "vazio"],
+)
+def test_a_file_out_of_the_format_is_refused_saying_what_it_needs(
+    content: bytes, problem: str
+):
+    with pytest.raises(UnprocessableEntityError) as refused:
+        from_csv(UploadFile(BytesIO(content), filename="ativo.csv"))
+
+    assert problem in str(refused.value.detail)
