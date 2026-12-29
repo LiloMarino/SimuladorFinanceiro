@@ -16,7 +16,7 @@ from backend.core.utils import required
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.simulation.simulation_loop import SimulationLoopController
-from backend.features.variable_income.entities.order import LimitOrder
+from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
 from backend.routes.auth import user_delete
 from tests.test_derivatives import STOCK
 from tests.test_fund_simulation import empty_match
@@ -161,3 +161,35 @@ def test_deleting_an_account_with_an_open_order_keeps_the_end_of_the_match(
     assert closed == ["end_match"]
     assert controller.last_reason == "completed"
     assert resume(sim).get_cash(ana.client_id) == before
+
+
+def test_a_leveraged_sale_covered_by_own_shares_has_no_loan_to_give_back():
+    sim, ana = empty_match()
+    sim.next_tick()
+    last = {s.ticker: s.close for s in sim.get_stocks()}[STOCK]
+    sim.create_order(
+        MarketOrder(
+            client_id=ana.client_id,
+            ticker=STOCK,
+            size=SIZE,
+            action=OrderAction.BUY,
+            placed_on=sim.get_current_date(),
+        )
+    )
+    sim.next_tick()
+    assert sim._engine.broker.get_positions(ana.client_id)[STOCK].size == SIZE
+
+    sim.create_order(
+        LimitOrder(
+            client_id=ana.client_id,
+            ticker=STOCK,
+            size=SIZE,
+            action=OrderAction.SELL,
+            price=round(float(last) * 0.9, 2),
+            placed_on=sim.get_current_date(),
+            leveraged=True,
+        )
+    )
+    sim.next_tick()
+
+    assert STOCK not in sim._engine.broker.get_positions(ana.client_id)

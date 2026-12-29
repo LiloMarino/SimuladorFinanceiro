@@ -1290,15 +1290,15 @@ class Broker:
                 # Devolve as ações reservadas e o complemento do que foi tomado emprestado
                 released = min(size, order.held_shares)
                 order.held_shares -= released
-                engine.add_cash(
-                    order.client_id,
-                    OPENING_SHARE
-                    * to_decimal(order.reserved_price)
-                    * (size - released),
-                    CashflowEventType.ORDER_RESERVE_REFUND,
-                    ticker=order.ticker,
-                    quantity=size - released,
-                )
+                borrowed = size - released
+                if borrowed > 0:
+                    engine.add_cash(
+                        order.client_id,
+                        OPENING_SHARE * to_decimal(order.reserved_price) * borrowed,
+                        CashflowEventType.ORDER_RESERVE_REFUND,
+                        ticker=order.ticker,
+                        quantity=borrowed,
+                    )
             else:
                 released = size
         self._settle_sale(
