@@ -41,7 +41,6 @@
 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 | — | Médio | Excelente | ⏳ |
 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 | — | Alto | Bom | ⏳ |
 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 | — | Médio | Bom | ⏳ |
-| [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | Médio | Bom | ⏳ |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 | — | — | — | 🔍 |
 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | M35 · 5.7 | — | — | — | 🔍 |
@@ -50,7 +49,7 @@
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (78 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (79 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -130,6 +129,7 @@
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | — | — | ✅ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | — | — | ✅ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
+| [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 | — | — | — | ✅ |
 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | M33 · 5.5 | — | — | — | ✅ |
 | [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | M33 · 5.5 | — | — | — | ✅ |
 
@@ -147,7 +147,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 46/50 concluídos
+> **Progresso:** 47/50 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -198,7 +198,7 @@
 | 45 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | — | ⏳ Pendente |
 | 46 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | — | ⏳ Pendente |
 | 47 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | — | ⏳ Pendente |
-| 48 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | — | ⏳ Pendente |
+| 48 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | — | ✅ Concluído |
 | 49 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | — | ✅ Concluído |
 | 50 | [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | — | ✅ Concluído |
 
@@ -255,7 +255,6 @@
 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 · 45º | 0 | Médio | Excelente | ⏳ |
 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 · 46º | 0 | Alto | Bom | ⏳ |
 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 · 47º | 0 | Médio | Bom | ⏳ |
-| [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 · 48º | 0 | Médio | Bom | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -280,7 +279,6 @@
 | **F544** | Melhoria | Ofertas públicas de gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 | — | Médio | Baixo | Alto | Excelente |
 | **F545** | Melhoria | Meus negócios na barra lateral e cards de fundar | N23, N15 | D31 | M33 · 5.5 | — | Alto | Médio | Alto | Bom |
 | **F546** | Melhoria | Preparação do lobby com gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
-| **F547** | Melhoria | Renda fixa numa lista só, com as debêntures | N15, N41 | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
 | **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 | — | Médio | Médio | Alto | Bom |
 
 <a id="f176"></a>
@@ -369,23 +367,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Desenho decidido em 29/12/2026:** cards dos três tipos em cima, formulário do escolhido embaixo com a chave "Fundar no 1º dia", e no fim a barra "Seu caixa no 1º dia", que mostra quanto vai para cada negócio e quanto fica com o jogador.
 
 **Aceite:** salvar os três, sair e abrir outra sala traz os três preenchidos; a gestora fundada no lobby cobra a taxa escolhida desde o 1º mês; uma sala com teto menor funda no teto e avisa antes.
-
-<a id="f547"></a>
-**F547 — Renda fixa numa lista só, com as debêntures.** Serve N15 e N41.
-
-**Como é hoje.** As debêntures ficam numa aba com uma tabela fora do padrão da dos bancos: sem ordenação e sem filtro, com a taxa equivalente dentro da coluna Taxa, com rolagem horizontal e com a linha que não abre nada (só o botão Investir, num diálogo). Quem quer comparar um CDB com uma debênture troca de aba. O selo "Incentivada" não diz o que é. E o filtro "Na carteira" procura só entre as ofertas do mês: o título que saiu do catálogo não aparece nele.
-
-**O que muda.**
-- **Uma tabela só,** com CDB, LCI, LCA e debênture nas mesmas colunas e a mesma ordenação. O servidor entrega a debênture no formato da oferta de renda fixa.
-- **Coluna de proteção:** "FGC" no título de banco e a nota de risco na debênture, que não tem FGC. O aviso de calote continua à vista quando há debênture na lista.
-- **Filtros numa coluna lateral,** como na Renda variável: busca, na carteira, tipo (com debênture), indexador, proteção, liquidez diária e isentos de IR.
-- **A linha inteira abre a página do título,** e uma seta no fim dela toma o lugar do botão Investir. A debênture ganha página própria, com a compra que hoje mora no diálogo.
-- **"Na carteira" lista o que o jogador tem,** inclusive o que saiu do catálogo, com o valor de hoje. As debêntures da carteira entram no mesmo filtro.
-- **"Incentivada" ganha dica ⓘ:** é a dívida de empresa de energia, saneamento ou transporte, que financia infraestrutura; quem compra não paga imposto de renda, e por isso ela paga uma taxa menor.
-
-**Desenho decidido em 29/12/2026:** coluna de filtros à esquerda e lista corrida ordenável, com a taxa equivalente em coluna própria; a página do título traz a ficha, o risco e o que o jogador tem, com a compra ao lado.
-
-**Aceite:** comprar um CDB, virar o mês e ligar "Na carteira" mostra o CDB; o mesmo com o título ainda no catálogo; em 1366×768 a tabela não tem rolagem horizontal; clicar em qualquer linha abre o título.
 
 <a id="f548"></a>
 **F548 — Impostos do presidente que chegam à empresa e ao banco do jogador.** Serve N34 e N41.
@@ -546,6 +527,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 |
 | **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 |
 | **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
+| **F547** | Melhoria | Renda fixa numa lista só, com as debêntures | N15, N41 | — | M33 · 5.5 |
 | **F554** | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | N15, N23 | D31 | M33 · 5.5 |
 | **F555** | Manutenção | Comandos de nota e de calote no console do modo debug | N41 | — | M33 · 5.5 |
 
@@ -1164,6 +1146,23 @@ O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como 
 Vem primeiro o 1, o único que encerra a partida.
 
 **Aceite:** um teste por ponto. No 1, o pregão termina, a ordem recusada sai do livro com o motivo e a seguinte executa. No 2, a venda recusada deixa caixa, posição e garantia como estavam. No 3, o par volta com a quantidade de antes menos a vendida. No 4, o aviso traz a quantidade e o motivo. No 5, a recusa não muda a posição.
+
+<a id="f547"></a>
+**F547 — Renda fixa numa lista só, com as debêntures.** Serve N15 e N41.
+
+**Como é hoje.** As debêntures ficam numa aba com uma tabela fora do padrão da dos bancos: sem ordenação e sem filtro, com a taxa equivalente dentro da coluna Taxa, com rolagem horizontal e com a linha que não abre nada (só o botão Investir, num diálogo). Quem quer comparar um CDB com uma debênture troca de aba. O selo "Incentivada" não diz o que é. E o filtro "Na carteira" procura só entre as ofertas do mês: o título que saiu do catálogo não aparece nele.
+
+**O que muda.**
+- **Uma tabela só,** com CDB, LCI, LCA e debênture nas mesmas colunas e a mesma ordenação. O servidor entrega a debênture no formato da oferta de renda fixa.
+- **Coluna de proteção:** "FGC" no título de banco e a nota de risco na debênture, que não tem FGC. O aviso de calote continua à vista quando há debênture na lista.
+- **Filtros numa coluna lateral,** como na Renda variável: busca, na carteira, tipo (com debênture), indexador, proteção, liquidez diária e isentos de IR.
+- **A linha inteira abre a página do título,** e uma seta no fim dela toma o lugar do botão Investir. A debênture ganha página própria, com a compra que hoje mora no diálogo.
+- **"Na carteira" lista o que o jogador tem,** inclusive o que saiu do catálogo, com o valor de hoje. As debêntures da carteira entram no mesmo filtro.
+- **"Incentivada" ganha dica ⓘ:** é a dívida de empresa de energia, saneamento ou transporte, que financia infraestrutura; quem compra não paga imposto de renda, e por isso ela paga uma taxa menor.
+
+**Desenho decidido em 29/12/2026:** coluna de filtros à esquerda e lista corrida ordenável, com a taxa equivalente em coluna própria; a página do título traz a ficha, o risco e o que o jogador tem, com a compra ao lado.
+
+**Aceite:** comprar um CDB, virar o mês e ligar "Na carteira" mostra o CDB; o mesmo com o título ainda no catálogo; em 1366×768 a tabela não tem rolagem horizontal; clicar em qualquer linha abre o título.
 
 <a id="f554"></a>
 **F554 — Página da empresa no molde do banco, e a nota de risco com um selo só.** Serve N15 e N23; segue a D31.
