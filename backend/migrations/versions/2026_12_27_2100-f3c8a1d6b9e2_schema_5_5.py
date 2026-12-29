@@ -1,8 +1,8 @@
 """schema da 5.5: as empresas dos jogadores, as debêntures e a nota de risco das empresas da bolsa
 
-Revision ID: e7b4d2f90a63
+Revision ID: f3c8a1d6b9e2
 Revises: f2b6d8a41c39
-Create Date: 2026-12-27 18:00:00.000000
+Create Date: 2026-12-27 21:00:00.000000
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "e7b4d2f90a63"
+revision: str = "f3c8a1d6b9e2"
 down_revision: str | Sequence[str] | None = "f2b6d8a41c39"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
@@ -522,6 +522,7 @@ def _create_tables() -> None:
         sa.Column("issued_on", sa.Date(), nullable=False),
         sa.Column("closed_on", sa.Date(), nullable=True),
         sa.Column("defaulted_on", sa.Date(), nullable=True),
+        sa.Column("investor_sales", postgresql.JSONB(), nullable=True),
         sa.CheckConstraint(
             "num_nonnulls(stock_id, company_id) = 1", name="debentures_issuer_check"
         ),
