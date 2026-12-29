@@ -391,3 +391,27 @@ def test_the_live_capital_is_the_one_the_replay_of_the_events_rebuilds(
 
     assert live[0][1].impeachment < 0
     assert [(p.id, c) for p, c in replayed] == [(p.id, c) for p, c in live]
+
+
+def test_each_minister_takes_its_part_of_the_points_of_the_month_from_the_president():
+    state = drafted(MARCH, party(1), party(2), party(3))
+    state.governed_months.append(GovernedMonth(JANUARY, 1, TAKES_OFFICE, 60, (2, 3)))
+
+    capital = ranked(state)
+
+    assert (capital[1].presidency, capital[1].ministries) == (42, 0)
+    assert (capital[2].ministries, capital[3].ministries) == (9, 9)
+    # Os pontos do mês mudam de mão, sem somar nem sumir
+    assert sum(c.total for c in capital.values()) == 60
+
+
+def test_an_impeachment_also_takes_half_of_what_the_ministry_paid():
+    state = drafted(APRIL, party(1), party(2))
+    state.governed_months.append(GovernedMonth(JANUARY, 1, TAKES_OFFICE, 60, (2,)))
+    state.impeachments.append(Impeachment(date(2022, 3, 15), 1, 1, 2, TAKES_OFFICE))
+
+    capital = ranked(state)
+
+    assert (capital[1].presidency, capital[1].impeachment) == (51, -26)
+    # O aliado perde metade do que o ministério do governo derrubado rendeu a ele
+    assert (capital[2].ministries, capital[2].impeachment) == (9, -5)

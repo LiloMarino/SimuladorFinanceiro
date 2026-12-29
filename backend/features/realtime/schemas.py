@@ -154,6 +154,7 @@ from backend.core.enum import (
     DiceBand,
     GovernmentNoticeKind,
     LeveragedSide,
+    Ministry,
     OrderAction,
     PauseReason,
     VentureKind,
@@ -958,6 +959,8 @@ class GovernmentUpdateEventDTO(BaseDTO):
     partner_abbr: str | None = None
     # Nos pedidos de impeachment: a sigla do partido que pediu; nula quando o piso abriu o pedido
     requested_by: str | None = None
+    # No ministério: a pasta do acordo, da demissão ou da entrega do cargo
+    ministry: Ministry | None = None
 
 
 class StrategyUpdateEventDTO(BaseDTO):

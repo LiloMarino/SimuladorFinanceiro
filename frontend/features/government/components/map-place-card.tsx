@@ -13,6 +13,7 @@ import {
   changeOf,
   classifyPlace,
   dayMonth,
+  duelOf,
   formatPercent,
   groupShare,
   momentSource,
@@ -64,6 +65,8 @@ export function MapPlaceCard({ map, place, trend }: MapPlaceCardProps) {
   const undecided =
     source === "poll" ? Number(map.poll?.places.find((item) => item.code === place.code)?.undecided ?? 0) : 0;
   const verdict = source ? classifyPlace(standings(map, place.code, source), margin) : null;
+  // A distância do selo sai na mesma escala dos percentuais das linhas
+  const duel = source ? duelOf(standings(map, place.code, source), source, margin) : null;
   const leaderAbbr = verdict?.kind === "leads" ? partyOf(map, verdict.leader)?.abbr : undefined;
 
   return (
@@ -78,12 +81,12 @@ export function MapPlaceCard({ map, place, trend }: MapPlaceCardProps) {
               {displayPercent(place.electorate_share, 1)} do eleitorado ·{" "}
               {(place.electorate / 1_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi
             </span>
-            {verdict && (
+            {verdict && duel && (
               <div className="pt-1">
                 {verdict.kind === "leads" ? (
                   <Badge variant="success">
                     {leaderAbbr} {source === "result" ? "venceu" : "à frente"} por{" "}
-                    {verdict.lead.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.
+                    {duel.gap.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.
                   </Badge>
                 ) : (
                   <Badge variant="warning">{verdict.of === 3 ? "Empate entre 3" : "Empate técnico"}</Badge>

@@ -19,6 +19,7 @@ function capitalParts(capital: PoliticalCapital) {
     `Presidência ${displayNumber(capital.presidency, 0)}`,
     `Promessas ${displayNumber(capital.promises, 0)}`,
   ];
+  if (capital.ministries !== 0) parts.splice(2, 0, `Ministério ${displayNumber(capital.ministries, 0)}`);
   if (capital.impeachment !== 0) parts.push(`Impeachment −${displayNumber(Math.abs(capital.impeachment), 0)}`);
   return parts.join(" · ");
 }

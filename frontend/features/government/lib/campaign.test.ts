@@ -82,6 +82,7 @@ const notice = (partial: Partial<GovernmentNotice>): GovernmentNotice => ({
   band: null,
   roll: null,
   received: null,
+  ministry: null,
   ...partial,
 });
 

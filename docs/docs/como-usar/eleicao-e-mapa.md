@@ -98,7 +98,7 @@ Com **Dividir por** em Região, o cartão da região mostra quantas das 101 cade
 
 ## O ranking
 
-A tela **Eleição** traz o ranking: o patrimônio de cada jogador e o capital político de cada partido, em pontos, com as parcelas (cadeiras, presidência, promessas e, quando houve, impeachment) logo abaixo do total. Quem não é de partido fica fora do ranking de partidos, e o patrimônio dos filiados não entra na conta do partido. Como os pontos são somados está em [O capital político](../como-funciona/governo-eleicao.md#o-capital-político).
+A tela **Eleição** traz o ranking: o patrimônio de cada jogador e o capital político de cada partido, em pontos, com as parcelas (cadeiras, presidência, promessas e, quando houve, ministério e impeachment) logo abaixo do total. Quem não é de partido fica fora do ranking de partidos, e o patrimônio dos filiados não entra na conta do partido. Como os pontos são somados está em [O capital político](../como-funciona/governo-eleicao.md#o-capital-político).
 
 ## Partidos do computador
 

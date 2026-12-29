@@ -222,6 +222,8 @@ class ApprovalMeasuredPayload(TypedDict):
     satisfaction: GroupAmounts
     low_streak: int
     month: str
+    # Os partidos com ministro no cargo no fechamento
+    ministers: NotRequired[list[int]]
 
 
 class ImpeachedPayload(TypedDict):
@@ -321,6 +323,7 @@ class DealProposedPayload(TypedDict):
     ratio: str
     proposer_id: int
     answer_by: str | None
+    ministry: NotRequired[str | None]
 
 
 class DealAnsweredPayload(TypedDict):
@@ -340,6 +343,12 @@ class DealBrokenPayload(TypedDict):
     deal_id: int
     by: str
     oriented_no: bool
+
+
+class MinisterLeftPayload(TypedDict):
+    """A demissão e a entrega do cargo, pelo acordo que levava a pasta."""
+
+    deal_id: int
 
 
 class SelicSetPayload(TypedDict):

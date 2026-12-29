@@ -203,7 +203,7 @@ function TaxRateRow({ row, exemption, isPresident, onPropose }: TaxRateRowProps)
               {exemption.promised && <PromisedBadge kind={exemption.kind} target={exemption.promised_target} />}
               <MeasureAction
                 pending={exemption.pending}
-                isPresident={isPresident}
+                canPropose={isPresident}
                 onPropose={() => onPropose(exemption.kind)}
               />
             </span>
@@ -223,7 +223,7 @@ function TaxRateRow({ row, exemption, isPresident, onPropose }: TaxRateRowProps)
         )}
       </TableCell>
       <TableCell numeric>
-        <MeasureAction pending={row.pending} isPresident={isPresident} onPropose={() => onPropose(kind)} />
+        <MeasureAction pending={row.pending} canPropose={isPresident} onPropose={() => onPropose(kind)} />
       </TableCell>
     </TableRow>
   );

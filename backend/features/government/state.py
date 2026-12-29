@@ -23,6 +23,7 @@ from backend.core.enum import (
     FederationStatus,
     MeasureKind,
     MeasureStatus,
+    Ministry,
     Region,
     StateCompanySize,
     StateControl,
@@ -78,6 +79,7 @@ from backend.features.government.event_payloads import (
     MeasureVotedPayload,
     MeasureWithdrawnPayload,
     MemberExpelledPayload,
+    MinisterLeftPayload,
     PartiesPreparedPayload,
     PartyAmounts,
     PartyFoundedPayload,
@@ -495,6 +497,8 @@ class GovernedMonth:
     party_id: int
     term_start: date
     approval: int
+    # Os partidos com ministro no cargo no fechamento
+    ministers: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -923,6 +927,10 @@ def apply(state: GovernmentState, event: GovernmentEventDTO) -> None:
             _apply_deal_withdrawn(state, p)
         case Event.DEAL_BROKEN:
             _apply_deal_broken(state, day, p)
+        case Event.MINISTER_DISMISSED:
+            _apply_minister_dismissed(state, day, p)
+        case Event.MINISTER_RESIGNED:
+            _apply_minister_resigned(state, p)
         case Event.PROMISES_SET:
             _apply_promises_set(state, p)
         case Event.PROMISES_WEIGHED:
@@ -1215,7 +1223,7 @@ def _apply_approval_measured(
     state.last_measured = date.fromisoformat(p["month"])
     _remember_month(state, satisfaction, day)
     _apply_demands(state, day, p["demand"], p["value"])
-    _record_governed_month(state, day, p["value"])
+    _record_governed_month(state, day, p["value"], tuple(p.get("ministers", ())))
 
 
 def _apply_bloc_guided(state: GovernmentState, p: BlocGuidedPayload) -> None:
@@ -1421,12 +1429,16 @@ def _reset_government(state: GovernmentState, day: date) -> None:
     _cut_deals(state, day)
 
 
-def _record_governed_month(state: GovernmentState, day: date, approval: int) -> None:
+def _record_governed_month(
+    state: GovernmentState, day: date, approval: int, ministers: tuple[int, ...]
+) -> None:
     """O fechamento do mês de um governo de partido de jogador entra no histórico do capital político."""
     term = state.term
     party = state.parties.get(term.party_id) if term and term.party_id else None
     if term is not None and party is not None and not party.is_computer:
-        state.governed_months.append(GovernedMonth(day, party.id, term.start, approval))
+        state.governed_months.append(
+            GovernedMonth(day, party.id, term.start, approval, ministers)
+        )
 
 
 def _apply_impeachment(state: GovernmentState, day: date, p: ImpeachedPayload) -> None:
@@ -1497,6 +1509,7 @@ def _apply_deal_proposed(
 ) -> None:
     deal_id = p["deal_id"]
     answer_by = p["answer_by"]
+    ministry = p.get("ministry")
     state.deals[deal_id] = Deal(
         id=deal_id,
         bloc_key=p["bloc_key"],
@@ -1507,6 +1520,7 @@ def _apply_deal_proposed(
         proposed=day,
         proposer_id=p["proposer_id"],
         answer_by=date.fromisoformat(answer_by) if answer_by else None,
+        ministry=Ministry(ministry) if ministry else None,
     )
     state.next_deal_id = _next_id(state.next_deal_id, deal_id)
 
@@ -1566,6 +1580,26 @@ def _apply_deal_broken(state: GovernmentState, day: date, p: DealBrokenPayload) 
         return
     for group, amount in deal_rules.break_rejection(mix).items():
         victim.rejection[group] = voters.add_rejection(victim.rejection[group], amount)
+
+
+def _apply_minister_dismissed(
+    state: GovernmentState, day: date, p: MinisterLeftPayload
+) -> None:
+    """A pasta volta ao presidente, e os grupos do aliado somam rejeição ao partido dele."""
+    deal = state.deals[p["deal_id"]]
+    deal.ministry = None
+    term = state.term
+    victim = state.parties.get(term.party_id) if term and term.party_id else None
+    if victim is None:
+        return
+    ally = state.house_on(day).bloc(deal.bloc_key)
+    mix = ally.mix if ally is not None else dict(voters.WEIGHTS)
+    for group, amount in deal_rules.dismissal_rejection(mix).items():
+        victim.rejection[group] = voters.add_rejection(victim.rejection[group], amount)
+
+
+def _apply_minister_resigned(state: GovernmentState, p: MinisterLeftPayload) -> None:
+    state.deals[p["deal_id"]].ministry = None
 
 
 def _dissolve_federations(state: GovernmentState, party_id: int) -> None:

@@ -186,12 +186,12 @@ def preview_deal(simulation: ActiveSimulation, player: CurrentPlayer, bloc_key: 
     "/deals",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Propor um acordo de apoio",
-    description="O presidente propõe à bancada entrar na base até a véspera da posse do novo Congresso: a emenda é 0,005% do PIB por ano por cadeira (o centrão, 1,5 vez; com a aprovação abaixo de 35, mais 50%) e a bancada orienta Sim em tudo o que o governo propuser. O partido de jogador tem 15 dias para responder; o do computador responde no pregão seguinte. Recusa com 403 para quem não preside e com 409 quando o partido já está na base, tem proposta esperando, recusou há menos de 30 dias ou o impeachment está em votação.",
+    description="O presidente propõe à bancada entrar na base até a véspera da posse do novo Congresso: a emenda é 0,005% do PIB por ano por cadeira (o centrão, 1,5 vez; com a aprovação abaixo de 35, mais 50%) e a bancada orienta Sim em tudo o que o governo propuser. O partido de jogador tem 15 dias para responder; o do computador responde no pregão seguinte. Com `ministry`, o partido de jogador leva também a pasta: o líder dele passa a propor as medidas dela e leva 15% dos pontos do mês da presidência; o governo entrega no máximo duas. Recusa com 403 para quem não preside, com 422 quando a pasta vai a partido do computador e com 409 quando o partido já está na base, tem proposta esperando, recusou há menos de 30 dias, a pasta já saiu, as duas vagas acabaram ou o impeachment está em votação.",
 )
 def propose_deal(
     simulation: ActiveSimulation, player: CurrentPlayer, payload: ProposeDealRequest
 ):
-    simulation.propose_deal(player, payload.bloc_key)
+    simulation.propose_deal(player, payload.bloc_key, payload.ministry)
 
 
 @government_router.put(
@@ -249,6 +249,26 @@ def withdraw_deal(simulation: ActiveSimulation, player: CurrentPlayer, deal_id: 
 )
 def break_deal(simulation: ActiveSimulation, player: CurrentPlayer, deal_id: int):
     simulation.break_deal(player, deal_id)
+
+
+@government_router.post(
+    "/deals/resign",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Entregar o ministério",
+    description="O líder do partido aliado entrega a pasta e segue na base: as medidas dela voltam ao presidente, sem rejeição para ninguém. Recusa com 403 para quem não lidera o partido e com 409 quando o partido não tem ministério.",
+)
+def resign_ministry(simulation: ActiveSimulation, player: CurrentPlayer):
+    simulation.resign_ministry(player)
+
+
+@government_router.post(
+    "/deals/{deal_id}/dismiss",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Demitir o ministro",
+    description="O presidente tira a pasta do aliado, que segue na base: os grupos do aliado somam rejeição ao partido do governo, metade da de um rompimento. Recusa com 403 para quem não preside e com 409 quando o acordo não tem ministro.",
+)
+def dismiss_minister(simulation: ActiveSimulation, player: CurrentPlayer, deal_id: int):
+    simulation.dismiss_minister(player, deal_id)
 
 
 @government_router.put(
@@ -549,7 +569,7 @@ def get_initial_account(player: CurrentPlayer, start: date):
     "/measures",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Propor uma medida",
-    description="Só o presidente propõe. A medida entra na fila do Congresso na hora, sem pausar a partida; no último dia útil do mês o Congresso vota a fila com chance igual à aprovação, e a aprovada vale 90 dias depois.",
+    description="O presidente propõe, e nas medidas de uma pasta entregue quem propõe é o ministro (403 para os demais). A medida entra na fila do Congresso na hora, sem pausar a partida; no último dia útil do mês o Congresso vota a fila com chance igual à aprovação, e a aprovada vale 90 dias depois.",
 )
 def propose_measure(
     simulation: ActiveSimulation, player: CurrentPlayer, payload: ProposeMeasureRequest
@@ -585,7 +605,7 @@ def set_selic(
     "/measures/{measure_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Retirar uma medida da fila",
-    description="Só o presidente retira, e só antes do voto do Congresso.",
+    description="Retira quem propõe aquela medida hoje (o presidente ou o ministro da pasta), e só antes do voto do Congresso.",
 )
 def withdraw_measure(
     simulation: ActiveSimulation, player: CurrentPlayer, measure_id: int
@@ -597,7 +617,7 @@ def withdraw_measure(
     "/measures/{measure_id}/repropose",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Propor de novo uma medida rejeitada",
-    description="A medida rejeitada deste governo volta à fila do Congresso para o próximo voto.",
+    description="A medida rejeitada deste governo volta à fila do Congresso para o próximo voto, por quem propõe aquela medida hoje (o presidente ou o ministro da pasta).",
 )
 def repropose_measure(
     simulation: ActiveSimulation, player: CurrentPlayer, measure_id: int

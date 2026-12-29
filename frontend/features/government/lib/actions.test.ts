@@ -11,6 +11,7 @@ const governmentPanel = (overrides: Partial<GovernmentPanel>): GovernmentPanel =
   ({
     today: "2016-09-01",
     is_president: true,
+    proposable: ["WELFARE_SPENDING"],
     congress: { impeachment_request: null },
     queue: [],
     promises: { last_vote: "2016-09-30", items: [promiseItem("Auxílio maior", "UNTOUCHED")] },

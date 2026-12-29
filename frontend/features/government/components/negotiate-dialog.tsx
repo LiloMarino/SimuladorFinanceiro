@@ -23,11 +23,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+import { Field, FieldContent, FieldLabel, FieldTitle } from "@/shared/components/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Kpi } from "@/shared/components/kpi";
 import { cn } from "@/shared/lib/utils";
 import { displayDayMonth, displayPercent } from "@/shared/lib/utils/display";
-import type { CongressBase, DealPreview } from "@/types";
+import { POLITICAL_CAPITAL } from "@/shared/lib/political-capital";
+import type { CongressBase, DealPreview, Ministry } from "@/types";
 import { useProposeDeal } from "../hooks/mutations/useProposeDeal";
 import { useDealPreview } from "../hooks/queries/useDealPreview";
 import {
@@ -41,6 +44,7 @@ import {
 } from "../lib/base";
 import { AMENDMENTS, CAMPAIGN_EQUIVALENT, SECTOR_BOOST } from "../lib/government-metrics";
 import { boostLabel, computerAmendmentSentence } from "../lib/sector-address";
+import { MINISTRY, ministryPointsLabel, ministryProposes, shareOfPoints } from "../lib/ministry";
 import { Hemicycle } from "./hemicycle";
 import { PartyMark } from "@/shared/components/party-mark";
 import { partyColor } from "@/shared/lib/party-colors";
@@ -56,14 +60,22 @@ type NegotiateDialogProps = {
 /** Negociar apoio: o presidente clica numa bancada do hemiciclo, vê o preço e o efeito, e propõe. */
 export function NegotiateDialog({ open, onOpenChange, base, initialKey = null }: NegotiateDialogProps) {
   const [selectedKey, setSelectedKey] = useState<number | null>(initialKey);
+  const [picked, setPicked] = useState<Ministry | null>(null);
   const { data: preview, isPlaceholderData, error, refetch } = useDealPreview(selectedKey);
   const propose = useProposeDeal();
   const selectable = base.blocs.filter((bloc) => !bloc.governing);
   // A proposta da bancada anterior fica à vista, esmaecida, até a nova chegar; só a da bancada clicada pode ser enviada
   const chosen = preview && preview.bloc_key === selectedKey ? preview : null;
 
+  // A pasta só vai na proposta a partido de jogador e enquanto ela segue livre
+  const ministry =
+    chosen && !chosen.is_computer
+      ? (base.ministries.find((entry) => entry.ministry === picked && entry.blocker === null)?.ministry ?? null)
+      : null;
+
   const send = () =>
-    selectedKey !== null && propose.mutate({ bloc_key: selectedKey }, { onSuccess: () => onOpenChange(false) });
+    selectedKey !== null &&
+    propose.mutate({ bloc_key: selectedKey, ministry }, { onSuccess: () => onOpenChange(false) });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -111,6 +123,9 @@ export function NegotiateDialog({ open, onOpenChange, base, initialKey = null }:
                 <span>anel: entra com a proposta</span>
                 <span>clara: fora da base</span>
               </div>
+              {preview && !preview.is_computer && preview.blocker === null && (
+                <MinistryChoice abbr={preview.abbr} base={base} value={ministry} onChange={setPicked} />
+              )}
             </div>
 
             {/* A proposta à bancada escolhida */}
@@ -262,6 +277,72 @@ function ProposalDetail({ preview, base }: { preview: DealPreview; base: Congres
         </Line>
       </ul>
     </>
+  );
+}
+
+const NO_MINISTRY = "NONE";
+
+type MinistryChoiceProps = {
+  abbr: string;
+  base: CongressBase;
+  value: Ministry | null;
+  onChange: (ministry: Ministry | null) => void;
+};
+
+/** A pasta que vai junto do acordo, com o que cada uma propõe, e o que ela muda para os dois partidos. */
+function MinistryChoice({ abbr, base, value, onChange }: MinistryChoiceProps) {
+  const options = [
+    { value: NO_MINISTRY, title: "Sem ministério", note: "o acordo leva só a emenda", blocker: null },
+    ...base.ministries.map((entry) => ({
+      value: entry.ministry,
+      title: MINISTRY[entry.ministry].name,
+      note: `propõe ${ministryProposes(entry.ministry)}`,
+      blocker: entry.blocker,
+    })),
+  ];
+
+  return (
+    <div className="grid gap-2 justify-self-stretch">
+      <span id="deal-ministry" className="text-[13px] font-semibold">
+        Ministério para o {abbr}
+      </span>
+      <RadioGroup
+        dense
+        className="sm:grid-cols-2"
+        aria-labelledby="deal-ministry"
+        value={value ?? NO_MINISTRY}
+        onValueChange={(next) => onChange(next === NO_MINISTRY ? null : (next as Ministry))}
+      >
+        {options.map((option) => (
+          <FieldLabel
+            key={option.value}
+            htmlFor={`deal-ministry-${option.value}`}
+            className={cn(option.value === NO_MINISTRY && "sm:col-span-2")}
+          >
+            <Field orientation="horizontal" data-disabled={option.blocker !== null || undefined}>
+              <RadioGroupItem
+                id={`deal-ministry-${option.value}`}
+                value={option.value}
+                disabled={option.blocker !== null}
+              />
+              <FieldContent className="min-w-0">
+                <FieldTitle className="flex-wrap">
+                  {option.title}
+                  <span className="text-xs font-normal text-muted-foreground">{option.note}</span>
+                </FieldTitle>
+                {option.blocker && <span className="text-xs font-medium text-warning">{option.blocker}</span>}
+              </FieldContent>
+            </Field>
+          </FieldLabel>
+        ))}
+      </RadioGroup>
+      <p className="text-xs leading-normal text-muted-foreground">
+        {value
+          ? `O líder do ${abbr} passa a propor ${ministryProposes(value)} no seu lugar, e o partido dele leva ${shareOfPoints(base.ministry_share)} dos pontos de capital político que a presidência soma no mês: ${ministryPointsLabel(base.ministry_points)} na aprovação de hoje.`
+          : "Sem ministério, só você propõe medidas e os pontos da presidência ficam todos com o seu partido."}
+        <MetricHint metric={POLITICAL_CAPITAL} />
+      </p>
+    </div>
   );
 }
 

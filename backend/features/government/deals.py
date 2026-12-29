@@ -10,7 +10,13 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
-from backend.core.enum import DealBreaker, DealStatus, VoterGroup, VoterValue
+from backend.core.enum import (
+    DealBreaker,
+    DealStatus,
+    Ministry,
+    VoterGroup,
+    VoterValue,
+)
 from backend.features.government import voters
 
 ZERO = Decimal(0)
@@ -38,6 +44,18 @@ SHARED_FLAGS = 2
 # que o acordo soma por mês nesses grupos
 BREAK_REJECTION = Decimal(8)
 MONTHLY_SUPPORT = Decimal(1)
+
+# O governo entrega no máximo duas pastas, e cada partido da base leva uma
+MAX_MINISTRIES = 2
+# A demissão do ministro soma a rejeição de meia quebra, nos mesmos grupos
+DISMISSAL_REJECTION = BREAK_REJECTION / 2
+# O nome de cada pasta, como aparece nos erros e no jornal
+MINISTRY_NAMES: dict[Ministry, str] = {
+    Ministry.INFRASTRUCTURE: "Ministério da Infraestrutura",
+    Ministry.SOCIAL_DEVELOPMENT: "Ministério do Desenvolvimento Social",
+    Ministry.MANAGEMENT: "Ministério da Gestão",
+    Ministry.PENSIONS: "Ministério da Previdência",
+}
 
 
 @dataclass
@@ -70,6 +88,9 @@ class Deal:
     # O dia de onde a alta do setor sobe em rampa; a renovação no mesmo endereço continua
     # a rampa do acordo que ela substitui
     ramp_start: date | None = None
+    # A pasta entregue ao partido junto do apoio; nula no acordo sem ministério e depois
+    # que o ministro sai
+    ministry: Ministry | None = None
 
     def covers(self, day: date) -> bool:
         """O acordo vigorou no dia, mesmo se acabou depois."""
@@ -138,6 +159,13 @@ def strongest_groups(
 def break_rejection(mix: Mapping[VoterGroup, Decimal]) -> dict[VoterGroup, Decimal]:
     """A rejeição que a quebra soma em cada grupo."""
     return {g: BREAK_REJECTION * w for g, w in group_weights(mix).items()}
+
+
+def dismissal_rejection(
+    mix: Mapping[VoterGroup, Decimal],
+) -> dict[VoterGroup, Decimal]:
+    """A rejeição que a demissão do ministro soma em cada grupo."""
+    return {g: DISMISSAL_REJECTION * w for g, w in group_weights(mix).items()}
 
 
 def month_support(mix: Mapping[VoterGroup, Decimal]) -> dict[VoterGroup, Decimal]:

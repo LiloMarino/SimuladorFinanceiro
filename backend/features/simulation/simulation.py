@@ -316,6 +316,7 @@ from backend.core.enum import (
     LifeEventKey,
     LockedAssetKind,
     MeasureKind,
+    Ministry,
     OrderAction,
     PauseReason,
     PendingType,
@@ -1693,8 +1694,12 @@ class Simulation:
         )
 
     @synchronized
-    def propose_deal(self, player: PlayerDTO, bloc_key: int) -> None:
-        self._ensure_government().propose_deal(player, self._current_date, bloc_key)
+    def propose_deal(
+        self, player: PlayerDTO, bloc_key: int, ministry: Ministry | None = None
+    ) -> None:
+        self._ensure_government().propose_deal(
+            player, self._current_date, bloc_key, ministry
+        )
 
     @synchronized
     def withdraw_deal(self, player: PlayerDTO, deal_id: int) -> None:
@@ -1725,6 +1730,14 @@ class Simulation:
     @synchronized
     def leave_base(self, player: PlayerDTO) -> None:
         self._ensure_government().leave_base(player, self._current_date)
+
+    @synchronized
+    def dismiss_minister(self, player: PlayerDTO, deal_id: int) -> None:
+        self._ensure_government().dismiss_minister(player, self._current_date, deal_id)
+
+    @synchronized
+    def resign_ministry(self, player: PlayerDTO) -> None:
+        self._ensure_government().resign_ministry(player, self._current_date)
 
     @synchronized
     def set_guidance_rule(

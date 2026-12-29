@@ -10,6 +10,7 @@ import { displayDayMonth, displayMoneyLarge, displayNumber } from "@/shared/lib/
 import type { GovernmentMeasure, GovernmentPanel } from "@/types";
 import { useToday } from "@/shared/hooks/useToday";
 import { shareLabel } from "../../lib/budget";
+import { ministerOf } from "../../lib/ministry";
 import { daysUntil, effectiveDate } from "../../lib/government";
 import { PASS_CHANCE } from "../../lib/government-metrics";
 import { VoteDialog } from "../vote-dialog";
@@ -50,7 +51,7 @@ export function QueueCard({ panel, onHistory }: QueueCardProps) {
                 <EmptyDescription>
                   {panel.is_president
                     ? "Proponha uma mudança de imposto ou de gasto: ela entra na fila e o Congresso vota no fechamento do mês."
-                    : "Quando o presidente propuser uma mudança de imposto ou de gasto, ela aparece aqui para a sala toda."}
+                    : "Quando o presidente ou um ministro propuser uma mudança de imposto ou de gasto, ela aparece aqui para a sala toda."}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -200,7 +201,8 @@ function Total({ panel }: { panel: GovernmentPanel }) {
 /** "Proposta por Bia em 02 mar · a casa vota em 31 mar · se passar, vale em 29 jun" */
 function voteContext(measure: GovernmentMeasure, panel: GovernmentPanel) {
   if (measure.status === "QUEUED") {
-    return `Proposta por ${measure.proposer} em ${displayDayMonth(measure.proposed)} · a casa vota em ${displayDayMonth(panel.next_vote)} · se passar, vale em ${displayDayMonth(effectiveDate(panel.next_vote, panel.vigence_days))}`;
+    const author = ministerOf(panel.ministers, measure.kind)?.nickname === measure.proposer ? "pelo ministro" : "por";
+    return `Proposta ${author} ${measure.proposer} em ${displayDayMonth(measure.proposed)} · a casa vota em ${displayDayMonth(panel.next_vote)} · se passar, vale em ${displayDayMonth(effectiveDate(panel.next_vote, panel.vigence_days))}`;
   }
   const voted = measure.vote_date ? `Votada em ${displayDayMonth(measure.vote_date)}` : "Votada";
   return measure.effective ? `${voted} · vale em ${displayDayMonth(measure.effective)}` : voted;

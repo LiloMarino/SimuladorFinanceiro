@@ -36,6 +36,7 @@ const NOTICE: GovernmentNotice = {
   band: null,
   roll: null,
   received: null,
+  ministry: null,
 };
 
 describe("dealAnsweredToast", () => {

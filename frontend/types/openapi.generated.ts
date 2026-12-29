@@ -2359,7 +2359,7 @@ export interface paths {
         put?: never;
         /**
          * Propor um acordo de apoio
-         * @description O presidente propõe à bancada entrar na base até a véspera da posse do novo Congresso: a emenda é 0,005% do PIB por ano por cadeira (o centrão, 1,5 vez; com a aprovação abaixo de 35, mais 50%) e a bancada orienta Sim em tudo o que o governo propuser. O partido de jogador tem 15 dias para responder; o do computador responde no pregão seguinte. Recusa com 403 para quem não preside e com 409 quando o partido já está na base, tem proposta esperando, recusou há menos de 30 dias ou o impeachment está em votação.
+         * @description O presidente propõe à bancada entrar na base até a véspera da posse do novo Congresso: a emenda é 0,005% do PIB por ano por cadeira (o centrão, 1,5 vez; com a aprovação abaixo de 35, mais 50%) e a bancada orienta Sim em tudo o que o governo propuser. O partido de jogador tem 15 dias para responder; o do computador responde no pregão seguinte. Com `ministry`, o partido de jogador leva também a pasta: o líder dele passa a propor as medidas dela e leva 15% dos pontos do mês da presidência; o governo entrega no máximo duas. Recusa com 403 para quem não preside, com 422 quando a pasta vai a partido do computador e com 409 quando o partido já está na base, tem proposta esperando, recusou há menos de 30 dias, a pasta já saiu, as duas vagas acabaram ou o impeachment está em votação.
          */
         post: operations["propose_deal_api_government_deals_post"];
         delete?: never;
@@ -2462,6 +2462,46 @@ export interface paths {
          * @description O presidente para de pagar a emenda: o acordo acaba na hora e os grupos do aliado somam rejeição ao partido do governo. Recusa com 403 para quem não preside e com 409 quando o acordo não está em vigor.
          */
         post: operations["break_deal_api_government_deals__deal_id__break_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/government/deals/resign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Entregar o ministério
+         * @description O líder do partido aliado entrega a pasta e segue na base: as medidas dela voltam ao presidente, sem rejeição para ninguém. Recusa com 403 para quem não lidera o partido e com 409 quando o partido não tem ministério.
+         */
+        post: operations["resign_ministry_api_government_deals_resign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/government/deals/{deal_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demitir o ministro
+         * @description O presidente tira a pasta do aliado, que segue na base: os grupos do aliado somam rejeição ao partido do governo, metade da de um rompimento. Recusa com 403 para quem não preside e com 409 quando o acordo não tem ministro.
+         */
+        post: operations["dismiss_minister_api_government_deals__deal_id__dismiss_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2931,7 +2971,7 @@ export interface paths {
         put?: never;
         /**
          * Propor uma medida
-         * @description Só o presidente propõe. A medida entra na fila do Congresso na hora, sem pausar a partida; no último dia útil do mês o Congresso vota a fila com chance igual à aprovação, e a aprovada vale 90 dias depois.
+         * @description O presidente propõe, e nas medidas de uma pasta entregue quem propõe é o ministro (403 para os demais). A medida entra na fila do Congresso na hora, sem pausar a partida; no último dia útil do mês o Congresso vota a fila com chance igual à aprovação, e a aprovada vale 90 dias depois.
          */
         post: operations["propose_measure_api_government_measures_post"];
         delete?: never;
@@ -2992,7 +3032,7 @@ export interface paths {
         post?: never;
         /**
          * Retirar uma medida da fila
-         * @description Só o presidente retira, e só antes do voto do Congresso.
+         * @description Retira quem propõe aquela medida hoje (o presidente ou o ministro da pasta), e só antes do voto do Congresso.
          */
         delete: operations["withdraw_measure_api_government_measures__measure_id__delete"];
         options?: never;
@@ -3011,7 +3051,7 @@ export interface paths {
         put?: never;
         /**
          * Propor de novo uma medida rejeitada
-         * @description A medida rejeitada deste governo volta à fila do Congresso para o próximo voto.
+         * @description A medida rejeitada deste governo volta à fila do Congresso para o próximo voto, por quem propõe aquela medida hoje (o presidente ou o ministro da pasta).
          */
         post: operations["repropose_measure_api_government_measures__measure_id__repropose_post"];
         delete?: never;
@@ -11058,6 +11098,12 @@ export interface components {
             deals: components["schemas"]["DealDTO"][];
             /** Blocs */
             blocs: components["schemas"]["BaseBlocDTO"][];
+            /** Ministries */
+            ministries: components["schemas"]["MinistryDTO"][];
+            /** Ministry Share */
+            ministry_share: string;
+            /** Ministry Points */
+            ministry_points: string;
             amendments: components["schemas"]["AmendmentSummaryDTO"];
             last_vote: components["schemas"]["BaseVoteDTO"] | null;
             /** Blocker */
@@ -11626,6 +11672,7 @@ export interface components {
             ally_groups: components["schemas"]["VoterGroup"][];
             /** Government Groups */
             government_groups: components["schemas"]["VoterGroup"][];
+            ministry: components["schemas"]["Ministry"] | null;
         };
         /**
          * DealPreviewDTO
@@ -15397,7 +15444,7 @@ export interface components {
          * @description O que o aviso em tempo real conta; o front escolhe o toast pelo tipo.
          * @enum {string}
          */
-        GovernmentNoticeKind: "UPDATED" | "POLL_PUBLISHED" | "CAMPAIGN_OPENED" | "TICKETS_CLOSING" | "ELECTION_EVE" | "PARTY_FOUNDED" | "EXPELLED" | "VICE_INVITED" | "VICE_ANSWERED" | "VICE_TAKEN" | "VICE_WITHDRAWN" | "DONATION" | "ELECTION_RESULT" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_WITHDRAWN" | "MEASURE_VOTED" | "MEASURE_IN_FORCE" | "IMPEACHMENT" | "IMPEACHMENT_WARNING" | "MONTH_CLOSED" | "CAMPAIGN_ACTION" | "PROMISES_SET" | "PROMISES_SETTLED" | "ENDORSEMENT" | "HOUSE_ELECTED" | "IMPEACHMENT_REQUESTED" | "IMPEACHMENT_VOTED" | "DEAL_PROPOSED" | "DEAL_ANSWERED" | "DEAL_BROKEN" | "DEAL_ENDED" | "DEAL_LEFT" | "FEDERATION_PROPOSED" | "FEDERATION_ANSWERED" | "FEDERATION_LEFT" | "FEDERATION_TAKEN";
+        GovernmentNoticeKind: "UPDATED" | "POLL_PUBLISHED" | "CAMPAIGN_OPENED" | "TICKETS_CLOSING" | "ELECTION_EVE" | "PARTY_FOUNDED" | "EXPELLED" | "VICE_INVITED" | "VICE_ANSWERED" | "VICE_TAKEN" | "VICE_WITHDRAWN" | "DONATION" | "ELECTION_RESULT" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_WITHDRAWN" | "MEASURE_VOTED" | "MEASURE_IN_FORCE" | "IMPEACHMENT" | "IMPEACHMENT_WARNING" | "MONTH_CLOSED" | "CAMPAIGN_ACTION" | "PROMISES_SET" | "PROMISES_SETTLED" | "ENDORSEMENT" | "HOUSE_ELECTED" | "IMPEACHMENT_REQUESTED" | "IMPEACHMENT_VOTED" | "DEAL_PROPOSED" | "DEAL_ANSWERED" | "DEAL_BROKEN" | "DEAL_ENDED" | "DEAL_LEFT" | "MINISTER_DISMISSED" | "MINISTER_RESIGNED" | "FEDERATION_PROPOSED" | "FEDERATION_ANSWERED" | "FEDERATION_LEFT" | "FEDERATION_TAKEN";
         /** GovernmentPanelDTO */
         GovernmentPanelDTO: {
             /**
@@ -15412,6 +15459,11 @@ export interface components {
             is_president: boolean;
             /** Term End */
             term_end: string | null;
+            /** Proposable */
+            proposable: components["schemas"]["MeasureKind"][];
+            my_ministry: components["schemas"]["Ministry"] | null;
+            /** Ministers */
+            ministers: components["schemas"]["MinisterDTO"][];
             /**
              * Next Election
              * Format: date
@@ -15539,6 +15591,7 @@ export interface components {
             partner_abbr: string | null;
             /** Requested By */
             requested_by: string | null;
+            ministry: components["schemas"]["Ministry"] | null;
         };
         /**
          * GraduateMechanicDTO
@@ -17775,6 +17828,42 @@ export interface components {
          */
         MilestoneKind: "PROMISE" | "CAMPAIGN" | "ALLIANCE";
         /**
+         * MinisterDTO
+         * @description O ministro e a carteira dele, pública enquanto está no cargo.
+         */
+        MinisterDTO: {
+            ministry: components["schemas"]["Ministry"];
+            /** Nickname */
+            nickname: string;
+            /** Total Networth */
+            total_networth: string;
+            /** Slices */
+            slices: components["schemas"]["FrozenSliceDTO"][];
+        };
+        /**
+         * Ministry
+         * @description A pasta que o governo entrega a um partido da base: o líder dele vira ministro e propõe as medidas dela.
+         * @enum {string}
+         */
+        Ministry: "INFRASTRUCTURE" | "SOCIAL_DEVELOPMENT" | "MANAGEMENT" | "PENSIONS";
+        /**
+         * MinistryDTO
+         * @description Uma pasta e quem a comanda.
+         */
+        MinistryDTO: {
+            ministry: components["schemas"]["Ministry"];
+            /** Minister */
+            minister: string | null;
+            /** Abbr */
+            abbr: string | null;
+            /** Color */
+            color: string | null;
+            /** Deal Id */
+            deal_id: number | null;
+            /** Blocker */
+            blocker: string | null;
+        };
+        /**
          * MonetaryDTO
          * @description A SELIC nas mãos do governo: a taxa de hoje, a próxima reunião do Copom e a credibilidade.
          */
@@ -19613,6 +19702,8 @@ export interface components {
             seats: number;
             /** Presidency */
             presidency: number;
+            /** Ministries */
+            ministries: number;
             /** Promises */
             promises: number;
             /** Impeachment */
@@ -20489,6 +20580,7 @@ export interface components {
         ProposeDealRequest: {
             /** Bloc Key */
             bloc_key: number;
+            ministry?: components["schemas"]["Ministry"] | null;
         };
         /** ProposeFederationRequest */
         ProposeFederationRequest: {
@@ -30795,6 +30887,80 @@ export interface operations {
         };
     };
     break_deal_api_government_deals__deal_id__break_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resign_ministry_api_government_deals_resign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    dismiss_minister_api_government_deals__deal_id__dismiss_post: {
         parameters: {
             query?: never;
             header?: never;

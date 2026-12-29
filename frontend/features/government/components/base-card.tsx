@@ -27,9 +27,11 @@ import {
   campaignEquivalentSentence,
 } from "../lib/base";
 import { AMENDMENTS, BASE_DEFECTION, BASE_SEATS, CAMPAIGN_EQUIVALENT } from "../lib/government-metrics";
+import { MINISTRY, ministryProposes } from "../lib/ministry";
 import { amendmentNote } from "../lib/sector-address";
 import { BreakDealDialog } from "./break-deal-dialog";
 import { Hemicycle } from "./hemicycle";
+import { MinistriesSection } from "./ministries-section";
 import { NegotiateDialog } from "./negotiate-dialog";
 import { PartyMark } from "@/shared/components/party-mark";
 import { ProposalNotice } from "./proposal-notice";
@@ -126,8 +128,10 @@ function BaseContent({ base }: { base: CongressBase }) {
               </AlertTitle>
               <AlertDescription>
                 Você recebe {monthlyLabel(base.my_deal.monthly)} por mês de emenda e orienta Sim nas medidas do governo.
-                {base.my_deal.sector && ` A emenda vai para ${amendmentNote(base.my_deal)}.`} O apoio do acordo é{" "}
-                {campaignEquivalentSentence(base.my_deal.campaign_equivalent)}.
+                {base.my_deal.sector && ` A emenda vai para ${amendmentNote(base.my_deal)}.`}
+                {base.my_deal.ministry &&
+                  ` Você comanda o ${MINISTRY[base.my_deal.ministry].title} e propõe ${ministryProposes(base.my_deal.ministry)}.`}{" "}
+                O apoio do acordo é {campaignEquivalentSentence(base.my_deal.campaign_equivalent)}.
                 <MetricHint metric={CAMPAIGN_EQUIVALENT} />
               </AlertDescription>
               <AlertAction>
@@ -399,6 +403,9 @@ function BaseContent({ base }: { base: CongressBase }) {
               )}
             </div>
           </div>
+
+          {/* Pastas entregues aos aliados */}
+          {base.president !== null && <MinistriesSection base={base} />}
         </div>
 
         {breaking && (

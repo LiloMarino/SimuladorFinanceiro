@@ -31,6 +31,7 @@ from backend.core.enum import (
     MeasureKind,
     MeasureStatus,
     MilestoneKind,
+    Ministry,
     NewsType,
     PauseReason,
     PlayerKind,
@@ -2717,3 +2718,86 @@ def test_the_economy_reads_the_state_rebuilt_after_a_failed_decision(
     book.force_selic(CAMPAIGN_OPEN, Decimal("0.1400"))
 
     assert not book.linked().layer.reacts(tomorrow)
+
+
+# Ministro do partido da base
+
+
+def minister_in_office(
+    book: GovernmentBook, engine, ministry: Ministry = Ministry.INFRASTRUCTURE
+):
+    """Bob entra na base com a pasta e passa a comandá-la."""
+    found(book, BOB, "BBB", BLUE, "8000", NICHE)
+    govern(book, engine)
+    bloc = required(book.state.house_on(TERM_START).of_party(party_of(book, BOB).id))
+    book.propose_deal(ALICE, TERM_START, bloc.key, ministry)
+    book.answer_deal(BOB, TERM_START, True)
+
+
+def propose_works_as(book: GovernmentBook, player: PlayerDTO) -> None:
+    book.propose(
+        player, TERM_START, MeasureKind.PUBLIC_WORKS, Decimal("0.012"), None, None
+    )
+
+
+def test_the_minister_proposes_in_the_ministry_and_the_president_is_left_out(
+    book: GovernmentBook, engine, market
+):
+    minister_in_office(book, engine)
+
+    with pytest.raises(ForbiddenError, match="só o ministro"):
+        propose_works_as(book, ALICE)
+    # Fora da pasta, o ministro segue sem poder de proposta
+    with pytest.raises(ForbiddenError, match="presidente"):
+        book.propose(
+            BOB,
+            TERM_START,
+            MeasureKind.STOCK_PROFIT_RATE,
+            Decimal("0.20"),
+            None,
+            None,
+        )
+    with pytest.raises(ForbiddenError, match="presidente"):
+        book.propose(
+            BOB, TERM_START, MeasureKind.SECTOR_EXEMPT, Decimal(1), "Bancos", None
+        )
+    with pytest.raises(ForbiddenError, match="presidente"):
+        book.propose(
+            BOB,
+            TERM_START,
+            MeasureKind.WELFARE_SPENDING,
+            Decimal("0.02"),
+            None,
+            None,
+        )
+    assert book.state.measures == {}
+
+    propose_works_as(book, BOB)
+
+    [queued] = book.state.measures.values()
+    assert queued.proposer_id == BOB.id
+
+
+def test_the_minister_does_not_set_the_selic(
+    engine, office, headlines, stored, notices, captured_events, market
+):
+    rules = settings().model_copy(update={"selic_control": SelicControl.GOVERNMENT})
+    book = new_book(engine, office, headlines, rules=rules)
+    minister_in_office(book, engine)
+
+    with pytest.raises(ForbiddenError, match="presidente"):
+        book.set_selic(BOB, TERM_START, None)
+
+
+def test_the_measure_of_the_minister_goes_through_congress(
+    book: GovernmentBook, engine, market, monkeypatch
+):
+    minister_in_office(book, engine)
+    propose_works_as(book, BOB)
+    congress_says(monkeypatch, True)
+
+    hold_vote_day(book)
+
+    [measure] = book.state.measures.values()
+    assert measure.status is MeasureStatus.APPROVED
+    assert measure.proposer_id == BOB.id

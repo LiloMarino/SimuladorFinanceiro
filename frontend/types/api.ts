@@ -420,6 +420,7 @@ export type BaseDeal = components["schemas"]["DealDTO"];
 export type BaseBloc = components["schemas"]["BaseBlocDTO"];
 export type DealPreview = components["schemas"]["DealPreviewDTO"];
 export type ProposeDealRequest = components["schemas"]["ProposeDealRequest"];
+export type Ministry = components["schemas"]["Ministry"];
 export type AnswerDealRequest = components["schemas"]["AnswerDealRequest"];
 export type Budget = components["schemas"]["BudgetDTO"];
 export type BudgetMonth = components["schemas"]["BudgetMonthDTO"];

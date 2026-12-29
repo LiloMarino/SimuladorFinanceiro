@@ -4,7 +4,14 @@ import { useAuth } from "@/shared/hooks/useAuth";
 import { useNotificationPreferences } from "@/shared/hooks/useNotificationPreferences";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import { campaignToast } from "../lib/campaign";
-import { dealAnsweredToast, dealBrokenToast, dealEndedToast, dealLeftToast } from "../lib/deal-toast";
+import {
+  dealAnsweredToast,
+  dealBrokenToast,
+  dealEndedToast,
+  dealLeftToast,
+  ministerDismissedToast,
+  ministerResignedToast,
+} from "../lib/deal-toast";
 import { federationAnsweredToast, federationLeftToast, federationProposedToast } from "../lib/federation-toast";
 import { IMPEACHMENT_VOTES } from "../lib/house";
 import { impeachmentToast, measureVotedToast, monthClosedToast } from "../lib/measure-toast";
@@ -135,6 +142,18 @@ export function GovernmentNotifications() {
         // Quem governa recebe o aviso da bancada que saiu por falta de pagamento da cobrança
         if (event.target === me) {
           const notice = dealLeftToast(event);
+          toast[notice.tone](notice.title, {
+            description: notice.description,
+            action: { label: "Ver", onClick: openBase },
+          });
+        }
+        break;
+      case "MINISTER_DISMISSED":
+      case "MINISTER_RESIGNED":
+        // Avisa o outro lado; quem demitiu ou entregou o cargo já viu o diálogo
+        if (event.target === me) {
+          const notice =
+            event.kind === "MINISTER_DISMISSED" ? ministerDismissedToast(event) : ministerResignedToast(event);
           toast[notice.tone](notice.title, {
             description: notice.description,
             action: { label: "Ver", onClick: openBase },

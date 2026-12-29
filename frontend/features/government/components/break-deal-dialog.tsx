@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Newspaper, TrendingUp, Users, Wallet, type LucideIcon } from "lucide-react";
+import { Briefcase, Newspaper, TrendingUp, Users, Wallet, type LucideIcon } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -16,6 +16,7 @@ import type { BaseDeal, CongressBase } from "@/types";
 import { useBreakDeal } from "../hooks/mutations/useBreakDeal";
 import { useLeaveBase } from "../hooks/mutations/useLeaveBase";
 import { daysLeftLabel, groupsLabel, monthlyLabel, yearShare } from "../lib/base";
+import { MINISTRY } from "../lib/ministry";
 
 type BreakDealDialogProps = {
   open: boolean;
@@ -39,6 +40,17 @@ export function BreakDealDialog({ open, onOpenChange, base, deal, side }: BreakD
   const done = { onSuccess: () => onOpenChange(false) };
 
   const newspaper: Line = { icon: Newspaper, bad: false, text: "O rompimento sai no jornal, para a sala inteira." };
+  const ministry: Line[] = deal.ministry
+    ? [
+        {
+          icon: Briefcase,
+          bad: !government,
+          text: government
+            ? `O ministro do ${deal.abbr} sai junto: o ${MINISTRY[deal.ministry].title} volta para você.`
+            : `Você deixa o ${MINISTRY[deal.ministry].title} junto.`,
+        },
+      ]
+    : [];
   const lines: Line[] = government
     ? [
         {
@@ -67,6 +79,7 @@ export function BreakDealDialog({ open, onOpenChange, base, deal, side }: BreakD
             </>
           ),
         },
+        ...ministry,
         newspaper,
       ]
     : [
@@ -86,6 +99,7 @@ export function BreakDealDialog({ open, onOpenChange, base, deal, side }: BreakD
           ),
         },
         { icon: Users, bad: false, text: `O ${deal.abbr} volta a orientar como quiser.` },
+        ...ministry,
         newspaper,
       ];
 

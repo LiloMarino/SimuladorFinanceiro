@@ -26,10 +26,6 @@ type FrozenPortfolioCardProps = { panel: GovernmentPanel };
 export function FrozenPortfolioCard({ panel }: FrozenPortfolioCardProps) {
   const portfolio = panel.portfolio;
   if (!portfolio) return null;
-  const colored = portfolio.slices.map((slice, index) => ({
-    ...slice,
-    color: SLICE_COLORS[index % SLICE_COLORS.length] ?? SLICE_COLORS[0],
-  }));
 
   return (
     <Card>
@@ -54,28 +50,7 @@ export function FrozenPortfolioCard({ panel }: FrozenPortfolioCardProps) {
             <Kpi label="Congelada até" value={displayShortDate(portfolio.frozen_until)} note="O fim do mandato." />
           </div>
 
-          <StackedBar
-            segments={colored.map((slice) => ({
-              key: slice.label,
-              fraction: Number(slice.share),
-              color: slice.color,
-            }))}
-          />
-
-          <ul className="grid">
-            {colored.map((slice) => (
-              <li key={slice.label} className="flex items-center gap-2.5 py-1.5 text-[13px]">
-                <span className={`size-2.5 shrink-0 rounded-[3px] ${slice.color}`} />
-                <span className="flex-1">
-                  {slice.label}
-                  {slice.tickers.length > 0 && (
-                    <span className="text-xs text-muted-foreground"> {slice.tickers.join(", ")}</span>
-                  )}
-                </span>
-                <span className="font-mono">{shareLabel(slice.share)}</span>
-              </li>
-            ))}
-          </ul>
+          <PortfolioSlices slices={portfolio.slices} />
 
           {portfolio.interests.map((interest) => (
             <Alert key={interest.measure_id} variant="warning">
@@ -108,5 +83,36 @@ export function FrozenPortfolioCard({ panel }: FrozenPortfolioCardProps) {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** A carteira em fatias: a barra e uma linha por classe ou setor, com as ações de cada um. */
+export function PortfolioSlices({ slices }: { slices: NonNullable<GovernmentPanel["portfolio"]>["slices"] }) {
+  const colored = slices.map((slice, index) => ({
+    ...slice,
+    color: SLICE_COLORS[index % SLICE_COLORS.length] ?? SLICE_COLORS[0],
+  }));
+
+  return (
+    <>
+      <StackedBar
+        segments={colored.map((slice) => ({ key: slice.label, fraction: Number(slice.share), color: slice.color }))}
+      />
+
+      <ul className="grid">
+        {colored.map((slice) => (
+          <li key={slice.label} className="flex items-center gap-2.5 py-1.5 text-[13px]">
+            <span className={`size-2.5 shrink-0 rounded-[3px] ${slice.color}`} />
+            <span className="flex-1">
+              {slice.label}
+              {slice.tickers.length > 0 && (
+                <span className="text-xs text-muted-foreground"> {slice.tickers.join(", ")}</span>
+              )}
+            </span>
+            <span className="font-mono">{shareLabel(slice.share)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

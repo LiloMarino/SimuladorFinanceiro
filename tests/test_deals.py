@@ -133,3 +133,15 @@ def test_amendments_add_up_the_deals_that_covered_the_reference_day():
 def test_a_deal_with_no_answer_deadline_is_the_computers():
     assert make_deal().is_computer
     assert not make_deal(answer_by=date(2022, 3, 16)).is_computer
+
+
+def test_dismissing_a_minister_rejects_half_of_what_a_break_does():
+    mix = {g: Decimal(0) for g in VoterGroup}
+    mix[VoterGroup.RETIREES] = Decimal("0.4")
+    mix[VoterGroup.PUBLIC_SERVANTS] = Decimal("0.2")
+
+    rejection = deals.dismissal_rejection(mix)
+
+    assert rejection[VoterGroup.RETIREES] == 4
+    assert rejection[VoterGroup.PUBLIC_SERVANTS] == 2
+    assert rejection[VoterGroup.INVESTORS] == 0

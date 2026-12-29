@@ -569,9 +569,14 @@ def house_seated(
 
 
 def measure_proposed(
-    president: str, title: str, stake: Decimal | None = None, *, seed: Seed
+    author: str,
+    title: str,
+    stake: Decimal | None = None,
+    by_minister: bool = False,
+    *,
+    seed: Seed,
 ) -> Headline:
-    """A proposta vai à fila; a obra com endereço num setor em que o presidente tem ações conta a fatia dele na carteira."""
+    """A proposta vai à fila; a obra com endereço num setor em que o presidente ou o ministro tem ações conta a fatia na carteira."""
     dek = _wording(
         (
             "A medida vai à fila do Congresso.",
@@ -582,14 +587,15 @@ def measure_proposed(
         "dek",
     )
     if stake:
-        dek += f" O presidente tem {percent(stake)} da carteira no setor."
+        holder = "ministro" if by_minister else "presidente"
+        dek += f" O {holder} tem {percent(stake)} da carteira no setor."
     return Headline(
         NewsType.MEASURE_PROPOSED,
         _wording(
             (
-                f"{president} propõe: {title}",
-                f"{president} manda ao Congresso: {title}",
-                f"Proposta de {president}: {title}",
+                f"{author} propõe: {title}",
+                f"{author} manda ao Congresso: {title}",
+                f"Proposta de {author}: {title}",
             ),
             seed,
         ),
@@ -957,12 +963,15 @@ def deal_made(
     majority: int,
     end: date,
     sector: str | None = None,
+    ministry: str | None = None,
     *,
     seed: Seed,
 ) -> Headline:
     """O acordo de apoio fechado: o aliado entra na base e a manchete diz em que pé a base fica e, se a emenda tem endereço, para que setor ela vai."""
     position = "na maioria" if base_seats >= majority else "abaixo da maioria"
     where = f" A emenda vai para {sector}." if sector else ""
+    if ministry:
+        where += f" O {ally_abbr} assume o {ministry}."
     until = f"{end.day:02d}/{end.month:02d}/{end.year}"
     return Headline(
         NewsType.PARTY_LIFE,
@@ -989,6 +998,50 @@ def deal_made(
             seed,
             "dek",
         ),
+        party_abbrs=(ally_abbr,),
+    )
+
+
+def minister_dismissed(
+    president: str,
+    ally_abbr: str,
+    ministry: str,
+    groups: list[VoterGroup],
+    *,
+    seed: Seed,
+) -> Headline:
+    """O presidente tira a pasta do aliado, que segue na base."""
+    pain = f" A demissão pesa para o governo {_among(groups[0])}." if groups else ""
+    return Headline(
+        NewsType.PARTY_RUPTURE,
+        _wording(
+            (
+                f"{president} demite o ministro do {ally_abbr}",
+                f"{ally_abbr} perde o {ministry}",
+                f"{president} retoma o {ministry}",
+            ),
+            seed,
+        ),
+        f"A pasta volta ao presidente e o {ally_abbr} segue na base.{pain}",
+        party_abbrs=(ally_abbr,),
+    )
+
+
+def minister_resigned(
+    minister: str, ally_abbr: str, ministry: str, *, seed: Seed
+) -> Headline:
+    """O ministro entrega o cargo, e o partido dele segue na base."""
+    return Headline(
+        NewsType.PARTY_LIFE,
+        _wording(
+            (
+                f"{minister} entrega o {ministry}",
+                f"{ally_abbr} deixa o {ministry}",
+                f"{minister} sai do {ministry}",
+            ),
+            seed,
+        ),
+        f"A pasta volta ao presidente e o {ally_abbr} segue na base.",
         party_abbrs=(ally_abbr,),
     )
 

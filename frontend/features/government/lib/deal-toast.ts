@@ -2,6 +2,7 @@ import type { GovernmentNotice } from "@/types";
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import { groupsLabel, monthlyLabel } from "./base";
 import type { MeasureToast } from "./measure-toast";
+import { MINISTRY, ministryProposes } from "./ministry";
 
 const seatsText = (count: number | null) => (count === null ? "" : `${count}`);
 
@@ -15,10 +16,13 @@ export function dealAnsweredToast(event: GovernmentNotice): MeasureToast {
   if (event.accepted) {
     const until = event.effective ? `, até ${displayDayMonth(event.effective)}` : "";
     const amount = event.amount ? ` Emenda de ${monthlyLabel(event.amount)} a partir de hoje.` : "";
+    const ministry = event.ministry
+      ? ` O ${MINISTRY[event.ministry].title} passa a ele: só o ministro propõe ${ministryProposes(event.ministry)}.`
+      : "";
     return {
       tone: "success",
       title: event.actor ? `${who} aceitou: o ${abbr} entra na base` : `${abbr} aceitou entrar na base`,
-      description: `Base de ${before} para ${after} cadeiras${until}.${amount}`,
+      description: `Base de ${before} para ${after} cadeiras${until}.${amount}${ministry}`,
     };
   }
   const retry = event.effective ? ` Nova proposta a partir de ${displayDayMonth(event.effective)}.` : "";
@@ -73,5 +77,28 @@ export function dealEndedToast(event: GovernmentNotice): MeasureToast {
     description: newCongress
       ? `${abbrs} saem da base sem quebra. Negocie com as bancadas novas.`
       : `O prazo venceu sem quebra: a base perde as cadeiras do ${abbrs}.`,
+  };
+}
+
+/** O aviso ao ministro demitido: a pasta sai e o partido segue na base. */
+export function ministerDismissedToast(event: GovernmentNotice): MeasureToast {
+  const abbr = event.party_abbr ?? "partido";
+  const groups = groupsLabel(event.groups_reproved ?? []);
+  return {
+    tone: "warning",
+    title: event.ministry ? `Você saiu do ${MINISTRY[event.ministry].title}` : "Você saiu do ministério",
+    description: `O presidente demitiu o ministro do ${abbr}. O partido segue na base com a emenda, e ${groups.toLowerCase()} somam rejeição ao governo.`,
+  };
+}
+
+/** O aviso ao presidente de que o ministro entregou o cargo: a pasta volta a ele, sem rejeição. */
+export function ministerResignedToast(event: GovernmentNotice): MeasureToast {
+  const abbr = event.party_abbr ?? "partido";
+  const title = event.ministry ? MINISTRY[event.ministry].title : "ministério";
+  const proposes = event.ministry ? ` Você volta a propor ${ministryProposes(event.ministry)}.` : "";
+  return {
+    tone: "info",
+    title: `${event.actor ?? `O ${abbr}`} entregou o ${title}`,
+    description: `O ${abbr} segue na base, sem rejeição para ninguém.${proposes}`,
   };
 }

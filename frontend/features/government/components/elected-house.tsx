@@ -160,7 +160,8 @@ function DhondtHint({ house }: { house: House }) {
               <>
                 A cadeira mais disputada foi no {contested.name}: a última que entrou lá custou {decimal(last, 2)}% dos
                 votos válidos da região, e a primeira que ficou de fora chegou a {decimal(next, 2)}%. A distância entre
-                as duas: {decimal(last - next, 2)} {last - next >= 2 ? "pontos" : "ponto"}.
+                as duas: {last - next < 0.01 ? "menos de 0,01" : decimal(last - next, 2)}{" "}
+                {last - next >= 2 ? "pontos" : "ponto"}.
               </>
             ) : (
               <>

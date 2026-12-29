@@ -1,6 +1,7 @@
 """A base do governo no Congresso para o painel: os aliados pagos com emenda, o hemiciclo e a prévia de uma proposta."""
 
 from datetime import date
+from decimal import Decimal
 
 from backend.core.dto.government import (
     AmendmentSummaryDTO,
@@ -9,13 +10,14 @@ from backend.core.dto.government import (
     CongressBaseDTO,
     DealDTO,
     DealPreviewDTO,
+    MinistryDTO,
 )
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import DealStatus
+from backend.core.enum import DealStatus, Ministry
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.utils import required
+from backend.features.government import capital, house, sector_boost, voters
 from backend.features.government import deals as deal_rules
-from backend.features.government import house, sector_boost, voters
 from backend.features.government.deals import Deal
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import Party
@@ -43,6 +45,7 @@ def build_base(
     ]
     proposal = book.incoming_deal(viewer)
     ratio = deal_rules.amendments(state.deals.values(), today)
+    approval = book.approval(today)
     return CongressBaseDTO(
         governing_abbr=(governing_party.abbr if governing_party is not None else None),
         governing_seats=governing.seats if governing else 0,
@@ -68,6 +71,11 @@ def build_base(
             _bloc(book, bloc, people, today)
             for bloc in sorted(current.seated, key=lambda b: (-b.seats, b.key))
         ],
+        ministries=[_ministry(book, m, people, today) for m in Ministry],
+        ministry_share=capital.MINISTRY_SHARE,
+        ministry_points=(
+            approval.value * capital.MINISTRY_SHARE if approval else Decimal(0)
+        ),
         amendments=AmendmentSummaryDTO(ratio=ratio, monthly=book.monthly(ratio, today)),
         last_vote=_last_vote(book, governing),
         blocker=(
@@ -218,6 +226,35 @@ def _deal(
         government_groups=deal_rules.strongest_groups(
             governing.mix if governing else {}
         ),
+        ministry=deal.ministry,
+    )
+
+
+def _ministry(
+    book: GovernmentBook,
+    ministry: Ministry,
+    people: dict[int, PlayerDTO],
+    today: date,
+) -> MinistryDTO:
+    deal = book.ministry_deal(ministry, today)
+    minister = book.minister(ministry, today)
+    if deal is None or minister is None:
+        return MinistryDTO(
+            ministry=ministry,
+            minister=None,
+            abbr=None,
+            color=None,
+            deal_id=None,
+            blocker=book.ministry_blocker(ministry, today),
+        )
+    bloc = book.state.house_on(today).bloc(deal.bloc_key)
+    return MinistryDTO(
+        ministry=ministry,
+        minister=minister.nickname,
+        abbr=deal.abbr,
+        color=bloc.color if bloc else None,
+        deal_id=deal.id,
+        blocker=book.ministry_blocker(ministry, today),
     )
 
 

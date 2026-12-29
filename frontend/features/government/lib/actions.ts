@@ -13,7 +13,8 @@ export function governmentPending(panel: GovernmentPanel): GovernmentPending {
   const count = unguidedCount(panel.congress, panel.queue);
   const idle = panel.is_president ? (panel.promises?.items.filter((item) => item.state === "UNTOUCHED") ?? []) : [];
   const lastVote = panel.promises?.last_vote ?? null;
-  const first = idle[0];
+  // O botão leva à promessa que quem vê propõe; a de uma pasta entregue é do ministro
+  const first = idle.find((item) => panel.proposable.includes(item.promise.kind)) ?? idle[0];
 
   return {
     unguided: count > 0 ? { count, date: unguidedDeadline(panel.queue) } : null,

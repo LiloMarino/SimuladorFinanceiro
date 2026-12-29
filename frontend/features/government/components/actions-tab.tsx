@@ -1,4 +1,5 @@
 import {
+  Briefcase,
   Building2,
   Coins,
   FilePlus2,
@@ -28,6 +29,7 @@ import type { ElectionPanel, GovernmentPanel, MeasureKind } from "@/types";
 import { useStateCompanies } from "../hooks/queries/useStateCompanies";
 import { governmentPending } from "../lib/actions";
 import { unguidedCount } from "../lib/house";
+import { MINISTRY, ministryProposes } from "../lib/ministry";
 import { commandChip, privatizeChip } from "../lib/state-companies";
 import { affiliationNote, collectionNote } from "../lib/election";
 import { ActionGroup, DecideNow } from "@/shared/components/action-card";
@@ -148,6 +150,11 @@ function ActionsContent({ panel, election, onPropose, onGo }: ActionsContentProp
               alsoIn="Mandato › Promessas da chapa"
               actionLabel="Propor a medida"
               primary
+              blockedReason={
+                panel.proposable.includes(pending.idlePromises.kind)
+                  ? undefined
+                  : "A medida é de uma pasta entregue: só o ministro propõe"
+              }
               onAction={() => onPropose(pending.idlePromises?.kind)}
             />
           )}
@@ -181,7 +188,11 @@ function ActionsContent({ panel, election, onPropose, onGo }: ActionsContentProp
             icon={Coins}
             title="Mudar um gasto"
             guidedTarget="measure-spending"
-            description="Auxílio, Obras, Custeio e Reajustes. Abre a Nova medida na aba de gastos."
+            description={
+              panel.ministers.length > 0
+                ? "Os gastos que seguem com você; os das pastas entregues são dos ministros."
+                : "Auxílio, Obras, Custeio e Reajustes. Abre a Nova medida na aba de gastos."
+            }
             alsoIn="Contas › Gasto público"
             actionLabel="Escolher"
             onAction={() => onPropose("WELFARE_SPENDING")}
@@ -220,6 +231,32 @@ function ActionsContent({ panel, election, onPropose, onGo }: ActionsContentProp
       {/* Estatais, só para o presidente */}
       {panel.is_president && <StateCompaniesActions panel={panel} onGo={onGo} />}
 
+      {/* Como ministro */}
+      {panel.my_ministry && (
+        <ActionGroup
+          title="Como ministro"
+          subtitle={`Você comanda o ${MINISTRY[panel.my_ministry].title} até sair da base ou do cargo`}
+        >
+          <ActionRow
+            icon={Briefcase}
+            title="Propor medida do ministério"
+            description={`Só você muda ${ministryProposes(panel.my_ministry)}. Vai a votação no Congresso, como qualquer medida do governo.`}
+            alsoIn="Contas › Gasto público"
+            actionLabel="Propor"
+            primary
+            onAction={() => onPropose(panel.my_ministry ? MINISTRY[panel.my_ministry].kinds[0] : undefined)}
+          />
+          <ActionRow
+            icon={Landmark}
+            title="Entregar o cargo"
+            description="O seu partido segue na base e ninguém soma rejeição."
+            alsoIn="Contas › Base no Congresso"
+            actionLabel="Ver"
+            onAction={() => onGo("accounts")}
+          />
+        </ActionGroup>
+      )}
+
       {/* Como filiado */}
       {!isLeader && (
         <ActionGroup
@@ -252,7 +289,7 @@ function ActionsContent({ panel, election, onPropose, onGo }: ActionsContentProp
         subtitle={
           !isLeader
             ? "Quem fundou o partido lidera a bancada"
-            : opposition
+            : opposition && panel.my_ministry === null
               ? `Você fundou o ${party.abbr} e lidera a bancada de oposição`
               : "Quem fundou o partido lidera a bancada: é você"
         }

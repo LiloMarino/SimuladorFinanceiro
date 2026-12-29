@@ -24,6 +24,7 @@ from backend.core.dto.government import (
     ImpeachmentHeirDTO,
     InterestDTO,
     MeasureDTO,
+    MinisterDTO,
     MonetaryDTO,
     PartyCandidateDTO,
     PresidencyDTO,
@@ -41,6 +42,7 @@ from backend.core.enum import (
     IndicatorSeries,
     MeasureKind,
     MeasureStatus,
+    Ministry,
     SelicControl,
     VoterGroup,
 )
@@ -147,6 +149,7 @@ def build_governance(
     is_president = president is not None and president.id == viewer.id
     current = book.approval(today)
     measures = sorted(state.measures.values(), key=lambda m: m.id)
+    proposable = [k for k in MeasureKind if book.can_propose(viewer, k, today)]
 
     # As medidas que a chapa que governa prometeu: ganham a marca de promessa
     promised_keys = {p.key for p in term.promises} if term is not None else set()
@@ -168,7 +171,7 @@ def build_governance(
             _nickname(people, measure.proposer_id) or book.proposer_name(measure),
             today,
             house_panel.vote_dto(book, viewer, today, measure),
-            is_president,
+            measure.kind in proposable,
             measures,
             promised_keys,
             result_change(measure),
@@ -198,6 +201,9 @@ def build_governance(
         computer_until_inauguration=term is None,
         is_president=is_president,
         term_end=end,
+        proposable=proposable,
+        my_ministry=book.ministry_of(viewer, today),
+        ministers=_ministers(engine, book, today),
         next_election=book.cycle().first_round,
         next_inauguration=book.cycle().inauguration,
         congress=house_panel.build_congress(book, viewer, today),
@@ -258,6 +264,26 @@ def build_governance(
         promises=build_term_promises(book, viewer, today),
         monetary=monetary_card(book, today),
     )
+
+
+def _ministers(
+    engine: SimulationEngine, book: GovernmentBook, today: date
+) -> list[MinisterDTO]:
+    ministers = []
+    for ministry in Ministry:
+        minister = book.minister(ministry, today)
+        if minister is None:
+            continue
+        portfolio = engine.get_portfolio(minister.client_id)
+        ministers.append(
+            MinisterDTO(
+                ministry=ministry,
+                nickname=minister.nickname,
+                total_networth=portfolio.total_networth,
+                slices=_slices(engine, portfolio),
+            )
+        )
+    return ministers
 
 
 def _last_impeachment(
@@ -413,7 +439,7 @@ def _measure(
     proposer: str | None,
     today: date,
     vote: VoteDTO | None,
-    is_president: bool,
+    can_propose: bool,
     measures: list[Measure],
     promised: set[tuple[MeasureKind, str | None, str | None]],
     budget_effect: Decimal,
@@ -449,9 +475,9 @@ def _measure(
             measure.status in (MeasureStatus.QUEUED, MeasureStatus.APPROVED)
             and (measure.kind, measure.sector, measure.segment) in promised
         ),
-        can_withdraw=is_president and queued,
+        can_withdraw=can_propose and queued,
         can_repropose=(
-            is_president
+            can_propose
             and measure.status is MeasureStatus.REJECTED
             and not _retried(measure, measures)
         ),
@@ -630,21 +656,16 @@ def _presidency(
     )
 
 
-def _portfolio(
-    engine: SimulationEngine,
-    president: PlayerDTO,
-    end: date,
-    pending: list[Measure],
-    today: date,
-) -> FrozenPortfolioDTO:
-    portfolio = engine.get_portfolio(president.client_id)
+def _share(portfolio: PortfolioDTO, value: Decimal) -> Decimal:
+    """A fatia do valor no patrimônio bruto (caixa, renda variável e renda fixa)."""
     total = (
         portfolio.cash + portfolio.variable_income_value + portfolio.fixed_income_value
     )
+    return value / total if total > 0 else Decimal(0)
 
-    def share(value: Decimal) -> Decimal:
-        return value / total if total > 0 else Decimal(0)
 
+def _slices(engine: SimulationEngine, portfolio: PortfolioDTO) -> list[FrozenSliceDTO]:
+    """A carteira em fatias: cada setor, cada título de renda fixa e o caixa, da maior para a menor."""
     held = {p.ticker for p in portfolio.variable_income}
     slices = []
     for sector in portfolio.sectors:
@@ -657,29 +678,45 @@ def _portfolio(
             FrozenSliceDTO(
                 label=sector.sector or "Sem setor",
                 tickers=tickers,
-                share=share(sector.value),
+                share=_share(portfolio, sector.value),
             )
         )
     slices += [
-        FrozenSliceDTO(label=pos.asset.name, tickers=[], share=share(pos.market_value))
+        FrozenSliceDTO(
+            label=pos.asset.name,
+            tickers=[],
+            share=_share(portfolio, pos.market_value),
+        )
         for pos in portfolio.fixed_income
     ]
     slices.append(
-        FrozenSliceDTO(label="Caixa", tickers=[], share=share(portfolio.cash))
+        FrozenSliceDTO(
+            label="Caixa", tickers=[], share=_share(portfolio, portfolio.cash)
+        )
     )
+    return sorted(slices, key=lambda s: s.share, reverse=True)
+
+
+def _portfolio(
+    engine: SimulationEngine,
+    president: PlayerDTO,
+    end: date,
+    pending: list[Measure],
+    today: date,
+) -> FrozenPortfolioDTO:
+    portfolio = engine.get_portfolio(president.client_id)
     return FrozenPortfolioDTO(
         nickname=president.nickname,
         total_networth=portfolio.total_networth,
         frozen_until=end,
-        slices=sorted(slices, key=lambda s: s.share, reverse=True),
-        interests=_interests(portfolio, pending, share, today),
+        slices=_slices(engine, portfolio),
+        interests=_interests(portfolio, pending, today),
     )
 
 
 def _interests(
     portfolio: PortfolioDTO,
     pending: list[Measure],
-    share: Callable[[Decimal], Decimal],
     today: date,
 ) -> list[InterestDTO]:
     """Os setores do presidente que têm medida na fila ou esperando a vigência."""
@@ -702,7 +739,7 @@ def _interests(
             interests.append(
                 InterestDTO(
                     sector=rules.target_name(measure),
-                    share=share(value),
+                    share=_share(portfolio, value),
                     measure_id=measure.id,
                     vote_date=(
                         congress.next_vote_date(today)

@@ -11,6 +11,7 @@ import { ActionsTab } from "../components/actions-tab";
 import { AccountsTab } from "../components/accounts-tab";
 import { ApprovalCard } from "../components/approval-card";
 import { FrozenPortfolioCard } from "../components/frozen-portfolio-card";
+import { MinisterPortfolios } from "../components/minister-portfolios";
 import { GovernmentHeader } from "../components/government-header";
 import { ImpeachmentAlert } from "../components/impeachment-alert";
 import { CongressTab } from "../components/congress-tab";
@@ -113,13 +114,14 @@ function GovernmentContent({ panel }: { panel: GovernmentPanel }) {
           />
         </TabsContent>
 
-        {/* Aprovação, promessas da chapa, pagamento do cargo e carteira do presidente */}
+        {/* Aprovação, promessas da chapa, pagamento do cargo e carteiras do presidente e dos ministros */}
         <TabsContent value="mandate">
           <div className="grid gap-5 pt-3">
             <ApprovalCard panel={panel} />
             {panel.promises && <TermPromisesCard promises={panel.promises} termEnd={panel.term_end} />}
             {panel.presidency && <PresidencyPayCard presidency={panel.presidency} />}
             <FrozenPortfolioCard panel={panel} />
+            <MinisterPortfolios ministers={panel.ministers} />
           </div>
         </TabsContent>
 
@@ -141,7 +143,7 @@ function GovernmentContent({ panel }: { panel: GovernmentPanel }) {
         </TabsContent>
       </Tabs>
 
-      {panel.is_president && (
+      {panel.proposable.length > 0 && (
         <NewMeasureDialog
           open={proposal !== null}
           onOpenChange={(open) => !open && setProposal(null)}

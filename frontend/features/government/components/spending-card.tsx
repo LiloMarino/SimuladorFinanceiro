@@ -11,6 +11,7 @@ import { shareLabel, signedShareLabel } from "../lib/budget";
 import { SPENDING_INFLATION_NOW, SPENDING_COST } from "../lib/government-metrics";
 import { isSpending, SPENDING_LABEL, type SpendingKind } from "@/shared/lib/spending-kinds";
 import { pointsOf } from "../lib/spending";
+import { ministerOf } from "../lib/ministry";
 import { MeasureAction } from "./measure-action";
 import { PromisedBadge } from "./promised-badge";
 
@@ -33,7 +34,7 @@ type SpendingCardProps = {
   onPropose: (kind?: MeasureKind) => void;
 };
 
-/** O gasto público em vigor: as medidas que o presidente muda, a parte fixa do gasto e o quanto cada uma pesa na inflação. */
+/** O gasto público em vigor: as medidas que o presidente ou o ministro muda, a parte fixa do gasto e o quanto cada uma pesa na inflação. */
 export function SpendingCard({ panel, onPropose }: SpendingCardProps) {
   const { spending } = panel;
 
@@ -74,7 +75,13 @@ export function SpendingCard({ panel, onPropose }: SpendingCardProps) {
             </TableHeader>
             <TableBody>
               {spending.rows.map((row) => (
-                <SpendingRowView key={row.kind} row={row} isPresident={panel.is_president} onPropose={onPropose} />
+                <SpendingRowView
+                  key={row.kind}
+                  row={row}
+                  canPropose={panel.proposable.includes(row.kind)}
+                  minister={ministerOf(panel.ministers, row.kind)?.nickname}
+                  onPropose={onPropose}
+                />
               ))}
 
               {/* Parte fixa do gasto */}
@@ -128,11 +135,13 @@ function HeadWithHint({ metric }: { metric: typeof SPENDING_COST }) {
 
 type SpendingRowViewProps = {
   row: SpendingRow;
-  isPresident: boolean;
+  canPropose: boolean;
+  /** O ministro que propõe esta medida, com a pasta dela entregue */
+  minister: string | undefined;
   onPropose: (kind?: MeasureKind) => void;
 };
 
-function SpendingRowView({ row, isPresident, onPropose }: SpendingRowViewProps) {
+function SpendingRowView({ row, canPropose, minister, onPropose }: SpendingRowViewProps) {
   const kind = row.kind;
   if (!isSpending(kind)) return null;
   const raise = kind === "SERVANT_RAISE" || kind === "RETIREE_RAISE";
@@ -152,6 +161,7 @@ function SpendingRowView({ row, isPresident, onPropose }: SpendingRowViewProps) 
             <span className="text-xs font-normal text-muted-foreground">
               {row.name ? `${SPENDING_LABEL[kind]} · ${SUBTITLE[kind]}` : SUBTITLE[kind]}
             </span>
+            {minister && <span className="text-xs font-normal text-info">Quem propõe é o ministro {minister}</span>}
           </span>
         </span>
       </TableCell>
@@ -177,7 +187,7 @@ function SpendingRowView({ row, isPresident, onPropose }: SpendingRowViewProps) 
         <InflationNow row={row} />
       </TableCell>
       <TableCell numeric>
-        <MeasureAction pending={row.pending} isPresident={isPresident} onPropose={() => onPropose(kind)} />
+        <MeasureAction pending={row.pending} canPropose={canPropose} onPropose={() => onPropose(kind)} />
       </TableCell>
     </TableRow>
   );

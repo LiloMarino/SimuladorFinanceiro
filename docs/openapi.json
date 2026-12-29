@@ -8036,7 +8036,7 @@
           "Governo e eleição"
         ],
         "summary": "Propor um acordo de apoio",
-        "description": "O presidente propõe à bancada entrar na base até a véspera da posse do novo Congresso: a emenda é 0,005% do PIB por ano por cadeira (o centrão, 1,5 vez; com a aprovação abaixo de 35, mais 50%) e a bancada orienta Sim em tudo o que o governo propuser. O partido de jogador tem 15 dias para responder; o do computador responde no pregão seguinte. Recusa com 403 para quem não preside e com 409 quando o partido já está na base, tem proposta esperando, recusou há menos de 30 dias ou o impeachment está em votação.",
+        "description": "O presidente propõe à bancada entrar na base até a véspera da posse do novo Congresso: a emenda é 0,005% do PIB por ano por cadeira (o centrão, 1,5 vez; com a aprovação abaixo de 35, mais 50%) e a bancada orienta Sim em tudo o que o governo propuser. O partido de jogador tem 15 dias para responder; o do computador responde no pregão seguinte. Com `ministry`, o partido de jogador leva também a pasta: o líder dele passa a propor as medidas dela e leva 15% dos pontos do mês da presidência; o governo entrega no máximo duas. Recusa com 403 para quem não preside, com 422 quando a pasta vai a partido do computador e com 409 quando o partido já está na base, tem proposta esperando, recusou há menos de 30 dias, a pasta já saiu, as duas vagas acabaram ou o impeachment está em votação.",
         "operationId": "propose_deal_api_government_deals_post",
         "requestBody": {
           "content": {
@@ -8290,6 +8290,97 @@
         "summary": "Romper o acordo de apoio",
         "description": "O presidente para de pagar a emenda: o acordo acaba na hora e os grupos do aliado somam rejeição ao partido do governo. Recusa com 403 para quem não preside e com 409 quando o acordo não está em vigor.",
         "operationId": "break_deal_api_government_deals__deal_id__break_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Deal Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/government/deals/resign": {
+      "post": {
+        "tags": [
+          "Governo e eleição"
+        ],
+        "summary": "Entregar o ministério",
+        "description": "O líder do partido aliado entrega a pasta e segue na base: as medidas dela voltam ao presidente, sem rejeição para ninguém. Recusa com 403 para quem não lidera o partido e com 409 quando o partido não tem ministério.",
+        "operationId": "resign_ministry_api_government_deals_resign_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/government/deals/{deal_id}/dismiss": {
+      "post": {
+        "tags": [
+          "Governo e eleição"
+        ],
+        "summary": "Demitir o ministro",
+        "description": "O presidente tira a pasta do aliado, que segue na base: os grupos do aliado somam rejeição ao partido do governo, metade da de um rompimento. Recusa com 403 para quem não preside e com 409 quando o acordo não tem ministro.",
+        "operationId": "dismiss_minister_api_government_deals__deal_id__dismiss_post",
         "security": [
           {
             "APIKeyCookie": []
@@ -9566,7 +9657,7 @@
           "Governo e eleição"
         ],
         "summary": "Propor uma medida",
-        "description": "Só o presidente propõe. A medida entra na fila do Congresso na hora, sem pausar a partida; no último dia útil do mês o Congresso vota a fila com chance igual à aprovação, e a aprovada vale 90 dias depois.",
+        "description": "O presidente propõe, e nas medidas de uma pasta entregue quem propõe é o ministro (403 para os demais). A medida entra na fila do Congresso na hora, sem pausar a partida; no último dia útil do mês o Congresso vota a fila com chance igual à aprovação, e a aprovada vale 90 dias depois.",
         "operationId": "propose_measure_api_government_measures_post",
         "requestBody": {
           "content": {
@@ -9723,7 +9814,7 @@
           "Governo e eleição"
         ],
         "summary": "Retirar uma medida da fila",
-        "description": "Só o presidente retira, e só antes do voto do Congresso.",
+        "description": "Retira quem propõe aquela medida hoje (o presidente ou o ministro da pasta), e só antes do voto do Congresso.",
         "operationId": "withdraw_measure_api_government_measures__measure_id__delete",
         "security": [
           {
@@ -9774,7 +9865,7 @@
           "Governo e eleição"
         ],
         "summary": "Propor de novo uma medida rejeitada",
-        "description": "A medida rejeitada deste governo volta à fila do Congresso para o próximo voto.",
+        "description": "A medida rejeitada deste governo volta à fila do Congresso para o próximo voto, por quem propõe aquela medida hoje (o presidente ou o ministro da pasta).",
         "operationId": "repropose_measure_api_government_measures__measure_id__repropose_post",
         "security": [
           {
@@ -34546,6 +34637,21 @@
             "type": "array",
             "title": "Blocs"
           },
+          "ministries": {
+            "items": {
+              "$ref": "#/components/schemas/MinistryDTO"
+            },
+            "type": "array",
+            "title": "Ministries"
+          },
+          "ministry_share": {
+            "type": "string",
+            "title": "Ministry Share"
+          },
+          "ministry_points": {
+            "type": "string",
+            "title": "Ministry Points"
+          },
           "amendments": {
             "$ref": "#/components/schemas/AmendmentSummaryDTO"
           },
@@ -34589,6 +34695,9 @@
           "my_proposal",
           "deals",
           "blocs",
+          "ministries",
+          "ministry_share",
+          "ministry_points",
           "amendments",
           "last_vote",
           "blocker",
@@ -36169,6 +36278,16 @@
             },
             "type": "array",
             "title": "Government Groups"
+          },
+          "ministry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ministry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -36202,7 +36321,8 @@
           "yes",
           "base_after",
           "ally_groups",
-          "government_groups"
+          "government_groups",
+          "ministry"
         ],
         "title": "DealDTO",
         "description": "Um acordo de apoio por emenda, da proposta ao fim."
@@ -47348,6 +47468,8 @@
           "DEAL_BROKEN",
           "DEAL_ENDED",
           "DEAL_LEFT",
+          "MINISTER_DISMISSED",
+          "MINISTER_RESIGNED",
           "FEDERATION_PROPOSED",
           "FEDERATION_ANSWERED",
           "FEDERATION_LEFT",
@@ -47392,6 +47514,30 @@
               }
             ],
             "title": "Term End"
+          },
+          "proposable": {
+            "items": {
+              "$ref": "#/components/schemas/MeasureKind"
+            },
+            "type": "array",
+            "title": "Proposable"
+          },
+          "my_ministry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ministry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ministers": {
+            "items": {
+              "$ref": "#/components/schemas/MinisterDTO"
+            },
+            "type": "array",
+            "title": "Ministers"
           },
           "next_election": {
             "type": "string",
@@ -47522,6 +47668,9 @@
           "computer_until_inauguration",
           "is_president",
           "term_end",
+          "proposable",
+          "my_ministry",
+          "ministers",
           "next_election",
           "next_inauguration",
           "congress",
@@ -47986,6 +48135,16 @@
               }
             ],
             "title": "Requested By"
+          },
+          "ministry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ministry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -48023,7 +48182,8 @@
           "broken_by_ally",
           "federation_name",
           "partner_abbr",
-          "requested_by"
+          "requested_by",
+          "ministry"
         ],
         "title": "GovernmentUpdateEventDTO",
         "description": "Um fato do governo ou da eleição: o aviso conta o que houve e carrega o dado que o toast e o diálogo mostram."
@@ -53986,6 +54146,123 @@
         "title": "MilestoneKind",
         "description": "O que um marco da linha do tempo junta: promessas, ações de campanha ou alianças."
       },
+      "MinisterDTO": {
+        "properties": {
+          "ministry": {
+            "$ref": "#/components/schemas/Ministry"
+          },
+          "nickname": {
+            "type": "string",
+            "title": "Nickname"
+          },
+          "total_networth": {
+            "type": "string",
+            "title": "Total Networth"
+          },
+          "slices": {
+            "items": {
+              "$ref": "#/components/schemas/FrozenSliceDTO"
+            },
+            "type": "array",
+            "title": "Slices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ministry",
+          "nickname",
+          "total_networth",
+          "slices"
+        ],
+        "title": "MinisterDTO",
+        "description": "O ministro e a carteira dele, pública enquanto está no cargo."
+      },
+      "Ministry": {
+        "type": "string",
+        "enum": [
+          "INFRASTRUCTURE",
+          "SOCIAL_DEVELOPMENT",
+          "MANAGEMENT",
+          "PENSIONS"
+        ],
+        "title": "Ministry",
+        "description": "A pasta que o governo entrega a um partido da base: o líder dele vira ministro e propõe as medidas dela."
+      },
+      "MinistryDTO": {
+        "properties": {
+          "ministry": {
+            "$ref": "#/components/schemas/Ministry"
+          },
+          "minister": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minister"
+          },
+          "abbr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abbr"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "deal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deal Id"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocker"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ministry",
+          "minister",
+          "abbr",
+          "color",
+          "deal_id",
+          "blocker"
+        ],
+        "title": "MinistryDTO",
+        "description": "Uma pasta e quem a comanda."
+      },
       "MonetaryDTO": {
         "properties": {
           "by_government": {
@@ -59534,6 +59811,10 @@
             "type": "integer",
             "title": "Presidency"
           },
+          "ministries": {
+            "type": "integer",
+            "title": "Ministries"
+          },
           "promises": {
             "type": "integer",
             "title": "Promises"
@@ -59549,6 +59830,7 @@
           "total",
           "seats",
           "presidency",
+          "ministries",
           "promises",
           "impeachment"
         ],
@@ -61999,6 +62281,16 @@
           "bloc_key": {
             "type": "integer",
             "title": "Bloc Key"
+          },
+          "ministry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ministry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,

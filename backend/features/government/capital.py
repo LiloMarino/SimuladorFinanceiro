@@ -8,12 +8,15 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from backend.core.dto.political_capital import PoliticalCapitalDTO
 from backend.features.government import congress
-from backend.features.government.state import GovernmentState, Party
+from backend.features.government.state import GovernedMonth, GovernmentState, Party
 
 # Pontos de cada promessa cumprida por inteiro no balanço do mandato
 PROMISE_POINTS = 100
 # A fração da pontuação da presidência que o impeachment tira daquele mandato
 IMPEACHMENT_LOSS = Decimal("0.5")
+# A fração dos pontos do mês da presidência que cada ministério leva do partido do
+# presidente para o do ministro
+MINISTRY_SHARE = Decimal("0.15")
 
 
 def party_capital(state: GovernmentState) -> list[tuple[Party, PoliticalCapitalDTO]]:
@@ -30,15 +33,25 @@ def party_capital(state: GovernmentState) -> list[tuple[Party, PoliticalCapitalD
 
     ranked = []
     for party in parties:
-        presidency = sum(
-            m.approval for m in state.governed_months if m.party_id == party.id
+        presidency = _rounded(
+            sum(
+                (_presidency_of(m, party.id) for m in state.governed_months),
+                Decimal(0),
+            )
+        )
+        ministries = _rounded(
+            sum(
+                (_ministry_of(m, party.id) for m in state.governed_months),
+                Decimal(0),
+            )
         )
         promises = _promise_points(state, party)
         impeachment = -_impeachment_loss(state, party)
         capital = PoliticalCapitalDTO(
-            total=seats[party.id] + presidency + promises + impeachment,
+            total=seats[party.id] + presidency + ministries + promises + impeachment,
             seats=seats[party.id],
             presidency=presidency,
+            ministries=ministries,
             promises=promises,
             impeachment=impeachment,
         )
@@ -82,14 +95,31 @@ def _promise_points(state: GovernmentState, party: Party) -> int:
     return _rounded(done * PROMISE_POINTS)
 
 
+def _presidency_of(month: GovernedMonth, party_id: int) -> Decimal:
+    """O que o partido do presidente guarda do mês, já sem a parte de cada ministério."""
+    if month.party_id != party_id:
+        return Decimal(0)
+    return month.approval * (1 - MINISTRY_SHARE * len(month.ministers))
+
+
+def _ministry_of(month: GovernedMonth, party_id: int) -> Decimal:
+    """O que o ministro do partido levou do mês."""
+    if party_id not in month.ministers:
+        return Decimal(0)
+    return month.approval * MINISTRY_SHARE
+
+
 def _impeachment_loss(state: GovernmentState, party: Party) -> int:
-    """O que a presidência rendeu nos mandatos derrubados do partido, na fração `IMPEACHMENT_LOSS`."""
+    """O que o partido ganhou nos mandatos derrubados, na presidência ou no ministério, na fração `IMPEACHMENT_LOSS`."""
     earned = sum(
-        m.approval
-        for impeachment in state.impeachments
-        if impeachment.party_id == party.id
-        for m in state.governed_months
-        if m.party_id == party.id and m.term_start == impeachment.term_start
+        (
+            _presidency_of(m, party.id) + _ministry_of(m, party.id)
+            for impeachment in state.impeachments
+            for m in state.governed_months
+            if m.party_id == impeachment.party_id
+            and m.term_start == impeachment.term_start
+        ),
+        Decimal(0),
     )
     return _rounded(earned * IMPEACHMENT_LOSS)
 

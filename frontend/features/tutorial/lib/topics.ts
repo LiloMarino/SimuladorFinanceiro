@@ -2489,9 +2489,9 @@ const registry = {
     intro: "Prometer rende apoio já. Governar soma capital ao partido e legado ao presidente, pela mesma aprovação.",
     steps: [
       "Uma **promessa** rende apoio já entre quem a quer. Se o grupo já rejeita seu partido em 9, os 6 pontos viram **5,5**.",
-      "Cada mês de governo soma **capital**: cadeiras mais aprovação. Com **Vida e profissão**, acima de 40 de aprovação, soma também **legado**, em salários.",
+      "Cada mês de governo soma **capital**: cadeiras mais aprovação, da qual um aliado com **ministério** leva 15%. Com **Vida e profissão**, acima de 40 de aprovação, soma também **legado**, em salários.",
       "No fim do mandato a promessa é cobrada. **Cumprida** ou parada, ela muda a rejeição, e a rejeição não passa com o tempo.",
-      "Se o **impeachment** vier, o legado se perde inteiro e o partido fica sem metade dos pontos que a presidência rendeu.",
+      "Se o **impeachment** vier, o legado se perde inteiro e o partido fica sem metade dos pontos que a presidência e o ministério renderam.",
     ],
     verdict: {
       good: "prometer o que dá para cumprir e manter a aprovação acima de 40 até o fim.",

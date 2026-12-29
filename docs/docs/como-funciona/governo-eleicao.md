@@ -230,9 +230,10 @@ O capital político são **pontos que o partido acumula a cada mês fechado** (o
 | Origem | Pontos | Exemplo |
 | --- | --- | --- |
 | Cadeiras | 1 por cadeira na casa em exercício (a casa tem 101) | 28 cadeiras = 28 pontos no mês |
-| Presidência | A aprovação do governo no fechamento do mês (0 a 100), para o partido do presidente | Aprovação 62 = 62 pontos no mês |
+| Presidência | A aprovação do governo no fechamento do mês (0 a 100), para o partido do presidente, menos a parte de cada ministério | Aprovação 62 = 62 pontos no mês sem ministério |
+| Ministério | 15% da aprovação do mês, para o partido com um [ministério](./governo-congresso-e-impeachment.md#ministério) no fechamento | Aprovação 60 = 9 pontos para o ministro, e o presidente soma 51 |
 | Promessas | No balanço do fim do mandato, 100 pontos por promessa cumprida por inteiro, proporcional ao que foi cumprido | 2 inteiras e 1 pela metade = 250 pontos |
-| Impeachment | O partido perde metade do que a presidência rendeu naquele mandato | A presidência rendeu 620: perde 310 |
+| Impeachment | O partido perde metade do que a presidência ou o ministério rendeu a ele naquele mandato | A presidência rendeu 620: perde 310 |
 
 Ex.: um partido com 28 cadeiras governa 12 meses com aprovação média de 60. Nas cadeiras soma 28 × 12 = 336 e na presidência 60 × 12 = 720. Se no balanço cumpriu 2 promessas inteiras e 1 pela metade, ganha mais 250, e fecha o mandato com 336 + 720 + 250 = 1.306 pontos. Com impeachment, perderia 360 (metade de 720) e ficaria com 946.
 

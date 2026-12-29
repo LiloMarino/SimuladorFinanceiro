@@ -19,6 +19,7 @@ from backend.core.enum import (
     EffectPhase,
     MeasureKind,
     MeasureStatus,
+    Ministry,
     NewsType,
     VoterGroup,
 )
@@ -27,6 +28,7 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.utils import required
 from backend.features.economy.layer import months_to_days
 from backend.features.government import (
     approval as approval_rules,
@@ -47,9 +49,12 @@ from backend.features.government.state import Measure, replay
 from tests.fakes import SOVEREIGN_FUND, no_pay
 from tests.test_government_book import (
     ALICE,
+    BLUE,
+    BOB,
     CAMPAIGN_OPEN,
     FIRST_VOTE,
     GOOD_MARKET,
+    NICHE,
     RED,
     SEED,
     TERM_START,
@@ -64,6 +69,7 @@ from tests.test_government_book import (
     market,
     notices,
     office,
+    party_of,
     settings,
     stored,
 )
@@ -652,9 +658,9 @@ def test_a_rejected_spending_measure_is_barred_in_the_journal(
 # Obra com endereço
 
 
-def holds_energy(monkeypatch: pytest.MonkeyPatch, engine, value: str = "300") -> None:
-    """O presidente tem `value` em ações de Energia (Geração), com mil no total da carteira."""
-    portfolio = PortfolioDTO.model_construct(
+def energy_portfolio(value: str) -> PortfolioDTO:
+    """Uma carteira de mil, com `value` em ações de Energia (Geração)."""
+    return PortfolioDTO.model_construct(
         cash=Decimal(600),
         variable_income_value=Decimal(400),
         fixed_income_value=Decimal(0),
@@ -671,6 +677,11 @@ def holds_energy(monkeypatch: pytest.MonkeyPatch, engine, value: str = "300") ->
             )
         ],
     )
+
+
+def holds_energy(monkeypatch: pytest.MonkeyPatch, engine, value: str = "300") -> None:
+    """O presidente tem `value` em ações de Energia (Geração), com mil no total da carteira."""
+    portfolio = energy_portfolio(value)
     monkeypatch.setattr(engine, "get_portfolio", lambda _client_id: portfolio)
 
 
@@ -846,6 +857,40 @@ def test_the_favoritism_enters_every_group_target_while_the_directed_works_are_i
         [factor] = [f for f in current.factors if f.kind is FAVORITISM]
         assert factor.points == Decimal("-1.8")
         assert factor.measure_id == approved[0].id
+
+
+def test_the_favoritism_of_the_minister_follows_the_share_the_minister_holds(
+    book: GovernmentBook, engine, market, monkeypatch
+):
+    found(book, BOB, "BBB", BLUE, "8000", NICHE)
+    govern(book, engine)
+    bloc = required(book.state.house_on(TERM_START).of_party(party_of(book, BOB).id))
+    book.propose_deal(ALICE, TERM_START, bloc.key, Ministry.INFRASTRUCTURE)
+    book.answer_deal(BOB, TERM_START, True)
+    shares = {ALICE.client_id: "0", BOB.client_id: "500"}
+    monkeypatch.setattr(
+        engine, "get_portfolio", lambda client_id: energy_portfolio(shares[client_id])
+    )
+
+    book.propose(BOB, TERM_START, WORKS, Decimal("0.012"), "Energia", None)
+    effective = approve_first(book, monkeypatch)
+
+    def charged(day: date) -> list[Decimal]:
+        targets = required(book.approval(day)).targets
+        return [
+            f.points
+            for f in targets[VoterGroup.INVESTORS].factors
+            if f.kind is FAVORITISM
+        ]
+
+    assert charged(effective) == [Decimal(-3)]
+    # A conta relê a carteira: quem vende a ação paga menos no fechamento seguinte
+    shares[BOB.client_id] = "200"
+    assert charged(effective) == [Decimal("-1.2")]
+    # Sem a pasta, sobra a fatia do presidente, que não tem ação no setor
+    [deal] = book.state.deals.values()
+    book.dismiss_minister(ALICE, effective, deal.id)
+    assert charged(effective) == []
 
 
 def works_measure(

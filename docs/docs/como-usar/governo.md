@@ -20,16 +20,16 @@ A tela tem cinco abas. **Suas ações** reúne o que você pode fazer agora, cad
 
 | Aba | O que mostra |
 | --- | --- |
-| Mandato | A aprovação do governo (geral e por grupo de eleitores), as promessas da chapa, o que o presidente ganha e a carteira congelada dele |
-| Contas | Impostos e receita, gasto público, dívida, a base do governo e o cartão da Selic no Copom |
+| Mandato | A aprovação do governo (geral e por grupo de eleitores), as promessas da chapa, o que o presidente ganha e a carteira congelada dele, mais a carteira de cada ministro |
+| Contas | Impostos e receita, gasto público, dívida, a base do governo, os ministérios e o cartão da Selic no Copom |
 | Estatais | As empresas do governo e o Fundo Soberano |
 | Congresso | A fila de medidas e o placar de cada votação |
 
-A aba Suas ações organiza as ações pelo seu papel: **Como presidente** (Nova medida, Mudar um imposto, Mudar um gasto, Cumprir as promessas da chapa, Decidir a Selic no Copom, Negociar apoio no Congresso), **Como filiado** do seu partido, **Como líder** do seu partido (orientar uma votação, orientação padrão da bancada, pedir o impeachment, propor federação) e **Estatais** (fundar, comandar, privatizar e aportar no Fundo Soberano).
+A aba Suas ações organiza as ações pelo seu papel: **Como presidente** (Nova medida, Mudar um imposto, Mudar um gasto, Cumprir as promessas da chapa, Decidir a Selic no Copom, Negociar apoio no Congresso), **Como ministro** (propor as medidas da sua pasta), **Como filiado** do seu partido, **Como líder** do seu partido (orientar uma votação, orientação padrão da bancada, pedir o impeachment, propor federação) e **Estatais** (fundar, comandar, privatizar e aportar no Fundo Soberano).
 
 ## Propor uma medida
 
-O presidente propõe medidas pelo botão **Nova medida**, e a medida vai para a fila do Congresso. Há três tipos:
+O presidente propõe medidas pelo botão **Nova medida**, e a medida vai para a fila do Congresso. O [ministro](#os-ministérios) usa o mesmo botão para as medidas da pasta dele. Há três tipos:
 
 - Imposto geral: muda a alíquota de um dos impostos do jogo, como o do lucro de ações, o teto de isenção de ações, a tabela da renda fixa, um dos impostos que pagam o gasto do país (consumo, empresas, pessoas e folha) ou a CSLL dos bancos, o que o banco paga sobre o lucro além do IR das empresas. O IR das empresas e o imposto por setor também mudam o que a empresa e o banco dos jogadores pagam ([como](../como-funciona/governo-medidas-e-economia.md#o-imposto-da-empresa-e-do-banco-do-jogador)).
 - Por setor ou segmento: define uma alíquota própria para os ativos de um setor, numa régua que vai de 0% (isento) até a alíquota geral mais 20 pontos. A régua começa na alíquota de hoje do setor.
@@ -87,6 +87,30 @@ Sem orientação sua, a bancada vota pela **Orientação padrão da bancada**, u
 ## A base do governo e as emendas
 
 O presidente propõe um acordo a um partido com bancada pelo cartão da base, na aba Contas, e negocia o valor da emenda no diálogo. O cartão mostra em alertas quando só um partido sustenta o governo e quando um partido sozinho tem maioria. O partido de jogador responde ao acordo em 15 dias. Preço, apoio, emenda com endereço e o que acontece ao romper estão em [A base do governo e as emendas](../como-funciona/governo-congresso-e-impeachment.md#a-base-do-governo-e-as-emendas).
+
+### Os ministérios
+
+O acordo com um partido de jogador pode incluir um ministério. No diálogo do acordo, o presidente escolhe **Sem ministério** ou uma de 4 pastas, e o líder aliado aceita ou recusa o acordo inteiro. Aceito, o líder vira o ministro e passa a propor as medidas da pasta, com os mesmos limites de sempre e a votação do Congresso. Enquanto a pasta está com ele, o presidente fica sem propor essas medidas. Impostos, medidas por setor e a Selic seguem com o presidente.
+
+| Pasta | O que o ministro propõe |
+| --- | --- |
+| Infraestrutura | Obras, com o valor e o endereço de setor ou segmento |
+| Desenvolvimento Social | Auxílio e o nome do programa |
+| Gestão | Custeio e reajuste dos servidores |
+| Previdência | Reajuste das aposentadorias |
+
+Na vitória política, cada ministério leva 15% dos pontos que a presidência rende no mês: saem do partido do presidente e vão para o do ministro. Ex.: com aprovação 60 e dois ministérios, o presidente soma 42 pontos no mês e cada partido ministro soma 9. São os mesmos 60 pontos de um governo sem ministério, divididos. Em 48 meses com essa aprovação, o presidente fecha com 2.016 pontos em vez de 2.880, e cada ministro com 432, além das cadeiras.
+
+Os freios:
+
+- Cada partido leva no máximo uma pasta, e o governo entrega no máximo duas.
+- O presidente demite o ministro quando quiser, no cartão da base. A pasta volta a ele, o partido segue na base, e o partido do presidente soma 4 pontos de rejeição nos grupos de eleitores do aliado.
+- O ministro pode entregar o cargo e seguir na base, sem rejeição para ninguém.
+- O presidente não veta a medida do ministro: ele orienta a bancada contra ou demite.
+- A medida do ministro é do partido dele: a bancada dele vota Sim, e a do presidente vota pela orientação padrão enquanto o presidente não orienta.
+- A carteira do ministro continua livre para comprar e vender, e fica pública na aba Mandato. Se ele aponta uma obra para um setor em que tem ações, o governo perde aprovação: 6 pontos vezes a fatia do setor na carteira dele. Ex.: com 50% em Energia, uma obra em Energia tira 3 pontos, e a conta acompanha a fatia enquanto ele segura as ações.
+
+O ministério acaba junto com o acordo: no rompimento, no corte da emenda ou no fim do mandato.
 
 ## O impeachment
 

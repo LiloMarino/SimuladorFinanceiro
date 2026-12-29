@@ -9,6 +9,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from types import MappingProxyType
 
 from backend.core.dates import month_year, months_between
 from backend.core.enum import (
@@ -334,10 +335,16 @@ def measure_factors(
     return factors
 
 
-def favoritism_factor(measures: Iterable[Measure], today: date) -> Factor | None:
+def favoritism_factor(
+    measures: Iterable[Measure],
+    today: date,
+    minister_stakes: Mapping[int, Decimal] = MappingProxyType({}),
+) -> Factor | None:
     """
     O favorecimento pesa igual em todos os grupos enquanto a obra que vale, a última a
-    entrar em vigor, tem endereço e o presidente tem ações no setor dela.
+    entrar em vigor, tem endereço e o presidente ou o ministro que a propôs tem ações no
+    setor dela. Conta a maior fatia: a do presidente fica na medida, e a do ministro, por
+    medida em `minister_stakes`, é a da carteira dele hoje.
     """
     working = [
         m
@@ -349,19 +356,27 @@ def favoritism_factor(measures: Iterable[Measure], today: date) -> Factor | None
     if not working:
         return None
     current = max(working, key=lambda m: (required(m.effective), m.id))
-    if not current.value or not current.stake:
+    president = current.stake or ZERO
+    minister = minister_stakes.get(current.id, ZERO)
+    stake = max(president, minister)
+    if not current.value or not stake:
         return None
+    holder = "o ministro" if minister > president else "o presidente"
     return Factor(
         ApprovalFactorKind.FAVORITISM,
-        -sector_boost.favoritism_points(current.stake),
-        f"Favorecimento: obra em {rules.target_name(current)} e o presidente tem "
-        f"{rules.percent(current.stake)} da carteira no setor",
+        -sector_boost.favoritism_points(stake),
+        f"Favorecimento: obra em {rules.target_name(current)} e {holder} tem "
+        f"{rules.percent(stake)} da carteira no setor",
         current.id,
     )
 
 
 def group_target(
-    group: VoterGroup, market: Market, measures: Iterable[Measure], today: date
+    group: VoterGroup,
+    market: Market,
+    measures: Iterable[Measure],
+    today: date,
+    minister_stakes: Mapping[int, Decimal] = MappingProxyType({}),
 ) -> GroupTarget:
     """O alvo do grupo: o neutro mais o que cada resultado e cada medida vigente puxam, de 0 a 100."""
     factors = [
@@ -376,7 +391,7 @@ def group_target(
         unemployment_factor(group, market),
         premium_factor(group, market),
         *measure_factors(group, measures, today),
-        favoritism_factor(measures, today),
+        favoritism_factor(measures, today, minister_stakes),
     ]
     present = [f for f in factors if f is not None]
     total = sum((f.points for f in present), ZERO)
@@ -423,11 +438,15 @@ def assess(
     measures: Iterable[Measure],
     market: Market,
     today: date,
+    minister_stakes: Mapping[int, Decimal] = MappingProxyType({}),
 ) -> Approval:
     approved = term_measures(measures, term)
     return Approval(
         satisfaction=satisfaction,
-        targets={g: group_target(g, market, approved, today) for g in VoterGroup},
+        targets={
+            g: group_target(g, market, approved, today, minister_stakes)
+            for g in VoterGroup
+        },
         upcoming=[
             m
             for m in approved

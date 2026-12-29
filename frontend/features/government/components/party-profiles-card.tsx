@@ -287,7 +287,7 @@ function LastMove({ party }: { party: ElectionParty }) {
       <b className="font-semibold text-foreground">
         {last.moves.map((move) => `${signedPoints(Number(move.points))} ${VALUE_INFO[move.value].label}`).join(", ")}
       </b>{" "}
-      · {last.description.toLowerCase()} ({displayShortMonthYear(last.date)})
+      · {last.description} ({displayShortMonthYear(last.date)})
     </>
   );
 }

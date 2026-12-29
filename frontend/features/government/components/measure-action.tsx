@@ -5,12 +5,13 @@ import type { GovernmentMeasure } from "@/types";
 
 type MeasureActionProps = {
   pending: GovernmentMeasure | null;
-  isPresident: boolean;
+  /** Quem vê é o dono da medida hoje: o presidente ou o ministro da pasta */
+  canPropose: boolean;
   onPropose: () => void;
 };
 
-/** O que a linha de uma medida mostra no fim: o selo da mudança na fila ou esperando a vigência, ou o botão Mudar para o presidente. */
-export function MeasureAction({ pending, isPresident, onPropose }: MeasureActionProps) {
+/** O que a linha de uma medida mostra no fim: o selo da mudança na fila ou esperando a vigência, ou o botão Mudar para quem a propõe. */
+export function MeasureAction({ pending, canPropose, onPropose }: MeasureActionProps) {
   if (pending) {
     return (
       <Badge variant="warning" size="sm">
@@ -20,7 +21,7 @@ export function MeasureAction({ pending, isPresident, onPropose }: MeasureAction
       </Badge>
     );
   }
-  if (!isPresident) return null;
+  if (!canPropose) return null;
   return (
     <Button size="xs" variant="outline" onClick={onPropose}>
       Mudar

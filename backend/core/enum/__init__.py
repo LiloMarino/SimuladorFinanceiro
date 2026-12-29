@@ -1560,6 +1560,10 @@ class GovernmentEventType(Enum):
     DEAL_WITHDRAWN = "DEAL_WITHDRAWN"
     # Um dos lados rompe o acordo em vigor
     DEAL_BROKEN = "DEAL_BROKEN"
+    # O presidente tira a pasta do partido aliado, que segue na base
+    MINISTER_DISMISSED = "MINISTER_DISMISSED"
+    # O ministro entrega o cargo e o partido segue na base
+    MINISTER_RESIGNED = "MINISTER_RESIGNED"
     # O que cada jogador preparou no lobby, guardado até a campanha abrir; lista vazia é "aplicado"
     PARTIES_PREPARED = "PARTIES_PREPARED"
     # O presidente marca a SELIC da próxima reunião do Copom; nula desmarca
@@ -1659,6 +1663,8 @@ class GovernmentNoticeKind(Enum):
     DEAL_ENDED = "DEAL_ENDED"
     # A bancada saiu da base porque o governo recusou a cobrança por aprovação baixa
     DEAL_LEFT = "DEAL_LEFT"
+    MINISTER_DISMISSED = "MINISTER_DISMISSED"
+    MINISTER_RESIGNED = "MINISTER_RESIGNED"
     FEDERATION_PROPOSED = "FEDERATION_PROPOSED"
     FEDERATION_ANSWERED = "FEDERATION_ANSWERED"
     FEDERATION_LEFT = "FEDERATION_LEFT"
@@ -1759,6 +1765,33 @@ class MeasureKind(Enum):
     def is_state_measure(self) -> bool:
         """As medidas do Estado empresário: não mexem em imposto, em valor do eleitor nem na fila de gasto."""
         return self.is_state_company or self is MeasureKind.CONTRIBUTE_SOVEREIGN_FUND
+
+
+class Ministry(Enum):
+    """A pasta que o governo entrega a um partido da base: o líder dele vira ministro e propõe as medidas dela."""
+
+    INFRASTRUCTURE = "INFRASTRUCTURE"
+    SOCIAL_DEVELOPMENT = "SOCIAL_DEVELOPMENT"
+    MANAGEMENT = "MANAGEMENT"
+    PENSIONS = "PENSIONS"
+
+    @property
+    def kinds(self) -> tuple[MeasureKind, ...]:
+        """As medidas da pasta."""
+        match self:
+            case Ministry.INFRASTRUCTURE:
+                return (MeasureKind.PUBLIC_WORKS,)
+            case Ministry.SOCIAL_DEVELOPMENT:
+                return (MeasureKind.WELFARE_SPENDING,)
+            case Ministry.MANAGEMENT:
+                return (MeasureKind.OPERATING_COST, MeasureKind.SERVANT_RAISE)
+            case Ministry.PENSIONS:
+                return (MeasureKind.RETIREE_RAISE,)
+
+    @classmethod
+    def of(cls, kind: MeasureKind) -> "Ministry | None":
+        """A pasta a que a medida pertence; nula na que só o presidente propõe."""
+        return next((m for m in cls if kind in m.kinds), None)
 
 
 class EffectPhase(Enum):

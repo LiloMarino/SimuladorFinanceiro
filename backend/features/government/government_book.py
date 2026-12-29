@@ -64,6 +64,7 @@ from backend.core.enum import (
     IndicatorSeries,
     MeasureKind,
     MeasureStatus,
+    Ministry,
     PauseReason,
     PendingType,
     PlayerKind,
@@ -673,6 +674,7 @@ class GovernmentBook:
                 self._linked.premium_on(today),
             ),
             today,
+            self._minister_stakes(today),
         )
 
     def pending(self, player: PlayerDTO, today: date) -> list[PendingDTO]:
@@ -778,9 +780,10 @@ class GovernmentBook:
             return None
         president = self._people.get(deal.proposer_id)
         who = president.nickname if president else "O governo"
+        offer = f" com o {deals.MINISTRY_NAMES[deal.ministry]}" if deal.ministry else ""
         return registry.pending(
             PendingType.DEAL_PROPOSAL,
-            f"{who} propõe que o {deal.abbr} entre na base · responda até {deal.answer_by:%d/%m}",
+            f"{who} propõe que o {deal.abbr} entre na base{offer} · responda até {deal.answer_by:%d/%m}",
         )
 
     def _deal_demands(self, player: PlayerDTO, today: date) -> list[PendingDTO]:
@@ -1734,8 +1737,14 @@ class GovernmentBook:
         shared = voters.shared_flags(flags, government_flags)
         return deals.computer_accepts(abbr, flags, government_flags), shared
 
-    def propose_deal(self, player: PlayerDTO, today: date, bloc_key: int) -> None:
-        """O presidente propõe à bancada entrar na base até o fim do mandato, pelo preço do dia."""
+    def propose_deal(
+        self,
+        player: PlayerDTO,
+        today: date,
+        bloc_key: int,
+        ministry: Ministry | None = None,
+    ) -> None:
+        """O presidente propõe à bancada entrar na base até o fim do mandato, pelo preço do dia, com ou sem uma pasta."""
         self._ensure_president(player)
         term = required(self.state.term)
         bloc = self.state.house_on(today).bloc(bloc_key)
@@ -1749,11 +1758,17 @@ class GovernmentBook:
         if blocker := self.deal_blocker(bloc, today):
             raise ConflictError(blocker[0])
         human = party is not None and not party.is_computer
+        if ministry is not None:
+            if not human:
+                raise UnprocessableEntityError("Só partido de jogador leva ministério.")
+            if blocker := self.ministry_blocker(ministry, today):
+                raise ConflictError(blocker)
         deal_id = self.state.next_deal_id
         self._emit(
             GovernmentEventType.DEAL_PROPOSED,
             today,
             deal_id=deal_id,
+            ministry=ministry.value if ministry else None,
             bloc_key=bloc.key,
             party_id=bloc.party_id,
             abbr=bloc.abbr,
@@ -1774,6 +1789,7 @@ class GovernmentBook:
             party_abbr=bloc.abbr,
             amount=self.monthly(deal.ratio, today),
             effective=deal.answer_by,
+            ministry=deal.ministry,
         )
 
     def withdraw_deal(self, player: PlayerDTO, today: date, deal_id: int) -> None:
@@ -1834,6 +1850,7 @@ class GovernmentBook:
             accepted=accept,
             amount=self.monthly(deal.ratio, today),
             effective=end if accept else deals.retry_from(today),
+            ministry=deal.ministry,
             seats_before=before,
             seats_after=self.base_seats(today),
         )
@@ -1878,6 +1895,7 @@ class GovernmentBook:
             ratio=str(ratio),
             proposer_id=player.id,
             answer_by=today.isoformat() if human else None,
+            ministry=deal.ministry.value if deal.ministry else None,
         )
         renewed = self.state.deals[deal_id]
         self._emit(
@@ -1941,6 +1959,7 @@ class GovernmentBook:
                 house.MAJORITY,
                 end,
                 deal.sector,
+                deals.MINISTRY_NAMES[deal.ministry] if deal.ministry else None,
                 seed=self._headline_seed(today, deal.id),
             ),
         )
@@ -1963,6 +1982,111 @@ class GovernmentBook:
         if deal is None:
             raise ConflictError("O partido não está na base do governo.")
         self._break(deal, today, DealBreaker.ALLY, player)
+
+    # Ministérios
+
+    def ministry_deal(self, ministry: Ministry, day: date) -> deals.Deal | None:
+        """O acordo em vigor que leva a pasta."""
+        return next(
+            (d for d in self.state.deals_in_force(day) if d.ministry is ministry),
+            None,
+        )
+
+    def minister(self, ministry: Ministry, day: date) -> PlayerDTO | None:
+        """O líder do partido com a pasta; nulo enquanto ela é do presidente."""
+        deal = self.ministry_deal(ministry, day)
+        return self.ally_leader(deal) if deal else None
+
+    def ministry_of(self, player: PlayerDTO, day: date) -> Ministry | None:
+        """A pasta que o jogador comanda hoje."""
+        return next(
+            (
+                m
+                for m in Ministry
+                if (holder := self.minister(m, day)) and holder.id == player.id
+            ),
+            None,
+        )
+
+    def ministry_blocker(self, ministry: Ministry, day: date) -> str | None:
+        """Por que a pasta não entra numa proposta: já está entregue ou oferecida, ou as duas vagas já saíram."""
+        taken = {
+            d.ministry: d
+            for d in self.state.deals.values()
+            if d.ministry is not None
+            and (d.status is DealStatus.PENDING or d.in_force(day))
+        }
+        if holder := taken.get(ministry):
+            name = deals.MINISTRY_NAMES[ministry]
+            if holder.status is DealStatus.PENDING:
+                return f"O {name} foi oferecido ao {holder.abbr} e espera a resposta."
+            return f"O {name} já está com o {holder.abbr}."
+        if len(taken) >= deals.MAX_MINISTRIES:
+            return "O governo já entregou ou ofereceu duas pastas."
+        return None
+
+    def dismiss_minister(self, player: PlayerDTO, today: date, deal_id: int) -> None:
+        """O presidente tira a pasta do aliado, que segue na base; os grupos do aliado somam rejeição ao partido do presidente."""
+        self._ensure_president(player)
+        deal = self.state.deals.get(deal_id)
+        if deal is None or not deal.in_force(today) or deal.ministry is None:
+            raise ConflictError("Esse partido não tem ministro no cargo.")
+        ministry = deal.ministry
+        minister = self.ally_leader(deal)
+        ally = self.state.house_on(today).bloc(deal.bloc_key)
+        affected = deals.strongest_groups(ally.mix if ally else {})
+        self._emit(GovernmentEventType.MINISTER_DISMISSED, today, deal_id=deal.id)
+        self._notice(
+            GovernmentNoticeKind.MINISTER_DISMISSED,
+            player,
+            target=minister,
+            party_abbr=deal.abbr,
+            ministry=ministry,
+            groups_reproved=affected,
+        )
+        self._on_news(
+            today,
+            headlines.minister_dismissed(
+                player.nickname,
+                deal.abbr,
+                deals.MINISTRY_NAMES[ministry],
+                affected,
+                seed=self._headline_seed(today, deal.id),
+            ),
+        )
+
+    def resign_ministry(self, player: PlayerDTO, today: date) -> None:
+        """O ministro entrega o cargo e o partido segue na base: a pasta volta ao presidente, sem rejeição para ninguém."""
+        party = self._leader_party(player)
+        deal = next(
+            (
+                d
+                for d in self.state.deals_in_force(today)
+                if d.party_id == party.id and d.ministry is not None
+            ),
+            None,
+        )
+        if deal is None or deal.ministry is None:
+            raise ConflictError("O partido não tem ministério.")
+        ministry = deal.ministry
+        self._emit(GovernmentEventType.MINISTER_RESIGNED, today, deal_id=deal.id)
+        president = self.president()
+        self._notice(
+            GovernmentNoticeKind.MINISTER_RESIGNED,
+            player,
+            target=president,
+            party_abbr=deal.abbr,
+            ministry=ministry,
+        )
+        self._on_news(
+            today,
+            headlines.minister_resigned(
+                player.nickname,
+                deal.abbr,
+                deals.MINISTRY_NAMES[ministry],
+                seed=self._headline_seed(today, deal.id),
+            ),
+        )
 
     def _break(
         self,
@@ -3380,7 +3504,7 @@ class GovernmentBook:
         size: StateCompanySize | None = None,
         lever: StateLever | None = None,
     ) -> None:
-        self._ensure_president(player)
+        self._ensure_proposer(player, kind, today)
         draft = self._draft(
             player, today, kind, value, sector, segment, name, ticker, size, lever
         )
@@ -3407,19 +3531,21 @@ class GovernmentBook:
             player,
             measure_title=rules.title(draft),
         )
+        stake, by_minister = self._favoritism_stake(player, draft, today)
         self._on_news(
             today,
             headlines.measure_proposed(
                 player.nickname,
                 rules.title(draft),
-                draft.stake,
+                stake,
+                by_minister,
                 seed=self._headline_seed(today, rules.title(draft)),
             ),
         )
 
     def repropose(self, player: PlayerDTO, today: date, measure_id: int) -> None:
-        self._ensure_president(player)
         old = self._measure(measure_id)
+        self._ensure_proposer(player, old.kind, today)
         if old.status is not MeasureStatus.REJECTED or not self.is_current(old):
             raise ConflictError("Só uma medida rejeitada deste governo volta à fila.")
         self.propose(
@@ -3436,8 +3562,8 @@ class GovernmentBook:
         )
 
     def withdraw(self, player: PlayerDTO, today: date, measure_id: int) -> None:
-        self._ensure_president(player)
         measure = self._measure(measure_id)
+        self._ensure_proposer(player, measure.kind, today)
         if measure.status is not MeasureStatus.QUEUED:
             raise ConflictError("A medida já foi votada ou retirada.")
         self._emit(GovernmentEventType.MEASURE_WITHDRAWN, today, measure_id=measure.id)
@@ -3469,7 +3595,7 @@ class GovernmentBook:
         lever: StateLever | None = None,
     ) -> MeasurePreviewDTO:
         """O que a medida faria, sem propô-la: perfil do partido, pontos na aprovação, voto e vigência."""
-        self._ensure_president(player)
+        self._ensure_proposer(player, kind, today)
         draft = self._draft(
             player, today, kind, value, sector, segment, name, ticker, size, lever
         )
@@ -3499,7 +3625,9 @@ class GovernmentBook:
                 else None
             ),
             favoritism=(
-                sector_boost.favoritism_points(draft.stake or Decimal(0))
+                sector_boost.favoritism_points(
+                    self._favoritism_stake(player, draft, today)[0]
+                )
                 if located_works
                 else None
             ),
@@ -3631,7 +3759,9 @@ class GovernmentBook:
                     sector = segment = None
                 elif sector is not None or segment is not None:
                     self._ensure_located(sector, segment)
-                    stake = self._stake(player, required(sector), segment)
+                    stake = self._stake(
+                        required(self.president()), required(sector), segment
+                    )
             # Mesmo valor com outro nome ou outro endereço é uma mudança
             readdressed = kind is MeasureKind.PUBLIC_WORKS and (
                 sector,
@@ -3668,10 +3798,40 @@ class GovernmentBook:
         )
 
     def _stake(self, player: PlayerDTO, sector: str, segment: str | None) -> Decimal:
-        """A fatia da carteira do presidente no setor (ou segmento), de 0 a 1, no dia da proposta; a medida guarda esse valor."""
+        """A fatia da carteira do jogador no setor (ou segmento), de 0 a 1."""
         portfolio = self._engine.get_portfolio(player.client_id)
         share = sector_boost.portfolio_share(portfolio, sector, segment)
         return share.quantize(Decimal("0.0001"))
+
+    def _minister_stakes(self, today: date) -> dict[int, Decimal]:
+        """
+        A fatia que o ministro tem hoje no alvo de cada obra que ele propôs neste governo,
+        por medida. A carteira dele segue livre, e a fatia é relida a cada conta.
+        """
+        term = self.state.term
+        minister = self.minister(Ministry.INFRASTRUCTURE, today)
+        if term is None or minister is None:
+            return {}
+        return {
+            m.id: self._stake(minister, m.sector, m.segment)
+            for m in self.state.measures.values()
+            if m.kind is MeasureKind.PUBLIC_WORKS
+            and m.proposer_id == minister.id
+            and m.term_start == term.start
+            and m.sector is not None
+        }
+
+    def _favoritism_stake(
+        self, player: PlayerDTO, draft: Measure, today: date
+    ) -> tuple[Decimal, bool]:
+        """A maior fatia no alvo da obra, entre a do presidente e a de quem propõe como ministro, e se é a do ministro."""
+        president = draft.stake or Decimal(0)
+        if draft.sector is None or draft.kind is not MeasureKind.PUBLIC_WORKS:
+            return president, False
+        if self.ministry_of(player, today) is not Ministry.INFRASTRUCTURE:
+            return president, False
+        own = self._stake(player, draft.sector, draft.segment)
+        return max(president, own), own > president
 
     def _ensure_located(self, sector: str | None, segment: str | None) -> None:
         located = self._engine.classification.values()
@@ -3749,6 +3909,24 @@ class GovernmentBook:
     def _ensure_president(self, player: PlayerDTO) -> None:
         if not self.is_president(player):
             raise ForbiddenError("Só o presidente propõe medidas.")
+
+    def can_propose(self, player: PlayerDTO, kind: MeasureKind, day: date) -> bool:
+        """Cada medida tem um dono no dia: o ministro, na pasta entregue; o presidente, em todo o resto."""
+        ministry = Ministry.of(kind)
+        minister = self.minister(ministry, day) if ministry else None
+        if minister is None:
+            return self.is_president(player)
+        return minister.id == player.id
+
+    def _ensure_proposer(self, player: PlayerDTO, kind: MeasureKind, day: date) -> None:
+        if self.can_propose(player, kind, day):
+            return
+        ministry = Ministry.of(kind)
+        if ministry is not None and self.minister(ministry, day) is not None:
+            raise ForbiddenError(
+                f"Essa medida é do {deals.MINISTRY_NAMES[ministry]}: só o ministro propõe."
+            )
+        raise ForbiddenError("Só o presidente propõe medidas.")
 
     def _measure(self, measure_id: int) -> Measure:
         measure = self.state.measures.get(measure_id)
@@ -4150,6 +4328,11 @@ class GovernmentBook:
             satisfaction={g.value: str(v) for g, v in satisfaction.items()},
             low_streak=streak,
             month=month.isoformat(),
+            ministers=sorted(
+                required(d.party_id)
+                for d in self.state.deals_in_force(today)
+                if d.ministry is not None and self.ally_leader(d) is not None
+            ),
         )
         if streak >= approval_rules.IMPEACHMENT_MONTHS and self.state.request is None:
             self._request_impeachment(today)
@@ -5560,6 +5743,7 @@ class GovernmentBook:
         band: DiceBand | None = None,
         roll: int | None = None,
         received: bool | None = None,
+        ministry: Ministry | None = None,
         to: Iterable[PlayerDTO] | None = None,
     ) -> None:
         """
@@ -5568,6 +5752,7 @@ class GovernmentBook:
         """
         payload = GovernmentUpdateEventDTO(
             kind=kind,
+            ministry=ministry,
             actor=actor.nickname if actor else None,
             target=target.nickname if target else None,
             party_abbr=party_abbr,

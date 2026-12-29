@@ -55,6 +55,8 @@ Cada medida aprovada pesa no alvo de cada grupo desde o dia em que passa a valer
 
 Apontar uma obra para um setor em que o próprio presidente tem ações custa 6 pontos multiplicados pela fatia da carteira dele naquele setor, igual em todos os grupos, enquanto a obra valer. Ex.: com 40% da carteira em Energia, uma obra em Energia tira 6 × 0,4 = 2,4 pontos.
 
+A obra proposta por um [ministro](#ministério) conta também as ações dele: vale a maior fatia entre a do presidente e a do ministro. A fatia do presidente é a do dia da proposta, com a carteira congelada. A carteira do ministro segue livre, e a fatia dele é lida de novo a cada conta, enquanto ele estiver no cargo. Ex.: o ministro com 50% em Energia aponta uma obra para Energia e o governo perde 6 × 0,5 = 3 pontos; se ele vende até ficar com 20%, a perda cai para 1,2.
+
 ## O impeachment
 
 O impeachment começa com um pedido, que a casa vota no próximo dia de votação. O pedido abre sozinho quando a aprovação fecha 6 meses seguidos abaixo de 25%; a contagem só vale depois dos 12 primeiros meses de mandato, e a partir do primeiro mês abaixo do piso o presidente recebe um aviso. O governo do computador, que assume com o impeachment sem vice ou quando o computador vence a eleição, fica até o fim do mandato: para ele o piso não conta, e a tela mostra "não conta" no lugar do contador.
@@ -115,7 +117,7 @@ O presidente monta a base propondo um acordo a um partido com bancada: o governo
 
 O partido de jogador tem 15 dias para responder, e o partido do computador aceita quando tem ao menos 2 das 3 bandeiras em comum com o governo. Depois de uma recusa, nova proposta ao mesmo partido só em 30 dias. Com o governo fraco (aprovação abaixo de 35), a bancada passa a cobrar 50% a mais do que já recebe, uma vez por queda: ela só cobra de novo depois que a aprovação fecha um mês acima de 45.
 
-O partido que entra na base ganha duas coisas.
+O partido que entra na base ganha duas coisas, e o partido de jogador pode ganhar também um [ministério](#ministério).
 
 ### Apoio
 
@@ -128,6 +130,21 @@ Ao aceitar, o líder aliado escolhe um setor (e um segmento) para a emenda, e as
 - A alta cheia é 30 vezes o tamanho da emenda em % do PIB por ano, até +6%. Ex.: uma bancada de 20 cadeiras custa 0,1% do PIB por ano e dá +3%; de 40 cadeiras ou mais, +6%.
 - A alta sobe em linha reta por 6 meses desde o começo do acordo e cai de uma vez quando o acordo acaba ou é rompido. A renovação mantém a alta já alcançada.
 - O partido do computador escolhe sempre o mesmo setor, e a prévia do acordo mostra qual antes de o presidente propor.
+
+### Ministério
+
+O presidente pode incluir no acordo uma de 4 pastas, só para partido de jogador: o partido do computador aceita o acordo sem pasta. O líder aliado vira o ministro e é o único que propõe as medidas dela, pelos mesmos passos, limites, fila e votação de qualquer medida.
+
+| Pasta | Medidas |
+| --- | --- |
+| Infraestrutura | Obras |
+| Desenvolvimento Social | Auxílio |
+| Gestão | Custeio e reajuste dos servidores |
+| Previdência | Reajuste das aposentadorias |
+
+Cada partido leva no máximo uma pasta, e o governo tem no máximo duas entregues ou oferecidas ao mesmo tempo. A pasta volta ao presidente quando o acordo acaba, quando ele demite o ministro ou quando o ministro entrega o cargo. Na demissão, o partido segue na base e o partido do presidente soma 4 pontos de rejeição nos grupos de eleitores do aliado, metade dos 8 de um rompimento. A entrega do cargo não soma rejeição. A medida que já está na fila continua lá e é votada.
+
+Na vitória política, o ministro leva 15% dos pontos de presidência de cada mês que fecha no cargo ([O capital político](./governo-eleicao.md#o-capital-político)).
 
 ### Romper o acordo
 

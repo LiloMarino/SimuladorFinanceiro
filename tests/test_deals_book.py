@@ -16,6 +16,7 @@ from backend.core.enum import (
     DealStatus,
     GovernmentEventType,
     GovernmentNoticeKind,
+    Ministry,
     NewsType,
     PendingType,
     VoterGroup,
@@ -38,7 +39,9 @@ from tests.test_government_book import (
     BLUE,
     BOB,
     CAMPAIGN_OPEN,
+    CARLA,
     FIRST_VOTE,
+    GREEN,
     NICHE,
     TERM_START,
     USERS,
@@ -1074,3 +1077,125 @@ def test_the_deal_headline_cites_the_sector_of_the_amendment(
     [made] = [h for _, h in headlines if h.news_type is NewsType.PARTY_LIFE]
     assert made.dek is not None
     assert "Energia" in made.dek
+
+
+# Ministério para o partido da base
+
+
+def player_allies(book: GovernmentBook, engine):
+    """Bob e Carla lideram partidos de jogador com bancada na casa."""
+    found(book, BOB, "BBB", BLUE, "8000", NICHE)
+    found(book, CARLA, "CCC", GREEN, "2000", NICHE)
+    govern(book, engine)
+    current = book.state.house_on(TERM_START)
+    return [current.of_party(party_of(book, u).id) for u in (BOB, CARLA)]
+
+
+def minister_deal(
+    book: GovernmentBook, engine, ministry: Ministry = Ministry.INFRASTRUCTURE
+) -> deals.Deal:
+    """Bob entra na base com a pasta."""
+    bloc = player_ally(book, engine)
+    assert bloc is not None and bloc.seats > 0
+    book.propose_deal(ALICE, TERM_START, bloc.key, ministry)
+    book.answer_deal(BOB, TERM_START, True)
+    return deal_with(book, bloc.key)
+
+
+def test_the_accepted_deal_hands_the_ministry_to_the_ally_leader(
+    book: GovernmentBook, engine, market, stored, notices
+):
+    bloc = player_ally(book, engine)
+    assert bloc is not None and bloc.seats > 0
+    book.propose_deal(ALICE, TERM_START, bloc.key, Ministry.INFRASTRUCTURE)
+    deal = deal_with(book, bloc.key)
+
+    # A pasta só muda de mão com o aceite
+    assert book.minister(Ministry.INFRASTRUCTURE, TERM_START) is None
+    book.answer_deal(BOB, TERM_START, True)
+
+    assert book.minister(Ministry.INFRASTRUCTURE, TERM_START) == BOB
+    assert book.ministry_of(BOB, TERM_START) is Ministry.INFRASTRUCTURE
+    assert replay(stored).deals[deal.id].ministry is Ministry.INFRASTRUCTURE
+    [proposed] = [
+        n for n in notices if n.get("kind") == GovernmentNoticeKind.DEAL_PROPOSED.value
+    ]
+    assert proposed["ministry"] == Ministry.INFRASTRUCTURE.value
+
+
+def test_the_computer_party_does_not_take_a_ministry(
+    book: GovernmentBook, engine, market
+):
+    govern(book, engine)
+
+    with pytest.raises(UnprocessableEntityError, match="jogador"):
+        book.propose_deal(ALICE, TERM_START, MNV, Ministry.PENSIONS)
+    assert book.state.deals == {}
+
+
+def test_each_party_takes_one_ministry_and_the_government_hands_out_two(
+    book: GovernmentBook, engine, market
+):
+    bob, carla = player_allies(book, engine)
+    assert bob is not None and carla is not None and bob.seats and carla.seats
+
+    book.propose_deal(ALICE, TERM_START, bob.key, Ministry.INFRASTRUCTURE)
+    with pytest.raises(ConflictError, match="foi oferecido ao BBB"):
+        book.propose_deal(ALICE, TERM_START, carla.key, Ministry.INFRASTRUCTURE)
+    book.answer_deal(BOB, TERM_START, True)
+
+    # Quem já está na base não recebe uma segunda proposta, com outra pasta
+    with pytest.raises(ConflictError):
+        book.propose_deal(ALICE, TERM_START, bob.key, Ministry.PENSIONS)
+    book.propose_deal(ALICE, TERM_START, carla.key, Ministry.PENSIONS)
+    blocker = book.ministry_blocker(Ministry.MANAGEMENT, TERM_START)
+    assert blocker is not None and "duas pastas" in blocker
+
+
+def test_dismissing_the_minister_returns_the_ministry_keeps_the_deal_and_rejects(
+    book: GovernmentBook, engine, market, notices, headlines, stored
+):
+    deal = minister_deal(book, engine)
+    party = party_of(book, ALICE)
+    before = dict(party.rejection)
+    bloc = required(book.state.house_on(TERM_START).bloc(deal.bloc_key))
+    headlines.clear()
+
+    with pytest.raises(ForbiddenError):
+        book.dismiss_minister(BOB, NEXT_DAY, deal.id)
+    book.dismiss_minister(ALICE, NEXT_DAY, deal.id)
+
+    assert deal.ministry is None
+    assert deal.in_force(NEXT_DAY)
+    assert book.minister(Ministry.INFRASTRUCTURE, NEXT_DAY) is None
+    top = deals.strongest_groups(bloc.mix, 1)[0]
+    assert party.rejection[top] - before[top] == Decimal(4)
+    assert any(
+        n.get("kind") == GovernmentNoticeKind.MINISTER_DISMISSED.value for n in notices
+    )
+    assert headlines
+    rebuilt = replay(stored)
+    assert rebuilt.deals[deal.id].ministry is None
+    assert rebuilt.parties[party.id].rejection == party.rejection
+    with pytest.raises(ConflictError, match="ministro"):
+        book.dismiss_minister(ALICE, NEXT_DAY, deal.id)
+
+
+def test_resigning_the_ministry_keeps_the_deal_without_rejection(
+    book: GovernmentBook, engine, market, notices, stored
+):
+    deal = minister_deal(book, engine)
+    party = party_of(book, ALICE)
+    before = dict(party.rejection)
+
+    book.resign_ministry(BOB, NEXT_DAY)
+
+    assert deal.ministry is None
+    assert deal.in_force(NEXT_DAY)
+    assert party.rejection == before
+    assert any(
+        n.get("kind") == GovernmentNoticeKind.MINISTER_RESIGNED.value for n in notices
+    )
+    assert replay(stored).deals[deal.id].ministry is None
+    with pytest.raises(ConflictError, match="ministério"):
+        book.resign_ministry(BOB, NEXT_DAY)

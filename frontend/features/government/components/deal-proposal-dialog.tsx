@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CircleCheck, Landmark, ShieldAlert, TrendingUp, Undo2 } from "lucide-react";
+import { Briefcase, CircleCheck, Landmark, ShieldAlert, TrendingUp, Undo2 } from "lucide-react";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Button } from "@/shared/components/ui/button";
@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { useGovernment } from "@/features/government/hooks/queries/useGovernment";
+import { POLITICAL_CAPITAL } from "@/shared/lib/political-capital";
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import { useAnswerDeal } from "../hooks/mutations/useAnswerDeal";
 import { useBase } from "../hooks/queries/useBase";
@@ -26,6 +27,7 @@ import {
 } from "../lib/base";
 import { CAMPAIGN_EQUIVALENT, SECTOR_BOOST } from "../lib/government-metrics";
 import { addressOf, amendmentSentence, NO_SECTOR, WHOLE_SECTOR } from "../lib/sector-address";
+import { MINISTRY, ministryPointsLabel, ministryProposes, shareOfPoints } from "../lib/ministry";
 import { SectorSegmentSelect } from "./sector-segment-select";
 
 type DealProposalDialogProps = {
@@ -53,12 +55,15 @@ export function DealProposalDialog({ open, onOpenChange }: DealProposalDialogPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-125">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-125">
         <DialogHeader variant="divided">
           <DialogTitle>
             O governo {base.president} propõe que o {proposal.abbr} entre na base
           </DialogTitle>
-          <DialogDescription>Acordo de apoio por emenda · responda até {until}.</DialogDescription>
+          <DialogDescription>
+            Acordo de apoio por emenda{proposal.ministry && `, com o ${MINISTRY[proposal.ministry].title}`} · responda
+            até {until}.
+          </DialogDescription>
         </DialogHeader>
 
         <DialogBody>
@@ -112,6 +117,15 @@ export function DealProposalDialog({ open, onOpenChange }: DealProposalDialogPro
                 Você, como líder, orienta <b>Sim</b> em tudo o que o governo propuser. Parte da bancada ainda pode
                 desobedecer, como em qualquer votação.
               </Line>
+              {proposal.ministry && (
+                <Line icon={Briefcase}>
+                  Você vira ministro: só você propõe {ministryProposes(proposal.ministry)}, e o seu partido leva{" "}
+                  {shareOfPoints(base.ministry_share)} dos pontos de capital político da presidência em cada mês,{" "}
+                  {ministryPointsLabel(base.ministry_points)} na aprovação de hoje. A sua carteira fica pública enquanto
+                  você estiver no cargo.
+                  <MetricHint metric={POLITICAL_CAPITAL} />
+                </Line>
+              )}
               <Line icon={TrendingUp}>
                 <span className="inline-flex flex-wrap items-center gap-1">
                   A emenda chega às suas bases: {groupsLabel(proposal.ally_groups).toLowerCase()} sobem o apoio ao{" "}

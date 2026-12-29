@@ -50,6 +50,7 @@ import {
 import { promiseValue } from "../lib/promises";
 import { isNameable, isSpending, SPENDING_KINDS, type SpendingKind } from "@/shared/lib/spending-kinds";
 import { addressOf, NO_SECTOR, WHOLE_SECTOR } from "../lib/sector-address";
+import { MINISTRY } from "../lib/ministry";
 import { checkValue, isRenaming, outsideSentence } from "../lib/spending";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 
@@ -78,7 +79,10 @@ export function NewMeasureDialog({ open, onOpenChange, panel, initialKind }: New
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-120">
         <DialogHeader variant="divided">
           <DialogTitle>Nova medida</DialogTitle>
-          <DialogDescription>Entra na fila do Congresso; a sala vê a fila.</DialogDescription>
+          <DialogDescription>
+            {panel.my_ministry && `Proposta do ${MINISTRY[panel.my_ministry].title}. `}Entra na fila do Congresso; a
+            sala vê a fila.
+          </DialogDescription>
         </DialogHeader>
         <MeasureForm panel={panel} initialKind={initialKind} onClose={() => onOpenChange(false)} />
       </DialogContent>
@@ -97,12 +101,18 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
   const pendingKinds = new Set(panel.taxes.filter((row) => row.pending).map((row) => row.kind));
   const firstFree = GENERAL_KINDS.find((kind) => !pendingKinds.has(kind)) ?? GENERAL_KINDS[0];
 
+  // Os gastos de quem vê: o presidente fica sem os das pastas entregues, o ministro só com os da sua
+  const spendingKinds = SPENDING_KINDS.filter((candidate) => panel.proposable.includes(candidate));
+  const spendingRows = panel.spending.rows.filter((candidate) => panel.proposable.includes(candidate.kind));
   const firstFreeSpending =
-    SPENDING_KINDS.find((candidate) => !panel.spending.rows.some((item) => item.kind === candidate && item.pending)) ??
+    spendingKinds.find((candidate) => !spendingRows.some((item) => item.kind === candidate && item.pending)) ??
+    spendingKinds[0] ??
     SPENDING_KINDS[0];
 
-  const [mode, setMode] = useState<Mode>(initialMode(initialKind));
-  const initialSpendingKind = initialKind && isSpending(initialKind) ? initialKind : firstFreeSpending;
+  // Impostos e medidas por setor são do presidente; o ministro abre direto no gasto
+  const [mode, setMode] = useState<Mode>(panel.is_president ? initialMode(initialKind) : "spending");
+  const initialSpendingKind =
+    initialKind && isSpending(initialKind) && spendingKinds.includes(initialKind) ? initialKind : firstFreeSpending;
   const [spendingKind, setSpendingKind] = useState<SpendingKind>(initialSpendingKind);
   const [spendingText, setSpendingText] = useState("");
   const [spendingName, setSpendingName] = useState(
@@ -197,27 +207,29 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
     <>
       <DialogBody>
         <div className="grid gap-3.5">
-          <ToggleGroup
-            variant="segmented"
-            aria-label="Tipo de medida"
-            className="w-full"
-            value={[mode]}
-            onValueChange={pick<Mode>(setMode)}
-          >
-            <ToggleGroupItem value="general" className="flex-1">
-              Imposto geral
-            </ToggleGroupItem>
-            <ToggleGroupItem value="sector" className="flex-1">
-              Por setor
-            </ToggleGroupItem>
-            <ToggleGroupItem value="spending" className="flex-1">
-              Gasto público
-            </ToggleGroupItem>
-          </ToggleGroup>
+          {panel.is_president && (
+            <ToggleGroup
+              variant="segmented"
+              aria-label="Tipo de medida"
+              className="w-full"
+              value={[mode]}
+              onValueChange={pick<Mode>(setMode)}
+            >
+              <ToggleGroupItem value="general" className="flex-1">
+                Imposto geral
+              </ToggleGroupItem>
+              <ToggleGroupItem value="sector" className="flex-1">
+                Por setor
+              </ToggleGroupItem>
+              <ToggleGroupItem value="spending" className="flex-1">
+                Gasto público
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
 
           {mode === "spending" && (
             <SpendingForm
-              rows={panel.spending.rows}
+              rows={spendingRows}
               kind={spendingKind}
               onKindChange={(next) => {
                 setSpendingKind(next);

@@ -27,6 +27,7 @@ from backend.core.enum import (
     MeasureKind,
     MeasureStatus,
     MilestoneKind,
+    Ministry,
     PlaceKind,
     Region,
     StateCompanySize,
@@ -775,6 +776,8 @@ class DealDTO(BaseDTO):
     # Os grupos mais fortes do aliado (que recebem a emenda e, na quebra do governo, culpam o presidente) e os do governo (que, na saída do aliado, culpam o aliado)
     ally_groups: list[VoterGroup]
     government_groups: list[VoterGroup]
+    # A pasta que vai junto do apoio; nula no acordo sem ministério e depois que o ministro sai
+    ministry: Ministry | None
 
 
 class BaseBlocDTO(BaseDTO):
@@ -824,6 +827,20 @@ class AmendmentSummaryDTO(BaseDTO):
     monthly: Decimal
 
 
+class MinistryDTO(BaseDTO):
+    """Uma pasta e quem a comanda."""
+
+    ministry: Ministry
+    # O ministro, pelo apelido, o partido dele e o acordo que leva a pasta; nulos com a pasta
+    # nas mãos do presidente
+    minister: str | None
+    abbr: str | None
+    color: str | None
+    deal_id: int | None
+    # Por que a pasta não entra numa proposta hoje; nulo quando entra
+    blocker: str | None
+
+
 class CongressBaseDTO(BaseDTO):
     """A base do governo no Congresso: o partido do presidente mais os aliados pagos com emenda."""
 
@@ -844,6 +861,11 @@ class CongressBaseDTO(BaseDTO):
     my_proposal: DealDTO | None
     deals: list[DealDTO]
     blocs: list[BaseBlocDTO]
+    ministries: list[MinistryDTO]
+    # A fração dos pontos do mês que cada ministério leva do partido do presidente, e
+    # quantos pontos são com a aprovação de hoje
+    ministry_share: Decimal
+    ministry_points: Decimal
     amendments: AmendmentSummaryDTO
     last_vote: BaseVoteDTO | None
     # Sem permissão de propor para ninguém: o motivo (impeachment em votação)
@@ -1203,6 +1225,15 @@ class MonetaryDTO(BaseDTO):
     credibility_premium: Decimal
 
 
+class MinisterDTO(BaseDTO):
+    """O ministro e a carteira dele, pública enquanto está no cargo."""
+
+    ministry: Ministry
+    nickname: str
+    total_networth: Decimal
+    slices: list[FrozenSliceDTO]
+
+
 class GovernmentPanelDTO(BaseDTO):
     today: date
     term: TermDTO | None
@@ -1211,6 +1242,12 @@ class GovernmentPanelDTO(BaseDTO):
     is_president: bool
     # Fim do mandato: a carteira do presidente congelada vai até aqui
     term_end: date | None
+    # As medidas que quem vê propõe hoje: o ministro, as da pasta dele; o presidente, as que
+    # não têm ministro
+    proposable: list[MeasureKind]
+    # A pasta de quem vê; nula sem ministério
+    my_ministry: Ministry | None
+    ministers: list[MinisterDTO]
     next_election: date
     # A posse da próxima eleição: 1º de janeiro do ano seguinte ao 1º turno
     next_inauguration: date
@@ -1402,6 +1439,8 @@ class GuidanceRequest(BaseDTO):
 
 class ProposeDealRequest(BaseDTO):
     bloc_key: int
+    # A pasta oferecida junto do apoio, só a partido de jogador
+    ministry: Ministry | None = None
 
 
 class AnswerDealRequest(BaseDTO):
