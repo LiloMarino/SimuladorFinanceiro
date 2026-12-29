@@ -38,14 +38,13 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (71 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (72 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -118,6 +117,7 @@
 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | M33 · 5.5 | — | — | — | ✅ |
 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 | — | — | — | ✅ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | — | — | ✅ |
+| [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | — | — | ✅ |
 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 | — | — | — | ✅ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
 
@@ -135,7 +135,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 39/44 concluídos
+> **Progresso:** 40/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -176,7 +176,7 @@
 | 35 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | — | ✅ Concluído |
 | 36 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | — | ✅ Concluído |
 | 37 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | — | ✅ Concluído |
-| 38 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ⏳ Pendente |
+| 38 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ✅ Concluído |
 | 39 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ⏳ Pendente |
 | 40 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ✅ Concluído |
 | 41 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ⏳ Pendente |
@@ -217,7 +217,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 39º | 0 | Médio | Médio | ⏳ |
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 · 41º | 0 | Médio | Bom | ⏳ |
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 · 42º | 0 | Médio | Bom | ⏳ |
@@ -238,7 +237,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
 | **F540** | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | N15 | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
@@ -282,15 +280,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f537"></a>
-**F537 — Carteira montada só para a tela que a mostra.** O `NewsPresenterProvider`, montado em toda página, assina a carteira inteira só para saber quais ativos o jogador tem. O servidor só monta a carteira de quem a assina, então essa assinatura faz ele montá-la para todos os jogadores, a cada pregão, em qualquer página.
-
-**Conserto:** o provider passa a ler uma lista leve com os códigos em carteira, que só muda quando o jogador compra ou vende, com rota e aviso próprios.
-
-**Como medir:** perfil da partida com 4 jogadores fora da tela da Carteira, a 100×, comparando o tempo por pregão e as chamadas a `get_portfolio` antes e depois. A medida de hoje sai no começo do card.
-
-**Aceite:** nenhuma chamada a `get_portfolio` no pregão quando ninguém está com uma tela que mostra a carteira.
 
 <a id="f538"></a>
 **F538 — Números de regra no texto vindos da regra.** Se uma regra mudar no backend, o texto da tela continua com o número velho, sem erro nenhum.
@@ -421,6 +410,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F534** | Correção | Cotações que acompanham o pregão sem recarregar | N15 | — | M33 · 5.5 |
 | **F535** | Correção | Preço combinado da opção parado na escolha | N43 | — | M33 · 5.5 |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 |
+| **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 |
 | **F539** | Manutenção | Peças comuns das boletas de ação, opção e futuro | N15 | — | M33 · 5.5 |
 | **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
 
@@ -974,6 +964,15 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 **Conserto:** a prévia da ordem (`OrderPreviewDTO`) ganha a alíquota que usou, e a oferta de renda fixa e de debênture, a alíquota inicial (a do vencimento já vem). A carteira já traz os limites de isenção. A tela mostra o que recebe, `INCOME_TAX_RATE` sai, e os textos de conquista e de estatística dizem a regra sem o número.
 
 **Como conferir:** teste do servidor para day trade, operação comum e alíquota mudada por medida do governo, e uma partida com a medida aprovada mostrando o percentual novo na boleta, na oferta e na carteira.
+
+<a id="f537"></a>
+**F537 — Carteira montada só para a tela que a mostra.** O `NewsPresenterProvider`, montado em toda página, assina a carteira inteira só para saber quais ativos o jogador tem. O servidor só monta a carteira de quem a assina, então essa assinatura faz ele montá-la para todos os jogadores, a cada pregão, em qualquer página.
+
+**Conserto:** o provider passa a ler uma lista leve com os códigos em carteira, que só muda quando o jogador compra ou vende, com rota e aviso próprios.
+
+**Como medir:** perfil da partida com 4 jogadores fora da tela da Carteira, a 100×, comparando o tempo por pregão e as chamadas a `get_portfolio` antes e depois. A medida de hoje sai no começo do card.
+
+**Aceite:** nenhuma chamada a `get_portfolio` no pregão quando ninguém está com uma tela que mostra a carteira.
 
 <a id="f539"></a>
 **F539 — Peças comuns das boletas de ação, opção e futuro.** `order-ticket.tsx`, `option-ticket.tsx` e `future-ticket.tsx` repetem três peças: a cor do botão conforme a conta e o lado, os avisos da conferência ("Conferindo a ordem…", "Atualize a prévia antes de enviar.", "Não deu para conferir a ordem") e a leitura da conta ativa.
