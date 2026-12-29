@@ -12,6 +12,7 @@ from backend.core.enum import (
     TriggerDirection,
 )
 from backend.core.exceptions import (
+    CounterpartyRefusedError,
     InsufficentCashError,
     InsufficentPositionError,
     LeverageLimitError,
@@ -24,7 +25,7 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.fund_reference import MAX_PREMIUM
 from backend.core.money import cents, to_decimal
 from backend.core.runtime.realtime import notify, subscribed_clients
-from backend.core.utils import format_money
+from backend.core.utils import format_money, format_quantity
 from backend.features.realtime.schemas import (
     AttachedExitDroppedEventDTO,
     OrderBookSnapshotEventDTO,
@@ -370,7 +371,7 @@ class MatchingEngine:
     ) -> None:
         """O par ganha `quantity` nas duas pernas e os preços novos; sem poder, volta ao que era."""
         legs = (target, protection)
-        before = [(leg.size, leg.remaining) for leg in legs]
+        held, executed = target.remaining, target.executed
         prices = (target.price, protection.trigger_price)
         self.broker.release_limit_order(target)
         for leg in legs:
@@ -381,10 +382,17 @@ class MatchingEngine:
         try:
             self._place_pair(target, protection)
         except Exception:
-            for leg, (size, remaining) in zip(legs, before, strict=True):
-                leg.size, leg.remaining = size, remaining
+            # O que o alvo executou na tentativa já saiu da posição: o par segura só o que sobrou
+            left = max(held - (target.executed - executed), Decimal(0))
+            for leg in legs:
+                leg.size, leg.remaining = leg.executed + left, left
             target.price, protection.trigger_price = prices
-            self._restore_pair(target, protection)
+            if left > 0:
+                self._restore_pair(target, protection)
+            else:
+                target.status = OrderStatus.EXECUTED
+                self._notify_order_updated(target)
+                self._cancel_released(protection, PAIR_TARGET_FILLED_REASON)
             raise
 
     def _restore_pair(self, target: LimitOrder, protection: StopOrder) -> None:
@@ -659,7 +667,13 @@ class MatchingEngine:
         if target is not None:
             self._hold_again(limit)
         if limit.status is not OrderStatus.CANCELED:
-            self._rest_reserved_limit(limit)
+            try:
+                self._rest_reserved_limit(limit)
+            except (InsufficentCashError, InsufficentPositionError) as error:
+                # A ordem já saiu do livro e devolveu a reserva; falta o jogador ouvir o motivo
+                self._notify_canceled(
+                    limit, limit.size - limit.executed, str(error.detail)
+                )
         # A limitada que ficou no book entra por `order_added`; a cancelada atualiza a lista do dono
         if limit.status is OrderStatus.CANCELED:
             self._notify_book_update(limit)
@@ -689,10 +703,12 @@ class MatchingEngine:
         refusal: str | None = None
         try:
             self._consume_book(market)
-        except LeverageLimitError as error:
+        except (LeverageLimitError, UnprocessableEntityError) as error:
             refusal = str(error.detail)
-        except (InsufficentCashError, InsufficentPositionError):
-            pass
+        except (InsufficentCashError, InsufficentPositionError) as error:
+            # Sem nada executado, o motivo que ajuda é o do mercado diante do gatilho
+            if market.executed > 0:
+                refusal = str(error.detail)
 
         # A recusa no meio do consumo mantém o que já executou
         executed = market.executed
@@ -704,8 +720,15 @@ class MatchingEngine:
                 stop.size,
                 refusal or self._unfilled_stop_reason(stop, has_counter),
             )
-        elif market.remaining > 0:
+        elif executed < stop.size:
+            reason = refusal or self._partial_stop_reason(market)
             self._close_at_executed(market)
+            self._notify_canceled(
+                market,
+                stop.size - executed,
+                f"O stop executou {format_quantity(executed)} de "
+                f"{format_quantity(stop.size)}. {reason}",
+            )
 
         if target is not None:
             self._shrink_target(target, executed)
@@ -737,6 +760,17 @@ class MatchingEngine:
             else self.order_book.best_buy(order.ticker, skip)
         )
         return best is not None
+
+    def _partial_stop_reason(self, market: MarketOrder) -> str:
+        """Por que a ordem do stop parou antes do fim, com o book no estado em que ela o deixou."""
+        buying = market.action is OrderAction.BUY
+        if not self._has_counter(market):
+            side = "venda" if buying else "compra"
+            return f"Acabou a oferta de {side} no mercado"
+        if buying:
+            return "O dinheiro da ordem não cobria o resto"
+        # A venda só para com comprador no livro quando a gestora chega ao limite dela
+        return "O resto passava do limite de alavancagem da gestora"
 
     @staticmethod
     def _unfilled_stop_reason(stop: StopOrder, has_counter: bool) -> str:
@@ -875,11 +909,15 @@ class MatchingEngine:
                     self._cancel_remainder(order, refusal)
                     break
 
-            self._execute_trade(order, counter, price, qty)
+            # A ordem do livro que não pode mais executar sai dele, e quem chegou tenta a próxima
+            try:
+                self._execute_trade(order, counter, price, qty)
+            except CounterpartyRefusedError as refusal:
+                self._cancel_refused(counter, refusal.reason)
         return order.size - order.remaining
 
     def _cancel_refused(self, order: LimitOrder, reason: str) -> None:
-        """Tira do book a ordem pendente que a gestora não pode mais executar e conta o motivo."""
+        """Tira do book a ordem pendente que a conta não pode mais executar e conta o motivo."""
         quantity = order.remaining
         self.cancel(order_id=order.id, client_id=order.client_id)
         self._notify_canceled(order, quantity, reason)
@@ -940,8 +978,8 @@ class MatchingEngine:
         """
         Executa o negócio entre a taker (ordem ativa) e a maker (ordem do book) e atualiza as duas.
 
-        O broker confere os dois lados antes da primeira mudança: a recusa de um deles sobe
-        como exceção, o negócio não acontece e a maker segue no book.
+        O broker confere os dois lados antes da primeira mudança: com a recusa de um deles, que
+        sobe como exceção, o negócio não acontece.
         """
         logger.debug(
             "Ordem casada: %s %sx %s a R$ %s (taker %s, maker %s)",

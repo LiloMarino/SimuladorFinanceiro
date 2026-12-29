@@ -37,6 +37,8 @@ Ligue **Esperar um gatilho (stop)** para a ordem só ir ao livro quando o preço
 
 O uso típico é limitar a perda: com ações compradas a R$ 40,00, uma venda stop com gatilho em R$ 38,00 sai se o preço cair até lá.
 
+Quando o stop a mercado executa só uma parte, a ordem termina ali e o aviso diz quanto saiu e por quê: "O stop executou 4 de 10. Acabou a oferta de venda no mercado".
+
 ## Alvo e proteção (OCO)
 
 A ordem **OCO** envia duas saídas da mesma posição de uma vez: o **alvo**, que realiza o ganho quando o preço chega onde você quer, e a **proteção**, que corta a perda quando o preço cai ao limite que você aceita. Quando uma executa, a outra é cancelada.

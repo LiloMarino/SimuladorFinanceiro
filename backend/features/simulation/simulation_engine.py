@@ -1190,7 +1190,7 @@ class SimulationEngine:
                 self.leverage.require_free_shares(client_id, ticker, quantity)
             else:
                 self.leverage.require_no_covering(client_id, ticker)
-            self.leverage.validate_open(client_id, plan)
+            self.leverage.validate_open(plan)
         except InsufficentCashError:
             refusal = refusal or (
                 "O caixa e a renda fixa de liquidez diária não cobrem a sua parte."
@@ -1266,12 +1266,12 @@ class SimulationEngine:
                 max_quantity = min(max_quantity, room)
         else:
             max_quantity = free
-        # Quantas ações o caixa e a renda fixa bloqueável sustentam vendidas a descoberto
+        # Depois de vender as ações livres: o que sobra garante a venda a descoberto
+        sale_funds = desk.funds_after_sale(client_id, ticker, free, price or Decimal(0))
         max_short_quantity = (
             self.affordable(
                 ticker,
-                (max(cash, Decimal(0)) + self.leverage.blockable(client_id))
-                / OPENING_SHARE,
+                (max(sale_funds.cash, Decimal(0)) + sale_funds.fi_room) / OPENING_SHARE,
                 price,
             )
             if asset_class and asset_class.leasable
@@ -1324,12 +1324,11 @@ class SimulationEngine:
             )
             if plan.side is not None:
                 # A parte alavancada só tira do caixa a parte do jogador; o resto é venda emprestada ou empréstimo
-                own_value = owned * price if not buying else covered * price
                 cash_after = (
-                    cash - own_value - plan.own_cash + cover_release
+                    cash - covered * price + cover_release
                     if buying
-                    else cash + own_value - plan.own_cash
-                )
+                    else desk.funds_after_sale(client_id, ticker, owned, price).cash
+                ) - plan.own_cash
                 held_after = held + quantity if buying else held - quantity
         # Sem posição, o preço estimado é a melhor marcação do que a ordem compra
         mark = self.get_current_price(position) if position else (price or Decimal(0))

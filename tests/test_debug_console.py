@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -306,6 +307,28 @@ def test_give_stock_refuses_an_unknown_ticker_and_a_bad_quantity(table):
     with pytest.raises(UnprocessableEntityError, match="maior que zero"):
         run(sim, f"give_stock ana {ticker} 0")
     assert sim.get_portfolio_ticker(ana.client_id, ticker).size == 0
+
+
+@pytest.mark.parametrize("quantity", [40, 100, 150])
+def test_give_stock_refuses_an_asset_sold_short(table, quantity: int):
+    sim, ana, *_ = table
+    ticker = sim.debug_tickers()[0]
+    broker = sim._engine.broker
+    run(sim, "set_cash ana 1000000")
+    broker._settle_sale(
+        ana.client_id,
+        ticker,
+        Decimal(100),
+        Decimal(20),
+        released=Decimal(0),
+        leveraged=True,
+    )
+    before = replace(broker.get_positions(ana.client_id)[ticker])
+
+    with pytest.raises(ConflictError, match="venda a descoberto"):
+        run(sim, f"give_stock ana {ticker} {quantity}")
+
+    assert broker.get_positions(ana.client_id)[ticker] == before
 
 
 # give_title

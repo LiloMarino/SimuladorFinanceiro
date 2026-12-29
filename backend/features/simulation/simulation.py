@@ -4275,6 +4275,11 @@ class Simulation:
         if quantity <= 0:
             raise UnprocessableEntityError("A quantidade deve ser maior que zero.")
         self._engine.check_quantity(ticker, quantity)
+        if self._engine.leverage.short_size(player.client_id, ticker) > 0:
+            raise ConflictError(
+                f"{player.nickname} tem uma venda a descoberto em {ticker}: "
+                "recompre as ações antes de receber outras."
+            )
         last = self._engine.matching_engine.market_data.get_last(ticker)
         if last is None:
             raise ConflictError(f"O ativo {ticker} ainda não tem preço hoje.")

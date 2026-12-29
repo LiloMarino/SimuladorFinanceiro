@@ -205,6 +205,59 @@ def test_short_sale_needs_cash_or_daily_fixed_income_for_the_complement():
     assert engine.cash[PLAYER] == Decimal("1000")
 
 
+def test_a_sale_that_would_lose_the_margin_with_the_loan_is_refused_whole():
+    """Vender 200 com 100 compradas com margem: a dívida come o caixa que garantiria as outras 100.
+
+    A R$ 40 a compra tomou R$ 2.000. A R$ 15, a venda das 100 rende R$ 1.500 e quita a dívida
+    com R$ 500 do caixa: sobram R$ 300, e o complemento pede R$ 750.
+    """
+    engine = LeverageEngine("2000")
+    open_margin(engine, 100, 40)
+    engine.cash[PLAYER] = Decimal(800)
+    before = _state(engine)
+
+    with pytest.raises(InsufficentCashError):
+        open_short(engine, 200, 15)
+
+    assert engine.cash[PLAYER] == 800
+    assert _position(engine).size == 100
+    assert _state(engine) == before
+
+
+def test_the_money_of_the_own_shares_guarantees_the_short_part():
+    """Sem dívida, os R$ 4.000 das 100 ações próprias pagam o complemento de R$ 2.000 das outras 100."""
+    engine = LeverageEngine("4000")
+    _trade(engine, _market(BUY, 100, False), 40)
+    assert engine.cash[PLAYER] == 0
+
+    open_short(engine, 200, 40)
+
+    assert engine.cash[PLAYER] == 2000
+    assert _position(engine).size == -100
+    assert _state(engine).collateral == 6000
+
+
+def test_the_debt_paid_with_fixed_income_shrinks_what_can_be_blocked():
+    """A dívida que passa do caixa sai da renda fixa: o que ela levou não garante a venda a descoberto."""
+    engine = LeverageEngine("2000")
+    engine.fixed_broker.daily = Decimal(1200)
+    open_margin(engine, 100, 40)
+    # A R$ 15 faltam R$ 500 para quitar; sobram R$ 700 de renda fixa para um complemento de R$ 750
+    assert engine.cash[PLAYER] == 0
+
+    with pytest.raises(InsufficentCashError):
+        open_short(engine, 200, 15)
+
+    assert engine.fixed_broker.daily == 1200
+    assert _position(engine).size == 100
+
+    engine.fixed_broker.daily = Decimal(1300)
+    open_short(engine, 200, 15)
+
+    assert _position(engine).size == -100
+    assert _state(engine).fi_block == 750
+
+
 def test_short_sale_complement_comes_from_blocked_fixed_income_when_cash_falls_short():
     """O que o caixa não cobre do complemento vira bloqueio da renda fixa diária, que continua rendendo."""
     engine = LeverageEngine("500")

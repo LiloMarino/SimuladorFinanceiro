@@ -214,7 +214,7 @@ Os comandos valem para a partida em andamento (sem partida, o console recusa), l
 | `help [comando]` | Lista os comandos, ou explica um. |
 | `add_cash <jogador> <valor>` | Soma ao caixa (negativo retira); o caixa não fica negativo. |
 | `set_cash <jogador> <valor>` | Leva o caixa ao valor, gravando a diferença como depósito ou saque. |
-| `give_stock <jogador> <ticker> <quantidade>` | Põe ativos na carteira ao preço do dia, sem debitar o caixa. |
+| `give_stock <jogador> <ticker> <quantidade>` | Põe ativos na carteira ao preço do dia, sem debitar o caixa. Quem está vendido a descoberto no ativo recompra antes. |
 | `give_title <jogador> <título> <valor>` | Aplica em um título de renda fixa em oferta, sem debitar o caixa. |
 | `give_event <jogador> <evento>` | Aplica um imprevisto como se tivesse sido sorteado. A demissão grava o dia e vale como a sorteada: paga o FGTS, corta o salário do mês seguinte e aparece no resumo e no histórico da vida. |
 | `give_presidency <jogador>` | O jogador assume hoje a presidência pelo partido dele, até a próxima posse do calendário. |

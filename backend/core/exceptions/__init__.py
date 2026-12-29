@@ -31,3 +31,11 @@ class InsufficentPositionError(ForbiddenError):
 
     def __init__(self, detail: str = "Posição insuficiente para completar a operação"):
         super().__init__(detail=detail)
+
+
+class CounterpartyRefusedError(Exception):
+    """A ordem que estava no livro não pode mais executar; quem chegou segue com a próxima."""
+
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason

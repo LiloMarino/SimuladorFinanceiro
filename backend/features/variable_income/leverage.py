@@ -207,6 +207,20 @@ class LeveragePlan(NamedTuple):
     # Aluguel ou juro de um mês de pregões
     monthly_cost: Decimal
     call_price: Decimal | None
+    # A renda fixa que ainda dá para bloquear na hora de abrir a operação
+    fi_room: Decimal
+
+
+class SaleFunds(NamedTuple):
+    """O que a venda das ações próprias deixa para garantir a parte vendida a descoberto."""
+
+    # Negativo quando o prejuízo da compra com margem passa do que o caixa cobre
+    cash: Decimal
+    fi_room: Decimal
+
+
+# A ordem que não abre operação alavancada
+NOTHING_LEVERAGED = LeveragePlan(None, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, None, ZERO)
 
 
 class LeverageDesk:
@@ -394,20 +408,17 @@ class LeverageDesk:
         """O que abre uma ordem alavancada de `quantity` ao preço: a parte vendida a descoberto ou comprada com margem.
 
         `owned` é o que a ordem de venda tira da posição comprada; a compra cobre antes a venda a
-        descoberto. `free_cash` é o caixa que a parte do jogador encontra (o de agora, por padrão).
+        descoberto. `free_cash` é o caixa que a parte do jogador encontra na compra (o de agora,
+        por padrão); na venda, ele é o que a venda das ações próprias deixa.
         """
-        position = self._position(client_id, ticker)
-        held = position.size if position else ZERO
-        cash = max(
-            self._engine.get_cash(client_id) if free_cash is None else free_cash, ZERO
-        )
         if selling:
             borrowed = max(ZERO, quantity - max(owned, ZERO))
             if borrowed <= 0:
-                return LeveragePlan(None, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, None)
+                return NOTHING_LEVERAGED
+            funds = self.funds_after_sale(client_id, ticker, owned, price)
             value = borrowed * price
             complement = cents(value * OPENING_SHARE)
-            own_cash = min(complement, cash)
+            own_cash = min(complement, max(funds.cash, ZERO))
             own_fi = complement - own_cash
             rate = self.rates.short_rental
             call = value * (1 + OPENING_SHARE) / (1 + CALL_FLOOR) / borrowed
@@ -420,10 +431,16 @@ class LeverageDesk:
                 ZERO,
                 cents(value * rate / BUSINESS_DAYS * MONTH_SESSIONS),
                 call,
+                funds.fi_room,
             )
+        position = self._position(client_id, ticker)
+        held = position.size if position else ZERO
+        cash = max(
+            self._engine.get_cash(client_id) if free_cash is None else free_cash, ZERO
+        )
         margin_part = max(ZERO, quantity - max(-held, ZERO))
         if margin_part <= 0:
-            return LeveragePlan(None, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, None)
+            return NOTHING_LEVERAGED
         value = margin_part * price
         own = cents(value * OPENING_SHARE)
         own_cash = min(own, cash)
@@ -440,7 +457,31 @@ class LeverageDesk:
             loan,
             cents(loan * rate / BUSINESS_DAYS * MONTH_SESSIONS),
             call,
+            self.blockable(client_id),
         )
+
+    def funds_after_sale(
+        self, client_id: UUID, ticker: str, owned: Decimal, price: Decimal
+    ) -> SaleFunds:
+        """O caixa e a renda fixa bloqueável depois de vender `owned` ações próprias ao preço.
+
+        A conta é a de `settle_margin_sale`: a venda da posição inteira solta a garantia e quita
+        o empréstimo, e o que faltar ao caixa sai da renda fixa.
+        """
+        proceeds = price * max(owned, ZERO)
+        cash = self._engine.get_cash(client_id) + proceeds
+        room = self.blockable(client_id)
+        state = self.state(client_id, ticker)
+        if owned <= 0 or state is None or state.loan <= 0:
+            return SaleFunds(cash, room)
+        position = self._position(client_id, ticker)
+        closing = position is None or owned >= position.size
+        payment = state.loan if closing else min(state.loan, cents(proceeds))
+        cash -= payment
+        if payment >= state.loan:
+            cash += state.collateral
+            room += state.fi_block
+        return SaleFunds(cash, max(room - max(-cash, ZERO), ZERO))
 
     def require_free_shares(
         self, client_id: UUID, ticker: str, quantity: Decimal
@@ -472,9 +513,11 @@ class LeverageDesk:
         if self.short_size(client_id, ticker) > 0:
             raise UnprocessableEntityError(MARGIN_BUY_WHILE_SHORT_REFUSAL)
 
-    def validate_open(self, client_id: UUID, plan: LeveragePlan) -> None:
+    @staticmethod
+    def validate_open(plan: LeveragePlan) -> None:
         """A parte em renda fixa da operação cabe no que ainda se pode bloquear."""
-        self._require_blockable(client_id, plan.own_fi)
+        if plan.own_fi > plan.fi_room:
+            raise InsufficentCashError()
 
     def open_short(
         self,
@@ -482,27 +525,21 @@ class LeverageDesk:
         ticker: str,
         quantity: Decimal,
         price: Decimal,
-        *,
-        strict: bool = True,
     ) -> None:
         """
         A venda a descoberto: o dinheiro da venda vira garantia junto do complemento de 50%,
         do caixa e depois da renda fixa.
 
-        Com `strict` o complemento precisa caber no caixa e na renda fixa bloqueável; a ordem
-        aberta que executa a um preço melhor que o reservado fica com a garantia que couber, e a
-        chamada de margem do próximo pregão completa.
+        A ordem a mercado confere antes de executar que o complemento cabe (`validate_open`);
+        daqui em diante a operação abre com a garantia que couber, e a chamada de margem do
+        próximo pregão completa.
         """
         with self._lock:
             sale = price * quantity
             complement = cents(sale * OPENING_SHARE)
             free = max(self._engine.get_cash(client_id), ZERO)
             from_cash = min(complement, free)
-            from_fi = complement - from_cash
-            if strict:
-                self._require_blockable(client_id, from_fi)
-            else:
-                from_fi = min(from_fi, self.blockable(client_id))
+            from_fi = min(complement - from_cash, self.blockable(client_id))
             self._engine.add_cash(
                 client_id,
                 sale,
@@ -539,12 +576,9 @@ class LeverageDesk:
         own = cents(cost * OPENING_SHARE)
         from_cash = min(own, max(cash, ZERO))
         from_fi = own - from_cash
-        self._require_blockable(client_id, from_fi)
-        return cost, from_cash, from_fi
-
-    def _require_blockable(self, client_id: UUID, amount: Decimal) -> None:
-        if amount > 0 and amount > self.blockable(client_id):
+        if from_fi > 0 and from_fi > self.blockable(client_id):
             raise InsufficentCashError()
+        return cost, from_cash, from_fi
 
     # =========================
     # Fechamento

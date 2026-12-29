@@ -20,6 +20,7 @@ from backend.core.enum import (
     OrderType,
 )
 from backend.core.exceptions import (
+    CounterpartyRefusedError,
     InsufficentCashError,
     InsufficentPositionError,
     LeverageLimitError,
@@ -733,6 +734,7 @@ class Broker:
     ) -> None:
         """Executa uma trade entre taker e maker: os dois lados ou nenhum.
 
+        A recusa do taker sobe como veio; a da maker sobe como `CounterpartyRefusedError`.
         Se maker_client_id for MARKET_CLIENT_ID, faz bypass (sem evento/notificação).
         """
         if size <= 0:
@@ -741,7 +743,10 @@ class Broker:
         with self._lock:
             # A conferência dos dois lados vem antes da primeira mudança
             self._validate_execution(taker_order, size, price)
-            self._validate_execution(maker_order, size, price)
+            try:
+                self._validate_execution(maker_order, size, price)
+            except (InsufficentCashError, InsufficentPositionError) as error:
+                raise CounterpartyRefusedError(str(error.detail)) from error
 
             # =========================
             # EXECUÇÃO
@@ -952,7 +957,7 @@ class Broker:
             plan = desk.plan(
                 order.client_id, order.ticker, True, size, money_price, available
             )
-            desk.validate_open(order.client_id, plan)
+            desk.validate_open(plan)
             return
 
         covered = min(size, self._short_size(order.client_id, order.ticker))
@@ -978,7 +983,7 @@ class Broker:
                 Decimal(0),
                 free_cash=after_cover,
             )
-            desk.validate_open(order.client_id, plan)
+            desk.validate_open(plan)
 
     def _mutate_position(
         self,
@@ -1292,7 +1297,6 @@ class Broker:
             money_price,
             released=released,
             leveraged=order.leveraged,
-            strict=isinstance(order, MarketOrder),
             order_type=order.executed_as,
         )
         logger.debug("Venda executada: %sx %s a R$ %s", size, order.ticker, price)
@@ -1337,7 +1341,6 @@ class Broker:
         *,
         released: Decimal,
         leveraged: bool,
-        strict: bool = True,
         order_type: OrderType | None = None,
     ) -> None:
         """
@@ -1392,9 +1395,7 @@ class Broker:
                 closing=remaining is None or remaining.size <= 0,
             )
         if borrowed > 0:
-            engine.leverage.open_short(
-                client_id, ticker, borrowed, price, strict=strict
-            )
+            engine.leverage.open_short(client_id, ticker, borrowed, price)
 
         engine.record_realized(client_id, "sales_gain", gain)
         self._push_equity_event(

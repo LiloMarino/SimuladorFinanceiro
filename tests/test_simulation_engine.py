@@ -576,7 +576,7 @@ def test_preview_margin_limit_buy_with_a_short_is_refused(player_book):
 
 
 def test_preview_sell_shows_how_many_shares_can_be_sold_short(player_book):
-    """R$ 880 de caixa sustentam 50% de cada venda: 880 / 0,5 / R$ 12 = 146 ações. O Máx de venda segue nas 10 livres."""
+    """Vendidas as 10 livres, o caixa vai de R$ 880 a R$ 1.000 e sustenta 50% de cada venda: 1.000 / 0,5 / R$ 12 = 166 ações. O Máx de venda segue nas 10 livres."""
     engine = _next_day_engine()
     engine.matching_engine.market_data.add_candle(
         Candle("ABCD", TODAY, open=11, high=12.5, low=10.5, close=12, volume=100)
@@ -585,7 +585,7 @@ def test_preview_sell_shows_how_many_shares_can_be_sold_short(player_book):
     preview = engine.preview_order(PLAYER, "ABCD", OrderAction.SELL, Decimal(4), None)
 
     assert preview.max_quantity == 10
-    assert preview.max_short_quantity == 146
+    assert preview.max_short_quantity == 166
 
 
 def test_preview_max_short_quantity_is_absent_for_an_asset_that_cannot_be_sold_short(
