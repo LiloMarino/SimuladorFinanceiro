@@ -24,7 +24,7 @@ export const FOUNDING_CARDS: Record<VentureKind, FoundingCardText> = {
     found: "Fundar uma gestora",
     open: "Abrir a gestora",
     lost: "Você perdeu a sua gestora.",
-    owned: "Para fundar outra, você precisa não comandar nenhuma.",
+    owned: "Você comanda uma por vez.",
   },
   bank: {
     tagline: "Você pega dinheiro barato e empresta caro",
