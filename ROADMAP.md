@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 | — | Médio | Excelente | ⏳ |
 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 | — | Alto | Bom | ⏳ |
 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | Médio | Bom | ⏳ |
@@ -49,7 +48,7 @@
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (79 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (80 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -129,6 +128,7 @@
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | — | — | ✅ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | — | — | ✅ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
+| [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 | — | — | — | ✅ |
 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 | — | — | — | ✅ |
 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | M33 · 5.5 | — | — | — | ✅ |
 | [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | M33 · 5.5 | — | — | — | ✅ |
@@ -147,7 +147,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 47/50 concluídos
+> **Progresso:** 48/50 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -195,7 +195,7 @@
 | 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ✅ Concluído |
 | 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ✅ Concluído |
 | 44 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | — | ✅ Concluído |
-| 45 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | — | ⏳ Pendente |
+| 45 | [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | — | ✅ Concluído |
 | 46 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | — | ⏳ Pendente |
 | 47 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | — | ⏳ Pendente |
 | 48 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | — | ✅ Concluído |
@@ -252,7 +252,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F544**](#f544) | Melhoria | Ofertas públicas de gestora, banco e empresa | M33 · 5.5 · 45º | 0 | Médio | Excelente | ⏳ |
 | [**F545**](#f545) | Melhoria | Meus negócios na barra lateral e cards de fundar | M33 · 5.5 · 46º | 0 | Alto | Bom | ⏳ |
 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 · 47º | 0 | Médio | Bom | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
@@ -276,7 +275,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F544** | Melhoria | Ofertas públicas de gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 | — | Médio | Baixo | Alto | Excelente |
 | **F545** | Melhoria | Meus negócios na barra lateral e cards de fundar | N23, N15 | D31 | M33 · 5.5 | — | Alto | Médio | Alto | Bom |
 | **F546** | Melhoria | Preparação do lobby com gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 | — | Médio | Médio | Alto | Bom |
@@ -319,20 +317,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f544"></a>
-**F544 — Ofertas públicas de gestora, banco e empresa.** Serve N23 e N15; segue a D31.
-
-**Como é hoje.** Os três tipos abrem o capital e emitem pela mesma parte comum (`backend/features/ventures/`), mas a página Ofertas públicas lista só gestoras (`get_fund_offers`, `offers_panel.py`) e aparece só com a expansão Gestoras. A oferta de um banco ou de uma empresa sai no jornal e na página do emissor. O contador da barra lateral soma só as ofertas abertas a todos e deixa de fora a preferência, que tem prazo.
-
-**O que muda.**
-- **Uma página para os três:** preferência do jogador, abertas a todos e encerradas, com gestora, banco e empresa juntos e um filtro por tipo. A consulta passa a ler os três livros, e o DTO da oferta troca `fund_id` pelo tipo e pelo id do emissor. O que é só da gestora (as taxas) fica opcional.
-- **Lugar:** item "Ofertas públicas" no grupo Mercado, visível com qualquer uma das três expansões ligada.
-- **Tipo à vista:** cada oferta leva a cor da expansão e o ícone dela (gestora, banco, empresa). A cor vem sempre com o ícone, porque os três tons são escuros e próximos.
-- **Contador:** soma as abertas e as preferências que o jogador ainda pode usar.
-- **Fora:** a debênture, que é dívida e mora na Renda fixa.
-
-**Aceite:** com as três expansões ligadas, a oferta de abertura e a emissão de cada tipo aparecem na página; só com Empresas ligada, a página existe e lista as empresas; a preferência de um acionista de banco conta no número da barra lateral.
 
 <a id="f545"></a>
 **F545 — Meus negócios na barra lateral e cards de fundar.** Serve N23 e N15; segue a D31.
@@ -527,6 +511,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 |
 | **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 |
 | **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
+| **F544** | Melhoria | Ofertas públicas de gestora, banco e empresa | N23, N15 | D31 | M33 · 5.5 |
 | **F547** | Melhoria | Renda fixa numa lista só, com as debêntures | N15, N41 | — | M33 · 5.5 |
 | **F554** | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | N15, N23 | D31 | M33 · 5.5 |
 | **F555** | Manutenção | Comandos de nota e de calote no console do modo debug | N41 | — | M33 · 5.5 |
@@ -1146,6 +1131,20 @@ O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como 
 Vem primeiro o 1, o único que encerra a partida.
 
 **Aceite:** um teste por ponto. No 1, o pregão termina, a ordem recusada sai do livro com o motivo e a seguinte executa. No 2, a venda recusada deixa caixa, posição e garantia como estavam. No 3, o par volta com a quantidade de antes menos a vendida. No 4, o aviso traz a quantidade e o motivo. No 5, a recusa não muda a posição.
+
+<a id="f544"></a>
+**F544 — Ofertas públicas de gestora, banco e empresa.** Serve N23 e N15; segue a D31.
+
+**Como é hoje.** Os três tipos abrem o capital e emitem pela mesma parte comum (`backend/features/ventures/`), mas a página Ofertas públicas lista só gestoras (`get_fund_offers`, `offers_panel.py`) e aparece só com a expansão Gestoras. A oferta de um banco ou de uma empresa sai no jornal e na página do emissor. O contador da barra lateral soma só as ofertas abertas a todos e deixa de fora a preferência, que tem prazo.
+
+**O que muda.**
+- **Uma página para os três:** preferência do jogador, abertas a todos e encerradas, com gestora, banco e empresa juntos e um filtro por tipo. A consulta passa a ler os três livros, e o DTO da oferta troca `fund_id` pelo tipo e pelo id do emissor. O que é só da gestora (as taxas) fica opcional.
+- **Lugar:** item "Ofertas públicas" no grupo Mercado, visível com qualquer uma das três expansões ligada.
+- **Tipo à vista:** cada oferta leva a cor da expansão e o ícone dela (gestora, banco, empresa). A cor vem sempre com o ícone, porque os três tons são escuros e próximos.
+- **Contador:** soma as abertas e as preferências que o jogador ainda pode usar.
+- **Fora:** a debênture, que é dívida e mora na Renda fixa.
+
+**Aceite:** com as três expansões ligadas, a oferta de abertura e a emissão de cada tipo aparecem na página; só com Empresas ligada, a página existe e lista as empresas; a preferência de um acionista de banco conta no número da barra lateral.
 
 <a id="f547"></a>
 **F547 — Renda fixa numa lista só, com as debêntures.** Serve N15 e N41.
