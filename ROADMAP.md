@@ -39,10 +39,9 @@
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | Médio | Médio | ⏳ |
-| [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (74 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (75 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -119,6 +118,7 @@
 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 | — | — | — | ✅ |
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 | — | — | — | ✅ |
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | — | — | ✅ |
+| [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | — | — | ✅ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
@@ -135,7 +135,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 42/44 concluídos
+> **Progresso:** 43/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -181,7 +181,7 @@
 | 40 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ✅ Concluído |
 | 41 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ✅ Concluído |
 | 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ✅ Concluído |
-| 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ⏳ Pendente |
+| 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ✅ Concluído |
 | 44 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | — | ✅ Concluído |
 
 ### 5.6 — Bots e governo com ministérios (M34)
@@ -218,7 +218,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 39º | 0 | Médio | Médio | ⏳ |
-| [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 · 43º | 0 | Alto | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -236,7 +235,6 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
-| **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 | — | Alto | Médio | Médio | Médio |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -286,13 +284,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **63 pregões** da nota, em três telas de estatísticas: vem de `min_score_days`.
 
 O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como conferir:** mudar cada número no backend de teste e ver o texto acompanhar.
-
-<a id="f542"></a>
-**F542 — Ações de banco e de empresa na mesma base.** Condicionado por D31. As telas de abrir o capital, emitir, recomprar e votar existem duas vezes: `banks/components/shares` e `companies/components/shares`, com as contas em `bank-share*.ts` e `company-share*.ts`, cerca de 1.960 linhas somadas. `premiumMath` e `holderRole` são idênticos, e `conveneBlockReason` só troca uma palavra. É o lado da tela do card "Gestora, banco e empresa sem código repetido".
-
-**O que muda por dentro:** as peças vão para `features/ventures`, com as palavras de cada tipo como parâmetro. O que é só do banco (o índice de Basileia e o texto do aporte) entra como peça passada pela página dele. `useContributeToCompany` passa a renovar também a renda variável, como o do banco.
-
-**O que não muda por fora:** nenhum texto ou ordem das telas. **Como conferir:** os testes das contas, juntos num arquivo que roda para os dois tipos, e as telas de banco e empresa antes e depois de abrir o capital.
 
 ---
 
@@ -396,6 +387,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F539** | Manutenção | Peças comuns das boletas de ação, opção e futuro | N15 | — | M33 · 5.5 |
 | **F540** | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | N15 | — | M33 · 5.5 |
 | **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 |
+| **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 |
 | **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
 
 <a id="f454"></a>
@@ -978,6 +970,13 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 **O que muda por dentro:** um hook `useBotDraft` com a troca de estratégia e a volta aos valores padrão, o botão de restaurar dentro do `StrategyParamsForm`, e os grupos em `shared/lib/strategy-groups.ts`.
 
 **O que não muda por fora:** as duas telas ficam como estão. **Como conferir:** criar, editar e restaurar um bot no lobby e no backtest, e os testes dos dois formulários.
+
+<a id="f542"></a>
+**F542 — Ações de banco e de empresa na mesma base.** Condicionado por D31. As telas de abrir o capital, emitir, recomprar e votar existem duas vezes: `banks/components/shares` e `companies/components/shares`, com as contas em `bank-share*.ts` e `company-share*.ts`, cerca de 1.960 linhas somadas. `premiumMath` e `holderRole` são idênticos, e `conveneBlockReason` só troca uma palavra. É o lado da tela do card "Gestora, banco e empresa sem código repetido".
+
+**O que muda por dentro:** as peças vão para `features/ventures`, com as palavras de cada tipo como parâmetro. O que é só do banco (o índice de Basileia e o texto do aporte) entra como peça passada pela página dele. `useContributeToCompany` passa a renovar também a renda variável, como o do banco.
+
+**O que não muda por fora:** nenhum texto ou ordem das telas. **Como conferir:** os testes das contas, juntos num arquivo que roda para os dois tipos, e as telas de banco e empresa antes e depois de abrir o capital.
 
 <a id="f543"></a>
 **F543 — Ordens que travam o livro ou falham no meio.** Serve N43. Quatro defeitos nas ordens de renda variável e um no modo debug, achados na leitura do código. Quatro foram reproduzidos em 28/12/2026: o 1, o 2 e o 5 numa partida de teste, e o 3 no motor de ordens com a falha provocada. O 4 vem da leitura.
