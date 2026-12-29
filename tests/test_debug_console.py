@@ -21,7 +21,9 @@ from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     AchievementCode,
     CashflowEventType,
+    CreditGrade,
     LifeHistoryKind,
+    NewsType,
     Profession,
     SelicControl,
     VoterValue,
@@ -37,6 +39,9 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import required
 from backend.features.achievements.catalog import BY_CODE, CATALOG
+from backend.features.debentures import book as debenture_book
+from backend.features.debentures.issuance import company_of
+from backend.features.debentures.rules import GRADES
 from backend.features.debug_console import service
 from backend.features.debug_console.commands import COMMANDS
 from backend.features.profession.administrator import clear_exam
@@ -49,6 +54,19 @@ from backend.routes.dependencies import get_current_user
 from tests.test_administrator import administrator_room, at, state_of
 from tests.test_bots import person, room, rules
 from tests.test_clt import turn_of_month
+from tests.test_debenture_default import (
+    buy,
+    claims_of,
+    open_room,
+    record_events,
+    record_headlines,
+)
+from tests.test_debenture_market import (
+    grades,
+    market_inputs,
+    next_month,
+    reload,
+)
 from tests.test_profession_mechanics import life_history, match
 from tests.test_simulation_loader import in_match, started
 
@@ -856,6 +874,136 @@ def test_set_selic_refuses_a_rate_off_the_step(senate):
 
     with pytest.raises(UnprocessableEntityError, match="0,25"):
         run(sim, "set_selic 13,10")
+
+
+# Nota e calote das debêntures
+
+
+@pytest.fixture
+def lender(started, grades, market_inputs):  # noqa: F811
+    """A sala com as três emissões do mês, todas em nota A, e a Ana com caixa para comprar."""
+    return open_room()
+
+
+def test_set_grade_changes_the_record_the_screens_read_and_the_price(lender):
+    sim, ana, _ = lender
+    ticker = buy(sim, ana.client_id)
+    [before] = sim.get_debentures(ana.client_id).holdings
+    headlines = record_headlines(sim)
+
+    run(sim, f"set_grade {ticker.lower()} ccc")
+
+    grade = sim.get_stock_grade(ticker)
+    assert grade.grade is CreditGrade.CCC
+    assert [month.grade for month in grade.history] == [CreditGrade.CCC]
+    [after] = sim.get_debentures(ana.client_id).holdings
+    assert after.grade is CreditGrade.CCC
+    assert after.market_value < before.market_value
+    assert [h.news_type for h in headlines] == [NewsType.DEBENTURE_GRADE]
+
+    sim.next_tick()
+    reopened = reload(sim)
+
+    assert reopened.get_stock_grade(ticker).grade is CreditGrade.CCC
+
+
+def test_the_next_month_grades_again_after_set_grade(lender):
+    sim, ana, _ = lender
+    ticker = buy(sim, ana.client_id)
+    run(sim, f"set_grade {ticker} CCC")
+
+    next_month(sim)
+
+    # Um mês só em CCC: o sorteio pede dois
+    assert sim.get_stock_grade(ticker).grade is CreditGrade.A
+    assert claims_of(sim, ana.client_id) == []
+
+
+def test_set_grade_refuses_the_unknown_grade_and_the_stock_without_one(lender):
+    sim, ana, _ = lender
+    ticker = buy(sim, ana.client_id)
+
+    with pytest.raises(UnprocessableEntityError, match="Não há a nota D"):
+        run(sim, f"set_grade {ticker} D")
+    with pytest.raises(NotFoundError, match="não existe"):
+        run(sim, "set_grade XPTO3 A")
+    required(sim._debentures)._grades.clear()
+    with pytest.raises(ConflictError, match="sem nota"):
+        run(sim, f"set_grade {ticker} A")
+
+
+def test_the_catalog_lists_the_grades(lender):
+    sim, *_ = lender
+
+    catalog = {c.name: c for c in service.catalog(sim, typist()).commands}
+
+    listed = catalog["set_grade"].arguments[1].choices
+    assert listed is not None
+    assert [c.value for c in listed] == [grade.value for grade in GRADES]
+
+
+def test_force_default_takes_the_title_to_the_claim_on_the_next_session(
+    lender, monkeypatch
+):
+    sim, ana, _ = lender
+    ticker = buy(sim, ana.client_id)
+    sent = record_events(monkeypatch)
+    headlines = record_headlines(sim)
+
+    message = run(sim, f"force_default {ticker}")
+
+    assert "1 título em aberto" in message
+    assert claims_of(sim, ana.client_id) == []
+    sim.next_tick()
+    today = sim.get_current_date()
+    assert f"{today:%d/%m/%Y}" in message
+    [claim] = claims_of(sim, ana.client_id)
+    assert claim.issuer.ticker == ticker
+    assert claim.cash_offer is not None and claim.settles_on > today
+    assert sim.get_debentures(ana.client_id).holdings == []
+    assert ticker not in {
+        offer.issuer.ticker for offer in sim.get_debentures(ana.client_id).offers
+    }
+    assert [event for event, *_ in sent] == ["debenture_default"]
+    assert [h.news_type for h in headlines] == [NewsType.DEBENTURE_DEFAULT]
+
+    sim.next_tick()
+
+    assert claims_of(sim, ana.client_id) == [claim]
+    assert len(sent) == len(headlines) == 1
+    sim.sell_debenture_claim(ana.client_id, claim.claim_id)
+    assert claims_of(sim, ana.client_id) == []
+
+
+def test_force_default_refuses_the_company_without_open_titles(lender):
+    sim, ana, _ = lender
+    ticker = buy(sim, ana.client_id)
+    run(sim, f"force_default {ticker}")
+    sim.next_tick()
+
+    with pytest.raises(ConflictError, match="não tem debênture em aberto"):
+        run(sim, f"force_default {ticker}")
+
+
+def test_grade_and_default_reach_every_stock_of_the_company(lender, monkeypatch):
+    sim, ana, _ = lender
+    offers = sim.get_debentures(ana.client_id).offers[:2]
+    for offer in offers:
+        sim.buy_debenture(ana.client_id, offer.asset_uuid, Decimal(10000))
+    tickers = [required(offer.issuer.ticker) for offer in offers]
+    # As duas ações passam a ser da mesma empresa, como a PETR3 e a PETR4
+    monkeypatch.setattr(
+        debenture_book,
+        "company_of",
+        lambda ticker: "PETR" if ticker in tickers else company_of(ticker),
+    )
+
+    run(sim, f"set_grade {tickers[0]} BB")
+
+    assert [sim.get_stock_grade(t).grade for t in tickers] == [CreditGrade.BB] * 2
+    assert "2 títulos em aberto" in run(sim, f"force_default {tickers[0]}")
+    sim.next_tick()
+    assert {c.issuer.ticker for c in claims_of(sim, ana.client_id)} == set(tickers)
 
 
 # As rotas

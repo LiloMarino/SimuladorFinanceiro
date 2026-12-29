@@ -3,13 +3,14 @@
 import shlex
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
-from backend.core.enum import AchievementCode
+from backend.core.enum import AchievementCode, CreditGrade
 from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
 from backend.core.money import round_cents
 from backend.features.achievements.catalog import BY_CODE, Achievement
+from backend.features.debentures.rules import GRADES
 from backend.features.debug_console.commands import COMMANDS
 from backend.features.debug_console.registry import (
     CONFIRMATION_WORD,
@@ -74,6 +75,8 @@ def _convert(argument: Argument, text: str, context: ConsoleContext) -> object:
             return text.lower()
         case ArgumentKind.PARTY:
             return _party(text, context)
+        case ArgumentKind.GRADE:
+            return _grade(text)
         case ArgumentKind.ACHIEVEMENT:
             return _achievement(text)
         case ArgumentKind.MONEY:
@@ -90,6 +93,18 @@ def _player(text: str, context: ConsoleContext):
         if player.nickname.casefold() == wanted:
             return player
     raise NotFoundError(f"Não há jogador com o apelido {text} nesta partida.")
+
+
+def _grade(text: str) -> CreditGrade:
+    """A nota de debênture pelo nome, sem diferenciar maiúsculas."""
+    wanted = text.upper()
+    for grade in GRADES:
+        if grade.value == wanted:
+            return grade
+    raise UnprocessableEntityError(
+        f"Não há a nota {text}. As notas vão de "
+        f"{GRADES[0].value} (a melhor) a {GRADES[-1].value} (a pior)."
+    )
 
 
 def _achievement(text: str) -> Achievement:

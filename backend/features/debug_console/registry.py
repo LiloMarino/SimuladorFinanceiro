@@ -17,6 +17,7 @@ class ArgumentKind(StrEnum):
     TITLE = "title"
     EVENT = "event"
     PARTY = "party"
+    GRADE = "grade"
     ACHIEVEMENT = "achievement"
     COMMAND = "command"
     MONEY = "money"

@@ -89,6 +89,8 @@ export const queryKeys = {
     ["fixed-income", "debentures", id, "projection", amount] as const,
   debentureSalePreview: (id: string, account: AccountKey, amount: string | null) =>
     ["fixed-income", "debentures", id, "sale-preview", account, amount] as const,
+  // Prefixo das notas de todas as ações
+  stockGrades: () => ["stock-grade"] as const,
   stockGrade: (ticker: string) => ["stock-grade", ticker] as const,
   variableIncomeList: () => ["variable-income", "list"] as const,
   variableIncomeStock: (ticker: string) => ["variable-income", ticker] as const,

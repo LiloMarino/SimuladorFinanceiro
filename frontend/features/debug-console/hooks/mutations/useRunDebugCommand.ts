@@ -10,11 +10,12 @@ export function useRunDebugCommand() {
     mutationFn: (line: string) =>
       apiFetch<DebugCommandResult>("/api/debug/command", { method: "POST", body: { line } }),
     // O comando muda a partida e as conquistas: as escolhas do catálogo (títulos, partidos,
-    // jogadores) e a lista de conquistas voltam a ser lidas
+    // jogadores), a lista de conquistas e as notas de risco voltam a ser lidas
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.debugCommands() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.achievements() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.stockGrades() }),
       ]),
   });
 }

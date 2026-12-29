@@ -220,6 +220,8 @@ Os comandos valem para a partida em andamento (sem partida, o console recusa), l
 | `give_presidency <jogador>` | O jogador assume hoje a presidência pelo partido dele, até a próxima posse do calendário. |
 | `start_impeachment` | Abre o pedido de impeachment do presidente em exercício. |
 | `set_selic <taxa>` | Decide a Selic de amanhã até a próxima reunião do Copom (só com a Selic do governo). |
+| `set_grade <ticker> <nota>` | Dá hoje a nota (de `AAA` a `CCC`) à empresa da ação, e a ação e as debêntures passam a valer por ela; a virada do mês calcula a nota de novo. O calote por sorteio continua pedindo dois meses seguidos em `CCC`. |
+| `force_default <ticker>` | No pregão seguinte, a empresa da ação dá calote em todas as debêntures em aberto, com qualquer nota. Sem debênture em aberto, o comando recusa. A marca vale enquanto a partida está aberta: fechada antes do pregão, o calote precisa ser pedido de novo. |
 | `join_party <jogador> <sigla>` | Filia o jogador a um partido, já valendo para a próxima eleição. |
 | `pass_exam <jogador>` | Garante a aprovação do Administrador inscrito no concurso. |
 | `unlock_achievement <jogador> <código>` | Desbloqueia a conquista e dispara o aviso na tela do jogador, como se ele a tivesse ganhado. |

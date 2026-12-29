@@ -355,6 +355,25 @@ class DebentureRepository:
         session.flush()
 
     @transactional
+    def change_grades(
+        self,
+        session: Session,
+        simulation_id: int,
+        records: Sequence[StockGradeRecordDTO],
+    ) -> None:
+        """Regrava a nota de meses já gravados."""
+        for record in records:
+            session.execute(
+                update(StockGrades)
+                .where(
+                    StockGrades.simulation_id == simulation_id,
+                    StockGrades.stock_id == record.stock_id,
+                    StockGrades.month == record.month,
+                )
+                .values(grade=record.grade.value)
+            )
+
+    @transactional
     def grades(self, session: Session, simulation_id: int) -> list[StockGradeRecordDTO]:
         """As notas de todos os meses da partida, do mais antigo ao mais novo."""
         rows = session.scalars(

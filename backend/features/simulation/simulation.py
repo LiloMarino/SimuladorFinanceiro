@@ -299,6 +299,7 @@ from backend.core.enum import (
     BankProduct,
     CashflowEventType,
     CompanySector,
+    CreditGrade,
     FixedIncomeType,
     FundAssemblyAgenda,
     FundComanagerStatus,
@@ -4292,8 +4293,7 @@ class Simulation:
         self, player: PlayerDTO, ticker: str, quantity: Decimal
     ) -> Decimal:
         """Põe `quantity` do ativo na carteira do jogador pelo preço de fechamento do dia, sem debitar o caixa; devolve esse preço."""
-        if ticker not in self._engine.stocks:
-            raise NotFoundError(f"O ativo {ticker} não existe nesta partida.")
+        self._ensure_listed(ticker)
         if quantity <= 0:
             raise UnprocessableEntityError("A quantidade deve ser maior que zero.")
         self._engine.check_quantity(ticker, quantity)
@@ -4459,6 +4459,41 @@ class Simulation:
     def debug_set_selic(self, selic: Decimal) -> None:
         """A decisão do Copom: `selic` vale de amanhã até a próxima reunião."""
         self._ensure_government().force_selic(self._current_date, selic)
+
+    @synchronized
+    def debug_set_grade(self, ticker: str, grade: CreditGrade) -> list[str]:
+        """Dá hoje a nota à empresa da ação; devolve as ações dela que mudaram."""
+        self._ensure_listed(ticker)
+        changed = self._ensure_debentures().force_grade(ticker, grade)
+        if not changed:
+            raise ConflictError(
+                f"A ação {ticker} está sem nota de risco: só a de empresa brasileira, "
+                "com ao menos 6 meses de preço, tem nota."
+            )
+        return changed
+
+    @synchronized
+    def debug_force_default(self, ticker: str) -> tuple[int, date]:
+        """Marca o calote da empresa da ação para o próximo pregão; devolve quantos títulos entram e o dia."""
+        self._ensure_listed(ticker)
+        day = next_business_day(self._current_date)
+        if day > self.settings.end_date:
+            raise ConflictError("A partida está no último pregão.")
+        titles = self._ensure_debentures().force_default(ticker, day)
+        if not titles:
+            raise ConflictError(
+                f"A empresa de {ticker} não tem debênture em aberto nesta partida."
+            )
+        return titles, day
+
+    def _ensure_listed(self, ticker: str) -> None:
+        if ticker not in self._engine.stocks:
+            raise NotFoundError(f"O ativo {ticker} não existe nesta partida.")
+
+    def _ensure_debentures(self) -> DebentureBook:
+        if self._debentures is None:
+            raise ConflictError("Esta partida não tem debêntures.")
+        return self._debentures
 
     def debug_party_abbrs(self) -> list[str]:
         """As siglas dos partidos de jogadores que aceitam filiação; vazio sem o Governo & Política."""

@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from backend.core import repository
 from backend.core.dto.player import PlayerDTO
+from backend.core.enum import CreditGrade
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.utils import format_money
 from backend.features.achievements.catalog import Achievement
@@ -87,6 +88,22 @@ def _set_selic(context: ConsoleContext, rate: Decimal) -> str:
     return (
         f"Selic em {measures.percent(rate)} ao ano a partir de amanhã, "
         "até a próxima reunião do Copom."
+    )
+
+
+def _set_grade(context: ConsoleContext, ticker: str, grade: CreditGrade) -> str:
+    changed = context.simulation.debug_set_grade(ticker, grade)
+    return (
+        f"Nota {grade.value} em {', '.join(changed)} a partir de hoje; "
+        "a virada do mês calcula a nota de novo."
+    )
+
+
+def _force_default(context: ConsoleContext, ticker: str) -> str:
+    titles, day = context.simulation.debug_force_default(ticker)
+    noun = "título em aberto" if titles == 1 else "títulos em aberto"
+    return (
+        f"A empresa de {ticker} dá calote no pregão de {day:%d/%m/%Y}: {titles} {noun}."
     )
 
 
@@ -221,6 +238,23 @@ COMMANDS: dict[str, Command] = {
                 ),
             ),
             _set_selic,
+        ),
+        Command(
+            "set_grade",
+            "dá hoje uma nota de risco à empresa da ação, até a virada do mês",
+            (
+                Argument("ticker", ArgumentKind.TICKER, "o código da ação"),
+                Argument(
+                    "nota", ArgumentKind.GRADE, "de AAA (a melhor) a CCC (a pior)"
+                ),
+            ),
+            _set_grade,
+        ),
+        Command(
+            "force_default",
+            "a empresa da ação dá calote nas debêntures em aberto no próximo pregão",
+            (Argument("ticker", ArgumentKind.TICKER, "o código da ação"),),
+            _force_default,
         ),
         Command(
             "join_party",

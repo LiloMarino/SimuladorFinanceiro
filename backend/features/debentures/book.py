@@ -148,6 +148,8 @@ class DebentureBook:
         self._grades: dict[int, list[StockGradeRecordDTO]] = defaultdict(list)
         # O mês que já teve as notas e as emissões
         self._month: date | None = None
+        # As empresas com calote marcado no modo debug para o próximo pregão
+        self._forced_defaults: set[str] = set()
         # O preço do dia já calculado neste pregão, por (título, dia, prêmio de risco do mês)
         self._marks: dict[tuple[UUID, date, Decimal], Decimal] = {}
         for record in repository.debenture.grades(simulation_id):
@@ -439,9 +441,12 @@ class DebentureBook:
     # =========================
 
     def on_open(self, today: date) -> None:
-        """A abertura de cada pregão: os acordos que venceram e, no primeiro do mês, as notas, o
-        fim das ofertas do mês anterior, os calotes e as emissões novas."""
+        """A abertura de cada pregão: os acordos que venceram, os calotes marcados no modo
+        debug e, no primeiro do mês, as notas, o fim das ofertas do mês anterior, os calotes
+        sorteados e as emissões novas."""
         self._settle_claims(today)
+        # Antes da virada: as emissões do mês já deixam de fora quem está em calote
+        self._default_forced(today)
         month = today.replace(day=1)
         if month != self._month:
             self._turn_month(today, month)
@@ -563,23 +568,28 @@ class DebentureBook:
             None,
         )
 
+    def _outstanding(self, day: date) -> dict[str, list[DebentureIssuanceDTO]]:
+        """Os títulos das empresas da bolsa sem calote e a vencer depois de `day`, por
+        empresa."""
+        tickers = self._tickers()
+        outstanding: dict[str, list[DebentureIssuanceDTO]] = defaultdict(list)
+        for issuance in self._listed():
+            if (
+                issuance.defaulted_on is None
+                and redemption_date(issuance.asset.maturity_date) > day
+            ):
+                outstanding[company_of(tickers[_stock_of(issuance)])].append(issuance)
+        return outstanding
+
     def _draw_defaults(self, today: date, month: date) -> None:
         """
         Um sorteio por empresa com título a vencer. Ela entra quando todas as ações dela com
         título em aberto estiveram em CCC no mês que terminou e no que começa, e o calote
         pega todos esses títulos.
         """
-        tickers = self._tickers()
-        outstanding: dict[str, list[DebentureIssuanceDTO]] = defaultdict(list)
-        for issuance in self._listed():
-            if (
-                issuance.defaulted_on is None
-                and redemption_date(issuance.asset.maturity_date) > today
-            ):
-                outstanding[company_of(tickers[_stock_of(issuance)])].append(issuance)
         months = (add_months(month, -1), month)
         macro = self._macro(today)
-        for company, issuances in sorted(outstanding.items()):
+        for company, issuances in sorted(self._outstanding(today).items()):
             if not all(
                 self._grade_in(_stock_of(issuance), graded) is DEFAULT_GRADE
                 for issuance in issuances
@@ -603,7 +613,10 @@ class DebentureBook:
         )
         for issuance in issuances:
             self._issuances[issuance.asset.asset_uuid] = issuance.model_copy(
-                update={"defaulted_on": today}
+                update={
+                    "defaulted_on": today,
+                    "closed_on": issuance.closed_on or today,
+                }
             )
         claims = self._claims.claim_titles(issuances)
         # Só o calote de um título que alguém da sala tinha vira notícia
@@ -663,6 +676,59 @@ class DebentureBook:
             ).to_json()
             for recipient in audience:
                 notify("debenture_claim_paid", payload, to=recipient)
+        self._changed()
+
+    # =========================
+    # Modo debug
+    # =========================
+
+    def force_grade(self, ticker: str, grade: CreditGrade) -> list[str]:
+        """
+        Troca por `grade` a nota do mês das ações da empresa de `ticker`, até a virada
+        calcular a seguinte. Devolve as ações que mudaram; nenhuma quando `ticker` está sem
+        nota no mês.
+        """
+        stocks = self._engine.stocks
+        if self.current_record(stocks[ticker].id) is None:
+            return []
+        company = company_of(ticker)
+        changed = {
+            name: record.model_copy(update={"grade": grade})
+            for name, stock in sorted(stocks.items())
+            if company_of(name) == company
+            and (record := self.current_record(stock.id)) is not None
+        }
+        records = list(changed.values())
+        with unit_of_work():
+            repository.debenture.change_grades(self._simulation_id, records)
+            # A manchete compara com a nota de antes, que ainda está na memória
+            self._announce_downgrades(records, self._engine.current_date)
+            for record in records:
+                self._grades[record.stock_id][-1] = record
+        self._marks.clear()
+        self._changed()
+        return list(changed)
+
+    def force_default(self, ticker: str, day: date) -> int:
+        """
+        Marca o calote da empresa de `ticker` para o pregão de `day`, o próximo, qualquer que
+        seja a nota. Devolve quantos títulos entram; sem nenhum em aberto, nada é marcado.
+        """
+        company = company_of(ticker)
+        titles = len(self._outstanding(day).get(company, []))
+        if titles:
+            self._forced_defaults.add(company)
+        return titles
+
+    def _default_forced(self, today: date) -> None:
+        if not self._forced_defaults:
+            return
+        outstanding = self._outstanding(today)
+        with unit_of_work():
+            for company in sorted(self._forced_defaults):
+                if issuances := outstanding.get(company):
+                    self._default(issuances, today)
+        self._forced_defaults.clear()
         self._changed()
 
     # =========================
