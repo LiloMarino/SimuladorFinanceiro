@@ -5,7 +5,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/compo
 export function RoomEmpty({ title }: { title: string }) {
   return (
     <Card>
-      <Empty variant="dashed">
+      <Empty>
         <EmptyHeader>
           <EmptyTitle>{title}</EmptyTitle>
           <EmptyDescription>Quem fundar primeiro aparece aqui.</EmptyDescription>

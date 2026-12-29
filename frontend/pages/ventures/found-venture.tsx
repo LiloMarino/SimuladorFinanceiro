@@ -47,7 +47,7 @@ export default function FoundVenturePage() {
 
       {mine.founding.length === 0 ? (
         <Card>
-          <Empty variant="dashed">
+          <Empty>
             <EmptyHeader>
               <EmptyTitle>Nada para fundar nesta partida</EmptyTitle>
             </EmptyHeader>

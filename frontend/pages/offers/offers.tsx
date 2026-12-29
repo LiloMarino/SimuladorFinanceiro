@@ -167,10 +167,10 @@ export default function OffersPage() {
   return (
     <>
       {/* Cabeçalho */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
+      <header className="flex items-end justify-between gap-6">
+        <div className="grid min-w-0 gap-1">
           <h1 className="text-2xl font-bold">Ofertas públicas</h1>
-          <p className="text-[13px] text-muted-foreground">{offersDescription(kinds)}</p>
+          <p className="text-[13px] text-muted-foreground">{offersDescription(enabled)}</p>
         </div>
 
         {/* Filtro por tipo */}
