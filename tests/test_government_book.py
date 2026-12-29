@@ -16,7 +16,6 @@ from sqlalchemy import Engine
 from backend.core import repository
 from backend.core.decorators.transactional_method import savepoint, unit_of_work
 from backend.core.dto.events.government import GovernmentEventDTO
-from backend.core.dto.government import MapPollDTO, MapPollPlaceDTO, PollEntryDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.simulation import SimulationDTO
@@ -58,6 +57,7 @@ from backend.features.government import (
     election,
     government_book,
     house,
+    places,
     presidency,
     promises,
     voters,
@@ -2557,26 +2557,47 @@ def test_the_first_record_is_the_starting_point_of_the_public_accounts(
 
 @pytest.mark.parametrize(("first", "leaders"), [("36", [1, 2]), ("36.1", [1])])
 def test_the_timeline_calls_a_technical_tie_up_to_two_margins(first, leaders):
-    poll = MapPollDTO(
-        previous_date=None,
-        next_date=None,
-        date=date(2016, 9, 1),
-        runoff=False,
-        places=[
-            MapPollPlaceDTO(
-                code=region.value,
-                entries=[
-                    PollEntryDTO(party_id=1, points=Decimal(first)),
-                    PollEntryDTO(party_id=2, points=Decimal(30)),
-                ],
-                undecided=Decimal(0),
-                previous_entries=[],
-            )
-            for region in Region
-        ],
-    )
+    country = {1: Decimal(first), 2: Decimal(30)}
 
-    assert _poll_leaders(poll, 3) == leaders
+    assert _poll_leaders(country, 3) == leaders
+
+
+def test_panel_map_and_timeline_name_the_same_leader_in_a_tight_race(
+    book: GovernmentBook, monkeypatch: pytest.MonkeyPatch
+):
+    timeline_race(book)
+    tight = voters.combine(
+        {
+            g: voters.GroupVote({1: Decimal("43.6"), 2: Decimal("43.4")}, Decimal(13))
+            for g in VoterGroup
+        }
+    )
+    monkeypatch.setattr(government_state.Poll, "vote", property(lambda _: tight))
+    today = date(2021, 9, 10)
+
+    panel = build_panel(book, settings(), USERS, ALICE, today, {})
+    timeline = build_timeline(book, settings(), today, None)
+    shown = build_map(book, settings(), ALICE, today)
+
+    def of_regions(poll) -> int:
+        totals = dict.fromkeys((1, 2), Decimal(0))
+        for place in poll.places:
+            if place.code in {r.value for r in Region}:
+                for entry in place.entries:
+                    share = places.share(Region(place.code))
+                    totals[entry.party_id] += entry.points * share
+        return max(totals, key=totals.__getitem__)
+
+    country = {
+        p.date: max(p.entries, key=lambda e: e.points).party_id for p in panel.polls
+    }
+    happened = [p for p in timeline.points if p.poll is not None]
+    assert len(happened) == len(country)
+    for point in happened:
+        leader = country[point.date]
+        assert (point.leaders[0], of_regions(point.poll)) == (leader, leader)
+    assert shown.poll is not None
+    assert of_regions(shown.poll) == country[shown.poll.date]
 
 
 @pytest.fixture

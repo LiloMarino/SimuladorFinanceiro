@@ -523,8 +523,8 @@ def published(
     exact: Decimal, margin: int, seed: int, day: date, key: str, party_id: int
 ) -> Decimal:
     """
-    O número que a pesquisa publica: o exato com um erro sorteado pela semente da
-    partida, sempre dentro da margem. A mesma pesquisa sai igual para todos e em toda
+    O número sorteado para a pesquisa: o exato com um erro sorteado pela semente da
+    partida, dentro da margem. A mesma pesquisa sai igual para todos e em toda
     retomada.
     """
     rng = random.Random(f"{seed}:{day.isoformat()}:{key}:{party_id}")

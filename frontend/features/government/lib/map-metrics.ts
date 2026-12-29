@@ -2,9 +2,10 @@ import type { MetricInfo } from "@/shared/lib/metric-info";
 
 export const PLACE_MARGIN: MetricInfo = {
   label: "Margem de erro do lugar",
-  description: "Para mais ou para menos, quanto a pesquisa pode errar naquele estado ou região",
-  definition: "A margem do lugar sai das entrevistas que ele recebe: lugar pequeno erra mais.",
-  example: "Ex.: 192 entrevistas → margem de ±7.",
+  description: "Para mais ou para menos, quanto a pesquisa costuma errar naquele estado ou região",
+  definition:
+    "A margem do lugar sai das entrevistas que ele recebe: lugar pequeno erra mais. No estado, a faixa acerta cerca de 95 vezes em 100.",
+  example: "Ex.: 192 entrevistas → margem de ±7: 40% na pesquisa costuma ser de 33% a 47%.",
   reading: "98 ÷ √(entrevistas do lugar).",
   format: (value) => `±${value}`,
   topic: "polls",

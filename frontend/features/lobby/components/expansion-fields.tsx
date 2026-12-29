@@ -247,10 +247,13 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
                       <InfoHint label="O que é a margem de erro">
                         <div className="space-y-1 text-left">
                           <p>
-                            A pesquisa ouve uma amostra, não o eleitorado inteiro: cada número sai com um erro sorteado
-                            dentro da margem. Grupo menor tem amostra menor e margem maior.
+                            A pesquisa ouve uma amostra, não o eleitorado inteiro: cada número sai com um erro sorteado.
+                            Grupo ou estado menor tem amostra menor e margem maior.
                           </p>
-                          <p>Ex.: 30% com margem de 3 pontos quer dizer que o real está entre 27% e 33%.</p>
+                          <p>
+                            Ex.: com margem de 3 pontos, 40% na pesquisa costuma ser de 37% a 43% na urna, se a eleição
+                            fosse hoje. A faixa acerta cerca de 95 vezes em 100.
+                          </p>
                           <p>
                             Quando as faixas de dois partidos se cobrem, é empate técnico: a pesquisa não diz quem está
                             na frente.

@@ -192,7 +192,7 @@ Escala a verba do fundo público dos três partidos do computador (UPR, MNV e AC
 
 #### Margem de erro na pesquisa
 
-Interruptor ligado por padrão. Com ele ligado, as pesquisas eleitorais mostram uma margem de erro, que chega a ±11 pontos nos menores grupos de investidores. Dois candidatos com PRL 30% ±3 e FDS 32% ±3 estão em empate técnico: a diferença cabe dentro do erro. Desligado, a pesquisa mostra o número exato.
+Interruptor ligado por padrão. Com ele ligado, as pesquisas eleitorais mostram uma margem de erro, que chega a ±11 pontos no grupo dos investidores e a ±12 nos menores estados. A margem vale para cerca de 95 em cada 100 números: com margem de 3 pontos, 40% na pesquisa costuma ser de 37% a 43% na intenção de voto real. Dois candidatos com PRL 30% ±3 e FDS 32% ±3 estão em empate técnico: a diferença cabe dentro do erro. Desligado, a pesquisa mostra o número exato.
 
 #### Conta inicial do governo
 

@@ -35,6 +35,7 @@ from backend.features.government.map_panel import (
     poll_before,
 )
 from backend.features.government.panel import phase_of
+from backend.features.government.poll_panel import publish
 from backend.features.government.state import GovernmentState, RoundResult, Ticket
 
 Series = list[tuple[date, voters.Vote]]
@@ -194,7 +195,12 @@ def _points(
             poll = _poll_at(
                 book, settings, monthly, i, False, _following(monthly_days, i)
             )
-            points.append(_poll_point(day, TimelinePointKind.POLL, poll, None, margin))
+            country = publish(monthly[i][1], day, book.seed, settings.poll_margin)
+            points.append(
+                _poll_point(
+                    day, TimelinePointKind.POLL, poll, country.total, None, margin
+                )
+            )
         else:
             points.append(_future(day, TimelinePointKind.POLL))
     if first is not None:
@@ -213,9 +219,15 @@ def _points(
     for i, day in enumerate(weekly_days):
         if i < len(weekly):
             poll = _poll_at(book, settings, weekly, i, True, _following(weekly_days, i))
+            country = publish(weekly[i][1], day, book.seed, settings.poll_margin)
             points.append(
                 _poll_point(
-                    day, TimelinePointKind.RUNOFF_POLL, poll, first_result, margin
+                    day,
+                    TimelinePointKind.RUNOFF_POLL,
+                    poll,
+                    country.total,
+                    first_result,
+                    margin,
                 )
             )
         else:
@@ -269,6 +281,7 @@ def _poll_point(
     day: date,
     kind: TimelinePointKind,
     poll: MapPollDTO,
+    country: dict[int, Decimal],
     result: MapResultDTO | None,
     margin: int,
 ) -> MapTimelinePointDTO:
@@ -276,29 +289,19 @@ def _poll_point(
         date=day,
         kind=kind,
         happened=True,
-        leaders=_poll_leaders(poll, margin),
+        leaders=_poll_leaders(country, margin),
         poll=poll,
         result=result,
     )
 
 
-def _poll_leaders(poll: MapPollDTO, margin: int) -> list[int]:
-    """O líder nacional, ou os dois do empate técnico; o país é a soma das regiões pesada pelo eleitorado."""
-    shares = {region.value: places.share(region) for region in Region}
-    totals: dict[int, Decimal] = {}
-    for place in poll.places:
-        weight = shares.get(place.code)
-        if weight is None:
-            continue
-        for entry in place.entries:
-            totals[entry.party_id] = (
-                totals.get(entry.party_id, Decimal(0)) + entry.points * weight
-            )
-    ranked = sorted(totals, key=lambda pid: (-totals[pid], pid))
+def _poll_leaders(country: dict[int, Decimal], margin: int) -> list[int]:
+    """O líder do número publicado do país, ou os dois do empate técnico."""
+    ranked = sorted(country, key=lambda pid: (-country[pid], pid))
     if len(ranked) < 2:
         return ranked
     # Empate técnico quando as faixas de erro se cruzam: até duas margens de distância
-    tied = totals[ranked[0]] - totals[ranked[1]] <= 2 * margin
+    tied = country[ranked[0]] - country[ranked[1]] <= 2 * margin
     return ranked[:2] if tied else ranked[:1]
 
 

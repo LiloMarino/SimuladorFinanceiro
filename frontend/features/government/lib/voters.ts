@@ -61,7 +61,7 @@ export function groupList(groups: VoterGroup[]) {
     .join(", ");
 }
 
-/** A faixa onde o número real está, dado o publicado e a margem. */
+/** A faixa onde o número real costuma estar, dado o publicado e a margem. */
 export function marginRange(points: number, margin: number): [number, number] {
   return [Math.max(0, points - margin), Math.min(100, points + margin)];
 }

@@ -146,6 +146,8 @@ A **pesquisa de intenção de voto** sai todo dia 1º do mês de campanha. Ela m
 
 Pesquisa tem **margem de erro**, e o jogo a mostra: o total do país tem margem de ±3 pontos, e cada grupo tem a dele, maior nos grupos pequenos, que têm menos entrevistas (Investidores ±11, Servidores ±10, Empreendedores ±9, Quem depende de auxílio ±8, Aposentados ±7, Trabalhadores com carteira ±5). A margem de cada lugar é calculada logo abaixo.
 
+A margem vale para **cerca de 95 em cada 100 números**: nos outros 5, o real fica fora da faixa, como nas pesquisas de verdade. Ex.: com margem de ±3, 40% na pesquisa costuma ser de 37% a 43% na intenção de voto real. Nas barras de cada grupo, o número nunca sai da faixa do grupo; no total do país e em cada estado, às vezes sai.
+
 Dois partidos estão em **empate técnico** quando as faixas de erro deles se cruzam: a pesquisa não consegue dizer quem lidera. Ex.: com margem de ±3, um partido com 36% e outro com 33% estão empatados tecnicamente (a faixa do primeiro vai de 33% a 39% e a do segundo, de 30% a 36%, e as duas se cruzam). O mapa usa a mesma regra lugar por lugar, com a margem de cada um.
 
 ## Por estado e por região
@@ -176,6 +178,14 @@ A pesquisa ouve **4.800 pessoas** no país, repartidas pelo tamanho de cada luga
 > margem = 98 ÷ √(entrevistas do lugar), arredondada e mantida entre ±3 e ±12 pontos
 
 Exemplo: um estado com 4% do eleitorado recebe 192 entrevistas (4% de 4.800); 98 ÷ √192 ≈ 7, então a margem é **±7**. Um líder com 40% e margem ±7 pode ter de 33% a 47%.
+
+### Os estados somam o número do país
+
+O país tem um número só: o do painel da eleição. Cada estado é sorteado dentro da margem dele e depois **ajustado**, para a média dos estados, pesada pelo eleitorado, dar o número do país. Assim o painel, o mapa e a linha do tempo apontam o mesmo líder, e a região é a média dos estados dela.
+
+A diferença é repartida **na proporção da margem**: o estado pequeno, que tem menos entrevistas, se move mais. Exemplo: um partido tem 40% no país e a média dos estados sorteados deu 42%, então faltam −2 pontos. São Paulo (±3) desce cerca de 1 ponto, a Bahia (±5) cerca de 1,6 e o Acre (±12) cerca de 3,8; a média passa a ser 40%. Nenhum partido fica abaixo de zero: onde o desconto passaria disso, ele fica em zero e o resto vai para os outros estados. Os indecisos se ajustam do mesmo jeito, e cada estado continua somando 100%.
+
+Por causa do ajuste, alguns estados terminam fora da margem anunciada: cerca de 4 em cada 100 números, e o desvio é maior nos estados pequenos.
 
 ### Empate técnico no mapa
 

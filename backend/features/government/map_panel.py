@@ -1,6 +1,5 @@
 """O mapa do Brasil: a pesquisa, o resultado, a rejeição e a aprovação em cada estado e região."""
 
-from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
 
@@ -26,7 +25,7 @@ from backend.features.government import approval, election, places, second_round
 from backend.features.government.calendar import ElectionCycle
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.panel import phase_of
-from backend.features.government.poll_panel import entries, place_vote
+from backend.features.government.poll_panel import entries, places_vote
 from backend.features.government.state import GovernmentState, Party, RoundResult
 
 
@@ -144,33 +143,29 @@ def _poll_at(
     day, exact = series[index]
     before = series[index - 1] if index > 0 else None
 
-    def local(vote: voters.Vote, on: date, place: places.Place) -> voters.Vote:
-        return place_vote(vote, place, on, book.seed, settings.poll_margin)
+    def poll_of(on: date, vote: voters.Vote) -> dict[places.Place, voters.Vote]:
+        return places_vote(vote, on, book.seed, settings.poll_margin)
+
+    now = poll_of(day, exact)
+    previous = poll_of(*before) if before else {}
 
     return MapPollDTO(
         date=day,
         previous_date=before[0] if before else None,
         next_date=next_date,
         runoff=runoff,
-        places=[_poll_place(p, local, exact, day, before) for p in places.all_places()],
+        places=[_poll_place(p, now[p], previous.get(p)) for p in places.all_places()],
     )
 
 
 def _poll_place(
-    place: places.Place,
-    local: Callable[[voters.Vote, date, places.Place], voters.Vote],
-    exact: voters.Vote,
-    day: date,
-    before: tuple[date, voters.Vote] | None,
+    place: places.Place, now: voters.Vote, previous: voters.Vote | None
 ) -> MapPollPlaceDTO:
-    now = local(exact, day, place)
     return MapPollPlaceDTO(
         code=places.code(place),
         entries=entries(now.total),
         undecided=now.undecided,
-        previous_entries=(
-            entries(local(before[1], before[0], place).total) if before else []
-        ),
+        previous_entries=entries(previous.total) if previous else [],
     )
 
 

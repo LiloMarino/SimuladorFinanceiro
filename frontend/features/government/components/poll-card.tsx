@@ -144,9 +144,9 @@ function PollBody({ panel, poll, parties }: PollBodyProps) {
           {margin > 0 && parties[0] && (
             <p className="rounded-lg bg-subtle px-3 py-2 text-xs leading-normal text-muted-foreground">
               <b className="text-foreground">{POLL_MARGIN.label}:</b> “{pollPercent(example, margin)}, com margem de{" "}
-              {margin} pontos para mais ou para menos” quer dizer que o número real do {parties[0].abbr} está entre{" "}
-              {pollPercent(exampleLow, margin)} e {pollPercent(exampleHigh, margin)}. Quando as faixas de dois partidos
-              se cruzam, ninguém sabe quem lidera: é o empate técnico.
+              {margin} pontos para mais ou para menos” quer dizer que o número real do {parties[0].abbr} costuma estar
+              entre {pollPercent(exampleLow, margin)} e {pollPercent(exampleHigh, margin)}. Quando as faixas de dois
+              partidos se cruzam, ninguém sabe quem lidera: é o empate técnico.
             </p>
           )}
         </div>

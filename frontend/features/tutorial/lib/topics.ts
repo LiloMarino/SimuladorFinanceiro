@@ -2438,7 +2438,7 @@ const registry = {
     steps: [
       "De cada 100 entrevistados: 33 UPR, 32 FDS, 23 PRL e **12 indecisos**. É a **intenção de voto**.",
       "**Votos válidos** tiram os indecisos: os 33 da UPR, em 88, viram **37,5%**.",
-      "**Margem de 3:** achou 30 em 100? Entre todos pode ser **27 a 33**. Estado ou grupo pequeno erra mais.",
+      "**Margem de 3:** achou 30 em 100? Entre todos costuma ser **27 a 33**. Estado ou grupo pequeno erra mais.",
       "36 contra 33: as faixas 33–39 e 30–36 se cobrem. É **empate técnico**.",
       "No **2º turno**, os 23 da PRL se dividem: 10, 8 e 5 indecisos. **43 a 40**: ainda empate.",
     ],
