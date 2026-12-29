@@ -27,12 +27,23 @@ def fetch_sgs(code: int, start: date, end: date) -> list[tuple[date, Decimal]]:
     return sorted(rows.items())
 
 
+def _request_window(code: int, start: date, end: date) -> list[dict[str, str]]:
+    with open_url(
+        SGS_URL.format(code=code, start=start, end=end), "application/json"
+    ) as response:
+        return json.load(response)
+
+
 def _fetch_window(code: int, start: date, end: date) -> list[tuple[date, Decimal]]:
     try:
-        with open_url(
-            SGS_URL.format(code=code, start=start, end=end), "application/json"
-        ) as response:
-            payload = json.load(response)
+        try:
+            payload = _request_window(code, start, end)
+        except HTTPError as error:
+            if error.code != 304:
+                raise
+            # O SGS às vezes responde 304, sem corpo, a um período específico; o mesmo
+            # período com um dia a mais é outro endereço e traz os valores
+            payload = _request_window(code, start, end + timedelta(days=1))
     except HTTPError as error:
         # O SGS responde 404 quando a janela não tem nenhum valor
         if error.code == 404:

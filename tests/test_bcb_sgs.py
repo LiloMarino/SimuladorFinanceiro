@@ -63,6 +63,20 @@ def test_window_without_values_is_empty(sgs):
     assert fetch_sgs(433, date(2030, 1, 1), date(2030, 2, 1)) == []
 
 
+def test_window_answered_without_a_body_is_asked_with_one_more_day(sgs):
+    """O 304 vem sem valores: o período com um dia a mais traz os mesmos."""
+    windows, responses = sgs
+    responses += [
+        HTTPError("url", 304, "Not Modified", {}, None),  # type: ignore[arg-type]
+        [{"data": "24/12/2026", "valor": "0.050788"}],
+    ]
+
+    rows = fetch_sgs(12, date(2026, 12, 1), date(2026, 12, 29))
+
+    assert rows == [(date(2026, 12, 24), Decimal("0.050788"))]
+    assert windows == [("01/12/2026", "29/12/2026"), ("01/12/2026", "30/12/2026")]
+
+
 def test_month_split_between_windows_appears_once(sgs):
     """O IPCA do mês que as janelas dividem vem nas duas respostas e fica uma vez só."""
     _, responses = sgs
