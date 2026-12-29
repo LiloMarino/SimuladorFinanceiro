@@ -2,11 +2,12 @@
 
 import calendar
 import logging
+import math
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from typing import Protocol
 
 from backend.core import repository
@@ -46,6 +47,7 @@ from backend.features.state_companies import (
 from backend.features.state_companies.orders import StateOrder
 from backend.features.state_companies.policy_path import PolicyPath, PolicyStamp
 from backend.features.variable_income.corporate_event_log import CorporateEventLog
+from backend.features.variable_income.quantity import QUANTITY_STEP
 
 logger = logging.getLogger(__name__)
 
@@ -109,13 +111,13 @@ def invested_by(size: StateCompanySize) -> Decimal:
     return Decimal(size.billions) * BILLION
 
 
-def government_shares(company: StateCompanyDTO) -> int:
-    return int(company.shares * company.government_share)
+def _government_slice(company: StateCompanyDTO, shares: int) -> int:
+    return int(shares * company.government_share)
 
 
 def maker_shares(company: StateCompanyDTO) -> int:
-    """As ações do formador de mercado: as que o governo não tem."""
-    return company.shares - government_shares(company)
+    """As ações do formador de mercado na fundada: as que o governo não tem."""
+    return company.shares - _government_slice(company, company.shares)
 
 
 def _month_start(day: date) -> date:
@@ -174,6 +176,8 @@ class StateCompanyBook:
         self._fair_paths: dict[str, tuple[FairPathKey, PolicyPath[Decimal]]] = {}
         self._price_paths: dict[str, tuple[date, PolicyPath[float]]] = {}
         self._growth: dict[date, Decimal] = {}
+        # Os desdobramentos de cada importada (data ex e razão), lidos uma vez por ação
+        self._splits: dict[int, list[tuple[date, Decimal]]] = {}
 
     # Empresas
 
@@ -228,6 +232,45 @@ class StateCompanyBook:
             ]
             for lever, group in levers.LEVER_NAMES.items()
         }
+
+    # Ações
+
+    def _ratio_between(
+        self, company: StateCompanyDTO, after: date, until: date
+    ) -> Decimal:
+        """
+        Em quantas ações cada ação de `after` se transformou até `until`: o produto das
+        razões dos desdobramentos com data ex em (after, until]. A fundada não desdobra.
+        """
+        if company.origin is StateCompanyOrigin.FOUNDED:
+            return Decimal(1)
+        splits = self._splits.get(company.stock_id)
+        if splits is None:
+            splits = self._splits[company.stock_id] = [
+                (event.ex_date, Decimal(str(event.value)))
+                for event in self._event_log.between(date.min, date.max)
+                if event.stock_id == company.stock_id
+                and event.kind is CorporateEventKind.SPLIT
+            ]
+        return math.prod(
+            (ratio for ex_date, ratio in splits if after < ex_date <= until),
+            start=Decimal(1),
+        )
+
+    def _ratio_after(self, company: StateCompanyDTO, day: date) -> Decimal:
+        """A razão dos desdobramentos posteriores ao dia, na série inteira."""
+        return self._ratio_between(company, day, date.max)
+
+    def shares_on(self, company: StateCompanyDTO, day: date) -> int:
+        """
+        As ações da empresa no dia, na unidade do preço e do provento dele: a quantidade
+        da empresa, que é a de hoje, com os desdobramentos posteriores ao dia desfeitos.
+        """
+        shares = company.shares / self._ratio_after(company, day)
+        return int(shares.quantize(Decimal(1), ROUND_HALF_UP))
+
+    def government_shares(self, company: StateCompanyDTO, day: date) -> int:
+        return _government_slice(company, self.shares_on(company, day))
 
     def found(
         self,
@@ -309,6 +352,21 @@ class StateCompanyBook:
             company.id, player_id, quantity, today
         )
 
+    def reserved_shares(
+        self, company: StateCompanyDTO, day: date
+    ) -> dict[int, Decimal]:
+        """
+        As ações pedidas por carteira na unidade do dia: o pedido acompanha os
+        desdobramentos posteriores a ele, como uma posição, e a fração é descartada.
+        """
+        reservations = repository.state_company.reservations_of(company.id)
+        return {
+            player_id: (quantity * self._ratio_between(company, reserved_on, day))
+            .quantize(QUANTITY_STEP)
+            .to_integral_value(ROUND_DOWN)
+            for player_id, (quantity, reserved_on) in reservations.items()
+        }
+
     def offer_price(self, company: StateCompanyDTO, day: date) -> Decimal | None:
         """O preço por ação da oferta: o valor justo do dia na fundada, o preço de mercado na importada."""
         if company.origin is StateCompanyOrigin.FOUNDED:
@@ -334,8 +392,8 @@ class StateCompanyBook:
         unit = self.offer_price(company, today)
         if unit is None:
             raise ConflictError("A estatal ainda não tem preço para a oferta.")
-        offered = government_shares(company)
-        requested = repository.state_company.reservations_of(company.id)
+        offered = self.government_shares(company, today)
+        requested = self.reserved_shares(company, today)
         demand = sum(requested.values(), Decimal(0))
         delivered: dict[int, int] = {}
         for player_id, quantity in requested.items():
@@ -585,12 +643,12 @@ class StateCompanyBook:
     ) -> Decimal:
         """
         O que o Tesouro recebe da importada nas datas ex de `first` a `last`: o provento
-        histórico por ação vezes o fator do dia da data ex vezes as ações do governo.
+        histórico por ação vezes o fator do dia da data ex vezes as ações do governo
+        nesse dia.
         Com `deviation`, só o que passa do histórico (fator menos 1): a receita do orçamento
         já traz o dividendo que a União recebeu na história, e depois da privatização o
         desvio é o histórico inteiro com o sinal trocado.
         """
-        held = government_shares(company)
         total = Decimal(0)
         for event in self._dividend_events(company, last):
             if event.ex_date < first:
@@ -600,6 +658,7 @@ class StateCompanyBook:
             else:
                 factor = self._dividend_multiplier(company.ticker, event.ex_date)
             scale = factor - 1 if deviation else factor
+            held = self.government_shares(company, event.ex_date)
             total += Decimal(str(event.value)) * scale * held
         return total
 
@@ -647,30 +706,13 @@ class StateCompanyBook:
             deviation=False,
         )
 
-    def imported_dividend_per_share_12m(
-        self, company: StateCompanyDTO, today: date
-    ) -> Decimal:
-        """O provento por ação da importada nos 12 meses fechados antes do mês de `today`, com o fator da ordem de cada data ex."""
-        this_month = _month_start(today)
-        first = add_months(this_month, -12)
-        last = this_month - timedelta(days=1)
-        return sum(
-            (
-                Decimal(str(event.value))
-                * self._dividend_multiplier(company.ticker, event.ex_date)
-                for event in self._dividend_events(company, last)
-                if event.ex_date >= first
-            ),
-            Decimal(0),
-        )
-
     def expected_imported_dividend(
         self, company: StateCompanyDTO, day: date, order: StateOrder
     ) -> Decimal:
         """
         O dividendo esperado por mês ao Tesouro na importada sob `order`: o provento
         histórico do mês de `day` (sem evento nele, a média mensal dos 12 meses anteriores)
-        vezes o fator da ordem vezes as ações do governo.
+        vezes o fator da ordem vezes as ações do governo, tudo na unidade das ações do dia.
         """
         if self._privatized_by(company, day):
             return Decimal(0)
@@ -678,14 +720,26 @@ class StateCompanyBook:
         events = self._dividend_events(company, last_day_of_month(day))
         in_month = [e for e in events if e.ex_date >= first]
         if in_month:
-            per_share = sum((Decimal(str(e.value)) for e in in_month), Decimal(0))
+            counted, months = in_month, 1
         else:
             window_start = add_months(first, -12)
-            per_share = sum(
-                (Decimal(str(e.value)) for e in events if e.ex_date >= window_start),
-                Decimal(0),
-            ) / Decimal(12)
-        return per_share * price.dividend_factor(order) * government_shares(company)
+            counted, months = [e for e in events if e.ex_date >= window_start], 12
+        # O provento de outro lado de um desdobramento vem para a unidade do dia pela razão dele
+        day_ratio = self._ratio_after(company, day)
+        per_share = sum(
+            (
+                Decimal(str(e.value))
+                * day_ratio
+                / self._ratio_after(company, e.ex_date)
+                for e in counted
+            ),
+            Decimal(0),
+        ) / Decimal(months)
+        return (
+            per_share
+            * price.dividend_factor(order)
+            * self.government_shares(company, day)
+        )
 
     def on_month(self, today: date) -> list[StateCompanyMonthDTO]:
         """

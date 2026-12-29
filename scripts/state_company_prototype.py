@@ -63,8 +63,8 @@ from backend.features.state_companies.book import (
     FOUNDING_GOVERNMENT_SHARE,
     FOUNDING_PRICE,
     StateCompanyBook,
-    government_shares,
     invested_by,
+    maker_shares,
 )
 from backend.features.state_companies.orders import StateOrder
 
@@ -301,7 +301,7 @@ def build_firm(
     proceeds = ZERO
     if sale is not None and 0 <= sale - start < len(values):
         unit = (values[sale - start] / company.shares).quantize(CENT, ROUND_HALF_UP)
-        proceeds = unit * government_shares(company)
+        proceeds = unit * (company.shares - maker_shares(company))
     return Firm(company, start, sale, policy, values, tuple(dividends), proceeds)
 
 

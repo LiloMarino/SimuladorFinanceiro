@@ -74,7 +74,7 @@ Na aba **Estatais**, o resumo mostra o que as estatais devolveram ao Tesouro em 
 
 - Fundar: cria uma estatal de um dos portes (pequeno, médio ou grande). A fundação vai a votação no Congresso e é paga com dívida; 51% fica com o governo e 49% vai à bolsa.
 - Comandar: escolhe quanto da empresa vai ao Tesouro em dividendos, se ela segura o preço do que vende e se ela cresce ou encolhe. O mesmo diálogo abre pelo botão **Mudar** da página da ação.
-- Privatizar: vende a parte do governo na bolsa. O diálogo avisa quando a oferta custa mais que a bolsa.
+- Privatizar: vende a parte do governo na bolsa. O diálogo avisa quando a oferta custa mais que a bolsa. Quem quer comprar reserva ações durante 5 pregões e paga no fechamento. Um desdobramento no meio converte a reserva: num 1 para 2, 100 ações viram 200 pela metade do preço; num grupamento de 10 para 1, 105 viram 10, sem a fração.
 
 Os movimentos recentes aparecem numa lista na própria aba. O que cada ação faz na economia está em [As estatais](../como-funciona/governo-medidas-e-economia.md#as-estatais).
 

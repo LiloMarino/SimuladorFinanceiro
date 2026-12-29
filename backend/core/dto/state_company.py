@@ -388,7 +388,8 @@ class StateCompanyDetailDTO(BaseDTO):
     price: Decimal | None
     # O valor justo por ação hoje; None na importada e depois da venda
     fair_value: Decimal | None
-    # O dividendo por ação dos 12 últimos meses fechados; None na fundada sem mês fechado
+    # O dividendo por ação de 12 meses (os fechados na fundada, os até hoje na importada);
+    # None na fundada sem mês fechado
     dividends: Decimal | None
     # A política de dividendos em vigor hoje
     dividend_policy: DividendPolicy

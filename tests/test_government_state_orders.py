@@ -114,6 +114,7 @@ def state_book(
     As importadas não têm proventos na história, e o livro roda sem banco.
     """
     monkeypatch.setattr(repository.corporate_event, "get_for_stock", lambda *_: [])
+    monkeypatch.setattr(repository.corporate_event, "get_all", lambda *_: [])
     return new_state_book(
         engine,
         office,

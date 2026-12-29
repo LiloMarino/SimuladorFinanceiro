@@ -15,7 +15,7 @@ export const STATE_FAIR_VALUE: MetricInfo = {
 export const STATE_DIVIDENDS: MetricInfo = {
   label: "Dividendos em 12 meses",
   description: "O que a estatal pagou para cada ação",
-  definition: "Quanto a estatal pagou por ação nos 12 últimos meses fechados.",
+  definition: "Quanto a estatal pagou por ação nos últimos 12 meses.",
   example: "R$ 1,98 sobre um preço de R$ 27,84: 7,1%. Quem tem 2.000 ações recebeu R$ 3.960.",
   reading: "Compare com o juro da renda fixa em 12 meses: abaixo dele, o retorno precisa vir do preço.",
   format: (value) => displayMoney(value),

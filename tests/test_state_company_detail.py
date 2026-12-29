@@ -42,7 +42,7 @@ from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import last_day_of_month
 from backend.features.simulation.simulation import Simulation
 from backend.features.state_companies import payout, reference
-from backend.features.state_companies.book import StateCompanyBook, government_shares
+from backend.features.state_companies.book import StateCompanyBook
 from backend.features.state_companies.detail import (
     build_detail,
     build_history,
@@ -80,6 +80,7 @@ def detail(
         simulation_id=book._simulation_id,
         today=today,
         market_price=lambda _ticker: price,
+        per_share_12m=lambda _stock_id: D(0),
         maker_stock=lambda _ticker: MAKER_STOCK,
         player_id=player_id,
         is_president=is_president,
@@ -457,7 +458,7 @@ def test_the_holders_separate_you_players_bots_and_funds(database: Engine) -> No
         D(6),
         D(5),
     )
-    assert holders.government == government_shares(company)
+    assert holders.government == book.government_shares(company, TODAY)
     assert holders.maker == MAKER_STOCK
 
 

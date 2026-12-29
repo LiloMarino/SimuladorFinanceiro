@@ -39,7 +39,6 @@ from backend.features.state_companies.book import (
     PRIVATIZATION_SESSIONS,
     MarketPrice,
     StateCompanyBook,
-    government_shares,
     invested_by,
 )
 from backend.features.state_companies.orders import (
@@ -183,13 +182,13 @@ def _offer(
     ends_on = book.offer_ends_on(company.ticker)
     if ends_on is None or company.offer_opened_on is None:
         return None
-    reservations = repository.state_company.reservations_of(company.id)
+    reservations = book.reserved_shares(company, today)
     return StateOfferDTO(
         ticker=company.ticker,
         name=name,
         opened_on=company.offer_opened_on,
         ends_on=ends_on,
-        shares=government_shares(company),
+        shares=book.government_shares(company, today),
         price=book.offer_price(company, today),
         market_price=market_price(company.ticker),
         reserved=sum(reservations.values(), Decimal(0)),
@@ -244,12 +243,12 @@ def build_panel(
                 lever=company.lever,
                 size=company.size,
                 government_share=Decimal(0) if sold else company.government_share,
-                shares=company.shares,
+                shares=book.shares_on(company, today),
                 price=unit,
                 government_value=(
                     Decimal(0)
                     if sold or unit is None
-                    else unit * government_shares(company)
+                    else unit * book.government_shares(company, today)
                 ),
                 invested=(
                     company.invested

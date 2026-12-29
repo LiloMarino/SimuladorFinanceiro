@@ -295,14 +295,20 @@ class StateCompanyRepository:
         )
 
     @transactional
-    def reservations_of(self, session: Session, company_id: int) -> dict[int, Decimal]:
-        """Os pedidos da oferta, por carteira, em ordem de carteira."""
+    def reservations_of(
+        self, session: Session, company_id: int
+    ) -> dict[int, tuple[Decimal, date]]:
+        """Os pedidos da oferta, por carteira, em ordem de carteira: a quantidade digitada e o dia dela."""
         rows = session.execute(
-            select(StateOfferReservations.player_id, StateOfferReservations.quantity)
+            select(
+                StateOfferReservations.player_id,
+                StateOfferReservations.quantity,
+                StateOfferReservations.reserved_on,
+            )
             .where(StateOfferReservations.state_company_id == company_id)
             .order_by(StateOfferReservations.player_id)
         ).all()
-        return {player_id: quantity for player_id, quantity in rows}
+        return {player_id: (quantity, day) for player_id, quantity, day in rows}
 
     @transactional
     def shares_held(

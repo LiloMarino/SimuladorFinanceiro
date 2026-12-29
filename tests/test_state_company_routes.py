@@ -493,7 +493,8 @@ class Offering:
         self.company_id = found.id
 
     def reservations(self) -> dict[int, Decimal]:
-        return repository.state_company.reservations_of(self.company_id)
+        stored = repository.state_company.reservations_of(self.company_id)
+        return {player_id: quantity for player_id, (quantity, _) in stored.items()}
 
 
 @pytest.fixture

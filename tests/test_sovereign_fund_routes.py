@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import threading
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any, cast
@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.core import repository
+from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.order_preview import OrderPreviewDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.position import PositionDTO
@@ -23,7 +24,12 @@ from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.state_company import StateOwnedStockDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.dto.ticker_profile import TickerProfileDTO
-from backend.core.enum import AssetClass, OrderAction, StateCompanyOrigin
+from backend.core.enum import (
+    AssetClass,
+    CorporateEventKind,
+    OrderAction,
+    StateCompanyOrigin,
+)
 from backend.core.exceptions.http_exceptions import ConflictError, ForbiddenError
 from backend.features.government import governance
 from backend.features.government.government_book import GovernmentBook
@@ -249,6 +255,7 @@ def _sources(
     profile: int | None = None,
 ) -> None:
     """As fontes do número de papéis fora da partida: a marcação da base e o perfil do yFinance."""
+    monkeypatch.setattr(repository.corporate_event, "get_all", lambda _sim: [])
     monkeypatch.setattr(
         repository.stock,
         "get_by_ticker",
@@ -336,6 +343,25 @@ def test_the_match_company_comes_before_the_mark_and_the_mark_before_the_profile
     assert state_book.issued_of("VALE3")[1] == D(7000)
     _sources(monkeypatch, profile=9000)
     assert state_book.issued_of("VALE3")[1] == D(9000)
+
+
+def test_the_match_company_count_is_the_one_of_the_day_before_a_split(
+    engine, office, headlines, stored, notices, captured_events, monkeypatch
+):
+    _sources(monkeypatch)
+    state_company = company("PETR4", None)
+    split = CorporateEventDTO(
+        stock_id=state_company.stock_id,
+        ex_date=engine.current_date + timedelta(days=1),
+        kind=CorporateEventKind.SPLIT,
+        value=2.0,
+    )
+    monkeypatch.setattr(repository.corporate_event, "get_all", lambda _sim: [split])
+    state_book = new_state_book(engine, office, headlines, [state_company])
+
+    assert state_book.issued_of("PETR4")[1] == D(500_000)
+    engine.current_date = split.ex_date
+    assert state_book.issued_of("PETR4")[1] == D(1_000_000)
 
 
 def test_a_stock_with_no_source_for_the_number_is_refused(

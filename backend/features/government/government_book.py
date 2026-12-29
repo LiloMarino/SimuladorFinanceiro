@@ -163,7 +163,6 @@ from backend.features.state_companies.book import (
     TICKER_LETTERS,
     TICKER_PATTERN,
     StateCompanyBook,
-    government_shares,
     invested_by,
 )
 from backend.features.state_companies.market import StateCompanyMarket
@@ -373,7 +372,9 @@ class GovernmentBook:
         base e o perfil do yFinance, nessa ordem; nulo quando nenhuma fonte tem o número."""
         company = self._state_companies.company(ticker)
         if company is not None and company.shares:
-            return Decimal(company.shares)
+            return Decimal(
+                self._state_companies.shares_on(company, self._engine.current_date)
+            )
         mark = repository.state_company.get_mark(ticker)
         if mark is not None and mark.shares:
             return Decimal(mark.shares)
@@ -511,7 +512,7 @@ class GovernmentBook:
             if ends_on is None or today < ends_on:
                 continue
             demand = sum(
-                repository.state_company.reservations_of(company.id).values(),
+                self._state_companies.reserved_shares(company, today).values(),
                 Decimal(0),
             )
             result = self._state_companies.close_privatization(
@@ -523,7 +524,7 @@ class GovernmentBook:
                     company.ticker,
                     result.price,
                     result.proceeds,
-                    demand > government_shares(company),
+                    demand > self._state_companies.government_shares(company, today),
                     self._governing_party_abbr(),
                 ),
             )
@@ -3929,6 +3930,10 @@ class GovernmentBook:
             simulation_id=self._settings.id,
             today=today,
             market_price=self._market_price,
+            # O provento por ação é o número que a carteira mostra
+            per_share_12m=lambda stock_id: self._engine.dividends_per_share(today).get(
+                stock_id, Decimal(0)
+            ),
             maker_stock=self._state_market.maker_stock,
             player_id=player_id,
             is_president=president is not None and president.id == player_id,
@@ -4678,7 +4683,9 @@ class GovernmentBook:
                     measure.effective,
                     state_headlines.privatization_opened(
                         ticker,
-                        government_shares(opened),
+                        self._state_companies.government_shares(
+                            opened, measure.effective
+                        ),
                         required(self._state_companies.offer_ends_on(ticker)),
                         self._governing_party_abbr(),
                     ),

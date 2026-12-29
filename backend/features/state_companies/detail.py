@@ -32,7 +32,6 @@ from backend.features.state_companies import payout, reference
 from backend.features.state_companies.book import (
     MarketPrice,
     StateCompanyBook,
-    government_shares,
 )
 from backend.features.state_companies.orders import StateOrder, order_start
 from backend.features.state_companies.panel import can_command
@@ -165,6 +164,7 @@ def build_history(
 
 
 def _holders(
+    book: StateCompanyBook,
     company: StateCompanyDTO,
     simulation_id: int,
     today: date,
@@ -189,7 +189,7 @@ def _holders(
             funds += balance
     sold = company.status is StateCompanyStatus.PRIVATIZED
     return StateCompanyHoldersDTO(
-        government=Decimal(0 if sold else government_shares(company)),
+        government=Decimal(0 if sold else book.government_shares(company, today)),
         maker=maker_stock,
         players=players,
         bots=bots,
@@ -250,6 +250,7 @@ def build_detail(
     simulation_id: int,
     today: date,
     market_price: MarketPrice,
+    per_share_12m: Callable[[int], Decimal],
     maker_stock: Callable[[str], Decimal],
     player_id: int | None,
     is_president: bool,
@@ -268,9 +269,7 @@ def build_detail(
     if founded:
         dividends = _recent_dividends(company, today)
     else:
-        dividends = book.imported_dividend_per_share_12m(company, today).quantize(
-            SHARE_PLACES
-        )
+        dividends = per_share_12m(company.stock_id).quantize(SHARE_PLACES)
     price = market_price(ticker)
     return StateCompanyDetailDTO(
         ticker=ticker,
@@ -280,7 +279,7 @@ def build_detail(
         privatized_on=company.privatized_on,
         size=company.size,
         government_share=Decimal(0) if sold else company.government_share,
-        shares=company.shares,
+        shares=book.shares_on(company, today),
         price=price,
         fair_value=(book.offer_price(company, today) if founded and not sold else None),
         dividends=dividends,
@@ -297,7 +296,9 @@ def build_detail(
         ),
         next_order=None if sold else _next_order(book, company, given, today),
         holders=(
-            _holders(company, simulation_id, today, player_id, maker_stock(ticker))
+            _holders(
+                book, company, simulation_id, today, player_id, maker_stock(ticker)
+            )
             if founded
             else None
         ),

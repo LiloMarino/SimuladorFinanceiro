@@ -67,7 +67,7 @@ function StateCompaniesContent({ government, state, onSeeVote }: StateCompaniesC
 
       {/* Ofertas de privatização abertas à sala */}
       {state.offers.map((offer) => (
-        <PrivatizationOfferCard key={offer.ticker} offer={offer} today={today} />
+        <PrivatizationOfferCard key={`${offer.ticker}:${offer.your_reservation}`} offer={offer} today={today} />
       ))}
 
       <StateCompaniesTable

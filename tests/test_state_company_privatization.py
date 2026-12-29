@@ -34,7 +34,6 @@ from backend.features.government.budget import BudgetCourse
 from backend.features.government.government_book import GovernmentBook
 from backend.features.state_companies.book import (
     StateCompanyBook,
-    government_shares,
     maker_shares,
 )
 from backend.features.state_companies.market import StateCompanyMarket
@@ -114,7 +113,7 @@ class Offer:
 
     @property
     def offered(self) -> int:
-        return government_shares(required_company(self.book))
+        return self.book.government_shares(required_company(self.book), OPENED_ON)
 
     def reserve(self, player_id: int, quantity: int, day: date = OPENED_ON) -> None:
         self.book.reserve("PNOV3", player_id, D(quantity), day)
@@ -142,7 +141,7 @@ def test_a_reservation_inside_the_window_is_saved_without_touching_cash(
 
     assert repository.state_company.reservations_of(
         required_company(offer.book).id
-    ) == {offer.ana: D(150)}
+    ) == {offer.ana: (D(150), LAST_SESSION)}
 
 
 def test_a_reservation_outside_the_window_is_refused(database: Engine) -> None:
@@ -369,7 +368,9 @@ def test_the_government_closes_the_offer_on_the_last_session_and_undoes_the_orde
     privatized = book.state_companies().company(FUEL)
     assert privatized is not None
     assert privatized.status is StateCompanyStatus.PRIVATIZED
-    assert privatized.proceeds == D(20) * government_shares(privatized)
+    assert privatized.proceeds == D(20) * book.state_companies().government_shares(
+        privatized, ends_on
+    )
     assert given(book) == {}
     released = events_of(stored, GovernmentEventType.STATE_ORDER_SET)[-1]
     assert released.payload["ticker"] == FUEL
