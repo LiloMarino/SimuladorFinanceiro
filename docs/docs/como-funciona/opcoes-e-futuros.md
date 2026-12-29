@@ -13,6 +13,7 @@ Cada combinação de call ou put, preço combinado e vencimento é uma **série*
 - Têm opções as ações e os ETFs com pelo menos 63 pregões de histórico, cerca de três meses.
 - São três vencimentos à frente, cada um na terceira sexta-feira do mês. Sem pregão nesse dia, vale o anterior.
 - Os preços combinados ficam 10% e 5% abaixo, no preço de hoje e 5% e 10% acima, arredondados para um número fácil de ler.
+- A série que abriu continua à venda até vencer, para qualquer jogador: o preço combinado que esteve na lista de um vencimento segue valendo mesmo que a ação ande e ele fique fora das distâncias do dia. Depois de um desdobramento ou grupamento, valem os preços listados dali em diante.
 - A série que você já tem continua negociável mesmo depois de sair da lista.
 
 O código segue o da bolsa: a raiz do ativo, a letra do mês (de A a L para call, de M a X para put) e o preço combinado. PETRA300 é uma call de PETR4 que vence em janeiro, com preço combinado de R$ 30,00.

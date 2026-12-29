@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from datetime import date, timedelta
 from decimal import Decimal
+from operator import itemgetter
 from typing import TYPE_CHECKING
 
 from backend.core import repository
-from backend.core.enum import AssetClass, FutureContract, IndicatorSeries, OptionKind
+from backend.core.enum import (
+    AssetClass,
+    CorporateEventKind,
+    FutureContract,
+    IndicatorSeries,
+    OptionKind,
+)
 from backend.core.indicators import annual_index_rate
 from backend.core.money import to_decimal
 from backend.core.utils import required
@@ -38,6 +46,9 @@ class DerivativeMarket:
         # A oscilação de cada ação no dia e os dias de pregão já consultados
         self._volatility: dict[tuple[str, date], Decimal | None] = {}
         self._trading_days: dict[date, bool] = {}
+        # Os preços combinados que cada vencimento já listou, lidos no pregão `_listed_on`
+        self._listed: dict[tuple[str, date], frozenset[Decimal]] = {}
+        self._listed_on: date | None = None
 
     @property
     def today(self) -> date:
@@ -135,6 +146,54 @@ class DerivativeMarket:
 
     def option_expiries(self) -> list[date]:
         return series.option_expiries(self.today, self.trades_on)
+
+    def listed(self, ticker: str, expiry: date, strike: Decimal) -> bool:
+        """
+        Se o preço combinado está na lista do vencimento ou já esteve nela: a série que abriu
+        segue à venda até vencer.
+        """
+        spot = self.spot(ticker)
+        if spot is not None and any(strike == now for _, now in series.strikes(spot)):
+            return True
+        return strike in self._past_strikes(ticker, expiry)
+
+    def _past_strikes(self, ticker: str, expiry: date) -> frozenset[Decimal]:
+        # A virada do pregão esvazia a memória: ela guarda só os vencimentos abertos
+        if self._listed_on != self.today:
+            self._listed, self._listed_on = {}, self.today
+        key = ticker, expiry
+        if key not in self._listed:
+            self._listed[key] = frozenset(
+                strike
+                for close in self._listing_closes(ticker, expiry)
+                for _, strike in series.strikes(close)
+            )
+        return self._listed[key]
+
+    def _listing_closes(self, ticker: str, expiry: date) -> list[Decimal]:
+        """Os fechamentos que formaram a lista do vencimento, na escala de preço de hoje."""
+        since = series.listed_since(expiry, self.trades_on)
+        # Contar em dias corridos alcança também o fechamento que valia no pregão `since`
+        closes = self._engine.prices.closes(
+            ticker, self.today, (self.today - since).days + 1
+        )
+        if not closes:
+            return []
+        closes = closes[max(bisect_right(closes, since, key=itemgetter(0)) - 1, 0) :]
+        # O desdobramento muda a escala: valem os fechamentos a partir do pregão dele
+        stock_id = self._engine.stocks[ticker].id
+        first = closes[0][0]
+        rescaled = max(
+            (
+                event.ex_date
+                for event in self._engine.event_log.between(first, self.today)
+                if event.stock_id == stock_id and event.kind is CorporateEventKind.SPLIT
+            ),
+            default=first,
+        )
+        return self._engine.closes_as_traded(
+            ticker, [(day, close) for day, close in closes if day >= rescaled]
+        )
 
     def delisted(self, ticker: str) -> bool:
         """A ação saiu do mercado: hoje não há pregão dela nem haverá."""

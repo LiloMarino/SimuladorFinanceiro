@@ -5,10 +5,11 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useDerivativePositions } from "@/shared/hooks/queries/useDerivativePositions";
+import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import type { OptionSeriesPage } from "@/types";
 import { useOptionPreview } from "../../hooks/queries/useOptionPreview";
 import { useOptionSeries } from "../../hooks/queries/useOptionSeries";
-import { EMPTY_OPTION_DRAFT, resolveOptionChoice, type OptionDraft } from "../../lib/option-goals";
+import { EMPTY_OPTION_DRAFT, resolveOptionChoice, settleOptionDraft, type OptionDraft } from "../../lib/option-goals";
 import { GoalPicker } from "./goal-picker";
 import { OptionPositionsCard } from "./option-positions-card";
 import { OptionTicket } from "./option-ticket";
@@ -16,9 +17,20 @@ import { PayoffCard } from "./payoff-card";
 
 const LAYOUT = "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]";
 
-/** A aba de opções da ação: carrega a tabela do pregão e só então monta o que se escolhe sobre ela. */
+/** A aba de opções da ação; cada conta tem o próprio rascunho. */
 export function OptionsTab({ ticker }: { ticker: string }) {
-  const { data: page, error, refetch } = useOptionSeries(ticker);
+  const { accountKey } = useActiveAccount();
+  return <OptionsLoader key={accountKey} ticker={ticker} />;
+}
+
+/** Carrega a tabela do pregão e só então monta o que se escolhe sobre ela. */
+function OptionsLoader({ ticker }: { ticker: string }) {
+  // O rascunho mora junto da consulta: o preço escolhido vai no pedido da tabela
+  const [draft, setDraft] = useState<OptionDraft>(EMPTY_OPTION_DRAFT);
+  const { data: page, error, refetch, isPlaceholderData } = useOptionSeries(ticker, draft.strike);
+
+  const settled = page ? settleOptionDraft(draft, page, isPlaceholderData) : draft;
+  if (settled !== draft) setDraft(settled);
 
   if (error) {
     return (
@@ -43,17 +55,25 @@ export function OptionsTab({ ticker }: { ticker: string }) {
     );
   }
 
-  return <OptionsBoard page={page} />;
+  // A mudança se assenta na tabela que o jogador está vendo, e o pedido já sai com o preço dela
+  const change = (patch: Partial<OptionDraft>) =>
+    setDraft((current) => settleOptionDraft({ ...current, ...patch }, page, false));
+
+  return <OptionsBoard page={page} draft={settled} onChange={change} />;
 }
 
-function OptionsBoard({ page }: { page: OptionSeriesPage }) {
+type OptionsBoardProps = {
+  page: OptionSeriesPage;
+  draft: OptionDraft;
+  onChange: (patch: Partial<OptionDraft>) => void;
+};
+
+function OptionsBoard({ page, draft, onChange }: OptionsBoardProps) {
   const { ticker } = page;
-  const [draft, setDraft] = useState<OptionDraft>(EMPTY_OPTION_DRAFT);
   const { data: positions } = useDerivativePositions({ activeAccount: true });
   const choice = resolveOptionChoice(draft, page);
   const blocked = page.refusal !== null;
   const preview = useOptionPreview(ticker, blocked ? null : choice.order);
-  const change = (patch: Partial<OptionDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const held = positions?.options.filter((position) => position.ticker === ticker) ?? [];
   const closed = positions?.closed.filter((item) => item.ticker === ticker) ?? [];
 
@@ -84,7 +104,7 @@ function OptionsBoard({ page }: { page: OptionSeriesPage }) {
               ticker={ticker}
               choice={choice}
               expiries={page.expiries.map((item) => item.expiry)}
-              onChange={change}
+              onChange={onChange}
             />
             <PayoffCard
               key={`${choice.goal}-${choice.kind}`}
@@ -110,7 +130,7 @@ function OptionsBoard({ page }: { page: OptionSeriesPage }) {
             checking={preview.isPlaceholderData}
             error={preview.error}
             onRetry={() => void preview.refetch()}
-            onQuantity={(quantity) => change({ quantity })}
+            onQuantity={(quantity) => onChange({ quantity })}
           />
         )}
       </div>

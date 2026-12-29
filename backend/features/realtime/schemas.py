@@ -718,6 +718,8 @@ class OptionSeriesEventDTO(BaseDTO):
     page: OptionSeriesPageDTO
     # A conta em que a tela está (id da gestora; nulo é a pessoal)
     account: int | None
+    # O preço combinado que o pedido da tabela levou
+    strike: Decimal | None
 
 
 class OptionPreviewEventDTO(BaseDTO):

@@ -449,7 +449,7 @@ class DerivativesDesk:
     def _series_refusal(
         self, key: SeriesKey, state: DerivativeState | None, spot: Decimal | None
     ) -> str | None:
-        """A série à venda é a da tabela de hoje; a que a conta já tem segue negociável."""
+        """A série à venda é a que o vencimento já listou; a que a conta já tem segue negociável."""
         ticker, strike = required(key.ticker), required(key.strike)
         if spot is None or key.expiry <= self.market.today:
             return SERIES_REFUSAL
@@ -457,8 +457,8 @@ class DerivativesDesk:
             return None
         if refusal := self.stock_refusal(ticker):
             return refusal
-        offered = key.expiry in self.market.option_expiries() and any(
-            strike == listed for _, listed in series.strikes(spot)
+        offered = key.expiry in self.market.option_expiries() and self.market.listed(
+            ticker, key.expiry, strike
         )
         return None if offered else SERIES_REFUSAL
 

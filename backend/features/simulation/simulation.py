@@ -895,6 +895,8 @@ class Simulation:
         )
         # Cada evento de ação grava o fator de impacto do ativo no dia
         self._engine.use_impact_factor(self._price_impact.factor)
+        # A lista de preços combinados das opções relê os fechamentos como foram mostrados
+        self._engine.use_traded_closes(self._price_impact.scale_closes)
         # A compra e a venda executadas abastecem a quantidade líquida do impacto
         self._engine.use_impact_flow(self._price_impact.record)
 
@@ -8047,10 +8049,14 @@ class Simulation:
 
     @synchronized
     def watch_option_series(
-        self, requester: UUID, account: int | None, ticker: str
+        self,
+        requester: UUID,
+        account: int | None,
+        ticker: str,
+        strike: Decimal | None = None,
     ) -> OptionSeriesPageDTO:
         """As séries de agora; a tabela nova chega pelo aviso `option_series:{ticker}`."""
-        return self._derivative_feed.watch_series(requester, account, ticker)
+        return self._derivative_feed.watch_series(requester, account, ticker, strike)
 
     @synchronized
     def watch_option_preview(

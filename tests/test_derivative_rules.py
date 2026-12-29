@@ -1,7 +1,7 @@
 """As contas puras das opções e dos contratos futuros: preço, séries, vencimentos e imposto."""
 
 import math
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -85,6 +85,35 @@ def test_the_series_expire_on_the_third_friday_of_the_next_three_months():
     assert series.option_expiries(date(2004, 3, 19), lambda d: d != date(2004, 4, 16))[
         0
     ] == date(2004, 4, 15)
+
+
+@pytest.mark.parametrize(
+    ("expiry", "since"),
+    [
+        (date(2004, 3, 19), date(2003, 12, 19)),
+        (date(2004, 4, 16), date(2004, 1, 16)),
+        (date(2004, 5, 21), date(2004, 2, 20)),
+    ],
+)
+def test_the_expiry_enters_the_list_when_the_third_one_before_it_expires(
+    expiry: date, since: date
+):
+    assert series.listed_since(expiry, _always) == since
+    assert expiry in series.option_expiries(since, _always)
+    assert expiry not in series.option_expiries(since - timedelta(days=1), _always)
+
+
+@pytest.mark.parametrize(
+    ("distance", "label"),
+    [
+        ("-0.044", "\N{MINUS SIGN}4%"),
+        ("0.25", "+25%"),
+        ("0.0033", "+0,3%"),
+        ("-0.001", "\N{MINUS SIGN}0,1%"),
+    ],
+)
+def test_the_distance_that_would_read_as_zero_gains_a_digit(distance: str, label: str):
+    assert series.distance_label(Decimal(distance)) == label
 
 
 @pytest.mark.parametrize(

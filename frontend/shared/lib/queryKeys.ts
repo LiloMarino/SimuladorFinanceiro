@@ -34,7 +34,8 @@ export const queryKeys = {
       : (["variable-income", ticker, "order-preview", params] as const),
   // Prefixo das opções e dos contratos futuros de todas as contas
   derivatives: () => ["derivatives"] as const,
-  optionSeries: (account: AccountKey, ticker: string) => ["derivatives", account, "options", ticker] as const,
+  optionSeries: (account: AccountKey, ticker: string, strike: string | null) =>
+    ["derivatives", account, "options", ticker, strike] as const,
   optionPreview: (account: AccountKey, request: object) =>
     ["derivatives", account, "options", "preview", request] as const,
   futureContracts: (account: AccountKey) => ["derivatives", account, "futures"] as const,

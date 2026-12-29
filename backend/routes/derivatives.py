@@ -1,4 +1,7 @@
-from fastapi import APIRouter
+from decimal import Decimal
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 
 from backend.core.dto.derivative import (
     DerivativePositionsDTO,
@@ -31,8 +34,15 @@ def get_option_series(
     account: AccountId,
     simulation: ActiveSimulation,
     ticker: str,
+    strike: Annotated[
+        Decimal | None,
+        Query(
+            gt=0,
+            description="Preço combinado que está na tela: entra nos vencimentos em que já esteve à venda",
+        ),
+    ] = None,
 ):
-    return simulation.watch_option_series(client_id, account, ticker)
+    return simulation.watch_option_series(client_id, account, ticker, strike)
 
 
 @derivatives_router.post(

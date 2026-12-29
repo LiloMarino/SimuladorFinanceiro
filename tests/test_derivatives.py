@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
+from types import SimpleNamespace
+from typing import Any
 from uuid import UUID
 
 import pytest
@@ -14,6 +16,7 @@ from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.derivative import (
     FutureContractOrderDTO,
     OptionOrderDTO,
+    OptionSeriesPageDTO,
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
@@ -29,11 +32,13 @@ from backend.core.exceptions import InsufficentPositionError
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.money import cents
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.derivatives import views
 from backend.features.derivatives.desk import (
     LOT_REFUSAL,
     RULE_OFF_REFUSAL,
+    SERIES_REFUSAL,
     DerivativesDesk,
 )
 from backend.features.funds.leverage_limit import FundExposure
@@ -772,3 +777,171 @@ def test_the_order_that_leaves_no_future_has_no_move_to_bear(match: Match):
     preview = views.future_preview(match.desk, match.client, match.future_order(SELL))
 
     assert preview.bearable_move is None
+
+
+def _history(
+    match: Match, monkeypatch: pytest.MonkeyPatch, closes: dict[date, int]
+) -> None:
+    """A ação fechou a R$ 40 todo dia útil, fora os fechamentos de `closes`; zero é dia sem pregão dela."""
+    first = date(2003, 9, 1)
+    days = (
+        first + timedelta(days=n)
+        for n in range((match.sim._current_date - first).days + 1)
+    )
+    history = [
+        (day, Decimal(closes.get(day, 40)))
+        for day in days
+        if day.weekday() < 5 and closes.get(day) != 0
+    ]
+    monkeypatch.setattr(
+        match.sim._engine.prices,
+        "closes",
+        lambda ticker, until, count: [c for c in history if c[0] <= until][-count:],
+    )
+
+
+def test_the_strike_listed_in_an_earlier_session_stays_on_sale(
+    match: Match, monkeypatch: pytest.MonkeyPatch
+):
+    # Com a ação a 50 a lista tinha o preço 55, que os R$ 40 de hoje não oferecem
+    _history(match, monkeypatch, {date(2004, 2, 10): 50})
+
+    assert _preview(match, BUY, strike="55").refusal is None
+    match.option(BUY, strike="55")
+
+    assert match.positions()[0].key.strike == 55
+
+
+def test_the_strike_that_was_never_listed_is_refused(
+    match: Match, monkeypatch: pytest.MonkeyPatch
+):
+    _history(match, monkeypatch, {date(2004, 2, 10): 50})
+
+    assert _preview(match, BUY, strike="47").refusal == SERIES_REFUSAL
+    with pytest.raises(UnprocessableEntityError, match=SERIES_REFUSAL):
+        match.option(BUY, strike="47")
+
+
+def test_the_split_leaves_the_earlier_strikes_behind(
+    match: Match, monkeypatch: pytest.MonkeyPatch
+):
+    _history(match, monkeypatch, {date(2004, 2, 10): 50, date(2004, 2, 24): 60})
+    split = _event(CorporateEventKind.SPLIT, 2).model_copy(
+        update={"ex_date": date(2004, 2, 17)}
+    )
+    monkeypatch.setattr(
+        match.sim._engine.event_log,
+        "between",
+        lambda after, until: [split] if after < split.ex_date <= until else [],
+    )
+
+    assert _preview(match, BUY, strike="55").refusal == SERIES_REFUSAL
+    assert _preview(match, BUY, strike="66").refusal is None
+
+
+@pytest.mark.parametrize(
+    ("closes", "listed"),
+    [
+        # O vencimento de maio entra na lista no de fevereiro, dia 20
+        ({date(2004, 2, 19): 50}, False),
+        ({date(2004, 2, 20): 50}, True),
+        # Sem pregão da ação no dia 20, o preço em vigor nele é o do dia 19
+        ({date(2004, 2, 19): 50, date(2004, 2, 20): 0}, True),
+    ],
+)
+def test_the_strike_from_before_the_expiry_was_listed_is_refused(
+    match: Match,
+    monkeypatch: pytest.MonkeyPatch,
+    closes: dict[date, int],
+    listed: bool,
+):
+    _history(match, monkeypatch, closes)
+
+    preview = _preview(match, BUY, strike="55", expiry=date(2004, 5, 21))
+
+    assert (preview.refusal is None) is listed
+
+
+def test_the_listed_strikes_read_the_price_the_match_showed(
+    match: Match, monkeypatch: pytest.MonkeyPatch
+):
+    _history(match, monkeypatch, {date(2004, 2, 10): 50})
+    # O impacto e o governo somam 10% ao fechamento daquele dia: 55, com 61 na lista
+    monkeypatch.setattr(
+        match.sim._price_impact,
+        "factors_on",
+        lambda ticker, days: {
+            day: 1.1 if day == date(2004, 2, 10) else 1.0 for day in days
+        },
+    )
+
+    assert _preview(match, BUY, strike="61").refusal is None
+
+
+def _strikes_of(page: OptionSeriesPageDTO) -> dict[date, list[Decimal]]:
+    return {
+        item.expiry: [s.strike for s in item.series if s.kind is CALL]
+        for item in page.expiries
+    }
+
+
+def test_the_table_carries_the_asked_strike_where_it_was_listed(
+    match: Match, monkeypatch: pytest.MonkeyPatch
+):
+    # O fechamento de 50 é de antes de o vencimento de maio entrar na lista
+    _history(match, monkeypatch, {date(2004, 2, 10): 50})
+    today = [Decimal(value) for value in (36, 38, 40, 42, 44)]
+
+    def table(pinned: int) -> OptionSeriesPageDTO:
+        return views.series_page(match.desk, match.client, STOCK, Decimal(pinned))
+
+    page = table(55)
+
+    assert _strikes_of(page) == {
+        EXPIRY: [*today, Decimal(55)],
+        date(2004, 4, 16): [*today, Decimal(55)],
+        date(2004, 5, 21): today,
+    }
+    pinned = next(s for s in page.expiries[0].series if s.strike == 55)
+    # 55 sobre os 40 de hoje
+    assert pinned.distance == Decimal("0.375")
+    assert pinned.distance_label == "+38%"
+    # O preço que a tabela do dia já tem, e o que nunca esteve na lista
+    for price in (38, 47):
+        assert all(strikes == today for strikes in _strikes_of(table(price)).values())
+
+
+def test_the_notice_of_the_session_keeps_the_asked_strike(
+    match: Match, monkeypatch: pytest.MonkeyPatch
+):
+    _history(match, monkeypatch, {date(2004, 2, 10): 50})
+    sent: dict[str, Any] = {}
+    requests: dict[str, dict[UUID, object]] = {}
+
+    def remember(event: str, client_id: UUID, request: object) -> None:
+        requests.setdefault(event, {})[client_id] = request
+
+    monkeypatch.setattr(
+        RealtimeBrokerManager,
+        "get_broker",
+        lambda: SimpleNamespace(
+            subscribed_clients=lambda event: set(requests.get(event, {})),
+            remember_request=remember,
+            requests=lambda event: requests[event],
+            notify=lambda event, payload, to: sent.update({event: payload}),
+        ),
+    )
+    match.sim.watch_option_series(match.client, None, STOCK, Decimal(55))
+
+    match.prices[STOCK] = Decimal(44)
+    match.sim._derivative_feed.publish_day()
+
+    notice = sent[f"option_series:{STOCK}"]
+    assert Decimal(notice["strike"]) == 55
+    # 55 sobre os 44 do pregão novo
+    [kept] = [
+        s
+        for s in notice["page"]["expiries"][0]["series"]
+        if Decimal(s["strike"]) == 55 and s["kind"] == CALL.value
+    ]
+    assert Decimal(kept["distance"]) == Decimal("0.25")

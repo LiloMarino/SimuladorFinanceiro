@@ -18174,6 +18174,8 @@ export interface components {
             page: components["schemas"]["OptionSeriesPageDTO"];
             /** Account */
             account: number | null;
+            /** Strike */
+            strike: string | null;
         };
         /** OptionSeriesPageDTO */
         OptionSeriesPageDTO: {
@@ -40304,7 +40306,10 @@ export interface operations {
     };
     get_option_series_api_derivatives_options__ticker__get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Preço combinado que está na tela: entra nos vencimentos em que já esteve à venda */
+                strike?: number | string | null;
+            };
             header?: {
                 /** @description Id da gestora cuja conta opera o mercado (0 é o Fundo Soberano, só do presidente); ausente, opera a conta do jogador. */
                 "x-account"?: number | null;

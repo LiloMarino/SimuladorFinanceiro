@@ -374,6 +374,24 @@ class SimulationEngine:
         source = self._impact_factor_source
         return Decimal(1) if source is None else Decimal(str(source(ticker, day)))
 
+    # Os fechamentos com o preço que a partida mostrou em cada dia; sem a fonte, é o histórico
+    _traded_closes_source: (
+        Callable[[str, list[tuple[date, Decimal]]], list[Decimal]] | None
+    ) = None
+
+    def use_traded_closes(
+        self, source: Callable[[str, list[tuple[date, Decimal]]], list[Decimal]]
+    ) -> None:
+        self._traded_closes_source = source
+
+    def closes_as_traded(
+        self, ticker: str, closes: list[tuple[date, Decimal]]
+    ) -> list[Decimal]:
+        source = self._traded_closes_source
+        if source is None:
+            return [close for _, close in closes]
+        return source(ticker, closes)
+
     # Quem soma a quantidade líquida negociada de cada ativo por dia (o impacto no preço):
     # recebe o ativo, o dia e a quantidade, positiva na compra e negativa na venda
     _impact_flow_sink: Callable[[str, date, Decimal], None] | None = None

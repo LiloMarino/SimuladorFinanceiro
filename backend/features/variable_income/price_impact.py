@@ -11,6 +11,7 @@ from backend.core.dto.candle import CandleDTO
 from backend.core.dto.daily_equity_flow import DailyEquityFlowDTO
 from backend.core.dto.stock_price_history import StockPriceHistoryDTO
 from backend.core.enum import VENTURE_ASSET_CLASSES, AssetClass
+from backend.core.money import to_decimal
 from backend.core.utils import business_days_between, subtract_business_days
 from backend.features.variable_income.price_catalog import (
     AVERAGE_VOLUME_WINDOW,
@@ -168,6 +169,18 @@ class PriceImpact:
         """Histórico com o fator de cada dia, igual ao que foi negociado naquele dia."""
         factors = self.factors_on(ticker, [row.price_date for row in history])
         return [_scale(row, factors[row.price_date]) for row in history]
+
+    def scale_closes(
+        self, ticker: str, closes: list[tuple[date, Decimal]]
+    ) -> list[Decimal]:
+        """Os fechamentos com o fator de cada dia, no preço do candle que a partida mostrou."""
+        factors = self.factors_on(ticker, [day for day, _ in closes])
+        return [
+            close
+            if factors[day] == 1.0
+            else to_decimal(_scaled_price(float(close), factors[day]))
+            for day, close in closes
+        ]
 
     def factors_on(self, ticker: str, days: list[date]) -> dict[date, float]:
         """Fator do ativo em cada um dos `days`, reconstruído dos eventos persistidos."""

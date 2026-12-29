@@ -22628,6 +22628,28 @@
             }
           },
           {
+            "name": "strike",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Preço combinado que está na tela: entra nos vencimentos em que já esteve à venda",
+              "title": "Strike"
+            },
+            "description": "Preço combinado que está na tela: entra nos vencimentos em que já esteve à venda"
+          },
+          {
             "name": "x-account",
             "in": "header",
             "required": false,
@@ -54994,13 +55016,25 @@
               }
             ],
             "title": "Account"
+          },
+          "strike": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strike"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "page",
-          "account"
+          "account",
+          "strike"
         ],
         "title": "OptionSeriesEventDTO",
         "description": "A tabela de séries da ação no pregão, para quem a tem aberta."

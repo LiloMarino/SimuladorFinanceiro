@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from functools import partial
 from typing import TYPE_CHECKING
 from uuid import UUID
@@ -51,6 +52,10 @@ OPTION_PREVIEW_EVENT = "option_preview"
 FUTURE_PREVIEW_EVENT = "future_contract_preview"
 FUTURES_EVENT = "future_contracts_update"
 POSITIONS_EVENT = "derivative_positions_update"
+
+
+# O ativo da tabela e o preço combinado que está na tela
+type SeriesRequest = tuple[str, Decimal | None]
 
 
 @dataclass
@@ -110,7 +115,7 @@ class DerivativeFeed:
 
     def __init__(self, simulation: Simulation):
         self._simulation = simulation
-        self._series = WatchedRequests[str](
+        self._series = WatchedRequests[SeriesRequest](
             SERIES_EVENT, self._series_event, "as séries de opções"
         )
         self._option_previews = WatchedRequests[OptionOrderDTO](
@@ -127,11 +132,15 @@ class DerivativeFeed:
     # Assinaturas
 
     def watch_series(
-        self, requester: UUID, account: int | None, ticker: str
+        self,
+        requester: UUID,
+        account: int | None,
+        ticker: str,
+        strike: Decimal | None,
     ) -> OptionSeriesPageDTO:
         acting = self._simulation.acting_client(requester, account)
-        page = views.series_page(self._desk, acting, ticker)
-        self._series.remember(ticker, Watched(requester, account, ticker))
+        page = views.series_page(self._desk, acting, ticker, strike)
+        self._series.remember(ticker, Watched(requester, account, (ticker, strike)))
         return page
 
     def watch_option_preview(
@@ -153,11 +162,13 @@ class DerivativeFeed:
         return preview
 
     def _series_event(
-        self, client_id: UUID, watched: Watched[str]
+        self, client_id: UUID, watched: Watched[SeriesRequest]
     ) -> OptionSeriesEventDTO:
+        ticker, strike = watched.request
         return OptionSeriesEventDTO(
-            page=views.series_page(self._desk, client_id, watched.request),
+            page=views.series_page(self._desk, client_id, ticker, strike),
             account=watched.account,
+            strike=strike,
         )
 
     def _option_event(

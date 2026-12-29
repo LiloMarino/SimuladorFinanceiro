@@ -55,6 +55,12 @@ def option_expiries(today: date, trades_on: TradesOn) -> list[date]:
     return found
 
 
+def listed_since(expiry: date, trades_on: TradesOn) -> date:
+    """O pregão em que o vencimento entrou na lista: o do vencimento `EXPIRY_COUNT` meses antes."""
+    month = add_months(expiry.replace(day=1), -EXPIRY_COUNT)
+    return trading_day_on_or_before(third_friday(month.year, month.month), trades_on)
+
+
 def _strike_step(spot: Decimal) -> Decimal:
     limit = spot * STRIKE_STEP_SHARE
     return max((s for s in STRIKE_STEPS if s <= limit), default=STRIKE_STEPS[0])
@@ -76,7 +82,10 @@ def distance_label(distance: Decimal) -> str:
     if distance == 0:
         return "preço de hoje"
     sign = "+" if distance > 0 else "\N{MINUS SIGN}"
-    return f"{sign}{abs(distance) * 100:.0f}%"
+    percent = abs(distance) * 100
+    # A distância que arredondaria para zero ganha uma casa
+    digits = f"{percent:.0f}" if percent >= Decimal("0.5") else f"{percent:.1f}"
+    return f"{sign}{digits.replace('.', ',')}%"
 
 
 def option_code(ticker: str, kind: OptionKind, expiry: date, strike: Decimal) -> str:

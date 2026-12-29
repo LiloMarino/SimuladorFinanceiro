@@ -28,6 +28,8 @@ Não é preciso ter a ação para apostar na alta ou na queda, e não há empré
 
 Depois escolha **Até quando** (um dos três próximos vencimentos), o **Preço combinado** e a **Quantidade**, em lotes de 100 opções. A ordem é sempre a mercado.
 
+O preço combinado fica na tela até você trocar. Se a ação andar, ele continua na lista, com a distância para o preço de hoje, e segue à venda até o vencimento. O prêmio é recalculado a cada pregão. Quando o prazo escolhido vence, a tela passa para o seguinte e mantém o preço.
+
 A boleta mostra, antes de você confirmar:
 
 - quanto você paga ou recebe agora e o preço por ação;

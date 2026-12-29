@@ -336,9 +336,12 @@ def unprotected_shares(desk: DerivativesDesk, client_id: UUID, ticker: str) -> D
 
 
 def series_page(
-    desk: DerivativesDesk, client_id: UUID, ticker: str
+    desk: DerivativesDesk, client_id: UUID, ticker: str, pinned: Decimal | None = None
 ) -> OptionSeriesPageDTO:
-    """As séries da ação hoje, com as que a conta tem e saíram da tabela."""
+    """
+    As séries da ação hoje, com as que a conta tem e saíram da tabela. O preço combinado
+    `pinned`, que está na tela do jogador, entra nos vencimentos que já o listaram.
+    """
     market = desk.market
     spot = market.spot(ticker)
     refusal = desk._account_refusal(client_id, ZERO) or desk.stock_refusal(ticker)
@@ -350,8 +353,17 @@ def series_page(
     }
     table: dict[SeriesKey, Decimal | None] = {}
     if spot is not None and refusal is None:
+        today = series.strikes(spot)
         for expiry in market.option_expiries():
-            for distance, strike in series.strikes(spot):
+            listed = today
+            if (
+                pinned is not None
+                and all(pinned != strike for _, strike in today)
+                and market.listed(ticker, expiry, pinned)
+            ):
+                strike = pinned.quantize(CENT)
+                listed = [*today, (required(_rounded(strike / spot - 1)), strike)]
+            for distance, strike in listed:
                 for kind in OptionKind:
                     table[SeriesKey.option(ticker, kind, expiry, strike)] = distance
     for key in held:
