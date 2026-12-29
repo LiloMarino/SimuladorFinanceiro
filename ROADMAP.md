@@ -40,11 +40,10 @@
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 | — | Médio | Bom | ⏳ |
-| [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (72 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (73 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -119,6 +118,7 @@
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | — | — | ✅ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | — | — | ✅ |
 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 | — | — | — | ✅ |
+| [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | — | — | ✅ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
@@ -135,7 +135,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 40/44 concluídos
+> **Progresso:** 41/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -180,7 +180,7 @@
 | 39 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ⏳ Pendente |
 | 40 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ✅ Concluído |
 | 41 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ⏳ Pendente |
-| 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ⏳ Pendente |
+| 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ✅ Concluído |
 | 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ⏳ Pendente |
 | 44 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | — | ✅ Concluído |
 
@@ -219,7 +219,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 39º | 0 | Médio | Médio | ⏳ |
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 · 41º | 0 | Médio | Bom | ⏳ |
-| [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 · 42º | 0 | Médio | Bom | ⏳ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 · 43º | 0 | Alto | Médio | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
@@ -239,7 +238,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
 | **F540** | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | N15 | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
-| **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 | — | Alto | Médio | Médio | Médio |
 
 <a id="f176"></a>
@@ -297,13 +295,6 @@ O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como 
 **O que muda por dentro:** um componente `AmountField` em `shared/components`, usado nas seis boletas, e uma moldura comum para os dois diálogos de compra, do Tesouro e da debênture, que só diferem no texto do meio. `displayGain`, `timeToMaturity` e `StockGradeSection` sobem para `shared`, o que desfaz a importação em círculo entre renda fixa, Tesouro e debênture.
 
 **O que não muda por fora:** a renda fixa segue como página e as outras duas como diálogo, cada uma com as suas informações. **Como conferir:** as seis boletas lado a lado com as de antes, na conta pessoal e na de gestora.
-
-<a id="f541"></a>
-**F541 — Edição do bot num lugar só.** O diálogo do bot no lobby (`shared/components/bot-dialog.tsx`) e o editor de participante do backtest (`participant-editor.tsx`) são o mesmo formulário com outro caminho dos campos. `backtest/lib/form.ts` repete regras de `shared/lib/bot-form.ts`, e os grupos de estratégia aparecem de novo em `strategies-tab.tsx` e `strategy-list.tsx`.
-
-**O que muda por dentro:** um hook `useBotDraft` com a troca de estratégia e a volta aos valores padrão, o botão de restaurar dentro do `StrategyParamsForm`, e os grupos em `shared/lib/strategy-groups.ts`.
-
-**O que não muda por fora:** as duas telas ficam como estão. **Como conferir:** criar, editar e restaurar um bot no lobby e no backtest, e os testes dos dois formulários.
 
 <a id="f542"></a>
 **F542 — Ações de banco e de empresa na mesma base.** Condicionado por D31. As telas de abrir o capital, emitir, recomprar e votar existem duas vezes: `banks/components/shares` e `companies/components/shares`, com as contas em `bank-share*.ts` e `company-share*.ts`, cerca de 1.960 linhas somadas. `premiumMath` e `holderRole` são idênticos, e `conveneBlockReason` só troca uma palavra. É o lado da tela do card "Gestora, banco e empresa sem código repetido".
@@ -412,6 +403,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 |
 | **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 |
 | **F539** | Manutenção | Peças comuns das boletas de ação, opção e futuro | N15 | — | M33 · 5.5 |
+| **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 |
 | **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
 
 <a id="f454"></a>
@@ -980,6 +972,13 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 **O que muda por dentro:** um hook `useTicketAccount` com a conta, a trava e a cor do botão, e um componente com o estado da prévia. Os corpos das três boletas seguem separados: cada uma pede dados diferentes.
 
 **O que não muda por fora:** nenhum texto, cor ou ordem dos campos. **Como conferir:** os testes das três boletas passam sem mudar o que esperam, e a tela de cada uma, na conta pessoal e na de gestora, fica igual à de antes.
+
+<a id="f541"></a>
+**F541 — Edição do bot num lugar só.** O diálogo do bot no lobby (`shared/components/bot-dialog.tsx`) e o editor de participante do backtest (`participant-editor.tsx`) são o mesmo formulário com outro caminho dos campos. `backtest/lib/form.ts` repete regras de `shared/lib/bot-form.ts`, e os grupos de estratégia aparecem de novo em `strategies-tab.tsx` e `strategy-list.tsx`.
+
+**O que muda por dentro:** um hook `useBotDraft` com a troca de estratégia e a volta aos valores padrão, o botão de restaurar dentro do `StrategyParamsForm`, e os grupos em `shared/lib/strategy-groups.ts`.
+
+**O que não muda por fora:** as duas telas ficam como estão. **Como conferir:** criar, editar e restaurar um bot no lobby e no backtest, e os testes dos dois formulários.
 
 <a id="f543"></a>
 **F543 — Ordens que travam o livro ou falham no meio.** Serve N43. Quatro defeitos nas ordens de renda variável e um no modo debug, achados na leitura do código. Quatro foram reproduzidos em 28/12/2026: o 1, o 2 e o 5 numa partida de teste, e o 3 no motor de ordens com a falha provocada. O 4 vem da leitura.
