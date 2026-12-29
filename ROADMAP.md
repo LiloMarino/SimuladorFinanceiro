@@ -46,7 +46,6 @@
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
-| [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | Médio | Médio | ⏳ |
@@ -56,7 +55,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (59 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -119,6 +118,7 @@
 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | M33 · 5.5 | — | — | — | ✅ |
 | [**F533**](#f533) | Manutenção | Manutenções pequenas da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | M33 · 5.5 | — | — | — | ✅ |
+| [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 28/44 concluídos
+> **Progresso:** 29/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -174,7 +174,7 @@
 | 34 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | — | ✅ Concluído |
 | 35 | [**F533**](#f533) | Manutenção | Manutenções pequenas da varredura do frontend | — | ✅ Concluído |
 | 36 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | — | ✅ Concluído |
-| 37 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | — | ⏳ Pendente |
+| 37 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | — | ✅ Concluído |
 | 38 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | — | ⏳ Pendente |
 | 39 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ⏳ Pendente |
 | 40 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ⏳ Pendente |
@@ -224,7 +224,6 @@
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 29º | 0 | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 · 30º | 0 | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 31º | 0 | Médio | Médio | ⏳ |
-| [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 · 37º | 0 | Médio | Bom | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 39º | 0 | Médio | Bom | ⏳ |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 40º | 0 | Médio | Médio | ⏳ |
@@ -256,7 +255,6 @@
 | **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
-| **F535** | Correção | Preço combinado da opção parado na escolha | N43 | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 | — | Médio | Baixo | Alto | Bom |
 | **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
@@ -377,18 +375,6 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 - A pesquisa do segundo turno usa o mesmo caminho.
 
 **Aceite:** em toda pesquisa, a média dos estados pesada pelo eleitorado dá o número do país com diferença menor que 0,01 ponto, e nenhum partido fica negativo. O teste conta também quantos estados passam da margem anunciada depois do ajuste; se passarem, a margem do estado é revista no mesmo card.
-
-<a id="f535"></a>
-**F535 — Preço combinado da opção parado na escolha.** Serve N43. Na aba de opções a 10×, o botão de enviar fica clicável em 40% do tempo, e em 16% com 200 ms de atraso na rede.
-
-**Causa.** Quem não escolhe um preço combinado recebe o mais próximo do padrão (5% de distância), e `resolveOptionChoice` refaz essa conta a cada pregão. Quando o preço da ação anda, a ordem na tela vira outra sozinha, e a conferência recomeça. Mesmo com a escolha feita à mão, a tabela acompanha o preço da ação: o preço escolhido pode sair dela, e a tela troca para o vizinho.
-
-**Conserto:**
-- O padrão é resolvido uma vez, quando a aba abre ou o jogador troca de objetivo ou de prazo, e entra no rascunho como escolha.
-- O pedido da tabela leva o preço combinado que está na tela, e o servidor o mantém na lista enquanto a aba está aberta, mesmo fora das distâncias do dia. A conferência da ordem (`derivatives/desk.py`), que hoje só aceita os preços do dia, passa a aceitar também esse.
-- O prazo que vence com a aba aberta passa para o seguinte, com o preço mantido.
-
-**Aceite:** a 10× com 200 ms de atraso, o botão fica clicável em pelo menos 85% do tempo, e o preço combinado na tela só muda por ação do jogador.
 
 <a id="f536"></a>
 **F536 — Alíquota do imposto lida do servidor.** A tela escreve à mão alíquotas que o governo da partida pode mudar. O valor em reais vem certo do servidor; o percentual e o texto ao lado, não. No day trade o servidor cobra 20% e a boleta diz 15%.
@@ -535,6 +521,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F532** | Performance | Barra lateral sem a carteira inteira | — | — | M33 · 5.5 |
 | **F533** | Manutenção | Manutenções pequenas da varredura do frontend | — | — | M33 · 5.5 |
 | **F534** | Correção | Cotações que acompanham o pregão sem recarregar | N15 | — | M33 · 5.5 |
+| **F535** | Correção | Preço combinado da opção parado na escolha | N43 | — | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -993,6 +980,18 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 **Conserto:** o molde das prévias de banco e de contrato futuro. A rota responde e registra o pedido; a cada pregão o servidor recalcula para quem ainda assina e entrega só a ele, com o pedido e a prévia ou o motivo da recusa (`refused`). A chave no front leva só o que o jogador digitou. As quatro de empresa seguem as irmãs de banco (`useBankOfferPreview`). O `useBanks` sai do `useLoanQuote`: a mudança num banco marca a cotação para recalcular no servidor.
 
 **Aceite:** a 10× com 200 ms de atraso, os botões de crédito, resgate, venda do Tesouro e da debênture e plano da empresa ficam clicáveis em pelo menos 85% do tempo (a boleta de ação, já consertada, fica em 88%).
+
+<a id="f535"></a>
+**F535 — Preço combinado da opção parado na escolha.** Serve N43. Na aba de opções a 10×, o botão de enviar fica clicável em 40% do tempo, e em 16% com 200 ms de atraso na rede.
+
+**Causa.** Quem não escolhe um preço combinado recebe o mais próximo do padrão (5% de distância), e `resolveOptionChoice` refaz essa conta a cada pregão. Quando o preço da ação anda, a ordem na tela vira outra sozinha, e a conferência recomeça. Mesmo com a escolha feita à mão, a tabela acompanha o preço da ação: o preço escolhido pode sair dela, e a tela troca para o vizinho.
+
+**Conserto:**
+- O padrão é resolvido uma vez, quando a aba abre ou o jogador troca de objetivo ou de prazo, e entra no rascunho como escolha.
+- O pedido da tabela leva o preço combinado que está na tela, e o servidor o mantém na lista enquanto a aba está aberta, mesmo fora das distâncias do dia. A conferência da ordem (`derivatives/desk.py`), que hoje só aceita os preços do dia, passa a aceitar também esse.
+- O prazo que vence com a aba aberta passa para o seguinte, com o preço mantido.
+
+**Aceite:** a 10× com 200 ms de atraso, o botão fica clicável em pelo menos 85% do tempo, e o preço combinado na tela só muda por ação do jogador.
 
 ---
 
