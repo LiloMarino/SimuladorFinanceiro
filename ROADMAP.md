@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-29):** Incluídos na 5.5 os negócios do jogador num menu só, as ofertas públicas dos três tipos, a renda fixa numa lista só e a página da empresa no molde do banco; decididos os impostos do presidente sobre os negócios (5.6) e o mapa da empresa que cresce sozinho (5.7).
+> **Última mudança (2026-12-29):** Concluídos os impostos do presidente sobre a empresa e o banco, as cadeiras do Congresso por região e o ministério do partido da base (5.6); descartado o mapa da empresa.
 
 ## Glossário
 
@@ -23,8 +23,8 @@
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F347](#f347), [F396](#f396), [F397](#f397) | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F397](#f397) | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | — | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F511](#f511) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F511](#f511), [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | — | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553) | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
@@ -34,7 +34,6 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
-| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 | — | Alto | Médio | ⏳ |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 | — | — | — | 🔍 |
 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | M35 · 5.7 | — | — | — | 🔍 |
@@ -43,7 +42,7 @@
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (34 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (35 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -76,10 +75,11 @@
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | — | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | — | — | — | ✅ |
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
-| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F511](#f511), [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553) | — | — | ✅ |
+| **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | — | — | — | ✅ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | — | — | ✅ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | — | — | ✅ |
+| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | — | — | — | — | 🚫 |
 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | — | — | ✅ |
 
 </details>
@@ -113,16 +113,15 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 0/6 concluídos
+> **Progresso:** 0/5 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F549**](#f549) | Feature | Setor novo: fazenda | — | 🔍 Em avaliação |
-| 2 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | — | ⏳ Pendente |
-| 3 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | [F549](#f549) | 🔍 Em avaliação |
-| 4 | [**F551**](#f551) | Feature | Setor novo: tecnologia | — | 🔍 Em avaliação |
-| 5 | [**F552**](#f552) | Feature | Setor novo: hardware | — | 🔍 Em avaliação |
-| 6 | [**F553**](#f553) | Feature | Setor novo: energia | — | 🔍 Em avaliação |
+| 2 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | [F549](#f549) | 🔍 Em avaliação |
+| 3 | [**F551**](#f551) | Feature | Setor novo: tecnologia | — | 🔍 Em avaliação |
+| 4 | [**F552**](#f552) | Feature | Setor novo: hardware | — | 🔍 Em avaliação |
+| 5 | [**F553**](#f553) | Feature | Setor novo: energia | — | 🔍 Em avaliação |
 
 ### Sem versão
 
@@ -144,30 +143,16 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 · 1º | 1 | — | — | 🔍 |
-| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 · 2º | 0 | Alto | Médio | ⏳ |
-| [**F551**](#f551) | Feature | Setor novo: tecnologia | M35 · 5.7 · 4º | 0 | — | — | 🔍 |
-| [**F552**](#f552) | Feature | Setor novo: hardware | M35 · 5.7 · 5º | 0 | — | — | 🔍 |
-| [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 · 6º | 0 | — | — | 🔍 |
+| [**F551**](#f551) | Feature | Setor novo: tecnologia | M35 · 5.7 · 3º | 0 | — | — | 🔍 |
+| [**F552**](#f552) | Feature | Setor novo: hardware | M35 · 5.7 · 4º | 0 | — | — | 🔍 |
+| [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 · 5º | 0 | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | 0 | — | — | 🔍 |
 
 ---
 
 ## ⏳ Pendente
 
-| ID | Tipo | Resumo | Serve | D# | Marco | Depende de | Esforço | Risco | Valor | Custo-benefício |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **F511** | Feature | Mapa da empresa que cresce com ela | N23, N15 | D31 | M35 · 5.7 | — | Alto | Baixo | Médio | Médio |
-
-<a id="f511"></a>
-**F511 — Mapa da empresa que cresce com ela.** Serve N23 e N15; segue a D31.
-
-Um mapa da empresa que mostra o tamanho dela sem ler número: a fazenda ganha campos, a indústria vira parque industrial, o varejo vira rede de lojas, e a empresa em crise mostra a fábrica parada.
-
-**Decidido em 29/12/2026.** O mapa cresce sozinho, como uma cidade: o jogador abre uma fábrica ou amplia a fazenda pela tela de hoje, e a construção aparece no lugar que o mapa escolhe. Nenhuma regra do jogo muda, e a posição não precisa ser gravada, porque sai do estado da empresa. O mapa se arrasta, tem zoom pela roda do mouse e pelos botões de mais e menos, e abre em tela cheia para a foto.
-
-**O desenho.** O terreno é em quadras, como uma cidade vista de cima em perspectiva: cada fábrica, loja ou campo ocupa uma quadra, com ruas entre elas, e as formas retas dos prédios encaixam no lote. A cena é um SVG montado no front a partir do painel da empresa (setor, fábricas prontas, obras em andamento e as paradas), na ordem de abertura, então a mesma empresa desenha sempre o mesmo mapa. A obra aparece como canteiro até a data de entrega, e a fábrica parada fica cinza e sem fumaça.
-
-**Fica para depois:** um mapa global, com as empresas de todos os jogadores.
+> Nenhum item neste status.
 
 ---
 
@@ -321,4 +306,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 ## 🚫 Descartado
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve |
+| --- | --- | --- | --- |
+| **F511** | Feature | Mapa da empresa que cresce com ela | N23, N15 |
+
+<a id="f511"></a>
+**F511 — Descartado.** 🚫 Fora do escopo do jogo por decisão de 29/12/2026: a empresa continua acompanhada pela página dela, com os números, as fábricas e as obras, sem um mapa ilustrado.
