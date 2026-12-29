@@ -23,7 +23,7 @@ No alto ficam o nome, a sigla, o setor, se o capital é aberto ou fechado e quat
 | **Acionistas** | o preço da ação, quem tem quanto e os dividendos |
 | **Assembleia** | as votações que trocam o dono |
 
-Quem não é o dono vê a fatia, a nota, a data de fundação e se a ação está na bolsa, com as abas **Suas ações** (comprar e vender a ação e ver o setor), **Acionistas** e **Assembleia**. Com o capital fechado, o preço e a conta das ações ficam com o dono.
+Quem não é o dono vê a fatia, a nota, o patrimônio, a data de fundação e se o capital é aberto ou fechado, com as abas **Suas ações** (comprar e vender a ação e ver o setor), **Acionistas** e **Assembleia**. Com o capital fechado, o preço e a conta das ações ficam com o dono.
 
 ## Fundar uma empresa
 

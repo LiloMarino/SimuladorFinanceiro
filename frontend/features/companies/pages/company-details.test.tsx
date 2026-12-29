@@ -123,7 +123,8 @@ describe("empresa de outro jogador", () => {
 
     expect(html).toContain("Empresa de Bruno");
     expect(html).toContain("8,1%");
-    expect(html).toContain("ver na renda variável");
+    expect(html).toContain("R$ 250.000,00");
+    expect(html).toContain("A ação dela é negociada na");
     expect(html).not.toContain("Salvar plano");
     expect(html).not.toContain("Aportar dinheiro");
     expect(html).not.toContain("Lucro do último mês");

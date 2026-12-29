@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { InfoHint } from "@/shared/components/info-hint";
 import { Kpi } from "@/shared/components/kpi";
@@ -99,20 +98,12 @@ export function VisitorKpis({ company }: { company: CompanySummary }) {
         note={`do que o setor ${SECTORS[company.sector].label.toLowerCase()} vendeu no último mês`}
       />
       <GradeKpi grade={company.grade} note="quanto mais perto de AAA, mais segura" />
-      <Kpi label="Fundada em" value={displayIsoDate(company.founded_on)} />
       <Kpi
-        label="Ações"
-        value={company.listed ? "Na bolsa" : "Fechada"}
-        note={
-          company.listed ? (
-            <Link className="font-semibold text-primary" to={`/variable-income/${company.ticker}`}>
-              ver na renda variável
-            </Link>
-          ) : (
-            "o dono ainda não abriu o capital"
-          )
-        }
+        label="Patrimônio"
+        value={company.equity === null ? "—" : displayMoney(company.equity)}
+        note="tudo o que ela tem, menos o que deve"
       />
+      <Kpi label="Fundada em" value={displayIsoDate(company.founded_on)} />
     </KpiStrip>
   );
 }
