@@ -57,6 +57,7 @@ class ShareHeadlines:
             f"{name} abre oferta de {format_quantity(quotas)} {self._words.quotas} a {format_money(price)}",
             f"{who} vende {self._words.quotas} a preço fixo por {sessions} pregões, até {ends_on:%d/%m}.",
             (ticker,),
+            has_public_offer=True,
         )
 
     def issuance_opened(self, ticker: str, quotas: Decimal, price: Decimal) -> Headline:
@@ -65,6 +66,7 @@ class ShareHeadlines:
             f"{ticker} emite {format_quantity(quotas)} {self._words.quotas} a {format_money(price)}",
             f"Os {self._words.holders} têm preferência nos primeiros pregões; a sobra abre para todos.",
             (ticker,),
+            has_public_offer=True,
         )
 
     def issuance_closed(self, ticker: str, sold: Decimal, quotas: Decimal) -> Headline:

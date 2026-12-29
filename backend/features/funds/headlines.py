@@ -46,6 +46,7 @@ class FundHeadlines(ShareHeadlines):
             f"{name} abre oferta de {format_quantity(quotas)} cotas a {_whole_money(price)}",
             f"{who} vende cotas a preço fixo por {sessions} pregões, até {ends_on:%d/%m}. Quem compra agora entra com a carteira começando do zero.",
             (ticker,),
+            has_public_offer=True,
         )
 
     def assembly_replaced(self, ticker: str, previous: str, manager: str) -> Headline:

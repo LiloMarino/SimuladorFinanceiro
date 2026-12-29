@@ -21,6 +21,8 @@ class Headline:
     party_abbrs: tuple[str, ...] = ()
     # O fato narrado tem um diálogo próprio na tela, e a manchete é o título dele
     has_dialog: bool = False
+    # O papel da manchete está à venda em Ofertas públicas
+    has_public_offer: bool = False
 
 
 def publish(simulation_id: int, day: date, headline: Headline) -> None:
@@ -35,5 +37,9 @@ def publish(simulation_id: int, day: date, headline: Headline) -> None:
         list(headline.party_abbrs),
         headline.change_pct,
     )
-    event = NewsPublishedEventDTO(**news.model_dump(), has_dialog=headline.has_dialog)
+    event = NewsPublishedEventDTO(
+        **news.model_dump(),
+        has_dialog=headline.has_dialog,
+        has_public_offer=headline.has_public_offer,
+    )
     notify("news_published", event.to_json())

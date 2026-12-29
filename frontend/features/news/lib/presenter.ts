@@ -1,4 +1,4 @@
-import type { News, NewsLevel, SimulationEvents } from "@/types";
+import type { NewsLevel, SimulationEvents } from "@/types";
 
 /** O cartão recolhe no selo depois deste tempo. */
 export const CARD_MS = 6000;
@@ -6,7 +6,7 @@ export const CARD_MS = 6000;
 export const WINDOW_MS = 8000;
 
 /** Uma manchete com a posição do tipo dela no registro: quanto menor, mais importante. */
-type Ranked = { news: News; rank: number };
+type Ranked = { news: SimulationEvents["news_published"]; rank: number };
 
 export type PresenterState = {
   /** O pregão (data do jogo) da rajada em andamento */

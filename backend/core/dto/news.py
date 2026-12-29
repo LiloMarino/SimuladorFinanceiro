@@ -25,3 +25,5 @@ class NewsPublishedEventDTO(NewsDTO):
 
     # A manchete é o título de um diálogo que abre na tela (resultado de turno e impeachment aprovado)
     has_dialog: bool
+    # O papel está à venda em Ofertas públicas, e o cartão leva até lá
+    has_public_offer: bool

@@ -12,6 +12,7 @@ const news = (id: number, day = "2016-03-14"): SimulationEvents["news_published"
   party_abbrs: [],
   change_pct: null,
   has_dialog: false,
+  has_public_offer: false,
 });
 
 const arrive = (state: PresenterState, item: SimulationEvents["news_published"], level: NewsLevel, rank = 0) =>

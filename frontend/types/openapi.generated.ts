@@ -18139,6 +18139,8 @@ export interface components {
             change_pct: number | null;
             /** Has Dialog */
             has_dialog: boolean;
+            /** Has Public Offer */
+            has_public_offer: boolean;
         };
         /**
          * NewsSection

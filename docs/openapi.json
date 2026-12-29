@@ -55007,6 +55007,10 @@
           "has_dialog": {
             "type": "boolean",
             "title": "Has Dialog"
+          },
+          "has_public_offer": {
+            "type": "boolean",
+            "title": "Has Public Offer"
           }
         },
         "additionalProperties": false,
@@ -55020,7 +55024,8 @@
           "tickers",
           "party_abbrs",
           "change_pct",
-          "has_dialog"
+          "has_dialog",
+          "has_public_offer"
         ],
         "title": "NewsPublishedEventDTO",
         "description": "O aviso ao vivo de uma manchete recém-publicada."

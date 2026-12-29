@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
-import type { News } from "@/types";
+import type { SimulationEvents } from "@/types";
 import { NewsMasthead } from "@/shared/components/news-masthead";
 import { NewsKicker, NewsParties } from "./news-parts";
 
 type NewsCardProps = {
-  news: News;
+  news: SimulationEvents["news_published"];
   /** Quantas outras manchetes chegaram no mesmo pregão */
   others: number;
 };
@@ -30,7 +30,7 @@ export function NewsCard({ news, others }: NewsCardProps) {
           <Button variant="link" size="xs" nativeButton={false} render={<Link to="/journal" />}>
             Abrir o jornal ›
           </Button>
-          {news.news_type === "FUND_ISSUANCE_OPENED" && (
+          {news.has_public_offer && (
             <Button variant="outline" size="sm" nativeButton={false} render={<Link to="/offers" />}>
               Ver
             </Button>

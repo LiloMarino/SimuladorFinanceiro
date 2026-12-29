@@ -126,6 +126,15 @@ def test_the_fund_headlines_speak_of_quotas_and_of_its_manager():
     ]
 
 
+def test_the_offer_and_the_issuance_lead_to_the_public_offers():
+    bank = ShareHeadlines(ShareNews.single(NewsType.BANK_STOCK), BANK_WORDS)
+    company = ShareHeadlines(ShareNews.single(NewsType.COMPANY_STOCK), COMPANY_WORDS)
+
+    for headlines in (bank, company, FundHeadlines(FUND_WORDS)):
+        selling = [headline.has_public_offer for headline in _all(headlines)]
+        assert selling == [True, True] + [False] * 6
+
+
 def test_each_fund_headline_has_its_own_news_type():
     assert [headline.news_type for headline in _all(FundHeadlines(FUND_WORDS))] == [
         NewsType.FUND_OFFER_OPENED,
