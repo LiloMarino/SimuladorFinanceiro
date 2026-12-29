@@ -43,10 +43,9 @@
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
-| [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (70 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (71 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -120,6 +119,7 @@
 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 | — | — | — | ✅ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | — | — | ✅ |
 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 | — | — | — | ✅ |
+| [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -135,7 +135,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 38/44 concluídos
+> **Progresso:** 39/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -182,7 +182,7 @@
 | 41 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ⏳ Pendente |
 | 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ⏳ Pendente |
 | 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ⏳ Pendente |
-| 44 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | — | ⏳ Pendente |
+| 44 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | — | ✅ Concluído |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -222,7 +222,6 @@
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 · 41º | 0 | Médio | Bom | ⏳ |
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 · 42º | 0 | Médio | Bom | ⏳ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 · 43º | 0 | Alto | Médio | ⏳ |
-| [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 · 44º | 0 | Médio | Bom | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -244,7 +243,6 @@
 | **F540** | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | N15 | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 | — | Alto | Médio | Médio | Médio |
-| **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -324,24 +322,6 @@ O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como 
 **O que muda por dentro:** as peças vão para `features/ventures`, com as palavras de cada tipo como parâmetro. O que é só do banco (o índice de Basileia e o texto do aporte) entra como peça passada pela página dele. `useContributeToCompany` passa a renovar também a renda variável, como o do banco.
 
 **O que não muda por fora:** nenhum texto ou ordem das telas. **Como conferir:** os testes das contas, juntos num arquivo que roda para os dois tipos, e as telas de banco e empresa antes e depois de abrir o capital.
-
-<a id="f543"></a>
-**F543 — Ordens que travam o livro ou falham no meio.** Serve N43. Quatro defeitos nas ordens de renda variável e um no modo debug, achados na leitura do código. Quatro foram reproduzidos em 28/12/2026: o 1, o 2 e o 5 numa partida de teste, e o 3 no motor de ordens com a falha provocada. O 4 vem da leitura.
-
-1. **A ordem do livro que não consegue entregar derruba a partida.** `_match_against_book` pega a melhor ordem do livro, e `broker.execute_trade` confere os dois lados. Se quem recusa é a ordem que estava no livro, a exceção sobe para quem chegou, e a ordem recusada continua no topo: toda ordem seguinte bate nela. Quando quem chega é a liquidez do dia (`on_tick` → `market_liquidity.refresh`), ninguém captura a exceção, o pregão falha e o `simulation_loop` encerra a partida com "error". Caso reproduzido: uma compra limitada com margem pendente, o caixa do jogador fica negativo e o preço cai até a ordem. O dia não é gravado, e a retomada segue sem as ordens abertas.
-   **Conserto:** a recusa da ordem do livro passa a ser separada da recusa de quem chegou. A ordem que não pode mais executar sai com `_cancel_refused` e o motivo, como já acontece com a da gestora (`fund_refusal`), e o consumo segue para a próxima.
-2. **A venda alavancada falha depois de vender.** Na venda a mercado que passa das ações que o jogador tem, `_validate_market_order` confere a garantia com o caixa de agora. `_settle_sale` vende primeiro as ações próprias e quita a compra com margem; com prejuízo, a quitação tira caixa, e `open_short` recusa com a posição já virada. Caso reproduzido: 100 ações compradas com margem e venda de 200. O jogador ficou vendido em 100 sem garantia, sem o evento da venda, e a ordem consta com nada executado.
-   **Conserto:** a conferência usa o caixa que sobra depois de quitar a margem, passado em `free_cash` ao `desk.plan`, como a compra já faz com o `after_cover`.
-3. **O par de saída que não consegue crescer esquece o que vendeu.** Se o alvo executa uma parte dentro de `_grow_pair` e a etapa seguinte falha, o alvo e a proteção voltam ao tamanho de antes. Caso reproduzido: o alvo vendeu 4 e voltou ao livro com 10, em vez de 6. As ações de fora do par ficam presas nele.
-   **Conserto:** a volta desconta das duas pernas o que o alvo executou durante a tentativa.
-4. **O stop que executa só uma parte não diz por quê.** Em `_fire_stop_market`, o motivo da recusa só vai no aviso quando nada executou. Com execução parcial, a sobra é encerrada em silêncio.
-   **Conserto:** a sobra também gera o aviso de ordem cancelada, com a quantidade e o motivo. Dois testes de `test_order_failure.py` exigem hoje que não haja aviso, e mudam junto.
-5. **`give_stock` do modo debug não considera quem está vendido a descoberto.** `receive_position` usa `update_buy`, que supõe posição comprada. Com 100 vendidas, receber 100 divide por zero (o comando dá erro, e a posição fica na memória com tamanho zero e custo sobrando); receber 40 ou 150 é aceito e deixa o preço médio errado, até negativo. Nos três casos a garantia da venda continua presa.
-   **Conserto:** o comando recusa, com mensagem, o ativo em que o jogador está vendido a descoberto.
-
-Vem primeiro o 1, o único que encerra a partida.
-
-**Aceite:** um teste por ponto. No 1, o pregão termina, a ordem recusada sai do livro com o motivo e a seguinte executa. No 2, a venda recusada deixa caixa, posição e garantia como estavam. No 3, o par volta com a quantidade de antes menos a vendida. No 4, o aviso traz a quantidade e o motivo. No 5, a recusa não muda a posição.
 
 ---
 
@@ -442,6 +422,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F535** | Correção | Preço combinado da opção parado na escolha | N43 | — | M33 · 5.5 |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 |
 | **F539** | Manutenção | Peças comuns das boletas de ação, opção e futuro | N15 | — | M33 · 5.5 |
+| **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -1000,6 +981,24 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 **O que muda por dentro:** um hook `useTicketAccount` com a conta, a trava e a cor do botão, e um componente com o estado da prévia. Os corpos das três boletas seguem separados: cada uma pede dados diferentes.
 
 **O que não muda por fora:** nenhum texto, cor ou ordem dos campos. **Como conferir:** os testes das três boletas passam sem mudar o que esperam, e a tela de cada uma, na conta pessoal e na de gestora, fica igual à de antes.
+
+<a id="f543"></a>
+**F543 — Ordens que travam o livro ou falham no meio.** Serve N43. Quatro defeitos nas ordens de renda variável e um no modo debug, achados na leitura do código. Quatro foram reproduzidos em 28/12/2026: o 1, o 2 e o 5 numa partida de teste, e o 3 no motor de ordens com a falha provocada. O 4 vem da leitura.
+
+1. **A ordem do livro que não consegue entregar derruba a partida.** `_match_against_book` pega a melhor ordem do livro, e `broker.execute_trade` confere os dois lados. Se quem recusa é a ordem que estava no livro, a exceção sobe para quem chegou, e a ordem recusada continua no topo: toda ordem seguinte bate nela. Quando quem chega é a liquidez do dia (`on_tick` → `market_liquidity.refresh`), ninguém captura a exceção, o pregão falha e o `simulation_loop` encerra a partida com "error". Caso reproduzido: uma compra limitada com margem pendente, o caixa do jogador fica negativo e o preço cai até a ordem. O dia não é gravado, e a retomada segue sem as ordens abertas.
+   **Conserto:** a recusa da ordem do livro passa a ser separada da recusa de quem chegou. A ordem que não pode mais executar sai com `_cancel_refused` e o motivo, como já acontece com a da gestora (`fund_refusal`), e o consumo segue para a próxima.
+2. **A venda alavancada falha depois de vender.** Na venda a mercado que passa das ações que o jogador tem, `_validate_market_order` confere a garantia com o caixa de agora. `_settle_sale` vende primeiro as ações próprias e quita a compra com margem; com prejuízo, a quitação tira caixa, e `open_short` recusa com a posição já virada. Caso reproduzido: 100 ações compradas com margem e venda de 200. O jogador ficou vendido em 100 sem garantia, sem o evento da venda, e a ordem consta com nada executado.
+   **Conserto:** a conferência usa o caixa que sobra depois de quitar a margem, passado em `free_cash` ao `desk.plan`, como a compra já faz com o `after_cover`.
+3. **O par de saída que não consegue crescer esquece o que vendeu.** Se o alvo executa uma parte dentro de `_grow_pair` e a etapa seguinte falha, o alvo e a proteção voltam ao tamanho de antes. Caso reproduzido: o alvo vendeu 4 e voltou ao livro com 10, em vez de 6. As ações de fora do par ficam presas nele.
+   **Conserto:** a volta desconta das duas pernas o que o alvo executou durante a tentativa.
+4. **O stop que executa só uma parte não diz por quê.** Em `_fire_stop_market`, o motivo da recusa só vai no aviso quando nada executou. Com execução parcial, a sobra é encerrada em silêncio.
+   **Conserto:** a sobra também gera o aviso de ordem cancelada, com a quantidade e o motivo. Dois testes de `test_order_failure.py` exigem hoje que não haja aviso, e mudam junto.
+5. **`give_stock` do modo debug não considera quem está vendido a descoberto.** `receive_position` usa `update_buy`, que supõe posição comprada. Com 100 vendidas, receber 100 divide por zero (o comando dá erro, e a posição fica na memória com tamanho zero e custo sobrando); receber 40 ou 150 é aceito e deixa o preço médio errado, até negativo. Nos três casos a garantia da venda continua presa.
+   **Conserto:** o comando recusa, com mensagem, o ativo em que o jogador está vendido a descoberto.
+
+Vem primeiro o 1, o único que encerra a partida.
+
+**Aceite:** um teste por ponto. No 1, o pregão termina, a ordem recusada sai do livro com o motivo e a seguinte executa. No 2, a venda recusada deixa caixa, posição e garantia como estavam. No 3, o par volta com a quantidade de antes menos a vendida. No 4, o aviso traz a quantidade e o motivo. No 5, a recusa não muda a posição.
 
 ---
 
