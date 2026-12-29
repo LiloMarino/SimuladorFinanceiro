@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { InfoHint } from "@/shared/components/info-hint";
@@ -20,6 +19,7 @@ import { displayMoney } from "@/shared/lib/utils/display";
 import type { BotTicker, StrategyInfo, StrategyParam } from "@/types";
 import {
   boundText,
+  defaultDraft,
   draftTargets,
   disabledByKey,
   draftTickers,
@@ -53,8 +53,8 @@ type StrategyParamsFormProps = {
   cash: string;
   /** De onde vem o caixa do exemplo: "o caixa de hoje" ou "o saldo inicial" */
   cashLabel?: string;
-  /** Ação ao lado do título, como "Restaurar padrão" */
-  headerAction?: ReactNode;
+  /** Rótulo do botão que repõe os valores padrão da estratégia; sem ele o formulário sai sem o botão */
+  restoreLabel?: string;
   /** Compara cada número com o padrão da estratégia: o que mudou fica em azul, com o aviso "Mudou" */
   compareToDefault?: boolean | undefined;
   onChange: (draft: ParamDraft) => void;
@@ -70,7 +70,7 @@ export function StrategyParamsForm({
   heldTickers,
   cash,
   cashLabel = "o caixa de hoje",
-  headerAction,
+  restoreLabel,
   compareToDefault = false,
   onChange,
 }: StrategyParamsFormProps) {
@@ -82,7 +82,11 @@ export function StrategyParamsForm({
     <div className="grid gap-3.5">
       <div className="flex items-baseline justify-between">
         <span className="text-xs font-semibold tracking-[.06em] text-faint-foreground uppercase">Parâmetros</span>
-        {headerAction}
+        {restoreLabel && (
+          <Button type="button" variant="link-muted" size="sm" onClick={() => onChange(defaultDraft(strategy))}>
+            {restoreLabel}
+          </Button>
+        )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {strategy.params.map((param) => {

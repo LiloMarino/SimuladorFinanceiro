@@ -10,7 +10,7 @@ import type { Profession, RoomPlayer, TeamNaming } from "@/types";
 import { useAddBot } from "../hooks/mutations/useAddBot";
 import { useAddBots } from "../hooks/mutations/useAddBots";
 import { useUpdateBot } from "../hooks/mutations/useUpdateBot";
-import { batchRequests, NAME_TAKEN_STATUS } from "../lib/bot-form";
+import { batchRequests, NAME_TAKEN_STATUS } from "../lib/bot-requests";
 
 const NAME_TAKEN_MESSAGE = "Já tem um jogador com esse nome na sala. Sorteie outro ou mude.";
 

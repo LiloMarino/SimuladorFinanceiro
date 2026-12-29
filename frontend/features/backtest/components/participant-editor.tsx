@@ -7,15 +7,13 @@ import { PlayerAvatar } from "@/shared/components/player-avatar";
 import { StrategyParamsForm } from "@/shared/components/strategy-params-form";
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
-import { drawBotName, isDrawnName, namingChanged } from "@/shared/lib/bot-names";
+import { botDraft } from "@/shared/lib/bot-form";
 import { PLAYER_SWATCHES, playerOwners } from "@/shared/lib/player-colors";
-import { GROUP_SECTION } from "@/shared/lib/strategy-groups";
-import { defaultValues, draftErrors, toDraft, type ParamDraft } from "@/shared/lib/strategy-params";
+import { GROUP_SECTION, STRATEGY_GROUPS } from "@/shared/lib/strategy-groups";
+import { draftErrors } from "@/shared/lib/strategy-params";
 import { moneyToBody } from "@/shared/lib/utils/money-field";
-import type { BotTicker, StrategyGroup, StrategyInfo } from "@/types";
+import type { BotTicker, StrategyInfo } from "@/types";
 import type { BacktestFormValues } from "../lib/form";
-
-const GROUPS: StrategyGroup[] = ["reference", "tactic"];
 
 type ParticipantEditorProps = {
   form: UseFormReturn<BacktestFormValues>;
@@ -43,30 +41,17 @@ export function ParticipantEditor({
   const strategy = strategies.find((s) => s.key === participant?.strategyKey) ?? strategies[0];
   if (!participant || !strategy) return null;
 
-  const draft = participant.drafts[strategy.key] ?? toDraft(defaultValues(strategy));
   const others = participants.filter((_, other) => other !== index);
-  const takenNames = others.map((o) => o.nickname);
   const path = `participants.${index}` as const;
-
-  const pickStrategy = (key: string) => {
-    const next = strategies.find((s) => s.key === key);
-    if (!next || next.key === strategy.key) return;
-    form.setValue(`${path}.strategyKey`, next.key);
-    // O nome sorteado acompanha a estratégia; o digitado fica
-    if (isDrawnName(participant.nickname, strategy)) {
-      form.setValue(`${path}.nickname`, drawBotName(next, takenNames, participant.drafts[next.key] ?? {}), {
-        shouldValidate: true,
-      });
-    }
-  };
-
-  const setDraft = (next: ParamDraft) => {
-    form.setValue(`${path}.drafts`, { ...participant.drafts, [strategy.key]: next }, { shouldValidate: true });
-    // O nome sorteado acompanha os parâmetros que o nome pede; o digitado fica
-    if (namingChanged(strategy, draft, next) && isDrawnName(participant.nickname, strategy)) {
-      form.setValue(`${path}.nickname`, drawBotName(strategy, takenNames, next), { shouldValidate: true });
-    }
-  };
+  const { draft, pickStrategy, setDraft, drawName } = botDraft({
+    strategies,
+    strategy,
+    bot: participant,
+    takenNames: others.map((o) => o.nickname),
+    setStrategyKey: (key) => form.setValue(`${path}.strategyKey`, key),
+    setNickname: (name) => form.setValue(`${path}.nickname`, name, { shouldValidate: true }),
+    setDrafts: (next) => form.setValue(`${path}.drafts`, next, { shouldValidate: true }),
+  });
 
   return (
     <div className="grid content-start gap-4">
@@ -92,7 +77,7 @@ export function ParticipantEditor({
         <FieldLabel>Estratégia</FieldLabel>
         <OptionSelect
           value={strategy.key}
-          options={GROUPS.flatMap((group) =>
+          options={STRATEGY_GROUPS.flatMap((group) =>
             strategies
               .filter((s) => s.group === group)
               .map((s) => ({ value: s.key, label: s.name, group: GROUP_SECTION[group].title })),
@@ -116,11 +101,7 @@ export function ParticipantEditor({
             onBlur={field.onBlur}
             error={fieldState.error}
             help="Da lista da estratégia; é o nome no gráfico e no ranking."
-            onDraw={() =>
-              form.setValue(`${path}.nickname`, drawBotName(strategy, [...takenNames, participant.nickname], draft), {
-                shouldValidate: true,
-              })
-            }
+            onDraw={drawName}
           />
         )}
       />
@@ -150,16 +131,7 @@ export function ParticipantEditor({
         tickerOptions={tickerOptions}
         cash={moneyToBody(startingCash)}
         cashLabel="o saldo inicial"
-        headerAction={
-          <Button
-            type="button"
-            variant="link-muted"
-            size="sm"
-            onClick={() => setDraft(toDraft(defaultValues(strategy)))}
-          >
-            Restaurar padrão
-          </Button>
-        }
+        restoreLabel="Restaurar padrão"
         onChange={setDraft}
       />
     </div>

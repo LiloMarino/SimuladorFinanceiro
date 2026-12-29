@@ -1,11 +1,9 @@
 import { ActiveMark } from "@/shared/components/active-mark";
 import { InfoHint } from "@/shared/components/info-hint";
 import { StrategyGroupIcon } from "@/shared/components/strategy-group-icon";
-import { GROUP_SECTION } from "@/shared/lib/strategy-groups";
+import { GROUP_SECTION, STRATEGY_GROUPS } from "@/shared/lib/strategy-groups";
 import { cn } from "@/shared/lib/utils";
-import type { StrategyGroup, StrategyInfo } from "@/types";
-
-const GROUPS: StrategyGroup[] = ["reference", "tactic"];
+import type { StrategyInfo } from "@/types";
 
 type StrategyListProps = {
   strategies: StrategyInfo[];
@@ -30,7 +28,7 @@ export function StrategyList({
 }: StrategyListProps) {
   return (
     <div className="grid gap-0.5">
-      {GROUPS.map((group) => {
+      {STRATEGY_GROUPS.map((group) => {
         const items = strategies.filter((strategy) => strategy.group === group);
         if (items.length === 0) return null;
         return (

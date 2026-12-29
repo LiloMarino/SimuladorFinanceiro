@@ -1,5 +1,5 @@
 import type { StrategyInfo } from "@/types";
-import { NAME_MAX_LENGTH } from "./name-limit";
+import { NAME_MAX_LENGTH, NAME_TOO_LONG } from "./name-limit";
 import { defaultValues } from "./strategy-params";
 
 /** Os parâmetros do bot, prontos ou ainda no rascunho do formulário: a escolha é o mesmo texto nos dois. */
@@ -8,8 +8,16 @@ type NamingParams = Record<string, unknown>;
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** O nome já está na sala (sem distinguir maiúsculas). */
-export function nameTaken(name: string, taken: string[]) {
+function nameTaken(name: string, taken: string[]) {
   return taken.some((t) => sameName(t, name));
+}
+
+/** O que impede o nome de um bot (vazio, longo ou repetido); nulo quando ele vale. Cada formulário diz o vazio e o repetido com as palavras dele. */
+export function botNameProblem(typed: string, taken: string[], messages: { missing: string; taken: string }) {
+  const name = typed.trim();
+  if (!name) return messages.missing;
+  if (name.length > NAME_MAX_LENGTH) return NAME_TOO_LONG;
+  return nameTaken(name, taken) ? messages.taken : null;
 }
 
 /** "<estratégia> N", com o nome da estratégia cortado para o conjunto caber no limite de nome. */

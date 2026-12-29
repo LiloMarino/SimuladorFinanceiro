@@ -3,9 +3,8 @@ import { Info, TriangleAlert } from "lucide-react";
 import { StrategyList } from "@/shared/components/strategy-list";
 import { StrategyParamsForm } from "@/shared/components/strategy-params-form";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
-import { Button } from "@/shared/components/ui/button";
 import {
-  defaultValues,
+  defaultDraft,
   draftErrors,
   fromDraft,
   profileValues,
@@ -58,7 +57,7 @@ export function StrategiesTab({ strategies, saved, tickers, startingCash, onClos
   const strategy = strategies.find((s) => s.key === selected);
   if (!strategy) return null;
 
-  const draft = drafts[strategy.key] ?? toDraft(defaultValues(strategy));
+  const draft = drafts[strategy.key] ?? defaultDraft(strategy);
   const setDraft = (next: ParamDraft) => setDrafts({ ...drafts, [strategy.key]: next });
   const { missing } = profile(strategy);
 
@@ -107,16 +106,7 @@ export function StrategiesTab({ strategies, saved, tickers, startingCash, onClos
                 tickerOptions={tickers}
                 cash={startingCash}
                 cashLabel="o saldo inicial desta sala"
-                headerAction={
-                  <Button
-                    type="button"
-                    variant="link-muted"
-                    size="sm"
-                    onClick={() => setDraft(toDraft(defaultValues(strategy)))}
-                  >
-                    Voltar ao padrão
-                  </Button>
-                }
+                restoreLabel="Voltar ao padrão"
                 onChange={setDraft}
               />
             )}

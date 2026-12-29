@@ -1,5 +1,8 @@
 import type { StrategyGroup } from "@/types";
 
+/** Os grupos na ordem em que as listas os mostram. */
+export const STRATEGY_GROUPS: StrategyGroup[] = ["reference", "tactic"];
+
 /** Título e dica de cada grupo na lista de estratégias. */
 export const GROUP_SECTION: Record<StrategyGroup, { title: string; hint: string }> = {
   reference: {

@@ -2,8 +2,7 @@ import { Plus } from "lucide-react";
 import { BotDialog, type BotSubmit } from "@/shared/components/bot-dialog";
 import { addValues, type BotFormValues } from "@/shared/lib/bot-form";
 import { moneyToBody } from "@/shared/lib/utils/money-field";
-
-const NAME_TAKEN_MESSAGE = "Outra estratégia já tem esse nome. Sorteie outro ou mude.";
+import { NAME_TAKEN_MESSAGE } from "../lib/form";
 
 type BacktestBotDialogProps = {
   open: boolean;

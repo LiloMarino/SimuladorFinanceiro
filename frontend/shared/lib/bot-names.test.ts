@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StrategyInfo } from "@/types";
-import { drawBotName, isDrawnName, namingChanged } from "./bot-names";
+import { botNameProblem, drawBotName, isDrawnName, namingChanged } from "./bot-names";
+import { NAME_MAX_LENGTH, NAME_TOO_LONG } from "./name-limit";
 
 const strategy = {
   name: "Comprar e segurar",
@@ -74,5 +75,19 @@ describe("nome numerado dentro do limite", () => {
     expect(drawn).toBe("Cruzamento de médi 2");
     expect(drawn.length).toBeLessThanOrEqual(20);
     expect(isDrawnName(drawn, long)).toBe(true);
+  });
+});
+
+describe("botNameProblem", () => {
+  const messages = { missing: "vazio", taken: "repetido" };
+
+  it("recusa o nome que já está na sala, sem distinguir maiúsculas nem espaços nas pontas", () => {
+    expect(botNameProblem(" ana ", ["Ana"], messages)).toBe("repetido");
+    expect(botNameProblem("Bia", ["Ana"], messages)).toBeNull();
+  });
+
+  it("recusa o vazio e o longo demais", () => {
+    expect(botNameProblem("   ", [], messages)).toBe("vazio");
+    expect(botNameProblem("a".repeat(NAME_MAX_LENGTH + 1), [], messages)).toBe(NAME_TOO_LONG);
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { RANDOM_STRATEGY } from "@/shared/lib/bot-form";
 import { DEFAULT_DRAW, type PresetDraw } from "@/shared/lib/strategy-presets";
 import type { StrategyInfo, StrategyPreset } from "@/types";
-import { batchRequests } from "./bot-form";
+import { batchRequests } from "./bot-requests";
 
 const preset = (
   key: string,

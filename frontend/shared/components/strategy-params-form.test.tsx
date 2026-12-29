@@ -1,5 +1,6 @@
+import { isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { StrategyInfo } from "@/types";
 import { toDraft } from "@/shared/lib/strategy-params";
 import { StrategyParamsForm } from "./strategy-params-form";
@@ -171,5 +172,41 @@ describe("StrategyParamsForm com regra de escolha das ações", () => {
     const input = /<input id="strategy-param-asset_count"[^>]*>/.exec(html)?.[0] ?? "";
     expect(input).not.toBe("");
     expect(input).not.toContain(' disabled=""');
+  });
+});
+
+/** O clique do botão com esse texto na árvore que o formulário devolve. */
+function clickOf(node: ReactNode, label: string): (() => void) | undefined {
+  if (Array.isArray(node)) return node.map((child: ReactNode) => clickOf(child, label)).find(Boolean);
+  if (!isValidElement<{ children?: ReactNode; onClick?: () => void }>(node)) return undefined;
+  return node.props.children === label ? node.props.onClick : clickOf(node.props.children, label);
+}
+
+describe("StrategyParamsForm com o botão de restaurar", () => {
+  const form = (restoreLabel?: string, onChange = vi.fn()) =>
+    StrategyParamsForm({
+      strategy: rebalance,
+      draft: { cash_threshold: "5000", targets: [{ ticker: "PETR4", target_pct: "10" }] },
+      saved: {},
+      errors: {},
+      tickerOptions: tickers,
+      cash: "10000",
+      ...(restoreLabel && { restoreLabel }),
+      onChange,
+    });
+
+  it("repõe os valores padrão da estratégia", () => {
+    const onChange = vi.fn();
+
+    clickOf(form("Voltar ao padrão", onChange), "Voltar ao padrão")?.();
+
+    expect(onChange).toHaveBeenCalledWith({
+      cash_threshold: "1000",
+      targets: [{ ticker: "BOVA11", target_pct: "60" }],
+    });
+  });
+
+  it("sem rótulo, sai sem o botão", () => {
+    expect(renderToStaticMarkup(form())).not.toContain("padrão</button>");
   });
 });

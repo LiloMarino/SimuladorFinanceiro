@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { NAME_MAX_LENGTH, NAME_TOO_LONG } from "@/shared/lib/name-limit";
 import type { BacktestSetup, MonteCarloSetup, StrategyInfo } from "@/types";
-import { formValues } from "./form";
+import { backtestSchema, formValues } from "./form";
 
 const strategies = [{ key: "buy_and_hold", params: [] }] as unknown as StrategyInfo[];
 
@@ -56,5 +57,37 @@ describe("formValues no modo muitos futuros", () => {
     expect([values.years, values.futureCount, values.newFutures]).toEqual(["5", "50", false]);
     expect(values.priceImpact).toBe("OFF");
     expect(values.participants.map((p) => p.nickname)).toEqual(["Antigo"]);
+  });
+});
+
+describe("backtestSchema nos nomes e nas cores das estratégias", () => {
+  const schema = backtestSchema(backtestSetup.coverage, strategies, futuresSetup(null));
+  const values = formValues(backtestSetup, strategies, futuresSetup(null), "period");
+  const first = values.participants[0]!;
+
+  /** Os problemas das estratégias, cada um como "posição campo: mensagem". */
+  const problems = (...changes: Partial<typeof first>[]) => {
+    const participants = changes.map((change) => ({ ...first, ...change }));
+    const result = schema.safeParse({ ...values, participants });
+    return result.error?.issues.map((issue) => `${issue.path.slice(1).join(" ")}: ${issue.message}`) ?? [];
+  };
+
+  it("recusa o nome repetido, sem distinguir maiúsculas nem espaços nas pontas", () => {
+    expect(problems({ nickname: "Ana", color: "chart-1" }, { nickname: " ana ", color: "chart-2" })).toEqual([
+      "0 nickname: Outra estratégia já tem esse nome. Sorteie outro ou mude.",
+      "1 nickname: Outra estratégia já tem esse nome. Sorteie outro ou mude.",
+    ]);
+  });
+
+  it("recusa a cor repetida", () => {
+    expect(problems({ nickname: "Ana" }, { nickname: "Bia" })).toEqual([
+      "0 color: Outra estratégia já usa essa cor.",
+      "1 color: Outra estratégia já usa essa cor.",
+    ]);
+  });
+
+  it("recusa o nome vazio e o longo demais", () => {
+    expect(problems({ nickname: "   " })).toEqual(["0 nickname: Dê um nome à estratégia."]);
+    expect(problems({ nickname: "a".repeat(NAME_MAX_LENGTH + 1) })).toEqual([`0 nickname: ${NAME_TOO_LONG}`]);
   });
 });

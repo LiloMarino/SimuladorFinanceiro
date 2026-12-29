@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { editValues } from "@/shared/lib/bot-form";
-import { nameTaken } from "@/shared/lib/bot-names";
+import { botNameProblem } from "@/shared/lib/bot-names";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG } from "@/shared/lib/name-limit";
 import { MAX_PLAYERS } from "@/shared/lib/player-colors";
 import { normalizeNumberString } from "@/shared/lib/utils";
@@ -26,6 +26,8 @@ export type BacktestMode = "period" | "futures";
 
 /** Os valores do formulário, como o `backtestSchema` os descreve. */
 export type BacktestFormValues = z.infer<ReturnType<typeof backtestSchema>>;
+
+export const NAME_TAKEN_MESSAGE = "Outra estratégia já tem esse nome. Sorteie outro ou mude.";
 
 const DEFAULT_STARTING_CASH = "100000.00";
 const DEFAULT_CONTRIBUTION = "1000.00";
@@ -221,25 +223,13 @@ export function backtestSchema(coverage: BacktestCoverage, strategies: StrategyI
       }
 
       data.participants.forEach((participant, index) => {
-        const name = participant.nickname.trim();
         const others = data.participants.filter((_, other) => other !== index);
-        if (!name || name.length > NAME_MAX_LENGTH)
-          ctx.addIssue({
-            code: "custom",
-            path: ["participants", index, "nickname"],
-            message: name ? NAME_TOO_LONG : "Dê um nome à estratégia.",
-          });
-        else if (
-          nameTaken(
-            name,
-            others.map((o) => o.nickname),
-          )
-        )
-          ctx.addIssue({
-            code: "custom",
-            path: ["participants", index, "nickname"],
-            message: "Outra estratégia já tem esse nome. Sorteie outro ou mude.",
-          });
+        const message = botNameProblem(
+          participant.nickname,
+          others.map((o) => o.nickname),
+          { missing: "Dê um nome à estratégia.", taken: NAME_TAKEN_MESSAGE },
+        );
+        if (message) ctx.addIssue({ code: "custom", path: ["participants", index, "nickname"], message });
         if (others.some((o) => o.color === participant.color))
           ctx.addIssue({
             code: "custom",

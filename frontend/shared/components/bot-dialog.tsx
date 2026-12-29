@@ -24,18 +24,15 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { useBotStrategies } from "@/shared/hooks/queries/useBotStrategies";
 import { useBotTickers } from "@/shared/hooks/queries/useBotTickers";
-import { RANDOM_STRATEGY, type BotFormValues, type TakenSlot } from "@/shared/lib/bot-form";
-import { drawBotName, isDrawnName, nameTaken, namingChanged } from "@/shared/lib/bot-names";
-import { NAME_MAX_LENGTH, NAME_TOO_LONG } from "@/shared/lib/name-limit";
+import { botDraft, RANDOM_STRATEGY, type BotFormValues, type TakenSlot } from "@/shared/lib/bot-form";
+import { botNameProblem } from "@/shared/lib/bot-names";
 import { PLAYER_SWATCHES, playerOwners } from "@/shared/lib/player-colors";
 import { PROFESSIONS } from "@/shared/lib/professions";
-import { GROUP_SECTION } from "@/shared/lib/strategy-groups";
-import { defaultValues, draftErrors, fromDraft, toDraft, type ParamValues } from "@/shared/lib/strategy-params";
+import { GROUP_SECTION, STRATEGY_GROUPS } from "@/shared/lib/strategy-groups";
+import { draftErrors, fromDraft, toDraft, type ParamValues } from "@/shared/lib/strategy-params";
 import { DEFAULT_DRAW, drawProblem, matchingPreset, type PresetDraw } from "@/shared/lib/strategy-presets";
 import { cn } from "@/shared/lib/utils";
-import type { BotTicker, Profession, StrategyGroup, StrategyInfo } from "@/types";
-
-const GROUPS: StrategyGroup[] = ["reference", "tactic"];
+import type { BotTicker, Profession, StrategyInfo } from "@/types";
 
 /** A opção da profissão que deixa o servidor sortear uma para o bot. */
 const RANDOM_PROFESSION = "random";
@@ -255,14 +252,7 @@ function BotForm({
         if (message) ctx.addIssue({ code: "custom", path: ["quantity"], message });
         return;
       }
-      const name = typed.trim();
-      const message = !name
-        ? "Dê um nome ao bot."
-        : name.length > NAME_MAX_LENGTH
-          ? NAME_TOO_LONG
-          : nameTaken(name, takenNames)
-            ? nameTakenMessage
-            : null;
+      const message = botNameProblem(typed, takenNames, { missing: "Dê um nome ao bot.", taken: nameTakenMessage });
       if (message) ctx.addIssue({ code: "custom", path: ["nickname"], message });
     });
 
@@ -286,7 +276,16 @@ function BotForm({
   // Vários bots: nome, cor e equipe são automáticos; "Sortear" dispensa os parâmetros
   const random = batch && strategyKey === RANDOM_STRATEGY;
 
-  const draft = drafts[strategy.key] ?? toDraft(defaultValues(strategy));
+  const edit = botDraft({
+    strategies,
+    strategy,
+    bot: { strategyKey, nickname, drafts },
+    takenNames,
+    setStrategyKey: (key) => form.setValue("strategyKey", key),
+    setNickname: (name) => form.setValue("nickname", name, { shouldValidate: true }),
+    setDrafts: (next) => form.setValue("drafts", next, { shouldValidate: true }),
+  });
+  const { draft } = edit;
   const errors = draftErrors(strategy.params, draft);
   const values = fromDraft(strategy.params, draft);
   const preset = matchingPreset(strategy, values);
@@ -299,18 +298,8 @@ function BotForm({
     !saving;
 
   const pickStrategy = (key: string) => {
-    if (key === strategyKey) return;
-    if (key === RANDOM_STRATEGY) {
-      form.setValue("strategyKey", RANDOM_STRATEGY);
-      return;
-    }
-    const next = strategies.find((s) => s.key === key);
-    if (!next) return;
-    form.setValue("strategyKey", next.key);
-    // O nome sorteado acompanha a estratégia; o digitado fica
-    if (isDrawnName(nickname, strategy)) {
-      form.setValue("nickname", drawBotName(next, takenNames, drafts[next.key] ?? {}), { shouldValidate: true });
-    }
+    if (key === RANDOM_STRATEGY) form.setValue("strategyKey", RANDOM_STRATEGY);
+    else edit.pickStrategy(key);
   };
 
   // Ao adicionar o servidor sorteia; ao configurar o bot já tem a sua profissão
@@ -331,14 +320,6 @@ function BotForm({
     form.setValue("quantity", next === "single" ? 1 : Math.max(quantity, 2));
     // A validação do nome e da quantidade depende da aba: roda de novo na troca
     void form.trigger();
-  };
-
-  const setDraft = (next: BotFormValues["drafts"][string]) => {
-    form.setValue("drafts", { ...drafts, [strategy.key]: next }, { shouldValidate: true });
-    // O nome sorteado acompanha os parâmetros que o nome pede; o digitado fica
-    if (namingChanged(strategy, draft, next) && isDrawnName(nickname, strategy)) {
-      form.setValue("nickname", drawBotName(strategy, takenNames, next), { shouldValidate: true });
-    }
   };
 
   const submit = form.handleSubmit((formValues) => {
@@ -399,7 +380,7 @@ function BotForm({
                 selected={random}
               />
             )}
-            {GROUPS.map((group) => {
+            {STRATEGY_GROUPS.map((group) => {
               const items = strategies.filter((s) => s.group === group);
               if (items.length === 0) return null;
               return (
@@ -519,7 +500,7 @@ function BotForm({
                 key={`preset-${strategy.key}`}
                 presets={strategy.presets}
                 selected={preset}
-                onSelect={(next) => setDraft(toDraft(next.params))}
+                onSelect={(next) => edit.setDraft(toDraft(next.params))}
               />
             )}
 
@@ -536,11 +517,7 @@ function BotForm({
                     onBlur={field.onBlur}
                     error={fieldState.error}
                     help={nameHelp}
-                    onDraw={() =>
-                      form.setValue("nickname", drawBotName(strategy, [...takenNames, nickname], draft), {
-                        shouldValidate: true,
-                      })
-                    }
+                    onDraw={edit.drawName}
                   />
                 )}
               />
@@ -576,17 +553,8 @@ function BotForm({
                 tickerOptions={tickerOptions}
                 cash={startingCash}
                 cashLabel={cashLabel}
-                headerAction={
-                  <Button
-                    type="button"
-                    variant="link-muted"
-                    size="sm"
-                    onClick={() => setDraft(toDraft(defaultValues(strategy)))}
-                  >
-                    Restaurar padrão
-                  </Button>
-                }
-                onChange={setDraft}
+                restoreLabel="Restaurar padrão"
+                onChange={edit.setDraft}
               />
             )}
           </div>

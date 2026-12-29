@@ -144,6 +144,9 @@ export function toDraft(values: ParamValues): ParamDraft {
   );
 }
 
+/** O rascunho de uma estratégia nos valores padrão dela. */
+export const defaultDraft = (strategy: StrategyInfo) => toDraft(defaultValues(strategy));
+
 /** O alvo pronto para o servidor; nulo enquanto falta a ação, a regra, a quantidade ou a meta não é inteira. */
 function targetValue(row: TargetDraft): AssetTarget | null {
   if (!/^\d+$/.test(row.target_pct.trim())) return null;

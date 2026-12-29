@@ -1,7 +1,7 @@
 import { PLAYER_COLORS } from "@/shared/lib/player-colors";
-import { defaultValues, toDraft, type ParamDraft, type ParamValues } from "@/shared/lib/strategy-params";
+import { defaultDraft, toDraft, type ParamDraft, type ParamValues } from "@/shared/lib/strategy-params";
 import type { RoomPlayer, StrategyInfo } from "@/types";
-import { drawBotName } from "./bot-names";
+import { drawBotName, isDrawnName, namingChanged } from "./bot-names";
 
 /** Quem já ocupa nome e cor: os jogadores da sala ou os outros participantes do backtest. */
 export type TakenSlot = Pick<RoomPlayer, "nickname" | "color">;
@@ -33,7 +33,7 @@ export function nextFreeColor(taken: Pick<TakenSlot, "color">[]) {
 }
 
 const defaultDrafts = (strategies: StrategyInfo[]) =>
-  Object.fromEntries(strategies.map((s) => [s.key, toDraft(defaultValues(s))]));
+  Object.fromEntries(strategies.map((s) => [s.key, defaultDraft(s)]));
 
 /** Os valores com que o formulário abre ao adicionar: 1ª estratégia, nome sorteado fora dos usados e a próxima cor livre. */
 export function addValues(strategies: StrategyInfo[], taken: TakenSlot[]): BotFormValues {
@@ -58,4 +58,49 @@ export function editValues(strategies: StrategyInfo[], bot: BotSource): BotFormV
   const drafts = defaultDrafts(strategies);
   drafts[bot.strategyKey] = toDraft(bot.params);
   return { nickname: bot.nickname, strategyKey: bot.strategyKey, color: bot.color, team: bot.team ?? null, drafts };
+}
+
+type BotDraftInput = {
+  strategies: StrategyInfo[];
+  /** A estratégia à mostra, dona do rascunho em edição */
+  strategy: StrategyInfo;
+  bot: Pick<BotFormValues, "strategyKey" | "nickname" | "drafts">;
+  /** Os nomes dos outros, que o sorteio evita */
+  takenNames: string[];
+  /** Cada campo é gravado pelo formulário que o guarda */
+  setStrategyKey: (key: string) => void;
+  setNickname: (nickname: string) => void;
+  setDrafts: (drafts: BotFormValues["drafts"]) => void;
+};
+
+/** A edição de um bot no formulário: o rascunho em tela, a troca de estratégia e o sorteio do nome. */
+export function botDraft({
+  strategies,
+  strategy,
+  bot: { strategyKey, nickname, drafts },
+  takenNames,
+  setStrategyKey,
+  setNickname,
+  setDrafts,
+}: BotDraftInput) {
+  const draft = drafts[strategy.key] ?? defaultDraft(strategy);
+  // O nome sorteado acompanha a estratégia e os parâmetros que o nome pede; o digitado fica
+  const followName = (next: StrategyInfo, params: ParamDraft) => {
+    if (isDrawnName(nickname, strategy)) setNickname(drawBotName(next, takenNames, params));
+  };
+
+  return {
+    draft,
+    pickStrategy: (key: string) => {
+      const next = strategies.find((s) => s.key === key);
+      if (!next || key === strategyKey) return;
+      setStrategyKey(next.key);
+      followName(next, drafts[next.key] ?? {});
+    },
+    setDraft: (edited: ParamDraft) => {
+      setDrafts({ ...drafts, [strategy.key]: edited });
+      if (namingChanged(strategy, draft, edited)) followName(strategy, edited);
+    },
+    drawName: () => setNickname(drawBotName(strategy, [...takenNames, nickname], draft)),
+  };
 }
