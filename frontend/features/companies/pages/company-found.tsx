@@ -31,10 +31,10 @@ export default function CompanyFoundPage() {
     );
   }
 
-  // Cada jogador tem uma empresa, e quem perdeu a sua espera: os dois casos ficam com a lista
+  // Cada jogador tem uma empresa, e quem perdeu a sua espera
   const own = room.companies.find((company) => company.is_mine && company.broken_on === null);
   if (own) return <Navigate to={`/companies/${own.company_id}`} replace />;
-  if (room.blocked_until !== null) return <Navigate to="/companies" replace />;
+  if (room.blocked_until !== null) return <Navigate to="/ventures/new" replace />;
 
   return (
     <>

@@ -294,6 +294,7 @@ from backend.core.dto.treasury import (
 from backend.core.dto.venture import (
     FundBuybackDTO,
     FundIssuanceDTO,
+    MyVenturesDTO,
     VentureOffersDTO,
     VentureOffersSummaryDTO,
 )
@@ -673,6 +674,7 @@ from backend.features.simulation.life_history import (
 from backend.features.simulation.life_history import (
     build_history as build_life_history,
 )
+from backend.features.simulation.my_ventures_feed import MyVenturesFeed
 from backend.features.simulation.offers_feed import OffersFeed
 from backend.features.simulation.preview_feed import PreviewFeed, PreviewKind
 from backend.features.simulation.simulation_engine import SimulationEngine
@@ -707,6 +709,7 @@ from backend.features.variable_income.price_impact import PriceImpact
 from backend.features.ventures import views as venture_views
 from backend.features.ventures.investor_pool import InvestorPool
 from backend.features.ventures.market import VentureMarket
+from backend.features.ventures.mine import MyVentures
 from backend.features.ventures.offers_panel import VentureOffersBuilder, count_offers
 from backend.features.ventures.venture import Venture
 
@@ -877,6 +880,8 @@ class Simulation:
         self._companies_feed = CompaniesFeed(self)
         self._government_feed = GovernmentFeed(self)
         self._offers_feed = OffersFeed(self)
+        self._my_ventures = MyVentures()
+        self._my_ventures_feed = MyVenturesFeed(self)
         self._preview_feed = PreviewFeed(self)
         self._engine = SimulationEngine(
             self._current_date,
@@ -2318,6 +2323,17 @@ class Simulation:
             count=count_offers(
                 self._venture_markets(), player, self._engine.current_date
             )
+        )
+
+    @synchronized
+    def get_my_ventures(self, player: PlayerDTO) -> MyVenturesDTO:
+        """Os negócios que `player` comanda e o que ele ainda pode fundar."""
+        return self._my_ventures.build(
+            self._funds,
+            self._banks,
+            self._companies,
+            player,
+            self._engine.current_date,
         )
 
     def _venture_markets(self) -> list[VentureMarket]:
@@ -3955,12 +3971,14 @@ class Simulation:
         """O livro das empresas mudou: o painel e as prévias que o leem saem ao fechar a operação em curso."""
         self._companies_feed.mark()
         self._offers_feed.mark()
+        self._my_ventures_feed.mark()
         self._preview_feed.ventures_changed()
 
     def _banks_changed(self) -> None:
         """O livro dos bancos mudou: o painel e as prévias que o leem saem ao fechar a operação em curso."""
         self._banks_feed.mark()
         self._offers_feed.mark()
+        self._my_ventures_feed.mark()
         self._preview_feed.ventures_changed()
 
     def _notify_banks_update(self) -> None:
@@ -3986,6 +4004,7 @@ class Simulation:
         with self.lock:
             self._funds_feed.mark()
             self._offers_feed.mark()
+            self._my_ventures_feed.mark()
             self._preview_feed.ventures_changed()
             if self._sync_depth == 0:
                 self._publish_changed_screens()
@@ -4061,6 +4080,7 @@ class Simulation:
             self._fixed_income_feed.flush()
             self._companies_feed.flush()
             self._offers_feed.flush()
+            self._my_ventures_feed.flush()
             self._cash_feed.flush()
             self._preview_feed.flush()
         finally:
@@ -4467,6 +4487,8 @@ class Simulation:
         repository.player.lift_founding_ban(
             self.settings.id, player.id, self._current_date
         )
+        self._my_ventures.forget_bans()
+        self._my_ventures_feed.mark()
 
     @synchronized
     def debug_join_party(self, player: PlayerDTO, abbr: str) -> None:
@@ -5574,6 +5596,7 @@ class Simulation:
                 self._companies_feed.mark()
             if self._venture_markets():
                 self._offers_feed.mark()
+                self._my_ventures_feed.mark()
             self._preview_feed.day_passed()
             self._cash_feed.day_passed()
             self._day_feed.publish(month_changed=month_changed)

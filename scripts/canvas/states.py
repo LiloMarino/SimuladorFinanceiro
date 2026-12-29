@@ -2228,10 +2228,12 @@ def topbar_loading(page: Page) -> None:
 OTHER_MANAGER_ID = 999_999
 FUND_DETAIL_PATTERN = re.compile(r"/api/funds/\d+$")
 FUNDS_LIST_PATTERN = re.compile(r"/api/funds$")
+# A aba das gestoras em Negócios da sala
+FUNDS_ROOM = "/ventures?tab=fund"
 
 
 def open_funds_page(page: Page) -> None:
-    """A página das gestoras: a da gestora do host quando ele tem uma, senão o convite e a lista da sala."""
+    """A gestora do host quando ele tem uma, senão as gestoras em Negócios da sala."""
     nickname = demo_settings()["host"]["nickname"]
     mine = next(
         (
@@ -2241,13 +2243,13 @@ def open_funds_page(page: Page) -> None:
         ),
         None,
     )
-    page.goto(f"/funds/{mine['id']}" if mine else "/funds")
+    page.goto(f"/funds/{mine['id']}" if mine else FUNDS_ROOM)
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
 
 
 def fund_page(page: Page, stage: str, **match) -> None:
-    """A página da gestora do host na fase `stage`, aberta pelo menu Gestoras."""
+    """A página da gestora do host na fase `stage`."""
     fund_match(page, stage=stage, **match)
     open_funds_page(page)
     page.locator(CONTENT).get_by_role(
@@ -3442,7 +3444,7 @@ def funds_loading(page: Page) -> None:
     """Dado forjado: a lista de gestoras nunca responde e a página fica em esqueleto."""
     fund_match(page, stage="none")
     hang_get(page, FUNDS_LIST_PATTERN)
-    page.goto("/funds")
+    page.goto(FUNDS_ROOM)
     page.locator('[aria-busy="true"]').first.wait_for()
 
 
@@ -3450,7 +3452,7 @@ def funds_error(page: Page) -> None:
     """Dado forjado: a lista de gestoras responde 500 e a página mostra o erro com a nova tentativa."""
     fund_match(page, stage="none")
     fulfill_get(page, FUNDS_LIST_PATTERN, '{"detail": "falha"}', status=500)
-    page.goto("/funds")
+    page.goto(FUNDS_ROOM)
     page.get_by_role("button", name="Tentar de novo").wait_for()
 
 
@@ -3515,15 +3517,15 @@ def room_fund(base: dict, fund_id: int, **fields: object) -> dict:
 
 def open_room(page: Page) -> None:
     """A lista da sala, aberta pelo endereço dela (quem gere uma gestora também cai nela)."""
-    page.goto("/funds")
+    page.goto(FUNDS_ROOM)
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
-    page.get_by_role("heading", name="Gestoras da sala").wait_for()
+    page.get_by_role("heading", name="Negócios da sala").wait_for()
     page.wait_for_load_state("networkidle")
 
 
 def room_blocks(page: Page) -> None:
-    """A sala nos três blocos: o host gere uma, tem cotas de outra e vê duas da sala."""
+    """A aba Gestoras: o host gere uma, tem cotas de outra e vê duas da sala."""
     fund_match(page, stage="offer-open")
     fund_id = api_json(page, "/api/funds")[0]["id"]
 
@@ -4533,9 +4535,8 @@ def account_ticket_sovereign_empty(page: Page) -> None:
 
 def funds_room_list(page: Page) -> None:
     """
-    Gestoras de quem ainda não fundou, com a lista da sala: a gestora listada aparece como de
-    outro jogador. Dado forjado: o dono da primeira gestora da lista vira a Duda, para o host
-    não ter gestora na página e ver o convite para fundar.
+    A aba Gestoras de quem ainda não fundou: a gestora listada aparece como de outro jogador.
+    Dado forjado: o dono da primeira gestora da lista vira a Duda.
     """
     fund_match(page, stage="offer-closed")
 
@@ -4546,8 +4547,7 @@ def funds_room_list(page: Page) -> None:
 
     patch_get(page, FUNDS_LIST_PATTERN, change)
     open_funds_page(page)
-    page.get_by_role("heading", name="Funde a sua gestora").wait_for()
-    page.get_by_text("Gestoras da sala").wait_for()
+    page.get_by_role("heading", name="Negócios da sala").wait_for()
     page.wait_for_load_state("networkidle")
 
 
@@ -6824,10 +6824,9 @@ def bank_credit(page: Page) -> None:
 
 
 def bank_list(page: Page) -> None:
-    """A lista de bancos da sala, com o banco do jogador em cima, e o ranking de crédito."""
+    """A aba Bancos de Negócios da sala e o ranking de crédito."""
     bank_match(page)
-    page.goto("/banks")
-    page.locator('[data-slot="card-title"]', has_text="Seu banco").wait_for()
+    page.goto("/ventures?tab=bank")
     page.get_by_text("Ranking de crédito").wait_for()
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
@@ -7547,8 +7546,8 @@ def stock_grade(page: Page) -> None:
 
 
 def companies_list(page: Page) -> None:
-    """A lista das empresas da sala: a do host primeiro, uma de cada setor e uma quebrada."""
-    company_page(page, "/companies", "Empresas da sala")
+    """A aba Empresas de Negócios da sala: uma de cada setor e uma quebrada."""
+    company_page(page, "/ventures?tab=company", "Negócios da sala")
 
 
 def company_found(page: Page) -> None:

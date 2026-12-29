@@ -20,8 +20,10 @@ export default function FundFoundPage() {
   const rules = simulation?.simulation;
   const profile = useMyFund();
 
-  // Quem tem gestora (gerida, congelada ou em licença) volta à lista da sala
-  if (playerId !== null && funds?.some((fund) => isHeldBy(fund, playerId))) return <Navigate to="/funds" replace />;
+  // Quem tem gestora (gerida, congelada ou em licença) volta a Fundar negócio, que leva à dele
+  if (playerId !== null && funds?.some((fund) => isHeldBy(fund, playerId))) {
+    return <Navigate to="/ventures/new" replace />;
+  }
 
   if (!portfolio || !rules || profile.isPending) {
     return (

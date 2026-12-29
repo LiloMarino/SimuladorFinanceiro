@@ -1,6 +1,6 @@
 import { TutorialsDialog } from "@/features/guided-match/components/tutorials-dialog";
 import { TutorialDialog } from "@/features/tutorial/components/tutorial-dialog";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import MainLayout from "@/layouts/main-layout";
 import { PlainLayout } from "@/layouts/plain-layout";
@@ -17,7 +17,6 @@ import {
   Medal,
   Banknote,
   BriefcaseBusiness,
-  ChartPie,
   IdCardLanyard,
   CalendarClock,
   Landmark,
@@ -28,8 +27,8 @@ import {
   Megaphone,
   Newspaper,
   ReceiptText,
-  Vault,
-  Factory,
+  Plus,
+  Store,
 } from "lucide-react";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import type { NavItem } from "@/types";
@@ -41,13 +40,10 @@ import GovernmentPage from "./features/government/pages/government";
 import MapPage from "./features/government/pages/map";
 import BankDetailsPage from "./features/banks/pages/bank-details";
 import BankFoundPage from "./features/banks/pages/bank-found";
-import BanksPage from "./features/banks/pages/banks";
-import CompaniesPage from "./features/companies/pages/companies";
 import CompanyDetailsPage from "./features/companies/pages/company-details";
 import CompanyFoundPage from "./features/companies/pages/company-found";
 import FundDetailsPage from "./features/funds/pages/fund-details";
 import FundFoundPage from "./features/funds/pages/fund-found";
-import FundsPage from "./features/funds/pages/funds";
 import PortfolioPage from "./features/portfolio/pages/portfolio";
 import StatementPage from "./features/statement/pages/statement";
 import SettingsPage from "./features/settings/pages/settings";
@@ -79,6 +75,9 @@ import { LoginPage } from "./features/auth/pages/login";
 import { AuthProvider } from "./shared/context/auth";
 import { ErrorPage } from "./pages/error";
 import OffersPage from "./pages/offers/offers";
+import FoundVenturePage from "./pages/ventures/found-venture";
+import RoomVenturesPage from "./pages/ventures/room-ventures";
+import { roomPath } from "@/shared/lib/venture-kinds";
 import { NotificationSettingsProvider } from "@/shared/context/notifications-settings";
 import { AchievementToaster, AppToaster, ConnectionNotifications, GlobalNotifications } from "./shared/notifications";
 import { SummaryNotifications } from "./features/statistics/components/summary-notifications";
@@ -105,6 +104,14 @@ const navItems: NavItem[] = [
     icon: CalendarClock,
     group: "Mercado",
     derivativesOnly: true,
+  },
+  {
+    key: "ventures",
+    label: "Negócios da sala",
+    endpoint: "/ventures",
+    icon: Store,
+    group: "Mercado",
+    expansion: ["funds", "bank", "company"],
   },
   {
     key: "offers",
@@ -155,21 +162,13 @@ const navItems: NavItem[] = [
     expansion: "government",
   },
   {
-    key: "funds",
-    label: "Gestoras",
-    endpoint: "/funds",
-    icon: ChartPie,
-    group: "Gestoras",
-    expansion: "funds",
-  },
-  { key: "banks", label: "Bancos", endpoint: "/banks", icon: Vault, group: "Banco", expansion: "bank" },
-  {
-    key: "companies",
-    label: "Empresas",
-    endpoint: "/companies",
-    icon: Factory,
-    group: "Empresas",
-    expansion: "company",
+    key: "ventures/new",
+    label: "Fundar negócio",
+    endpoint: "/ventures/new",
+    icon: Plus,
+    group: "Meus negócios",
+    expansion: ["funds", "bank", "company"],
+    foundingOnly: true,
   },
   {
     key: "life",
@@ -273,13 +272,15 @@ export default function App() {
                               <Route path="/election" element={<ElectionPage />} />
                               <Route path="/map" element={<MapPage />} />
                               <Route path="/government" element={<GovernmentPage />} />
-                              <Route path="/banks" element={<BanksPage />} />
+                              <Route path="/ventures" element={<RoomVenturesPage />} />
+                              <Route path="/ventures/new" element={<FoundVenturePage />} />
+                              <Route path="/banks" element={<Navigate to={roomPath("bank")} replace />} />
                               <Route path="/banks/new" element={<BankFoundPage />} />
                               <Route path="/banks/:bankId" element={<BankDetailsPage />} />
-                              <Route path="/companies" element={<CompaniesPage />} />
+                              <Route path="/companies" element={<Navigate to={roomPath("company")} replace />} />
                               <Route path="/companies/new" element={<CompanyFoundPage />} />
                               <Route path="/companies/:companyId" element={<CompanyDetailsPage />} />
-                              <Route path="/funds" element={<FundsPage />} />
+                              <Route path="/funds" element={<Navigate to={roomPath("fund")} replace />} />
                               <Route path="/funds/new" element={<FundFoundPage />} />
                               <Route path="/funds/:fundId" element={<FundDetailsPage />} />
                               <Route path="/offers" element={<OffersPage />} />

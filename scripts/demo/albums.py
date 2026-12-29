@@ -344,7 +344,7 @@ def funds_screens(director: Director, page: Page) -> None:
     open_portfolio(director, page)
     play_until(director, page, "(mar|abr|mai) 2024")
     with director.album("funds-screens"):
-        visit(director, page, "/funds")
+        visit(director, page, "/ventures?tab=fund")
         director.shot("funds-room")
         visit(director, page, f"/funds/{own}?tab=result")
         tall_shot(director, page, "fund-details")

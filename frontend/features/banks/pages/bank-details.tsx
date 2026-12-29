@@ -13,6 +13,7 @@ import { usePending } from "@/shared/hooks/queries/usePending";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { displayMoney } from "@/shared/lib/utils/display";
+import { roomPath } from "@/shared/lib/venture-kinds";
 import type { BankPanel, BankRoom } from "@/types";
 import { BankHeader, OwnerKpis, VisitorKpis } from "../components/bank-top";
 import { ContributeDialog } from "../components/contribute-dialog";
@@ -31,7 +32,7 @@ import { BANK_WORDS } from "../lib/bank-words";
 
 export default function BankDetailsPage() {
   const id = Number(useParams().bankId);
-  return Number.isInteger(id) && id > 0 ? <BankGate key={id} id={id} /> : <Navigate to="/banks" replace />;
+  return Number.isInteger(id) && id > 0 ? <BankGate key={id} id={id} /> : <Navigate to={roomPath("bank")} replace />;
 }
 
 /** O painel inteiro abre para o dono e os outros veem as ações; o banco que sai da sala leva o jogador de volta à lista, com o nome dele. */
@@ -57,7 +58,7 @@ function BankGate({ id }: { id: number }) {
   }
 
   const bank = room.banks.find((candidate) => candidate.id === id);
-  if (!bank) return <Navigate to="/banks" replace state={seen === null ? null : { gone: seen }} />;
+  if (!bank) return <Navigate to={roomPath("bank")} replace state={seen === null ? null : { gone: seen }} />;
   if (bank.owner_player_id !== playerId) return <BankVisitor bank={bank} playerId={playerId} />;
   // Só o banco do próprio jogador vira aviso de quebra na lista
   if (seen !== bank.name) setSeen(bank.name);

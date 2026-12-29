@@ -5160,6 +5160,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ventures/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler os negócios do jogador
+         * @description O que quem consulta comanda (gestora, inclusive como co-gestor, banco e empresa) e, por expansão ligada, se ele pode fundar, já tem ou está no prazo de quem perdeu um.
+         */
+        get: operations["get_my_ventures_api_ventures_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/debentures": {
         parameters: {
             query?: never;
@@ -10671,6 +10691,8 @@ export interface components {
             liquidation: components["schemas"]["CompanyLiquidationDTO"] | null;
             /** Market Share */
             market_share: string;
+            /** Equity */
+            equity: string | null;
             grade: components["schemas"]["CreditGrade"] | null;
             /** Is Mine */
             is_mine: boolean;
@@ -10952,6 +10974,8 @@ export interface components {
             liquidation: components["schemas"]["CompanyLiquidationDTO"] | null;
             /** Market Share */
             market_share: string;
+            /** Equity */
+            equity: string | null;
             grade: components["schemas"]["CreditGrade"] | null;
             /** Is Mine */
             is_mine: boolean;
@@ -13170,6 +13194,18 @@ export interface components {
             lever?: components["schemas"]["StateLever"] | null;
         };
         /**
+         * FoundingOptionDTO
+         * @description A fundação de um tipo de negócio para quem consulta.
+         */
+        FoundingOptionDTO: {
+            kind: components["schemas"]["OfferIssuerKind"];
+            status: components["schemas"]["FoundingStatus"];
+            /** Blocked Until */
+            blocked_until: string | null;
+            /** Minimum Capital */
+            minimum_capital: string;
+        };
+        /**
          * FoundingSkippedEventDTO
          * @description A partida começou sem um negócio que o jogador preparou no lobby, com o motivo.
          */
@@ -13180,6 +13216,8 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** @enum {string} */
+        FoundingStatus: "open" | "owned" | "blocked";
         /**
          * FreelancerMechanicDTO
          * @description Tabela de preços do Autônomo.
@@ -18008,6 +18046,30 @@ export interface components {
             panel: components["schemas"]["StrategyPanelDTO"] | null;
         };
         /**
+         * MyVentureDTO
+         * @description Um negócio que o jogador comanda, uma linha da barra lateral.
+         */
+        MyVentureDTO: {
+            kind: components["schemas"]["OfferIssuerKind"];
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            role: components["schemas"]["MyVentureRole"];
+        };
+        /** @enum {string} */
+        MyVentureRole: "manager" | "comanager";
+        /**
+         * MyVenturesDTO
+         * @description Os negócios de quem consulta, para o menu e a página Fundar negócio.
+         */
+        MyVenturesDTO: {
+            /** Ventures */
+            ventures: components["schemas"]["MyVentureDTO"][];
+            /** Founding */
+            founding: components["schemas"]["FoundingOptionDTO"][];
+        };
+        /**
          * MyViceDTO
          * @description Uma chapa, de qualquer partido, em que quem vê foi indicado vice.
          */
@@ -20604,6 +20666,7 @@ export interface components {
             funds_list_update: components["schemas"]["FundRoomUpdateEventDTO"];
             venture_offers_update: components["schemas"]["VentureOffersDTO"];
             venture_offers_summary_update: components["schemas"]["VentureOffersSummaryDTO"];
+            my_ventures_update: components["schemas"]["MyVenturesDTO"];
             /** Fund Update */
             fund_update: components["schemas"]["FundDetailsDTO"] | components["schemas"]["ClosedFundDTO"];
             fund_issuance_preview: components["schemas"]["FundIssuancePreviewEventDTO"];
@@ -36824,6 +36887,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VentureOffersSummaryDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_my_ventures_api_ventures_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyVenturesDTO"];
                 };
             };
             /** @description Unprocessable Content */

@@ -198,10 +198,7 @@ const tabPointer = (tab: "actions" | "result" | "settings", label: string): Guid
   expects: true,
 });
 /** O caminho até a página da gestora, de qualquer tela. */
-const toFundPage: GuidedPointer[] = [
-  { screen: "/funds", target: `row:${fundTicker}`, balloon: `Abra a ${fundName}.` },
-  { screen: "", target: "menu:funds", balloon: "Abra Gestoras." },
-];
+const toFundPage: GuidedPointer[] = [{ screen: "", target: `menu:fund:${fundId}`, balloon: `Abra a ${fundName}.` }];
 /** A troca para a conta da gestora, pelo caixa do topo. */
 const asFund: GuidedPointer[] = [
   { screen: "", target: "account:fund", balloon: `Escolha a ${fundName}.` },
@@ -212,7 +209,7 @@ const objectives: GuidedObjective[] = [
   {
     id: "found",
     title: "Fundar a sua gestora",
-    hint: `Em Gestoras, funde a ${fundName}, sigla ${letters}: administração de ${managementFee}, performance de ${performanceFee} e o caixa vazio, que vem no próximo passo.`,
+    hint: `Em Fundar negócio, funde a ${fundName}, sigla ${letters}: administração de ${managementFee}, performance de ${performanceFee} e o caixa vazio, que vem no próximo passo.`,
     hintInfo: `Gestora é um fundo que você administra: quem compra cotas põe dinheiro, você escolhe onde aplicar e recebe taxas. Administração é cobrada ao ano sobre o patrimônio todo: ${managementFee} de ${displayMoneyWhole(contribution)} dão ${firstMonthly} por mês. Performance é a sua parte do que render acima do CDI.`,
     hintTopic: "fund-management-fee",
     trigger: {
@@ -250,8 +247,8 @@ const objectives: GuidedObjective[] = [
         expects: points(recording.performanceFee),
       },
       { screen: "/funds/new", target: "found-submit", balloon: "Funde a gestora." },
-      { screen: "/funds", target: "found-fund", balloon: "Clique em Fundar minha gestora." },
-      { screen: "", target: "menu:funds", balloon: "Comece por Gestoras." },
+      { screen: "/ventures/new", target: "found-fund", balloon: "Clique em Fundar uma gestora." },
+      { screen: "", target: "menu:ventures/new", balloon: "Comece por Fundar negócio." },
     ],
   },
   {
@@ -506,7 +503,7 @@ const objectives: GuidedObjective[] = [
 export const script: GuidedScript = {
   id: "fund",
   simulationId: recording.simulationId,
-  screens: ["portfolio", "funds", "variable-income", "fixed-income"],
+  screens: ["portfolio", "funds", "ventures", "ventures/new", "variable-income", "fixed-income"],
   intro:
     "Você vai cuidar do dinheiro de outros e receber taxas por isso. Um objetivo de cada vez: o tempo só anda quando você aperta o play.",
   frames,

@@ -5,6 +5,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
+import { roomPath } from "@/shared/lib/venture-kinds";
 import type { CompanyPanel, CompanyRoom, CompanySector, CompanySectorInfo } from "@/types";
 import { CompanyBroken } from "../components/company-broken";
 import { CompanyHeader } from "../components/company-header";
@@ -24,7 +25,11 @@ import { COMPANY_TAB_LABEL, tabFrom, visibleTabs, type CompanyTab } from "../lib
 
 export default function CompanyDetailsPage() {
   const id = Number(useParams().companyId);
-  return Number.isInteger(id) && id > 0 ? <CompanyGate key={id} id={id} /> : <Navigate to="/companies" replace />;
+  return Number.isInteger(id) && id > 0 ? (
+    <CompanyGate key={id} id={id} />
+  ) : (
+    <Navigate to={roomPath("company")} replace />
+  );
 }
 
 /** O painel inteiro abre para o dono; os outros veem o que é público da empresa. A que quebrou tem a página dela. */
@@ -48,7 +53,7 @@ function CompanyGate({ id }: { id: number }) {
   }
 
   const company = room.companies.find((candidate) => candidate.company_id === id);
-  if (!company) return <Navigate to="/companies" replace />;
+  if (!company) return <Navigate to={roomPath("company")} replace />;
   if (company.broken_on !== null) return <CompanyBroken company={company} blockedUntil={room.blocked_until ?? null} />;
   if (!company.is_mine) {
     const sector = room.sectors.find((candidate) => candidate.sector === company.sector) ?? null;

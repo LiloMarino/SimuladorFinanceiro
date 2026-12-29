@@ -22,6 +22,7 @@ const personalRoutes = [
   "/api/portfolio/dividends",
   "/api/funds",
   "/api/funds/accounts",
+  "/api/ventures/mine",
   "/api/ventures/offers",
   "/api/ventures/offers/summary",
   "/api/funds/closed",

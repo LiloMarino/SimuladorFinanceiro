@@ -8,7 +8,7 @@ Um **banco** pega dinheiro pagando um juro e empresta cobrando um juro maior. A 
 
 Os bancos existem na partida com a expansão **Banco**, ligada pelo host no [lobby](./lobby.md). As contas dia a dia, as tabelas e as normas estão em [Bancos, por dentro](../como-funciona/bancos.md).
 
-O menu **Bancos** lista os bancos da sala, com o dono, a Basileia, o crédito dado e o que cada um paga. Os que [quebraram](#quebra) aparecem embaixo até pagar quem aplicou neles. O seu vem primeiro, e a página dele tem seis abas: **Suas ações**, **Resultado**, **Crédito**, **Captação**, **Acionistas** e **Assembleia**. Só o dono mexe no banco. Os outros jogadores abrem a página e veem **Suas ações**, **Acionistas** e **Assembleia**, sobre a [ação na bolsa](#ações-na-bolsa).
+A aba **Bancos** de **Negócios da sala**, no grupo **Mercado** do menu, lista os bancos de todos os jogadores, do de maior patrimônio para o menor, com o dono, a etapa, o crédito dado, a Basileia, o que cada um paga no CDB diário e a sua parte. Os que [quebraram](#quebra) aparecem embaixo até pagar quem aplicou neles, seguidos do ranking de crédito. O seu banco também tem uma linha própria em **Meus negócios**, no menu, e a página dele tem seis abas: **Suas ações**, **Resultado**, **Crédito**, **Captação**, **Acionistas** e **Assembleia**. Só o dono mexe no banco. Os outros jogadores abrem a página e veem **Suas ações**, **Acionistas** e **Assembleia**, sobre a [ação na bolsa](#ações-na-bolsa).
 
 ## Ranking de crédito
 
@@ -22,7 +22,9 @@ Três [conquistas](../referencia/catalogo-de-conquistas.md#banco) saem dos banco
 
 ## Fundar um banco
 
-Cada jogador tem um banco por vez. Dá para deixar o banco pronto antes da partida, na aba [Meus negócios](./lobby.md#meus-negócios) do lobby, e o formulário daqui abre com o que você salvou lá. Para fundar, escolha:
+Dá para deixar o banco pronto antes da partida, na aba [Meus negócios](./lobby.md#meus-negócios) do lobby, e o formulário daqui abre com o que você salvou lá.
+
+Cada jogador tem um banco por vez. A fundação começa em **Fundar negócio**, no grupo **Meus negócios** do menu, no card **Banco**. Para fundar, escolha:
 
 - o **nome**, de 3 a 40 letras;
 - o **ticker** da ação, com quatro letras e o 3 (ex.: AURA3);

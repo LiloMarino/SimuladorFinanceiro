@@ -15,6 +15,10 @@ type FundIssuancePhase = Literal["preference", "leftover"]
 
 # O tipo de entidade que vende nas ofertas públicas
 type OfferIssuerKind = Literal["fund", "bank", "company"]
+# Como o jogador comanda a entidade: a co-gestão só existe na gestora
+type MyVentureRole = Literal["manager", "comanager"]
+# Se o jogador pode fundar o tipo: pode, já tem um ou está no prazo de quem perdeu um
+type FoundingStatus = Literal["open", "owned", "blocked"]
 # O que está à venda para qualquer investidor: a oferta de abertura ou a sobra de uma emissão
 type VentureOpenOfferKind = Literal["initial", "leftover"]
 # O que já encerrou: a oferta de abertura ou uma emissão
@@ -274,3 +278,31 @@ class VentureOffersSummaryDTO(BaseDTO):
 
     # As vendas abertas com o que comprar e as preferências que ele ainda pode usar
     count: int
+
+
+class MyVentureDTO(BaseDTO):
+    """Um negócio que o jogador comanda, uma linha da barra lateral."""
+
+    kind: OfferIssuerKind
+    id: int
+    name: str
+    role: MyVentureRole
+
+
+class FoundingOptionDTO(BaseDTO):
+    """A fundação de um tipo de negócio para quem consulta."""
+
+    kind: OfferIssuerKind
+    status: FoundingStatus
+    # O dia em que o prazo acaba; só com status "blocked"
+    blocked_until: date | None
+    # O caixa mínimo para abrir; zero na gestora
+    minimum_capital: Decimal
+
+
+class MyVenturesDTO(BaseDTO):
+    """Os negócios de quem consulta, para o menu e a página Fundar negócio."""
+
+    ventures: list[MyVentureDTO]
+    # Um por expansão ligada; vazio para quem só assiste à partida
+    founding: list[FoundingOptionDTO]

@@ -3,10 +3,8 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { EXPANSIONS } from "@/shared/lib/expansions";
+import { VENTURE_KIND } from "@/shared/lib/venture-kinds";
 import type { VentureKind } from "@/types";
-import { VENTURE_WORDS } from "../../lib/venture-preparation";
-
-const ICONS = { fund: EXPANSIONS.funds.icon, bank: EXPANSIONS.bank.icon, company: EXPANSIONS.company.icon };
 
 type VentureCard = {
   kind: VentureKind;
@@ -33,18 +31,19 @@ export function VentureCards({ cards, picked, onPick }: VentureCardsProps) {
       className="grid-cols-3"
     >
       {cards.map(({ kind, savedName, founding, unavailable }) => {
-        const title = savedName ?? VENTURE_WORDS[kind].type;
+        const { expansion, noun } = VENTURE_KIND[kind];
+        const title = savedName ?? noun;
         return (
           <FieldLabel key={kind} variant={kind} htmlFor={`venture-${kind}`}>
             <Field orientation="horizontal">
               <RadioGroupItem value={kind} id={`venture-${kind}`} concealed />
-              <FundMark name={title} palette={kind} icon={ICONS[kind]} size="lg" />
+              <FundMark name={title} palette={kind} icon={EXPANSIONS[expansion].icon} size="lg" />
               <span className="grid min-w-0 flex-1 self-center">
                 <b className="truncate text-sm font-semibold" title={title}>
                   {title}
                 </b>
                 <span className="truncate text-xs text-muted-foreground">
-                  {unavailable ?? (savedName ? VENTURE_WORDS[kind].type : "Nada salvo ainda")}
+                  {unavailable ?? (savedName ? noun : "Nada salvo ainda")}
                 </span>
               </span>
               {founding && (

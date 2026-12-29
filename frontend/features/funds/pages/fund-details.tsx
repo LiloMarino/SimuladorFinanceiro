@@ -7,6 +7,7 @@ import { useFund } from "@/shared/hooks/queries/useFund";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { managerQuotasOf } from "@/shared/lib/fund-view";
+import { roomPath } from "@/shared/lib/venture-kinds";
 import type { FundDetails } from "@/types";
 import { ActionsTab } from "../components/tabs/actions-tab";
 import { AssemblyTab } from "../components/tabs/assembly-tab";
@@ -45,7 +46,7 @@ import {
 
 export default function FundDetailsPage() {
   const id = Number(useParams().fundId);
-  return Number.isInteger(id) && id > 0 ? <FundDetailsLoader id={id} /> : <Navigate to="/funds" replace />;
+  return Number.isInteger(id) && id > 0 ? <FundDetailsLoader id={id} /> : <Navigate to={roomPath("fund")} replace />;
 }
 
 /** Resolve a gestora e o jogador e entrega a página já com eles. */

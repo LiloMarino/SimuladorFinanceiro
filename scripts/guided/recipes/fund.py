@@ -178,6 +178,7 @@ class Fund(Recipe):
             read("/api/funds/closed"),
             read("/api/ventures/offers"),
             read("/api/ventures/offers/summary"),
+            read("/api/ventures/mine"),
         ]
         if not self.fund_id:
             return screens

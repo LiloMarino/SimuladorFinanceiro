@@ -49,6 +49,7 @@ from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.debenture_feed import DebentureFeed
 from backend.features.simulation.fixed_income_feed import FixedIncomeFeed
 from backend.features.simulation.funds_feed import FundsFeed
+from backend.features.simulation.my_ventures_feed import MyVenturesFeed
 from backend.features.simulation.offers_feed import OffersFeed
 from backend.features.simulation.preview_feed import PreviewFeed
 from backend.features.simulation.simulation import Simulation
@@ -58,6 +59,7 @@ from backend.features.variable_income.corporate_event_log import CorporateEventL
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import LeverageDesk, LeveredBook
 from backend.features.variable_income.price_catalog import PriceCatalog
+from backend.features.ventures.mine import MyVentures
 from backend.routes.dependencies.auth import get_current_user
 
 USER_ID = 1
@@ -76,6 +78,8 @@ def bare_simulation() -> Simulation:
     simulation._fixed_income_feed = FixedIncomeFeed(simulation)
     simulation._companies_feed = CompaniesFeed(simulation)
     simulation._offers_feed = OffersFeed(simulation)
+    simulation._my_ventures = MyVentures()
+    simulation._my_ventures_feed = MyVenturesFeed(simulation)
     simulation._preview_feed = PreviewFeed(simulation)
     simulation._profession_book = ProfessionBook(0)
     simulation._property_book = PropertyBook(0)

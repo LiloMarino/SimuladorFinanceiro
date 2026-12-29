@@ -1,6 +1,10 @@
 from fastapi import APIRouter
 
-from backend.core.dto.venture import VentureOffersDTO, VentureOffersSummaryDTO
+from backend.core.dto.venture import (
+    MyVenturesDTO,
+    VentureOffersDTO,
+    VentureOffersSummaryDTO,
+)
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
 from backend.routes.tags import ApiTag
 
@@ -25,3 +29,13 @@ def get_venture_offers(simulation: ActiveSimulation, player: CurrentPlayer):
 )
 def get_venture_offers_summary(simulation: ActiveSimulation, player: CurrentPlayer):
     return simulation.get_venture_offers_summary(player)
+
+
+@ventures_router.get(
+    "/mine",
+    response_model=MyVenturesDTO,
+    summary="Ler os negócios do jogador",
+    description="O que quem consulta comanda (gestora, inclusive como co-gestor, banco e empresa) e, por expansão ligada, se ele pode fundar, já tem ou está no prazo de quem perdeu um.",
+)
+def get_my_ventures(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_my_ventures(player)

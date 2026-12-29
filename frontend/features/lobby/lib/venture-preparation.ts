@@ -1,19 +1,17 @@
 import { z } from "zod";
 import { shareTickerOf, TICKER_LETTERS } from "@/shared/lib/fund-ticker";
+import { VENTURE_KIND } from "@/shared/lib/venture-kinds";
 import type { BankIdentity, BotTicker, CompanyIdentity, Preparations, SimulationSettings, VentureKind } from "@/types";
 import { hasFundConflict } from "./fund-preparation";
 import { businessName, capitalField, fieldToShare, shareToPercentField, tickerLetters } from "./percent-field";
 
-/** Os negócios que o jogador funda, na ordem dos cards. */
-export const VENTURE_KINDS: VentureKind[] = ["fund", "bank", "company"];
-
 /** Os negócios que levam capital do caixa. */
 export type CapitalKind = Exclude<VentureKind, "fund">;
 
-export const VENTURE_WORDS: Record<VentureKind, { type: string; own: string }> = {
-  fund: { type: "Gestora", own: "a sua gestora" },
-  bank: { type: "Banco", own: "o seu banco" },
-  company: { type: "Empresa", own: "a sua empresa" },
+const OWN_VENTURE: Record<VentureKind, string> = {
+  fund: "a sua gestora",
+  bank: "o seu banco",
+  company: "a sua empresa",
 };
 
 /** O formulário do banco e o da empresa; o setor só vale para a empresa. */
@@ -111,8 +109,8 @@ export function tickerHint(
     .filter((entry) => lettersOf(entry.ticker) === letters && !(entry.nickname === nickname && entry.kind === kind))
     .map((entry) =>
       entry.nickname === nickname
-        ? VENTURE_WORDS[entry.kind].own
-        : `${VENTURE_WORDS[entry.kind].type.toLowerCase()} de ${entry.nickname}`,
+        ? OWN_VENTURE[entry.kind]
+        : `${VENTURE_KIND[entry.kind].noun.toLowerCase()} de ${entry.nickname}`,
     );
   return owners.length > 0 ? { status: "taken", owners } : { status: "free" };
 }

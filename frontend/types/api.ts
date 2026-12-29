@@ -85,6 +85,7 @@ export type ClosedFundSummary = components["schemas"]["ClosedFundSummaryDTO"];
 export type FundPage = FundDetails | ClosedFund;
 export type VentureOffers = components["schemas"]["VentureOffersDTO"];
 export type VentureOffersSummary = components["schemas"]["VentureOffersSummaryDTO"];
+export type MyVentures = components["schemas"]["MyVenturesDTO"];
 export type FundTickerCheck = components["schemas"]["FundTickerCheckDTO"];
 export type FundFoundRequest = components["schemas"]["FundFoundRequest"];
 export type FundContributionRequest = components["schemas"]["FundContributionRequest"];

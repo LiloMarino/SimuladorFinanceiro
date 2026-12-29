@@ -13,6 +13,7 @@ export const queryKeys = {
   ventureOffers: () => ["venture-offers"] as const,
   ventureOffersPage: () => ["venture-offers", "page"] as const,
   ventureOffersSummary: () => ["venture-offers", "summary"] as const,
+  myVentures: () => ["my-ventures"] as const,
   heldTickers: () => ["held-tickers"] as const,
   goalProgress: (simulationId: number) => ["simulation", "goal-progress", simulationId] as const,
   professionAll: () => ["simulation", "profession"] as const,

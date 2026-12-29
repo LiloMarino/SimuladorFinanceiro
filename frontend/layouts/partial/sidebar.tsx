@@ -1,7 +1,9 @@
 import { NavLink } from "react-router-dom";
 import { Calculator } from "lucide-react";
 import type { NavItem, Role } from "@/types";
+import { activeMenuPage } from "./active-menu-page";
 import { isNavItemVisible } from "./nav-visibility";
+import { VentureMenuItems } from "./venture-menu-items";
 import { Badge } from "@/shared/components/ui/badge";
 import { summarizeAssistances } from "@/shared/lib/assistance";
 import {
@@ -25,6 +27,8 @@ import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { useMyStrategy } from "@/shared/hooks/queries/useMyStrategy";
 import { useAchievementTally } from "@/shared/hooks/queries/useAchievementTally";
 import { useVentureOffersSummary } from "@/shared/hooks/queries/useVentureOffersSummary";
+import { useMyVentures } from "@/shared/hooks/queries/useMyVentures";
+import { enabledVentureKinds } from "@/shared/lib/venture-kinds";
 import { useGoalProgress } from "@/shared/hooks/queries/useGoalProgress";
 import { displayGoalPercent, ownStanding } from "@/shared/lib/goal";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
@@ -46,11 +50,9 @@ const ROLE_LABELS: Record<Role, string> = { HOST: "Host", MODERATOR: "Promovido"
 
 const NAV_GROUPS: NavItem["group"][] = [
   "Mercado",
+  "Meus negócios",
   "Você",
   "Governo & Política",
-  "Gestoras",
-  "Banco",
-  "Empresas",
   "Vida e profissão",
   "Ferramentas",
 ];
@@ -64,13 +66,9 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
   const tally = useAchievementTally();
   const { data: myStrategy } = useMyStrategy();
   const { data: pending } = usePending();
-  const { data: offers } = useVentureOffersSummary({
-    enabled: !!(
-      simulation?.simulation?.funds_enabled ||
-      simulation?.simulation?.bank_enabled ||
-      simulation?.simulation?.company_enabled
-    ),
-  });
+  const hasVentures = enabledVentureKinds(simulation?.simulation).length > 0;
+  const { data: offers } = useVentureOffersSummary({ enabled: hasVentures });
+  const { data: mine } = useMyVentures({ enabled: hasVentures });
 
   const guided = useGuidedSession();
   const debug = useDebugMode();
@@ -82,7 +80,14 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
   const role = ROLE_LABELS[settings?.role ?? "PLAYER"];
   const playerCount = players?.length ?? 0;
   const match = simulation?.simulation;
-  const isVisible = (item: NavItem) => isNavItemVisible(item, match, showDebugTools);
+  const ventures = hasVentures ? (mine?.ventures ?? []) : [];
+  const canFound = !!mine?.founding.some((option) => option.status !== "owned");
+  const isVisible = (item: NavItem) =>
+    isNavItemVisible(item, match, showDebugTools) && (!item.foundingOnly || canFound);
+  const openPage = activeMenuPage(activePage, ventures);
+  const hasContent = (group: NavItem["group"]) =>
+    (group === "Meus negócios" && ventures.length > 0) ||
+    navItems.some((item) => item.group === group && isVisible(item));
   const isExpert =
     !!match &&
     summarizeAssistances([match.show_equivalent_rate, match.show_maturity_projection, match.show_chart_hints]).mode ===
@@ -114,10 +119,18 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
             <PendingMenuItem items={pending} />
           </SidebarMenu>
         </SidebarGroup>
-        {NAV_GROUPS.filter((group) => navItems.some((item) => item.group === group && isVisible(item))).map((group) => (
+        {NAV_GROUPS.filter(hasContent).map((group) => (
           <SidebarGroup key={group}>
             <SidebarGroupLabel>{group}</SidebarGroupLabel>
             <SidebarMenu>
+              {group === "Meus negócios" && (
+                <VentureMenuItems
+                  ventures={ventures}
+                  activePage={openPage}
+                  pending={pending}
+                  guidedScreens={guided?.script.screens}
+                />
+              )}
               {navItems
                 .filter((item) => item.group === group && isVisible(item))
                 .map((item) => {
@@ -141,7 +154,10 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
                   ) : (
                     <SidebarMenuItem key={item.key}>
                       <SidebarMenuButton
-                        isActive={activePage === item.key || activePage.startsWith(`${item.key}/`)}
+                        // "ventures" é o começo da chave de Fundar negócio: a sala acende só na própria página
+                        isActive={
+                          openPage === item.key || (item.key !== "ventures" && openPage.startsWith(`${item.key}/`))
+                        }
                         data-guided-target={`menu:${item.key}`}
                         render={<NavLink to={item.endpoint} />}
                       >

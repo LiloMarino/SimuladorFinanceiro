@@ -1,7 +1,7 @@
 import { displayMoney } from "@/shared/lib/utils/display";
 import { cn } from "@/shared/lib/utils";
+import { VENTURE_KIND } from "@/shared/lib/venture-kinds";
 import type { VentureKind } from "@/types";
-import { VENTURE_WORDS } from "../../lib/venture-preparation";
 
 const COLORS = { fund: "bg-fund", bank: "bg-expansion-bank", company: "bg-expansion-company" } as const;
 
@@ -37,7 +37,7 @@ export function VentureCashBar({ cash, slices }: VentureCashBarProps) {
         {slices.map(({ kind, value }) => (
           <li key={kind} className="inline-flex items-center gap-1.5">
             <span aria-hidden className={cn("size-2.5 rounded-[3px]", COLORS[kind])} />
-            {VENTURE_WORDS[kind].type} {displayMoney(value)}
+            {VENTURE_KIND[kind].noun} {displayMoney(value)}
           </li>
         ))}
         <li className="inline-flex items-center gap-1.5">

@@ -137,6 +137,8 @@ class CompanySummaryDTO(BaseDTO):
     # Nula na empresa em atividade
     liquidation: CompanyLiquidationDTO | None
     market_share: Decimal
+    # O patrimônio de hoje; nulo na empresa que quebrou
+    equity: Decimal | None
     # A nota de risco; nula enquanto não há como dar nota
     grade: CreditGrade | None
     is_mine: bool

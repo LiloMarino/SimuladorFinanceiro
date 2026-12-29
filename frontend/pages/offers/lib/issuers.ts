@@ -2,20 +2,14 @@ import { BANK_WORDS } from "@/features/banks/lib/bank-words";
 import { COMPANY_WORDS } from "@/features/companies/lib/company-words";
 import { FUND_WORDS } from "@/features/funds/lib/fund-words";
 import type { VentureWords } from "@/features/ventures/lib/words";
-import type { ExpansionKey } from "@/shared/lib/expansions";
-import type { SimulationData, VentureOffers } from "@/types";
+import { VENTURE_KIND, type VentureKindInfo } from "@/shared/lib/venture-kinds";
+import type { VentureOffers } from "@/types";
 
 /** Quem vende numa oferta pública: a gestora, o banco ou a empresa. */
 export type IssuerKind = VentureOffers["open"][number]["issuer_kind"];
 
-type Issuer = {
+type Issuer = VentureKindInfo & {
   words: VentureWords;
-  /** A expansão que dá a cor e o ícone da oferta */
-  expansion: ExpansionKey;
-  /** A regra da partida que liga este tipo */
-  flag: keyof Pick<SimulationData, "funds_enabled" | "bank_enabled" | "company_enabled">;
-  noun: string;
-  plural: string;
   /** "uma gestora", "um banco" */
   one: string;
   /** "pela própria gestora", "pelo próprio banco" */
@@ -24,50 +18,34 @@ type Issuer = {
   of: "do" | "da";
   /** "gerida por", "comandado por" */
   managedBy: string;
-  /** A rota da lista, onde mora a página da entidade */
-  path: string;
 };
 
 export const ISSUERS: Record<IssuerKind, Issuer> = {
   fund: {
+    ...VENTURE_KIND.fund,
     words: FUND_WORDS,
-    expansion: "funds",
-    flag: "funds_enabled",
-    noun: "Gestora",
-    plural: "Gestoras",
     one: "uma gestora",
     byItself: "pela própria gestora",
     of: "da",
     managedBy: "gerida por",
-    path: "/funds",
   },
   bank: {
+    ...VENTURE_KIND.bank,
     words: BANK_WORDS,
-    expansion: "bank",
-    flag: "bank_enabled",
-    noun: "Banco",
-    plural: "Bancos",
     one: "um banco",
     byItself: "pelo próprio banco",
     of: "do",
     managedBy: "comandado por",
-    path: "/banks",
   },
   company: {
+    ...VENTURE_KIND.company,
     words: COMPANY_WORDS,
-    expansion: "company",
-    flag: "company_enabled",
-    noun: "Empresa",
-    plural: "Empresas",
     one: "uma empresa",
     byItself: "pela própria empresa",
     of: "da",
     managedBy: "comandada por",
-    path: "/companies",
   },
 };
-
-export const ISSUER_KINDS: IssuerKind[] = ["fund", "bank", "company"];
 
 /** "a", "a ou b", "a, b ou c" */
 function joinOr(items: string[]): string {

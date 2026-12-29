@@ -53,6 +53,7 @@ def summary(
     book: CompanyBook, terms: CompanyDTO, owner: str, player_id: int
 ) -> CompanySummaryDTO:
     last = book.last_month(terms.id)
+    live = None if terms.broken_on is not None else book.market.find_by_id(terms.id)
     return CompanySummaryDTO(
         company_id=terms.id,
         name=terms.name,
@@ -66,6 +67,7 @@ def summary(
         market_share=Decimal(0)
         if last is None or terms.broken_on is not None
         else last.market_share,
+        equity=None if live is None else book.state(live).equity.quantize(CENT),
         grade=book.debt.shown_grade(terms.id, terms.state.grade),
         is_mine=terms.manager_player_id == player_id,
     )

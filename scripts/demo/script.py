@@ -585,12 +585,12 @@ def fund(director: Director, page: Page) -> None:
     """A gestora fundada, com nome, sigla e taxas, e listada na sala."""
     start_match(page, {"funds_enabled": True})
     open_portfolio(director, page)
-    preload(director, sidebar(page, "Gestoras"), sidebar(page, "Carteira"))
+    preload(director, sidebar(page, "Fundar negócio"), sidebar(page, "Carteira"))
     with director.scene("fund"):
-        director.click(sidebar(page, "Gestoras"))
+        director.click(sidebar(page, "Fundar negócio"))
         director.click(
-            page.get_by_role("button", name="Fundar minha gestora")
-            .or_(page.get_by_role("link", name="Fundar minha gestora"))
+            page.get_by_role("button", name="Fundar uma gestora")
+            .or_(page.get_by_role("link", name="Fundar uma gestora"))
             .first
         )
         director.fill(page.get_by_label("Nome da gestora"), "Aurora Gestão")
@@ -608,7 +608,7 @@ def fund(director: Director, page: Page) -> None:
         )
         page.wait_for_url(re.compile(r"/funds/\d+"))
         director.wait(2.5)
-        director.click(sidebar(page, "Gestoras"))
+        director.click(sidebar(page, "Negócios da sala"))
         wait_toasts(page)
         director.wait(2.0)
 

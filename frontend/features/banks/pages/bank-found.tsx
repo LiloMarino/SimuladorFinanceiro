@@ -33,10 +33,10 @@ export default function BankFoundPage() {
     );
   }
 
-  // Cada jogador tem um banco, e quem perdeu o seu espera: os dois casos ficam com a lista
+  // Cada jogador tem um banco, e quem perdeu o seu espera
   const own = room.banks.find((bank) => bank.owner_player_id === playerId);
   if (own) return <Navigate to={`/banks/${own.id}`} replace />;
-  if (room.blocked_until !== null) return <Navigate to="/banks" replace />;
+  if (room.blocked_until !== null) return <Navigate to="/ventures/new" replace />;
 
   return (
     <>

@@ -12,7 +12,9 @@ Cada gestora tem uma página com abas: **Suas ações**, **Resultado**, **Cartei
 
 ## Fundar uma gestora
 
-Só funda quem não tem gestora: quem já gere uma não funda outra, e a gestora em licença pela presidência conta como dele. Quem perdeu a gestora numa assembleia ou numa [quebra](#quebra) pode fundar outra, mas só depois de 6 meses. O botão **Fundar minha gestora** fica no topo do menu **Gestoras**, e quem perdeu a gestora vê **Fundar outra gestora**. Ser co-gestor não conta como ter uma.
+Só funda quem não tem gestora: quem já gere uma não funda outra, e a gestora em licença pela presidência conta como dele. Quem perdeu a gestora numa assembleia ou numa [quebra](#quebra) pode fundar outra, mas só depois de 6 meses. A fundação começa em **Fundar negócio**, no grupo **Meus negócios** do menu, no card **Gestora**, pelo botão **Fundar uma gestora**. Durante a espera, o card mostra o dia em que libera. Ser co-gestor não conta como ter uma.
+
+Cada gestora que você gere ou em que é co-gestor ganha uma linha própria em **Meus negócios**, que leva direto à página dela; a linha do co-gestor traz o selo **Co-gestor**, e um ponto avisa que há algo a decidir.
 
 A página **Fundar uma gestora** pede quatro coisas: o **nome e a sigla** da cota, que não mudam depois; **o que sai da carteira**, em caixa e ações, que você também pode levar mais tarde; as **taxas**, até o teto da partida; e o [**tipo de risco**](#alavancar-pela-gestora). O cartão **Como a gestora nasce** mostra quantas cotas você recebe.
 
@@ -54,7 +56,7 @@ Na quebra:
 - o gestor e o co-gestor não ficam com dívida, e a nota de crédito deles continua a mesma;
 - o gestor só funda outra gestora depois de 6 meses. Na [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil), ele sai da partida e passa a assistir (em equipes, a equipe dele).
 
-A página da gestora fica só para consulta, como a da incorporada: o que aconteceu, o dia, quem geria, o que você perdeu ou recebeu e o histórico da cota. O caminho até ela é o cartão **Gestoras encerradas**, no fim do menu **Gestoras**.
+A página da gestora fica só para consulta, como a da incorporada: o que aconteceu, o dia, quem geria, o que você perdeu ou recebeu e o histórico da cota. O caminho até ela é o cartão **Gestoras encerradas**, no fim da aba **Gestoras** de **Negócios da sala**.
 
 ## Emitir cotas
 
@@ -150,8 +152,8 @@ Os bots que escolhem ações por uma regra também compram cotas. A gestora atra
 
 ## A lista da sala
 
-O menu **Gestoras** abre a lista da sala em três blocos: **Você gere** (as que você gere, as em licença e as de que você é co-gestor ativo), **Você tem cotas** e **Outras da sala**. Na linha da gestora que você opera aparecem os co-gestores e o selo "N para decidir", quando há convite, votação ou oferta esperando você, e o aviso de quando a gestora foi ganha em assembleia. A gestora em licença aparece em **Você gere** com o aviso de que volta no fim do mandato. No fim da página, o cartão **Gestoras encerradas** lista as que [quebraram](#quebra) e as que foram incorporadas, cada uma com o link para a página de consulta.
+A aba **Gestoras** de **Negócios da sala**, no grupo **Mercado** do menu, lista as gestoras de todos os jogadores, da de maior patrimônio para a menor, com a etapa (**Fechada**, **Oferta aberta** ou **Negociada**), o patrimônio por cota, o preço no mercado e a sua parte. A linha da gestora que você opera vem destacada, com os co-gestores e o selo "N para decidir" quando há convite, votação ou oferta esperando você; a gestora em licença traz o aviso de que volta no fim do mandato. Se a assembleia tirou de você a gestora que fundou, um aviso no topo conta quando foi. No fim da aba, o cartão **Gestoras encerradas** lista as que [quebraram](#quebra) e as que foram incorporadas, cada uma com o link para a página de consulta.
 
-![Gestoras da sala, com a que você gere e a gestora em que você tem cotas](/demo/screens/funds-room.png)
+![A aba Gestoras de Negócios da sala, com a que você gere e a gestora em que você tem cotas](/demo/screens/funds-room.png)
 
 Nas partidas de [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil), a gestora tem regras próprias de carência e de mínimo de cotas no mercado, descritas lá.

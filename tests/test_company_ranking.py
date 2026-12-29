@@ -39,6 +39,7 @@ def company(
         liquidation=None,
         market_share=Decimal(share),
         grade=None,
+        equity=None,
         is_mine=mine,
     )
 

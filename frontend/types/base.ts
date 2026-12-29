@@ -8,16 +8,8 @@ export interface NavItem {
   label: string;
   endpoint: string;
   icon: LucideIcon;
-  /** Seção do menu; cada expansão da partida tem a sua, com o nome dela */
-  group:
-    | "Mercado"
-    | "Você"
-    | "Governo & Política"
-    | "Gestoras"
-    | "Banco"
-    | "Empresas"
-    | "Vida e profissão"
-    | "Ferramentas";
+  /** Seção do menu */
+  group: "Mercado" | "Meus negócios" | "Você" | "Governo & Política" | "Vida e profissão" | "Ferramentas";
   badge?: string;
   /** `warning`: selo âmbar (ferramentas de debug) */
   badgeTone?: "warning";
@@ -37,6 +29,8 @@ export interface NavItem {
   tutorial?: boolean;
   /** O selo mostra o que há para comprar em Ofertas públicas, enquanto há algo */
   offersCount?: boolean;
+  /** Só aparece enquanto há um negócio que o jogador ainda não tem */
+  foundingOnly?: boolean;
   /** Só aparece nas partidas com a expansão ligada; com várias, basta uma delas */
   expansion?: ExpansionKey | ExpansionKey[];
   /** Só aparece nas partidas com a regra de opções e futuros ligada */

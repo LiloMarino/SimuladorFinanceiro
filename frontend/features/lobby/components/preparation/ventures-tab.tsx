@@ -3,6 +3,7 @@ import { Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Separator } from "@/shared/components/ui/separator";
 import { capitalOf } from "@/shared/lib/venture-capital";
+import { VENTURE_KIND_LIST } from "@/shared/lib/venture-kinds";
 import type {
   BankIdentity,
   BotTicker,
@@ -17,7 +18,7 @@ import type {
 import { useCapitalVenture } from "../../hooks/useCapitalVenture";
 import { useFundVenture } from "../../hooks/useFundVenture";
 import { hasExclusiveGroups } from "../../lib/fund-preparation";
-import { foundingKinds, unavailability, VENTURE_KINDS, type CapitalKind } from "../../lib/venture-preparation";
+import { foundingKinds, unavailability, type CapitalKind } from "../../lib/venture-preparation";
 import { CapitalVentureFields } from "./capital-venture-fields";
 import { FoundSwitch } from "./found-switch";
 import { FundComanagerInvites } from "./fund-comanager-invites";
@@ -62,8 +63,8 @@ export function VenturesTab({
   const [picked, setPicked] = useState<VentureKind>(
     () =>
       (mine.fund_comanager_invites.some((invite) => !invite.accepted) ? "fund" : undefined) ??
-      VENTURE_KINDS.find((kind) => founding.includes(kind)) ??
-      VENTURE_KINDS.find((kind) => !unavailability(kind, rules)) ??
+      VENTURE_KIND_LIST.find((kind) => founding.includes(kind)) ??
+      VENTURE_KIND_LIST.find((kind) => !unavailability(kind, rules)) ??
       "fund",
   );
 
@@ -120,7 +121,7 @@ export function VenturesTab({
         )}
 
         <VentureCards
-          cards={VENTURE_KINDS.map((kind) => ({
+          cards={VENTURE_KIND_LIST.map((kind) => ({
             kind,
             savedName: saved[kind]?.name ?? null,
             founding: founding.includes(kind),

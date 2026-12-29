@@ -10,6 +10,7 @@ import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { useSimulation } from "@/shared/hooks/useSimulation";
+import { enabledVentureKinds } from "@/shared/lib/venture-kinds";
 import type { VentureOffers } from "@/types";
 import { ClosedOffersTable } from "./components/closed-offers-table";
 import { OfferPreferenceDialog } from "./components/offer-preference-dialog";
@@ -20,7 +21,6 @@ import { useVentureOffers } from "./hooks/queries/useVentureOffers";
 import {
   holderLabel,
   holdersLabel,
-  ISSUER_KINDS,
   ISSUERS,
   offersDescription,
   oneIssuerLabel,
@@ -161,7 +161,7 @@ export default function OffersPage() {
   const { data: offers, error, refetch } = useVentureOffers();
   const { simulation } = useSimulation();
   const [filter, setFilter] = useState<KindFilter>("all");
-  const enabled = ISSUER_KINDS.filter((kind) => simulation?.simulation?.[ISSUERS[kind].flag]);
+  const enabled = enabledVentureKinds(simulation?.simulation);
   const kinds = filter === "all" ? enabled : [filter];
 
   return (

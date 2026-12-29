@@ -1367,7 +1367,7 @@ const registry = {
     title: "De onde vem o lucro do banco",
     minutes: 2,
     summary: "O banco paga um juro a quem aplica e cobra outro, maior, de quem pega emprestado.",
-    screens: ["/banks"],
+    screens: ["/ventures/new", "/banks/:id"],
     intro: "O banco empresta o dinheiro de quem aplicou nele e vive da diferença entre os dois juros.",
     steps: [
       "5 pessoas aplicam **R$ 20.000** cada num **CDB**, e o banco paga **12%** ao ano pelos R$ 100.000.",

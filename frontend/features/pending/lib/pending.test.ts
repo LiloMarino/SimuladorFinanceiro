@@ -146,19 +146,19 @@ describe("menuDotSeverity", () => {
     expect(menuDotSeverity([warning, severe], "/government")).toBe("SEVERE");
   });
 
-  it("a votação aberta num banco acende Bancos", () => {
+  it("a votação aberta num banco acende a linha dele", () => {
     const items = [pending({ type: "BANK_ASSEMBLY_VOTE", key: "BANK_ASSEMBLY_VOTE:3" })];
 
-    expect(menuDotSeverity(items, "/banks")).toBe("WARNING");
-    expect(menuDotSeverity(items, "/companies")).toBeUndefined();
+    expect(menuDotSeverity(items, "/banks/3")).toBe("WARNING");
+    expect(menuDotSeverity(items, "/banks/4")).toBeUndefined();
   });
 
-  it("a parcela em atraso acende Crédito na conta pessoal e Gestoras na conta da gestora", () => {
+  it("a parcela em atraso acende Crédito na conta pessoal e a gestora na conta dela", () => {
     const personal = [pending({ type: "OVERDUE_INSTALLMENT", severity: "SEVERE", loan_id: "abc" })];
     const managed = [pending({ type: "OVERDUE_INSTALLMENT", severity: "SEVERE", loan_id: "abc", fund_id: 4 })];
 
     expect(menuDotSeverity(personal, "/credit")).toBe("SEVERE");
     expect(menuDotSeverity(managed, "/credit")).toBeUndefined();
-    expect(menuDotSeverity(managed, "/funds")).toBe("SEVERE");
+    expect(menuDotSeverity(managed, "/funds/4")).toBe("SEVERE");
   });
 });

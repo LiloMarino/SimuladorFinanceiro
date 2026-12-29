@@ -8,7 +8,7 @@ Uma **empresa** compra material, produz, guarda em estoque e vende. O lucro é a
 
 As empresas existem na partida com a expansão **Empresas**, ligada pelo host no [lobby](./lobby.md). As contas, as tabelas e os números estão em [Empresas, por dentro](../como-funciona/empresas.md).
 
-O menu **Empresas** lista as empresas da sala, com o setor, o dono e a **fatia**: quanto do mercado do setor cada uma vendeu no último mês. A sua vem primeiro.
+A aba **Empresas** de **Negócios da sala**, no grupo **Mercado** do menu, lista as empresas de todos os jogadores, da de maior patrimônio para a menor, com o dono, o setor, a nota de risco e a **fatia**: quanto do mercado do setor cada uma vendeu no último mês. As quebradas ficam no fim da tabela, e o ranking de cada setor vem depois. A sua também tem uma linha própria em **Meus negócios**, no menu.
 
 ## A página da empresa
 
@@ -29,7 +29,7 @@ Quem não é o dono vê a fatia, a nota, a data de fundação e se a ação est�
 
 Dá para deixar a empresa pronta antes da partida, na aba [Meus negócios](./lobby.md#meus-negócios) do lobby, e o formulário daqui abre com o que você salvou lá.
 
-Cada jogador tem uma empresa por vez. Quem tem gestora ou banco também pode ter. Para fundar, escolha:
+Cada jogador tem uma empresa por vez. Quem tem gestora ou banco também pode ter. A fundação começa em **Fundar negócio**, no grupo **Meus negócios** do menu, no card **Empresa**. Para fundar, escolha:
 
 - o **setor**, que decide o que mexe com a sua venda;
 - o **nome**, de 3 a 40 letras;

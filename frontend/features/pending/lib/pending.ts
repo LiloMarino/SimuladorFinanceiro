@@ -1,4 +1,5 @@
 import { payOverdueLink } from "@/shared/lib/credit";
+import { roomPath } from "@/shared/lib/venture-kinds";
 import type { Pending, PendingType } from "@/types";
 
 /** A ação que resolve a pendência: o texto do botão e a rota (com o diálogo que a página abre ao chegar). */
@@ -36,7 +37,10 @@ const TARGETS: Record<PendingType, (item: Pending) => PendingTarget> = {
   UNPAID_CONTRIBUTION: () => ({ label: "Mudar valor", to: "/election", state: { dialog: "contribution" } }),
   // A chave do convite é "FUND_ASSEMBLY_INVITE:<id da gestora>"
   FUND_ASSEMBLY_INVITE: (item) => ({ label: "Responder", to: `/funds/${item.key.split(":")[1]}` }),
-  FUND_ASSEMBLY_VOTE: (item) => ({ label: "Votar", to: `${fundLink(item, "/funds")}?tab=assembly` }),
+  FUND_ASSEMBLY_VOTE: (item) => ({
+    label: "Votar",
+    to: item.fund_id === null ? roomPath("fund") : `/funds/${item.fund_id}?tab=assembly`,
+  }),
   // A chave das duas é "BANK_ASSEMBLY_…:<id do banco>"
   BANK_ASSEMBLY_INVITE: (item) => ({ label: "Responder", to: `/banks/${item.key.split(":")[1]}?tab=assembly` }),
   BANK_ASSEMBLY_VOTE: (item) => ({ label: "Votar", to: `/banks/${item.key.split(":")[1]}?tab=assembly` }),
@@ -47,7 +51,7 @@ const TARGETS: Record<PendingType, (item: Pending) => PendingTarget> = {
   SUPPLY_PROPOSAL: (item) => ({ label: "Responder", to: `/companies/${item.key.split(":")[1]}?tab=contracts` }),
   // A chave do convite é "COMANAGER_INVITE:<id da gestora>"
   COMANAGER_INVITE: (item) => ({ label: "Responder", to: `/funds/${item.key.split(":")[1]}` }),
-  DIRECTED_ISSUANCE_OFFER: (item) => ({ label: "Responder", to: fundLink(item, "/funds") }),
+  DIRECTED_ISSUANCE_OFFER: (item) => ({ label: "Responder", to: fundLink(item, roomPath("fund")) }),
   // A chave do aviso é "FUND_DISTRIBUTION_SHORT_CASH:<id da gestora>"
   FUND_DISTRIBUTION_SHORT_CASH: (item) => ({ label: "Ver rendimento", to: `/funds/${item.key.split(":")[1]}` }),
 };
@@ -73,7 +77,8 @@ export function bornSince(before: ReadonlySet<string>, items: Pending[]): Pendin
 
 /**
  * A gravidade que o ponto do item do menu mostra: a pior entre as pendências cujo botão leva à página dele.
- * O destino decide o item, e por isso toda pendência acende um: vermelho se alguma é grave, âmbar se são só avisos.
+ * O destino decide o item: vermelho se alguma é grave, âmbar se são só avisos. A de um negócio acende só a linha
+ * dele em Meus negócios; a de um negócio que o jogador não comanda fica em Pendências.
  */
 export function menuDotSeverity(items: Pending[] | undefined, endpoint: string): Pending["severity"] | undefined {
   const mine = (items ?? []).filter((item) => {
