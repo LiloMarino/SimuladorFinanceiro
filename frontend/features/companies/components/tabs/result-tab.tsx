@@ -3,8 +3,9 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { displayMoney, displayMonthNameYear, displayNumber, displayResult } from "@/shared/lib/utils/display";
 import type { CompanyMonth, CompanyPanel } from "@/types";
+import { BalanceCard } from "../balance-card";
 import { ClosedMonthsCard } from "../closed-months-card";
-import { SALES_LIMIT_SHORT } from "../../lib/company-labels";
+import { SALES_LIMIT, SALES_LIMIT_SHORT } from "../../lib/company-labels";
 import { MARKET_SHARE } from "../../lib/company-metrics";
 import { monthLines, profitCashGap } from "../../lib/company-month";
 
@@ -33,8 +34,10 @@ function MonthStatement({ month }: { month: CompanyMonth }) {
 
 /** Produção e venda do mês: o que saiu da fábrica, o que foi vendido e o custo de cada unidade. */
 function MonthUnits({ month }: { month: CompanyMonth }) {
+  const limit = SALES_LIMIT[month.limit];
+
   return (
-    <Card>
+    <Card variant={month.limit === "CASH" ? "destructive-soft" : "default"}>
       <CardHeader>
         <CardTitle>Produção e venda</CardTitle>
       </CardHeader>
@@ -54,31 +57,38 @@ function MonthUnits({ month }: { month: CompanyMonth }) {
           }
           valueClassName=""
         />
+        <p className="pt-2 text-[13px] text-muted-foreground">
+          <b className="font-semibold text-foreground">{limit.title}</b> {limit.action}
+        </p>
       </CardContent>
     </Card>
   );
 }
 
+/** A conta do último mês, o balanço de hoje e o histórico. */
 export function ResultTab({ panel }: { panel: CompanyPanel }) {
   const last = panel.last_month;
 
   return (
-    <div className="grid gap-5 pt-3">
-      {last === null ? (
-        <Card>
-          <CardContent>
-            <p className="text-[13px] text-muted-foreground">
-              A empresa ainda não fechou um mês. Na virada, a conta dele aparece aqui, linha a linha, da receita ao
-              lucro.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid items-start gap-5 xl:grid-cols-2">
-          <MonthStatement month={last} />
-          <MonthUnits month={last} />
-        </div>
-      )}
+    <div className="grid grid-cols-1 gap-5 pt-3">
+      <div className="grid items-start gap-5 xl:grid-cols-3">
+        {last === null ? (
+          <Card className="xl:col-span-2">
+            <CardContent>
+              <p className="text-[13px] text-muted-foreground">
+                A empresa ainda não fechou um mês. Na virada, a conta dele aparece aqui, linha a linha, da receita ao
+                lucro, com o que segurou a venda.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
+            <MonthStatement month={last} />
+            <MonthUnits month={last} />
+          </>
+        )}
+        <BalanceCard panel={panel} />
+      </div>
 
       <ClosedMonthsCard companyId={panel.company_id} />
     </div>

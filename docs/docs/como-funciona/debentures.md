@@ -231,7 +231,7 @@ Na vida real não há esse teto na lei: o limite antigo, de emitir até o valor 
 
 A empresa paga com o caixa que tem no pregão do vencimento. Quando ele cai no primeiro pregão do mês, o pagamento sai antes de entrar o faturamento do mês que fechou: o dinheiro precisa estar no caixa antes da virada. Se o caixa estiver preso numa ordem da empresa na bolsa, a ordem é cancelada para pagar.
 
-Ou todos os credores recebem inteiro naquele dia, ou a empresa quebra antes de pagar o primeiro. A aba **Dívida** mostra o próximo vencimento, o valor a pagar com o juro até lá e quanto falta no caixa de hoje. A recompra de ações também guarda esse dinheiro: ela não gasta o caixa que a debênture que vence até o próximo fechamento vai pedir.
+Ou todos os credores recebem inteiro naquele dia, ou a empresa quebra antes de pagar o primeiro. A aba **Captação** da empresa mostra o próximo vencimento, o valor a pagar com o juro até lá e quanto falta no caixa de hoje. A recompra de ações também guarda esse dinheiro: ela não gasta o caixa que a debênture que vence até o próximo fechamento vai pedir.
 
 Pagar no vencimento uma debênture que a empresa emitiu dá a conquista **Bom pagador**. Quebrar no vencimento não dá.
 

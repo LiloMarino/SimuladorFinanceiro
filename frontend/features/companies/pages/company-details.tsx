@@ -1,42 +1,26 @@
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { CardState } from "@/shared/components/card-state";
 import { Badge } from "@/shared/components/ui/badge";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
-import { displayIsoDate } from "@/shared/lib/utils/display";
-import type { CompanyPanel, CompanySector } from "@/types";
-import { CompanyAlerts } from "../components/company-alerts";
+import type { CompanyPanel, CompanyRoom, CompanySector, CompanySectorInfo } from "@/types";
 import { CompanyBroken } from "../components/company-broken";
-import { CompanyVisitor } from "../components/company-visitor";
+import { CompanyHeader } from "../components/company-header";
+import { OwnerKpis, VisitorKpis } from "../components/company-kpis";
+import { ActionsTab, VisitorActionsTab } from "../components/tabs/actions-tab";
+import { AssemblyTab } from "../components/tabs/assembly-tab";
+import { CaptureTab } from "../components/tabs/capture-tab";
 import { ContractsTab } from "../components/tabs/contracts-tab";
-import { DebtTab } from "../components/tabs/debt-tab";
-import { OperationTab } from "../components/tabs/operation-tab";
-import { OverviewTab } from "../components/tabs/overview-tab";
+import { HoldersTab } from "../components/tabs/holders-tab";
 import { ResultTab } from "../components/tabs/result-tab";
-import { SharesTab } from "../components/tabs/shares-tab";
 import { useCompanies } from "../hooks/queries/useCompanies";
 import { useCompany } from "../hooks/queries/useCompany";
-import { contractRole } from "../lib/company-contracts";
-import { useCompanyDebt } from "../hooks/queries/useCompanyDebt";
-import { SECTORS } from "../lib/company-labels";
-
-const TABS = {
-  overview: "Visão geral",
-  operation: "Operação",
-  result: "Resultado",
-  contracts: "Contratos",
-  shares: "Ações",
-  debt: "Dívida",
-} as const;
-type Tab = keyof typeof TABS;
-
-/** As abas da empresa: a exportadora não fecha contrato, então fica sem a de Contratos. */
-const tabsOf = (sector: CompanySector): Tab[] =>
-  (Object.keys(TABS) as Tab[]).filter((tab) => tab !== "contracts" || contractRole(sector) !== null);
-const tabFrom = (value: string | null, tabs: Tab[]): Tab =>
-  value !== null && tabs.includes(value as Tab) ? (value as Tab) : "overview";
+import { useCompanyContracts } from "../hooks/queries/useCompanyContracts";
+import { useCompanyShares } from "../hooks/queries/useCompanyShares";
+import { contractRole, groupContracts } from "../lib/company-contracts";
+import { COMPANY_TAB_LABEL, tabFrom, visibleTabs, type CompanyTab } from "../lib/company-tabs";
 
 export default function CompanyDetailsPage() {
   const id = Number(useParams().companyId);
@@ -74,6 +58,68 @@ function CompanyGate({ id }: { id: number }) {
   return <CompanyLoader id={id} playerId={playerId} />;
 }
 
+/** A aba vem do endereço, entre as que o jogador vê. */
+function useCompanyTab(owner: boolean, sector: CompanySector) {
+  const [params, setParams] = useSearchParams();
+  const tabs = visibleTabs(owner, sector);
+  return {
+    tabs,
+    tab: tabFrom(params.get("tab"), tabs),
+    setTab: (value: string) => setParams({ tab: tabFrom(value, tabs) }, { replace: true }),
+  };
+}
+
+/** As abas da empresa, com a contagem das propostas que esperam resposta em Contratos. */
+function CompanyTabList({ tabs, proposals = 0 }: { tabs: CompanyTab[]; proposals?: number }) {
+  return (
+    <TabsList variant="line" accent="company">
+      {tabs.map((tab) => (
+        <TabsTrigger key={tab} value={tab}>
+          {COMPANY_TAB_LABEL[tab]}
+          {tab === "contracts" && proposals > 0 && (
+            <Badge variant="warning" size="sm" aria-label={`${proposals} para responder`}>
+              {proposals}
+            </Badge>
+          )}
+        </TabsTrigger>
+      ))}
+    </TabsList>
+  );
+}
+
+type CompanyVisitorProps = {
+  company: CompanyRoom["companies"][number];
+  /** O mercado do setor da empresa hoje */
+  sector: CompanySectorInfo | null;
+  playerId: number;
+};
+
+/** A empresa de outro jogador: os números à vista, a ação e a assembleia. */
+export function CompanyVisitor({ company, sector, playerId }: CompanyVisitorProps) {
+  usePageLabel(company.name);
+  const { tabs, tab, setTab } = useCompanyTab(false, company.sector);
+
+  return (
+    <div className="grid gap-5">
+      <CompanyHeader company={company} owner={false} />
+      <VisitorKpis company={company} />
+
+      <Tabs value={tab} onValueChange={setTab}>
+        <CompanyTabList tabs={tabs} />
+        <TabsContent value="actions">
+          <VisitorActionsTab companyId={company.company_id} sector={sector} onTab={setTab} />
+        </TabsContent>
+        <TabsContent value="holders">
+          <HoldersTab companyId={company.company_id} playerId={playerId} />
+        </TabsContent>
+        <TabsContent value="assembly">
+          <AssemblyTab companyId={company.company_id} playerId={playerId} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
 type CompanyLoaderProps = { id: number; playerId: number };
 
 function CompanyLoader({ id, playerId }: CompanyLoaderProps) {
@@ -104,59 +150,26 @@ type CompanyDetailsContentProps = {
 
 export function CompanyDetailsContent({ panel, playerId }: CompanyDetailsContentProps) {
   usePageLabel(panel.name);
-  const [params, setParams] = useSearchParams();
-  const tabs = tabsOf(panel.sector);
-  const tab = tabFrom(params.get("tab"), tabs);
-  const goTo = (next: Tab) => setParams({ tab: next }, { replace: true });
-  // A taxa da nota de hoje, para a escolha entre dívida e sócios na aba Ações
-  const { data: debt } = useCompanyDebt(panel.company_id, { enabled: tab === "shares" });
+  const { tabs, tab, setTab } = useCompanyTab(true, panel.sector);
+  const { data: shares } = useCompanyShares(panel.company_id);
+  // A exportadora não tem contratos a ler
+  const { data: contracts } = useCompanyContracts(panel.company_id, { enabled: contractRole(panel.sector) !== null });
+  const proposals = contracts ? groupContracts(contracts.contracts).received.length : 0;
 
   return (
     <div className="grid gap-5">
-      {/* Cabeçalho */}
-      <header className="grid gap-1">
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
-          {panel.name}
-          <Badge variant="company">{panel.ticker}</Badge>
-        </h1>
-        <p className="text-[13px] text-muted-foreground">
-          Sua empresa, no setor {SECTORS[panel.sector].label.toLowerCase()}, desde {displayIsoDate(panel.founded_on)}.
-          {panel.listed && (
-            <>
-              {" "}
-              As ações dela aparecem na{" "}
-              <Link className="font-semibold text-primary" to={`/variable-income/${panel.ticker}`}>
-                renda variável
-              </Link>
-              .
-            </>
-          )}
-        </p>
-      </header>
+      <CompanyHeader company={panel} owner shares={shares} />
+      <OwnerKpis panel={panel} />
 
-      {/* Caixa curto e fábrica parada */}
-      <CompanyAlerts panel={panel} />
+      <Tabs value={tab} onValueChange={setTab}>
+        <CompanyTabList tabs={tabs} proposals={proposals} />
 
-      <Tabs value={tab} onValueChange={(value: string) => setParams({ tab: tabFrom(value, tabs) }, { replace: true })}>
-        <TabsList variant="line" accent="company">
-          {tabs.map((key) => (
-            <TabsTrigger key={key} value={key}>
-              {TABS[key]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-
-        {/* O mês, o balanço e o que segura a venda */}
-        <TabsContent value="overview">
-          <OverviewTab panel={panel} />
+        {/* O que decidir, o plano, as fábricas e o capital */}
+        <TabsContent value="actions">
+          <ActionsTab panel={panel} contracts={contracts} onTab={setTab} />
         </TabsContent>
 
-        {/* Preço, produção, qualidade, retirada e fábricas */}
-        <TabsContent value="operation">
-          <OperationTab panel={panel} />
-        </TabsContent>
-
-        {/* A conta do mês e o histórico */}
+        {/* A conta do mês, o histórico e o balanço */}
         <TabsContent value="result">
           <ResultTab panel={panel} />
         </TabsContent>
@@ -168,18 +181,19 @@ export function CompanyDetailsContent({ panel, playerId }: CompanyDetailsContent
           </TabsContent>
         )}
 
-        {/* Abrir o capital, emitir, recomprar, acionistas e assembleia */}
-        <TabsContent value="shares">
-          <SharesTab
-            companyId={panel.company_id}
-            playerId={playerId}
-            capture={{ spread: debt?.spread ?? null, onDebt: () => goTo("debt") }}
-          />
+        {/* Dívida ou sócios, as debêntures e o limite */}
+        <TabsContent value="capture">
+          <CaptureTab panel={panel} />
         </TabsContent>
 
-        {/* A nota, quanto deve, quanto ainda pode dever e as debêntures */}
-        <TabsContent value="debt">
-          <DebtTab panel={panel} onShares={() => goTo("shares")} />
+        {/* Quem tem ações, o preço e os dividendos */}
+        <TabsContent value="holders">
+          <HoldersTab companyId={panel.company_id} playerId={playerId} panel={panel} />
+        </TabsContent>
+
+        {/* Troca de dono */}
+        <TabsContent value="assembly">
+          <AssemblyTab companyId={panel.company_id} playerId={playerId} />
         </TabsContent>
       </Tabs>
     </div>

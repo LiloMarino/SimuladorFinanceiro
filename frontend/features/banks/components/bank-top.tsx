@@ -1,12 +1,11 @@
 import { Check } from "lucide-react";
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { FundMark } from "@/shared/components/fund-mark";
 import { Kpi } from "@/shared/components/kpi";
+import { KpiStrip } from "@/shared/components/kpi-strip";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricLabel } from "@/shared/components/metric-hint";
 import { Badge } from "@/shared/components/ui/badge";
-import { Card } from "@/shared/components/ui/card";
 import { BASEL } from "@/shared/lib/bank-metrics";
 import { displayMoney, displayPercent, displayResult } from "@/shared/lib/utils/display";
 import type { BankPanel, BankRoom } from "@/types";
@@ -62,17 +61,6 @@ export function BankHeader({ bank, owner }: BankHeaderProps) {
   );
 }
 
-const CELL = "px-4 py-3.5 nth-[2n]:border-l xl:not-first:border-l";
-
-/** A faixa de quatro números no topo do banco. */
-function KpiStrip({ children }: { children: ReactNode }) {
-  return (
-    <Card size="flush">
-      <div className="grid grid-cols-2 xl:grid-cols-4">{children}</div>
-    </Card>
-  );
-}
-
 const baselValue = (basel: string | null) => (basel === null ? "Sem crédito" : BASEL.format(Number(basel)));
 
 const baselTone = (basel: string | null, critical: string) => {
@@ -98,27 +86,23 @@ export function OwnerKpis({ panel }: { panel: BankPanel }) {
   return (
     <KpiStrip>
       <Kpi
-        className={CELL}
         label="Lucro do mês até agora"
         value={displayResult(profit)}
         tone={profit < 0 ? "destructive" : "default"}
         note="já sem o imposto"
       />
       <Kpi
-        className={CELL}
         label={<MetricLabel metric={BASEL} />}
         value={baselValue(panel.basel)}
         tone={baselTone(panel.basel, panel.critical_basel)}
         note={baselNote(panel)}
       />
       <Kpi
-        className={CELL}
         label="Emprestado"
         value={displayMoney(panel.credit)}
         note={Number(panel.credit) > 0 ? `${displayPercent(late, 1)} em atraso` : "nada ainda"}
       />
       <Kpi
-        className={CELL}
         label={
           <span className="inline-flex items-center gap-1">
             Caixa livre
@@ -142,10 +126,10 @@ export function OwnerKpis({ panel }: { panel: BankPanel }) {
 export function VisitorKpis({ bank }: { bank: BankRoom["banks"][number] }) {
   return (
     <KpiStrip>
-      <Kpi className={CELL} label={<MetricLabel metric={BASEL} />} value={baselValue(bank.basel)} />
-      <Kpi className={CELL} label="Emprestado" value={displayMoney(bank.credit)} />
-      <Kpi className={CELL} label="Patrimônio" value={displayMoney(bank.equity)} />
-      <Kpi className={CELL} label="Sua parte" value={displayPercent(bank.viewer_share, 1)} note="das ações do banco" />
+      <Kpi label={<MetricLabel metric={BASEL} />} value={baselValue(bank.basel)} />
+      <Kpi label="Emprestado" value={displayMoney(bank.credit)} />
+      <Kpi label="Patrimônio" value={displayMoney(bank.equity)} />
+      <Kpi label="Sua parte" value={displayPercent(bank.viewer_share, 1)} note="das ações do banco" />
     </KpiStrip>
   );
 }

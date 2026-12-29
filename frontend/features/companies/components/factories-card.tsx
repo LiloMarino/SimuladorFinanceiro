@@ -12,7 +12,7 @@ import {
 } from "@/shared/components/ui/alert-dialog";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { displayIsoDate, displayMoney, displayNumber, displayResult } from "@/shared/lib/utils/display";
@@ -80,6 +80,19 @@ export function FactoriesCard({ panel }: FactoriesCardProps) {
     <Card>
       <CardHeader>
         <CardTitle>Fábricas</CardTitle>
+        <CardAction>
+          <DisabledHint reason={block}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={block !== null || open.isPending}
+              onClick={() => open.mutate()}
+            >
+              {open.isPending && <Spinner />}
+              Abrir uma fábrica
+            </Button>
+          </DisabledHint>
+        </CardAction>
       </CardHeader>
       <CardContent>
         <div className="grid gap-4">
@@ -125,19 +138,11 @@ export function FactoriesCard({ panel }: FactoriesCardProps) {
             </TableBody>
           </Table>
 
-          <div className="grid justify-items-start gap-2">
-            <p className="text-[13px] text-muted-foreground">
-              Uma fábrica nova custa {displayMoney(sector.factory_cost)} do caixa, fica pronta em 6 meses e faz{" "}
-              {displayNumber(sector.factory_capacity, 0)} unidades por mês. A folha é de{" "}
-              {displayMoney(sector.factory_wages)} por mês, produza ela ou não.
-            </p>
-            <DisabledHint reason={block}>
-              <Button variant="company" disabled={block !== null || open.isPending} onClick={() => open.mutate()}>
-                {open.isPending && <Spinner />}
-                Abrir uma fábrica
-              </Button>
-            </DisabledHint>
-          </div>
+          <p className="text-[13px] text-muted-foreground">
+            Uma fábrica nova custa {displayMoney(sector.factory_cost)} do caixa, fica pronta em 6 meses e faz{" "}
+            {displayNumber(sector.factory_capacity, 0)} unidades por mês. A folha é de{" "}
+            {displayMoney(sector.factory_wages)} por mês, produza ela ou não.
+          </p>
         </div>
       </CardContent>
 

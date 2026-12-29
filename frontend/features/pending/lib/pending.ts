@@ -41,8 +41,8 @@ const TARGETS: Record<PendingType, (item: Pending) => PendingTarget> = {
   BANK_ASSEMBLY_INVITE: (item) => ({ label: "Responder", to: `/banks/${item.key.split(":")[1]}?tab=assembly` }),
   BANK_ASSEMBLY_VOTE: (item) => ({ label: "Votar", to: `/banks/${item.key.split(":")[1]}?tab=assembly` }),
   // A chave das duas é "COMPANY_ASSEMBLY_…:<id da empresa>"
-  COMPANY_ASSEMBLY_INVITE: (item) => ({ label: "Responder", to: `/companies/${item.key.split(":")[1]}?tab=shares` }),
-  COMPANY_ASSEMBLY_VOTE: (item) => ({ label: "Votar", to: `/companies/${item.key.split(":")[1]}?tab=shares` }),
+  COMPANY_ASSEMBLY_INVITE: (item) => ({ label: "Responder", to: `/companies/${item.key.split(":")[1]}?tab=assembly` }),
+  COMPANY_ASSEMBLY_VOTE: (item) => ({ label: "Votar", to: `/companies/${item.key.split(":")[1]}?tab=assembly` }),
   // A chave da proposta é "SUPPLY_PROPOSAL:<id da empresa que recebe>:<id do contrato>"
   SUPPLY_PROPOSAL: (item) => ({ label: "Responder", to: `/companies/${item.key.split(":")[1]}?tab=contracts` }),
   // A chave do convite é "COMANAGER_INVITE:<id da gestora>"

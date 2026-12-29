@@ -19,3 +19,28 @@ describe("avisos da empresa", () => {
     expect(companyAlerts({ ...panel, months_of_cash: "6" })).toEqual([]);
   });
 });
+
+describe("venda perdida por falta de produto", () => {
+  const sold = { ...panel, last_month: { ...panel.last_month!, limit: "CAPACITY" as const } };
+
+  it("com o plano abaixo da fábrica, pede mais produção", () => {
+    // A fábrica pronta faz 1.200 e o plano pede 1.000
+    expect(companyAlerts(sold).map((alert) => alert.action)).toEqual(["plan"]);
+  });
+
+  it("com o plano no máximo, pede uma fábrica", () => {
+    const full = { ...sold, next_plan: { ...panel.plan, production: 1200 } };
+
+    expect(companyAlerts(full).map((alert) => alert.action)).toEqual(["factory"]);
+  });
+
+  it("com o plano no máximo e uma fábrica em obra, fica calado", () => {
+    const building = {
+      ...sold,
+      next_plan: { ...panel.plan, production: 1200 },
+      factories: [...panel.factories, { ...panel.factories[0]!, factory_id: 12, ready: false }],
+    };
+
+    expect(companyAlerts(building)).toEqual([]);
+  });
+});

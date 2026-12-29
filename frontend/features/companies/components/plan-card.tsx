@@ -84,7 +84,7 @@ export function PlanCard({ panel }: PlanCardProps) {
         <CardTitle>Plano do mês seguinte</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-5 lg:grid-cols-[1fr_minmax(16rem,20rem)]">
+        <div className="grid gap-5 2xl:grid-cols-[1fr_minmax(16rem,20rem)]">
           <div className="grid content-start gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
@@ -144,7 +144,11 @@ export function PlanCard({ panel }: PlanCardProps) {
                   step={5}
                   marks={PAYOUT_MARKS}
                 />
-                <FieldDescription>O que sai para você no fim do mês; o resto fica no caixa.</FieldDescription>
+                <FieldDescription>
+                  {panel.listed
+                    ? "O que vai aos acionistas no fim do mês, pela parte de cada um; o resto fica no caixa."
+                    : "O que sai para você no fim do mês; o resto fica no caixa."}
+                </FieldDescription>
               </Field>
             </div>
 

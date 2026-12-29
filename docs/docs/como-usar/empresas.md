@@ -8,7 +8,22 @@ Uma **empresa** compra material, produz, guarda em estoque e vende. O lucro é a
 
 As empresas existem na partida com a expansão **Empresas**, ligada pelo host no [lobby](./lobby.md). As contas, as tabelas e os números estão em [Empresas, por dentro](../como-funciona/empresas.md).
 
-O menu **Empresas** lista as empresas da sala, com o setor, o dono e a **fatia**: quanto do mercado do setor cada uma vendeu no último mês. A sua vem primeiro. Quem não é o dono abre a página e vê o resumo, sem as decisões.
+O menu **Empresas** lista as empresas da sala, com o setor, o dono e a **fatia**: quanto do mercado do setor cada uma vendeu no último mês. A sua vem primeiro.
+
+## A página da empresa
+
+No alto ficam o nome, a sigla, o setor, se o capital é aberto ou fechado e quatro números: o **lucro do último mês**, o **caixa**, a **fatia do mercado** e a [nota de risco](#captar-dívida-ou-sócios). Abaixo vêm as abas do dono:
+
+| Aba | O que tem |
+| --- | --- |
+| **Suas ações** | o que pede uma decisão agora, o plano do mês seguinte, as fábricas, o que você pode fazer como dono e o setor hoje |
+| **Resultado** | a conta do último mês, o balanço e os meses fechados |
+| **Contratos** | as propostas e os contratos de fornecimento (a exportadora não tem) |
+| **Captação** | a dívida ao lado dos sócios, as debêntures e o limite de dívida |
+| **Acionistas** | o preço da ação, quem tem quanto e os dividendos |
+| **Assembleia** | as votações que trocam o dono |
+
+Quem não é o dono vê a fatia, a nota, a data de fundação e se a ação está na bolsa, com as abas **Suas ações** (comprar e vender a ação e ver o setor), **Acionistas** e **Assembleia**. Com o capital fechado, o preço e a conta das ações ficam com o dono.
 
 ## Fundar uma empresa
 
@@ -34,7 +49,7 @@ Quem perde a empresa numa [quebra](#quebra) só funda outra depois de 6 meses.
 
 ## Operar
 
-A aba **Operação** tem as quatro decisões. Cada uma mostra a prévia do mês antes de salvar, e a mudança vale a partir do mês seguinte.
+A aba **Suas ações** tem as quatro decisões. Cada uma mostra a prévia do mês antes de salvar, e a mudança vale a partir do mês seguinte.
 
 - **Preço:** quanto cobrar por unidade. Mais barato que o preço médio do setor, a empresa vende mais; mais caro, vende menos. O preço pesa mais na exportadora e na indústria, e menos na construtora.
 - **Produção:** quantas unidades fazer por mês, até o que as fábricas prontas produzem e o que o caixa paga. Produzir mais do que vende enche o estoque, que já foi pago e só vira custo quando vender.
@@ -45,15 +60,15 @@ O dono escolhe também quanto do lucro do mês retirar para o caixa pessoal.
 
 ## Acompanhar
 
-A aba **Visão geral** mostra o lucro do mês, o caixa, o estoque, a fatia do mercado e o que está segurando a venda:
+A aba **Resultado** mostra o que segurou a venda no último mês:
 
 - **Procura:** o mercado levou menos do que havia no estoque. Baixar o preço ou subir a qualidade traz mais gente.
 - **Fábrica:** vendeu tudo o que as fábricas fizeram. Dá para subir o preço ou pensar em outra fábrica.
 - **Caixa:** faltou dinheiro para o material. O caixa precisa de folga.
 
-O lucro e o caixa andam diferente: o estoque parado já saiu do caixa e ainda não é custo, e o desgaste da fábrica é custo que não sai do caixa. A tela avisa quando o caixa paga menos de 3 meses no ritmo do último mês, e quando uma fábrica fica parada.
+O lucro e o caixa andam diferente: o estoque parado já saiu do caixa e ainda não é custo, e o desgaste da fábrica é custo que não sai do caixa. A mesma aba traz a conta do mês linha a linha, da receita ao lucro, o balanço de hoje e o histórico.
 
-A aba **Resultado** traz a conta do mês linha a linha, da receita ao lucro, e o histórico.
+Em **Suas ações**, o cartão **Para decidir agora** avisa quando o caixa paga menos de 3 meses no ritmo do último mês, quando uma fábrica vai ficar parada e quando a fábrica segurou a venda, com o botão que resolve. As propostas de contrato e as votações que esperam você aparecem no mesmo cartão.
 
 ## Contratos de fornecimento
 
@@ -73,7 +88,7 @@ Sem contrato, o varejo e a construtora compram do **fornecedor do computador**, 
 Para crescer além do caixa, há três caminhos:
 
 - **Aportar:** pôr mais dinheiro do seu bolso, a qualquer hora.
-- **Dívida:** emitir uma debênture, que rende o CDI mais um adicional. O juro diminui o lucro todo mês e se soma à dívida, e a empresa paga tudo de uma vez no vencimento, de 2 a 5 anos depois. O adicional sai da nota da empresa, que vem do balanço: quanto mais o lucro cobre os juros, menor ele é. A dívida vai até 2 vezes o patrimônio, e empresa com a nota CCC não emite. A aba **Dívida** mostra a nota, quanto ainda dá para dever, a prévia do juro antes de emitir e o próximo vencimento, com o valor a pagar e quanto falta no caixa.
+- **Dívida:** emitir uma debênture, que rende o CDI mais um adicional. O juro diminui o lucro todo mês e se soma à dívida, e a empresa paga tudo de uma vez no vencimento, de 2 a 5 anos depois. O adicional sai da nota da empresa, que vem do balanço: quanto mais o lucro cobre os juros, menor ele é. A dívida vai até 2 vezes o patrimônio, e empresa com a nota CCC não emite. A aba **Captação** mostra a nota, quanto ainda dá para dever, a prévia do juro antes de emitir e o próximo vencimento, com o valor a pagar e quanto falta no caixa.
 - **Sócios:** abrir o capital na bolsa e vender ações novas. O dinheiro não vence, mas os sócios ficam com parte do lucro e do voto, e numa assembleia os votos podem trocar quem comanda.
 
 A dívida cobra juro e precisa ser paga mesmo no ano ruim. Os sócios não cobram juro, mas levam parte de todo lucro que vier.

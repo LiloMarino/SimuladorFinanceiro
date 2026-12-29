@@ -35,10 +35,9 @@ type CaptureChoiceCardProps = {
   /** O adicional sobre o CDI que a nota de hoje paga; nulo enquanto a dívida carrega */
   spread: string | null;
   listed: boolean;
-  /** Abre a emissão de debêntures, ou leva à aba Dívida */
+  /** Abre a emissão de debêntures */
   onDebt: () => void;
-  debtLabel: string;
-  /** Leva à aba Ações, ou abre a emissão de ações */
+  /** Abre a abertura de capital ou a emissão de ações */
   onShares: () => void;
   sharesLabel: string;
   /** Por que cada botão está apagado; nulo quando ele clica */
@@ -51,7 +50,6 @@ export function CaptureChoiceCard({
   spread,
   listed,
   onDebt,
-  debtLabel,
   onShares,
   sharesLabel,
   debtBlock,
@@ -78,7 +76,7 @@ export function CaptureChoiceCard({
             action={
               <DisabledHint reason={debtBlock}>
                 <Button variant="company" size="sm" disabled={debtBlock !== null} onClick={onDebt}>
-                  {debtLabel}
+                  Emitir debêntures
                 </Button>
               </DisabledHint>
             }

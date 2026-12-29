@@ -7118,10 +7118,116 @@ def company_panel(nickname: str) -> dict:
     )
 
 
+def company_shares(company: dict, *, player_id: int) -> dict:
+    """As ações de uma empresa da sala: capital fechado, todas com o dono."""
+    holder_id = player_id if company["is_mine"] else player_id + 1
+    mine = "1000" if company["is_mine"] else "0"
+    return {
+        "id": company["company_id"],
+        "ticker": company["ticker"],
+        "name": company["name"],
+        "owner_player_id": holder_id,
+        "owner": company["owner_nickname"],
+        "frozen_until": None,
+        "quotas": "1000",
+        "nav": "104.67",
+        "price": None,
+        "reference_price": None,
+        "contribution_price": "104.67",
+        "contribution_step": "0.00",
+        "roe": None,
+        "roe_months": 6,
+        "selic": "0.0625",
+        "premium": "0",
+        "rules": {
+            "offer_sessions": 5,
+            "preference_sessions": 5,
+            "leftover_sessions": 5,
+            "assembly_sessions": 5,
+            "invite_sessions": 5,
+            "premium_factor": "2",
+            "premium_limit": "0.5",
+            "premium_min_months": 6,
+        },
+        "holders": [
+            {
+                "kind": "player",
+                "player_id": holder_id,
+                "nickname": company["owner_nickname"],
+                "color": None,
+                "quotas": "1000",
+                "share": "1",
+            }
+        ],
+        "my_quotas": mine,
+        "listed_on": None,
+        "offer_quotas": None,
+        "offer_sold": None,
+        "offer_price": None,
+        "offer_raised": None,
+        "offer_session": None,
+        "offer_ends_on": None,
+        "offer_closed_on": None,
+        "offer_buyers": None,
+        "issuance": None,
+        "buyback": None,
+        "buyback_room": "0.00",
+        "investor_money": {
+            "total": "500000.00",
+            "free": "500000.00",
+            "offer_quotas_covered": None,
+            "groups": [],
+            "bank_shares": False,
+            "company_shares": False,
+        },
+        "assembly": {
+            "options": [],
+            "convene_quotas": "100",
+            "my_quotas": mine,
+            "blocked_founding_until": None,
+            "current": [],
+            "history": [],
+        },
+    }
+
+
+def company_contracts() -> dict:
+    """Os contratos do painel: uma proposta da indústria esperando resposta."""
+    supplier = {"company_id": 4, "name": "Aço Serra", "owner_nickname": "Bruno"}
+    return {
+        "contracts": [
+            {
+                "contract_id": 22,
+                "supplier": supplier,
+                "buyer": {
+                    "company_id": COMPANY_ID,
+                    "name": "Lojas Ipê",
+                    "owner_nickname": "",
+                },
+                "price": "39.00",
+                "units_per_month": 300,
+                "market_price": "40.00",
+                "starts_on": None,
+                "ends_on": None,
+                "closed_on": None,
+                "months_left": 6,
+                "status": "PROPOSED",
+                "proposed_by_me": False,
+                "break_fine": "0.00",
+            }
+        ],
+        "partners": [supplier],
+        "market_price": "40.00",
+        "computer_price": "43.20",
+        "min_price": "28.00",
+        "max_price": "52.00",
+    }
+
+
 def forge_companies(page: Page, *, owner: bool = True) -> None:
     """
-    Dado forjado: a sala, o painel, os meses, a prévia do plano e a sigla vêm de respostas
-    montadas no formato do DTO, porque as rotas das empresas ainda respondem 501.
+    Dado forjado: a sala, o painel, os meses, a prévia do plano, as ações, os contratos e a
+    sigla vêm de respostas montadas no formato do DTO, para toda rodada mostrar o mesmo mês.
     """
     nickname = demo_settings()["host"]["nickname"]
     companies = [
@@ -7148,7 +7254,18 @@ def forge_companies(page: Page, *, owner: bool = True) -> None:
     def answer(body: Any) -> Callable[[Route], None]:
         return lambda route: route.fulfill(json=body)
 
+    player_id = api_json(page, "/api/session/me")["player_id"]
+
     page.route(re.compile(r"/api/companies$"), answer(room))
+    for company in companies:
+        page.route(
+            re.compile(rf"/api/companies/{company['company_id']}/shares$"),
+            answer(company_shares(company, player_id=player_id)),
+        )
+    page.route(
+        re.compile(rf"/api/companies/{COMPANY_ID}/contracts$"),
+        answer(company_contracts()),
+    )
     page.route(
         re.compile(rf"/api/companies/{COMPANY_ID}$"), answer(company_panel(nickname))
     )
@@ -7298,16 +7415,9 @@ def company_found(page: Page) -> None:
     page.get_by_text("LIPE3 está livre").wait_for()
 
 
-def company_overview(page: Page) -> None:
-    """A visão geral da empresa do host: o último mês, o balanço, o setor e o aviso do caixa curto."""
-    company_page(page, f"/companies/{COMPANY_ID}?tab=overview", "O que segurou a venda")
-
-
-def company_operation(page: Page) -> None:
-    """A operação, com a mudança marcada, o plano editado e a prévia do servidor."""
-    company_page(
-        page, f"/companies/{COMPANY_ID}?tab=operation", "Plano do mês seguinte"
-    )
+def company_actions(page: Page) -> None:
+    """Suas ações do dono: o que decidir, a mudança marcada, o plano editado com a prévia e as fábricas."""
+    company_page(page, f"/companies/{COMPANY_ID}?tab=actions", "Plano do mês seguinte")
     page.get_by_label("Preço por unidade").fill("94,00")
     page.get_by_text("Com este plano, no mês de hoje").wait_for()
     page.wait_for_load_state("networkidle")
@@ -7598,8 +7708,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "lobby/expansao-empresas": lobby_company_expansion,
     "empresas/lista": companies_list,
     "empresas/fundar": company_found,
-    "empresas/visao-geral": company_overview,
-    "empresas/operacao": company_operation,
+    "empresas/suas-acoes": company_actions,
     "empresas/resultado": company_result,
     "empresas/visitante": company_visitor,
 }

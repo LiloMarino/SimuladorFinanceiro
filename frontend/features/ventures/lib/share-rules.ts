@@ -40,6 +40,23 @@ export function holdingText(
   return `Você tem ${displayQuantity(shares.my_quotas)} ações (${displayPercent(total > 0 ? mine / total : 0, 1)})`;
 }
 
+/** A operação de capital que já corre e segura outra; undefined sem nenhuma. */
+export function capitalBusy(shares: VentureShares): string | undefined {
+  if (shares.listed_on !== null && shares.offer_closed_on === null) return "A oferta pública está aberta";
+  if (shares.issuance !== null && shares.issuance.closed_on === null) return "Já há uma emissão aberta";
+  if (shares.buyback?.state === "open") return "Há uma recompra em aberto";
+  return undefined;
+}
+
+/** O motivo de o dono não vender ações novas hoje, na abertura de capital ou na emissão; undefined quando pode. */
+export function newSharesBlock(
+  shares: VentureShares,
+  words: Pick<ShareWords, "theEntity" | "alone">,
+): string | undefined {
+  if (shares.frozen_until) return `Você governa o país. ${frozenNotice(shares.frozen_until, words).detail}`;
+  return capitalBusy(shares) ?? (shares.assembly.current.length > 0 ? "Há uma assembleia em votação" : undefined);
+}
+
 /** O motivo escrito de quem não pode convocar a troca de dono; nulo quando pode. */
 export function conveneBlockReason(
   option: VentureShares["assembly"]["options"][number] | undefined,

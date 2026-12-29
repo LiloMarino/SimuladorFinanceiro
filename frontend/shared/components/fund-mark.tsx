@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { playerInitials } from "@/shared/lib/player-initials";
 import { cn } from "@/shared/lib/utils";
 
@@ -5,8 +6,10 @@ type FundMarkProps = {
   name: string;
   /** `inverse`: sigla na cor da conta sobre fundo claro, para a faixa da cor da conta. */
   tone?: "solid" | "inverse";
-  /** A cor da conta: a da gestora, a do governo (Fundo Soberano) ou a do banco */
-  palette?: "fund" | "government" | "bank";
+  /** A cor da conta: a da gestora, a do governo (Fundo Soberano), a do banco ou a da empresa */
+  palette?: "fund" | "government" | "bank" | "company";
+  /** Um ícone no lugar das letras do nome */
+  icon?: LucideIcon;
   size?: "default" | "md" | "lg";
   className?: string;
 };
@@ -21,10 +24,21 @@ const MARK_COLORS = {
     solid: "bg-expansion-bank text-expansion-bank-foreground",
     inverse: "bg-expansion-bank-foreground text-expansion-bank",
   },
+  company: {
+    solid: "bg-expansion-company text-expansion-company-foreground",
+    inverse: "bg-expansion-company-foreground text-expansion-company",
+  },
 } as const;
 
-/** Selo da gestora ou do banco: as duas letras do nome sobre a cor dele. */
-export function FundMark({ name, tone = "solid", palette = "fund", size = "default", className }: FundMarkProps) {
+/** Selo da gestora, do banco ou da empresa: as duas letras do nome, ou um ícone, sobre a cor dele. */
+export function FundMark({
+  name,
+  tone = "solid",
+  palette = "fund",
+  icon: Icon,
+  size = "default",
+  className,
+}: FundMarkProps) {
   return (
     <span
       aria-hidden
@@ -37,7 +51,7 @@ export function FundMark({ name, tone = "solid", palette = "fund", size = "defau
         className,
       )}
     >
-      {playerInitials(name)}
+      {Icon ? <Icon className={size === "lg" ? "size-5" : "size-3.5"} /> : playerInitials(name)}
     </span>
   );
 }

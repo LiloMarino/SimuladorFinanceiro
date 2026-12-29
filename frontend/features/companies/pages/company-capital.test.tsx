@@ -34,30 +34,35 @@ const render = (data: CompanyPanel, tab: string, seed: Seed = {}) => {
 const buttonTag = (html: string, label: string) =>
   html.slice(0, html.indexOf(label)).split("<button").at(-1)?.split(">")[0] ?? "";
 
-describe("aba Ações do dono", () => {
-  it("antes da bolsa, abre o capital e mostra a dívida ao lado dos sócios", () => {
-    const html = render(panel, "shares");
+describe("o capital na empresa do dono", () => {
+  it("antes da bolsa, abre o capital em Como dono e mostra a dívida ao lado dos sócios na Captação", () => {
+    const actions = render(panel, "actions");
 
-    expect(html).toContain("Dívida ou sócios");
-    expect(html).toContain("Paga CDI + 2,50% ao ano, pela nota de hoje.");
-    expect(html).toContain("Começa abrindo o capital");
-    expect(buttonTag(html, "Abrir o capital</button>")).not.toContain("disabled=");
-    expect(html).toContain("Você tem 1.000 ações (100,0%)");
+    expect(buttonTag(actions, "Abrir o capital</button>")).not.toContain("disabled=");
+    expect(buttonTag(actions, "Emitir ações</button>")).toContain("disabled");
+    expect(actions).toContain("Você tem 1.000 ações (100,0%)");
+
+    const capture = render(panel, "capture");
+    expect(capture).toContain("Dívida ou sócios");
+    expect(capture).toContain("Paga CDI + 2,50% ao ano, pela nota de hoje.");
+    expect(capture).toContain("Começa abrindo o capital");
+    expect(buttonTag(capture, "Abrir o capital</button>")).not.toContain("disabled=");
   });
 
   it("com a oferta aberta, a escolha dos sócios espera a oferta fechar", () => {
-    const html = render(panel, "shares", {
+    const seed = {
       shares: { ...shares, listed_on: "2015-04-01", offer_quotas: "500", offer_sold: "100", offer_price: "108.23" },
-    });
+    };
 
-    expect(html).toContain("Encerrar a oferta");
-    expect(buttonTag(html, "Emitir ações</button>")).toContain("disabled");
+    expect(render(panel, "actions", seed)).toContain("Encerrar a oferta");
+    expect(buttonTag(render(panel, "actions", seed), "Emitir ações</button>")).toContain("disabled");
+    expect(buttonTag(render(panel, "capture", seed), "Emitir ações</button>")).toContain("disabled");
   });
 });
 
-describe("aba Dívida do dono", () => {
+describe("aba Captação do dono", () => {
   it("mostra a nota, quanto deve, o limite e as emissões", () => {
-    const html = render(panel, "debt");
+    const html = render(panel, "capture");
 
     expect(html).toContain("BBB");
     expect(html).toContain("R$\u00a050.000,00");
@@ -68,7 +73,7 @@ describe("aba Dívida do dono", () => {
   });
 
   it("no limite, a emissão fica travada com o motivo", () => {
-    const html = render(panel, "debt", {
+    const html = render(panel, "capture", {
       debt: { ...debt, debt: "200000.00", available: "0.00", issue_block: "A empresa já deve o máximo." },
     });
 
@@ -77,7 +82,7 @@ describe("aba Dívida do dono", () => {
   });
 
   it("sem emissão, diz que a empresa ainda não emitiu", () => {
-    const html = render(panel, "debt", { debt: { ...debt, debt: "0.00", issuances: [] } });
+    const html = render(panel, "capture", { debt: { ...debt, debt: "0.00", issuances: [] } });
 
     expect(html).toContain("A empresa ainda não emitiu debêntures.");
   });

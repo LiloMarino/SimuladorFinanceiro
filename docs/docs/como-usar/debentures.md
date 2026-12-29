@@ -84,7 +84,7 @@ O calote de uma empresa real da bolsa é ficção da partida. Na vida real, o ca
 
 ## A dívida da sua empresa
 
-Com a expansão Empresas, a sua empresa também emite, na aba **Dívida** dela. Você escolhe o volume e o prazo, de 24 a 60 meses, e a prévia mostra a nota depois da emissão, a taxa e o juro do primeiro mês. A dívida vai até 2 vezes o patrimônio da empresa, e você e a gestora que você administra não compram. Como se escolhe entre dívida e sócios está em [Empresas](empresas.md#captar-dívida-ou-sócios).
+Com a expansão Empresas, a sua empresa também emite, na aba **Captação** dela. Você escolhe o volume e o prazo, de 24 a 60 meses, e a prévia mostra a nota depois da emissão, a taxa e o juro do primeiro mês. A dívida vai até 2 vezes o patrimônio da empresa, e você e a gestora que você administra não compram. Como se escolhe entre dívida e sócios está em [Empresas](empresas.md#captar-dívida-ou-sócios).
 
 A empresa não paga juro todo mês: o juro se soma à dívida, e ela paga tudo no vencimento. Quem compra pode revender o título antes, e a empresa segue devendo o mesmo.
 

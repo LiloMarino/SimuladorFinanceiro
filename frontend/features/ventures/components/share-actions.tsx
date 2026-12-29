@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ActionGroup } from "@/shared/components/action-card";
 import { ActionRow } from "@/shared/components/action-row";
 import { displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
-import { frozenNotice, holdingText, type VentureShares } from "../lib/share-rules";
+import { capitalBusy, frozenNotice, holdingText, newSharesBlock, type VentureShares } from "../lib/share-rules";
 import { capitalize, type ShareWords } from "../lib/words";
 
 export type ShareDialog = "offer" | "issuance" | "buyback";
@@ -80,16 +80,8 @@ export function CapitalRows({
     ? `Você governa o país. ${frozenNotice(shares.frozen_until, words).detail}`
     : undefined;
   const offering = offerOpen(shares);
-  const issuing = shares.issuance !== null && shares.issuance.closed_on === null;
-  const buying = shares.buyback?.state === "open";
-  const voting = shares.assembly.current.length > 0;
-  const busy = offering
-    ? "A oferta pública está aberta"
-    : issuing
-      ? "Já há uma emissão aberta"
-      : buying
-        ? "Há uma recompra em aberto"
-        : undefined;
+  const busy = capitalBusy(shares);
+  const newShares = newSharesBlock(shares, words);
   const buybackText = `${capitalize(words.theEntity)} compra as próprias ações com o caixa d${words.pronoun}.`;
 
   if (shares.listed_on === null) {
@@ -102,7 +94,7 @@ export function CapitalRows({
           description={`Ações novas à venda por ${shares.rules.offer_sessions} pregões, ao patrimônio por ação de hoje. O dinheiro entra no caixa e no patrimônio no mesmo dia${offerEffect}.`}
           actionLabel="Abrir o capital"
           onAction={() => onOpen("offer")}
-          blockedReason={frozen}
+          blockedReason={newShares}
           primary
         />
         {lockedPreview && (
@@ -151,7 +143,7 @@ export function CapitalRows({
         description={`Levanta capital: quem tem ação compra primeiro, ao patrimônio por ação de hoje, e a sobra abre a todos.${issuanceNote ? ` ${issuanceNote}` : ""}`}
         actionLabel="Emitir ações"
         onAction={() => onOpen("issuance")}
-        blockedReason={frozen ?? busy ?? (voting ? "Há uma assembleia em votação" : undefined)}
+        blockedReason={newShares}
       />
       <ActionRow
         tone={words.tone}
