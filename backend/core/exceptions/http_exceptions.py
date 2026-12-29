@@ -66,6 +66,16 @@ class LockedError(HTTPException):
         super().__init__(status_code=423, detail=detail)
 
 
+class ContentTooLargeError(HTTPException):
+    """413 Content Too Large"""
+
+    def __init__(
+        self,
+        detail: str = "O envio passa do tamanho que o servidor aceita.",
+    ):
+        super().__init__(status_code=413, detail=detail)
+
+
 class UnprocessableEntityError(HTTPException):
     """422 Unprocessable Entity"""
 

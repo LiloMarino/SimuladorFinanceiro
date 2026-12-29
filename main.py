@@ -63,6 +63,7 @@ import socketio  # pyright: ignore[reportMissingTypeStubs]
 import uvicorn
 from fastapi import FastAPI
 
+from backend.core.body_limit import BodyLimitMiddleware
 from backend.core.database import get_engine
 from backend.core.embedded_postgres import EmbeddedPostgresError, resolve_database_url
 from backend.core.known_hosts import KnownHostMiddleware
@@ -164,6 +165,7 @@ def create_api() -> FastAPI:
     add_tag_groups(app)
 
     register_routes(app)
+    app.add_middleware(BodyLimitMiddleware)
 
     # O painel de desempenho só mede com o debug ligado; fora dele nem há middleware.
     # Por último, para ficar por fora de tudo.
