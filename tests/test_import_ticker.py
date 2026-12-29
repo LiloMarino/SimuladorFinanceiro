@@ -163,3 +163,21 @@ def test_a_bug_in_reading_the_profile_surfaces(
     with pytest.raises(ValueError, match="campo inesperado"):
         importer_service.fetch_profile("PETR4")
     assert saved == []
+
+
+def test_a_session_with_only_the_close_waits_for_the_next_import() -> None:
+    nan = float("nan")
+    frame = pd.DataFrame(
+        {
+            "Open": [163.3, nan, 0.0],
+            "High": [165.0, nan, 0.0],
+            "Low": [163.0, nan, 0.0],
+            "Close": [164.7, nan, 164.6],
+            "Volume": [100.0, nan, 0.0],
+        },
+        index=pd.to_datetime(["2026-12-23", "2026-12-24", "2026-12-28"]),
+    )
+
+    complete = importer_service.complete_sessions(frame)
+
+    assert list(complete.index) == [pd.Timestamp("2026-12-23")]

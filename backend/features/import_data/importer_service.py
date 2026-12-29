@@ -123,11 +123,12 @@ def from_yfinance(
 
 def complete_sessions(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Só os pregões com os quatro preços. O pregão em andamento chega sem fechamento, e o
-    futuro gerado parte do último fechamento gravado: ele entra completo na próxima
-    importação.
+    Só os pregões com os quatro preços. O pregão em andamento chega sem fechamento, ou só
+    com ele e a máxima zerada, e o futuro gerado parte do último fechamento gravado: ele
+    entra completo na próxima importação.
     """
-    return df.dropna(subset=PRICE_COLUMNS)
+    df = df.dropna(subset=PRICE_COLUMNS)
+    return pd.DataFrame(df[df["High"] > 0])
 
 
 CSV_COLUMNS = {
