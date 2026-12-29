@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | Médio | Bom | ⏳ |
@@ -49,7 +48,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (66 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (67 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,6 +112,7 @@
 | [**F525**](#f525) | Manutenção | yfinance atualizado, sem a trava do curl-cffi | — | — | — | — | 🚫 |
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | — | — | ✅ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | — | — | ✅ |
+| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | — | — | ✅ |
 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | M33 · 5.5 | — | — | — | ✅ |
 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | M33 · 5.5 | — | — | — | ✅ |
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 34/43 concluídos
+> **Progresso:** 35/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -166,7 +166,7 @@
 | 26 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | — | ✅ Concluído |
 | 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ✅ Concluído |
 | 28 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ✅ Concluído |
-| 29 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | ⏳ Pendente |
+| 29 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | ✅ Concluído |
 | 30 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | ⏳ Pendente |
 | 31 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | — | ✅ Concluído |
 | 32 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | — | ✅ Concluído |
@@ -215,7 +215,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 30º | 0 | Médio | Médio | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 · 37º | 0 | Médio | Bom | ⏳ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
@@ -240,7 +239,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 | — | Médio | Baixo | Alto | Bom |
 | **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
@@ -288,17 +286,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f528"></a>
-**F528 — Ações do governo na estatal importada acompanham o desdobramento.** Serve N34. A quantidade de ações da estatal marcada na base é a atual, e a partida usa esse número em qualquer data. O preço e o provento de cada dia estão na escala daquele dia. Antes de um desdobramento, a conta multiplica o provento antigo pela quantidade de hoje, e a receita do Tesouro sai maior que a real. O valor da fatia do governo e o da privatização têm a mesma falta. Na tela, o provento de 12 meses por ação soma valores de antes e de depois do desdobramento sem ajuste, enquanto a carteira ajusta.
-
-**Conserto (decidido):** a quantidade de ações passa a ser a do dia, para a tela e para o dinheiro.
-- Uma função em `state_companies/book.py` dá as ações da empresa numa data: a quantidade da base dividida pela razão de cada desdobramento com data ex depois dela. A empresa fundada na partida não desdobra e segue com o número fixo. O desdobramento de um futuro gerado, se existir, multiplica em vez de dividir.
-- `government_shares` recebe a data. Usam a do dia ex: `_imported_dividend`. Usam a do dia da partida: `expected_imported_dividend`, a oferta de privatização, o painel e a página da estatal.
-- `expected_imported_dividend` leva os proventos dos 12 meses anteriores à unidade do dia antes de tirar a média.
-- `imported_dividend_per_share_12m` usa a regra de `trailing_per_share` (`variable_income/dividends.py`), com o fator da ordem do governo em cada data ex.
-
-**Como conferir:** uma estatal de teste com um desdobramento de 1 para 2 no meio do período. O valor da fatia do governo não salta no dia do desdobramento, a receita de antes dele usa metade das ações, e o provento por ação da página é igual ao da carteira. As partidas com estatal que desdobrou mudam de receita: medir a diferença no orçamento antes de fechar.
 
 <a id="f529"></a>
 **F529 — Pesquisa eleitoral com um número só.** Serve N34; condicionado por D19. O painel da eleição sorteia o erro do país por grupo de eleitor (`publish`, em `government/poll_panel.py`), e o mapa sorteia outro para cada estado (`place_vote`), com a região como a média dos estados. A linha do tempo do mapa tira o líder nacional da soma das regiões. Numa disputa apertada, o painel pode dar um líder e o mapa, outro, na mesma pesquisa. O efeito vem da leitura do código e não foi visto em partida.
@@ -456,6 +443,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F524** | Manutenção | Manutenções pequenas da varredura do backend | — | — | M33 · 5.5 |
 | **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 |
 | **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 |
+| **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 |
 | **F530** | Correção | Botões e telas que respondem com a partida rápida | N15 | — | M33 · 5.5 |
 | **F531** | Correção | Consertos pequenos da varredura do frontend | — | — | M33 · 5.5 |
 | **F532** | Performance | Barra lateral sem a carteira inteira | — | — | M33 · 5.5 |
@@ -918,6 +906,20 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 **Conserto:** as duas funções passam a tratar `TRANSFER_IN`, `TRANSFER_OUT`, `MERGE_IN` e `MERGE_OUT` com a regra do IR: a entrada traz a quantidade e o custo, a saída leva os dois, e nenhuma realiza ganho. O caso padrão dá lugar a um `assert_never`, para o tipo de evento novo ser acusado pelo pyright.
 
 **Como conferir:** um teste compra com margem, transfere parte para a gestora e vende o resto; o ganho da conquista fica igual ao do IR.
+
+<a id="f528"></a>
+**F528 — Ações do governo na estatal importada acompanham o desdobramento.** Serve N34. A quantidade de ações da estatal marcada na base é a atual, e a partida usa esse número em qualquer data. O preço e o provento de cada dia estão na escala daquele dia. Antes de um desdobramento, a conta multiplica o provento antigo pela quantidade de hoje, e a receita do Tesouro sai maior que a real. O valor da fatia do governo e o da privatização têm a mesma falta. Na tela, o provento de 12 meses por ação soma valores de antes e de depois do desdobramento sem ajuste, enquanto a carteira ajusta.
+
+**Conserto (decidido):** a quantidade de ações passa a ser a do dia, para a tela e para o dinheiro.
+- Uma função em `state_companies/book.py` dá as ações da empresa numa data: a quantidade da base dividida pela razão de cada desdobramento com data ex depois dela. A empresa fundada na partida não desdobra e segue com o número fixo. O desdobramento de um futuro gerado, se existir, multiplica em vez de dividir.
+- `government_shares` recebe a data. Usam a do dia ex: `_imported_dividend`. Usam a do dia da partida: `expected_imported_dividend`, a oferta de privatização, o painel e a página da estatal.
+- `expected_imported_dividend` leva os proventos dos 12 meses anteriores à unidade do dia antes de tirar a média.
+- O provento de 12 meses por ação na página é o que o jogador recebe, igual ao da carteira: leva a bolsa, o setor e a ordem do governo. A receita do Tesouro segue só com o fator da ordem.
+- A reserva da oferta de privatização é convertida pelo desdobramento que cai entre o pedido e o fechamento, com a fração arredondada para baixo.
+
+**Como conferir:** uma estatal de teste com um desdobramento de 1 para 2 no meio do período. O valor da fatia do governo não salta no dia do desdobramento, a receita de antes dele usa metade das ações, e o provento por ação da página é igual ao da carteira. As partidas com estatal que desdobrou mudam de receita: medir a diferença no orçamento antes de fechar.
+
+**Medido (28/12/2026), com o governo dono de 50% do Banco do Brasil, que desdobrou 1 para 2 em 16/04/2024:** o dividendo ao Tesouro passa de R$ 10,8 bi para R$ 5,4 bi em 2023, de R$ 6,8 bi para R$ 6,2 bi em 2024, e fica igual em 2025. Com 51% da Petrobras, que não desdobrou, tudo fica igual.
 
 <a id="f530"></a>
 **F530 — Botões e telas que respondem com a partida rápida.** Com a partida a 10×, ou com a rede de um convidado mais lenta que um pregão, o botão da ordem ficava em "Conferindo a ordem…" e algumas telas nunca terminavam de carregar. A causa comum é uma espera que recomeça a cada pregão.
