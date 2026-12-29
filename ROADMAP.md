@@ -31,7 +31,6 @@
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F548](#f548) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F512](#f512), [F548](#f548), [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553) | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396) | — | — | — |
-| [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
@@ -45,7 +44,7 @@
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (33 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -80,6 +79,7 @@
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F511](#f511), [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | — | — | — | ✅ |
+| [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 | — | — | — | ✅ |
 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | — | — | ✅ |
 
 </details>
@@ -96,7 +96,7 @@
 >
 > **Serve:** N8, N4, N10, N43, N34
 >
-> **Progresso:** 1/6 concluídos
+> **Progresso:** 2/6 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -104,7 +104,7 @@
 | 2 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | 🔍 Em avaliação |
 | 3 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 🔍 Em avaliação |
 | 4 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | ⏳ Pendente |
-| 5 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | ⏳ Pendente |
+| 5 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | ✅ Concluído |
 | 6 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | — | ✅ Concluído |
 
 ### 5.7 — Setores novos e crédito entre jogadores (M35)
@@ -144,7 +144,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 · 4º | 0 | Alto | Médio | ⏳ |
-| [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 · 1º | 1 | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 · 2º | 0 | Alto | Médio | ⏳ |
 | [**F551**](#f551) | Feature | Setor novo: tecnologia | M35 · 5.7 · 4º | 0 | — | — | 🔍 |
@@ -158,12 +157,8 @@
 
 | ID | Tipo | Resumo | Serve | D# | Marco | Depende de | Esforço | Risco | Valor | Custo-benefício |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F511** | Feature | Mapa da empresa que cresce com ela | N23, N15 | D31 | M35 · 5.7 | — | Alto | Baixo | Médio | Médio |
-
-<a id="f176"></a>
-**F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
 
 <a id="f284"></a>
 **F284 — Ministério para o partido da base.** Serve N34.
@@ -303,7 +298,11 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 |
 | **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 |
+
+<a id="f176"></a>
+**F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
 
 <a id="f548"></a>
 **F548 — Impostos do presidente que chegam à empresa e ao banco do jogador.** Serve N34 e N41.
