@@ -4,6 +4,101 @@ Mudanças de cada versão do Simulador Financeiro, da mais nova para a mais anti
 O número segue o [SemVer](https://semver.org/lang/pt-BR/): a versão maior avisa quando algo
 deixa de funcionar para quem atualiza, a menor traz novidade e a de correção conserta bug.
 
+## 5.5.0 Expansão Empresas (29/12/2026)
+
+A expansão Empresas, ligada pelo host no lobby, deixa cada jogador fundar uma empresa em um de quatro setores: varejo, construtora, exportadora e indústria. O dono decide o preço, a produção, a qualidade e as fábricas, vê a prévia do mês antes de salvar e acompanha a conta do mês, da receita ao lucro. A indústria fecha contratos de fornecimento com o varejo e a construtora de outros jogadores. Para crescer, a empresa emite debênture ou abre o capital na bolsa, e os sócios votam em assembleia quem comanda. Sem caixa para as contas ou para a dívida, ela quebra, e o que a liquidação render vai para os credores. O host pode chamar bots empresários, cada um com um estilo. A renda fixa ganha as debêntures das empresas da bolsa: pagam mais que um CDB, têm nota de risco e preço do dia, e podem dar calote, porque não têm FGC. CDB, LCI, LCA e debêntures ficam numa lista só. A gestora, o banco e a empresa ficam juntos em Meus negócios, na barra lateral, e dá para deixar os três prontos no lobby para nascerem no 1º dia, com o capital de cada um. Ofertas públicas reúne as vendas de cotas e de ações dos três. A versão corrige também dezenas de falhas em ordens, prévias e telas com a partida rápida.
+
+Suas partidas salvas e o `config.toml` continuam valendo.
+
+
+### Novidades
+
+- Adicionadas a nota de risco, as taxas e o preço do dia da debênture
+- Adicionada a conta do mês da empresa, com produção, mercado e estoque
+- Adicionadas as telas das debêntures e a nota de risco na página da ação
+- Adicionadas as telas da empresa e a expansão Empresas no lobby
+- Calibrada a conta da empresa na economia do jogo, com prejuízo nas recessões de cada setor
+- Adicionada a empresa de jogador, com fundação, fábricas, plano do mês e quebra
+- Adicionadas as debêntures das empresas da bolsa, com nota de crédito, emissão mensal, compra e venda
+- Adicionados o calote das debêntures, com a escolha do credor, e a compra pelos bots
+- Adicionados os contratos de fornecimento entre empresas, com proposta, entrega do mês e multas
+- Adicionados o ranking dos setores e as conquistas de empresa
+- Adicionada a aba Contratos da empresa
+- Adicionadas as ações da empresa na bolsa, com assembleia e recompra
+- Adicionadas as abas Ações e Dívida e a quebra na tela da empresa
+- Adicionada a dívida das empresas em debêntures, com o pagamento aos credores na quebra
+- Adicionado o bot empresário, com três estilos, e explicadas as empresas na documentação
+- Adicionada a compra das debêntures das empresas pelos investidores de fora da sala
+- Adicionados o aviso do vencimento da dívida, a reserva da recompra e a conquista Bom pagador
+- Adicionados os bots que fundam empresas
+- Adicionados os comandos de nota de risco e de calote no console do modo debug
+- Unificada a nota de risco no mesmo selo em todas as telas
+- Reorganizada a página da empresa nas mesmas abas do banco
+- Reunidos CDB, LCI, LCA e debêntures numa lista só na renda fixa
+- Reunidas as ofertas públicas de gestora, banco e empresa numa página só
+- Reunidos a gestora, o banco e a empresa na preparação do lobby, com taxas e capital
+- Reunidos os negócios do jogador na barra lateral, com Fundar negócio e Negócios da sala
+- Mostrado o patrimônio na página da empresa de outro jogador
+- Levado a Ofertas públicas o aviso de venda de ações de banco e de empresa
+- Adicionado o capital inicial da gestora na preparação do lobby
+- Trocado o campo do capital dos negócios por um controle deslizante na preparação do lobby
+
+### Correções
+
+- Corrigida a página da empresa que quebrou, com o acerto dos credores e os meses fechados para o dono
+- Corrigido o texto do credor da empresa quebrada, com o IR separado do que a liquidação pagou
+- Corrigido o fim da partida, que grava as conquistas de todos os jogadores ou nenhuma
+- Corrigida a ordem incompleta de uma estratégia, que é recusada em vez de encerrar a partida
+- Corrigido o gerador de futuro, que relê o histórico depois de um preço corrigido
+- Corrigida a leitura da vida financeira, que espera o pregão em andamento
+- Corrigida a fundação de gestora que falha, que deixa o ticker livre
+- Corrigido o erro ao iniciar, que vai para o log e fica na janela do executável
+- Corrigido o título do mapa, que mostra a data do momento escolhido
+- Corrigida a participação estatal que não carrega, que oferece tentar de novo
+- Corrigida a escolha do partido no lobby, que acompanha a saída do fundador
+- Corrigido o ponto do menu, que acende para toda pendência sem assinar a carteira inteira
+- Corrigidos os botões e as telas que não terminavam de carregar com a partida rápida ou a rede lenta
+- Corrigida a ordem limitada, que aceitava preço zero ou negativo
+- Corrigido o fechamento do mês da empresa, que usa o caixa da recompra em aberto para pagar as contas
+- Corrigido o aviso de fim da partida, que chega à sala mesmo quando o último pregão demora
+- Corrigido o começo da partida, que não passa por cima de outra nem deixa gravação pela metade
+- Corrigida a importação de CSV, que gravava data de 1970 e preço zero quando não entendia a linha
+- Corrigida a confirmação nos diálogos de emissão, recompra e venda, que espera a conta do valor digitado
+- Corrigidos os avisos de jogadores, backtest e configurações, que valem mesmo com uma leitura em andamento
+- Corrigida a unidade do dinheiro abreviado na virada de mil para milhão
+- Corrigido o aviso de ação desatualizada, que conta só dias úteis
+- Corrigidas a tela de dívida da empresa, que explica a recusa e acompanha o mês, e a do crédito em calote, que mostra o IR
+- Corrigidas as prévias da fusão, da captação do banco e da emissão dirigida, que agora batem com o que acontece
+- Corrigida a simulação de crédito, que termina e acompanha o pregão com a partida rápida
+- Corrigidos o resgate e a venda de títulos, que acompanham o pregão com a partida rápida e vendem tudo pelo preço do dia
+- Corrigidas as prévias da empresa e das estratégias, que acompanham o pregão com a partida rápida
+- Corrigido o preço combinado da opção, que fica na escolha do jogador e segue à venda até o vencimento
+- Corrigido o desfazer parcial da transação, que agora devolve também a memória e descarta os avisos
+- Corrigida a conquista dada como salva quando a gravação falhava
+- Corrigida a ação do governo que ficava gravada mesmo sem ter sido aplicada
+- Corrigida a importação que podia misturar duas moedas no histórico depois de uma falha
+- Corrigida a ordem que prendia dinheiro ou ações quando falhava no meio da execução
+- Corrigido o ganho das conquistas de compra com margem e venda a descoberto depois de transferência ou fusão
+- Corrigidas as ações do governo na estatal importada, que agora acompanham o desdobramento
+- Corrigida a pesquisa eleitoral, que agora aponta o mesmo líder no painel e no mapa
+- Corrigidas as alíquotas do imposto na tela, que agora vêm do servidor e dizem quanto do lucro paga em cada uma
+- Corrigidas as ordens que travavam o livro, derrubavam a partida ou falhavam no meio
+- Corrigida a sessão com cookie inválido, que agora ganha um novo
+- Corrigidas as reservas de ordens abertas na queda da partida e na exclusão da conta
+- Corrigida a gravação das preferências, que não altera mais os dados do perfil
+- Corrigida a recusa do CSV fora do formato, que agora diz o que arrumar
+- Limitado o tamanho dos envios ao servidor
+- Corrigida a venda alavancada de ações próprias, que derrubava a partida
+- Corrigida a atualização do CDI quando o Banco Central responde sem os valores
+- Corrigida a importação de pregão ainda sem preços e avisada a falta de pregão novo no Yahoo
+- Corrigida a taxa da debênture na Carteira, que aparecia como parte do CDI
+- Corrigida a frase de quem já comanda uma gestora em Fundar negócio
+- Corrigidos o seletor de Ofertas públicas que mudava de linha e a borda dobrada de Negócios da sala
+
+### Desempenho
+
+- Reduzido o trabalho de cada pregão, que monta a carteira só para quem está numa tela que a mostra
+
 ## 5.4.0 Expansão Banco (28/12/2026)
 
 A expansão Banco, ligada pelo host no lobby, deixa cada jogador fundar um banco, captar com CDB, LCI e LCA e emprestar ao público e a quem joga. O dono escolhe para quem emprestar, da nota AAA à CCC, em três linhas de crédito, quanto cobrar acima ou abaixo do mercado, quanto pagar nos títulos e quanta folga de capital guardar. A Basileia mostra o quanto o banco aguenta perder: abaixo do mínimo de 10,5% ele para de emprestar, o público corre para sacar e o banco pode quebrar, com o FGC pagando até R$ 250 mil a cada um que aplicou. A aba Resultado mostra a conta do lucro parte por parte e, mês a mês, o juro que o banco cobra e o que ele paga. Se for preciso, o dono pausa o crédito ou a captação. O dono pode abrir o capital, e a ação passa a ser negociada na bolsa: o banco emite e recompra ações, e quem junta votos toma o comando em assembleia. Sala com menos de 4 participantes conta como se tivesse 4, e o banco cresce também em partida solo. O ranking de crédito põe os bancos da sala ao lado dos grandes bancos do Brasil, e o host pode chamar bots banqueiros, cada um com um estilo. O Como jogar ganha a trilha Bancos, com cenas animadas sobre o lucro, a Basileia, as notas de crédito e a corrida para sacar. As conquistas ganham ícones novos, e chegam as do banco, das opções e dos futuros.

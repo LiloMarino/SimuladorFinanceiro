@@ -1786,7 +1786,7 @@ wheels = [
 
 [[package]]
 name = "simulador-financeiro"
-version = "5.4.0"
+version = "5.5.0"
 source = { virtual = "." }
 dependencies = [
     { name = "alembic" },
