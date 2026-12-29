@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useSettledValue } from "@/shared/hooks/useSettledValue";
+import { CreditGradeChange } from "@/shared/components/credit-grade-change";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { Button } from "@/shared/components/ui/button";
@@ -22,7 +24,7 @@ import { amountOf, moneyToBody, moneyToField } from "@/shared/lib/utils/money-fi
 import type { CompanyDebt } from "@/types";
 import { useIssueCompanyDebentures } from "../../hooks/mutations/useIssueCompanyDebentures";
 import { useCompanyDebtPreview } from "../../hooks/queries/useCompanyDebtPreview";
-import { DEBT_TERMS, type DebtTerm, gradeDrops, issueRefusal, spreadLabel } from "../../lib/company-debt";
+import { DEBT_TERMS, type DebtTerm, issueRefusal, spreadLabel } from "../../lib/company-debt";
 
 const PREVIEW_DEBOUNCE_MS = 400;
 
@@ -100,8 +102,13 @@ function IssueDebtForm({ companyId, debt, onClose }: IssueDebtFormProps) {
             <KeyValueRow label="Taxa de hoje" value={spreadLabel(shown?.spread ?? debt.spread)} />
             <KeyValueRow
               label="Nota depois da emissão"
-              value={shown ? `${debt.grade} → ${shown.grade_after}` : debt.grade}
-              {...(shown && gradeDrops(debt.grade, shown.grade_after) ? { valueClassName: "text-warning" } : {})}
+              value={
+                shown ? (
+                  <CreditGradeChange before={debt.grade} after={shown.grade_after} />
+                ) : (
+                  <CreditGradeMark grade={debt.grade} size="sm" />
+                )
+              }
             />
             <KeyValueRow label="Juro somado por mês" value={shown ? displayMoney(shown.monthly_interest) : "—"} total />
           </div>

@@ -1,4 +1,4 @@
-import { bySelector, buttonNamed, byId, innermostStartingWith, markLabel } from "../stage/targets";
+import { bySelector, buttonNamed, byId, markLabel } from "../stage/targets";
 import type { Target } from "../stage/stage-kit";
 
 // Trechos da linha do tempo (índices de `beats` da entrada `take-loan` em topics.ts)
@@ -34,7 +34,7 @@ const REVIEW_FINDER = buttonNamed("Revisar e assinar");
 
 /** O que o cursor e o holofote apontam em cada trecho; a revisão se explica sozinha, sem cursor. */
 export const TARGETS: Record<number, Target> = {
-  [OFFER]: { id: "grade", finder: innermostStartingWith("Nota A"), at: [0.5, 0.5] },
+  [OFFER]: { id: "grade", finder: bySelector("[data-loan-grade]"), at: [0.5, 0.5] },
   [RATE]: { id: "rate", finder: bySelector("[data-loan-rate]"), at: [0.4, 0.5] },
   [AMOUNT]: { id: "amount", finder: AMOUNT_FINDER, at: [0.3, 0.5], click: true },
   [COST]: { id: "cost", finder: bySelector("[data-loan-cost]"), at: [0.25, 0.5] },

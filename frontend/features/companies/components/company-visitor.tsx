@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricLabel } from "@/shared/components/metric-hint";
 import { Badge } from "@/shared/components/ui/badge";
@@ -49,7 +50,7 @@ export function CompanyVisitor({ company, sector, playerId }: CompanyVisitorProp
           <Kpi
             className={CELL}
             label="Nota de risco"
-            value={company.grade ?? "—"}
+            value={company.grade === null ? "—" : <CreditGradeMark grade={company.grade} size="sm" />}
             note={
               company.grade === null ? "ainda sem histórico para dar nota" : "quanto mais perto de AAA, mais segura"
             }

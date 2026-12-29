@@ -33,11 +33,6 @@ export function maturityStory(maturity: CompanyDebtMaturity): string {
   return `${when} Faltam ${displayMoney(maturity.shortfall)} no caixa de hoje: sem eles no dia, a empresa quebra e os credores repartem o que a liquidação render.`;
 }
 
-/** As notas da melhor para a pior; a posição diz se a emissão piora a nota. */
-const GRADE_ORDER: CreditGrade[] = ["AAA", "AA", "A", "BBB", "BB", "B", "CCC", "D"];
-export const gradeDrops = (before: CreditGrade, after: CreditGrade) =>
-  GRADE_ORDER.indexOf(after) > GRADE_ORDER.indexOf(before);
-
 /** Quanto os credores receberam do que a empresa quebrada devia. */
 export function liquidationStory({ owed, paid }: NonNullable<CompanySummary["liquidation"]>): string {
   if (Number(owed) <= 0) return "Ela não devia nada em debêntures: não havia credor a pagar.";

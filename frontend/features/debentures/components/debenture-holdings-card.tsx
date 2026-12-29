@@ -1,8 +1,7 @@
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
-import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
+import { CreditGradeChange } from "@/shared/components/credit-grade-change";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { isDowngrade } from "@/shared/lib/credit";
@@ -106,7 +105,12 @@ function HoldingRow({ holding, onSell }: { holding: DebentureHolding; onSell: ()
         </div>
       </TableCell>
       <TableCell>
-        <GradeChange before={holding.grade_at_purchase} now={holding.grade} fell={fell} />
+        <CreditGradeChange
+          before={holding.grade_at_purchase}
+          after={holding.grade}
+          label={`Nota ${holding.grade_at_purchase} na compra, ${holding.grade} hoje`}
+          title={fell ? "A nota caiu desde a compra" : "A nota subiu desde a compra"}
+        />
       </TableCell>
       <TableCell numeric>{displayMoney(holding.invested)}</TableCell>
       <TableCell numeric>{displayMoney(holding.curve_value)}</TableCell>
@@ -129,29 +133,5 @@ function HoldingRow({ holding, onSell }: { holding: DebentureHolding; onSell: ()
         </Button>
       </TableCell>
     </TableRow>
-  );
-}
-
-/** A nota da compra e a de hoje lado a lado; igual, só a de hoje. */
-function GradeChange({
-  before,
-  now,
-  fell,
-}: {
-  before: DebentureHolding["grade"];
-  now: DebentureHolding["grade"];
-  fell: boolean;
-}) {
-  if (before === now) return <CreditGradeMark grade={now} size="sm" />;
-  return (
-    <span
-      className="inline-flex items-center gap-1"
-      aria-label={`Nota ${before} na compra, ${now} hoje`}
-      title={fell ? "A nota caiu desde a compra" : "A nota subiu desde a compra"}
-    >
-      <CreditGradeMark grade={before} size="sm" />
-      <ArrowRight className={cn("size-3.5", fell ? "text-destructive" : "text-success")} aria-hidden />
-      <CreditGradeMark grade={now} size="sm" />
-    </span>
   );
 }

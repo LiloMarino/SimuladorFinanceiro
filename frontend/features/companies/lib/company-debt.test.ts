@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimStory, gradeDrops, issueRefusal, maturityStory, spreadLabel } from "./company-debt";
+import { claimStory, issueRefusal, maturityStory, spreadLabel } from "./company-debt";
 import { claim, debt } from "./company.fixture";
 
 describe("emissão de debêntures", () => {
@@ -26,12 +26,6 @@ describe("emissão de debêntures", () => {
 
   it("a taxa se lê sobre o CDI", () => {
     expect(spreadLabel("0.025")).toBe("CDI + 2,50% ao ano");
-  });
-
-  it("a nota cai quando vai para mais perto de CCC", () => {
-    expect(gradeDrops("BBB", "BB")).toBe(true);
-    expect(gradeDrops("BBB", "BBB")).toBe(false);
-    expect(gradeDrops("BB", "A")).toBe(false);
   });
 });
 

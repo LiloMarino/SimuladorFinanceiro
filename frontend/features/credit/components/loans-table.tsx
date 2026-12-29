@@ -1,3 +1,4 @@
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
@@ -69,8 +70,10 @@ export function LoansTable({ loans, payrollLoans, onPrepay, onPayOverdue }: Loan
                   <span className="font-mono text-muted-foreground">{displayShortDate(loan.contract_date)}</span>
                 </TableCell>
                 <TableCell numeric>
-                  {displayPercent(loan.annual_rate)}{" "}
-                  <span className="font-sans text-muted-foreground">· {loan.grade}</span>
+                  <span className="inline-flex items-center gap-2">
+                    {displayPercent(loan.annual_rate)}
+                    <CreditGradeMark grade={loan.grade} size="sm" />
+                  </span>
                 </TableCell>
                 <TableCell numeric>{displayMoney(loan.installment)}</TableCell>
                 <TableCell numeric>

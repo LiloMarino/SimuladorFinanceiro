@@ -5,13 +5,13 @@ import { useCredit } from "@/shared/hooks/queries/useCredit";
 import { ActionGroup } from "@/shared/components/action-card";
 import { ActionRow } from "@/shared/components/action-row";
 import { CardState } from "@/shared/components/card-state";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { FundSection } from "@/shared/components/fund-section";
 import { HoldingDonut } from "@/shared/components/holding-donut";
 import { KeyValueRow } from "@/shared/components/key-value-row";
 import { MetricLabel } from "@/shared/components/metric-hint";
 import { RecentPicker } from "@/shared/components/recent-picker";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
-import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
@@ -145,11 +145,7 @@ function LoanCard({ fund }: { fund: FundDetails }) {
       <div>
         <KeyValueRow
           label={<MetricLabel metric={CREDIT_RATING} />}
-          value={
-            <Badge variant="fund" size="tag">
-              Nota {credit.rating.grade}
-            </Badge>
-          }
+          value={<CreditGradeMark grade={credit.rating.grade} size="sm" />}
         />
         <KeyValueRow
           label="Deve"

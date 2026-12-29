@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { TriangleAlert } from "lucide-react";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -110,7 +111,12 @@ export function ReviewLoanDialog({ open, onOpenChange, quote, rating, container 
               />
               <KeyValueRow
                 label={`Nota no fim de ${displayMonthName(rating.next_review)}`}
-                value={`${quote.projected_grade}, com ${quote.projected_points} pontos`}
+                value={
+                  <span className="inline-flex items-center gap-2">
+                    <CreditGradeMark grade={quote.projected_grade} size="sm" />
+                    com {quote.projected_points} pontos
+                  </span>
+                }
               />
             </div>
 

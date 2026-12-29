@@ -1,5 +1,6 @@
 import { TrendingUp } from "lucide-react";
 import { toast } from "sonner";
+import { CreditGradeChange } from "@/shared/components/credit-grade-change";
 import { useNotificationPreferences } from "@/shared/hooks/useNotificationPreferences";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import { displaySelicSpread, displayWholePercent, isDowngrade } from "@/shared/lib/credit";
@@ -37,10 +38,13 @@ export function CreditNotifications() {
     const upgraded = event.after !== "D" && !isDowngrade(event.before, event.after);
     const show = event.after === "D" ? toast.error : upgraded ? toast.success : toast.warning;
     // A subida de nota leva a seta de alta; rebaixamento e nota D ficam com o ícone do tipo
-    show(`Nota de risco: ${event.before} → ${event.after}`, {
-      description,
-      icon: upgraded ? <TrendingUp className="size-4 text-toast-success" /> : undefined,
-    });
+    show(
+      <span className="inline-flex items-center gap-2">
+        Nota de risco
+        <CreditGradeChange before={event.before} after={event.after} />
+      </span>,
+      { description, icon: upgraded ? <TrendingUp className="size-4 text-toast-success" /> : undefined },
+    );
   });
 
   useRealtime("credit_loan_paid_off", (event) => {

@@ -81,11 +81,3 @@ export const markLabel =
   (text: string): Finder =>
   (root) =>
     all(root, "span").find((span) => normalize(span.textContent) === text) ?? null;
-
-/** O elemento mais interno que começa com o texto: um selo como "Nota A · SELIC + 5". */
-export const innermostStartingWith =
-  (text: string): Finder =>
-  (root) =>
-    all(root, "*")
-      .filter((element) => normalize(element.textContent).startsWith(text))
-      .at(-1) ?? null;

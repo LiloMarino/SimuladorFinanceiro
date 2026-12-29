@@ -42,7 +42,7 @@ describe("LoanOfferCard", () => {
   it("não mostra a aba Consignado para as outras profissões", () => {
     const html = render(false);
     expect(html).not.toContain("Consignado");
-    expect(html).toContain("Nota A");
+    expect(html).toContain('aria-label="Nota A"');
   });
 
   it("já vem com a melhor oferta escolhida numa linha que compara as outras", () => {

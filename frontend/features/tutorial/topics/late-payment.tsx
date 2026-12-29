@@ -1,6 +1,7 @@
 import { Repeat, ShieldAlert, TrendingUp, Wallet } from "lucide-react";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import type { ReactNode } from "react";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayMoneyWhole } from "@/shared/lib/utils/display";
@@ -346,9 +347,7 @@ function ScoreDock({
             <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap">
               <b className="font-mono text-[15px] font-semibold">{penalized ? score - penalty : score}</b>
               pontos
-              <Badge variant={penalized ? "warning" : "success"} size="sm">
-                {penalized ? "A" : "AA"}
-              </Badge>
+              <CreditGradeMark grade={penalized ? "A" : "AA"} size="sm" />
             </span>
           </div>
           <div className="grid grid-cols-12 gap-1">

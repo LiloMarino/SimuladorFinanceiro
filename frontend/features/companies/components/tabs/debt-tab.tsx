@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CardState } from "@/shared/components/card-state";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricLabel } from "@/shared/components/metric-hint";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -68,7 +69,7 @@ function DebtContent({ panel, debt, onShares }: DebtContentProps) {
           <Kpi
             className={CELL}
             label={<MetricLabel metric={COMPANY_GRADE} />}
-            value={debt.grade}
+            value={<CreditGradeMark grade={debt.grade} size="sm" />}
             note={`paga ${spreadLabel(debt.spread)}`}
           />
           <Kpi className={CELL} label="Deve hoje" value={displayMoney(debt.debt)} note="em debêntures em aberto" />

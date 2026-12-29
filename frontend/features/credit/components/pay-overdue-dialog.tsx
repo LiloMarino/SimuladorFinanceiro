@@ -1,4 +1,5 @@
 import { TriangleAlert } from "lucide-react";
+import { CreditGradeChange } from "@/shared/components/credit-grade-change";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -10,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+import { isDowngrade } from "@/shared/lib/credit";
 import { displayDayMonth, displayMoney } from "@/shared/lib/utils/display";
 import type { CreditLoan, CreditRating } from "@/types";
 import { usePayOverdue } from "../hooks/mutations/usePayOverdue";
@@ -34,7 +36,8 @@ export function PayOverdueDialog({ loan, rating, cash, open, onOpenChange }: Pay
   const total = sum(overdue.map((item) => item.total));
   const daysLate = Math.max(...overdue.map((item) => item.days_late), 0);
   const covered = Number(cash) >= total;
-  const gradeFell = rating.previous_grade !== null && rating.previous_grade !== rating.grade;
+  const previous = rating.previous_grade;
+  const gradeFell = previous !== null && isDowngrade(previous, rating.grade);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -81,9 +84,14 @@ export function PayOverdueDialog({ loan, rating, cash, open, onOpenChange }: Pay
             <Alert variant="destructive">
               <TriangleAlert />
               <AlertTitle>
-                {gradeFell
-                  ? `A nota já caiu de ${rating.previous_grade} para ${rating.grade}`
-                  : "O atraso pesa na nota"}
+                {gradeFell ? (
+                  <span className="inline-flex items-center gap-2">
+                    A nota já caiu
+                    <CreditGradeChange before={previous} after={rating.grade} />
+                  </span>
+                ) : (
+                  "O atraso pesa na nota"
+                )}
               </AlertTitle>
               <AlertDescription>Pagar agora para a mora; o atraso pesa na nota por 12 meses.</AlertDescription>
             </Alert>

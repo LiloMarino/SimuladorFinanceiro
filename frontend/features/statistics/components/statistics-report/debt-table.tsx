@@ -1,3 +1,4 @@
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -77,7 +78,9 @@ export function DebtTable({ players, simulationIds, currentPlayerName }: DebtTab
                 </TableCell>
                 <TableCell numeric>{Number(p.debt) > 0 ? displayMoney(p.debt) : "—"}</TableCell>
                 <TableCell numeric>{p.leverage === null ? "—" : LEVERAGE.format(p.leverage)}</TableCell>
-                <TableCell numeric>{p.credit_grade}</TableCell>
+                <TableCell numeric>
+                  <CreditGradeMark grade={p.credit_grade} size="sm" />
+                </TableCell>
               </TableRow>
             );
           })}

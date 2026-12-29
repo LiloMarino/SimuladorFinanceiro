@@ -1,6 +1,7 @@
 import { CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { AmountShortcuts } from "@/shared/components/amount-shortcuts";
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { Kpi } from "@/shared/components/kpi";
 import { MarkedSlider } from "@/shared/components/marked-slider";
 import { MetricHint } from "@/shared/components/metric-hint";
@@ -12,7 +13,7 @@ import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { useSettledValue } from "@/shared/hooks/useSettledValue";
-import { displaySelicSpread, gradeTone, monthlyEquivalent } from "@/shared/lib/credit";
+import { displaySelicSpread, monthlyEquivalent } from "@/shared/lib/credit";
 import { PRICE_TABLE, SPREAD } from "@/shared/lib/credit-metrics";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
@@ -152,9 +153,10 @@ export function LoanOfferCard({
             </ToggleGroupItem>
           </ToggleGroup>
         ) : (
-          <Badge variant={gradeTone(overview.rating.grade)}>
-            Nota {overview.rating.grade} · {displaySelicSpread(spread)}
-          </Badge>
+          <span className="flex items-center gap-2" data-loan-grade>
+            <CreditGradeMark grade={overview.rating.grade} size="sm" />
+            <Badge variant="secondary">{displaySelicSpread(spread)}</Badge>
+          </span>
         )}
       </CardHeader>
 

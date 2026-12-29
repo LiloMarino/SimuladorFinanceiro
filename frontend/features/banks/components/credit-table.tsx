@@ -1,6 +1,6 @@
+import { CreditGradeMark } from "@/shared/components/credit-grade-mark";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { QuantityStepper } from "@/shared/components/quantity-stepper";
-import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { StackedBar } from "@/shared/components/stacked-bar";
@@ -69,9 +69,7 @@ export function CreditTable({ cells, line, grades, adjustment, demand, disabled,
           return (
             <TableRow key={grade}>
               <TableCell>
-                <Badge variant={tone} size="tag">
-                  {grade}
-                </Badge>
+                <CreditGradeMark grade={grade} size="sm" />
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-3">
