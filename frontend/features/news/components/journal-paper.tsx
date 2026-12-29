@@ -3,10 +3,10 @@ import { ErrorState } from "@/shared/components/error-state";
 import { Card } from "@/shared/components/ui/card";
 import { useNotificationCatalog } from "@/shared/hooks/queries/useNotificationCatalog";
 import { useNotificationSettings } from "@/shared/hooks/queries/useNotificationSettings";
-import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { newsLevelOf } from "@/shared/lib/news-level";
 import { displayWeekdayDate } from "@/shared/lib/utils/display";
 import type { News } from "@/types";
+import { useHeldTickers } from "../hooks/queries/useHeldTickers";
 import { useNewsHistory } from "../hooks/queries/useNewsHistory";
 import { useNewsMonth } from "../hooks/queries/useNewsMonth";
 import { useReadingDay } from "../hooks/useReadingDay";
@@ -45,10 +45,9 @@ export function JournalPaper({ simulationId, startDate, currentDate }: JournalPa
   const history = useNewsHistory(simulationId, startMonth, fromMonth);
   const { data: catalog, error: catalogError, refetch: refetchCatalog } = useNotificationCatalog();
   const { data: preferences, error: preferencesError, refetch: refetchPreferences } = useNotificationSettings();
-  const { data: portfolio } = usePortfolio();
+  const held = useHeldTickers();
 
   const failed = monthNews.error ?? history.error ?? catalogError ?? preferencesError;
-  const held = new Set((portfolio?.variable_income ?? []).map((position) => position.ticker));
   const visible = (items: News[]) =>
     catalog && preferences
       ? filterNews(items, filter, {

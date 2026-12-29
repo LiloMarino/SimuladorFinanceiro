@@ -118,6 +118,7 @@ export type PositionLendingRequest = components["schemas"]["PositionLendingReque
 export type PortfolioHistoryPoint = components["schemas"]["PortfolioHistoryPointDTO"];
 export type FixedIncomePosition = components["schemas"]["FixedIncomePositionDTO"];
 export type PortfolioState = components["schemas"]["PortfolioDTO"];
+export type HeldTickers = components["schemas"]["HeldTickersDTO"];
 export type PortfolioDividends = components["schemas"]["PortfolioDividendsDTO"];
 export type DividendBucket = PortfolioDividends["monthly"][number];
 export type AssetCorporateEvents = components["schemas"]["AssetCorporateEventsDTO"];

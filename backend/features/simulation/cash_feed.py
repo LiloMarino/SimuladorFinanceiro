@@ -1,6 +1,7 @@
 """
-Os avisos que dependem do caixa, do crédito e do dia: a cotação da boleta de renda fixa, a
-vida financeira, as pendências e o panorama do crédito do jogador.
+Os avisos que dependem do caixa, do crédito, do dia e dos ativos da conta: a cotação da
+boleta de renda fixa, a vida financeira, as pendências, o panorama do crédito e a lista de
+ativos do jogador.
 
 O caixa e o crédito mexem várias vezes numa mesma operação (a compra, a taxa, o aporte do
 dia, a parcela): cada mudança só marca a conta, e a publicação sai uma vez, ao fechar a
@@ -9,7 +10,8 @@ operação mais externa, com o estado já final. O pregão marca todas as contas
 O caixa de uma conta de gestora mexe nas pendências de quem a opera; a vida financeira é
 só da conta pessoal. O dinheiro que o governo e a eleição mexem na conta pessoal (contribuição
 e doação à campanha, legado do presidente) leva também a carteira nova ao dono dela. O crédito é de quem vê a conta: o dono da pessoal e o gestor principal
-da gestora.
+da gestora. A lista de ativos é a da conta pessoal, e sai para o dono quando um ativo entra
+ou sai dela.
 """
 
 from __future__ import annotations
@@ -81,6 +83,8 @@ class CashFeed:
         # As contas de crédito (client_id) que mudaram e os clientes cuja lista de pendências mudou
         self._credit: set[UUID] = set()
         self._pending: set[UUID] = set()
+        # As contas (client_id) em que um ativo entrou ou saiu
+        self._holdings: set[UUID] = set()
         self._day = False
 
     def credit_changed(self, client_id: UUID) -> None:
@@ -90,6 +94,10 @@ class CashFeed:
     def pending_changed(self, recipients: Iterable[UUID]) -> None:
         """A lista de pendências de `recipients` mudou por algo que não é o caixa."""
         self._pending.update(recipients)
+
+    def holdings_changed(self, client_id: UUID) -> None:
+        """A conta `client_id` ganhou ou zerou um ativo; a lista nova sai ao fechar a operação em curso."""
+        self._holdings.add(client_id)
 
     def cash_moved(
         self,
@@ -137,19 +145,24 @@ class CashFeed:
     # Publicação ao fechar a operação
 
     def flush(self) -> None:
-        """Entrega o dado das contas que o caixa mexeu, ou de todas depois do pregão."""
-        if not (self._moved or self._day or self._credit or self._pending):
+        """Entrega o dado das contas que a operação mexeu, ou de todas depois do pregão."""
+        if not (
+            self._moved or self._day or self._credit or self._pending or self._holdings
+        ):
             return
         moved, day = self._moved, self._day
         credit, pending, portfolio = self._credit, self._pending, self._portfolio
+        holdings = self._holdings
         self._moved, self._day = set(), False
         self._credit, self._pending, self._portfolio = set(), set(), set()
+        self._holdings = set()
         guarded(
             lambda: self._publish_projections(moved, day), "a cotação da renda fixa"
         )
         guarded(lambda: self._publish_life(moved, day), "a vida financeira")
         guarded(lambda: self._publish_pending(moved, day, pending), "as pendências")
         guarded(lambda: self._publish_credit(credit, day), "o crédito")
+        guarded(lambda: self._publish_held_tickers(holdings), "a lista de ativos")
         # O pregão já leva a carteira a todos os jogadores
         if not day:
             guarded(lambda: self._publish_portfolio(portfolio), "a carteira")
@@ -216,6 +229,15 @@ class CashFeed:
                 )
             ],
             portfolio,
+        )
+
+    def _publish_held_tickers(self, holdings: set[UUID]) -> None:
+        """A lista nova de quem ganhou ou zerou um ativo."""
+        simulation = self._simulation
+        publish_each(
+            "held_tickers_update",
+            lambda player: [simulation.get_held_tickers(player.client_id)],
+            holdings,
         )
 
     def _publish_credit(self, credit: set[UUID], day: bool) -> None:

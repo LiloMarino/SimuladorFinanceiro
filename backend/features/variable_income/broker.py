@@ -144,6 +144,8 @@ class Broker:
         self.on_venture_offer_sale: (
             Callable[[str, int | None, Decimal, Decimal], None] | None
         ) = None
+        # Chamado quando a conta passa a ter um ativo ou deixa de ter
+        self.on_holdings_changed: Callable[[UUID], None] | None = None
         # Chamado a cada compra de uma entidade-jogador nas próprias cotas (a recompra) com o
         # ticker, as cotas queimadas e o preço pago por cota
         self.on_venture_buyback: Callable[[str, Decimal, Decimal], None] | None = None
@@ -193,6 +195,11 @@ class Broker:
     def get_positions(self, client_id: UUID) -> dict[str, Position]:
         with self._lock:
             return self._positions[client_id]
+
+    def held_positions(self, client_id: UUID) -> list[Position]:
+        """Os ativos que a conta tem: as posições compradas e as vendidas a descoberto."""
+        with self._lock:
+            return [p for p in self._positions[client_id].values() if p.size != 0]
 
     def apply_corporate_events(
         self,
@@ -997,9 +1004,11 @@ class Broker:
                 self._positions[client_id][ticker] = Position(ticker)
 
             position = self._positions[client_id][ticker]
+            held_before = position.size != 0
 
             # Executa a mutação real (buy/sell/reserve/release)
             mutation(position)
+            holdings_changed = held_before != (position.size != 0)
 
             # Remove posição se zerou
             if position.size == 0 and position.reserved == 0:
@@ -1007,6 +1016,8 @@ class Broker:
 
             position_payload, audience = self._position_payload(client_id, position)
 
+        if holdings_changed and self.on_holdings_changed is not None:
+            self.on_holdings_changed(client_id)
         self._send_position(ticker, position_payload, audience)
         self._drop_lost_covers(client_id, ticker)
 

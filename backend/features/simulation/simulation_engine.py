@@ -1522,8 +1522,7 @@ class SimulationEngine:
         with self._lock:
             equity = [
                 self.position_dto(client_id, pos)
-                for pos in self.broker.get_positions(client_id).values()
-                if pos.size != 0
+                for pos in self.broker.held_positions(client_id)
             ]
             fixed = list(self.fixed_broker.get_fixed_positions(client_id).values())
             return equity, fixed, self._cash[client_id]

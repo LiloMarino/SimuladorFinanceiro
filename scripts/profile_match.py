@@ -19,6 +19,11 @@ saem iguais. Ao fim o script imprime o patrimônio de cada participante e uma im
 digital (hash) das ordens de cada pregão, que se comparam entre o código antes e depois de
 uma mudança: o resultado do motor é o mesmo quando as duas linhas batem. `--order-hashes`
 lista o hash de cada pregão, para achar o primeiro em que duas rodadas divergem.
+
+Sem `--layout-subscribers`, ninguém assina evento e o dia não monta tela nenhuma. Com
+`--layout-subscribers N`, os N primeiros bots assinam o que o app assina em toda página
+(uma partida clássica, sem tela aberta além do layout), e o dia monta o que o servidor
+monta para eles. O script informa as chamadas a `get_portfolio` por pregão e o tempo delas.
 """
 
 import argparse
@@ -46,6 +51,7 @@ from backend.core import repository
 from backend.core.dto.backtest import BacktestConfigDTO, BacktestParticipantDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.player import BotSeatDTO, PlayerDTO, RoomPlayerDTO
+from backend.core.dto.portfolio import PortfolioDTO
 from backend.core.dto.simulation import SimulationDTO, SimulationSettingsDTO
 from backend.core.enum import BacktestPriceImpact, PlayerKind, Profession
 from backend.core.metrics import ENGINE_DAY, metrics
@@ -59,6 +65,7 @@ from backend.core.runtime.user_manager import UserManager
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest import service as backtest_service
 from backend.features.simulation.simulation import Simulation
+from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.simulation.simulation_loop import SimulationLoopController
 from backend.features.strategy.registry import STRATEGIES
 from backend.features.strategy.state import derive_state
@@ -69,6 +76,7 @@ from backend.features.variable_income.entities.order import (
     StopOrder,
 )
 from backend.features.variable_income.matching_engine import MatchingEngine
+from backend.types import ClientID, Event
 
 DATABASE_CHOICES = ("test", "current")
 SCRATCH_PREFIX = "perfil-"
@@ -82,6 +90,59 @@ STARTING_CASH = Decimal(100_000)
 MONTHLY_CONTRIBUTION = Decimal(2_000)
 # Dias corridos por pregão, com folga: 1.000 pregões cabem em 1.000 * 7/5 dias
 CALENDAR_PER_TRADING_DAY = 1.45
+# Os eventos que o app assina em toda página de uma partida clássica: o topo, o menu, os
+# avisos globais e o noticiário. Espelha os `useRealtime` do layout do front
+LAYOUT_EVENTS = frozenset(
+    {
+        "achievement_unlocked",
+        "attached_exit_dropped",
+        "auto_redeem",
+        "backtest_ended",
+        "backtest_started",
+        "bank_claim_paid",
+        "cash_update",
+        "comanager_update",
+        "corporate_actions",
+        "credit_installment_paid",
+        "credit_loan_paid_off",
+        "credit_monthly_summary",
+        "credit_rating_changed",
+        "debenture_claim_paid",
+        "debenture_default",
+        "derivative_call",
+        "derivative_closed",
+        "goal_progress_update",
+        "held_tickers_update",
+        "life_status_update",
+        "margin_call",
+        "news_published",
+        "order_canceled",
+        "order_executed",
+        "order_partial_executed",
+        "pending_update",
+        "player_activity",
+        "player_bot",
+        "player_color",
+        "player_exit",
+        "player_join",
+        "player_profession",
+        "player_removed",
+        "player_role",
+        "player_team",
+        "preset_applied_update",
+        "role_update",
+        "simulation_ended",
+        "simulation_settings_update",
+        "simulation_started",
+        "simulation_update",
+        "speed_update",
+        "strategy_log_update",
+        "strategy_orders",
+        "strategy_update",
+        "summary_delivered",
+        "tunnel_status_update",
+    }
+)
 
 
 class ScratchDatabaseSettings(BaseSettings):
@@ -110,6 +171,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="roda um backtest pelo serviço, de `--years` anos, com os `--bots` bots",
     )
     parser.add_argument("--years", type=int, default=DEFAULT_YEARS)
+    parser.add_argument(
+        "--layout-subscribers",
+        type=int,
+        default=0,
+        help="quantos bots assinam o que o app assina em toda página",
+    )
     parser.add_argument(
         "--order-hashes",
         action="store_true",
@@ -232,6 +299,49 @@ class OrderFingerprint:
         return sum(len(lines) for lines in self._lines.values())
 
 
+class LayoutBroker(SilentBroker):
+    """Os clientes dados assinam os eventos do layout; o que é entregue a eles é descartado."""
+
+    def __init__(self, clients: set[ClientID]) -> None:
+        self._clients = clients
+
+    def subscribed_clients(self, event: Event) -> set[ClientID]:
+        return set(self._clients) if event in LAYOUT_EVENTS else set()
+
+
+@contextmanager
+def portfolio_calls() -> Generator[list[float]]:
+    """A duração, em ms, de cada montagem de carteira feita dentro do bloco."""
+    durations: list[float] = []
+    original = SimulationEngine.get_portfolio
+
+    def timed(engine: SimulationEngine, client_id: ClientID) -> PortfolioDTO:
+        started = time.perf_counter()
+        try:
+            return original(engine, client_id)
+        finally:
+            durations.append((time.perf_counter() - started) * 1000)
+
+    SimulationEngine.get_portfolio = timed  # pyright: ignore[reportAttributeAccessIssue]
+    try:
+        yield durations
+    finally:
+        SimulationEngine.get_portfolio = original
+
+
+def print_portfolio_calls(calls: list[float], day_durations: list[float]) -> None:
+    days = len(day_durations)
+    print(
+        f"Pregão: mediana {median_ms(day_durations):.1f} ms, "
+        f"média {sum(day_durations) / days:.1f} ms"
+    )
+    print(
+        f"get_portfolio: {len(calls)} chamadas, {len(calls) / days:.2f} por pregão, "
+        f"{sum(calls) / days:.1f} ms por pregão, "
+        f"mediana {median_ms(calls):.1f} ms por chamada"
+    )
+
+
 def networth_of(
     sim: Simulation, participants: Sequence[PlayerDTO | RoomPlayerDTO]
 ) -> dict[str, Decimal]:
@@ -299,8 +409,7 @@ def main(argv: list[str]) -> None:
             {p.id: Profession.CLT for p in participants},
             settings.start_date,
         )
-        # Cada participante faz o papel de jogador conectado: o dia monta o
-        # `portfolio_update` de cada um, como no jogo
+        # Cada participante faz o papel de jogador conectado
         room = [
             RoomPlayerDTO(
                 client_id=p.client_id, nickname=p.nickname, kind=p.kind, user_id=None
@@ -331,10 +440,14 @@ def main(argv: list[str]) -> None:
         for bot, player in zip(participants, players, strict=True):
             if player.strategy_key is not None:
                 sim.set_my_strategy(bot, player.strategy_key, player.params)
+        RealtimeBrokerManager.set_broker(
+            LayoutBroker({p.client_id for p in participants[: args.layout_subscribers]})
+        )
         durations.clear()
 
-        with profile_for(args.profile):
+        with profile_for(args.profile), portfolio_calls() as calls:
             run_days(sim, args.days, durations, ENGINE_DAY, args.checkpoint)
+        print_portfolio_calls(calls, durations[ENGINE_DAY])
         print_fingerprint(networth_of(sim, room), fingerprint, args.order_hashes)
     finally:
         SimulationManager.clear_simulation()

@@ -13,6 +13,7 @@ export async function revalidateSimulation(client: QueryClient) {
     queryKeys.economyPanel(),
     queryKeys.myStrategy(),
     queryKeys.pending(),
+    queryKeys.heldTickers(),
   ];
   await Promise.all(keys.map((queryKey) => client.cancelQueries({ queryKey })));
   await Promise.all(keys.map((queryKey) => client.invalidateQueries({ queryKey })));

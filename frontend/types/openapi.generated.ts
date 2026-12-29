@@ -516,6 +516,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolio/held-tickers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ativos que o jogador tem
+         * @description Os ativos de renda variável da conta pessoal, comprados ou vendidos a descoberto, sem montar a carteira.
+         */
+        get: operations["get_held_tickers_api_portfolio_held_tickers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portfolio/history": {
         parameters: {
             query?: never;
@@ -15590,6 +15610,14 @@ export interface components {
             /** Max Loss With Shares */
             max_loss_with_shares: string | null;
         };
+        /**
+         * HeldTickersDTO
+         * @description Os ativos de renda variável que a conta tem, comprados ou vendidos a descoberto.
+         */
+        HeldTickersDTO: {
+            /** Tickers */
+            tickers: string[];
+        };
         /** HighlightsDTO */
         HighlightsDTO: {
             biggest_return: components["schemas"]["PlayerHighlightDTO"] | null;
@@ -20407,6 +20435,7 @@ export interface components {
             government_status_update: components["schemas"]["GovernmentStatusDTO"];
             snapshot_update: components["schemas"]["SnapshotUpdateEventDTO"];
             portfolio_update: components["schemas"]["PortfolioUpdateEventDTO"];
+            held_tickers_update: components["schemas"]["HeldTickersDTO"];
             statistics_snapshot_update: components["schemas"]["StatisticsSnapshotUpdateEventDTO"];
             goal_progress_update: components["schemas"]["GoalProgressDTO"];
             life_event: components["schemas"]["LifeEventDTO"];
@@ -25968,6 +25997,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_held_tickers_api_portfolio_held_tickers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeldTickersDTO"];
                 };
             };
             /** @description Unprocessable Content */

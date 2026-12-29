@@ -1,10 +1,10 @@
 import { useEffect, useReducer } from "react";
 import type { PropsWithChildren } from "react";
 import { useNotificationCatalog } from "@/shared/hooks/queries/useNotificationCatalog";
-import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useNotificationPreferences } from "@/shared/hooks/useNotificationPreferences";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import { newsLevelOf } from "@/shared/lib/news-level";
+import { useHeldTickers } from "../hooks/queries/useHeldTickers";
 import { rankOf } from "../lib/catalog";
 import { CARD_MS, INITIAL_PRESENTER, WINDOW_MS, presenterReducer } from "../lib/presenter";
 import { NewsPresenterContext } from "./NewsPresenterContext";
@@ -17,8 +17,7 @@ export function NewsPresenterProvider({ children }: PropsWithChildren) {
   const [state, dispatch] = useReducer(presenterReducer, INITIAL_PRESENTER);
   const { preferences } = useNotificationPreferences();
   const { data: catalog } = useNotificationCatalog();
-  const { data: portfolio } = usePortfolio();
-  const held = new Set((portfolio?.variable_income ?? []).map((position) => position.ticker));
+  const held = useHeldTickers();
 
   useRealtime("news_published", (news) => {
     if (!preferences || !catalog) return;

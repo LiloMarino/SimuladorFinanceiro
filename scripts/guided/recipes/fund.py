@@ -130,6 +130,7 @@ class Fund(Recipe):
             read("/api/settings/notification-types"),
             read("/api/economic-indicators"),
             read("/api/portfolio"),
+            read("/api/portfolio/held-tickers"),
             read("/api/portfolio/dividends"),
             read("/api/portfolio/history"),
             read("/api/portfolio/{ticker}", ticker=STOCK),

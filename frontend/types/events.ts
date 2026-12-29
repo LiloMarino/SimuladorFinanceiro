@@ -56,6 +56,7 @@ export type SimulationEvents = {
   government_status_update: RealtimeEventCatalog["government_status_update"];
   snapshot_update: RealtimeEventCatalog["snapshot_update"];
   portfolio_update: RealtimeEventCatalog["portfolio_update"];
+  held_tickers_update: RealtimeEventCatalog["held_tickers_update"];
   statistics_snapshot_update: RealtimeEventCatalog["statistics_snapshot_update"];
   order_executed: OrderExecutedEvent;
   order_partial_executed: OrderPartialExecutedEvent;

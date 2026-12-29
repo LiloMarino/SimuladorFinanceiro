@@ -9,6 +9,12 @@ from backend.core.dto.profession import LockedAssetDTO
 from backend.core.dto.sector import SectorAllocationDTO
 
 
+class HeldTickersDTO(BaseDTO):
+    """Os ativos de renda variável que a conta tem, comprados ou vendidos a descoberto."""
+
+    tickers: list[str]
+
+
 class PortfolioDerivativesDTO(BaseDTO):
     """O que a conta possui em opções e contratos futuros: o valor das posições que somam e a garantia delas."""
 

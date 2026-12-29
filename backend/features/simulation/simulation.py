@@ -24,6 +24,7 @@ from backend.core.administrator import (
 from backend.core.daily_stats import Balance, DailyStats
 from backend.core.dates import MONTHS_PER_QUARTER, add_months, short_date
 from backend.core.decorators.transactional_method import (
+    after_commit,
     on_rollback,
     savepoint,
     unit_of_work,
@@ -189,6 +190,7 @@ from backend.core.dto.patrimonial_history import (
 )
 from backend.core.dto.pending import PendingDTO
 from backend.core.dto.player import PlayerDTO
+from backend.core.dto.portfolio import HeldTickersDTO
 from backend.core.dto.position import PositionDTO
 from backend.core.dto.profession import (
     CONCLUDE_PREFIX,
@@ -1103,6 +1105,7 @@ class Simulation:
         self._engine.use_account_route(self._account_route)
         self._engine.use_sovereign_room(self._sovereign_room)
         self._engine.on_cash_moved = self._cash_moved
+        self._engine.broker.on_holdings_changed = self._holdings_changed
         # A casa emite o CDB de cada Bancário com o teto que a renda dele no mês pede
         self._engine.fixed_income_market.use_house_cdb(self._house_cdb_caps)
         if self._government is not None:
@@ -1203,6 +1206,15 @@ class Simulation:
     @synchronized
     def get_portfolio(self, client_id: UUID):
         return self._engine.get_portfolio(client_id)
+
+    @synchronized
+    def get_held_tickers(self, client_id: UUID) -> HeldTickersDTO:
+        return HeldTickersDTO(
+            tickers=[
+                position.ticker
+                for position in self._engine.broker.held_positions(client_id)
+            ]
+        )
 
     @synchronized
     def get_fixed_positions(self, client_id: UUID):
@@ -3976,6 +3988,16 @@ class Simulation:
         """A lista de pendências do jogador mudou por algo que não é o caixa."""
         with self.lock:
             self._cash_feed.pending_changed([client_id])
+            if self._sync_depth == 0:
+                self._publish_changed_screens()
+
+    def _holdings_changed(self, client_id: UUID) -> None:
+        """A conta ganhou ou zerou um ativo: o aviso acompanha o que a transação confirmar."""
+        after_commit(partial(self._mark_holdings, client_id))
+
+    def _mark_holdings(self, client_id: UUID) -> None:
+        with self.lock:
+            self._cash_feed.holdings_changed(client_id)
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 

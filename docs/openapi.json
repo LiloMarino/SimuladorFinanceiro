@@ -1941,6 +1941,53 @@
         }
       }
     },
+    "/api/portfolio/held-tickers": {
+      "get": {
+        "tags": [
+          "Carteira"
+        ],
+        "summary": "Ativos que o jogador tem",
+        "description": "Os ativos de renda variável da conta pessoal, comprados ou vendidos a descoberto, sem montar a carteira.",
+        "operationId": "get_held_tickers_api_portfolio_held_tickers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeldTickersDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/portfolio/history": {
       "get": {
         "tags": [
@@ -48042,6 +48089,24 @@
         "title": "HeldSeriesDTO",
         "description": "A posição que a conta já tem na série, somada à que a ordem abre."
       },
+      "HeldTickersDTO": {
+        "properties": {
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tickers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tickers"
+        ],
+        "title": "HeldTickersDTO",
+        "description": "Os ativos de renda variável que a conta tem, comprados ou vendidos a descoberto."
+      },
       "HighlightsDTO": {
         "properties": {
           "biggest_return": {
@@ -61749,6 +61814,9 @@
           "portfolio_update": {
             "$ref": "#/components/schemas/PortfolioUpdateEventDTO"
           },
+          "held_tickers_update": {
+            "$ref": "#/components/schemas/HeldTickersDTO"
+          },
           "statistics_snapshot_update": {
             "$ref": "#/components/schemas/StatisticsSnapshotUpdateEventDTO"
           },
@@ -62028,6 +62096,7 @@
           "government_status_update",
           "snapshot_update",
           "portfolio_update",
+          "held_tickers_update",
           "statistics_snapshot_update",
           "goal_progress_update",
           "life_event",

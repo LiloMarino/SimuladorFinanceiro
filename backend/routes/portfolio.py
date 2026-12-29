@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from backend.core.dto.dividends import PortfolioDividendsDTO
 from backend.core.dto.patrimonial_history import PortfolioHistoryPointDTO
-from backend.core.dto.portfolio import PortfolioDTO
+from backend.core.dto.portfolio import HeldTickersDTO, PortfolioDTO
 from backend.core.dto.position import PositionDTO, PositionLendingRequestDTO
 from backend.routes.dependencies import ActingClient, ActiveSimulation, ClientID
 from backend.routes.tags import ApiTag
@@ -29,6 +29,19 @@ def get_portfolio(client_id: ActingClient, simulation: ActiveSimulation):
     """
     portfolio_data = simulation.get_portfolio(client_id)
     return portfolio_data
+
+
+@portfolio_router.get(
+    "/held-tickers",
+    response_model=HeldTickersDTO,
+    summary="Ativos que o jogador tem",
+    description=(
+        "Os ativos de renda variável da conta pessoal, comprados ou vendidos a descoberto, "
+        "sem montar a carteira."
+    ),
+)
+def get_held_tickers(client_id: ClientID, simulation: ActiveSimulation):
+    return simulation.get_held_tickers(client_id)
 
 
 @portfolio_router.get(

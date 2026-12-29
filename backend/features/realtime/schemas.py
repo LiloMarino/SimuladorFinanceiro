@@ -104,7 +104,7 @@ from backend.core.dto.order import OrderDTO
 from backend.core.dto.order_preview import OrderPreviewDTO, OrderPreviewRequest
 from backend.core.dto.patrimonial_history import PortfolioHistoryPointDTO
 from backend.core.dto.pending import PendingDTO
-from backend.core.dto.portfolio import PortfolioDTO
+from backend.core.dto.portfolio import HeldTickersDTO, PortfolioDTO
 from backend.core.dto.position import PositionDTO
 from backend.core.dto.preparation import PreparationsDTO
 from backend.core.dto.presence import (
@@ -1054,6 +1054,7 @@ class RealtimeEventCatalog(BaseDTO):
     government_status_update: GovernmentStatusDTO
     snapshot_update: SnapshotUpdateEventDTO
     portfolio_update: PortfolioUpdateEventDTO
+    held_tickers_update: HeldTickersDTO
     statistics_snapshot_update: StatisticsSnapshotUpdateEventDTO
     goal_progress_update: GoalProgressDTO
     life_event: LifeEventDTO
