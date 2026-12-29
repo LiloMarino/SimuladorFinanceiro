@@ -36,7 +36,7 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 | — | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
-| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 | — | — | — | 🔍 |
+| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 | — | Alto | Médio | ⏳ |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | Médio | Bom | ⏳ |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 | — | — | — | 🔍 |
@@ -230,7 +230,7 @@
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F549**](#f549) | Feature | Setor novo: fazenda | — | 🔍 Em avaliação |
-| 2 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | [F454](#f454) | 🔍 Em avaliação |
+| 2 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | [F454](#f454) | ⏳ Pendente |
 | 3 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | [F549](#f549) | 🔍 Em avaliação |
 | 4 | [**F551**](#f551) | Feature | Setor novo: tecnologia | — | 🔍 Em avaliação |
 | 5 | [**F552**](#f552) | Feature | Setor novo: hardware | — | 🔍 Em avaliação |
@@ -259,7 +259,7 @@
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 · 6º | 0 | Médio | Bom | ⏳ |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 · 1º | 1 | — | — | 🔍 |
-| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 · 2º | 0 | — | — | 🔍 |
+| [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 · 2º | 0 | Alto | Médio | ⏳ |
 | [**F551**](#f551) | Feature | Setor novo: tecnologia | M35 · 5.7 · 4º | 0 | — | — | 🔍 |
 | [**F552**](#f552) | Feature | Setor novo: hardware | M35 · 5.7 · 5º | 0 | — | — | 🔍 |
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 · 6º | 0 | — | — | 🔍 |
@@ -273,6 +273,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
+| **F511** | Feature | Mapa da empresa que cresce com ela | N23, N15 | D31 | M35 · 5.7 | [F454](#f454) | Alto | Baixo | Médio | Médio |
 | **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 | — | Médio | Médio | Alto | Bom |
 
 <a id="f176"></a>
@@ -314,6 +315,17 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
+<a id="f511"></a>
+**F511 — Mapa da empresa que cresce com ela.** Serve N23 e N15; segue a D31.
+
+Um mapa da empresa que mostra o tamanho dela sem ler número: a fazenda ganha campos, a indústria vira parque industrial, o varejo vira rede de lojas, e a empresa em crise mostra a fábrica parada.
+
+**Decidido em 29/12/2026.** O mapa cresce sozinho, como uma cidade: o jogador abre uma fábrica ou amplia a fazenda pela tela de hoje, e a construção aparece no lugar que o mapa escolhe. Nenhuma regra do jogo muda, e a posição não precisa ser gravada, porque sai do estado da empresa. O mapa se arrasta, tem zoom pela roda do mouse e pelos botões de mais e menos, e abre em tela cheia para a foto.
+
+**O desenho.** O terreno é em quadras, como uma cidade vista de cima em perspectiva: cada fábrica, loja ou campo ocupa uma quadra, com ruas entre elas, e as formas retas dos prédios encaixam no lote. A cena é um SVG montado no front a partir do painel da empresa (setor, fábricas prontas, obras em andamento e as paradas), na ordem de abertura, então a mesma empresa desenha sempre o mesmo mapa. A obra aparece como canteiro até a data de entrega, e a fábrica parada fica cinza e sem fumaça.
+
+**Fica para depois:** um mapa global, com as empresas de todos os jogadores.
+
 <a id="f548"></a>
 **F548 — Impostos do presidente que chegam à empresa e ao banco do jogador.** Serve N34 e N41.
 
@@ -337,7 +349,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | M34 · 5.6 | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | M34 · 5.6 | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | M34 · 5.6 | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F511** | Feature | Mapa da empresa que cresce com ela | N23, N15 | D31 | M35 · 5.7 | [F454](#f454) | Escolher o estilo do desenho entre os dois protótipos: blocos quadrados em perspectiva ou hexágonos |
 | **F512** | Feature | Procura de fora que varia para a exportadora | N41 | — | — | [F454](#f454) | Decidir se a onda é da economia inteira ou só do setor |
 | **F549** | Feature | Setor novo: fazenda | N23, N41 | D31 | M35 · 5.7 | — | Quantas safras por ano; de onde vem o clima (sorteio igual para todos ou por empresa); se há estoque de grão para vender depois |
 | **F550** | Feature | Crédito do banco para a construtora e a fazenda | N23, N41 | D31 | M35 · 5.7 | [F549](#f549) | Se o pedido é uma proposta entre jogadores, como os contratos, ou uma linha automática do banco; a garantia; o que acontece no calote; se o banco do computador também empresta |
@@ -365,15 +376,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
-
-<a id="f511"></a>
-**F511 — Mapa da empresa que cresce com ela.** Serve N23 e N15; segue a D31.
-
-Um mapa da empresa que mostra o tamanho dela sem ler número: a fazenda ganha campos, a indústria vira parque industrial, o varejo vira rede de lojas, e a empresa em crise mostra a fábrica parada.
-
-**Decidido em 29/12/2026.** O mapa cresce sozinho, como uma cidade: o jogador abre uma fábrica ou amplia a fazenda pela tela de hoje, e a construção aparece no lugar que o mapa escolhe. Nenhuma regra do jogo muda, e a posição não precisa ser gravada, porque sai do estado da empresa. O mapa se arrasta, tem zoom pela roda do mouse e pelos botões de mais e menos, e abre em tela cheia para a foto.
-
-**Fica para depois:** um mapa global, com as empresas de todos os jogadores.
 
 <a id="f512"></a>
 **F512 — Procura de fora que varia para a exportadora.** Serve N41.
