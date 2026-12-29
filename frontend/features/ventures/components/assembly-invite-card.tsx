@@ -3,8 +3,10 @@ import { FundSection } from "@/shared/components/fund-section";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { plural } from "@/shared/lib/strategy-orders";
 import { displayIsoDate } from "@/shared/lib/utils/display";
 import type { VentureAssemblyStatus } from "../lib/assembly";
+import type { VentureShares } from "../lib/share-rules";
 import type { VentureWords } from "../lib/words";
 
 type AssemblyInviteCardProps = {
@@ -12,6 +14,8 @@ type AssemblyInviteCardProps = {
   title: string;
   playerId: number;
   assembly: VentureAssemblyStatus;
+  /** Pregões da votação que o aceite abre */
+  sessions: VentureShares["rules"]["assembly_sessions"];
   answering: boolean;
   onAnswer: (accept: boolean) => void;
   cancelling: boolean;
@@ -24,6 +28,7 @@ export function AssemblyInviteCard({
   title,
   playerId,
   assembly,
+  sessions,
   answering,
   onAnswer,
   cancelling,
@@ -42,8 +47,8 @@ export function AssemblyInviteCard({
           <AlertDescription>
             <div className="grid gap-3">
               <p>
-                Aceitando, a votação abre por 5 pregões e {assembly.convener_nickname} entra com o voto a favor.
-                Responda até {ends}; sem resposta o convite cai como recusa.
+                Aceitando, a votação abre por {plural(sessions, "pregão", "pregões")} e {assembly.convener_nickname}{" "}
+                entra com o voto a favor. Responda até {ends}; sem resposta o convite cai como recusa.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button variant={words.tone} size="sm" disabled={answering} onClick={() => onAnswer(true)}>

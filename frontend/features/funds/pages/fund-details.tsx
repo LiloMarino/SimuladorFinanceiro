@@ -171,6 +171,7 @@ function FundDetailsContent({ fund, playerId }: DetailsContentProps) {
             fundId={fund.id}
             fundName={fund.name}
             nav={nav}
+            sessions={fund.share_rules.offer_sessions}
             managerQuotas={managerQuotasOf(fund)}
             totalQuotas={total}
             investorMoney={fund.investor_money}

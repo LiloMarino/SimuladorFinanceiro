@@ -24,6 +24,7 @@ from backend.core.enum import (
     CampaignEntryKind,
     CashflowEventType,
     ComputerDifficulty,
+    DiceBand,
     ElectionPhase,
     GovernmentEventType,
     GovernmentNoticeKind,
@@ -2242,6 +2243,8 @@ def test_campaign_panel_lists_prices_history_and_received_attacks(
     assert panel.open is True
     assert panel.party_abbr == "AAA"
     assert [a.action for a in panel.actions] == list(CampaignActionKind)
+    assert panel.rally_extremes.disaster == campaign.rally_times(DiceBand.DISASTER)
+    assert panel.rally_extremes.viral == campaign.rally_times(DiceBand.VIRAL)
     event = next(a for a in panel.actions if a.action is CampaignActionKind.EVENT)
     retirees = next(t for t in event.targets if t.group is RETIREES)
     assert retirees.uses_this_month == 1

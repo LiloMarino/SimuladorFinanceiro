@@ -49,6 +49,7 @@ from backend.features.simulation.company_preview_kinds import (
     COMPANY_PLAN,
     COMPANY_SUBSCRIPTION,
 )
+from backend.features.ventures.assembly import ASSEMBLY_SESSIONS, INVITE_SESSIONS
 from backend.features.ventures.offer import OFFER_SESSIONS
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
 from backend.routes.tags import ApiTag
@@ -518,7 +519,7 @@ def preview_company_buyback(
     "/{company_id}/assembly",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Convocar a assembleia de troca de dono",
-    description="Quem tem 10% ou mais das ações convoca, indicando a si mesmo ou um aliado jogador para o comando. Indicado o próprio convocador, a votação abre já por 5 pregões; um aliado tem 5 pregões para aceitar. Uma assembleia a cada 3 meses por empresa.",
+    description=f"Quem tem 10% ou mais das ações convoca, indicando a si mesmo ou um aliado jogador para o comando. Indicado o próprio convocador, a votação abre já por {ASSEMBLY_SESSIONS} pregões; um aliado tem {INVITE_SESSIONS} pregões para aceitar. Uma assembleia a cada 3 meses por empresa.",
 )
 def convene_company_assembly(
     simulation: ActiveSimulation,

@@ -15,7 +15,9 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { plural } from "@/shared/lib/strategy-orders";
 import type { RoomPlayer } from "@/types";
+import type { VentureShares } from "../lib/share-rules";
 import type { VentureWords } from "../lib/words";
 
 const SELF = "self";
@@ -32,6 +34,8 @@ type ConveneDialogProps = {
   /** O que a assembleia trava enquanto dura */
   note: string;
   requiredMessage: string;
+  /** Pregões que o aliado indicado tem para aceitar */
+  inviteSessions: VentureShares["rules"]["invite_sessions"];
   /** Quem consulta pode indicar a si mesmo */
   selfAllowed: boolean;
   /** Os jogadores que quem consulta pode indicar */
@@ -52,6 +56,7 @@ export function ConveneDialog({
   fieldDescription,
   note,
   requiredMessage,
+  inviteSessions,
   selfAllowed,
   allies,
   pending,
@@ -68,7 +73,7 @@ export function ConveneDialog({
     ...allies.map((player) => ({
       value: player.nickname,
       label: player.nickname,
-      description: "Precisa aceitar o convite em até 5 pregões",
+      description: `Precisa aceitar o convite em até ${plural(inviteSessions, "pregão", "pregões")}`,
       leading: <PlayerAvatar nickname={player.nickname} color={player.color} size="sm" />,
     })),
   ];

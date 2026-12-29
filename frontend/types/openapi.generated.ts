@@ -8850,6 +8850,10 @@ export interface components {
             preference_sessions: number;
             /** Leftover Sessions */
             leftover_sessions: number;
+            /** Assembly Sessions */
+            assembly_sessions: number;
+            /** Invite Sessions */
+            invite_sessions: number;
             /** Premium Factor */
             premium_factor: string;
             /** Premium Limit */
@@ -9528,6 +9532,7 @@ export interface components {
             share_at_vote: string;
             /** Actions */
             actions: components["schemas"]["CampaignActionDTO"][];
+            rally_extremes: components["schemas"]["RallyExtremesDTO"];
             /** Rivals */
             rivals: components["schemas"]["CampaignRivalDTO"][];
             /** Groups */
@@ -10705,6 +10710,10 @@ export interface components {
             preference_sessions: number;
             /** Leftover Sessions */
             leftover_sessions: number;
+            /** Assembly Sessions */
+            assembly_sessions: number;
+            /** Invite Sessions */
+            invite_sessions: number;
             /** Premium Factor */
             premium_factor: string;
             /** Premium Limit */
@@ -13693,6 +13702,7 @@ export interface components {
             audiences: components["schemas"]["FundAudiencesDTO"] | null;
             buyback: components["schemas"]["FundBuybackDTO"] | null;
             assembly: components["schemas"]["FundAssemblyPanelDTO"];
+            share_rules: components["schemas"]["VentureShareRulesDTO"];
             /** Positions */
             positions: components["schemas"]["FundPositionDTO"][] | null;
             /** My Quotas */
@@ -20260,6 +20270,16 @@ export interface components {
             /** Result If Passes */
             result_if_passes: string;
         };
+        /**
+         * RallyExtremesDTO
+         * @description Quantas vezes o ganho normal o comício vale em cada extremo do dado: o desastre perde, o viral rende.
+         */
+        RallyExtremesDTO: {
+            /** Disaster */
+            disaster: string;
+            /** Viral */
+            viral: string;
+        };
         /** RankingRowDTO */
         RankingRowDTO: {
             /** Ticker */
@@ -20710,6 +20730,8 @@ export interface components {
             teams: components["schemas"]["TeamRiskDTO"][];
             /** Rolling Window */
             rolling_window: number;
+            /** Min Score Days */
+            min_score_days: number;
         };
         /**
          * Role
@@ -24632,6 +24654,28 @@ export interface components {
             my_vote: boolean | null;
             /** Can Vote */
             can_vote: boolean;
+        };
+        /**
+         * VentureShareRulesDTO
+         * @description Os prazos da venda de ações e da assembleia e os números da conta do preço, que a tela explica.
+         */
+        VentureShareRulesDTO: {
+            /** Offer Sessions */
+            offer_sessions: number;
+            /** Preference Sessions */
+            preference_sessions: number;
+            /** Leftover Sessions */
+            leftover_sessions: number;
+            /** Assembly Sessions */
+            assembly_sessions: number;
+            /** Invite Sessions */
+            invite_sessions: number;
+            /** Premium Factor */
+            premium_factor: string;
+            /** Premium Limit */
+            premium_limit: string;
+            /** Premium Min Months */
+            premium_min_months: number;
         };
         /** VersionResponse */
         VersionResponse: {

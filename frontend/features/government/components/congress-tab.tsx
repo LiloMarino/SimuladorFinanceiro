@@ -15,9 +15,15 @@ export function CongressTab({ panel }: { panel: GovernmentPanel }) {
   return (
     <div className="grid gap-5 pt-3">
       <BaseProposalNotice />
-      {congress.impeachment_request && <ImpeachmentRequestCard request={congress.impeachment_request} />}
+      {congress.impeachment_request && (
+        <ImpeachmentRequestCard request={congress.impeachment_request} seats={congress.house.seats} />
+      )}
       {!congress.impeachment_request && (congress.can_request_impeachment || congress.impeachment_block) && (
-        <RequestImpeachmentCard canRequest={congress.can_request_impeachment} block={congress.impeachment_block} />
+        <RequestImpeachmentCard
+          canRequest={congress.can_request_impeachment}
+          block={congress.impeachment_block}
+          house={congress.house}
+        />
       )}
       <QueueCard
         panel={panel}

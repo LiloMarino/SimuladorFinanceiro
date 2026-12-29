@@ -9,6 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-grou
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Progress } from "@/shared/components/ui/progress";
 import { GOAL_PERCENT, GOAL_REMAINING } from "@/shared/lib/goal-metrics";
+import { plural } from "@/shared/lib/strategy-orders";
 import { teamNameLookup } from "@/shared/lib/teams";
 import { cn } from "@/shared/lib/utils";
 import { displayNumber, displaySignedMoney, displaySignedPercent } from "@/shared/lib/utils/display";
@@ -84,6 +85,7 @@ export function OverviewTab({ simulationIds, currentPlayerName = "", onlyPlayer 
             simulationIds={simulationIds}
             currentPlayerName={currentPlayerName}
             onlyPlayer={onlyPlayer}
+            minScoreDays={data.min_score_days}
           />
         )}
         <TeamScore report={data} currentPlayerName={currentPlayerName} />
@@ -104,7 +106,12 @@ export function OverviewTab({ simulationIds, currentPlayerName = "", onlyPlayer 
       />
       {botLogSheet}
       {simulationIds.length === 1 && (
-        <ScoreHistoryCard simulationIds={simulationIds} currentPlayerName={currentPlayerName} onlyPlayer={onlyPlayer} />
+        <ScoreHistoryCard
+          simulationIds={simulationIds}
+          currentPlayerName={currentPlayerName}
+          onlyPlayer={onlyPlayer}
+          minScoreDays={data.min_score_days}
+        />
       )}
       {data.players.length > 0 && (
         <ScoreAxes
@@ -383,7 +390,7 @@ function Ranking({
   const rankingDescription =
     description ??
     (simulationIds.length > 1
-      ? "A Nota compara partidas de períodos diferentes de forma justa; o retorno depende de quanto o mercado andou em cada período. Sem nota (menos de 63 pregões) fica no fim."
+      ? `A Nota compara partidas de períodos diferentes de forma justa; o retorno depende de quanto o mercado andou em cada período. Sem nota (menos de ${plural(report.min_score_days, "pregão", "pregões")}) fica no fim.`
       : playerRankingDescription(report));
   const goalRace = measure === "GOAL";
   const topScore = Math.max(...report.players.map((p) => Number(p.score?.total ?? 0)), 1);

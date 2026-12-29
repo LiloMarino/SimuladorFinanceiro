@@ -35,6 +35,7 @@ import type { StateCompany, StateCompanySize, StateLever, StateRules } from "@/t
 import { useProposeMeasure } from "../../hooks/mutations/useProposeMeasure";
 import { useStateFoundingPreview } from "../../hooks/queries/useStateFoundingPreview";
 import { EXPECTED_DIVIDEND, FOUNDING_GDP_PUSH } from "../../lib/government-metrics";
+import type { House } from "../../lib/house";
 import { SIZE_LABEL } from "@/shared/lib/state-company";
 import { leverEffect, leverOwnedNote } from "../../lib/state-companies";
 import { freeNames, openingName, redrawnName, switchedName } from "../../lib/state-company-names";
@@ -62,6 +63,7 @@ type FoundStateCompanyDialogProps = {
   rules: StateRules;
   /** Dias entre a aprovação e a medida valer */
   vigenceDays: number;
+  house: House;
 };
 
 type FoundStateCompanyFormProps = Omit<FoundStateCompanyDialogProps, "open" | "onOpenChange"> & {
@@ -91,7 +93,7 @@ export function FoundStateCompanyDialog({ open, onOpenChange, ...content }: Foun
 }
 
 /** O conteúdo monta a cada abertura do diálogo: o par de nome sorteado entra nos valores iniciais do formulário. */
-function FoundStateCompanyForm({ companies, rules, vigenceDays, onClose }: FoundStateCompanyFormProps) {
+function FoundStateCompanyForm({ companies, rules, vigenceDays, house, onClose }: FoundStateCompanyFormProps) {
   const propose = useProposeMeasure();
 
   const [opening] = useState(() => openingName(rules, "FUEL"));
@@ -285,8 +287,8 @@ function FoundStateCompanyForm({ companies, rules, vigenceDays, onClose }: Found
                 <Gavel />
                 <AlertTitle>O Congresso vota em {displayDayMonth(data.measure.vote_date)}</AlertTitle>
                 <AlertDescription>
-                  Passa com 51 votos Sim de 101, e as bancadas votam como o líder orienta. Aprovada, vale em{" "}
-                  {displayDayMonth(data.measure.effective)}, {vigenceDays} dias depois.
+                  Passa com {house.majority} votos Sim de {house.seats}, e as bancadas votam como o líder orienta.
+                  Aprovada, vale em {displayDayMonth(data.measure.effective)}, {vigenceDays} dias depois.
                 </AlertDescription>
               </Alert>
             </>

@@ -382,7 +382,12 @@ function StateCompaniesActions({ panel, onGo }: StateCompaniesActionsProps) {
           onAction={() => setContributing(true)}
         />
       </ActionGroup>
-      <ContributeFundDialog open={contributing} onOpenChange={setContributing} vigenceDays={panel.vigence_days} />
+      <ContributeFundDialog
+        open={contributing}
+        onOpenChange={setContributing}
+        vigenceDays={panel.vigence_days}
+        house={panel.congress.house}
+      />
       {data && (
         <FoundStateCompanyDialog
           open={founding}
@@ -390,6 +395,7 @@ function StateCompaniesActions({ panel, onGo }: StateCompaniesActionsProps) {
           companies={data.companies}
           rules={data.rules}
           vigenceDays={panel.vigence_days}
+          house={panel.congress.house}
         />
       )}
     </>

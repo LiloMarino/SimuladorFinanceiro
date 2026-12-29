@@ -6,7 +6,7 @@ import {
   displaySignedPercent,
 } from "@/shared/lib/utils/display";
 import type { MetricInfo } from "@/shared/lib/metric-info";
-import type { ScoreAxis, ScoreMetric } from "@/types";
+import type { RiskReport, ScoreAxis, ScoreMetric } from "@/types";
 
 const percent = (value: string | number) => displayPercent(value);
 const ratio = (value: string | number) => displayNumber(String(value));
@@ -150,15 +150,15 @@ export const WORST_MONTH: MetricInfo = {
   topic: "drawdown",
 };
 
-export const SAMPLE_DAYS: MetricInfo = {
+export const sampleDays = (minScoreDays: RiskReport["min_score_days"]): MetricInfo => ({
   label: "Amostra",
   description: "Quantos retornos diários entraram no cálculo",
   definition: "Número de dias úteis com retorno medido. Cada métrica de risco é calculada sobre essa amostra.",
   example: "Ex.: 63 pregões são ~3 meses; 252 pregões, um ano.",
-  reading: "Com poucos pregões, as métricas mudam muito de um dia para o outro; abaixo de ~63, leia com cautela.",
+  reading: `Com poucos pregões, as métricas mudam muito de um dia para o outro; abaixo de ~${minScoreDays}, leia com cautela.`,
   format: (value) => `${value} pregões`,
   topic: "volatility",
-};
+});
 
 export const EFFECTIVE_SECTORS: MetricInfo = {
   label: "Número efetivo de setores",

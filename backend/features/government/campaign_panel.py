@@ -13,6 +13,7 @@ from backend.core.dto.campaign import (
     CampaignRollDTO,
     CampaignTargetDTO,
     DiceBandDTO,
+    RallyExtremesDTO,
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
@@ -61,6 +62,10 @@ def build_campaign(
             _action(book, players, party, kind, today, cash)
             for kind in CampaignActionKind
         ],
+        rally_extremes=RallyExtremesDTO(
+            disaster=campaign.rally_times(DiceBand.DISASTER),
+            viral=campaign.rally_times(DiceBand.VIRAL),
+        ),
         rivals=[
             CampaignRivalDTO(party_id=p.id, abbr=p.abbr, name=p.name, color=p.color)
             for p in book.running_parties()

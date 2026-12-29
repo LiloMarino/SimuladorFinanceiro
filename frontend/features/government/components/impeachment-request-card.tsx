@@ -7,10 +7,13 @@ import type { GovernmentPanel } from "@/types";
 import { requestChanceSentence } from "../lib/house";
 import { VoteDialog } from "./vote-dialog";
 
-type ImpeachmentRequestCardProps = { request: NonNullable<GovernmentPanel["congress"]["impeachment_request"]> };
+type ImpeachmentRequestCardProps = {
+  request: NonNullable<GovernmentPanel["congress"]["impeachment_request"]>;
+  seats: GovernmentPanel["congress"]["house"]["seats"];
+};
 
-/** O pedido de impeachment aberto: a casa vota no dia marcado e 68 votos Sim tiram o presidente. */
-export function ImpeachmentRequestCard({ request }: ImpeachmentRequestCardProps) {
+/** O pedido de impeachment aberto: a casa vota no dia marcado e os votos Sim necessários tiram o presidente. */
+export function ImpeachmentRequestCard({ request, seats }: ImpeachmentRequestCardProps) {
   const [open, setOpen] = useState(false);
   const { vote } = request;
   const president = request.president ?? "o presidente";
@@ -26,7 +29,7 @@ export function ImpeachmentRequestCard({ request }: ImpeachmentRequestCardProps)
               {request.party
                 ? `O ${request.party} pediu o impeachment com o governo abaixo do piso de aprovação.`
                 : "O governo fechou meses seguidos abaixo do piso de aprovação."}{" "}
-              Para tirar {president}, {vote.needed} das 101 cadeiras precisam votar Sim.{" "}
+              Para tirar {president}, {vote.needed} das {seats} cadeiras precisam votar Sim.{" "}
               {vote.pass_chance !== null && requestChanceSentence(vote.pass_chance)}
             </span>
             <Button size="xs" variant="outline" className="justify-self-start" onClick={() => setOpen(true)}>

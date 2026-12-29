@@ -210,6 +210,8 @@ export const shares: CompanyShares = {
     offer_sessions: 10,
     preference_sessions: 5,
     leftover_sessions: 5,
+    assembly_sessions: 5,
+    invite_sessions: 5,
     premium_factor: "2",
     premium_limit: "0.5",
     premium_min_months: 6,

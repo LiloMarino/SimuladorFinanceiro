@@ -19,6 +19,7 @@ from backend.core.volatility import (
     daily_returns,
     log_return,
 )
+from backend.features.statistics import report as report_module
 from backend.features.statistics import risk
 from backend.features.statistics.report import (
     build_composition_report,
@@ -101,8 +102,11 @@ def test_api_reports_drawdown_from_peak_to_trough(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(repository.simulation, "get_simulation", lambda _id: None)
     monkeypatch.setattr(repository.statistics, "get_players_credit", lambda _ids: {})
 
+    monkeypatch.setattr(report_module, "MIN_SCORE_DAYS", 40)
+
     report = build_risk_report([1])
 
+    assert report.min_score_days == 40
     assert report.players[0].max_drawdown == Decimal("0.2")
     assert [p.value for p in report.players[0].drawdown] == [0, Decimal("0.2")]
 

@@ -25,6 +25,7 @@ from backend.core.enum import (
     AchievementTerm,
     AchievementUnit,
 )
+from backend.features.government import house
 
 Category = AchievementCategory
 Icon = AchievementIcon
@@ -652,7 +653,7 @@ CATALOG: tuple[Achievement, ...] = (
     Achievement(
         AchievementCode.STEAMROLLER,
         "Rolo compressor",
-        "Eleja a maioria da Câmara: 51 das 101 cadeiras.",
+        f"Eleja a maioria da Câmara: {house.MAJORITY} das {house.SEATS} cadeiras.",
         Icon.ROAD_ROLLER,
         Category.GOVERNMENT,
         "house_majority",

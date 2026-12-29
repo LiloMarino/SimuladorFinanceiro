@@ -6,13 +6,11 @@ import { useRealtime } from "@/shared/hooks/useRealtime";
 import { campaignToast } from "../lib/campaign";
 import { dealAnsweredToast, dealBrokenToast, dealEndedToast, dealLeftToast } from "../lib/deal-toast";
 import { federationAnsweredToast, federationLeftToast, federationProposedToast } from "../lib/federation-toast";
+import { IMPEACHMENT_VOTES } from "../lib/house";
 import { impeachmentToast, measureVotedToast, monthClosedToast } from "../lib/measure-toast";
 import { endorsementToast } from "../lib/runoff-toast";
 import { useDealDialog } from "../hooks/useDealDialog";
 import { DealProposalDialog } from "./deal-proposal-dialog";
-
-// Votos Sim para a casa tirar o presidente
-const IMPEACHMENT_VOTES = 68;
 
 /**
  * Dono único dos avisos da eleição em tempo real: cada evento conta o que aconteceu com o dado

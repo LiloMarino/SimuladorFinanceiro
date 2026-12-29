@@ -74,6 +74,20 @@ def test_rally_doubles_only_the_extremes():
     assert by_band[B.WEAK] == gain / 2
 
 
+def test_rally_times_reads_the_bands_and_the_extremes_factor(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    # A tela chama de "dobra" o fator dos extremos: outro valor pede outro texto
+    assert campaign.RALLY_EXTREMES == 2
+    assert campaign.rally_times(B.DISASTER) == 4
+    assert campaign.rally_times(B.VIRAL) == 6
+
+    monkeypatch.setattr(campaign, "RALLY_EXTREMES", Decimal(3))
+
+    assert campaign.rally_times(B.DISASTER) == 6
+    assert campaign.rally_times(B.VIRAL) == 9
+
+
 def test_attack_takes_from_the_rival_and_a_disaster_backfires_as_rejection():
     gain = campaign.NORMAL_GAIN[K.ATTACK]
     bands = {b.band: b for b in campaign.table(K.ATTACK, 0, ZERO, ZERO)}

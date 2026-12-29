@@ -27884,6 +27884,14 @@
             "type": "integer",
             "title": "Leftover Sessions"
           },
+          "assembly_sessions": {
+            "type": "integer",
+            "title": "Assembly Sessions"
+          },
+          "invite_sessions": {
+            "type": "integer",
+            "title": "Invite Sessions"
+          },
           "premium_factor": {
             "type": "string",
             "title": "Premium Factor"
@@ -27903,6 +27911,8 @@
           "offer_sessions",
           "preference_sessions",
           "leftover_sessions",
+          "assembly_sessions",
+          "invite_sessions",
           "premium_factor",
           "premium_limit",
           "premium_min_months"
@@ -29947,6 +29957,9 @@
             "type": "array",
             "title": "Actions"
           },
+          "rally_extremes": {
+            "$ref": "#/components/schemas/RallyExtremesDTO"
+          },
           "rivals": {
             "items": {
               "$ref": "#/components/schemas/CampaignRivalDTO"
@@ -30032,6 +30045,7 @@
           "first_round",
           "share_at_vote",
           "actions",
+          "rally_extremes",
           "rivals",
           "groups",
           "recent",
@@ -33366,6 +33380,14 @@
             "type": "integer",
             "title": "Leftover Sessions"
           },
+          "assembly_sessions": {
+            "type": "integer",
+            "title": "Assembly Sessions"
+          },
+          "invite_sessions": {
+            "type": "integer",
+            "title": "Invite Sessions"
+          },
           "premium_factor": {
             "type": "string",
             "title": "Premium Factor"
@@ -33385,6 +33407,8 @@
           "offer_sessions",
           "preference_sessions",
           "leftover_sessions",
+          "assembly_sessions",
+          "invite_sessions",
           "premium_factor",
           "premium_limit",
           "premium_min_months"
@@ -42111,6 +42135,9 @@
           "assembly": {
             "$ref": "#/components/schemas/FundAssemblyPanelDTO"
           },
+          "share_rules": {
+            "$ref": "#/components/schemas/VentureShareRulesDTO"
+          },
           "positions": {
             "anyOf": [
               {
@@ -42238,6 +42265,7 @@
           "audiences",
           "buyback",
           "assembly",
+          "share_rules",
           "positions",
           "my_quotas",
           "my_value",
@@ -61292,6 +61320,26 @@
         "title": "QueueBudgetDTO",
         "description": "Se a fila passar, somada ao que já foi aprovado: o que muda no resultado do governo."
       },
+      "RallyExtremesDTO": {
+        "properties": {
+          "disaster": {
+            "type": "string",
+            "title": "Disaster"
+          },
+          "viral": {
+            "type": "string",
+            "title": "Viral"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "disaster",
+          "viral"
+        ],
+        "title": "RallyExtremesDTO",
+        "description": "Quantas vezes o ganho normal o comício vale em cada extremo do dado: o desastre perde, o viral rende."
+      },
       "RankingRowDTO": {
         "properties": {
           "ticker": {
@@ -62684,6 +62732,10 @@
           "rolling_window": {
             "type": "integer",
             "title": "Rolling Window"
+          },
+          "min_score_days": {
+            "type": "integer",
+            "title": "Min Score Days"
           }
         },
         "additionalProperties": false,
@@ -62693,7 +62745,8 @@
           "team_naming",
           "players",
           "teams",
-          "rolling_window"
+          "rolling_window",
+          "min_score_days"
         ],
         "title": "RiskReportDTO"
       },
@@ -73555,6 +73608,56 @@
         ],
         "title": "VentureAssemblyStatusDTO",
         "description": "A assembleia em andamento como quem consulta a vê."
+      },
+      "VentureShareRulesDTO": {
+        "properties": {
+          "offer_sessions": {
+            "type": "integer",
+            "title": "Offer Sessions"
+          },
+          "preference_sessions": {
+            "type": "integer",
+            "title": "Preference Sessions"
+          },
+          "leftover_sessions": {
+            "type": "integer",
+            "title": "Leftover Sessions"
+          },
+          "assembly_sessions": {
+            "type": "integer",
+            "title": "Assembly Sessions"
+          },
+          "invite_sessions": {
+            "type": "integer",
+            "title": "Invite Sessions"
+          },
+          "premium_factor": {
+            "type": "string",
+            "title": "Premium Factor"
+          },
+          "premium_limit": {
+            "type": "string",
+            "title": "Premium Limit"
+          },
+          "premium_min_months": {
+            "type": "integer",
+            "title": "Premium Min Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "offer_sessions",
+          "preference_sessions",
+          "leftover_sessions",
+          "assembly_sessions",
+          "invite_sessions",
+          "premium_factor",
+          "premium_limit",
+          "premium_min_months"
+        ],
+        "title": "VentureShareRulesDTO",
+        "description": "Os prazos da venda de ações e da assembleia e os números da conta do preço, que a tela explica."
       },
       "VersionResponse": {
         "properties": {

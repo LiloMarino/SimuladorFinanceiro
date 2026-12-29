@@ -115,6 +115,7 @@ export function CampaignActionsCard({ campaign, groups, party, parties, poll, on
           subtitle={rollSubtitle(campaign, action, targetOf(action.targets, kind === "TV" ? null : group))}
           partyAbbr={campaign.party_abbr}
           rivalAbbr={rival?.abbr ?? null}
+          extremes={campaign.rally_extremes}
           onClose={() => setRolling(false)}
           onAnother={() => {
             setRolling(false);

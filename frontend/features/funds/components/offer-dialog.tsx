@@ -1,5 +1,6 @@
 import { OfferDialog as VentureOfferDialog } from "@/features/ventures/components/offer-dialog";
 import { useCountDraft } from "@/features/ventures/hooks/useCountDraft";
+import { plural } from "@/shared/lib/strategy-orders";
 import { displayMoney } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
 import { useOpenFundOffer } from "../hooks/mutations/useOpenFundOffer";
@@ -14,6 +15,8 @@ type OfferDialogProps = {
   fundName: string;
   /** Patrimônio por cota de hoje: o preço fixo da oferta */
   nav: number;
+  /** Pregões da oferta, contando o da abertura */
+  sessions: FundDetails["share_rules"]["offer_sessions"];
   /** As cotas do gestor e o total em circulação, para a conta do controle */
   managerQuotas: number;
   totalQuotas: number;
@@ -29,6 +32,7 @@ export function OfferDialog({
   fundId,
   fundName,
   nav,
+  sessions,
   managerQuotas,
   totalQuotas,
   investorMoney,
@@ -47,11 +51,11 @@ export function OfferDialog({
       onOpenChange={onOpenChange}
       words={FUND_WORDS}
       title={`Oferta pública de ${fundName}`}
-      description="A sala tem 5 pregões para comprar cotas novas ao patrimônio por cota de hoje. Só nascem as cotas vendidas, e cada bot compra no máximo 20% da gestora."
+      description={`A sala tem ${plural(sessions, "pregão", "pregões")} para comprar cotas novas ao patrimônio por cota de hoje. Só nascem as cotas vendidas, e cada bot compra no máximo 20% da gestora.`}
       draft={draft}
       totalQuotas={totalQuotas}
       nav={nav}
-      sessions={5}
+      sessions={sessions}
       raised={valid ? displayMoney(quotas * nav) : null}
       rows={investorMoney && <InvestorMoneyRow money={investorMoney} riskType={riskType} />}
       note={

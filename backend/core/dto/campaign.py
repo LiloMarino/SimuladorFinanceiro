@@ -106,6 +106,13 @@ class CampaignGroupDTO(BaseDTO):
     undecided: Decimal | None
 
 
+class RallyExtremesDTO(BaseDTO):
+    """Quantas vezes o ganho normal o comício vale em cada extremo do dado: o desastre perde, o viral rende."""
+
+    disaster: Decimal
+    viral: Decimal
+
+
 class CampaignPanelDTO(BaseDTO):
     """O cartão de ações de campanha do partido de quem vê."""
 
@@ -123,6 +130,7 @@ class CampaignPanelDTO(BaseDTO):
     # Quanto do apoio de hoje ainda vale no 1º turno, de 0 a 1
     share_at_vote: Decimal
     actions: list[CampaignActionDTO]
+    rally_extremes: RallyExtremesDTO
     rivals: list[CampaignRivalDTO]
     groups: list[CampaignGroupDTO]
     recent: list[CampaignEntryDTO]

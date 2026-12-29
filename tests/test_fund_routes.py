@@ -27,6 +27,7 @@ from backend.core.enum import AssetClass, FundAssemblyAgenda, FundRiskType, Orde
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.features.simulation.simulation import Simulation
 from backend.features.variable_income.entities.order import MarketOrder
+from backend.features.ventures.share_views import share_rules
 from backend.routes.dependencies import (
     ActingClient,
     get_current_player,
@@ -406,6 +407,7 @@ def _page(fund_id: int) -> FundDetailsDTO:
         offer_session=None,
         offer_ends_on=None,
         issuance=None,
+        share_rules=share_rules(),
         issuance_rules=FundIssuanceRulesDTO(
             preference_sessions=10,
             leftover_sessions=5,

@@ -91,11 +91,13 @@ function StateCompaniesContent({ government, state, onSeeVote }: StateCompaniesC
         companies={state.companies}
         rules={state.rules}
         vigenceDays={government.vigence_days}
+        house={government.congress.house}
       />
       <ContributeFundDialog
         open={dialog?.kind === "contribute"}
         onOpenChange={(open) => !open && closeDialog()}
         vigenceDays={government.vigence_days}
+        house={government.congress.house}
       />
       {dialog?.kind === "command" && <CommandStateCompanyDialog ticker={dialog.ticker} onClose={closeDialog} />}
       {privatizing && (

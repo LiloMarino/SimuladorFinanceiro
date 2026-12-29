@@ -158,6 +158,11 @@ def _multiplier(kind: CampaignActionKind, band: DiceBand) -> Decimal:
     return value
 
 
+def rally_times(band: DiceBand) -> Decimal:
+    """Quantas vezes o ganho normal o comício vale num extremo do dado, para perder ou render."""
+    return abs(_multiplier(K.RALLY, band))
+
+
 def _chance(kind: CampaignActionKind, first: int, last: int) -> Decimal:
     """Chance de o dado cair entre `first` e `last`; na TV, do maior dos dois."""
     faces = last - first + 1

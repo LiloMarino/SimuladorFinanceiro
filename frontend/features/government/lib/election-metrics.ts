@@ -1,5 +1,6 @@
 import type { MetricInfo } from "@/shared/lib/metric-info";
 import { displayMoneyWhole, displayPercent } from "@/shared/lib/utils/display";
+import { SEAT_TOTAL } from "./house";
 
 export const INTENTION: MetricInfo = {
   label: "Intenção de voto",
@@ -95,8 +96,7 @@ export const FUND: MetricInfo = {
   description: "O que o partido recebe por concorrer",
   definition:
     "Cada partido que concorre rende R$ 8.000 ao fundo do mês. Metade se divide por igual entre os concorrentes e metade, pelas cadeiras de cada um na Câmara em exercício. Sem Câmara eleita, todos recebem o mesmo. Corrigido pelo IPCA.",
-  example:
-    "Ex.: com 5 concorrentes o fundo é R$ 40.000: sem cadeiras o partido recebe R$ 4.000; com 20 das 101 cadeiras, R$ 7.960.",
+  example: `Ex.: com 5 concorrentes o fundo é R$ 40.000: sem cadeiras o partido recebe R$ 4.000; com 20 das ${SEAT_TOTAL} cadeiras, R$ 7.960.`,
   reading: "Quem tem mais cadeiras recebe mais fundo, e isso se acumula de uma eleição para a outra.",
   format: (value) => displayMoneyWhole(value),
   topic: "voter-affinity",

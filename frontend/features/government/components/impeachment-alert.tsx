@@ -13,13 +13,15 @@ export function ImpeachmentAlert({ panel }: ImpeachmentAlertProps) {
   const approval = panel.approval;
   if (!approval || approval.in_grace || approval.low_streak === 0) return null;
 
+  const { house } = panel.congress;
+  const votes = `${house.impeachment_votes} de ${house.seats} votos Sim`;
   const left = closingsLeft(approval);
   const recovers = approval.target >= approval.floor;
   const outlook = `Aprovação de ${approval.value}% hoje, com alvo de ${approval.target}%: no ritmo atual ela ${recovers ? "volta" : "não volta"} acima do piso.`;
   const consequence =
     left <= 1
-      ? `Se ${displayDayMonth(approval.closes_on)} fechar abaixo de ${approval.floor}%, abre o pedido de impeachment e a casa vota se tira você; com 68 de 101 votos Sim, ${successionLabel(panel)}.`
-      : `Mais ${left} meses (${remainingMonths(approval)}) e abre o pedido de impeachment: a casa vota e, com 68 de 101 votos Sim, ${successionLabel(panel)}.`;
+      ? `Se ${displayDayMonth(approval.closes_on)} fechar abaixo de ${approval.floor}%, abre o pedido de impeachment e a casa vota se tira você; com ${votes}, ${successionLabel(panel)}.`
+      : `Mais ${left} meses (${remainingMonths(approval)}) e abre o pedido de impeachment: a casa vota e, com ${votes}, ${successionLabel(panel)}.`;
 
   return (
     <Alert variant="destructive">

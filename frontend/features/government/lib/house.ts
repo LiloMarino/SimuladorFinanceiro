@@ -132,7 +132,10 @@ export function seatChange(bloc: Pick<Bloc, "seats" | "previous_seats">): string
   return change > 0 ? `+${change}` : `${change}`;
 }
 
+// Os números da casa para o texto sem o painel à mão (métricas, exemplos e avisos): repetem os do servidor
 export const SEAT_TOTAL = 101;
+export const MAJORITY_VOTES = 51;
+export const IMPEACHMENT_VOTES = 68;
 
 /** Onde um número de votos Sim cai na barra do placar, em % das cadeiras (0 a 100). */
 export function seatShare(votes: number): number {

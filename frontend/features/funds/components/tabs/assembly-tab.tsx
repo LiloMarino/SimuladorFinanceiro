@@ -2,6 +2,7 @@ import { Gavel, Info } from "lucide-react";
 import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
+import { plural } from "@/shared/lib/strategy-orders";
 import type { FundDetails } from "@/types";
 import { currentOf } from "../../lib/fund-assembly";
 import type { FundTabActions } from "../../lib/fund-tabs";
@@ -30,7 +31,8 @@ export function AssemblyTab({ fund, actions }: AssemblyTabProps) {
         <Info />
         <AlertDescription>
           <b className="font-semibold">Como a assembleia decide:</b> com 10% das cotas, qualquer cotista convoca; a
-          votação dura 5 pregões e vence a maioria das cotas que votaram. Empate, ou nenhum voto, mantém tudo como está.
+          votação dura {plural(fund.share_rules.assembly_sessions, "pregão", "pregões")} e vence a maioria das cotas que
+          votaram. Empate, ou nenhum voto, mantém tudo como está.
         </AlertDescription>
       </Alert>
 
@@ -64,7 +66,9 @@ export function AssemblyTab({ fund, actions }: AssemblyTabProps) {
       <div className={open ? "grid items-start gap-5 xl:grid-cols-[2fr_1fr]" : "grid gap-5"}>
         {open && (
           <div className="grid gap-5">
-            {swap?.status === "INVITED" && <AssemblyInviteCard fundId={fund.id} assembly={swap} />}
+            {swap?.status === "INVITED" && (
+              <AssemblyInviteCard fundId={fund.id} assembly={swap} sessions={fund.share_rules.assembly_sessions} />
+            )}
             {panel.current
               .filter((assembly) => assembly.status === "VOTING")
               .map((assembly) => (
@@ -89,6 +93,8 @@ export function AssemblyTab({ fund, actions }: AssemblyTabProps) {
         fundId={fund.id}
         fundName={fund.name}
         managerNickname={fund.manager_nickname}
+        sessions={fund.share_rules.assembly_sessions}
+        inviteSessions={fund.share_rules.invite_sessions}
       />
     </div>
   );

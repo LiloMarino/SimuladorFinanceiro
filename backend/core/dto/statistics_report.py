@@ -344,6 +344,7 @@ class RiskReportDTO(TeamReportDTO):
     players: list[PlayerRiskDTO]
     teams: list[TeamRiskDTO]
     rolling_window: int
+    min_score_days: int
 
 
 # Composição

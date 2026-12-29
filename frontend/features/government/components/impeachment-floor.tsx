@@ -64,6 +64,7 @@ type ImpeachmentFloorProps = { panel: GovernmentPanel };
 export function ImpeachmentFloor({ panel }: ImpeachmentFloorProps) {
   const approval = panel.approval;
   if (!approval) return null;
+  const { house } = panel.congress;
 
   return (
     <div className="flex items-center justify-between gap-3 border-t pt-3">
@@ -72,8 +73,9 @@ export function ImpeachmentFloor({ panel }: ImpeachmentFloorProps) {
           Piso do impeachment
           <InfoHint label="Como funciona o piso do impeachment" topic="promises-capital">
             Se a aprovação geral fechar o mês abaixo do piso, entra na contagem; {approval.impeachment_months}{" "}
-            fechamentos seguidos abrem o pedido de impeachment, que a casa vota com 68 de 101 cadeiras. No primeiro ano
-            do mandato o piso não conta, e fechar um mês acima dele zera a contagem.
+            fechamentos seguidos abrem o pedido de impeachment, que a casa vota com {house.impeachment_votes} de{" "}
+            {house.seats} cadeiras. No primeiro ano do mandato o piso não conta, e fechar um mês acima dele zera a
+            contagem.
           </InfoHint>
         </span>
         <span className="text-xs leading-normal text-muted-foreground">{floorSentence(panel, approval)}</span>

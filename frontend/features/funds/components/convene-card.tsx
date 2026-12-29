@@ -7,7 +7,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { displayPercent } from "@/shared/lib/utils/display";
 import type { FundAssemblyAgenda, FundDetails } from "@/types";
-import { AGENDA_LABEL, AGENDA_SUMMARY, AGENDAS, blockReason, optionOf } from "../lib/fund-assembly";
+import { AGENDA_LABEL, agendaSummaries, AGENDAS, blockReason, optionOf } from "../lib/fund-assembly";
 
 type ConveneCardProps = {
   fund: FundDetails;
@@ -30,6 +30,7 @@ export function ConveneCard({
   onProposeMerge,
 }: ConveneCardProps) {
   const panel = fund.assembly;
+  const summaries = agendaSummaries(fund.share_rules.invite_sessions);
   const firstOpen = AGENDAS.find((agenda) => optionOf(panel, agenda)?.can_convene === true) ?? null;
   const [draft, setDraft] = useState<FundAssemblyAgenda | null>(null);
   const selected = draft ?? firstOpen;
@@ -70,7 +71,7 @@ export function ConveneCard({
                       <FieldTitle>
                         <b className="font-bold">{AGENDA_LABEL[agenda]}</b>
                       </FieldTitle>
-                      <FieldDescription>{AGENDA_SUMMARY[agenda]}</FieldDescription>
+                      <FieldDescription>{summaries[agenda]}</FieldDescription>
                       {reason !== null && (
                         <Badge variant="note" size="note">
                           <Lock aria-hidden />

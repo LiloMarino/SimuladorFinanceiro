@@ -12,10 +12,12 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import type { GovernmentPanel } from "@/types";
 import { useRequestImpeachment } from "../hooks/mutations/useRequestImpeachment";
+import type { House } from "../lib/house";
 
 type RequestImpeachmentCardProps = {
   canRequest: GovernmentPanel["congress"]["can_request_impeachment"];
   block: GovernmentPanel["congress"]["impeachment_block"];
+  house: House;
 };
 
 type RequestImpeachmentDialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
@@ -51,7 +53,7 @@ export function RequestImpeachmentDialog({ open, onOpenChange }: RequestImpeachm
 }
 
 /** O líder do partido abre o pedido de impeachment pelo cartão do Congresso. */
-export function RequestImpeachmentCard({ canRequest, block }: RequestImpeachmentCardProps) {
+export function RequestImpeachmentCard({ canRequest, block, house }: RequestImpeachmentCardProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -60,7 +62,8 @@ export function RequestImpeachmentCard({ canRequest, block }: RequestImpeachment
       <div className="grid flex-1 gap-0.5 text-sm">
         <span className="font-medium">Pedir o impeachment do presidente</span>
         <span className="text-muted-foreground">
-          {block ?? "A casa vota no próximo dia de votação; 68 das 101 cadeiras precisam votar Sim."}
+          {block ??
+            `A casa vota no próximo dia de votação; ${house.impeachment_votes} das ${house.seats} cadeiras precisam votar Sim.`}
         </span>
       </div>
       <Button size="sm" variant="outline" disabled={!canRequest} onClick={() => setOpen(true)}>

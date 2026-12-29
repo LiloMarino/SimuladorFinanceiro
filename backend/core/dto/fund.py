@@ -816,11 +816,14 @@ class FundInvestorMoneyDTO(BaseDTO):
 
 
 class VentureShareRulesDTO(BaseDTO):
-    """Os prazos da venda de ações e os números da conta do preço, que a tela explica."""
+    """Os prazos da venda de ações e da assembleia e os números da conta do preço, que a tela explica."""
 
     offer_sessions: int
     preference_sessions: int
     leftover_sessions: int
+    # Pregões da votação da assembleia e pregões que o aliado tem para aceitar o convite
+    assembly_sessions: int
+    invite_sessions: int
     # Prêmio = fator x (retorno sobre o patrimônio - SELIC), até o limite para cima ou para baixo
     premium_factor: Decimal
     premium_limit: Decimal
@@ -1009,6 +1012,7 @@ class FundDetailsDTO(FundSummaryDTO):
     buyback: FundBuybackDTO | None
     # A troca de gestor pela assembleia dos cotistas
     assembly: FundAssemblyPanelDTO
+    share_rules: VentureShareRulesDTO
     # A carteira posição a posição, ao vivo; só o gestor vê
     positions: list[FundPositionDTO] | None
     # As cotas de quem consulta, ao preço de ranking (o do patrimônio no ranking), e o retorno

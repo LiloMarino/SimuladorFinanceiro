@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { displayList, displayNumber, displayPercent } from "@/shared/lib/utils/display";
 import { teamColor, teamName, teamShortName } from "@/shared/lib/teams";
+import { plural } from "@/shared/lib/strategy-orders";
 import type { RiskPlayer, RiskReport, TeamNaming } from "@/types";
 import { useStatisticsReport } from "@/shared/hooks/queries/useStatisticsReport";
 import { playerLabel, youLabel, labelColors } from "../../lib/player-label";
@@ -23,7 +24,7 @@ import {
   DRAWDOWN,
   MAX_DRAWDOWN,
   ROLLING_VOLATILITY,
-  SAMPLE_DAYS,
+  sampleDays,
   SHARPE_RATIO,
   SORTINO_RATIO,
   TIME_UNDERWATER,
@@ -114,7 +115,7 @@ export function RiskTab({ simulationIds, currentPlayerName, onlyPlayer }: Report
         description={
           data.teams.length > 0
             ? "A linha da equipe é a média simples dos membros em cada métrica. Verde = melhor jogador da sala."
-            : "Verde = melhor da sala em cada métrica. Com menos de ~63 pregões, leia com cautela."
+            : `Verde = melhor da sala em cada métrica. Com menos de ~${plural(data.min_score_days, "pregão", "pregões")}, leia com cautela.`
         }
         groups={data.teams.length > 0 ? { naming: data.team_naming, teams: data.teams } : undefined}
         rows={data.players}
@@ -137,7 +138,7 @@ export function RiskTab({ simulationIds, currentPlayerName, onlyPlayer }: Report
             best: "min",
           },
           { metric: WORST_MONTH, value: (r) => r.worst_month, teamValue: (t) => t.worst_month, best: "max" },
-          { metric: SAMPLE_DAYS, value: (r) => r.days },
+          { metric: sampleDays(data.min_score_days), value: (r) => r.days },
         ]}
       />
 

@@ -14,6 +14,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { fundStage } from "@/shared/lib/fund-view";
+import { plural } from "@/shared/lib/strategy-orders";
 import type { FundDetails, FundRiskType } from "@/types";
 import { useProposeFundRiskType } from "../hooks/mutations/useProposeFundRiskType";
 import { useSetFundRiskType } from "../hooks/mutations/useSetFundRiskType";
@@ -46,7 +47,7 @@ function RiskTypeForm({ fund, onOpenChange }: RiskTypeFormProps) {
           <AlertTitle>{voted ? "A troca de tipo vai à assembleia" : "O tipo novo vale na hora"}</AlertTitle>
           <AlertDescription>
             {voted &&
-              `${changed ? riskTypeTitle({ risk_type_from: current, risk_type_to: riskType }) : "A troca"} tem 5 pregões de votação dos cotistas e, aprovada, vale no fechamento do resultado. `}
+              `${changed ? riskTypeTitle({ risk_type_from: current, risk_type_to: riskType }) : "A troca"} tem ${plural(fund.share_rules.assembly_sessions, "pregão", "pregões")} de votação dos cotistas e, aprovada, vale no fechamento do resultado. `}
             Uma operação já aberta acima do limite novo continua aberta: o que o limite impede é abrir outra.
             {voted && <InvestorsVoteNote vote={fund.assembly.automatic_vote} />}
           </AlertDescription>

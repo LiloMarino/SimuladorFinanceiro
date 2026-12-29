@@ -54,7 +54,7 @@ from backend.features.statistics.goal import goal_on, goal_steps
 from backend.features.statistics.ranking import build_overview, capital_provided
 from backend.features.statistics.return_sources import build_return_sources
 from backend.features.statistics.sampling import ChartPeriod, chart_period, thin
-from backend.features.statistics.score import score_history
+from backend.features.statistics.score import MIN_SCORE_DAYS, score_history
 from backend.features.statistics.teams import (
     team_composition,
     team_operations,
@@ -377,6 +377,7 @@ def build_risk_report(simulation_ids: list[int]) -> RiskReportDTO:
         players=entries,
         teams=team_risk(entries, _team_names(simulation_ids)) if in_teams else [],
         rolling_window=ROLLING_WINDOW,
+        min_score_days=MIN_SCORE_DAYS,
     )
 
 

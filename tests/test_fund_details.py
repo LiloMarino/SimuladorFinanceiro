@@ -30,6 +30,7 @@ from backend.features.funds.fund_details import (
 )
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.simulation.simulation_engine import SimulationEngine
+from backend.features.ventures import share_views
 from backend.features.ventures.views import holders, offer_buyers
 from tests.fakes import client
 
@@ -47,6 +48,20 @@ LINES: list[Line] = [
 )
 def test_control_is_more_than_half_of_the_quotas(total: int, expected: int):
     assert control_quotas(Decimal(total)) == expected
+
+
+def test_share_rules_carry_each_deadline_from_its_own_rule(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(share_views, "OFFER_SESSIONS", 3)
+    monkeypatch.setattr(share_views, "ASSEMBLY_SESSIONS", 7)
+    monkeypatch.setattr(share_views, "INVITE_SESSIONS", 9)
+
+    rules = share_views.share_rules()
+
+    assert rules.offer_sessions == 3
+    assert rules.assembly_sessions == 7
+    assert rules.invite_sessions == 9
 
 
 def test_control_of_fractional_quotas_rounds_the_half_down_before_adding_one():

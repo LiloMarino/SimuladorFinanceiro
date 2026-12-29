@@ -14,6 +14,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { plural } from "@/shared/lib/strategy-orders";
 import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
 import { useProposeFundMerge } from "../hooks/mutations/useProposeFundMerge";
@@ -157,7 +158,7 @@ function MergeDialogBody({
               <KeyValueRow
                 label="Votação"
                 note="Sai só se as duas aprovarem"
-                value="5 pregões em cada assembleia"
+                value={`${plural(fund.share_rules.assembly_sessions, "pregão", "pregões")} em cada assembleia`}
                 valueClassName="font-sans"
               />
               <KeyValueRow

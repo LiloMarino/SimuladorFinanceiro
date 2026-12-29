@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { useAuth } from "@/shared/hooks/useAuth";
 import type ApiError from "@/shared/lib/models/ApiError";
+import { plural } from "@/shared/lib/strategy-orders";
 import type { FundAssemblyConveneRequest, FundAssemblyVoteRequest } from "@/types";
 import { missingVotesText, scoreText, type VentureAssemblyStatus } from "../lib/assembly";
 import { conveneBlockReason, type VentureShares } from "../lib/share-rules";
@@ -145,11 +146,12 @@ function SwapDialog({ words, shares, selfAllowed, taken, convene, open, onOpenCh
       onOpenChange={onOpenChange}
       words={words}
       title={`Convocar assembleia ${words.of} ${shares.name}`}
-      description="Os acionistas votam por 5 pregões, com o placar à vista. Vence quem tiver mais ações entre os votantes, e o dono conta contra, sozinho, com as ações dele. Empate mantém o dono."
+      description={`Os acionistas votam por ${plural(shares.rules.assembly_sessions, "pregão", "pregões")}, com o placar à vista. Vence quem tiver mais ações entre os votantes, e o dono conta contra, sozinho, com as ações dele. Empate mantém o dono.`}
       label={`Quem assume ${words.theEntity}`}
       fieldDescription={`Quem convoca já entra com o voto a favor. ${words.oneEach} Se a troca acontecer, o dono de hoje fica com as ações dele.`}
       note={`Enquanto a assembleia durar, ${words.theEntity} não emite ações. A recompra segue liberada e é a defesa do dono: as ações recompradas saem do total e do placar.`}
       requiredMessage={`Escolha quem assume ${words.theEntity}`}
+      inviteSessions={shares.rules.invite_sessions}
       selfAllowed={selfAllowed}
       allies={allies}
       pending={convene.isPending}
@@ -195,8 +197,9 @@ export function ShareAssembly({
         <Info />
         <AlertDescription>
           <b className="font-semibold">Como a assembleia troca o dono:</b> com 10% das ações, qualquer acionista
-          convoca; a votação dura 5 pregões e vence a maioria das ações que votaram. Empate, ou nenhum voto, mantém o
-          dono. Quem assume fica com o comando inteiro, e quem sai continua com as ações.
+          convoca; a votação dura {plural(shares.rules.assembly_sessions, "pregão", "pregões")} e vence a maioria das
+          ações que votaram. Empate, ou nenhum voto, mantém o dono. Quem assume fica com o comando inteiro, e quem sai
+          continua com as ações.
         </AlertDescription>
       </Alert>
 
@@ -232,6 +235,7 @@ export function ShareAssembly({
             title={voteTitle(assembly.candidate_nickname)}
             playerId={playerId}
             assembly={assembly}
+            sessions={shares.rules.assembly_sessions}
             answering={answer.isPending}
             onAnswer={(accept) => answer.mutate(accept)}
             cancelling={cancel.isPending}

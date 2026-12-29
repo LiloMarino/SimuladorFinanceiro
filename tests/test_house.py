@@ -1,6 +1,8 @@
 """A casa do Congresso: cadeiras por D'Hondt com barreira, orientação, desobediência sorteada e impeachment."""
 
+import re
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -9,6 +11,7 @@ from backend.features.government import house, voters
 
 SEED = 7
 HALF = Decimal("0.5")
+FRONT_HOUSE = Path(__file__).parents[1] / "frontend/features/government/lib/house.ts"
 
 
 def bloc(key: int, seats: int) -> house.Bloc:
@@ -331,3 +334,12 @@ def test_the_impeachment_needs_68_of_101_and_a_measure_51():
     assert house.IMPEACHMENT_VOTES == 68
     assert house.MAJORITY == 51
     assert house.SEATS == 101
+
+
+def test_the_screen_texts_without_the_panel_write_the_numbers_of_the_house():
+    source = FRONT_HOUSE.read_text(encoding="utf-8")
+    front = dict(re.findall(r"export const (\w+) = (\d+);", source))
+
+    assert int(front["SEAT_TOTAL"]) == house.SEATS
+    assert int(front["MAJORITY_VOTES"]) == house.MAJORITY
+    assert int(front["IMPEACHMENT_VOTES"]) == house.IMPEACHMENT_VOTES

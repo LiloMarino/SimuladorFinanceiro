@@ -5,6 +5,7 @@ import type {
   CampaignBand,
   CampaignEntry,
   CampaignEntryKind,
+  CampaignPanel,
   CampaignRoll,
   CampaignTarget,
   DiceBand,
@@ -233,13 +234,18 @@ export function nthOf(kind: CampaignActionKind, count: number) {
   return kind === "TV" ? `a ${count}ª` : `o ${count}º`;
 }
 
-/** Como o comício dobra os extremos: o desastre perde 4 vezes o ganho normal e o viral rende 6. */
-export function rallyExtremes(band: DiceBand, support: number | string, normal: number | string) {
+/** Como o comício dobra os extremos: quantas vezes o ganho normal o desastre perde e o viral rende. */
+export function rallyExtremes(
+  band: DiceBand,
+  support: number | string,
+  normal: number | string,
+  extremes: CampaignPanel["rally_extremes"],
+) {
   if (band !== "DISASTER" && band !== "VIRAL") return null;
-  const times = band === "DISASTER" ? 4 : 6;
+  const times = Number(band === "DISASTER" ? extremes.disaster : extremes.viral);
   return {
-    label: `Comício dobra os extremos: ${band === "DISASTER" ? "perde" : "rende"} ${times}× o normal`,
-    value: `${times} × ${Math.abs(Number(normal)).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} = ${signed(support)}`,
+    label: `Comício dobra os extremos: ${band === "DISASTER" ? "perde" : "rende"} ${times.toLocaleString("pt-BR")}× o normal`,
+    value: `${times.toLocaleString("pt-BR")} × ${Math.abs(Number(normal)).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} = ${signed(support)}`,
   };
 }
 

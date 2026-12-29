@@ -59,7 +59,7 @@ from backend.features.variable_income.broker import replay_positions
 from backend.features.variable_income.leverage import replay_leverage
 from backend.features.ventures import views as venture_views
 from backend.features.ventures.issuance import LEFTOVER_SESSIONS, PREFERENCE_SESSIONS
-from backend.features.ventures.share_views import issuance_status
+from backend.features.ventures.share_views import issuance_status, share_rules
 from backend.features.ventures.views import control_quotas
 
 if TYPE_CHECKING:
@@ -294,6 +294,7 @@ class FundDetailsBuilder:
                     issuance.book_price,
                 ),
             ),
+            share_rules=share_rules(),
             issuance_rules=FundIssuanceRulesDTO(
                 preference_sessions=PREFERENCE_SESSIONS,
                 leftover_sessions=LEFTOVER_SESSIONS,

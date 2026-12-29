@@ -3,6 +3,7 @@ import { signedIpca } from "@/shared/lib/effects";
 import { displayPoints } from "@/shared/lib/budget-metrics";
 import { displayMoney, displayMoneyLarge, displayMoneyWhole, displayPercent } from "@/shared/lib/utils/display";
 import type { GeneralKind } from "./government";
+import { IMPEACHMENT_VOTES, MAJORITY_VOTES, SEAT_TOTAL } from "./house";
 import { salariesLabel } from "./presidency";
 
 export const APPROVAL: MetricInfo = {
@@ -85,9 +86,9 @@ export const DEFECTION_RATE: MetricInfo = {
 export const BASE_SEATS: MetricInfo = {
   label: "Base do governo",
   description: "Cadeiras que orientam Sim em tudo o que o governo propõe",
-  definition: "A bancada do presidente mais as aliadas: 51 de 101 aprovam uma medida e 68 derrubam o presidente.",
+  definition: `A bancada do presidente mais as aliadas: ${MAJORITY_VOTES} de ${SEAT_TOTAL} aprovam uma medida e ${IMPEACHMENT_VOTES} derrubam o presidente.`,
   example: "Ex.: 33 + 24 de aliados = base de 57.",
-  reading: "Quanto maior a folga acima de 51, melhor a base aguenta a desobediência.",
+  reading: `Quanto maior a folga acima de ${MAJORITY_VOTES}, melhor a base aguenta a desobediência.`,
   format: (value) => `${value}`,
   topic: "congress-base",
 };
@@ -98,8 +99,7 @@ export const BASE_DEFECTION: MetricInfo = {
   definition:
     "Mesmo com acordo, o líder não manda em todos: em média até um terço de cada bancada da base ainda pode votar contra a orientação Sim.",
   example: "Ex.: 3 deputados da base votaram Não numa medida que a base orientou Sim.",
-  reading:
-    "Poucos deputados não mudam o resultado quando a folga sobre a maioria é grande. Com a base perto de 51, três votos contra podem derrubar a medida.",
+  reading: `Poucos deputados não mudam o resultado quando a folga sobre a maioria é grande. Com a base perto de ${MAJORITY_VOTES}, três votos contra podem derrubar a medida.`,
   format: (value) => `${value}`,
   topic: "congress-base",
 };
@@ -119,7 +119,7 @@ export const BARRIER: MetricInfo = {
   description: "O mínimo de votos válidos para ter cadeira",
   definition:
     "O partido que não alcança 5% dos votos válidos da eleição da casa fica sem cadeira, e os votos dele não entram na divisão.",
-  example: "Ex.: com 4,2% dos votos, o partido fica de fora; com 5,3%, entra e leva umas 5 cadeiras de 101.",
+  example: `Ex.: com 4,2% dos votos, o partido fica de fora; com 5,3%, entra e leva umas 5 cadeiras de ${SEAT_TOTAL}.`,
   reading: "Partido pequeno precisa passar da barreira antes de pensar em bancada.",
   format: (value) => `${value}%`,
   topic: "seats",
@@ -127,8 +127,8 @@ export const BARRIER: MetricInfo = {
 
 export const DHONDT: MetricInfo = {
   label: "Como os votos viram cadeiras",
-  description: "O método D'Hondt, que divide as 101 cadeiras",
-  definition: "Os votos de cada partido são divididos por 1, 2, 3...; as 101 maiores divisões levam uma cadeira cada.",
+  description: `O método D'Hondt, que divide as ${SEAT_TOTAL} cadeiras`,
+  definition: `Os votos de cada partido são divididos por 1, 2, 3...; as ${SEAT_TOTAL} maiores divisões levam uma cadeira cada.`,
   example: "Ex.: 40, 35 e 25 votos → a 4ª cadeira volta ao primeiro (40 ÷ 2).",
   reading: "A cadeira seguinte de um partido custa mais votos.",
   format: (value) => `${value}`,

@@ -260,13 +260,22 @@ describe("toastEffect", () => {
 });
 
 describe("rallyExtremes", () => {
+  const doubled = { disaster: "4", viral: "6" };
+
   it("explica os extremos dobrados do comício", () => {
-    expect(rallyExtremes("DISASTER", "-16", "4")).toEqual({
+    expect(rallyExtremes("DISASTER", "-16", "4", doubled)).toEqual({
       label: "Comício dobra os extremos: perde 4× o normal",
       value: "4 × 4 = −16",
     });
-    expect(rallyExtremes("VIRAL", "24", "4")?.value).toBe("6 × 4 = +24");
-    expect(rallyExtremes("NORMAL", "4", "4")).toBeNull();
+    expect(rallyExtremes("VIRAL", "24", "4", doubled)?.value).toBe("6 × 4 = +24");
+    expect(rallyExtremes("NORMAL", "4", "4", doubled)).toBeNull();
+  });
+
+  it("escreve o fator que o servidor entrega em cada extremo", () => {
+    const extremes = { disaster: "2.5", viral: "7" };
+    expect(rallyExtremes("DISASTER", "-10", "4", extremes)?.label).toContain("perde 2,5× o normal");
+    expect(rallyExtremes("DISASTER", "-10", "4", extremes)?.value).toBe("2,5 × 4 = −10");
+    expect(rallyExtremes("VIRAL", "28", "4", extremes)?.value).toBe("7 × 4 = +28");
   });
 });
 

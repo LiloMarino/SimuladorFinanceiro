@@ -13,6 +13,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useSimulation } from "@/shared/hooks/useSimulation";
+import { plural } from "@/shared/lib/strategy-orders";
 import { displayIsoDate, displayMoney, displayPercent } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
 import { useProposeFeeIncrease } from "../hooks/mutations/useProposeFeeIncrease";
@@ -83,7 +84,8 @@ function RaiseNote({ fund, management, performance }: RaiseNoteProps) {
       <Vote />
       <AlertTitle>Subir a taxa vai à assembleia</AlertTitle>
       <AlertDescription>
-        {title} tem 5 pregões de votação dos cotistas e, aprovado, vale no mês seguinte ao resultado.
+        {title} tem {plural(fund.share_rules.assembly_sessions, "pregão", "pregões")} de votação dos cotistas e,
+        aprovado, vale no mês seguinte ao resultado.
         {extra > 0 && (
           <>
             {" "}

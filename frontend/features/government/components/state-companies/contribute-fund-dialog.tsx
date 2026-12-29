@@ -20,6 +20,7 @@ import { formatMoney } from "@/shared/lib/utils/format";
 import { moneyToBody } from "@/shared/lib/utils/money-field";
 import { useProposeMeasure } from "../../hooks/mutations/useProposeMeasure";
 import { useSovereignContributionPreview } from "../../hooks/queries/useSovereignContributionPreview";
+import type { House } from "../../lib/house";
 import {
   billionsToField,
   CONTRIBUTION_SHORTCUTS_BILLIONS,
@@ -39,6 +40,7 @@ type ContributeFundDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** Dias entre a aprovação e a medida valer */
   vigenceDays: number;
+  house: House;
 };
 
 type LineProps = { label: string; children: React.ReactNode };
@@ -53,7 +55,7 @@ function Line({ label, children }: LineProps) {
 }
 
 /** Aportar no Fundo Soberano: um valor em R$ que entra na dívida e no caixa do fundo; vai ao Congresso como medida de gasto. */
-export function ContributeFundDialog({ open, onOpenChange, vigenceDays }: ContributeFundDialogProps) {
+export function ContributeFundDialog({ open, onOpenChange, vigenceDays, house }: ContributeFundDialogProps) {
   const propose = useProposeMeasure();
 
   const form = useForm<ContributionValues>({
@@ -153,8 +155,9 @@ export function ContributeFundDialog({ open, onOpenChange, vigenceDays }: Contri
                   <Gavel />
                   <AlertTitle>O Congresso vota em {displayDayMonth(data.measure.vote_date)}</AlertTitle>
                   <AlertDescription>
-                    Passa com 51 votos Sim de 101, e as bancadas votam como o líder orienta. Aprovado, o dinheiro entra
-                    no caixa do fundo em {displayDayMonth(data.measure.effective)}, {vigenceDays} dias depois.
+                    Passa com {house.majority} votos Sim de {house.seats}, e as bancadas votam como o líder orienta.
+                    Aprovado, o dinheiro entra no caixa do fundo em {displayDayMonth(data.measure.effective)},{" "}
+                    {vigenceDays} dias depois.
                   </AlertDescription>
                 </Alert>
               </>

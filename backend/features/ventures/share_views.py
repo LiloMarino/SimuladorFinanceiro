@@ -24,6 +24,7 @@ from backend.core.indicators import annual_index_rate
 from backend.core.utils import required
 from backend.features.ventures import assembly_views
 from backend.features.ventures import views as venture_views
+from backend.features.ventures.assembly import ASSEMBLY_SESSIONS, INVITE_SESSIONS
 from backend.features.ventures.issuance import (
     LEFTOVER_SESSIONS,
     PREFERENCE_SESSIONS,
@@ -63,6 +64,8 @@ def share_rules() -> VentureShareRulesDTO:
         offer_sessions=OFFER_SESSIONS,
         preference_sessions=PREFERENCE_SESSIONS,
         leftover_sessions=LEFTOVER_SESSIONS,
+        assembly_sessions=ASSEMBLY_SESSIONS,
+        invite_sessions=INVITE_SESSIONS,
         premium_factor=SHARE_PREMIUM_LEVERAGE,
         premium_limit=SHARE_PREMIUM_LIMIT,
         premium_min_months=SHARE_PREMIUM_MIN_MONTHS,

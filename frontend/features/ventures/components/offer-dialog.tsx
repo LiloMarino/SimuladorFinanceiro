@@ -14,6 +14,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { plural } from "@/shared/lib/strategy-orders";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import { formatPositiveInteger } from "@/shared/lib/utils/format";
 import type { CountDraft } from "../hooks/useCountDraft";
@@ -87,7 +88,7 @@ export function OfferDialog({
           </Field>
           <div>
             <KeyValueRow label={`Preço fixo por ${unit} (patrimônio por ${unit})`} value={displayMoney(nav)} />
-            <KeyValueRow label="Duração" value={`${sessions} pregões`} />
+            <KeyValueRow label="Duração" value={plural(sessions, "pregão", "pregões")} />
             <KeyValueRow label="Se vender tudo, entra" value={raised ?? "—"} />
             {rows}
           </div>

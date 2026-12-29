@@ -123,8 +123,8 @@ function Agenda({ panel, today, queued, onOpen }: AgendaProps) {
           {voteDay(panel.next_vote, daysUntil(today, panel.next_vote))}{" "}
           <InfoHint label="Como a casa vota" topic={PASS_CHANCE.topic}>
             <p>
-              No fechamento do mês, os 101 deputados votam a fila inteira. A medida passa com 51 votos Sim, e cada
-              bancada vota como o líder do partido orientou.
+              No fechamento do mês, os {panel.congress.house.seats} deputados votam a fila inteira. A medida passa com{" "}
+              {panel.congress.house.majority} votos Sim, e cada bancada vota como o líder do partido orientou.
             </p>
             <p>Aprovada, espera {panel.vigence_days} dias para valer.</p>
           </InfoHint>

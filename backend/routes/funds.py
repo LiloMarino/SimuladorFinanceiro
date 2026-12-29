@@ -65,6 +65,7 @@ from backend.features.simulation.fund_preview_kinds import (
     SUBSCRIPTION,
 )
 from backend.features.simulation.strategy_preview_kinds import STRATEGY_VIEW
+from backend.features.ventures.assembly import ASSEMBLY_SESSIONS, INVITE_SESSIONS
 from backend.features.ventures.offer import OFFER_SESSIONS
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
 from backend.routes.tags import ApiTag
@@ -403,7 +404,7 @@ def cancel_fund_buyback(
     "/{fund_id}/assembly",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Convocar a assembleia de troca de gestor",
-    description="Quem tem 10% ou mais das cotas convoca, indicando a si mesmo ou um aliado jogador para a gestão. Indicado o próprio convocador, a votação abre já por 5 pregões; um aliado tem 5 pregões para aceitar. Uma assembleia a cada 3 meses por gestora; durante ela a gestora não emite cotas.",
+    description=f"Quem tem 10% ou mais das cotas convoca, indicando a si mesmo ou um aliado jogador para a gestão. Indicado o próprio convocador, a votação abre já por {ASSEMBLY_SESSIONS} pregões; um aliado tem {INVITE_SESSIONS} pregões para aceitar. Uma assembleia a cada 3 meses por gestora; durante ela a gestora não emite cotas.",
 )
 def convene_fund_assembly(
     simulation: ActiveSimulation,
@@ -418,7 +419,7 @@ def convene_fund_assembly(
     "/{fund_id}/assembly/fee-increase",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Levar um aumento de taxa à assembleia",
-    description="Só o gestor principal propõe, sem exigir cotas. A votação abre já por 5 pregões entre os cotistas que não operam a gestora; os bots cotistas e o formador de mercado votam com o peso das cotas, a favor quando a gestora bateu o CDI nos últimos 126 pregões e contra quando não. Vence quem tem mais cotas a favor que contra, e sem voto nenhum a proposta cai. Aprovada, a taxa nova vale no primeiro dia útil do mês seguinte ao resultado. Uma votação aberta por vez, sem intervalo entre propostas.",
+    description=f"Só o gestor principal propõe, sem exigir cotas. A votação abre já por {ASSEMBLY_SESSIONS} pregões entre os cotistas que não operam a gestora; os bots cotistas e o formador de mercado votam com o peso das cotas, a favor quando a gestora bateu o CDI nos últimos 126 pregões e contra quando não. Vence quem tem mais cotas a favor que contra, e sem voto nenhum a proposta cai. Aprovada, a taxa nova vale no primeiro dia útil do mês seguinte ao resultado. Uma votação aberta por vez, sem intervalo entre propostas.",
 )
 def propose_fund_fee_increase(
     simulation: ActiveSimulation,
@@ -433,7 +434,7 @@ def propose_fund_fee_increase(
     "/{fund_id}/assembly/risk-type",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Levar a troca de tipo à assembleia",
-    description="Só o gestor principal propõe, sem exigir cotas, para mais ou para menos risco. A votação segue a do aumento de taxa: abre já por 5 pregões entre os cotistas que não operam a gestora, com os bots cotistas e o formador de mercado a favor quando a gestora bateu o CDI nos últimos 126 pregões. Aprovada, a troca vale no próprio fechamento; a operação já aberta acima do limite novo continua aberta.",
+    description=f"Só o gestor principal propõe, sem exigir cotas, para mais ou para menos risco. A votação segue a do aumento de taxa: abre já por {ASSEMBLY_SESSIONS} pregões entre os cotistas que não operam a gestora, com os bots cotistas e o formador de mercado a favor quando a gestora bateu o CDI nos últimos 126 pregões. Aprovada, a troca vale no próprio fechamento; a operação já aberta acima do limite novo continua aberta.",
 )
 def propose_fund_risk_type(
     simulation: ActiveSimulation,
@@ -448,7 +449,7 @@ def propose_fund_risk_type(
     "/{fund_id}/assembly/merge",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Levar a fusão de duas gestoras às assembleias",
-    description="O gestor principal das duas propõe que a gestora do caminho incorpore a outra. A votação abre já nas duas assembleias, por 5 pregões, entre os cotistas jogadores (o gestor e os co-gestores votam; bots e formador de mercado não). Cada assembleia aprova por mais cotas a favor que contra. Aprovada nas duas, a incorporada passa tudo à incorporadora e os cotistas dela trocam as cotas pela relação dos patrimônios por cota; quem votou contra na incorporada sai pelo patrimônio por cota. Se o caixa e a renda fixa de liquidez diária das duas somados não cobrem a saída, a fusão não passa.",
+    description=f"O gestor principal das duas propõe que a gestora do caminho incorpore a outra. A votação abre já nas duas assembleias, por {ASSEMBLY_SESSIONS} pregões, entre os cotistas jogadores (o gestor e os co-gestores votam; bots e formador de mercado não). Cada assembleia aprova por mais cotas a favor que contra. Aprovada nas duas, a incorporada passa tudo à incorporadora e os cotistas dela trocam as cotas pela relação dos patrimônios por cota; quem votou contra na incorporada sai pelo patrimônio por cota. Se o caixa e a renda fixa de liquidez diária das duas somados não cobrem a saída, a fusão não passa.",
 )
 def propose_fund_merge(
     simulation: ActiveSimulation,

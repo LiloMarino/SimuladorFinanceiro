@@ -1,5 +1,6 @@
 import { missingVotesText, scoreText, type AssemblyTally } from "@/features/ventures/lib/assembly";
 import { RISK_TYPE_LABEL } from "@/shared/lib/fund-risk";
+import { plural } from "@/shared/lib/strategy-orders";
 import { displayIsoDate, displayNumericDayMonth, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { FundAssemblyAgenda, FundDetails } from "@/types";
 
@@ -35,14 +36,17 @@ export const AGENDA_LABEL: Record<FundAssemblyAgenda, string> = {
   RISK_TYPE_CHANGE: "Troca de tipo de risco",
 };
 
-export const AGENDA_SUMMARY: Record<FundAssemblyAgenda, string> = {
-  REPLACE_MANAGER: "Os cotistas escolhem quem assume a gestão; quem for escolhido aceita o convite em até 5 pregões.",
+/** O que cada pauta faz, com o prazo do convite que a partida usa. */
+export const agendaSummaries = (
+  inviteSessions: FundDetails["share_rules"]["invite_sessions"],
+): Record<FundAssemblyAgenda, string> => ({
+  REPLACE_MANAGER: `Os cotistas escolhem quem assume a gestão; quem for escolhido aceita o convite em até ${plural(inviteSessions, "pregão", "pregões")}.`,
   MERGE: "Junta esta gestora com outra que o mesmo gestor gere.",
   FEE_INCREASE:
     "Sobe a taxa de administração ou de performance; aprovada, vale no mês seguinte ao resultado. Baixar não precisa de votação.",
   RISK_TYPE_CHANGE:
     "Muda quanto do patrimônio pode ficar preso em operações alavancadas; aprovada, vale no fechamento do resultado.",
-};
+});
 
 /** A votação em andamento de uma pauta, se houver. */
 export const currentOf = (panel: Panel, agenda: FundAssemblyAgenda) =>
