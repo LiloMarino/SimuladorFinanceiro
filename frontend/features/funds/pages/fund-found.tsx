@@ -52,6 +52,7 @@ export default function FundFoundPage() {
         portfolio={portfolio}
         maxManagement={rules.fund_max_management_fee}
         maxPerformance={rules.fund_max_performance_fee}
+        startingCash={rules.starting_cash}
         saved={profile.data ?? null}
       />
     </>

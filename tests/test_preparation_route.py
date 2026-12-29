@@ -230,6 +230,25 @@ def test_founding_a_fund_without_a_saved_one_is_refused(
     assert profile.fund_choice == {}
 
 
+def test_a_fund_whose_capital_does_not_fit_beside_the_bank_stays_off(
+    http: TestClient, profile: _Profile
+):
+    assert profile.fund is not None
+    profile.fund = profile.fund.model_copy(update={"capital_share": Decimal("0.6")})
+    http.put(
+        "/api/simulation/players/me/venture-preparation",
+        json={"venture": "bank", "found": True},
+    )
+
+    answer = http.put(
+        "/api/simulation/players/me/fund-preparation", json={"kind": "FOUND"}
+    )
+
+    assert answer.status_code == 409
+    assert "Os capitais somam" in answer.json()["detail"]
+    assert profile.fund_choice == {}
+
+
 def test_the_fund_founder_of_the_last_room_comes_back_founding(
     http: TestClient, profile: _Profile
 ):

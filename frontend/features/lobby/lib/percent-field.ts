@@ -39,6 +39,11 @@ export const capitalField = z
     "O capital vai de 50% a 100% do caixa inicial.",
   );
 
+/** O capital da gestora em porcentagem do caixa inicial: de nada ao caixa inteiro. */
+export const fundCapitalField = z
+  .string()
+  .refine((field) => fieldToPoints(field) <= 100, "O capital vai de 0% a 100% do caixa inicial.");
+
 /**
  * Se o rascunho difere do que está salvo: completo, vale o que iria para a API ("1,50" e "1,5" são a
  * mesma taxa); incompleto, o que está escrito nos campos.

@@ -7,6 +7,7 @@ import { fieldToPoints } from "../lib/percent-field";
 import {
   bankFromForm,
   capitalFormSchema,
+  capitalsOver,
   capitalToForm,
   companyFromForm,
   unavailability,
@@ -70,11 +71,7 @@ export function useCapitalVenture({
   });
 
   // Ligar pede que os capitais somados caibam no caixa do 1º dia
-  const total = otherCapital + capital;
-  const over =
-    total > Number(mine.first_day_cash)
-      ? `Com este, os capitais somam ${displayMoney(total)} e o seu caixa no 1º dia é ${displayMoney(mine.first_day_cash)}.`
-      : null;
+  const over = capitalsOver(otherCapital + capital, mine.first_day_cash);
   const blocker = on || locked || unavailable ? null : (saving.missing ?? over);
   const description = locked
     ? "Vale só numa partida nova."

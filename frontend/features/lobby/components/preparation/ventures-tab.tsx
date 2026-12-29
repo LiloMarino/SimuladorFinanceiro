@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Separator } from "@/shared/components/ui/separator";
-import { capitalOf } from "@/shared/lib/venture-capital";
+import { capitalOf, fundCapitalOf } from "@/shared/lib/venture-capital";
 import { VENTURE_KIND_LIST } from "@/shared/lib/venture-kinds";
 import type {
   BankIdentity,
@@ -18,7 +18,7 @@ import type {
 import { useCapitalVenture } from "../../hooks/useCapitalVenture";
 import { useFundVenture } from "../../hooks/useFundVenture";
 import { hasExclusiveGroups } from "../../lib/fund-preparation";
-import { foundingKinds, unavailability, type CapitalKind } from "../../lib/venture-preparation";
+import { foundingKinds, unavailability } from "../../lib/venture-preparation";
 import { CapitalVentureFields } from "./capital-venture-fields";
 import { FoundSwitch } from "./found-switch";
 import { FundComanagerInvites } from "./fund-comanager-invites";
@@ -68,19 +68,23 @@ export function VenturesTab({
       "fund",
   );
 
-  // Quanto cada banco e empresa ligados tiram do caixa nesta sala
-  const capitals: CashSlice[] = (["bank", "company"] as const).flatMap((kind) => {
+  // Quanto cada negócio ligado tira do caixa nesta sala
+  const capitals: CashSlice[] = VENTURE_KIND_LIST.flatMap((kind) => {
     const identity = saved[kind];
-    return founding.includes(kind) && identity
-      ? [{ kind, value: capitalOf(Number(identity.capital_share), rules.starting_cash, mine.minimum_capital) }]
-      : [];
+    if (!founding.includes(kind) || !identity) return [];
+    const share = Number(identity.capital_share);
+    const value =
+      kind === "fund"
+        ? fundCapitalOf(share, rules.starting_cash)
+        : capitalOf(share, rules.starting_cash, mine.minimum_capital);
+    return value > 0 ? [{ kind, value }] : [];
   });
-  const otherCapital = (kind: CapitalKind) =>
+  const otherCapital = (kind: VentureKind) =>
     capitals.filter((slice) => slice.kind !== kind).reduce((total, slice) => total + slice.value, 0);
 
   // Os três rascunhos moram aqui: trocar de card traz de volta o que foi digitado
   const shared = { preparations, mine, nickname, rules };
-  const fund = useFundVenture({ ...shared, saved: saved.fund });
+  const fund = useFundVenture({ ...shared, saved: saved.fund, otherCapital: otherCapital("fund") });
   const bank = useCapitalVenture({ ...shared, kind: "bank", saved: saved.bank, otherCapital: otherCapital("bank") });
   const company = useCapitalVenture({
     ...shared,
@@ -95,7 +99,7 @@ export function VenturesTab({
   const cash = Number(mine.first_day_cash);
   // Na aquisição hostil a carteira inteira vai para a gestora
   const slices: CashSlice[] = takeover && founding.includes("fund") ? [{ kind: "fund", value: cash }] : capitals;
-  const showCash = !locked && (takeover || !unavailability("bank", rules) || !unavailability("company", rules));
+  const showCash = !locked && VENTURE_KIND_LIST.some((kind) => !unavailability(kind, rules));
   const toggleError = venture.toggle.error?.message ?? null;
 
   return (
@@ -152,6 +156,7 @@ export function VenturesTab({
                 assets={assets}
                 nickname={nickname}
                 rules={rules}
+                capital={fund.capital}
               />
             ) : (
               <CapitalVentureFields

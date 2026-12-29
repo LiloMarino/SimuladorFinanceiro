@@ -1,12 +1,10 @@
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
-import { Field, FieldDescription, FieldError, FieldLabel, FieldTitle } from "@/shared/components/ui/field";
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/components/ui/input-group";
+import { Field, FieldDescription, FieldTitle } from "@/shared/components/ui/field";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { SECTOR_ORDER, SECTORS } from "@/shared/lib/company-sectors";
-import { displayMoney } from "@/shared/lib/utils/display";
 import type { BotTicker, Preparations } from "@/types";
-import { cleanPercent } from "../../lib/percent-field";
 import { tickerHint, type CapitalForm, type CapitalKind } from "../../lib/venture-preparation";
+import { VentureCapitalField } from "./venture-capital-field";
 import { VentureIdentityFields } from "./venture-identity-fields";
 
 type CapitalVentureFieldsProps = {
@@ -84,34 +82,14 @@ export function CapitalVentureFields({
         control={form.control}
         name="capital"
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={`prep-${kind}-capital`}>Capital</FieldLabel>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <InputGroup size="lg" className="w-24">
-                <InputGroupInput
-                  id={`prep-${kind}-capital`}
-                  numeric
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={field.value}
-                  aria-invalid={fieldState.invalid}
-                  onChange={(event) => field.onChange(cleanPercent(event.target.value))}
-                />
-                <InputGroupAddon align="inline-end">
-                  <InputGroupText>%</InputGroupText>
-                </InputGroupAddon>
-              </InputGroup>
-              <span className="text-[13px] text-muted-foreground">
-                do caixa inicial: nesta sala,{" "}
-                <b className="font-mono font-semibold text-foreground">{displayMoney(capital)}</b>
-              </span>
-            </div>
-            {fieldState.error ? (
-              <FieldError errors={[fieldState.error]} />
-            ) : (
-              <FieldDescription>O mínimo é metade. O que você puser vira o caixa do negócio.</FieldDescription>
-            )}
-          </Field>
+          <VentureCapitalField
+            id={`prep-${kind}-capital`}
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldState.error?.message}
+            capital={capital}
+            description="O mínimo é metade. O que você puser vira o caixa do negócio."
+          />
         )}
       />
     </>

@@ -1,9 +1,7 @@
 import { CONTROL_SHARE } from "@/shared/lib/fund-quota";
 import { TICKER_LETTERS, tickerOf } from "@/shared/lib/fund-ticker";
+import { FIRST_QUOTA_PRICE } from "@/shared/lib/venture-capital";
 import type { FundTickerCheck } from "@/types";
-
-/** A primeira cota nasce a R$ 100,00; dali em diante vale o patrimônio por cota do dia. */
-export const FIRST_QUOTA_PRICE = 100;
 
 /** O que o gestor leva da carteira e quantas cotas recebe por isso (cotas inteiras ao preço da cota, a sobra fica na gestora). */
 export function foundingSummary(cash: number, stocksValue: number, quotaPrice = FIRST_QUOTA_PRICE) {

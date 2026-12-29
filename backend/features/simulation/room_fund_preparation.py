@@ -1,7 +1,7 @@
 """
 A preparação da gestora de cada jogador no lobby, só em memória, no molde do partido:
-quem escolhe fundar leva a identidade da Minha gestora (nome e sigla) e a gestora nasce vazia
-no 1º dia da partida. A escolha sobrevive à desconexão; só funda quem está na sala quando a
+quem escolhe fundar leva a Minha gestora do perfil e ela nasce no 1º dia da partida, com o
+caixa que ele quis pôr, ou vazia. A escolha sobrevive à desconexão; só funda quem está na sala quando a
 partida começa, e só com a expansão Gestoras ligada nas regras.
 
 Quem funda convida até três co-gestores entre os jogadores da sala, cada um com a parte das
@@ -89,6 +89,12 @@ class RoomFundPreparation:
                     "Você já é co-gestor de uma gestora: quem está num grupo não funda outra."
                 )
             cls._entries[me.id] = identity
+
+    @classmethod
+    def identity_of(cls, user_id: int) -> FundIdentityDTO | None:
+        """A gestora que o jogador funda nesta sala; nula para quem não ligou a dele."""
+        with cls._lock:
+            return cls._entries.get(user_id)
 
     @classmethod
     def restore(cls, me: UserDTO, identity: FundIdentityDTO) -> bool:

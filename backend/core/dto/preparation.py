@@ -39,6 +39,10 @@ DEFAULT_PERFORMANCE_FEE = DEFAULT_MAX_PERFORMANCE_FEE / 2
 CapitalShare = Annotated[
     Decimal, Field(ge=Decimal("0.5"), le=Decimal(1), decimal_places=4)
 ]
+# O da gestora pode ser zero: ela nasce vazia e recebe dinheiro depois
+FundCapitalShare = Annotated[
+    Decimal, Field(ge=Decimal(0), le=Decimal(1), decimal_places=4)
+]
 
 
 class PartyIdentityDTO(BaseDTO):
@@ -60,6 +64,8 @@ class FundIdentityDTO(BaseDTO):
     # Valem desde o 1º dia; acima do teto da sala, entram no teto
     management_fee: FeeRate = DEFAULT_MANAGEMENT_FEE
     performance_fee: FeeRate = DEFAULT_PERFORMANCE_FEE
+    # O caixa que vira cotas do jogador no 1º dia, como parte do caixa inicial da sala
+    capital_share: FundCapitalShare = Decimal(0)
 
 
 class BankIdentityDTO(BaseDTO):

@@ -178,7 +178,7 @@ def put_my_party(client_id: ClientID, data: PartyIdentityDTO):
     "/fund",
     response_model=FundIdentityDTO | None,
     summary="Obter a Minha gestora",
-    description="A gestora que o jogador funda nas partidas com a expansão Gestoras (nome, sigla, tipo de risco e taxas); nulo enquanto não salvou uma.",
+    description="A gestora que o jogador funda nas partidas com a expansão Gestoras (nome, sigla, tipo de risco, taxas e capital); nulo enquanto não salvou uma.",
 )
 def get_my_fund(client_id: ClientID):
     return repository.settings.get_my_fund(UserManager.get_user_id(client_id))
@@ -188,7 +188,7 @@ def get_my_fund(client_id: ClientID):
     "/fund",
     response_model=FundIdentityDTO,
     summary="Salvar a Minha gestora",
-    description="Grava a gestora do jogador no perfil: nome (3 a 40 letras), sigla (4 letras e 11, como ABCD11), tipo de risco e as taxas de administração e de performance, como fração (0,01 é 1%). Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.",
+    description="Grava a gestora do jogador no perfil: nome (3 a 40 letras), sigla (4 letras e 11, como ABCD11), tipo de risco e as taxas de administração e de performance, como fração (0,01 é 1%), e o capital como parte do caixa inicial da sala, de 0 a 1. Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.",
 )
 def put_my_fund(client_id: ClientID, data: FundIdentityDTO):
     repository.settings.set_my_fund(UserManager.get_user_id(client_id), data)

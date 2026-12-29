@@ -2,7 +2,7 @@
 A preparação do banco e da empresa de cada jogador no lobby, só em memória, ao lado da
 gestora (`RoomFundPreparation`): quem escolhe fundar leva o que está no perfil e o negócio
 nasce no 1º dia da partida, com o capital tirado do caixa dele. O capital é uma parte do
-caixa inicial da sala. A sigla vale uma vez na sala, entre os três tipos, e na aquisição
+caixa inicial da sala, e a soma dos três cabe no caixa de quem funda. A sigla vale uma vez na sala, entre os três tipos, e na aquisição
 hostil a carteira inteira entra na gestora, sem banco nem empresa.
 """
 
@@ -15,6 +15,7 @@ from backend.core import repository
 from backend.core.dto.preparation import (
     BankIdentityDTO,
     CompanyIdentityDTO,
+    FundIdentityDTO,
     MyPreparationDTO,
     PreparationsDTO,
     PreparedVentureDTO,
@@ -83,11 +84,21 @@ class RoomVenturePreparation:
         identity: VentureIdentity,
         settings: SimulationSettingsDTO,
     ) -> Decimal:
-        """O capital em reais que o negócio leva nesta sala; abaixo do mínimo, entra no mínimo."""
+        """O capital em reais que o banco ou a empresa leva nesta sala; abaixo do mínimo, entra no mínimo."""
         chosen = identity.capital_share * settings.starting_cash
         return max(chosen, cls.minimum_capital(kind, settings)).quantize(
             _CENT, rounding=ROUND_UP
         )
+
+    @staticmethod
+    def fund_capital_of(
+        identity: FundIdentityDTO, settings: SimulationSettingsDTO
+    ) -> Decimal:
+        """O caixa que o jogador leva para a gestora nesta sala; o que não chega a uma cota não sai dele."""
+        chosen = (identity.capital_share * settings.starting_cash).quantize(
+            _CENT, rounding=ROUND_UP
+        )
+        return chosen if chosen >= FIRST_NAV else Decimal(0)
 
     @staticmethod
     def first_day_cash(user: UserDTO, settings: SimulationSettingsDTO) -> Decimal:
@@ -129,26 +140,60 @@ class RoomVenturePreparation:
                 if kind is VentureKind.BANK
                 else "Salve a sua empresa antes de fundá-la."
             )
-        cash = cls.first_day_cash(me, settings)
+        fund = RoomFundPreparation.identity_of(me.id)
+        others = (
+            cls.fund_capital_of(fund, settings)
+            if fund is not None and settings.funds_enabled
+            else Decimal(0)
+        )
         with cls._lock:
             # Quem já está ligado só troca a identidade; a soma se confere ao ligar
             if me.id not in cls._entries[kind]:
-                total = cls.capital_of(kind, identity, settings) + sum(
-                    (
-                        cls.capital_of(other, entries[me.id], settings)
-                        for other, entries in cls._entries.items()
-                        if other is not kind
-                        and me.id in entries
-                        and cls.unavailable_reason(other, settings) is None
-                    ),
-                    Decimal(0),
+                others += cls._capitals(me, settings, besides=kind)
+                cls._ensure_fits(
+                    me, settings, others + cls.capital_of(kind, identity, settings)
                 )
-                if total > cash:
-                    raise ConflictError(
-                        f"Os capitais somam {format_money(total)} e o seu caixa no "
-                        f"1º dia é {format_money(cash)}."
-                    )
             cls._entries[kind][me.id] = identity
+
+    @classmethod
+    def ensure_fund_fits(cls, me: UserDTO, identity: FundIdentityDTO) -> None:
+        """Conferido ao ligar a gestora: o capital dela cabe no caixa de `me` junto com o do banco e o da empresa."""
+        settings = SettingsManager.get()
+        if not settings.funds_enabled or settings.is_fund_takeover:
+            return
+        with cls._lock:
+            others = cls._capitals(me, settings)
+        cls._ensure_fits(me, settings, others + cls.fund_capital_of(identity, settings))
+
+    @classmethod
+    def _capitals(
+        cls,
+        me: UserDTO,
+        settings: SimulationSettingsDTO,
+        besides: VentureKind | None = None,
+    ) -> Decimal:
+        """Quanto o banco e a empresa ligados de `me` tiram do caixa dele. Chamado com o lock tomado."""
+        return sum(
+            (
+                cls.capital_of(kind, entries[me.id], settings)
+                for kind, entries in cls._entries.items()
+                if kind is not besides
+                and me.id in entries
+                and cls.unavailable_reason(kind, settings) is None
+            ),
+            Decimal(0),
+        )
+
+    @classmethod
+    def _ensure_fits(
+        cls, me: UserDTO, settings: SimulationSettingsDTO, total: Decimal
+    ) -> None:
+        cash = cls.first_day_cash(me, settings)
+        if total > cash:
+            raise ConflictError(
+                f"Os capitais somam {format_money(total)} e o seu caixa no "
+                f"1º dia é {format_money(cash)}."
+            )
 
     @classmethod
     def restore(cls, me: UserDTO, kind: VentureKind, identity: VentureIdentity) -> bool:

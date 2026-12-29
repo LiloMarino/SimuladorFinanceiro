@@ -9,10 +9,12 @@ import { displayRatePercent } from "@/shared/lib/financial-independence";
 import { feeToPoints, managementPerMonth } from "@/shared/lib/fund-fees";
 import { incomeReachText, RISK_TYPE_LABEL } from "@/shared/lib/fund-risk";
 import { displayDecimal, displayMoney, displayPercent } from "@/shared/lib/utils/display";
+import { FIRST_QUOTA_PRICE } from "@/shared/lib/venture-capital";
 import type { BotTicker, FundRiskType, Preparations, SimulationSettings } from "@/types";
 import { nameOwners, rivalFunds, type FundForm } from "../../lib/fund-preparation";
 import { cleanPercent, fieldToPoints } from "../../lib/percent-field";
 import { tickerHint } from "../../lib/venture-preparation";
+import { VentureCapitalField } from "./venture-capital-field";
 import { VentureIdentityFields } from "./venture-identity-fields";
 
 /** O patrimônio do exemplo da taxa de administração. */
@@ -24,10 +26,12 @@ type FundVentureFieldsProps = {
   assets: BotTicker[];
   nickname: string;
   rules: SimulationSettings["simulation"];
+  /** O capital em reais que vale nesta sala */
+  capital: number;
 };
 
-/** Nome, sigla, as duas taxas e o tipo de risco da gestora. */
-export function FundVentureFields({ form, preparations, assets, nickname, rules }: FundVentureFieldsProps) {
+/** Nome, sigla, capital, as duas taxas e o tipo de risco da gestora. */
+export function FundVentureFields({ form, preparations, assets, nickname, rules, capital }: FundVentureFieldsProps) {
   const draft = useWatch({ control: form.control });
   const name = draft.name ?? "";
   const letters = draft.letters ?? "";
@@ -69,6 +73,28 @@ export function FundVentureFields({ form, preparations, assets, nickname, rules 
           />
         )}
       />
+
+      {/* Capital: na aquisição hostil quem entra na gestora é a carteira inteira */}
+      {rules.game_type !== "FUND_TAKEOVER" && (
+        <Controller
+          control={form.control}
+          name="capital"
+          render={({ field, fieldState }) => (
+            <VentureCapitalField
+              id="prep-fund-capital"
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldState.error?.message}
+              capital={capital}
+              description={
+                capital === 0 && fieldToPoints(field.value) > 0
+                  ? `Não chega a uma cota, que custa ${displayMoney(FIRST_QUOTA_PRICE)}: a gestora nasce vazia.`
+                  : `Pode ser zero. O que você puser vira cotas suas, a ${displayMoney(FIRST_QUOTA_PRICE)} cada.`
+              }
+            />
+          )}
+        />
+      )}
 
       <div className="grid grid-cols-2 items-start gap-4">
         <Controller

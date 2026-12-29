@@ -33,7 +33,7 @@ import { blockReason, currentOf, currentTitle, optionOf } from "../../lib/fund-a
 import { MAX_COMANAGERS } from "@/shared/lib/fund-comanager-shares";
 import type { Comanager } from "../../lib/fund-comanagers";
 import type { DirectedOffer } from "../../lib/fund-directed";
-import { FIRST_QUOTA_PRICE } from "../../lib/fund-math";
+import { FIRST_QUOTA_PRICE } from "@/shared/lib/venture-capital";
 import { mergeBlockReason, mergeDescription } from "../../lib/fund-merge";
 import { fundPending, fundPendingCount } from "../../lib/fund-pending";
 import type { FundTabActions } from "../../lib/fund-tabs";

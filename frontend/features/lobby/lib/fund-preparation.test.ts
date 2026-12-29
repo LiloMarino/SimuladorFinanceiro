@@ -32,6 +32,7 @@ const identity = {
   risk_type: "STOCK",
   management_fee: "0.0150",
   performance_fee: "0.2000",
+  capital_share: "0.3000",
 } as const;
 
 const form = {
@@ -40,10 +41,11 @@ const form = {
   risk_type: "CONSERVATIVE",
   management: "1",
   performance: "10",
+  capital: "0",
 } as const;
 
 describe("formulário da gestora", () => {
-  it("a sigla salva vira as quatro letras, as taxas viram porcentagem e voltam como fração", () => {
+  it("a sigla salva vira as quatro letras, as taxas e o capital viram porcentagem e voltam como fração", () => {
     const fields = fundToForm(identity);
     expect(fields).toEqual({
       name: "Aurora Gestão",
@@ -51,11 +53,12 @@ describe("formulário da gestora", () => {
       risk_type: "STOCK",
       management: "1,5",
       performance: "20",
+      capital: "30",
     });
     expect(fundFromForm({ ...fields, name: "  Aurora Gestão " })).toEqual(identity);
   });
 
-  it("sem gestora salva o formulário nasce em branco, conservador e com as taxas padrão", () => {
+  it("sem gestora salva o formulário nasce em branco, conservador, com as taxas padrão e sem capital", () => {
     expect(fundToForm(null)).toEqual({ ...form, name: "", letters: "" });
   });
 

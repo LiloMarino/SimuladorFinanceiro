@@ -693,12 +693,12 @@ export interface paths {
         };
         /**
          * Obter a Minha gestora
-         * @description A gestora que o jogador funda nas partidas com a expansão Gestoras (nome, sigla, tipo de risco e taxas); nulo enquanto não salvou uma.
+         * @description A gestora que o jogador funda nas partidas com a expansão Gestoras (nome, sigla, tipo de risco, taxas e capital); nulo enquanto não salvou uma.
          */
         get: operations["get_my_fund_api_settings_fund_get"];
         /**
          * Salvar a Minha gestora
-         * @description Grava a gestora do jogador no perfil: nome (3 a 40 letras), sigla (4 letras e 11, como ABCD11), tipo de risco e as taxas de administração e de performance, como fração (0,01 é 1%). Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.
+         * @description Grava a gestora do jogador no perfil: nome (3 a 40 letras), sigla (4 letras e 11, como ABCD11), tipo de risco e as taxas de administração e de performance, como fração (0,01 é 1%), e o capital como parte do caixa inicial da sala, de 0 a 1. Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.
          */
         put: operations["put_my_fund_api_settings_fund_put"];
         post?: never;
@@ -5834,7 +5834,7 @@ export interface paths {
         get?: never;
         /**
          * Preparar a gestora do jogador
-         * @description Escolhe se o jogador funda a Minha gestora no 1º dia da partida ou fica sem gestora; sem escolha salva, é sem gestora. Fundar exige a Minha gestora salva no perfil. Recusa com 409 com a partida em andamento ou salva selecionada; com a expansão Gestoras desligada a escolha fica guardada e é ignorada.
+         * @description Escolhe se o jogador funda a Minha gestora no 1º dia da partida ou fica sem gestora; sem escolha salva, é sem gestora. Fundar exige a Minha gestora salva no perfil. Recusa com 409 com a partida em andamento ou salva selecionada e quando os capitais somados passam do caixa com que o jogador começa; com a expansão Gestoras desligada a escolha fica guardada e é ignorada.
          */
         put: operations["set_player_fund_preparation_api_simulation_players_me_fund_preparation_put"];
         post?: never;
@@ -14257,6 +14257,11 @@ export interface components {
              * @default 0.10
              */
             performance_fee: number | string;
+            /**
+             * Capital Share
+             * @default 0
+             */
+            capital_share: number | string;
         };
         /**
          * FundIdentityDTO
@@ -14279,6 +14284,11 @@ export interface components {
              * @default 0.10
              */
             performance_fee: string;
+            /**
+             * Capital Share
+             * @default 0
+             */
+            capital_share: string;
         };
         /**
          * FundInvestorGroup

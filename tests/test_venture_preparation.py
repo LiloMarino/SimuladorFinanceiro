@@ -99,6 +99,57 @@ def test_each_prepared_business_is_founded_on_day_one_with_its_capital(sent):
     assert RoomVenturePreparation.prepared(BANK, [ana], everything()) == []
 
 
+def fund(share: str) -> FundIdentityDTO:
+    return FundIdentityDTO(name="Aurora", ticker="AURA11", capital_share=Decimal(share))
+
+
+def test_the_fund_capital_becomes_quotas_of_the_founder_on_day_one(sent):
+    ana = person("Ana")
+    RoomFundPreparation._entries[ana.id] = fund("0.3")
+    RoomVenturePreparation.choose(ana, BANK, True, bank())
+
+    SimulationLoader.create(everything())
+
+    sim = SimulationManager.get_active_simulation()
+    assert sim._funds is not None
+    assert sim._banks is not None
+    [founded] = sim._funds.funds()
+    start = everything().starting_cash
+    capital = start * Decimal("0.3")
+    assert founded.account.quotas == capital // 100
+    assert founded.nav is not None
+    assert founded.nav * founded.account.quotas == capital
+    assert list(sim._banks.market.ventures) == ["AURB3"]
+    assert sim._engine.get_cash(in_match(ana).client_id) == start - capital - start / 2
+    assert sent == []
+
+
+def test_a_capital_below_one_quota_stays_with_the_player():
+    ana = person("Ana")
+    RoomFundPreparation._entries[ana.id] = fund("0.0001")
+
+    SimulationLoader.create(everything())
+
+    sim = SimulationManager.get_active_simulation()
+    assert sim._funds is not None
+    [founded] = sim._funds.funds()
+    assert founded.account.quotas == 0
+    assert sim._engine.get_cash(in_match(ana).client_id) == everything().starting_cash
+
+
+def test_the_fund_capital_counts_against_the_cash_of_the_bank():
+    ana = person("Ana")
+    RoomFundPreparation._entries[ana.id] = fund("0.6")
+
+    detail = refusal(lambda: RoomVenturePreparation.choose(ana, BANK, True, bank()))
+
+    assert "caixa" in detail
+    off = everything().model_copy(update={"funds_enabled": False})
+    SettingsManager._settings = off
+    RoomVenturePreparation.choose(ana, BANK, True, bank())
+    assert [b.ticker for b in snapshot([ana]).banks] == ["AURB3"]
+
+
 def test_the_chosen_fund_fees_are_charged_from_the_first_month(
     monkeypatch: pytest.MonkeyPatch,
 ):

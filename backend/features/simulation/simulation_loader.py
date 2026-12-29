@@ -49,6 +49,7 @@ from backend.features.statistics.goal import goal_on
 from backend.features.statistics.report import build_overview_report
 from backend.features.statistics.standing import leader_reached_goal
 from backend.features.strategy.bots import validate_room_bots
+from backend.features.ventures.founding import FIRST_NAV
 
 
 class SimulationLoader:
@@ -285,7 +286,7 @@ class SimulationLoader:
         comanagers: dict[int, list[tuple[UserDTO, Decimal]]],
         player_of: dict[int, PlayerDTO],
     ) -> None:
-        """Funda as gestoras preparadas, com as taxas escolhidas dentro dos tetos da sala."""
+        """Funda as gestoras preparadas, com as taxas dentro dos tetos da sala e o capital do gestor virando cotas dele."""
         for founder_user, identity in founders:
             founder = player_of[founder_user.id]
             fund = cls._try_found(
@@ -314,11 +315,17 @@ class SimulationLoader:
             for guest_user, share in comanagers.get(founder_user.id, []):
                 sim.seat_fund_comanager(fund.id, player_of[guest_user.id].id, share)
             # No modo aquisição hostil toda a carteira do jogador entra na gestora no 1º dia
-            if settings.is_fund_takeover:
+            cash = sim.get_cash(founder.client_id)
+            capital = (
+                cash
+                if settings.is_fund_takeover
+                else min(
+                    cash, RoomVenturePreparation.fund_capital_of(identity, settings)
+                )
+            )
+            if capital >= FIRST_NAV:
                 sim.contribute_to_fund(
-                    founder,
-                    fund.id,
-                    FundContributionRequest(cash=sim.get_cash(founder.client_id)),
+                    founder, fund.id, FundContributionRequest(cash=capital)
                 )
             # Em equipes o caixa de cada co-gestor também entra na gestora da equipe e vira cotas dele
             if settings.is_takeover_teams:

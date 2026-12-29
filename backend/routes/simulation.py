@@ -931,7 +931,7 @@ def set_player_preparation(payload: PreparationRequest, client_id: ClientID):
     "/players/me/fund-preparation",
     response_model=PreparationsDTO,
     summary="Preparar a gestora do jogador",
-    description="Escolhe se o jogador funda a Minha gestora no 1º dia da partida ou fica sem gestora; sem escolha salva, é sem gestora. Fundar exige a Minha gestora salva no perfil. Recusa com 409 com a partida em andamento ou salva selecionada; com a expansão Gestoras desligada a escolha fica guardada e é ignorada.",
+    description="Escolhe se o jogador funda a Minha gestora no 1º dia da partida ou fica sem gestora; sem escolha salva, é sem gestora. Fundar exige a Minha gestora salva no perfil. Recusa com 409 com a partida em andamento ou salva selecionada e quando os capitais somados passam do caixa com que o jogador começa; com a expansão Gestoras desligada a escolha fica guardada e é ignorada.",
 )
 def set_player_fund_preparation(payload: FundPreparationRequest, client_id: ClientID):
     """
@@ -940,9 +940,16 @@ def set_player_fund_preparation(payload: FundPreparationRequest, client_id: Clie
     user = UserManager.get_user(client_id)
     if user is None:
         raise NotFoundError("Usuário não encontrado.")
-    RoomFundPreparation.choose(
-        user, payload.kind, repository.settings.get_my_fund(user.id)
-    )
+    identity = repository.settings.get_my_fund(user.id)
+    # Quem já está ligado só troca a identidade; a soma dos capitais se confere ao ligar
+    if (
+        payload.kind is FundPreparationKind.FOUND
+        and identity is not None
+        and RoomFundPreparation.locked_reason() is None
+        and RoomFundPreparation.identity_of(user.id) is None
+    ):
+        RoomVenturePreparation.ensure_fund_fits(user, identity)
+    RoomFundPreparation.choose(user, payload.kind, identity)
     repository.settings.set_fund_choice(user.id, payload.kind)
     return _notify_preparations()
 

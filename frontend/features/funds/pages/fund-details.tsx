@@ -32,7 +32,7 @@ import { OfferDialog } from "../components/offer-dialog";
 import { PreferenceDialog } from "../components/preference-dialog";
 import { RiskTypeDialog } from "../components/risk-type-dialog";
 import type { Comanager } from "../lib/fund-comanagers";
-import { FIRST_QUOTA_PRICE } from "../lib/fund-math";
+import { FIRST_QUOTA_PRICE } from "@/shared/lib/venture-capital";
 import { votesToCastOf } from "../lib/fund-assembly";
 import { fundPending, fundPendingCount } from "../lib/fund-pending";
 import {

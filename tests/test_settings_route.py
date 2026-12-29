@@ -173,12 +173,13 @@ def test_my_fund_starts_empty_and_keeps_the_saved_identity(client: TestClient) -
         "risk_type": "CONSERVATIVE",
         "management_fee": "0.01",
         "performance_fee": "0.10",
+        "capital_share": "0",
     }
     assert saved.json() == expected
     assert client.get("/api/settings/fund").json() == expected
 
 
-def test_a_fund_saved_without_fees_reads_the_standard_ones(
+def test_a_fund_saved_without_fees_or_capital_reads_the_standard_ones(
     client: TestClient, stored: _FakeSettingsRepository
 ) -> None:
     stored.stored["my_fund"] = {
@@ -191,6 +192,7 @@ def test_a_fund_saved_without_fees_reads_the_standard_ones(
 
     assert (read["management_fee"], read["performance_fee"]) == ("0.01", "0.10")
     assert read["risk_type"] == "STOCK"
+    assert read["capital_share"] == "0"
 
 
 BANK = {"name": "Banco Aurora", "ticker": "AURB3", "capital_share": "0.5"}
@@ -279,6 +281,7 @@ def test_put_of_the_preferences_keeps_the_profile(
         "risk_type": "CONSERVATIVE",
         "management_fee": "0.01",
         "performance_fee": "0.10",
+        "capital_share": "0",
     }
     assert stored.stored["fund_choice"] == "FOUND"
     assert stored.stored["my_bank"] == BANK

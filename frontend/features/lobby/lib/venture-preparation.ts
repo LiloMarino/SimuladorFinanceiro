@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { shareTickerOf, TICKER_LETTERS } from "@/shared/lib/fund-ticker";
+import { displayMoney } from "@/shared/lib/utils/display";
 import { VENTURE_KIND } from "@/shared/lib/venture-kinds";
 import type { BankIdentity, BotTicker, CompanyIdentity, Preparations, SimulationSettings, VentureKind } from "@/types";
 import { hasFundConflict } from "./fund-preparation";
 import { businessName, capitalField, fieldToShare, shareToPercentField, tickerLetters } from "./percent-field";
 
-/** Os negócios que levam capital do caixa. */
+/** Os negócios que só nascem com capital do caixa. */
 export type CapitalKind = Exclude<VentureKind, "fund">;
 
 const OWN_VENTURE: Record<VentureKind, string> = {
@@ -63,6 +64,12 @@ export function unavailability(kind: VentureKind, rules: Rules): { label: string
   }[kind];
   return off ? { label: "Desligada nas regras", reason: off } : null;
 }
+
+/** Por que a chave não liga: os capitais somados passam do caixa do 1º dia; nulo quando cabem. */
+export const capitalsOver = (total: number, cash: string) =>
+  total > Number(cash)
+    ? `Com este, os capitais somam ${displayMoney(total)} e o seu caixa no 1º dia é ${displayMoney(cash)}.`
+    : null;
 
 type Entry = Preparations["funds"][number] & { kind: VentureKind };
 

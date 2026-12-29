@@ -47,8 +47,8 @@ export function VentureCashBar({ cash, slices }: VentureCashBarProps) {
       </ul>
       {spent > cash && (
         <span className="text-xs font-medium text-destructive" role="status">
-          Os capitais somam {displayMoney(spent)} e passam do seu caixa: o que não couber fica de fora no 1º dia, e o
-          banco é fundado antes da empresa.
+          Os capitais somam {displayMoney(spent)} e passam do seu caixa: o que não couber fica de fora no 1º dia. A
+          gestora é fundada primeiro, depois o banco e por último a empresa.
         </span>
       )}
     </div>
