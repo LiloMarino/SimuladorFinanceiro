@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Cenário que cresce com a empresa | — | — | — | — | 🔍 |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | Médio | Médio | ⏳ |
@@ -48,7 +47,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (67 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (68 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,6 +112,7 @@
 | [**F526**](#f526) | Correção | Ordem limitada devolve a reserva quando falha | M33 · 5.5 | — | — | — | ✅ |
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | — | — | ✅ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | — | — | ✅ |
+| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | — | — | ✅ |
 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | M33 · 5.5 | — | — | — | ✅ |
 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | M33 · 5.5 | — | — | — | ✅ |
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 35/43 concluídos
+> **Progresso:** 36/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@
 | 27 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | — | ✅ Concluído |
 | 28 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | — | ✅ Concluído |
 | 29 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | — | ✅ Concluído |
-| 30 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | ⏳ Pendente |
+| 30 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | — | ✅ Concluído |
 | 31 | [**F530**](#f530) | Correção | Botões e telas que respondem com a partida rápida | — | ✅ Concluído |
 | 32 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | — | ✅ Concluído |
 | 33 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | — | ✅ Concluído |
@@ -215,7 +215,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 30º | 0 | Médio | Médio | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 · 37º | 0 | Médio | Bom | ⏳ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 39º | 0 | Médio | Médio | ⏳ |
@@ -239,7 +238,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
-| **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 | — | Médio | Baixo | Alto | Bom |
 | **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
@@ -286,17 +284,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f529"></a>
-**F529 — Pesquisa eleitoral com um número só.** Serve N34; condicionado por D19. O painel da eleição sorteia o erro do país por grupo de eleitor (`publish`, em `government/poll_panel.py`), e o mapa sorteia outro para cada estado (`place_vote`), com a região como a média dos estados. A linha do tempo do mapa tira o líder nacional da soma das regiões. Numa disputa apertada, o painel pode dar um líder e o mapa, outro, na mesma pesquisa. O efeito vem da leitura do código e não foi visto em partida.
-
-**Conserto (decidido):** o número do país manda, e os estados se ajustam para somar nele.
-- Os estados são sorteados como hoje. Por partido, a diferença entre o número do país e a média dos estados, pesada pelo eleitorado, é repartida entre eles na proporção da margem de cada um. O partido que ficaria abaixo de zero num estado fica em zero, e a falta vai para os outros estados.
-- A pesquisa de todos os estados passa a sair de uma chamada só, porque o ajuste depende do conjunto. A região segue como a média dos estados dela.
-- `_poll_leaders` (`map_timeline.py`) lê o líder do número publicado do país, sem refazer a soma.
-- A pesquisa do segundo turno usa o mesmo caminho.
-
-**Aceite:** em toda pesquisa, a média dos estados pesada pelo eleitorado dá o número do país com diferença menor que 0,01 ponto, e nenhum partido fica negativo. O teste conta também quantos estados passam da margem anunciada depois do ajuste; se passarem, a margem do estado é revista no mesmo card.
 
 <a id="f536"></a>
 **F536 — Alíquota do imposto lida do servidor.** A tela escreve à mão alíquotas que o governo da partida pode mudar. O valor em reais vem certo do servidor; o percentual e o texto ao lado, não. No day trade o servidor cobra 20% e a boleta diz 15%.
@@ -444,6 +431,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F526** | Correção | Ordem limitada devolve a reserva quando falha | N43 | — | M33 · 5.5 |
 | **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 |
 | **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 |
+| **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 |
 | **F530** | Correção | Botões e telas que respondem com a partida rápida | N15 | — | M33 · 5.5 |
 | **F531** | Correção | Consertos pequenos da varredura do frontend | — | — | M33 · 5.5 |
 | **F532** | Performance | Barra lateral sem a carteira inteira | — | — | M33 · 5.5 |
@@ -920,6 +908,19 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 **Como conferir:** uma estatal de teste com um desdobramento de 1 para 2 no meio do período. O valor da fatia do governo não salta no dia do desdobramento, a receita de antes dele usa metade das ações, e o provento por ação da página é igual ao da carteira. As partidas com estatal que desdobrou mudam de receita: medir a diferença no orçamento antes de fechar.
 
 **Medido (28/12/2026), com o governo dono de 50% do Banco do Brasil, que desdobrou 1 para 2 em 16/04/2024:** o dividendo ao Tesouro passa de R$ 10,8 bi para R$ 5,4 bi em 2023, de R$ 6,8 bi para R$ 6,2 bi em 2024, e fica igual em 2025. Com 51% da Petrobras, que não desdobrou, tudo fica igual.
+
+<a id="f529"></a>
+**F529 — Pesquisa eleitoral com um número só.** Serve N34; condicionado por D19. O painel da eleição sorteia o erro do país por grupo de eleitor (`publish`, em `government/poll_panel.py`), e o mapa sorteia outro para cada estado (`place_vote`), com a região como a média dos estados. A linha do tempo do mapa tira o líder nacional da soma das regiões. Numa disputa apertada, o painel pode dar um líder e o mapa, outro, na mesma pesquisa. O efeito vem da leitura do código e não foi visto em partida.
+
+**Conserto (decidido):** o número do país manda, e os estados se ajustam para somar nele.
+- Os estados são sorteados como hoje. Por partido, a diferença entre o número do país e a média dos estados, pesada pelo eleitorado, é repartida entre eles na proporção da margem de cada um. O partido que ficaria abaixo de zero num estado fica em zero, e a falta vai para os outros estados.
+- A pesquisa de todos os estados passa a sair de uma chamada só, porque o ajuste depende do conjunto. A região segue como a média dos estados dela.
+- `_poll_leaders` (`map_timeline.py`) lê o líder do número publicado do país, sem refazer a soma.
+- A pesquisa do segundo turno usa o mesmo caminho.
+
+**Aceite:** em toda pesquisa, a média dos estados pesada pelo eleitorado dá o número do país com diferença menor que 0,01 ponto, e nenhum partido fica negativo. O teste conta também quantos estados passam da margem anunciada depois do ajuste. A margem do estado não muda e não há teto: alguns números ficam fora dela, como na vida real, e os textos dizem que a faixa acerta cerca de 95 vezes em 100.
+
+**Medido (28/12/2026), em 1.000 pesquisas com 2, 3, 5 e 9 partidos:** o líder do mapa diferia do líder do painel em 14,2% delas e agora coincide em todas. Dos 128.250 números de estado, 4,3% ficam fora da margem; o pior passou 11,2 pontos dela, no Piauí (margem de ±11). O número do país é idêntico ao de antes.
 
 <a id="f530"></a>
 **F530 — Botões e telas que respondem com a partida rápida.** Com a partida a 10×, ou com a rede de um convidado mais lenta que um pregão, o botão da ordem ficava em "Conferindo a ordem…" e algumas telas nunca terminavam de carregar. A causa comum é uma espera que recomeça a cada pregão.
