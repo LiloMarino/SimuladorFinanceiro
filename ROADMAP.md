@@ -40,14 +40,13 @@
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 | — | Médio | Médio | ⏳ |
-| [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (69 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (70 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -120,6 +119,7 @@
 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | M33 · 5.5 | — | — | — | ✅ |
 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 | — | — | — | ✅ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | — | — | ✅ |
+| [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -135,7 +135,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 37/44 concluídos
+> **Progresso:** 38/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -178,7 +178,7 @@
 | 37 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | — | ✅ Concluído |
 | 38 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ⏳ Pendente |
 | 39 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | — | ⏳ Pendente |
-| 40 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ⏳ Pendente |
+| 40 | [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | — | ✅ Concluído |
 | 41 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | — | ⏳ Pendente |
 | 42 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | — | ⏳ Pendente |
 | 43 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | — | ⏳ Pendente |
@@ -219,7 +219,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
 | [**F538**](#f538) | Manutenção | Números de regra no texto vindos da regra | M33 · 5.5 · 39º | 0 | Médio | Médio | ⏳ |
-| [**F539**](#f539) | Manutenção | Peças comuns das boletas de ação, opção e futuro | M33 · 5.5 · 40º | 0 | Baixo | Bom | ⏳ |
 | [**F540**](#f540) | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | M33 · 5.5 · 41º | 0 | Médio | Bom | ⏳ |
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 · 42º | 0 | Médio | Bom | ⏳ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 · 43º | 0 | Alto | Médio | ⏳ |
@@ -242,7 +241,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F538** | Manutenção | Números de regra no texto vindos da regra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
-| **F539** | Manutenção | Peças comuns das boletas de ação, opção e futuro | N15 | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F540** | Manutenção | Campo de valor único na renda fixa, no Tesouro e na debênture | N15 | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
 | **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 | — | Alto | Médio | Médio | Médio |
@@ -305,13 +303,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **63 pregões** da nota, em três telas de estatísticas: vem de `min_score_days`.
 
 O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como conferir:** mudar cada número no backend de teste e ver o texto acompanhar.
-
-<a id="f539"></a>
-**F539 — Peças comuns das boletas de ação, opção e futuro.** `order-ticket.tsx`, `option-ticket.tsx` e `future-ticket.tsx` repetem três peças: a cor do botão conforme a conta e o lado, os avisos da conferência ("Conferindo a ordem…", "Atualize a prévia antes de enviar.", "Não deu para conferir a ordem") e a leitura da conta ativa.
-
-**O que muda por dentro:** um hook `useTicketAccount` com a conta, a trava e a cor do botão, e um componente com o estado da prévia. Os corpos das três boletas seguem separados: cada uma pede dados diferentes.
-
-**O que não muda por fora:** nenhum texto, cor ou ordem dos campos. **Como conferir:** os testes das três boletas passam sem mudar o que esperam, e a tela de cada uma, na conta pessoal e na de gestora, fica igual à de antes.
 
 <a id="f540"></a>
 **F540 — Campo de valor único na renda fixa, no Tesouro e na debênture.** O bloco "Quanto investir" (campo grande, atalhos de valor e mensagem de erro) já é igual na tela e está escrito três vezes: `investment-ticket.tsx`, `treasury/buy-dialog.tsx` e `debenture-buy-dialog.tsx`. As vendas e resgates repetem o mesmo.
@@ -450,6 +441,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F534** | Correção | Cotações que acompanham o pregão sem recarregar | N15 | — | M33 · 5.5 |
 | **F535** | Correção | Preço combinado da opção parado na escolha | N43 | — | M33 · 5.5 |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 |
+| **F539** | Manutenção | Peças comuns das boletas de ação, opção e futuro | N15 | — | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -1001,6 +993,13 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 **Conserto:** a prévia da ordem (`OrderPreviewDTO`) ganha a alíquota que usou, e a oferta de renda fixa e de debênture, a alíquota inicial (a do vencimento já vem). A carteira já traz os limites de isenção. A tela mostra o que recebe, `INCOME_TAX_RATE` sai, e os textos de conquista e de estatística dizem a regra sem o número.
 
 **Como conferir:** teste do servidor para day trade, operação comum e alíquota mudada por medida do governo, e uma partida com a medida aprovada mostrando o percentual novo na boleta, na oferta e na carteira.
+
+<a id="f539"></a>
+**F539 — Peças comuns das boletas de ação, opção e futuro.** `order-ticket.tsx`, `option-ticket.tsx` e `future-ticket.tsx` repetem três peças: a cor do botão conforme a conta e o lado, os avisos da conferência ("Conferindo a ordem…", "Atualize a prévia antes de enviar.", "Não deu para conferir a ordem") e a leitura da conta ativa.
+
+**O que muda por dentro:** um hook `useTicketAccount` com a conta, a trava e a cor do botão, e um componente com o estado da prévia. Os corpos das três boletas seguem separados: cada uma pede dados diferentes.
+
+**O que não muda por fora:** nenhum texto, cor ou ordem dos campos. **Como conferir:** os testes das três boletas passam sem mudar o que esperam, e a tela de cada uma, na conta pessoal e na de gestora, fica igual à de antes.
 
 ---
 
