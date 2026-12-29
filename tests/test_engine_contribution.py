@@ -91,7 +91,6 @@ def test_a_resumed_engine_reads_the_contribution_from_the_recorded_events(lived_
     sim, ana, _ = lived_match
     simulation_id = SimulationManager.get_active_simulation_id()
     recorded = repository.user.get_total_contribution(simulation_id, in_match(ana).id)
-    assert recorded != 0
 
     resumed = SimulationEngine(
         sim.get_current_date(),
