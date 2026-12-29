@@ -41,7 +41,7 @@ const form = {
   risk_type: "CONSERVATIVE",
   management: "1",
   performance: "10",
-  capital: "0",
+  capital: 0,
 } as const;
 
 describe("formulário da gestora", () => {
@@ -53,7 +53,7 @@ describe("formulário da gestora", () => {
       risk_type: "STOCK",
       management: "1,5",
       performance: "20",
-      capital: "30",
+      capital: 30,
     });
     expect(fundFromForm({ ...fields, name: "  Aurora Gestão " })).toEqual(identity);
   });

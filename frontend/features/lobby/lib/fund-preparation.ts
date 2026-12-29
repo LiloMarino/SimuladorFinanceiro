@@ -4,9 +4,10 @@ import type { FundIdentity, FundPreparationKind, MyPreparation, Preparations, Si
 import {
   businessName,
   fieldToShare,
-  fundCapitalField,
+  pointsToShare,
   rateField,
   shareToPercentField,
+  shareToPoints,
   tickerLetters,
 } from "./percent-field";
 
@@ -16,14 +17,14 @@ export type PreparedFund = Preparations["funds"][number];
 /** As taxas de quem ainda não salvou as suas, em fração: as mesmas com que o servidor lê um perfil sem elas. */
 const STANDARD_FEES = { management_fee: "0.01", performance_fee: "0.1" };
 
-/** O formulário guarda as quatro letras da sigla (o sufixo 11 é fixo) e as porcentagens das taxas e do capital. */
+/** O formulário guarda as quatro letras da sigla (o sufixo 11 é fixo) as porcentagens das taxas como texto e a do capital como número. */
 export const fundFormSchema = z.object({
   name: businessName,
   letters: tickerLetters,
   risk_type: z.enum(["CONSERVATIVE", "STOCK", "MULTIMARKET"]),
   management: rateField,
   performance: rateField,
-  capital: fundCapitalField,
+  capital: z.number(),
 });
 
 export type FundForm = z.infer<typeof fundFormSchema>;
@@ -34,7 +35,7 @@ const BLANK_FUND_FORM: FundForm = {
   risk_type: "CONSERVATIVE",
   management: shareToPercentField(STANDARD_FEES.management_fee),
   performance: shareToPercentField(STANDARD_FEES.performance_fee),
-  capital: "0",
+  capital: 0,
 };
 
 /** A sigla salva ("AURO11") vira as quatro letras do campo, e as taxas e o capital viram porcentagem. */
@@ -46,7 +47,7 @@ export function fundToForm(saved: FundIdentity | null): FundForm {
         risk_type: saved.risk_type,
         management: shareToPercentField(saved.management_fee),
         performance: shareToPercentField(saved.performance_fee),
-        capital: shareToPercentField(saved.capital_share),
+        capital: shareToPoints(saved.capital_share),
       }
     : BLANK_FUND_FORM;
 }
@@ -59,7 +60,7 @@ export function fundFromForm(form: FundForm): FundIdentity {
     risk_type: form.risk_type,
     management_fee: fieldToShare(form.management),
     performance_fee: fieldToShare(form.performance),
-    capital_share: fieldToShare(form.capital),
+    capital_share: pointsToShare(form.capital),
   };
 }
 

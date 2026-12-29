@@ -4,7 +4,7 @@ import { displayMoney } from "@/shared/lib/utils/display";
 import { VENTURE_KIND } from "@/shared/lib/venture-kinds";
 import type { BankIdentity, BotTicker, CompanyIdentity, Preparations, SimulationSettings, VentureKind } from "@/types";
 import { hasFundConflict } from "./fund-preparation";
-import { businessName, capitalField, fieldToShare, shareToPercentField, tickerLetters } from "./percent-field";
+import { businessName, MINIMUM_CAPITAL_POINTS, pointsToShare, shareToPoints, tickerLetters } from "./percent-field";
 
 /** Os negócios que só nascem com capital do caixa. */
 export type CapitalKind = Exclude<VentureKind, "fund">;
@@ -19,7 +19,7 @@ const OWN_VENTURE: Record<VentureKind, string> = {
 export const capitalFormSchema = z.object({
   name: businessName,
   letters: tickerLetters,
-  capital: capitalField,
+  capital: z.number(),
   sector: z.enum(["RETAIL", "BUILDER", "EXPORTER", "INDUSTRY"]),
 });
 
@@ -27,11 +27,11 @@ export type CapitalForm = z.infer<typeof capitalFormSchema>;
 
 /** O que está salvo vira o formulário: a sigla sem o 3 e o capital em porcentagem; sem nada salvo, metade do caixa. */
 export function capitalToForm(saved: BankIdentity | CompanyIdentity | null): CapitalForm {
-  if (!saved) return { name: "", letters: "", capital: "50", sector: "INDUSTRY" };
+  if (!saved) return { name: "", letters: "", capital: MINIMUM_CAPITAL_POINTS.bank, sector: "INDUSTRY" };
   return {
     name: saved.name,
     letters: saved.ticker.slice(0, TICKER_LETTERS),
-    capital: shareToPercentField(saved.capital_share),
+    capital: shareToPoints(saved.capital_share),
     sector: "sector" in saved ? saved.sector : "INDUSTRY",
   };
 }
@@ -39,7 +39,7 @@ export function capitalToForm(saved: BankIdentity | CompanyIdentity | null): Cap
 export const bankFromForm = (form: CapitalForm): BankIdentity => ({
   name: form.name.trim(),
   ticker: shareTickerOf(form.letters),
-  capital_share: fieldToShare(form.capital),
+  capital_share: pointsToShare(form.capital),
 });
 
 export const companyFromForm = (form: CapitalForm): CompanyIdentity => ({

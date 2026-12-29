@@ -4,7 +4,6 @@ import { displayMoney } from "@/shared/lib/utils/display";
 import { fundCapitalOf } from "@/shared/lib/venture-capital";
 import type { FundIdentity, MyPreparation, Preparations, SimulationSettings } from "@/types";
 import { fundFormSchema, fundFromForm, fundToForm, groupLocks, type FundForm } from "../lib/fund-preparation";
-import { fieldToPoints } from "../lib/percent-field";
 import { capitalsOver, unavailability } from "../lib/venture-preparation";
 import { useSaveMyFund } from "./mutations/useSaveMyFund";
 import { useSetFundPreparation } from "./mutations/useSetFundPreparation";
@@ -37,7 +36,7 @@ export function useFundVenture({ saved, preparations, mine, nickname, rules, oth
   const locked = preparations.fund_locked_reason !== null;
   const unavailable = unavailability("fund", rules);
   const takeover = rules.game_type === "FUND_TAKEOVER";
-  const capital = fundCapitalOf(fieldToPoints(draft.capital ?? "") / 100, rules.starting_cash);
+  const capital = fundCapitalOf((draft.capital ?? 0) / 100, rules.starting_cash);
   const locks = groupLocks(rules, preparations, mine, nickname);
 
   const saving = useVentureSaving({

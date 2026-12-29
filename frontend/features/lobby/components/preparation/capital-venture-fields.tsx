@@ -81,12 +81,11 @@ export function CapitalVentureFields({
       <Controller
         control={form.control}
         name="capital"
-        render={({ field, fieldState }) => (
+        render={({ field }) => (
           <VentureCapitalField
-            id={`prep-${kind}-capital`}
+            kind={kind}
             value={field.value}
             onChange={field.onChange}
-            error={fieldState.error?.message}
             capital={capital}
             description="O mínimo é metade. O que você puser vira o caixa do negócio."
           />

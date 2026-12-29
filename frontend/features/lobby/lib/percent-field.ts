@@ -1,12 +1,16 @@
 import { z } from "zod";
 import { FUND_NAME_MAX_LENGTH, FUND_NAME_MIN_LENGTH } from "@/shared/lib/fund-ticker";
 import { displayDecimal } from "@/shared/lib/utils/display";
+import type { VentureKind } from "@/types";
 
 /** A porcentagem digitada ("1,5") em pontos; `NaN` enquanto o texto não é um número. */
 export const fieldToPoints = (field: string) => (field.trim() === "" ? NaN : Number(field.replace(",", ".")));
 
+/** A fração do servidor ("0.3000") em pontos percentuais (30). */
+export const shareToPoints = (share: string) => Number((Number(share) * 100).toFixed(2));
+
 /** A fração do servidor ("0.0150") como o campo mostra ("1,5"). */
-export const shareToPercentField = (share: string) => displayDecimal(Number((Number(share) * 100).toFixed(2)));
+export const shareToPercentField = (share: string) => displayDecimal(shareToPoints(share));
 
 /** A porcentagem do campo na fração da API, com quatro casas ("0.0150"). */
 export const fieldToShare = (field: string) => (fieldToPoints(field) / 100).toFixed(4);
@@ -31,18 +35,11 @@ export const tickerLetters = z.string().regex(/^[A-Z]{4}$/, "A sigla tem 4 letra
 /** Uma taxa em porcentagem, de 0 a 100. */
 export const rateField = z.string().refine((field) => fieldToPoints(field) <= 100, "Escreva a taxa em porcentagem.");
 
-/** O capital em porcentagem do caixa inicial: de metade ao caixa inteiro. */
-export const capitalField = z
-  .string()
-  .refine(
-    (field) => fieldToPoints(field) >= 50 && fieldToPoints(field) <= 100,
-    "O capital vai de 50% a 100% do caixa inicial.",
-  );
+/** A menor parte do caixa inicial, em porcentagem, com que cada negócio nasce. */
+export const MINIMUM_CAPITAL_POINTS: Record<VentureKind, number> = { fund: 0, bank: 50, company: 50 };
 
-/** O capital da gestora em porcentagem do caixa inicial: de nada ao caixa inteiro. */
-export const fundCapitalField = z
-  .string()
-  .refine((field) => fieldToPoints(field) <= 100, "O capital vai de 0% a 100% do caixa inicial.");
+/** Os pontos do controle deslizante na fração da API, com quatro casas ("0.3000"). */
+export const pointsToShare = (points: number) => (points / 100).toFixed(4);
 
 /**
  * Se o rascunho difere do que está salvo: completo, vale o que iria para a API ("1,50" e "1,5" são a

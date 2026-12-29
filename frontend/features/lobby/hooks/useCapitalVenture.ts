@@ -3,7 +3,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { displayMoney } from "@/shared/lib/utils/display";
 import { capitalOf } from "@/shared/lib/venture-capital";
 import type { BankIdentity, CompanyIdentity, MyPreparation, Preparations, SimulationSettings } from "@/types";
-import { fieldToPoints } from "../lib/percent-field";
 import {
   bankFromForm,
   capitalFormSchema,
@@ -56,7 +55,7 @@ export function useCapitalVenture({
   const on = entries.some((entry) => entry.nickname === nickname);
   const locked = preparations.fund_locked_reason !== null;
   const unavailable = unavailability(kind, rules);
-  const capital = capitalOf(fieldToPoints(draft.capital ?? "") / 100, rules.starting_cash, mine.minimum_capital);
+  const capital = capitalOf((draft.capital ?? 0) / 100, rules.starting_cash, mine.minimum_capital);
 
   const saving = useVentureSaving({
     schema: capitalFormSchema,

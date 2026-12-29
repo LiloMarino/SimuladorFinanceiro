@@ -79,15 +79,14 @@ export function FundVentureFields({ form, preparations, assets, nickname, rules,
         <Controller
           control={form.control}
           name="capital"
-          render={({ field, fieldState }) => (
+          render={({ field }) => (
             <VentureCapitalField
-              id="prep-fund-capital"
+              kind="fund"
               value={field.value}
               onChange={field.onChange}
-              error={fieldState.error?.message}
               capital={capital}
               description={
-                capital === 0 && fieldToPoints(field.value) > 0
+                capital === 0 && field.value > 0
                   ? `Não chega a uma cota, que custa ${displayMoney(FIRST_QUOTA_PRICE)}: a gestora nasce vazia.`
                   : `Pode ser zero. O que você puser vira cotas suas, a ${displayMoney(FIRST_QUOTA_PRICE)} cada.`
               }

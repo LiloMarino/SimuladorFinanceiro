@@ -32,13 +32,13 @@ const rules = { game_type: "CLASSIC", funds_enabled: true, bank_enabled: true, c
 
 describe("formulário do banco e da empresa", () => {
   it("sem nada salvo começa com metade do caixa", () => {
-    expect(capitalToForm(null)).toEqual({ name: "", letters: "", capital: "50", sector: "INDUSTRY" });
+    expect(capitalToForm(null)).toEqual({ name: "", letters: "", capital: 50, sector: "INDUSTRY" });
   });
 
   it("o salvo vira o formulário e volta como identidade", () => {
     const saved = { name: "Lojas Ipê", ticker: "IPEL3", capital_share: "0.7500", sector: "RETAIL" } as const;
     const form = capitalToForm(saved);
-    expect(form).toEqual({ name: "Lojas Ipê", letters: "IPEL", capital: "75", sector: "RETAIL" });
+    expect(form).toEqual({ name: "Lojas Ipê", letters: "IPEL", capital: 75, sector: "RETAIL" });
     expect(companyFromForm(form)).toEqual(saved);
     expect(bankFromForm(form)).toEqual({ name: "Lojas Ipê", ticker: "IPEL3", capital_share: "0.7500" });
   });
