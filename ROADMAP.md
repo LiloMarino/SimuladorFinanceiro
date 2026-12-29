@@ -49,10 +49,9 @@
 | [**F552**](#f552) | Feature | Setor novo: hardware | M35 · 5.7 | — | — | — | 🔍 |
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | M33 · 5.5 | — | Médio | Bom | ⏳ |
-| [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | M33 · 5.5 | — | Baixo | Excelente | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (76 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (77 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -132,6 +131,7 @@
 | [**F541**](#f541) | Manutenção | Edição do bot num lugar só | M33 · 5.5 | — | — | — | ✅ |
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | — | — | ✅ |
 | [**F543**](#f543) | Correção | Ordens que travam o livro ou falham no meio | M33 · 5.5 | — | — | — | ✅ |
+| [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -147,7 +147,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 44/50 concluídos
+> **Progresso:** 45/50 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -200,7 +200,7 @@
 | 47 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | — | ⏳ Pendente |
 | 48 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | — | ⏳ Pendente |
 | 49 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | — | ⏳ Pendente |
-| 50 | [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | — | ⏳ Pendente |
+| 50 | [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | — | ✅ Concluído |
 
 ### 5.6 — Bots e governo com ministérios (M34)
 
@@ -257,7 +257,6 @@
 | [**F546**](#f546) | Melhoria | Preparação do lobby com gestora, banco e empresa | M33 · 5.5 · 47º | 0 | Médio | Bom | ⏳ |
 | [**F547**](#f547) | Melhoria | Renda fixa numa lista só, com as debêntures | M33 · 5.5 · 48º | 0 | Médio | Bom | ⏳ |
 | [**F554**](#f554) | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | M33 · 5.5 · 49º | 0 | Médio | Bom | ⏳ |
-| [**F555**](#f555) | Manutenção | Comandos de nota e de calote no console do modo debug | M33 · 5.5 · 50º | 0 | Baixo | Excelente | ⏳ |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 · 1º | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | M34 · 5.6 · 2º | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
@@ -285,7 +284,6 @@
 | **F547** | Melhoria | Renda fixa numa lista só, com as debêntures | N15, N41 | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
 | **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 | — | Médio | Médio | Alto | Bom |
 | **F554** | Melhoria | Página da empresa no molde do banco, e a nota de risco com um selo só | N15, N23 | D31 | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
-| **F555** | Manutenção | Comandos de nota e de calote no console do modo debug | N41 | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Excelente |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -412,15 +410,6 @@ O desenho sai na mesma rodada dos cards de fundar, que as duas telas dividem.
 - **Nota de risco:** todo lugar que mostra uma nota usa o `CreditGradeMark`.
 
 **Aceite:** nenhum card se repete entre as abas; as pendências de assembleia e de contrato abrem a aba certa; em 1366×768 nada passa da borda.
-
-<a id="f555"></a>
-**F555 — Comandos de nota e de calote no console do modo debug.** Serve N41.
-
-**Como é hoje.** O calote de uma debênture é um sorteio mensal entre as empresas com a pior nota, e quem quer conferir a tela depende da sorte.
-
-**O que muda.** O console do modo debug ganha um comando que põe uma empresa da bolsa na nota escolhida e outro que dispara o calote dela no pregão seguinte, pelo mesmo caminho do sorteio: manchete, acordo com os credores e aviso na Renda fixa.
-
-**Aceite:** com uma debênture na carteira, os dois comandos levam a partida ao calote e à escolha entre vender na hora e esperar o acordo.
 
 ---
 
@@ -567,6 +556,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F541** | Manutenção | Edição do bot num lugar só | — | — | M33 · 5.5 |
 | **F542** | Manutenção | Ações de banco e de empresa na mesma base | — | D31 | M33 · 5.5 |
 | **F543** | Correção | Ordens que travam o livro ou falham no meio | N43 | — | M33 · 5.5 |
+| **F555** | Manutenção | Comandos de nota e de calote no console do modo debug | N41 | — | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -1183,6 +1173,15 @@ O Como jogar fica de fora: ele ensina o conceito com exemplos próprios. **Como 
 Vem primeiro o 1, o único que encerra a partida.
 
 **Aceite:** um teste por ponto. No 1, o pregão termina, a ordem recusada sai do livro com o motivo e a seguinte executa. No 2, a venda recusada deixa caixa, posição e garantia como estavam. No 3, o par volta com a quantidade de antes menos a vendida. No 4, o aviso traz a quantidade e o motivo. No 5, a recusa não muda a posição.
+
+<a id="f555"></a>
+**F555 — Comandos de nota e de calote no console do modo debug.** Serve N41.
+
+**Como é hoje.** O calote de uma debênture é um sorteio mensal entre as empresas com a pior nota, e quem quer conferir a tela depende da sorte.
+
+**O que muda.** O console do modo debug ganha um comando que põe uma empresa da bolsa na nota escolhida e outro que dispara o calote dela no pregão seguinte, pelo mesmo caminho do sorteio: manchete, acordo com os credores e aviso na Renda fixa.
+
+**Aceite:** com uma debênture na carteira, os dois comandos levam a partida ao calote e à escolha entre vender na hora e esperar o acordo.
 
 ---
 
