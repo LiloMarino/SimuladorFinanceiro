@@ -170,6 +170,8 @@ def user_delete(client_id: ClientID):
     user = UserManager.get_user(client_id)
     if not user:
         raise NotFoundError("Usuário não encontrado.")
+    # A devolução da reserva é um lançamento da conta: as ordens saem enquanto ela existe
+    UserManager.cancel_match_orders(client_id)
     UserManager.player_logout(client_id)
 
     # Deleta usuário do banco de dados

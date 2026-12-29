@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Case, and_, func, select
+from sqlalchemy import Case, and_, case, func, select
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -100,6 +100,56 @@ class EventRepository:
 
         if DerivativeEventDTO in buckets:
             self._insert_derivatives(session, buckets[DerivativeEventDTO], stock_ids)
+
+    @transactional
+    def get_held_reserves(
+        self, session: Session, simulation_id: int
+    ) -> list[CashflowEventDTO]:
+        """
+        A devolução que falta a cada reserva de ordem gravada na partida, por jogador e
+        ativo, datada do dia do último lançamento de reserva. A diferença só de centavos,
+        do arredondamento das execuções parciais, não tem papéis e fica de fora.
+        """
+        reserve = EventCashflow.event_type == CashflowEventType.ORDER_RESERVE.value
+        amount = func.sum(
+            case((reserve, EventCashflow.amount), else_=-EventCashflow.amount)
+        )
+        quantity = func.sum(
+            case((reserve, EventCashflow.quantity), else_=-EventCashflow.quantity)
+        )
+        rows = session.execute(
+            select(
+                EventCashflow.player_id,
+                Stock.ticker,
+                amount,
+                quantity,
+                func.max(EventCashflow.event_date),
+            )
+            .join(Stock, Stock.id == EventCashflow.stock_id)
+            .where(
+                EventCashflow.simulation_id == simulation_id,
+                EventCashflow.event_type.in_(
+                    [
+                        CashflowEventType.ORDER_RESERVE.value,
+                        CashflowEventType.ORDER_RESERVE_REFUND.value,
+                    ]
+                ),
+            )
+            .group_by(EventCashflow.player_id, Stock.ticker)
+            .having(amount > 0, quantity > 0)
+        ).all()
+        return [
+            CashflowEventDTO(
+                simulation_id=simulation_id,
+                player_id=player_id,
+                event_type=CashflowEventType.ORDER_RESERVE_REFUND,
+                amount=held,
+                event_date=day,
+                ticker=ticker,
+                quantity=shares,
+            )
+            for player_id, ticker, held, shares, day in rows
+        ]
 
     @transactional
     def get_cashflow_events(

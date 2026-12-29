@@ -265,6 +265,12 @@ class UserManager:
                 )
 
     @classmethod
+    def cancel_match_orders(cls, client_id: UUID) -> None:
+        """As ordens abertas da conta saem da partida em andamento, com as reservas devolvidas."""
+        if SimulationManager.has_active_simulation():
+            SimulationManager.get_active_simulation().cancel_open_orders(client_id)
+
+    @classmethod
     def refresh_match_participants(cls) -> None:
         """A partida em andamento refaz a lista de participantes: uma conta dela saiu."""
         if SimulationManager.has_active_simulation():

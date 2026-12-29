@@ -1349,9 +1349,9 @@ class Simulation:
         return self._engine.position_dto(client_id, position)
 
     @synchronized
-    def cancel_open_orders(self) -> int:
-        """Cancela as ordens abertas de todos os jogadores, devolvendo as reservas."""
-        return self._engine.matching_engine.cancel_all()
+    def cancel_open_orders(self, client_id: UUID | None = None) -> int:
+        """Cancela as ordens abertas de um jogador, ou de todos sem `client_id`, devolvendo as reservas."""
+        return self._engine.matching_engine.cancel_all(client_id)
 
     @synchronized
     def buy_fixed_income(

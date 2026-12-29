@@ -382,6 +382,10 @@ class SimulationLoader:
                 },
                 resume_from or summary.start_date,
             )
+            # A partida que não fechou direito deixa reservas de ordens que já não existem
+            repository.event.insert_many(
+                [*repository.event.get_held_reserves(summary.id)]
+            )
         RoomPreparation.clear()
         RoomFundPreparation.clear()
         UserManager.release_bots()

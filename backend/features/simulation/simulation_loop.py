@@ -194,9 +194,11 @@ class SimulationLoopController:
     ) -> None:
         """Fecha a partida e libera a simulação. Roda só na thread do loop."""
         try:
-            # Ordem aberta não é persistida: a reserva de caixa dela volta antes do
-            # flush, e a retomada parte de um caixa sem reservas.
-            simulation.cancel_open_orders()
+            # Ordem aberta não é persistida: a reserva de caixa dela volta antes do flush.
+            # Depois de um erro a memória está à frente do banco, que desfez o pregão: quem
+            # devolve as reservas gravadas é a retomada.
+            if reason != "error":
+                simulation.cancel_open_orders()
             # Operações feitas depois do último tick (ex.: com o jogo pausado) só viram
             # evento persistido no flush; a retomada parte do que estiver no banco.
             EventManager.flush()
@@ -209,6 +211,8 @@ class SimulationLoopController:
         except Exception:
             logger.critical("Erro ao fechar a partida", exc_info=True)
             reason = "error"
+            # A fila é de todas as partidas: o que esta não gravou sai com ela
+            EventManager.discard()
         finally:
             SimulationManager.clear_simulation()
             with self._lock:

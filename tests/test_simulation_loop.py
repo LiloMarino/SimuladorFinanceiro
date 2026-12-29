@@ -316,7 +316,8 @@ def test_error_in_a_day_releases_the_simulation_and_warns_the_players(
     critical = [r for r in caplog.records if r.levelno == logging.CRITICAL]
     assert len(critical) == 1
     assert critical[0].exc_info is not None
-    assert loop.log == ["cancel_open_orders", "flush", "simulation_ended"]
+    # As ordens da memória não devolvem reserva: o banco já desfez o pregão
+    assert loop.log == ["flush", "simulation_ended"]
     assert loop.ended == [{"reason": "error", "simulation_id": SIMULATION_ID}]
     assert loop.still_active_at_end == [False]
     assert not SimulationManager.has_active_simulation()
