@@ -339,7 +339,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Aceite:** com as três expansões ligadas, a oferta de abertura e a emissão de cada tipo aparecem na página; só com Empresas ligada, a página existe e lista as empresas; a preferência de um acionista de banco conta no número da barra lateral.
 
 <a id="f545"></a>
-**F545 — Meus negócios na barra lateral e cards de fundar.** Serve N23 e N15; segue a D31. Pede desenho antes do código, com duas variantes.
+**F545 — Meus negócios na barra lateral e cards de fundar.** Serve N23 e N15; segue a D31.
 
 **Como é hoje.** Gestoras, Banco e Empresas são três grupos na barra lateral, cada um com a sua lista e o seu botão de fundar. Para chegar ao próprio negócio, o jogador abre a lista e clica nele toda vez.
 
@@ -349,6 +349,8 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **"Negócios da sala":** item no grupo Mercado que junta as três listas e o ranking, com uma aba por tipo.
 - **Sem trava entre tipos:** o mesmo jogador pode ter gestora, banco e empresa. Banco e empresa já pedem metade do caixa inicial cada um.
 - A barra lateral aparece em toda página e lê um resumo leve feito para ela: id, tipo, nome e papel do jogador.
+
+**Desenho decidido em 29/12/2026:** três cards inteiros lado a lado, com as mesmas quatro perguntas alinhadas e o botão no pé; Negócios da sala com uma aba por tipo, cada uma com as colunas do tipo.
 
 **Aceite:** aceitar um convite de co-gestor, vencer uma assembleia, perder o comando e quebrar mudam as linhas do grupo na hora; em 1366×768 nada passa da borda com seis negócios.
 
@@ -366,12 +368,12 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - `RoomFundPreparation` vira a preparação dos três tipos, e `simulation_loader.py` funda cada um no 1º dia. A sigla repetida na sala é recusada entre os três.
 - Dentro da partida, o formulário de fundar abre com o que está no perfil.
 
-O desenho sai na mesma rodada dos cards de fundar, que as duas telas dividem.
+**Desenho decidido em 29/12/2026:** cards dos três tipos em cima, formulário do escolhido embaixo com a chave "Fundar no 1º dia", e no fim a barra "Seu caixa no 1º dia", que mostra quanto vai para cada negócio e quanto fica com o jogador.
 
 **Aceite:** salvar os três, sair e abrir outra sala traz os três preenchidos; a gestora fundada no lobby cobra a taxa escolhida desde o 1º mês; uma sala com teto menor funda no teto e avisa antes.
 
 <a id="f547"></a>
-**F547 — Renda fixa numa lista só, com as debêntures.** Serve N15 e N41. Pede desenho antes do código, com duas variantes.
+**F547 — Renda fixa numa lista só, com as debêntures.** Serve N15 e N41.
 
 **Como é hoje.** As debêntures ficam numa aba com uma tabela fora do padrão da dos bancos: sem ordenação e sem filtro, com a taxa equivalente dentro da coluna Taxa, com rolagem horizontal e com a linha que não abre nada (só o botão Investir, num diálogo). Quem quer comparar um CDB com uma debênture troca de aba. O selo "Incentivada" não diz o que é. E o filtro "Na carteira" procura só entre as ofertas do mês: o título que saiu do catálogo não aparece nele.
 
@@ -382,6 +384,8 @@ O desenho sai na mesma rodada dos cards de fundar, que as duas telas dividem.
 - **A linha inteira abre a página do título,** e uma seta no fim dela toma o lugar do botão Investir. A debênture ganha página própria, com a compra que hoje mora no diálogo.
 - **"Na carteira" lista o que o jogador tem,** inclusive o que saiu do catálogo, com o valor de hoje. As debêntures da carteira entram no mesmo filtro.
 - **"Incentivada" ganha dica ⓘ:** é a dívida de empresa de energia, saneamento ou transporte, que financia infraestrutura; quem compra não paga imposto de renda, e por isso ela paga uma taxa menor.
+
+**Desenho decidido em 29/12/2026:** coluna de filtros à esquerda e lista corrida ordenável, com a taxa equivalente em coluna própria; a página do título traz a ficha, o risco e o que o jogador tem, com a compra ao lado.
 
 **Aceite:** comprar um CDB, virar o mês e ligar "Na carteira" mostra o CDB; o mesmo com o título ainda no catálogo; em 1366×768 a tabela não tem rolagem horizontal; clicar em qualquer linha abre o título.
 
@@ -400,7 +404,7 @@ O desenho sai na mesma rodada dos cards de fundar, que as duas telas dividem.
 **Aceite:** com a alíquota das empresas em 25%, a empresa paga 25% do lucro e o banco 36%; com a CSLL dos bancos em zero, os dois pagam o mesmo; a partida sem governo dá o mesmo resultado de antes.
 
 <a id="f554"></a>
-**F554 — Página da empresa no molde do banco, e a nota de risco com um selo só.** Serve N15 e N23; segue a D31. Pede desenho antes do código, com duas variantes.
+**F554 — Página da empresa no molde do banco, e a nota de risco com um selo só.** Serve N15 e N23; segue a D31.
 
 **Como é hoje.** As abas da empresa (Visão geral, Operação, Resultado, Contratos, Ações, Dívida) não seguem as do banco e da gestora, e o visitante vê uma página sem abas. O card "Dívida ou sócios" aparece em duas abas. A nota de risco sai como texto na aba Dívida, na página do visitante, no diálogo de emissão e em partes do Crédito, enquanto as outras telas usam o selo colorido `CreditGradeMark`.
 
@@ -408,6 +412,8 @@ O desenho sai na mesma rodada dos cards de fundar, que as duas telas dividem.
 - **Abas:** Suas ações, Resultado, Contratos, Captação, Acionistas e Assembleia. O visitante vê as que são públicas, como no banco. O endereço `?tab=` das pendências acompanha os nomes novos.
 - **"Dívida ou sócios"** fica só na Captação, junto da dívida, da abertura de capital e da emissão.
 - **Nota de risco:** todo lugar que mostra uma nota usa o `CreditGradeMark`.
+
+**Desenho decidido em 29/12/2026:** seis abas, com cabeçalho, quatro números e abas no formato do banco. Suas ações traz "Para decidir agora", o plano do mês seguinte e as fábricas; ao lado, "Como dono" (aportar, abrir o capital, emitir) e o setor hoje.
 
 **Aceite:** nenhum card se repete entre as abas; as pendências de assembleia e de contrato abrem a aba certa; em 1366×768 nada passa da borda.
 
