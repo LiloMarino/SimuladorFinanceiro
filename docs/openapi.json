@@ -29241,6 +29241,16 @@
             "type": "integer",
             "title": "Seats"
           },
+          "region_seats": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Region"
+            },
+            "type": "object",
+            "title": "Region Seats"
+          },
           "previous_seats": {
             "anyOf": [
               {
@@ -29320,6 +29330,7 @@
           "is_computer",
           "votes",
           "seats",
+          "region_seats",
           "previous_seats",
           "governing",
           "votes_cast",
@@ -48996,6 +49007,23 @@
             "type": "string",
             "title": "Next Quotient"
           },
+          "next_region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Region"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/HouseRegionDTO"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
           "slates": {
             "items": {
               "$ref": "#/components/schemas/SlateDTO"
@@ -49024,6 +49052,8 @@
           "below",
           "last_quotient",
           "next_quotient",
+          "next_region",
+          "regions",
           "slates",
           "federations"
         ],
@@ -49135,6 +49165,30 @@
         ],
         "title": "HouseRecommendationDTO",
         "description": "Uma recomendação do relatório da casa: o lado, o preço do dia, o alvo, o prazo e, depois do desfecho, o resultado."
+      },
+      "HouseRegionDTO": {
+        "properties": {
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "seats": {
+            "type": "integer",
+            "title": "Seats"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "region",
+          "name",
+          "seats"
+        ],
+        "title": "HouseRegionDTO",
+        "description": "Uma região e quantas cadeiras ela elege."
       },
       "HouseReportDTO": {
         "properties": {
@@ -52658,6 +52712,18 @@
               }
             ]
           },
+          "house_elected": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "House Elected"
+          },
           "opens_on": {
             "type": "string",
             "format": "date",
@@ -52688,6 +52754,7 @@
           "result",
           "rejection",
           "approval",
+          "house_elected",
           "opens_on",
           "first_round",
           "runoff",
@@ -52772,6 +52839,24 @@
             },
             "type": "array",
             "title": "Groups"
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seats"
+          },
+          "blocs": {
+            "items": {
+              "$ref": "#/components/schemas/MapSeatsDTO"
+            },
+            "type": "array",
+            "title": "Blocs"
           }
         },
         "additionalProperties": false,
@@ -52784,7 +52869,9 @@
           "electorate",
           "electorate_share",
           "margin",
-          "groups"
+          "groups",
+          "seats",
+          "blocs"
         ],
         "title": "MapPlaceDTO",
         "description": "Um estado ou uma região: o tamanho, a margem da pesquisa e a mistura de grupos de eleitores."
@@ -53010,6 +53097,38 @@
           "previous_entries"
         ],
         "title": "MapResultPlaceDTO"
+      },
+      "MapSeatsDTO": {
+        "properties": {
+          "abbr": {
+            "type": "string",
+            "title": "Abbr"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "seats": {
+            "type": "integer",
+            "title": "Seats"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "abbr",
+          "color",
+          "seats"
+        ],
+        "title": "MapSeatsDTO",
+        "description": "As cadeiras de um partido numa região."
       },
       "MapTimelineDTO": {
         "properties": {

@@ -2406,10 +2406,10 @@ const registry = {
     kind: "concept",
     title: "Como os votos viram cadeiras",
     minutes: 1,
-    summary: "A barreira de 5% e a divisão das 101 cadeiras da Câmara.",
+    summary: "A barreira de 5% e a divisão das cadeiras de cada região na Câmara.",
     screens: [],
     intro:
-      "A Câmara tem 101 cadeiras, entregues uma por vez conforme os votos de cada partido. Aqui, 100 votos e quatro partidos.",
+      "Cada região elege um número fixo dos 101 deputados, e as cadeiras dela saem uma por vez pelos votos de lá. Aqui, a conta com 100 votos e quatro partidos.",
     steps: [
       "A barreira: com menos de **5 de cada 100 votos**, o partido não leva cadeira. A UPR fez 4 e está fora.",
       "Cada cadeira vai para a **maior fatia**. Quem ganha corta os votos em mais uma parte, e a fatia dele encolhe.",

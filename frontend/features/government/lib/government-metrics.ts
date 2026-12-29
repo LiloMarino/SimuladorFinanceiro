@@ -125,10 +125,23 @@ export const BARRIER: MetricInfo = {
   topic: "seats",
 };
 
+export const REGION_SEATS: MetricInfo = {
+  label: "Cadeiras por região",
+  description: "Quantos deputados cada região elege",
+  definition:
+    "Cada região elege um número fixo de deputados: Sudeste 35, Nordeste 30, Sul 15, Norte 13 e Centro-Oeste 8. Os votos de quem mora lá decidem quem fica com eles.",
+  example:
+    "O Norte vale mais no Congresso do que na urna: na Câmara de verdade, ele tem 12,7% das cadeiras com 8,1% dos eleitores.",
+  reading: "Um voto no Norte pesa mais na Câmara do que um voto no Sudeste.",
+  format: (value) => `${value}`,
+  topic: "seats",
+};
+
 export const DHONDT: MetricInfo = {
   label: "Como os votos viram cadeiras",
   description: `O método D'Hondt, que divide as ${SEAT_TOTAL} cadeiras`,
-  definition: `Os votos de cada partido são divididos por 1, 2, 3...; as ${SEAT_TOTAL} maiores divisões levam uma cadeira cada.`,
+  definition:
+    "Em cada região, os votos de cada partido são divididos por 1, 2, 3...; as maiores divisões levam uma cadeira cada, até acabarem as cadeiras da região.",
   example: "Ex.: 40, 35 e 25 votos → a 4ª cadeira volta ao primeiro (40 ÷ 2).",
   reading: "A cadeira seguinte de um partido custa mais votos.",
   format: (value) => `${value}`,

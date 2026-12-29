@@ -5005,12 +5005,21 @@ class GovernmentBook:
                     "votes": str(b.votes),
                     "seats": b.seats,
                     "mix": {g.value: str(v) for g, v in b.mix.items()},
+                    "region_seats": {r.value: n for r, n in b.region_seats.items()},
                 }
                 for b in elected.blocs
             ],
             below=list(elected.below),
             last=str(elected.last),
             upcoming=str(elected.upcoming),
+            regions=[
+                {
+                    "region": r.region.value,
+                    "last": str(r.last),
+                    "upcoming": str(r.upcoming),
+                }
+                for r in elected.regions
+            ],
         )
         self._notice(GovernmentNoticeKind.HOUSE_ELECTED)
 

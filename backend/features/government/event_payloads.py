@@ -268,6 +268,14 @@ class BlocPayload(TypedDict):
     votes: str
     seats: int
     mix: GroupAmounts
+    # Cadeiras por região; a casa apurada no país inteiro vem sem elas
+    region_seats: NotRequired[dict[str, int]]
+
+
+class RegionCutPayload(TypedDict):
+    region: str
+    last: str
+    upcoming: str
 
 
 class HouseElectedPayload(TypedDict):
@@ -278,6 +286,7 @@ class HouseElectedPayload(TypedDict):
     below: list[int]
     last: str
     upcoming: str
+    regions: NotRequired[list[RegionCutPayload]]
 
 
 class BlocGuidedPayload(TypedDict):

@@ -1,5 +1,5 @@
 """
-A casa do Congresso: 101 cadeiras eleitas junto com o presidente, a bancada de cada
+A casa do Congresso: 101 cadeiras eleitas por região junto com o presidente, a bancada de cada
 partido, a orientação que o líder dá em cada votação e os deputados que desobedecem. É o
 contrato em que a negociação de apoio e as medidas de gasto se apoiam. Tudo aqui é
 função pura sobre números; o estado da partida guarda o resultado.
@@ -8,17 +8,27 @@ função pura sobre números; o estado da partida guarda o resultado.
 import math
 import random
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
-from backend.core.enum import VoterGroup, VoterValue
-from backend.features.government import voters
+from backend.core.enum import Region, VoterGroup, VoterValue
+from backend.features.government import places, voters
 from backend.features.government.computer_parties import COMPUTER_PARTIES
 
 ZERO = Decimal(0)
 HUNDRED = Decimal(100)
 
-SEATS = 101
+# Cada região elege um número fixo de deputados, na proporção das 513 cadeiras da Câmara
+# real, em que nenhum estado tem menos de 8 nem mais de 70: Sudeste 179, Nordeste 151,
+# Sul 77, Norte 65 e Centro-Oeste 41
+REGION_SEATS: dict[Region, int] = {
+    Region.SOUTHEAST: 35,
+    Region.NORTHEAST: 30,
+    Region.SOUTH: 15,
+    Region.NORTH: 13,
+    Region.MIDWEST: 8,
+}
+SEATS = sum(REGION_SEATS.values())
 # A medida passa com 51 votos Sim; o impeachment cai com 68, dois terços da casa
 MAJORITY = 51
 IMPEACHMENT_VOTES = 68
@@ -64,6 +74,8 @@ class Bloc:
     seats: int
     # De quem é feito o eleitorado da bancada, por grupo, somando 1
     mix: dict[VoterGroup, Decimal]
+    # As cadeiras ganhas em cada região; vazio na casa apurada no país inteiro
+    region_seats: dict[Region, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -86,17 +98,37 @@ class Slate:
 
 
 @dataclass(frozen=True)
+class RegionCut:
+    """
+    Onde a divisão de uma região parou: o quociente da última cadeira dada e o da primeira
+    que ficou de fora, em % dos votos válidos da região.
+    """
+
+    region: Region
+    last: Decimal
+    upcoming: Decimal
+
+
+@dataclass(frozen=True)
 class House:
     """A casa eleita: a bancada de cada partido que entrou na disputa."""
 
     blocs: tuple[Bloc, ...]
     # Quem ficou abaixo da barreira
     below: tuple[int, ...] = ()
-    # O quociente da última cadeira dada e o da primeira que ficou de fora
+    # O quociente da última cadeira dada e o da primeira que ficou de fora, na região
+    # `closest`; na casa apurada no país inteiro, os do país
     last: Decimal = ZERO
     upcoming: Decimal = ZERO
     # As listas das federações que disputaram a eleição da casa
     slates: tuple[Slate, ...] = ()
+    # A divisão de cada região; vazio na casa apurada no país inteiro
+    regions: tuple[RegionCut, ...] = ()
+
+    @property
+    def closest(self) -> RegionCut | None:
+        """A região em que a próxima cadeira está mais perto."""
+        return closest_cut(self.regions)
 
     def bloc(self, key: int) -> Bloc | None:
         return next((b for b in self.blocs if b.key == key), None)
@@ -237,6 +269,49 @@ def distribute_lists(
     return Distribution(won, below, main.last, main.upcoming)
 
 
+def distribute_regions(
+    votes: Mapping[int, Decimal],
+    regional: Mapping[Region, Mapping[int, Decimal]],
+    alliances: Iterable[Alliance] = (),
+) -> tuple[tuple[int, ...], dict[Region, Distribution]]:
+    """
+    As cadeiras por região: a barreira vale sobre os votos do país, e cada região reparte
+    as dela entre quem passou, com os votos de lá em % dos válidos. A região em que ninguém
+    que passou tem voto segue o voto do país. Devolve quem ficou abaixo da barreira e a
+    divisão de cada região.
+    """
+    alliances = tuple(alliances)
+    below = distribute_lists(votes, alliances, seats=0).below
+
+    def eligible(source: Mapping[int, Decimal]) -> dict[int, Decimal]:
+        total = sum(source.values(), ZERO)
+        return {
+            key: source.get(key, ZERO) * HUNDRED / total if total > 0 else ZERO
+            for key in votes
+            if key not in below
+        }
+
+    cuts = {}
+    for region, seats in REGION_SEATS.items():
+        local = eligible(regional[region])
+        if not any(local.values()):
+            local = eligible(votes)
+        cuts[region] = distribute_lists(local, alliances, seats, ZERO)
+    return below, cuts
+
+
+def closest_cut(cuts: Iterable[RegionCut]) -> RegionCut | None:
+    """
+    A região em que falta a menor fração de votos para a primeira cadeira de fora passar a
+    última que entrou; no empate, a de mais cadeiras.
+    """
+    return min(
+        (c for c in cuts if c.upcoming > 0),
+        key=lambda c: (c.last - c.upcoming) / c.last,
+        default=None,
+    )
+
+
 def electorate_mix(
     key: int, groups: Mapping[VoterGroup, voters.GroupVote]
 ) -> dict[VoterGroup, Decimal]:
@@ -255,10 +330,21 @@ def elect(
     strengths: Mapping[int, Mapping[VoterGroup, Decimal]],
     alliances: Iterable[Alliance] = (),
 ) -> House:
-    """A casa de uma eleição: os votos de cada lista viram cadeiras pelo D'Hondt com barreira."""
+    """A casa de uma eleição: em cada região, os votos de cada lista viram cadeiras pelo D'Hondt, com a barreira do país."""
     result = vote(strengths)
     alliances = tuple(alliances)
-    cut = distribute_lists(result.total, alliances)
+    regional = {
+        region: voters.combine(result.groups, weights=places.mixture(region)).total
+        for region in REGION_SEATS
+    }
+    below, cuts = distribute_regions(result.total, regional, alliances)
+    regions = tuple(
+        RegionCut(region, cut.last, cut.upcoming) for region, cut in cuts.items()
+    )
+    won = {
+        c: {region: cut.seats.get(c, 0) for region, cut in cuts.items()}
+        for c in result.total
+    }
     total = sum(result.total.values(), ZERO)
     blocs = tuple(
         Bloc(
@@ -271,8 +357,9 @@ def elect(
             votes=result.total.get(c.key, ZERO) * HUNDRED / total
             if total > 0
             else ZERO,
-            seats=cut.seats.get(c.key, 0),
+            seats=sum(won.get(c.key, {}).values()),
             mix=electorate_mix(c.key, result.groups),
+            region_seats=won.get(c.key) or dict.fromkeys(REGION_SEATS, 0),
         )
         for c in candidates
     )
@@ -286,7 +373,15 @@ def elect(
         )
         for a in alliances
     )
-    return House(blocs, cut.below, cut.last, cut.upcoming, slates)
+    closest = closest_cut(regions)
+    return House(
+        blocs,
+        below,
+        closest.last if closest else ZERO,
+        closest.upcoming if closest else ZERO,
+        slates,
+        regions,
+    )
 
 
 def initial_house() -> House:

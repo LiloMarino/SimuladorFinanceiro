@@ -15,13 +15,21 @@ from backend.core.dto.government import (
     MapResultDTO,
     MapResultEntryDTO,
     MapResultPlaceDTO,
+    MapSeatsDTO,
     MapValueDTO,
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.enum import ElectionPhase, PlaceKind, Region, VoterGroup
 from backend.core.utils import is_business_day, next_month_turn
-from backend.features.government import approval, election, places, second_round, voters
+from backend.features.government import (
+    approval,
+    election,
+    house,
+    places,
+    second_round,
+    voters,
+)
 from backend.features.government.calendar import ElectionCycle
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.panel import phase_of
@@ -42,8 +50,11 @@ def build_map(
     mine = state.party_of(viewer.id)
     all_places = places.all_places()
     current = book.approval(today)
+    elected = state.houses[-1] if state.houses else None
+    chamber = elected.house if elected is not None else house.initial_house()
     return MapPanelDTO(
-        places=[_place(p, settings.poll_margin) for p in all_places],
+        places=[_place(p, settings.poll_margin, chamber) for p in all_places],
+        house_elected=elected.day if elected is not None else None,
         national_groups=_groups(voters.WEIGHTS),
         parties=[
             MapPartyDTO(id=p.id, abbr=p.abbr, name=p.name, color=p.color)
@@ -78,7 +89,7 @@ def _groups(mix: dict[VoterGroup, Decimal]) -> list[GroupScoreDTO]:
     return [GroupScoreDTO(group=g, score=mix[g]) for g in VoterGroup]
 
 
-def _place(place: places.Place, with_margin: bool) -> MapPlaceDTO:
+def _place(place: places.Place, with_margin: bool, chamber: house.House) -> MapPlaceDTO:
     is_region = isinstance(place, Region)
     return MapPlaceDTO(
         code=places.code(place),
@@ -89,7 +100,19 @@ def _place(place: places.Place, with_margin: bool) -> MapPlaceDTO:
         electorate_share=places.share(place),
         margin=places.margin(place) if with_margin else 0,
         groups=_groups(places.mixture(place)),
+        seats=house.REGION_SEATS[place] if isinstance(place, Region) else None,
+        blocs=_region_blocs(chamber, place) if isinstance(place, Region) else [],
     )
+
+
+def _region_blocs(chamber: house.House, region: Region) -> list[MapSeatsDTO]:
+    """As bancadas com cadeira na região, da maior para a menor."""
+    seated = [(bloc.region_seats.get(region, 0), bloc) for bloc in chamber.blocs]
+    return [
+        MapSeatsDTO(abbr=bloc.abbr, color=bloc.color, seats=seats)
+        for seats, bloc in sorted(seated, key=lambda item: (-item[0], item[1].key))
+        if seats > 0
+    ]
 
 
 def _opens_on(cycle: ElectionCycle) -> date:

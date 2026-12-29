@@ -4,10 +4,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
-import { MetricLabel } from "@/shared/components/metric-hint";
+import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { displayDayMonth } from "@/shared/lib/utils/display";
-import { DEFECTION_RATE, WITH_GOVERNMENT } from "../lib/government-metrics";
+import { DEFECTION_RATE, REGION_SEATS, WITH_GOVERNMENT } from "../lib/government-metrics";
 import { bySeats, followsPartner, partySeats, seatChange, shareOfVotes, type House } from "../lib/house";
 import { ElectedHouseDialog } from "./elected-house-dialog";
 import { Hemicycle } from "./hemicycle";
@@ -27,7 +27,10 @@ export function HouseCard({ house }: HouseCardProps) {
       <CardContent>
         <div className="grid min-w-0 content-start gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold">Congresso · {house.seats} cadeiras</h2>
+            <h2 className="inline-flex items-center gap-1.5 text-[15px] font-semibold">
+              Congresso · {house.seats} cadeiras
+              <MetricHint metric={REGION_SEATS} />
+            </h2>
             <div className="flex flex-wrap items-center gap-2">
               {!computerOnly && (
                 <Button variant="link" size="sm" onClick={() => setShowElection(true)}>

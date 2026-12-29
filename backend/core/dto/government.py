@@ -541,6 +541,10 @@ class BlocDTO(BaseDTO):
     # Em cada 100 votos válidos da eleição da casa
     votes: Decimal
     seats: int
+    # Cadeiras por região; vazio na casa apurada no país inteiro
+    region_seats: dict[Region, int]
+    # Cadeiras por região; vazio na casa apurada no país inteiro
+    region_seats: dict[Region, int]
     # Cadeiras na casa anterior; nulo na primeira casa eleita
     previous_seats: int | None
     # A bancada é do partido do presidente
@@ -566,6 +570,14 @@ class SlateDTO(BaseDTO):
     seats: int
 
 
+class HouseRegionDTO(BaseDTO):
+    """Uma região e quantas cadeiras ela elege."""
+
+    region: Region
+    name: str
+    seats: int
+
+
 class HouseDTO(BaseDTO):
     # O dia da eleição e o da posse; nulos na casa inicial do computador
     elected: date | None
@@ -578,9 +590,14 @@ class HouseDTO(BaseDTO):
     blocs: list[BlocDTO]
     # Siglas que ficaram abaixo da barreira
     below: list[str]
-    # O quociente da última cadeira dada e o da primeira que ficou de fora (D'Hondt)
+    # O quociente da última cadeira dada e o da primeira que ficou de fora (D'Hondt), na
+    # região `next_region`, em % dos votos válidos dela
     last_quotient: Decimal
     next_quotient: Decimal
+    # A região em que a próxima cadeira está mais perto; nula na casa apurada no país inteiro
+    next_region: Region | None
+    # Vazia na casa apurada no país inteiro
+    regions: list[HouseRegionDTO]
     # As listas das federações que disputaram a eleição desta casa
     slates: list[SlateDTO]
     # As federações cuja lista vale no Congresso de hoje
@@ -1453,6 +1470,14 @@ class EndorsementRequest(BaseDTO):
 # O mapa do Brasil
 
 
+class MapSeatsDTO(BaseDTO):
+    """As cadeiras de um partido numa região."""
+
+    abbr: str
+    color: str | None
+    seats: int
+
+
 class MapPlaceDTO(BaseDTO):
     """Um estado ou uma região: o tamanho, a margem da pesquisa e a mistura de grupos de eleitores."""
 
@@ -1468,6 +1493,11 @@ class MapPlaceDTO(BaseDTO):
     margin: int
     # Fatia de cada grupo no eleitorado do lugar, de 0 a 1
     groups: list[GroupScoreDTO]
+    # Cadeiras que a região elege na Câmara; nulo no estado
+    seats: int | None
+    # Quantas delas cada partido tem na última casa eleita; vazia no estado e na casa
+    # apurada no país inteiro
+    blocs: list[MapSeatsDTO]
 
 
 class MapPartyDTO(BaseDTO):
@@ -1553,6 +1583,8 @@ class MapPanelDTO(BaseDTO):
     rejection: list[MapRejectionDTO]
     # Nulo quando o governo é o neutro do computador
     approval: MapApprovalDTO | None
+    # O dia da eleição que formou as cadeiras das regiões; nulo na casa inicial do computador
+    house_elected: date | None
     # O dia em que sai a primeira pesquisa da campanha
     opens_on: date
     first_round: date

@@ -12,6 +12,7 @@ from backend.core.dto.government import (
     GuideDTO,
     GuideScenarioDTO,
     HouseDTO,
+    HouseRegionDTO,
     ImpeachmentRequestDTO,
     OwnBlocDTO,
     PastVoteDTO,
@@ -21,7 +22,7 @@ from backend.core.dto.government import (
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.enum import MeasureStatus, VoterGroup, VoterValue
-from backend.features.government import congress, house, voters
+from backend.features.government import congress, house, places, voters
 from backend.features.government import measures as rules
 from backend.features.government.federation_panel import congress_federations
 from backend.features.government.federations import Federation
@@ -472,6 +473,15 @@ def _house(
         below=[b.abbr for b in current.blocs if b.key in current.below],
         last_quotient=current.last,
         next_quotient=current.upcoming,
+        next_region=current.closest.region if current.closest else None,
+        regions=[
+            HouseRegionDTO(
+                region=r.region,
+                name=places.NAMES[r.region],
+                seats=house.REGION_SEATS[r.region],
+            )
+            for r in current.regions
+        ],
         slates=[
             SlateDTO(keys=list(s.keys), name=s.name, votes=s.votes, seats=s.seats)
             for s in current.slates
@@ -509,6 +519,7 @@ def _bloc(
         is_computer=bloc.is_computer,
         votes=bloc.votes,
         seats=bloc.seats,
+        region_seats=bloc.region_seats,
         previous_seats=(
             (before.seats if before is not None else 0)
             if previous is not None

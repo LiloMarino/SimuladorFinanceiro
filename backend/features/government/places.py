@@ -417,8 +417,13 @@ def region_mixture(region: Region) -> dict[VoterGroup, Decimal]:
     }
 
 
+REGION_MIXTURES: dict[Region, dict[VoterGroup, Decimal]] = {
+    r: region_mixture(r) for r in Region
+}
+
+
 def mixture(place: Place) -> dict[VoterGroup, Decimal]:
-    return region_mixture(place) if isinstance(place, Region) else MIXTURES[place]
+    return REGION_MIXTURES[place] if isinstance(place, Region) else MIXTURES[place]
 
 
 def margin(place: Place) -> int:

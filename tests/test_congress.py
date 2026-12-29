@@ -5,15 +5,18 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
 
 from backend.core.enum import (
+    GovernmentEventType,
     MeasureStatus,
     PauseReason,
     PendingType,
+    PlaceKind,
     VoterGroup,
     VoterValue,
 )
@@ -26,6 +29,8 @@ from backend.features.government import governance, house
 from backend.features.government.federations import Federation
 from backend.features.government.governance import build_governance
 from backend.features.government.government_book import GovernmentBook
+from backend.features.government.house_panel import build_congress
+from backend.features.government.map_panel import build_map
 from backend.features.government.state import replay
 from tests.fakes import no_pay
 from tests.test_government_book import (
@@ -115,6 +120,59 @@ def test_a_resumed_game_rebuilds_the_same_house_and_guidance(
 
     assert rebuilt.houses == book.state.houses
     assert rebuilt.orientations == book.state.orientations
+
+
+# Cadeiras por região
+
+
+def test_the_panels_show_the_seats_of_each_region(book: GovernmentBook, engine, market):
+    before = build_map(book, settings(), ALICE, CAMPAIGN_OPEN)
+    govern(book, engine)
+    panel = build_congress(book, ALICE, TERM_START).house
+    shown = build_map(book, settings(), ALICE, TERM_START)
+
+    assert [(r.region, r.seats) for r in panel.regions] == list(
+        house.REGION_SEATS.items()
+    )
+    assert panel.next_region in house.REGION_SEATS
+    for each in panel.blocs:
+        assert sum(each.region_seats.values()) == each.seats
+    assert before.house_elected is None
+    assert shown.house_elected == FIRST_ROUND
+    for chamber in (before, shown):
+        regions = [p for p in chamber.places if p.kind is PlaceKind.REGION]
+        assert sum(p.seats or 0 for p in regions) == house.SEATS
+        for region in regions:
+            assert sum(b.seats for b in region.blocs) == region.seats
+        states = [p for p in chamber.places if p.kind is PlaceKind.STATE]
+        assert all(p.seats is None and not p.blocs for p in states)
+
+
+def test_a_house_counted_in_the_whole_country_keeps_its_recorded_seats(
+    book: GovernmentBook, engine, market, stored
+):
+    govern(book, engine)
+    # O evento de uma casa apurada no país inteiro: sem a divisão por região, e com
+    # cadeiras que a conta por região não daria
+    index, event = next(
+        (i, e)
+        for i, e in enumerate(stored)
+        if e.event_type is GovernmentEventType.HOUSE_ELECTED
+    )
+    payload = deepcopy(event.payload)
+    del payload["regions"]
+    recorded = {}
+    for n, bloc in enumerate(payload["blocs"]):
+        del bloc["region_seats"]
+        bloc["seats"] = house.SEATS if n == 0 else 0
+        recorded[bloc["key"]] = bloc["seats"]
+    stored[index] = event.model_copy(update={"payload": payload})
+
+    rebuilt = replay(stored).houses[-1].house
+
+    assert {b.key: b.seats for b in rebuilt.blocs} == recorded
+    assert rebuilt.regions == ()
+    assert rebuilt.closest is None
 
 
 # Orientação do líder

@@ -9250,6 +9250,10 @@ export interface components {
             votes: string;
             /** Seats */
             seats: number;
+            /** Region Seats */
+            region_seats: {
+                [key: string]: number;
+            };
             /** Previous Seats */
             previous_seats: number | null;
             /** Governing */
@@ -15878,6 +15882,9 @@ export interface components {
             last_quotient: string;
             /** Next Quotient */
             next_quotient: string;
+            next_region: components["schemas"]["Region"] | null;
+            /** Regions */
+            regions: components["schemas"]["HouseRegionDTO"][];
             /** Slates */
             slates: components["schemas"]["SlateDTO"][];
             /** Federations */
@@ -15926,6 +15933,17 @@ export interface components {
             result_price: string | null;
             /** Resolved On */
             resolved_on: string | null;
+        };
+        /**
+         * HouseRegionDTO
+         * @description Uma região e quantas cadeiras ela elege.
+         */
+        HouseRegionDTO: {
+            region: components["schemas"]["Region"];
+            /** Name */
+            name: string;
+            /** Seats */
+            seats: number;
         };
         /**
          * HouseReportDTO
@@ -17320,6 +17338,8 @@ export interface components {
             /** Rejection */
             rejection: components["schemas"]["MapRejectionDTO"][];
             approval: components["schemas"]["MapApprovalDTO"] | null;
+            /** House Elected */
+            house_elected: string | null;
             /**
              * Opens On
              * Format: date
@@ -17367,6 +17387,10 @@ export interface components {
             margin: number;
             /** Groups */
             groups: components["schemas"]["GroupScoreDTO"][];
+            /** Seats */
+            seats: number | null;
+            /** Blocs */
+            blocs: components["schemas"]["MapSeatsDTO"][];
         };
         /**
          * MapPollDTO
@@ -17446,6 +17470,18 @@ export interface components {
             entries: components["schemas"]["MapResultEntryDTO"][];
             /** Previous Entries */
             previous_entries: components["schemas"]["PollEntryDTO"][];
+        };
+        /**
+         * MapSeatsDTO
+         * @description As cadeiras de um partido numa região.
+         */
+        MapSeatsDTO: {
+            /** Abbr */
+            abbr: string;
+            /** Color */
+            color: string | null;
+            /** Seats */
+            seats: number;
         };
         /** MapTimelineDTO */
         MapTimelineDTO: {

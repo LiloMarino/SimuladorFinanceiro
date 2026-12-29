@@ -114,7 +114,7 @@ Dois partidos podem se unir numa **federação**: uma chapa só na eleição e u
 
 **A eleição.** As intenções de voto dos dois somam na chapa. Cada partido continua com a própria verba e com as próprias ações de campanha; as ações do parceiro sobem o apoio dele, que entra na soma. Cada partido herda **metade da rejeição** que o parceiro tem em cada grupo de eleitores, calculada na hora da leitura.
 
-**O Congresso.** A barreira e a divisão de cadeiras usam a **soma** dos votos da lista. Depois, as cadeiras se repartem entre os dois partidos pelo mesmo método, sem barreira. A **orientação** da bancada é a do partido com mais cadeiras, ou a do proponente em caso de empate ou se ninguém tem cadeira. O parceiro não orienta, e os deputados dele desobedecem pelo sorteio.
+**O Congresso.** A barreira (nos votos do país) e a divisão de cadeiras (em cada região) usam a **soma** dos votos da lista. Depois, as cadeiras que a lista ganhou na região se repartem entre os dois partidos pelo mesmo método, sem barreira. A **orientação** da bancada é a do partido com mais cadeiras, ou a do proponente em caso de empate ou se ninguém tem cadeira. O parceiro não orienta, e os deputados dele desobedecem pelo sorteio.
 
 **Partidos do computador.** No fechamento do mês, o computador propõe se, sozinho, ficaria abaixo da barreira: escolhe o partido com mais bandeiras em comum e nenhuma oposta e, no empate, o de mais votos. Responde no dia seguinte e aceita se, sozinho, ficaria abaixo da barreira e tem ao menos uma bandeira em comum e nenhuma oposta. O computador nunca sai de uma federação.
 
@@ -193,9 +193,25 @@ O lugar fica **listrado** quando as faixas de erro do 1º e do 2º se cruzam, ou
 
 ## O Congresso eleito
 
-A mesma eleição escolhe a casa, de **101 cadeiras**, junto com o presidente. A **força** de um partido em cada grupo é a afinidade, mais 1,5 vez a diferença entre a lealdade e a rejeição, mais 0,5 vez a campanha de Congresso (a parte da contribuição que o filiado mandou para lá). Os votos de cada partido somam os seis grupos; quem não passa da **barreira de 5%** dos votos válidos fica sem cadeira, e as cadeiras se dividem entre os que passaram pelo método **D'Hondt**, que reparte as cadeiras pelas maiores médias de votos por cadeira.
+A mesma eleição escolhe a casa, de **101 cadeiras**, junto com o presidente. A **força** de um partido em cada grupo é a afinidade, mais 1,5 vez a diferença entre a lealdade e a rejeição, mais 0,5 vez a campanha de Congresso (a parte da contribuição que o filiado mandou para lá). Os votos de cada partido somam os seis grupos.
 
-Ex.: com 4 cadeiras e os partidos A com 50 votos, B com 30 e C com 20, cada cadeira vai a quem tem a maior média no momento: 1ª para A (50), 2ª para B (30), 3ª para A de novo (50 ÷ 2 = 25) e 4ª para C (20, contra 15 de B e 16,7 de A). Resultado: A 2, B 1, C 1.
+**Cada região elege um número fixo de deputados**, na proporção da Câmara real, de 513 cadeiras:
+
+| Região | Cadeiras |
+| --- | --- |
+| Sudeste | 35 |
+| Nordeste | 30 |
+| Sul | 15 |
+| Norte | 13 |
+| Centro-Oeste | 8 |
+
+Como nenhum estado tem menos de 8 nem mais de 70 deputados, o voto pesa diferente de uma região para outra: o Norte tem 12,7% das cadeiras da Câmara real com 8,1% dos eleitores.
+
+Os votos de quem mora na região, pela mistura de grupos dela, decidem quem fica com as cadeiras de lá, pelo método **D'Hondt**: as cadeiras saem uma por vez, sempre para a maior média de votos por cadeira. A **barreira de 5%** vale sobre os votos do país: quem fica abaixo dela não leva cadeira em região nenhuma, mesmo que passe de 5% numa delas. Quem passa disputa todas as regiões.
+
+Ex.: no Norte, com 13 cadeiras e os partidos A com 50% dos votos da região, B com 30% e C com 20%, A leva 7, B leva 4 e C leva 2. A última cadeira custou 7,14% dos votos (50 ÷ 7, de A), e a primeira que ficou de fora chegou a 6,67% (20 ÷ 3, de C). Ao terminar a apuração, o quadro **Como os votos viram cadeiras** mostra as cadeiras de cada região e a mais disputada: aquela em que a próxima ficou mais perto de entrar.
+
+A casa antes da 1ª eleição, dos partidos do computador, sai da mesma conta.
 
 Um partido fundado no meio do mandato fica **sem cadeira** até a eleição seguinte.
 

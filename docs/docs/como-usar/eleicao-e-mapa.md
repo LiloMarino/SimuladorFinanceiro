@@ -94,6 +94,8 @@ Desempenho, Variação e Rejeição usam um partido em foco, que você escolhe n
 
 Um lugar listrado é um empate técnico: as faixas de erro do 1º e do 2º se cruzam (a diferença é de até duas margens), e a pesquisa não consegue dizer quem lidera. Ex.: num estado de margem de ±4, 41% contra 33% têm diferença de 8 pontos e o estado é listrado; com 42% contra 33%, o 1º lidera. Lugar pequeno recebe menos entrevistas e tem margem maior. Os estados somam o número do país, então o mapa e o painel da eleição apontam o mesmo líder. Na apuração não existe margem: vence quem tem mais voto, e a cor é cheia. De onde vêm a mistura de eleitores por estado e a conta da margem está em [Por estado e por região](../como-funciona/governo-eleicao.md#por-estado-e-por-região).
 
+Com **Dividir por** em Região, o cartão da região mostra quantas das 101 cadeiras da Câmara ela elege e quantas cada partido tem nela. Como as cadeiras são repartidas está em [O Congresso eleito](../como-funciona/governo-eleicao.md#o-congresso-eleito).
+
 ## O ranking
 
 A tela **Eleição** traz o ranking: o patrimônio de cada jogador e o capital político de cada partido, em pontos, com as parcelas (cadeiras, presidência, promessas e, quando houve, impeachment) logo abaixo do total. Quem não é de partido fica fora do ranking de partidos, e o patrimônio dos filiados não entra na conta do partido. Como os pontos são somados está em [O capital político](../como-funciona/governo-eleicao.md#o-capital-político).

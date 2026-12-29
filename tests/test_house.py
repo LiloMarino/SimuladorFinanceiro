@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.core.enum import VoterGroup, VoterValue
+from backend.core.enum import Region, VoterGroup, VoterValue
 from backend.features.government import house, voters
 
 SEED = 7
@@ -131,6 +131,115 @@ def test_the_seats_of_a_federation_split_between_its_parties_without_a_barrier()
     assert (cut.seats[1], cut.seats[2]) == (inner.seats[1], inner.seats[2])
     assert cut.seats[2] > cut.seats[1]
     assert cut.below == ()
+
+
+# Cadeiras por região
+
+
+def regional(
+    votes: dict[int, Decimal], **places_: dict[int, Decimal]
+) -> dict[Region, dict[int, Decimal]]:
+    """O voto de cada região: o do país, salvo nas regiões informadas."""
+    return {r: places_.get(r.name, votes) for r in house.REGION_SEATS}
+
+
+def shares(*values: int) -> dict[int, Decimal]:
+    return {key: Decimal(value) for key, value in enumerate(values, start=1)}
+
+
+def test_the_regions_add_up_to_the_101_seats_of_the_house():
+    assert set(house.REGION_SEATS) == set(Region)
+    assert sum(house.REGION_SEATS.values()) == 101
+    assert house.REGION_SEATS[Region.NORTH] == 13
+
+
+def test_each_region_splits_its_own_seats_by_its_own_votes():
+    votes = shares(50, 50)
+
+    below, cuts = house.distribute_regions(
+        votes, regional(votes, NORTHEAST=shares(80, 20))
+    )
+
+    assert below == ()
+    for region, cut in cuts.items():
+        assert sum(cut.seats.values()) == house.REGION_SEATS[region]
+    assert cuts[Region.NORTHEAST].seats == {1: 24, 2: 6}
+    assert sum(sum(c.seats.values()) for c in cuts.values()) == house.SEATS
+
+
+def test_the_barrier_counts_the_votes_of_the_whole_country():
+    votes = shares(96, 4)
+
+    below, cuts = house.distribute_regions(votes, regional(votes, NORTH=shares(1, 99)))
+
+    assert below == (2,)
+    assert cuts[Region.NORTH].seats == {1: 13}
+
+
+def test_a_party_past_the_national_barrier_may_win_where_it_is_weak():
+    votes = shares(90, 10)
+
+    _, cuts = house.distribute_regions(votes, regional(votes, SOUTHEAST=shares(96, 4)))
+
+    assert cuts[Region.SOUTHEAST].seats[2] > 0
+
+
+def test_a_federation_adds_its_votes_in_each_region():
+    votes = shares(3, 3, 94)
+    front = [house.Alliance((1, 2), "Frente")]
+
+    alone, _ = house.distribute_regions(votes, regional(votes))
+    together, cuts = house.distribute_regions(votes, regional(votes), front)
+
+    assert alone == (1, 2)
+    assert together == ()
+    for region, seats in house.REGION_SEATS.items():
+        listed = house.distribute_lists(votes, front, seats, Decimal(0))
+        assert cuts[region].seats == listed.seats
+    assert cuts[Region.SOUTHEAST].seats[1] > 0
+
+
+def test_a_region_where_nobody_eligible_has_votes_follows_the_country():
+    votes = shares(60, 40)
+
+    _, cuts = house.distribute_regions(votes, regional(votes, NORTH=shares(0, 0)))
+
+    assert cuts[Region.NORTH].seats == house.distribute(votes, 13).seats
+
+
+def test_a_tie_in_a_region_goes_always_to_the_same_party():
+    votes = shares(50, 50)
+    backwards = dict(reversed(votes.items()))
+
+    _, cuts = house.distribute_regions(votes, regional(votes))
+    _, again = house.distribute_regions(backwards, regional(backwards))
+
+    assert cuts[Region.SOUTHEAST].seats == {1: 18, 2: 17}
+    assert {r: c.seats for r, c in cuts.items()} == {
+        r: c.seats for r, c in again.items()
+    }
+
+
+def test_the_closest_region_is_the_one_short_of_the_smallest_share_of_votes():
+    far = house.RegionCut(Region.SOUTHEAST, Decimal(5), Decimal(4))
+    near = house.RegionCut(Region.NORTH, Decimal(10), Decimal("9.9"))
+    tied = house.RegionCut(Region.MIDWEST, Decimal(20), Decimal("19.8"))
+
+    assert house.closest_cut([far, near, tied]) == near
+    assert house.closest_cut([]) is None
+
+
+def test_an_elected_house_records_the_seats_and_the_cut_of_every_region():
+    elected = house.initial_house()
+
+    for region, seats in house.REGION_SEATS.items():
+        assert sum(b.region_seats[region] for b in elected.blocs) == seats
+    for each in elected.blocs:
+        assert sum(each.region_seats.values()) == each.seats
+    assert [c.region for c in elected.regions] == list(house.REGION_SEATS)
+    closest = elected.closest
+    assert closest is not None
+    assert (elected.last, elected.upcoming) == (closest.last, closest.upcoming)
 
 
 def test_a_federation_under_the_barrier_loses_both_parties():

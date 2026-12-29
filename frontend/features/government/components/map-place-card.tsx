@@ -23,6 +23,7 @@ import {
   standings,
 } from "../lib/map-lenses";
 import { GROUP_INFO } from "@/shared/lib/voter-groups";
+import { RegionChamber } from "./region-chamber";
 
 type MapPlaceCardProps = {
   map: ElectionMap;
@@ -147,6 +148,14 @@ export function MapPlaceCard({ map, place, trend }: MapPlaceCardProps) {
             <p className="text-[13px] text-muted-foreground">
               Sem pesquisa ainda: a primeira abre em {dayMonth(map.opens_on)}.
             </p>
+          )}
+
+          {/* Cadeiras da região na Câmara */}
+          {place.seats !== null && (
+            <>
+              <Separator />
+              <RegionChamber seats={place.seats} blocs={place.blocs} elected={map.house_elected} />
+            </>
           )}
 
           {/* Ao longo da campanha */}

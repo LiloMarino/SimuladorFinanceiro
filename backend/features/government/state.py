@@ -23,6 +23,7 @@ from backend.core.enum import (
     FederationStatus,
     MeasureKind,
     MeasureStatus,
+    Region,
     StateCompanySize,
     StateControl,
     StateLever,
@@ -1959,6 +1960,7 @@ def _apply_house(state: GovernmentState, day: date, p: HouseElectedPayload) -> N
             votes=_money(b["votes"]),
             seats=b["seats"],
             mix={VoterGroup(g): Decimal(str(v)) for g, v in b["mix"].items()},
+            region_seats={Region(r): n for r, n in b.get("region_seats", {}).items()},
         )
         for b in p["blocs"]
     )
@@ -1973,6 +1975,12 @@ def _apply_house(state: GovernmentState, day: date, p: HouseElectedPayload) -> N
                 last=_money(p["last"]),
                 upcoming=_money(p["upcoming"]),
                 slates=tuple(_slate(s) for s in p["slates"]),
+                regions=tuple(
+                    house.RegionCut(
+                        Region(r["region"]), _money(r["last"]), _money(r["upcoming"])
+                    )
+                    for r in p.get("regions", [])
+                ),
             ),
         )
     )

@@ -30,6 +30,7 @@ const bloc = (overrides: Partial<Bloc>): Bloc => ({
   is_computer: false,
   votes: "25",
   seats: 3,
+  region_seats: {},
   previous_seats: null,
   governing: false,
   votes_cast: 0,
