@@ -15,7 +15,7 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.runtime.user_manager import UserManager
 from backend.routes.dependencies import ClientID, get_client_id
-from backend.routes.dependencies.auth import is_local_request
+from backend.routes.dependencies.auth import is_local_request, parse_client_id
 from backend.routes.tags import ApiTag
 
 auth_router = APIRouter(prefix="/api", tags=[ApiTag.PLAYER])
@@ -53,15 +53,13 @@ def _set_client_id(response: Response, client_id: uuid.UUID) -> None:
     "/session/init",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Inicializa a sessão",
-    description="Garante que o cliente possua um client_id persistido no cookie. Se já existir, retorna o existente. Se não existir, cria um novo e salva no cookie.",
+    description="Garante que o cliente possua um client_id persistido no cookie. Se já existir um válido, ele fica. Se não existir ou não for um identificador válido, cria um novo e salva no cookie.",
 )
 def session_init(request: Request):
     """
     Inicializa a sessão do cliente com um client_id único.
     """
-    client_id = request.cookies.get("client_id")
-
-    if client_id:
+    if parse_client_id(request.cookies.get("client_id")) is not None:
         return
 
     response = Response(status_code=status.HTTP_204_NO_CONTENT)

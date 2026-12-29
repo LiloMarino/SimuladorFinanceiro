@@ -118,3 +118,22 @@ def test_a_connected_player_cannot_be_claimed():
     assert claim(browser, "Ana").status_code == 409
 
     assert browser.cookies["client_id"] == before
+
+
+def test_a_cookie_that_is_not_an_id_is_replaced():
+    app = FastAPI()
+    app.include_router(auth_router)
+    browser = TestClient(app, cookies={"client_id": "lixo"})
+    assert browser.get("/api/session/me").status_code == 401
+
+    created = browser.post("/api/session/init")
+
+    assert uuid.UUID(created.cookies["client_id"])
+
+
+def test_a_valid_cookie_stays():
+    browser = new_browser()
+    before = browser.cookies["client_id"]
+
+    assert "set-cookie" not in browser.post("/api/session/init").headers
+    assert browser.cookies["client_id"] == before

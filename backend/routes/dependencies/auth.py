@@ -27,12 +27,21 @@ def is_local_request(request: Request) -> bool:
     return request.client is not None and request.client.host in LOCAL_HOSTS
 
 
+def parse_client_id(cookie: str | None) -> UUID | None:
+    """O client_id que o cookie traz; nulo sem cookie ou com um valor que não é um UUID."""
+    try:
+        return UUID(cookie) if cookie else None
+    except ValueError:
+        return None
+
+
 def get_client_id(
-    client_id: Annotated[str | None, Depends(client_id_cookie)],
+    cookie: Annotated[str | None, Depends(client_id_cookie)],
 ) -> UUID:
-    if not client_id:
+    client_id = parse_client_id(cookie)
+    if client_id is None:
         raise SessionNotInitializedError()
-    return UUID(client_id)
+    return client_id
 
 
 def get_current_user(

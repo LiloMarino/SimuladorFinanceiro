@@ -1347,7 +1347,7 @@ export interface paths {
         put?: never;
         /**
          * Inicializa a sessão
-         * @description Garante que o cliente possua um client_id persistido no cookie. Se já existir, retorna o existente. Se não existir, cria um novo e salva no cookie.
+         * @description Garante que o cliente possua um client_id persistido no cookie. Se já existir um válido, ele fica. Se não existir ou não for um identificador válido, cria um novo e salva no cookie.
          */
         post: operations["session_init_api_session_init_post"];
         delete?: never;
