@@ -38,7 +38,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | M34 · 5.6 | — | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 | — | Alto | Médio | ⏳ |
 | [**F512**](#f512) | Feature | Procura de fora que varia para a exportadora | — | — | — | — | 🔍 |
-| [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | Médio | Bom | ⏳ |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 | — | — | — | 🔍 |
 | [**F550**](#f550) | Feature | Crédito do banco para a construtora e a fazenda | M35 · 5.7 | — | — | — | 🔍 |
 | [**F551**](#f551) | Feature | Setor novo: tecnologia | M35 · 5.7 | — | — | — | 🔍 |
@@ -46,7 +45,7 @@
 | [**F553**](#f553) | Feature | Setor novo: energia | M35 · 5.7 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,6 +80,7 @@
 | **D30** | — | A rota declara a permissão, e o papel é um conjunto de permissões | — | — | — | — | ✅ |
 | **D31** | — | Gestora, banco e empresa são a mesma entidade de jogador, com regras próprias por cima | — | [F511](#f511), [F549](#f549), [F550](#f550), [F551](#f551), [F552](#f552), [F553](#f553) | — | — | ✅ |
 | **D32** | — | A nota de risco da empresa da bolsa sai do preço da ação, e o calote avisa antes | — | — | — | — | ✅ |
+| [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 | — | — | — | ✅ |
 
 </details>
 
@@ -96,7 +96,7 @@
 >
 > **Serve:** N8, N4, N10, N43, N34
 >
-> **Progresso:** 0/6 concluídos
+> **Progresso:** 1/6 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -105,7 +105,7 @@
 | 3 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 🔍 Em avaliação |
 | 4 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | ⏳ Pendente |
 | 5 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | ⏳ Pendente |
-| 6 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | — | ⏳ Pendente |
+| 6 | [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | — | ✅ Concluído |
 
 ### 5.7 — Setores novos e crédito entre jogadores (M35)
 
@@ -145,7 +145,6 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | M34 · 5.6 · 3º | 0 | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | M34 · 5.6 · 4º | 0 | Alto | Médio | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | M34 · 5.6 · 5º | 0 | Médio | Médio | ⏳ |
-| [**F548**](#f548) | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | M34 · 5.6 · 6º | 0 | Médio | Bom | ⏳ |
 | [**F549**](#f549) | Feature | Setor novo: fazenda | M35 · 5.7 · 1º | 1 | — | — | 🔍 |
 | [**F511**](#f511) | Feature | Mapa da empresa que cresce com ela | M35 · 5.7 · 2º | 0 | Alto | Médio | ⏳ |
 | [**F551**](#f551) | Feature | Setor novo: tecnologia | M35 · 5.7 · 4º | 0 | — | — | 🔍 |
@@ -162,7 +161,6 @@
 | **F176** | Feature | Cadeiras do Congresso por região | N34 | D19 | M34 · 5.6 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | M34 · 5.6 | — | Alto | Médio | Médio | Médio |
 | **F511** | Feature | Mapa da empresa que cresce com ela | N23, N15 | D31 | M35 · 5.7 | — | Alto | Baixo | Médio | Médio |
-| **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 | — | Médio | Médio | Alto | Bom |
 
 <a id="f176"></a>
 **F176 — Cadeiras do Congresso por região.** Serve N34; upgrade do mapa por região (F164). Na Câmara real nenhum estado tem menos de 8 nem mais de 70 deputados, e o Norte e o Centro-Oeste valem mais em cadeiras do que em eleitores: o Norte tem 65 de 513 cadeiras (12,7%) com 8,1% do eleitorado, e o Sudeste 179 (34,9%) com 42,6%. As 101 cadeiras se repartem na proporção das 513: Sudeste 35, Nordeste 30, Sul 15, Norte 13, Centro-Oeste 8. Cada região reparte as dela pelo D'Hondt de `house.distribute` com o voto da região; a barreira continua nacional. Ganhar o Norte passa a valer mais no Congresso do que na urna, uma decisão de campanha real. Fica depois do mapa porque mexe no modelo das cadeiras.
@@ -213,20 +211,6 @@ Um mapa da empresa que mostra o tamanho dela sem ler número: a fazenda ganha ca
 **O desenho.** O terreno é em quadras, como uma cidade vista de cima em perspectiva: cada fábrica, loja ou campo ocupa uma quadra, com ruas entre elas, e as formas retas dos prédios encaixam no lote. A cena é um SVG montado no front a partir do painel da empresa (setor, fábricas prontas, obras em andamento e as paradas), na ordem de abertura, então a mesma empresa desenha sempre o mesmo mapa. A obra aparece como canteiro até a data de entrega, e a fábrica parada fica cinza e sem fumaça.
 
 **Fica para depois:** um mapa global, com as empresas de todos os jogadores.
-
-<a id="f548"></a>
-**F548 — Impostos do presidente que chegam à empresa e ao banco do jogador.** Serve N34 e N41.
-
-**Como é hoje.** O presidente já muda o imposto de renda das empresas e cria imposto ou isenção por setor, mas o negócio do jogador não sente: a empresa paga 34% do lucro e o banco 45%, os dois fixos (`TAX_RATE` em `companies/rules.py` e `banks/rules.py`). O governo só chega neles pela economia: Selic, inflação, PIB, desemprego e dólar.
-
-**Decidido em 29/12/2026.**
-- **Empresa:** paga a alíquota que o presidente fixou, 34% no início.
-- **Banco:** paga a mesma alíquota mais a CSLL dos bancos, 11 pontos no início (os 45% de hoje). A CSLL é a contribuição sobre o lucro que toda empresa paga e que é maior nos bancos.
-- **CSLL dos bancos** vira medida do presidente, de 0 a 20 pontos, com a votação e os limites das outras medidas.
-- **Imposto e isenção por setor** valem também para a empresa do jogador daquele setor.
-- Sem a expansão de governo, os dois seguem em 34% e 45%.
-
-**Aceite:** com a alíquota das empresas em 25%, a empresa paga 25% do lucro e o banco 36%; com a CSLL dos bancos em zero, os dois pagam o mesmo; a partida sem governo dá o mesmo resultado de antes.
 
 ---
 
@@ -317,7 +301,23 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 
 ## ✅ Concluído
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve | D# | Marco |
+| --- | --- | --- | --- | --- | --- |
+| **F548** | Feature | Impostos do presidente que chegam à empresa e ao banco do jogador | N34, N41 | — | M34 · 5.6 |
+
+<a id="f548"></a>
+**F548 — Impostos do presidente que chegam à empresa e ao banco do jogador.** Serve N34 e N41.
+
+**Como é hoje.** O presidente já muda o imposto de renda das empresas e cria imposto ou isenção por setor, mas o negócio do jogador não sente: a empresa paga 34% do lucro e o banco 45%, os dois fixos (`TAX_RATE` em `companies/rules.py` e `banks/rules.py`). O governo só chega neles pela economia: Selic, inflação, PIB, desemprego e dólar.
+
+**Decidido em 29/12/2026.**
+- **Empresa:** paga a alíquota que o presidente fixou, 34% no início.
+- **Banco:** paga a mesma alíquota mais a CSLL dos bancos, 11 pontos no início (os 45% de hoje). A CSLL é a contribuição sobre o lucro que toda empresa paga e que é maior nos bancos.
+- **CSLL dos bancos** vira medida do presidente, de 0 a 20 pontos, com a votação e os limites das outras medidas.
+- **Imposto e isenção por setor** valem também para a empresa do jogador daquele setor.
+- Sem a expansão de governo, os dois seguem em 34% e 45%.
+
+**Aceite:** com a alíquota das empresas em 25%, a empresa paga 25% do lucro e o banco 36%; com a CSLL dos bancos em zero, os dois pagam o mesmo; a partida sem governo dá o mesmo resultado de antes.
 
 ---
 
