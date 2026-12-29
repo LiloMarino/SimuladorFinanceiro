@@ -38,7 +38,7 @@ export function ShareTickerField({ id, letters, onLetters, feedback, description
   return (
     <Field>
       <FieldLabel htmlFor={id}>Sigla da ação</FieldLabel>
-      <InputGroup className="w-33">
+      <InputGroup size="lg" className="w-33">
         <InputGroupInput
           id={id}
           numeric

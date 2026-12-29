@@ -7,7 +7,7 @@ import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { displayIsoDate, displayMoney, displayResult } from "@/shared/lib/utils/display";
 import type { CompanyPanel, CompanySummary } from "@/types";
 import { COMPANY_GRADE } from "../lib/company-debt";
-import { SECTORS } from "../lib/company-labels";
+import { SECTORS } from "@/shared/lib/company-sectors";
 import { MARKET_SHARE, MONTHS_OF_CASH, QUALITY } from "../lib/company-metrics";
 
 /** Por que o lucro e o caixa do mês não são o mesmo número. */

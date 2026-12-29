@@ -2,9 +2,11 @@ import { Navigate } from "react-router-dom";
 import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useBanks } from "@/shared/hooks/queries/useBanks";
+import { useMyBank } from "@/shared/hooks/queries/useMyBank";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { useSimulation } from "@/shared/hooks/useSimulation";
 import { BankFoundForm } from "../components/bank-found-form";
 
 /** Fundar o banco: resolve a sala e a carteira e entrega o formulário já com elas. */
@@ -13,8 +15,10 @@ export default function BankFoundPage() {
   const playerId = usePlayerId();
   const { data: room, error: roomError, refetch: refetchRoom } = useBanks();
   const { data: portfolio, error, refetch } = usePortfolio();
+  const rules = useSimulation().simulation?.simulation;
+  const profile = useMyBank();
 
-  if (!room || !portfolio || playerId === null) {
+  if (!room || !portfolio || !rules || profile.isPending || playerId === null) {
     return (
       <CardState
         bare
@@ -42,7 +46,12 @@ export default function BankFoundPage() {
           O banco capta vendendo CDB, LCI e LCA, empresta ao público e vive da diferença entre os juros.
         </p>
       </header>
-      <BankFoundForm cash={portfolio.cash} minimumCapital={room.minimum_capital} />
+      <BankFoundForm
+        cash={portfolio.cash}
+        minimumCapital={room.minimum_capital}
+        startingCash={rules.starting_cash}
+        saved={profile.data ?? null}
+      />
     </>
   );
 }

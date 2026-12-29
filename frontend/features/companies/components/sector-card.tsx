@@ -2,7 +2,7 @@ import { KeyValueRow } from "@/shared/components/key-value-row";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { displayMoney, displayNumber, displayPercent } from "@/shared/lib/utils/display";
 import type { CompanySectorInfo } from "@/types";
-import { SECTORS } from "../lib/company-labels";
+import { SECTORS } from "@/shared/lib/company-sectors";
 
 /** O mercado do setor hoje: o indicador que move a procura, os preços e a fábrica. */
 export function SectorCard({ sector }: { sector: CompanySectorInfo }) {

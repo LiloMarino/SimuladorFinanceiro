@@ -22,7 +22,7 @@ Três [conquistas](../referencia/catalogo-de-conquistas.md#banco) saem dos banco
 
 ## Fundar um banco
 
-Cada jogador tem um banco por vez. Para fundar, escolha:
+Cada jogador tem um banco por vez. Dá para deixar o banco pronto antes da partida, na aba [Meus negócios](./lobby.md#meus-negócios) do lobby, e o formulário daqui abre com o que você salvou lá. Para fundar, escolha:
 
 - o **nome**, de 3 a 40 letras;
 - o **ticker** da ação, com quatro letras e o 3 (ex.: AURA3);

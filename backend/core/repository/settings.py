@@ -4,7 +4,12 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
-from backend.core.dto.preparation import FundIdentityDTO, PartyIdentityDTO
+from backend.core.dto.preparation import (
+    BankIdentityDTO,
+    CompanyIdentityDTO,
+    FundIdentityDTO,
+    PartyIdentityDTO,
+)
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.enum import FundPreparationKind, PreparationKind, Profession
 from backend.core.exceptions.http_exceptions import NotFoundError
@@ -13,6 +18,10 @@ from backend.core.models.models import Users
 MY_PARTY_KEY = "my_party"
 MY_FUND_KEY = "my_fund"
 FUND_CHOICE_KEY = "fund_choice"
+MY_BANK_KEY = "my_bank"
+BANK_CHOICE_KEY = "bank_choice"
+MY_COMPANY_KEY = "my_company"
+COMPANY_CHOICE_KEY = "company_choice"
 PARTY_CONTRIBUTION_KEY = "party_contribution"
 STRATEGY_PARAMS_KEY = "strategy_params"
 PREPARATION_CHOICE_KEY = "preparation_choice"
@@ -28,6 +37,10 @@ PROFILE_KEYS = frozenset(
         MY_PARTY_KEY,
         MY_FUND_KEY,
         FUND_CHOICE_KEY,
+        MY_BANK_KEY,
+        BANK_CHOICE_KEY,
+        MY_COMPANY_KEY,
+        COMPANY_CHOICE_KEY,
         PARTY_CONTRIBUTION_KEY,
         STRATEGY_PARAMS_KEY,
         PREPARATION_CHOICE_KEY,
@@ -86,6 +99,36 @@ class SettingsRepository:
 
     def set_fund_choice(self, user_id: int, kind: FundPreparationKind) -> None:
         self._set_key(user_id, FUND_CHOICE_KEY, kind.value)
+
+    def get_my_bank(self, user_id: int) -> BankIdentityDTO | None:
+        """O Meu banco salvo no perfil; nulo enquanto o jogador não salvou um."""
+        raw = self.get_by_user_id(user_id).get(MY_BANK_KEY)
+        return None if raw is None else BankIdentityDTO.model_validate(raw)
+
+    def set_my_bank(self, user_id: int, bank: BankIdentityDTO) -> None:
+        self._set_key(user_id, MY_BANK_KEY, bank.model_dump(mode="json"))
+
+    def get_my_company(self, user_id: int) -> CompanyIdentityDTO | None:
+        """A Minha empresa salva no perfil; nula enquanto o jogador não salvou uma."""
+        raw = self.get_by_user_id(user_id).get(MY_COMPANY_KEY)
+        return None if raw is None else CompanyIdentityDTO.model_validate(raw)
+
+    def set_my_company(self, user_id: int, company: CompanyIdentityDTO) -> None:
+        self._set_key(user_id, MY_COMPANY_KEY, company.model_dump(mode="json"))
+
+    def get_bank_choice(self, user_id: int) -> bool:
+        """Se a última escolha no lobby foi fundar o banco."""
+        return bool(self.get_by_user_id(user_id).get(BANK_CHOICE_KEY, False))
+
+    def set_bank_choice(self, user_id: int, found: bool) -> None:
+        self._set_key(user_id, BANK_CHOICE_KEY, found)
+
+    def get_company_choice(self, user_id: int) -> bool:
+        """Se a última escolha no lobby foi fundar a empresa."""
+        return bool(self.get_by_user_id(user_id).get(COMPANY_CHOICE_KEY, False))
+
+    def set_company_choice(self, user_id: int, found: bool) -> None:
+        self._set_key(user_id, COMPANY_CHOICE_KEY, found)
 
     def get_party_contribution(self, user_id: int) -> Decimal:
         """A contribuição mensal que o jogador leva a cada partido; zero enquanto não salvou uma."""

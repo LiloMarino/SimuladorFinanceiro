@@ -152,6 +152,7 @@ from backend.core.enum import (
     LeveragedSide,
     OrderAction,
     PauseReason,
+    VentureKind,
     VoterGroup,
 )
 
@@ -220,6 +221,14 @@ class AttachedExitDroppedEventDTO(BaseDTO):
     ticker: str
     action: OrderAction
     quantity: Decimal
+    reason: str
+
+
+class FoundingSkippedEventDTO(BaseDTO):
+    """A partida começou sem um negócio que o jogador preparou no lobby, com o motivo."""
+
+    venture: VentureKind
+    name: str
     reason: str
 
 
@@ -1078,6 +1087,7 @@ class RealtimeEventCatalog(BaseDTO):
     order_partial_executed: OrderPartialExecutedEventDTO
     order_canceled: OrderCanceledEventDTO
     attached_exit_dropped: AttachedExitDroppedEventDTO
+    founding_skipped: FoundingSkippedEventDTO
     player_join: PlayerPresenceEventDTO
     player_exit: PlayerPresenceEventDTO
     player_removed: PlayerRemovedEventDTO

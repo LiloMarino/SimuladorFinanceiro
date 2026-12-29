@@ -8,6 +8,8 @@ from backend import config
 from backend.config.paths import app_files_dir
 from backend.core import repository
 from backend.core.dto.preparation import (
+    BankIdentityDTO,
+    CompanyIdentityDTO,
     FundIdentityDTO,
     PartyContributionDTO,
     PartyIdentityDTO,
@@ -176,7 +178,7 @@ def put_my_party(client_id: ClientID, data: PartyIdentityDTO):
     "/fund",
     response_model=FundIdentityDTO | None,
     summary="Obter a Minha gestora",
-    description="O nome e a sigla da gestora que o jogador funda nas partidas com a expansão Gestoras; nulo enquanto não salvou uma.",
+    description="A gestora que o jogador funda nas partidas com a expansão Gestoras (nome, sigla, tipo de risco e taxas); nulo enquanto não salvou uma.",
 )
 def get_my_fund(client_id: ClientID):
     return repository.settings.get_my_fund(UserManager.get_user_id(client_id))
@@ -186,10 +188,52 @@ def get_my_fund(client_id: ClientID):
     "/fund",
     response_model=FundIdentityDTO,
     summary="Salvar a Minha gestora",
-    description="Grava o nome (3 a 40 letras) e a sigla (4 letras e 11, como ABCD11) da gestora do jogador no perfil. Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.",
+    description="Grava a gestora do jogador no perfil: nome (3 a 40 letras), sigla (4 letras e 11, como ABCD11), tipo de risco e as taxas de administração e de performance, como fração (0,01 é 1%). Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.",
 )
 def put_my_fund(client_id: ClientID, data: FundIdentityDTO):
     repository.settings.set_my_fund(UserManager.get_user_id(client_id), data)
+    return data
+
+
+@settings_router.get(
+    "/bank",
+    response_model=BankIdentityDTO | None,
+    summary="Obter o Meu banco",
+    description="O banco que o jogador funda nas partidas com a expansão Bancos (nome, sigla e capital); nulo enquanto não salvou um.",
+)
+def get_my_bank(client_id: ClientID):
+    return repository.settings.get_my_bank(UserManager.get_user_id(client_id))
+
+
+@settings_router.put(
+    "/bank",
+    response_model=BankIdentityDTO,
+    summary="Salvar o Meu banco",
+    description="Grava o banco do jogador no perfil: nome, sigla (4 letras e 3, como ABCD3) e o capital como parte do caixa inicial da sala, de 0,5 a 1.",
+)
+def put_my_bank(client_id: ClientID, data: BankIdentityDTO):
+    repository.settings.set_my_bank(UserManager.get_user_id(client_id), data)
+    return data
+
+
+@settings_router.get(
+    "/company",
+    response_model=CompanyIdentityDTO | None,
+    summary="Obter a Minha empresa",
+    description="A empresa que o jogador funda nas partidas com a expansão Empresas (nome, sigla, setor e capital); nulo enquanto não salvou uma.",
+)
+def get_my_company(client_id: ClientID):
+    return repository.settings.get_my_company(UserManager.get_user_id(client_id))
+
+
+@settings_router.put(
+    "/company",
+    response_model=CompanyIdentityDTO,
+    summary="Salvar a Minha empresa",
+    description="Grava a empresa do jogador no perfil: nome, sigla (4 letras e 3, como ABCD3), setor e o capital como parte do caixa inicial da sala, de 0,5 a 1.",
+)
+def put_my_company(client_id: ClientID, data: CompanyIdentityDTO):
+    repository.settings.set_my_company(UserManager.get_user_id(client_id), data)
     return data
 
 

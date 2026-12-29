@@ -23,9 +23,9 @@ from backend.core.dto.preparation import (
     FundComanagerInviteDTO,
     FundComanagerPreparationDTO,
     FundIdentityDTO,
-    FundPreparationDTO,
     MyPreparationDTO,
     PreparationsDTO,
+    PreparedVentureDTO,
 )
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
@@ -329,7 +329,7 @@ class RoomFundPreparation:
         return snapshot.model_copy(
             update={
                 "funds": [
-                    FundPreparationDTO(
+                    PreparedVentureDTO(
                         nickname=user.nickname,
                         name=identity.name,
                         ticker=identity.ticker,

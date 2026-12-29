@@ -15,7 +15,13 @@ export function useMyPreparation() {
   });
 
   // A chave mora sob a de preparations: as invalidações dela já chegam aqui
-  useRealtime("preparations_update", () => void queryClient.invalidateQueries({ queryKey: key }));
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: key });
+  useRealtime("preparations_update", refresh);
+  // As regras da sala e a partida escolhida mudam o caixa do 1º dia e o capital mínimo
+  useRealtime("player_join", refresh);
+  useRealtime("player_profession", refresh);
+  useRealtime("simulation_selected", refresh);
+  useRealtime("simulation_settings_update", refresh);
 
   return query;
 }

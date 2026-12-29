@@ -10,7 +10,7 @@ const released: StartConditions = {
   backtestRunning: false,
   teams: null,
   missingAtStart: [],
-  preparations: { conflicts: [], fund_conflicts: [] },
+  preparations: { conflicts: [], fund_conflicts: [], venture_conflicts: [] },
   governmentEnabled: true,
   fundsEnabled: true,
   issues: [],
@@ -54,7 +54,11 @@ describe("motivos do Iniciar", () => {
   });
 
   it("repete as frases dos conflitos das expansões ligadas", () => {
-    const preparations = { conflicts: ["Dois partidos com a mesma sigla."], fund_conflicts: ["Gestora sem dono."] };
+    const preparations = {
+      conflicts: ["Dois partidos com a mesma sigla."],
+      fund_conflicts: ["Gestora sem dono."],
+      venture_conflicts: [],
+    };
 
     expect(startBlockers({ ...released, preparations })).toEqual([
       "Dois partidos com a mesma sigla.",

@@ -9,7 +9,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { displayIsoDate } from "@/shared/lib/utils/display";
 import type { CompanyRoom } from "@/types";
-import { SECTORS } from "../lib/company-labels";
+import { SECTORS } from "@/shared/lib/company-sectors";
 import { MARKET_SHARE } from "../lib/company-metrics";
 
 /** As empresas da sala, a de quem vê primeiro; quem não tem empresa vê o botão de fundar ou até quando espera. */

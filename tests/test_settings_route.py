@@ -167,16 +167,77 @@ def test_my_fund_starts_empty_and_keeps_the_saved_identity(client: TestClient) -
         "/api/settings/fund", json={"name": "  Aurora ", "ticker": "AURA11"}
     )
 
-    assert saved.json() == {
+    expected = {
         "name": "Aurora",
         "ticker": "AURA11",
         "risk_type": "CONSERVATIVE",
+        "management_fee": "0.01",
+        "performance_fee": "0.10",
     }
-    assert client.get("/api/settings/fund").json() == {
+    assert saved.json() == expected
+    assert client.get("/api/settings/fund").json() == expected
+
+
+def test_a_fund_saved_without_fees_reads_the_standard_ones(
+    client: TestClient, stored: _FakeSettingsRepository
+) -> None:
+    stored.stored["my_fund"] = {
         "name": "Aurora",
         "ticker": "AURA11",
-        "risk_type": "CONSERVATIVE",
+        "risk_type": "STOCK",
     }
+
+    read = client.get("/api/settings/fund").json()
+
+    assert (read["management_fee"], read["performance_fee"]) == ("0.01", "0.10")
+    assert read["risk_type"] == "STOCK"
+
+
+BANK = {"name": "Banco Aurora", "ticker": "AURB3", "capital_share": "0.5"}
+COMPANY = {
+    "name": "Aurora Têxtil",
+    "ticker": "AURT3",
+    "sector": "INDUSTRY",
+    "capital_share": "0.75",
+}
+
+
+def test_the_three_businesses_are_saved_apart_and_read_back(
+    client: TestClient, stored: _FakeSettingsRepository
+) -> None:
+    assert client.get("/api/settings/bank").json() is None
+    assert client.get("/api/settings/company").json() is None
+
+    client.put(
+        "/api/settings/fund",
+        json={
+            "name": "Aurora",
+            "ticker": "AURA11",
+            "management_fee": "0.015",
+            "performance_fee": "0.2",
+        },
+    )
+    client.put("/api/settings/bank", json=BANK)
+    client.put("/api/settings/company", json=COMPANY)
+
+    assert client.get("/api/settings/fund").json()["management_fee"] == "0.015"
+    assert client.get("/api/settings/bank").json() == BANK
+    assert client.get("/api/settings/company").json() == COMPANY
+
+
+@pytest.mark.parametrize(
+    ("route", "identity"),
+    [
+        ("bank", {**BANK, "ticker": "AURB11"}),
+        ("bank", {**BANK, "capital_share": "0.4"}),
+        ("company", {**COMPANY, "capital_share": "1.1"}),
+        ("company", {**COMPANY, "sector": "MINING"}),
+    ],
+)
+def test_a_bad_bank_or_company_is_refused(
+    client: TestClient, route: str, identity: dict[str, str]
+) -> None:
+    assert client.put(f"/api/settings/{route}", json=identity).status_code == 422
 
 
 @pytest.mark.parametrize(
@@ -203,7 +264,11 @@ def test_put_of_the_preferences_keeps_the_profile(
     client.put("/api/settings/party/contribution", json={"amount": "2500"})
     client.put("/api/settings/strategy-params/moving_average_cross", json=CROSS)
     client.put("/api/settings/fund", json={"name": "Aurora", "ticker": "AURA11"})
+    client.put("/api/settings/bank", json=BANK)
+    client.put("/api/settings/company", json=COMPANY)
     stored.stored["fund_choice"] = "FOUND"
+    stored.stored["bank_choice"] = True
+    stored.stored["company_choice"] = True
 
     client.put("/api/settings", json=PREFERENCES)
 
@@ -212,8 +277,14 @@ def test_put_of_the_preferences_keeps_the_profile(
         "name": "Aurora",
         "ticker": "AURA11",
         "risk_type": "CONSERVATIVE",
+        "management_fee": "0.01",
+        "performance_fee": "0.10",
     }
     assert stored.stored["fund_choice"] == "FOUND"
+    assert stored.stored["my_bank"] == BANK
+    assert stored.stored["my_company"] == COMPANY
+    assert stored.stored["bank_choice"] is True
+    assert stored.stored["company_choice"] is True
     assert stored.stored["strategy_params"] == {"moving_average_cross": CROSS}
 
 

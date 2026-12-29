@@ -6,13 +6,15 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
-import { FUND_NAME_MAX_LENGTH, FUND_NAME_MIN_LENGTH, TICKER_LETTERS } from "@/shared/lib/fund-ticker";
+import { FUND_NAME_MAX_LENGTH, FUND_NAME_MIN_LENGTH, shareTickerOf, TICKER_LETTERS } from "@/shared/lib/fund-ticker";
 import { displayMoney } from "@/shared/lib/utils/display";
-import { amountOf, moneyToBody } from "@/shared/lib/utils/money-field";
+import { capitalOf } from "@/shared/lib/venture-capital";
+import { amountOf, moneyToBody, moneyToField } from "@/shared/lib/utils/money-field";
+import type { BankIdentity } from "@/types";
 import { useFoundBank } from "../hooks/mutations/useFoundBank";
 import { useBankTickerCheck } from "../hooks/queries/useBankTickerCheck";
 import { ShareTickerField } from "@/features/ventures/components/share-ticker-field";
-import { shareTickerFeedback, shareTickerOf } from "@/features/ventures/lib/share-ticker";
+import { shareTickerFeedback } from "@/features/ventures/lib/share-ticker";
 import { CashField } from "@/features/ventures/components/cash-field";
 
 const TICKER_DEBOUNCE_MS = 300;
@@ -21,14 +23,20 @@ type BankFoundFormProps = {
   cash: string;
   /** O menor capital com que um banco abre nesta sala */
   minimumCapital: string;
+  /** O caixa inicial da sala: o capital salvo no perfil é uma parte dele */
+  startingCash: string;
+  /** O banco salvo no perfil, com que o formulário abre; nulo sem nada salvo */
+  saved: BankIdentity | null;
 };
 
 /** O nome, a sigla da ação e o capital do banco novo. */
-export function BankFoundForm({ cash, minimumCapital }: BankFoundFormProps) {
+export function BankFoundForm({ cash, minimumCapital, startingCash, saved }: BankFoundFormProps) {
   const navigate = useNavigate();
-  const [name, setName] = useState("");
-  const [letters, setLetters] = useState("");
-  const [capitalText, setCapitalText] = useState("");
+  const [name, setName] = useState(saved?.name ?? "");
+  const [letters, setLetters] = useState(saved?.ticker.slice(0, TICKER_LETTERS) ?? "");
+  const [capitalText, setCapitalText] = useState(() =>
+    saved ? moneyToField(String(capitalOf(Number(saved.capital_share), startingCash, minimumCapital))) : "",
+  );
   const found = useFoundBank();
 
   const settledLetters = useSettledValue(letters, TICKER_DEBOUNCE_MS);

@@ -10,7 +10,7 @@ import { displayIsoDate, displayMoney, displaySignedMoney } from "@/shared/lib/u
 import type { CompanySummary } from "@/types";
 import { useCompanyClaims } from "../hooks/queries/useCompanyClaims";
 import { claimStory, liquidationStory } from "../lib/company-debt";
-import { SECTORS } from "../lib/company-labels";
+import { SECTORS } from "@/shared/lib/company-sectors";
 import { ClosedMonthsCard } from "./closed-months-card";
 
 type CompanyBrokenProps = {

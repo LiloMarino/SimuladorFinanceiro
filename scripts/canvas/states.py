@@ -3739,28 +3739,38 @@ def fund_premium_hint(page: Page) -> None:
     page.locator('[data-slot="popover-content"]').wait_for()
 
 
-# A identidade da gestora salva no perfil e a rota que grava a escolha da aba Gestora
+# A identidade de cada negócio salva no perfil e a rota que grava a escolha da gestora
 SAVED_FUND_GLOB = "**/api/settings/fund"
+SAVED_BANK_GLOB = "**/api/settings/bank"
+SAVED_COMPANY_GLOB = "**/api/settings/company"
 FUND_PREPARATION_GLOB = "**/api/simulation/players/me/fund-preparation"
+LONG_BANK_NAME = "Banco Cooperativo do Vale do Rio Grande"
+LONG_COMPANY_NAME = "Companhia Brasileira de Tecidos e Roupas"
 
 
 def lobby_fund_tab(
     page: Page,
     *,
-    choice: str = "NONE",
     saved: dict | None = None,
     funds: bool = True,
     forge: Callable[[Page], None] | None = None,
     rules: dict | None = None,
 ) -> None:
     """
-    Lobby com o diálogo "Minha preparação" na aba Gestora. Com `saved`, a identidade vai ao
-    perfil e a escolha `FOUND` à sala, como o formulário faz; sem `saved`, o perfil responde
-    vazio (dado forjado em `/api/settings/fund`) e a escolha `FOUND` é a da tela, que o botão
-    "Fundar a minha gestora" muda. A aba abre sempre no mesmo ponto, qualquer que seja a
-    rodada anterior.
+    Lobby com o diálogo "Minha preparação" na aba Meus negócios, com o card da gestora aberto.
+    Com `saved`, a identidade vai ao perfil e a gestora liga na sala, como a tela faz; sem
+    `saved`, o perfil responde vazio (dado forjado em `/api/settings/fund`). A aba abre sempre
+    no mesmo ponto, qualquer que seja a rodada anterior.
     """
     lobby_with_professions(page, rules={"funds_enabled": funds} | (rules or {}))
+    # Banco e empresa desligados: a sala guarda a escolha da rodada anterior
+    for venture in ("bank", "company"):
+        api_send(
+            page,
+            "PUT",
+            "/api/simulation/players/me/venture-preparation",
+            {"venture": venture, "found": False},
+        )
     if funds and saved is not None:
         api_send(page, "PUT", "/api/settings/fund", saved)
     if funds:
@@ -3772,28 +3782,111 @@ def lobby_fund_tab(
         fulfill_get(page, SAVED_FUND_GLOB, "null")
     if forge is not None:
         forge(page)
-    page.get_by_role("button", name="Minha preparação").click()
-    dialog = page.get_by_role("dialog")
-    dialog.get_by_role("tab", name=re.compile(r"^Gestora")).click()
-    if funds and choice == "FOUND" and saved is None:
-        dialog.get_by_role("button", name="Fundar a minha gestora", exact=True).click()
+    open_ventures_tab(page).locator('label[for="venture-fund"]').click()
     page.wait_for_load_state("networkidle")
 
 
-def lobby_fund_none(page: Page) -> None:
-    """A aba Gestora de quem não fundou nem salvou nada: abre em "Sem gestora"."""
-    lobby_fund_tab(page, choice="NONE")
-    page.get_by_role("dialog").get_by_role("button", name="Sem gestora").wait_for()
+def open_ventures_tab(page: Page) -> Locator:
+    page.get_by_role("button", name="Minha preparação").click()
+    dialog = page.get_by_role("dialog")
+    dialog.get_by_role("tab", name=re.compile(r"^Meus negócios")).click()
+    return dialog
+
+
+def lobby_ventures(
+    page: Page,
+    *,
+    names: tuple[str, str, str] = (FUND_NAME, "Banco Aurora", "Aurora Têxtil"),
+    found: tuple[str, ...] = ("fund", "bank"),
+    rules: dict | None = None,
+) -> None:
+    """
+    Os três negócios salvos no perfil, numa sala com as três expansões, com os de `found` ligados
+    no 1º dia.
+    """
+    fund_name, bank_name, company_name = names
+    lobby_with_professions(
+        page,
+        rules={"funds_enabled": True, "bank_enabled": True, "company_enabled": True}
+        | (rules or {}),
+    )
+    api_send(
+        page,
+        "PUT",
+        "/api/settings/fund",
+        {"name": fund_name, "ticker": FUND_TICKER},
+    )
+    api_send(
+        page,
+        "PUT",
+        "/api/settings/bank",
+        {"name": bank_name, "ticker": "BAUR3", "capital_share": "0.5"},
+    )
+    api_send(
+        page,
+        "PUT",
+        "/api/settings/company",
+        {
+            "name": company_name,
+            "ticker": "TXTL3",
+            "sector": "INDUSTRY",
+            "capital_share": "0.5",
+        },
+    )
+    kind = "FOUND" if "fund" in found else "NONE"
+    api_send(page, "PUT", "/api/simulation/players/me/fund-preparation", {"kind": kind})
+    settings = page.request.get(urljoin(page.url, "/api/simulation/settings")).json()
+    if settings["simulation"]["game_type"] != "FUND_TAKEOVER":
+        for venture in ("bank", "company"):
+            api_send(
+                page,
+                "PUT",
+                "/api/simulation/players/me/venture-preparation",
+                {"venture": venture, "found": venture in found},
+            )
+    open_ventures_tab(page)
+    page.wait_for_load_state("networkidle")
+
+
+def lobby_ventures_default(page: Page) -> None:
+    """Meus negócios com os três salvos e a gestora e o banco ligados."""
+    lobby_ventures(page)
+    page.get_by_role("dialog").get_by_text("Seu caixa no 1º dia").wait_for()
+
+
+def lobby_ventures_new(page: Page) -> None:
+    """Meus negócios de quem ainda não salvou nenhum: o formulário da gestora em branco."""
+    for glob in (SAVED_BANK_GLOB, SAVED_COMPANY_GLOB):
+        fulfill_get(page, glob, "null")
+    lobby_fund_tab(page, rules={"bank_enabled": True, "company_enabled": True})
+    page.get_by_role("dialog").get_by_label("Nome da gestora").wait_for()
+
+
+def lobby_ventures_takeover(page: Page) -> None:
+    """Aquisição hostil: banco e empresa ficam de fora, com o motivo no card."""
+    lobby_ventures(
+        page,
+        found=("fund",),
+        rules={"game_type": "FUND_TAKEOVER", "government_enabled": False},
+    )
+    page.get_by_role("dialog").get_by_text("Fora da aquisição hostil").first.wait_for()
+
+
+def lobby_ventures_long_text(page: Page) -> None:
+    """Os três nomes no limite de 40 letras, com o card da empresa aberto."""
+    lobby_ventures(page, names=(LONG_FUND_NAME, LONG_BANK_NAME, LONG_COMPANY_NAME))
+    page.get_by_role("dialog").locator('label[for="venture-company"]').click()
+    page.get_by_role("dialog").get_by_label("Nome da empresa").wait_for()
 
 
 def lobby_fund_blank(page: Page) -> None:
-    """Fundar a minha gestora escolhido pela primeira vez: nome e sigla em branco."""
-    lobby_fund_tab(page, choice="FOUND")
+    """A gestora de quem ainda não salvou nada: nome e sigla em branco."""
+    lobby_fund_tab(page)
     page.get_by_role("dialog").get_by_label("Nome da gestora").wait_for()
 
 
 def lobby_fund_filled(page: Page) -> None:
-    """Fundar a minha gestora com a identidade salva no perfil: nome e sigla preenchidos."""
+    """A gestora com a identidade salva no perfil: nome e sigla preenchidos."""
     lobby_fund_tab(page, saved={"name": FUND_NAME, "ticker": FUND_TICKER})
     expect(page.get_by_role("dialog").get_by_label("Nome da gestora")).to_have_value(
         FUND_NAME
@@ -3802,7 +3895,7 @@ def lobby_fund_filled(page: Page) -> None:
 
 def lobby_fund_ticker_taken(page: Page) -> None:
     """A sigla digitada é a de um ativo da partida: a resposta aparece embaixo do campo."""
-    lobby_fund_tab(page, choice="FOUND")
+    lobby_fund_tab(page)
     dialog = page.get_by_role("dialog")
     dialog.get_by_label("Sigla da cota").fill("PETR")
     dialog.get_by_text("já é um ativo da partida").wait_for()
@@ -3817,9 +3910,9 @@ def lobby_fund_long_text(page: Page) -> None:
 
 
 def lobby_fund_disabled(page: Page) -> None:
-    """A expansão Gestoras desligada nas regras da sala: a aba explica e aponta o host."""
+    """A expansão Gestoras desligada nas regras da sala: o card e a chave dizem o motivo."""
     lobby_fund_tab(page, funds=False)
-    page.get_by_text("Gestora só com a expansão Gestoras").wait_for()
+    page.get_by_text("A expansão Gestoras está desligada").wait_for()
 
 
 def lobby_fund_loading(page: Page) -> None:
@@ -3827,10 +3920,7 @@ def lobby_fund_loading(page: Page) -> None:
     lobby_with_professions(page, rules={"funds_enabled": True})
     hang_get(page, SAVED_FUND_GLOB)
     page.reload()
-    page.get_by_role("button", name="Minha preparação").click()
-    dialog = page.get_by_role("dialog")
-    dialog.get_by_role("tab", name=re.compile(r"^Gestora")).click()
-    dialog.locator('[aria-busy="true"]').first.wait_for()
+    open_ventures_tab(page).locator('[aria-busy="true"]').first.wait_for()
 
 
 def lobby_fund_save_failed(page: Page) -> None:
@@ -4036,7 +4126,7 @@ TAKEOVER_TEAMS_CONFLICTS = [
 
 
 def lobby_takeover_teams_conflict(page: Page) -> None:
-    """Aba Gestora da Aquisição hostil em equipes com jogador sem grupo e outro em dois: o aviso trava o início."""
+    """A gestora na Aquisição hostil em equipes com jogador sem grupo e outro em dois: o aviso trava o início."""
 
     def forge(page: Page) -> None:
         def preparations(route: Route) -> None:
@@ -7682,14 +7772,17 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestoras/dialogo-remover-co-gestor": comanager_remove_dialog,
     "gestoras/co-gestor-opera": comanager_view,
     "gestoras/convite-co-gestor": comanager_invite_received,
-    "lobby-gestora/sem-gestora": lobby_fund_none,
-    "lobby-gestora/fundar-vazia": lobby_fund_blank,
-    "lobby-gestora/fundar-preenchida": lobby_fund_filled,
-    "lobby-gestora/sigla-recusada": lobby_fund_ticker_taken,
-    "lobby-gestora/texto-longo": lobby_fund_long_text,
-    "lobby-gestora/expansao-desligada": lobby_fund_disabled,
-    "lobby-gestora/carregando": lobby_fund_loading,
-    "lobby-gestora/erro-ao-salvar": lobby_fund_save_failed,
+    "lobby-negocios/padrao": lobby_ventures_default,
+    "lobby-negocios/novo": lobby_ventures_new,
+    "lobby-negocios/aquisicao-hostil": lobby_ventures_takeover,
+    "lobby-negocios/nomes-longos": lobby_ventures_long_text,
+    "lobby-negocios/fundar-vazia": lobby_fund_blank,
+    "lobby-negocios/fundar-preenchida": lobby_fund_filled,
+    "lobby-negocios/sigla-recusada": lobby_fund_ticker_taken,
+    "lobby-negocios/texto-longo": lobby_fund_long_text,
+    "lobby-negocios/expansao-desligada": lobby_fund_disabled,
+    "lobby-negocios/carregando": lobby_fund_loading,
+    "lobby-negocios/erro-ao-salvar": lobby_fund_save_failed,
     "lobby/novidades-faixa": lobby_news_banner,
     "lobby/novidades-aberto": lobby_news_dialog,
     "lobby/novidades-versao-antiga": lobby_news_older_release,

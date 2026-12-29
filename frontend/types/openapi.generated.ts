@@ -693,14 +693,62 @@ export interface paths {
         };
         /**
          * Obter a Minha gestora
-         * @description O nome e a sigla da gestora que o jogador funda nas partidas com a expansão Gestoras; nulo enquanto não salvou uma.
+         * @description A gestora que o jogador funda nas partidas com a expansão Gestoras (nome, sigla, tipo de risco e taxas); nulo enquanto não salvou uma.
          */
         get: operations["get_my_fund_api_settings_fund_get"];
         /**
          * Salvar a Minha gestora
-         * @description Grava o nome (3 a 40 letras) e a sigla (4 letras e 11, como ABCD11) da gestora do jogador no perfil. Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.
+         * @description Grava a gestora do jogador no perfil: nome (3 a 40 letras), sigla (4 letras e 11, como ABCD11), tipo de risco e as taxas de administração e de performance, como fração (0,01 é 1%). Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.
          */
         put: operations["put_my_fund_api_settings_fund_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/bank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter o Meu banco
+         * @description O banco que o jogador funda nas partidas com a expansão Bancos (nome, sigla e capital); nulo enquanto não salvou um.
+         */
+        get: operations["get_my_bank_api_settings_bank_get"];
+        /**
+         * Salvar o Meu banco
+         * @description Grava o banco do jogador no perfil: nome, sigla (4 letras e 3, como ABCD3) e o capital como parte do caixa inicial da sala, de 0,5 a 1.
+         */
+        put: operations["put_my_bank_api_settings_bank_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter a Minha empresa
+         * @description A empresa que o jogador funda nas partidas com a expansão Empresas (nome, sigla, setor e capital); nulo enquanto não salvou uma.
+         */
+        get: operations["get_my_company_api_settings_company_get"];
+        /**
+         * Salvar a Minha empresa
+         * @description Grava a empresa do jogador no perfil: nome, sigla (4 letras e 3, como ABCD3), setor e o capital como parte do caixa inicial da sala, de 0,5 a 1.
+         */
+        put: operations["put_my_company_api_settings_company_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5721,7 +5769,7 @@ export interface paths {
         };
         /**
          * Preparação dos jogadores no lobby
-         * @description O que cada jogador da sala preparou para a partida (fundar partido, filiar-se, chapa e vice, e fundar gestora com a expansão Gestoras ligada), os conflitos de sigla, nome e cor e o motivo da trava, quando há.
+         * @description O que cada jogador da sala preparou para a partida (fundar partido, filiar-se, chapa e vice, e fundar gestora, banco e empresa com a expansão de cada um ligada), os conflitos de sigla, nome e cor e o motivo da trava, quando há.
          */
         get: operations["get_preparations_api_simulation_preparations_get"];
         put?: never;
@@ -5741,7 +5789,7 @@ export interface paths {
         };
         /**
          * O que da preparação só o jogador vê
-         * @description O convite de vice que o jogador recebeu e o que ele enviou, enquanto sem resposta, e o partido em que ele entrou e que saiu da preparação. Quem fundou na última sala e chega a uma sala nova volta fundando o Meu partido.
+         * @description O convite de vice que o jogador recebeu e o que ele enviou, enquanto sem resposta, o partido em que ele entrou e que saiu da preparação, o caixa com que ele começa e o capital mínimo de um banco ou de uma empresa na sala. Quem fundou na última sala e chega a uma sala nova volta fundando o partido e os negócios.
          */
         get: operations["get_my_preparation_api_simulation_players_me_preparation_get"];
         /**
@@ -5769,6 +5817,26 @@ export interface paths {
          * @description Escolhe se o jogador funda a Minha gestora no 1º dia da partida ou fica sem gestora; sem escolha salva, é sem gestora. Fundar exige a Minha gestora salva no perfil. Recusa com 409 com a partida em andamento ou salva selecionada; com a expansão Gestoras desligada a escolha fica guardada e é ignorada.
          */
         put: operations["set_player_fund_preparation_api_simulation_players_me_fund_preparation_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/simulation/players/me/venture-preparation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Preparar o banco ou a empresa do jogador
+         * @description Liga ou desliga o fundar no 1º dia do banco ou da empresa salvos no perfil. Recusa com 409 com a partida em andamento ou salva selecionada, na aquisição hostil, com a expansão do tipo desligada, sem o negócio salvo e quando os capitais somados passam do caixa com que o jogador começa.
+         */
+        put: operations["set_player_venture_preparation_api_simulation_players_me_venture_preparation_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8397,6 +8465,30 @@ export interface components {
             roe_months: number;
         };
         /**
+         * BankIdentityDTO
+         * @description O banco que o jogador funda, guardado no perfil.
+         */
+        "BankIdentityDTO-Input": {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** Capital Share */
+            capital_share: number | string;
+        };
+        /**
+         * BankIdentityDTO
+         * @description O banco que o jogador funda, guardado no perfil.
+         */
+        "BankIdentityDTO-Output": {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /** Capital Share */
+            capital_share: string;
+        };
+        /**
          * BankIssuancePreviewDTO
          * @description O que uma emissão do banco faz, com a Basileia depois e a procura do público de fora.
          */
@@ -10382,6 +10474,32 @@ export interface components {
         CompanyHistoryDTO: {
             /** Months */
             months: components["schemas"]["CompanyMonthDTO"][];
+        };
+        /**
+         * CompanyIdentityDTO
+         * @description A empresa que o jogador funda, guardada no perfil.
+         */
+        "CompanyIdentityDTO-Input": {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            sector: components["schemas"]["CompanySector"];
+            /** Capital Share */
+            capital_share: number | string;
+        };
+        /**
+         * CompanyIdentityDTO
+         * @description A empresa que o jogador funda, guardada no perfil.
+         */
+        "CompanyIdentityDTO-Output": {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            sector: components["schemas"]["CompanySector"];
+            /** Capital Share */
+            capital_share: string;
         };
         /**
          * CompanyIssuancePreviewDTO
@@ -13052,6 +13170,17 @@ export interface components {
             lever?: components["schemas"]["StateLever"] | null;
         };
         /**
+         * FoundingSkippedEventDTO
+         * @description A partida começou sem um negócio que o jogador preparou no lobby, com o motivo.
+         */
+        FoundingSkippedEventDTO: {
+            venture: components["schemas"]["VentureKind"];
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
          * FreelancerMechanicDTO
          * @description Tabela de preços do Autônomo.
          */
@@ -14071,7 +14200,7 @@ export interface components {
         FundHoldingClass: "cash" | "stocks" | "fixed_income" | "treasury" | "derivatives" | "reserved" | "collateral";
         /**
          * FundIdentityDTO
-         * @description A identidade da gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida.
+         * @description A gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida.
          */
         "FundIdentityDTO-Input": {
             /** Name */
@@ -14080,10 +14209,20 @@ export interface components {
             ticker: string;
             /** @default CONSERVATIVE */
             risk_type: components["schemas"]["FundRiskType"];
+            /**
+             * Management Fee
+             * @default 0.01
+             */
+            management_fee: number | string;
+            /**
+             * Performance Fee
+             * @default 0.10
+             */
+            performance_fee: number | string;
         };
         /**
          * FundIdentityDTO
-         * @description A identidade da gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida.
+         * @description A gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida.
          */
         "FundIdentityDTO-Output": {
             /** Name */
@@ -14092,6 +14231,16 @@ export interface components {
             ticker: string;
             /** @default CONSERVATIVE */
             risk_type: components["schemas"]["FundRiskType"];
+            /**
+             * Management Fee
+             * @default 0.01
+             */
+            management_fee: string;
+            /**
+             * Performance Fee
+             * @default 0.10
+             */
+            performance_fee: string;
         };
         /**
          * FundInvestorGroup
@@ -14529,18 +14678,6 @@ export interface components {
          * @enum {string}
          */
         FundPreparationComanagerStatus: "INVITED" | "ACCEPTED" | "DECLINED";
-        /**
-         * FundPreparationDTO
-         * @description A gestora que um jogador da sala vai fundar no 1º dia da partida.
-         */
-        FundPreparationDTO: {
-            /** Nickname */
-            nickname: string;
-            /** Name */
-            name: string;
-            /** Ticker */
-            ticker: string;
-        };
         /**
          * FundPreparationKind
          * @description O que o jogador prepara no lobby para a expansão Gestoras: fundar a própria gestora ou ficar sem.
@@ -17849,6 +17986,16 @@ export interface components {
             fund_comanager_invites: components["schemas"]["FundComanagerInviteDTO"][];
             /** Fund Comanagers */
             fund_comanagers: components["schemas"]["FundComanagerPreparationDTO"][];
+            /**
+             * First Day Cash
+             * @default 0
+             */
+            first_day_cash: string;
+            /**
+             * Minimum Capital
+             * @default 0
+             */
+            minimum_capital: string;
         };
         /** MyStrategyDTO */
         MyStrategyDTO: {
@@ -19756,9 +19903,15 @@ export interface components {
             /** Conflicts */
             conflicts: string[];
             /** Funds */
-            funds: components["schemas"]["FundPreparationDTO"][];
+            funds: components["schemas"]["PreparedVentureDTO"][];
             /** Fund Conflicts */
             fund_conflicts: string[];
+            /** Banks */
+            banks: components["schemas"]["PreparedVentureDTO"][];
+            /** Companies */
+            companies: components["schemas"]["PreparedVentureDTO"][];
+            /** Venture Conflicts */
+            venture_conflicts: string[];
             /** Fund Locked Reason */
             fund_locked_reason: string | null;
             /**
@@ -19772,6 +19925,18 @@ export interface components {
             radar_flag: string;
             /** Locked Reason */
             locked_reason: string | null;
+        };
+        /**
+         * PreparedVentureDTO
+         * @description Um negócio que um jogador da sala vai fundar no 1º dia da partida.
+         */
+        PreparedVentureDTO: {
+            /** Nickname */
+            nickname: string;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
         };
         /** PrepayLoanRequestDTO */
         PrepayLoanRequestDTO: {
@@ -20482,6 +20647,7 @@ export interface components {
             order_partial_executed: components["schemas"]["OrderPartialExecutedEventDTO"];
             order_canceled: components["schemas"]["OrderCanceledEventDTO"];
             attached_exit_dropped: components["schemas"]["AttachedExitDroppedEventDTO"];
+            founding_skipped: components["schemas"]["FoundingSkippedEventDTO"];
             player_join: components["schemas"]["PlayerPresenceEventDTO"];
             player_exit: components["schemas"]["PlayerPresenceEventDTO"];
             player_removed: components["schemas"]["PlayerRemovedEventDTO"];
@@ -24694,6 +24860,12 @@ export interface components {
         /** @enum {string} */
         VentureClosedOfferKind: "initial" | "issuance";
         /**
+         * VentureKind
+         * @description O tipo de negócio que o jogador prepara no lobby e funda no 1º dia.
+         * @enum {string}
+         */
+        VentureKind: "fund" | "bank" | "company";
+        /**
          * VentureOffersDTO
          * @description A página Ofertas públicas como quem consulta a vê.
          */
@@ -24785,6 +24957,15 @@ export interface components {
             sessions_left: number;
             /** Leftover Sessions */
             leftover_sessions: number;
+        };
+        /**
+         * VenturePreparationRequest
+         * @description Liga ou desliga o "Fundar no 1º dia" do banco ou da empresa; a gestora tem a escolha própria.
+         */
+        VenturePreparationRequest: {
+            venture: components["schemas"]["VentureKind"];
+            /** Found */
+            found: boolean;
         };
         /**
          * VentureShareRulesDTO
@@ -26660,6 +26841,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FundIdentityDTO-Output"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_my_bank_api_settings_bank_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankIdentityDTO-Output"] | null;
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_my_bank_api_settings_bank_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankIdentityDTO-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankIdentityDTO-Output"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_my_company_api_settings_company_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyIdentityDTO-Output"] | null;
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_my_company_api_settings_company_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyIdentityDTO-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyIdentityDTO-Output"];
                 };
             };
             /** @description Unprocessable Content */
@@ -38006,6 +38347,48 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["FundPreparationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreparationsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_player_venture_preparation_api_simulation_players_me_venture_preparation_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenturePreparationRequest"];
             };
         };
         responses: {

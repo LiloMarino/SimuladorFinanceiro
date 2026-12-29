@@ -27,6 +27,8 @@ Quem não é o dono vê a fatia, a nota, a data de fundação e se a ação est�
 
 ## Fundar uma empresa
 
+Dá para deixar a empresa pronta antes da partida, na aba [Meus negócios](./lobby.md#meus-negócios) do lobby, e o formulário daqui abre com o que você salvou lá.
+
 Cada jogador tem uma empresa por vez. Quem tem gestora ou banco também pode ter. Para fundar, escolha:
 
 - o **setor**, que decide o que mexe com a sua venda;

@@ -18,12 +18,19 @@ function RadioGroup({
   );
 }
 
-/** `fund`, `government`, `life`, `bank` e `company`: o marcado usa a cor da expansão. */
+/**
+ * `fund`, `government`, `life`, `bank` e `company`: o marcado usa a cor da expansão. `concealed`: o
+ * cartão inteiro mostra a escolha, e o círculo fica para o teclado e o leitor de tela.
+ */
 function RadioGroupItem({
   className,
   variant = "default",
+  concealed = false,
   ...props
-}: RadioPrimitive.Root.Props & { variant?: "default" | "fund" | "government" | "life" | "bank" | "company" }) {
+}: RadioPrimitive.Root.Props & {
+  variant?: "default" | "fund" | "government" | "life" | "bank" | "company";
+  concealed?: boolean;
+}) {
   return (
     <RadioPrimitive.Root
       data-slot="radio-group-item"
@@ -39,6 +46,7 @@ function RadioGroupItem({
           "data-checked:border-expansion-bank data-checked:bg-expansion-bank group-has-[:focus-visible]/field-label:data-checked:border-expansion-bank dark:data-checked:bg-expansion-bank",
         variant === "company" &&
           "data-checked:border-expansion-company data-checked:bg-expansion-company group-has-[:focus-visible]/field-label:data-checked:border-expansion-company dark:data-checked:bg-expansion-company",
+        concealed && "sr-only",
         className,
       )}
       {...props}

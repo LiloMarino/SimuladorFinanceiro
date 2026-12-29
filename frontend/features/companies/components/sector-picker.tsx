@@ -2,7 +2,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "@
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { displayMoney, displayNumber, displayPercent } from "@/shared/lib/utils/display";
 import type { CompanySector, CompanySectorInfo } from "@/types";
-import { SECTOR_ORDER, SECTORS } from "../lib/company-labels";
+import { SECTOR_ORDER, SECTORS } from "@/shared/lib/company-sectors";
 
 type SectorPickerProps = {
   sectors: CompanySectorInfo[];

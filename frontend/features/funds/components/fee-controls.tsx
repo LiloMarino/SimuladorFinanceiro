@@ -3,7 +3,7 @@ import { MetricLabel } from "@/shared/components/metric-hint";
 import { Slider } from "@/shared/components/ui/slider";
 import { displayRatePercent } from "@/shared/lib/financial-independence";
 import { displayDecimal, displayMoney, displayMoneyWhole } from "@/shared/lib/utils/display";
-import { feeStep, feeToPoints, managementPerMonth, performanceExample } from "../lib/fund-fees";
+import { feeStep, feeToPoints, managementPerMonth, performanceExample } from "@/shared/lib/fund-fees";
 import { MANAGEMENT_FEE, PERFORMANCE_FEE } from "@/shared/lib/fund-metrics";
 
 type FeeControlsProps = {

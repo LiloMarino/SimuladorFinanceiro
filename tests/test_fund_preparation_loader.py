@@ -46,7 +46,10 @@ def test_who_chose_to_found_starts_with_an_empty_closed_fund():
     assert sim._engine.get_cash(fund.account.client_id) == Decimal(0)
     assert not fund.listed
     assert fund.account.offer_remaining is None
-    assert (fund.terms.management_fee, fund.terms.performance_fee) == (0, 0)
+    assert (fund.terms.management_fee, fund.terms.performance_fee) == (
+        Decimal("0.01"),
+        Decimal("0.10"),
+    )
     assert RoomFundPreparation.prepared([ana]) == []
 
 

@@ -13,6 +13,7 @@ import { AchievementToast } from "./achievement-toast";
 import { ACHIEVEMENT_TOASTER_ID } from "./achievement-toaster";
 
 const ACHIEVEMENT_TOAST_MS = 10_000;
+const FOUNDING_SKIPPED_TOAST_MS = 30_000;
 
 // As telas que têm o quadro dos convites, onde a falha do link já aparece
 const INVITE_SCREENS = ["/lobby", "/settings"];
@@ -112,6 +113,14 @@ export function GlobalNotifications() {
     },
     settings?.permissions.includes("OPEN_TUNNEL") ?? false,
   );
+
+  // O negócio preparado no lobby que ficou de fora: a partida começa sem ele, com o motivo
+  useRealtime("founding_skipped", ({ venture, name, reason }) => {
+    toast.warning(`“${name}” não foi ${venture === "bank" ? "fundado" : "fundada"}`, {
+      description: reason,
+      duration: FOUNDING_SKIPPED_TOAST_MS,
+    });
+  });
 
   // Conquista nova: o aviso no topo da janela (o sonner pausa a contagem com o mouse em cima) e a lista renovada
   useRealtime("achievement_unlocked", ({ achievements }) => {

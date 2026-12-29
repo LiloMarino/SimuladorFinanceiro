@@ -20,7 +20,7 @@ import { useProposeFeeIncrease } from "../hooks/mutations/useProposeFeeIncrease"
 import { useSetFundFees } from "../hooks/mutations/useSetFundFees";
 import { againstToday, blockReason, feeTitle, optionOf } from "../lib/fund-assembly";
 import { futureShareOf } from "../lib/fund-comanagers";
-import { aboveWaterMark, feeToBody, feeToPoints, managementPerMonth, raisesFee, snapFee } from "../lib/fund-fees";
+import { aboveWaterMark, feeToBody, feeToPoints, managementPerMonth, raisesFee, snapFee } from "@/shared/lib/fund-fees";
 import { fundStage, netWorthOf } from "@/shared/lib/fund-view";
 import { FeeControls } from "./fee-controls";
 import { InvestorsVoteNote } from "./investors-vote-note";

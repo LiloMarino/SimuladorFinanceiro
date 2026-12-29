@@ -1082,6 +1082,14 @@ class FundPreparationKind(Enum):
     NONE = "NONE"
 
 
+class VentureKind(Enum):
+    """O tipo de negócio que o jogador prepara no lobby e funda no 1º dia."""
+
+    FUND = "fund"
+    BANK = "bank"
+    COMPANY = "company"
+
+
 class FundPreparationComanagerStatus(Enum):
     """Em que pé está o convite de co-gestão do lobby: esperando resposta, aceito ou recusado."""
 

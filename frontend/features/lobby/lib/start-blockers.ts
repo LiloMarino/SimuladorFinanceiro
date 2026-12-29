@@ -65,7 +65,7 @@ export type ContinueConditions = {
 
 export type StartConditions = ContinueConditions & {
   missingAtStart: CoverageCheck["missingAtStart"];
-  preparations: Pick<Preparations, "conflicts" | "fund_conflicts"> | undefined;
+  preparations: Pick<Preparations, "conflicts" | "fund_conflicts" | "venture_conflicts"> | undefined;
   governmentEnabled: boolean;
   fundsEnabled: boolean;
   /** O que o schema das regras recusa */
@@ -96,6 +96,8 @@ export function startBlockers(conditions: StartConditions): string[] {
   // Cada expansão só trava o início com os conflitos dela estando ligada
   if (governmentEnabled) reasons.push(...(preparations?.conflicts ?? []));
   if (fundsEnabled) reasons.push(...(preparations?.fund_conflicts ?? []));
+  // O servidor já devolve só os conflitos do que as regras deixam fundar
+  reasons.push(...(preparations?.venture_conflicts ?? []));
   if (goalFloor !== null) reasons.push(`A meta precisa passar de ${displayMoneyWhole(goalFloor)}.`);
 
   // A meta abaixo do piso do Herdeiro já tem a frase dela

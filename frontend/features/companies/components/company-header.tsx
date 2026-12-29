@@ -4,7 +4,7 @@ import { FundMark } from "@/shared/components/fund-mark";
 import { Badge } from "@/shared/components/ui/badge";
 import { displayIsoDate, displayPercent } from "@/shared/lib/utils/display";
 import type { CompanyShares, CompanySummary } from "@/types";
-import { SECTORS } from "../lib/company-labels";
+import { SECTORS } from "@/shared/lib/company-sectors";
 
 type CompanyHeaderProps = {
   company: CompanySummary;

@@ -32,6 +32,7 @@ from backend.core.dto.preparation import (
     PreparationRequest,
     PreparationsDTO,
     PreparationViceAnswerRequest,
+    VenturePreparationRequest,
 )
 from backend.core.dto.preset import AppliedPresetDTO, PresetAppliedEventDTO
 from backend.core.dto.profession import (
@@ -78,6 +79,7 @@ from backend.core.enum import (
     SalaryMode,
     SelicControl,
     TeamNaming,
+    VentureKind,
     VictoryCriterion,
 )
 from backend.core.exceptions import NoActiveSimulationError
@@ -98,6 +100,7 @@ from backend.features.realtime.schemas import (
 )
 from backend.features.simulation.life_history import history_page
 from backend.features.simulation.room_fund_preparation import RoomFundPreparation
+from backend.features.simulation.room_venture_preparation import RoomVenturePreparation
 from backend.features.simulation.saved_bots import saved_bot_infos, saved_bots
 from backend.features.simulation.saved_simulation import describe, resume_point
 from backend.features.simulation.simulation_loader import SimulationLoader
@@ -713,6 +716,7 @@ def remove_player(nickname: str, user: CurrentUser):
     if removed is not None and removed.user_id is not None:
         RoomPreparation.drop(removed.user_id)
         RoomFundPreparation.drop(removed.user_id)
+        RoomVenturePreparation.drop(removed.user_id)
         _notify_preparations()
 
 
@@ -776,9 +780,11 @@ def _room_humans() -> list[UserDTO]:
 
 
 def _preparations() -> PreparationsDTO:
-    """A preparação do partido com as gestoras e os conflitos de ambos."""
+    """A preparação do partido e dos negócios da sala, com os conflitos de cada um."""
     humans = _room_humans()
-    return RoomFundPreparation.apply(RoomPreparation.snapshot(humans), humans)
+    return RoomVenturePreparation.apply(
+        RoomFundPreparation.apply(RoomPreparation.snapshot(humans), humans), humans
+    )
 
 
 def _notify_preparations() -> PreparationsDTO:
@@ -818,7 +824,7 @@ def get_heir_capital():
     "/preparations",
     response_model=PreparationsDTO,
     summary="Preparação dos jogadores no lobby",
-    description="O que cada jogador da sala preparou para a partida (fundar partido, filiar-se, chapa e vice, e fundar gestora com a expansão Gestoras ligada), os conflitos de sigla, nome e cor e o motivo da trava, quando há.",
+    description="O que cada jogador da sala preparou para a partida (fundar partido, filiar-se, chapa e vice, e fundar gestora, banco e empresa com a expansão de cada um ligada), os conflitos de sigla, nome e cor e o motivo da trava, quando há.",
 )
 def get_preparations():
     """
@@ -831,7 +837,7 @@ def get_preparations():
     "/players/me/preparation",
     response_model=MyPreparationDTO,
     summary="O que da preparação só o jogador vê",
-    description="O convite de vice que o jogador recebeu e o que ele enviou, enquanto sem resposta, e o partido em que ele entrou e que saiu da preparação. Quem fundou na última sala e chega a uma sala nova volta fundando o Meu partido.",
+    description="O convite de vice que o jogador recebeu e o que ele enviou, enquanto sem resposta, o partido em que ele entrou e que saiu da preparação, o caixa com que ele começa e o capital mínimo de um banco ou de uma empresa na sala. Quem fundou na última sala e chega a uma sala nova volta fundando o partido e os negócios.",
 )
 def get_my_preparation(client_id: ClientID):
     """
@@ -857,11 +863,30 @@ def get_my_preparation(client_id: ClientID):
     restored_fund = (
         fund_founds and fund is not None and RoomFundPreparation.restore(user, fund)
     )
-    if restored_party or restored_fund:
+    restored_ventures = _restore_ventures(user)
+    if restored_party or restored_fund or restored_ventures:
         _notify_preparations()
-    return RoomFundPreparation.with_mine(
-        RoomPreparation.mine(user, humans), user, humans
+    return RoomVenturePreparation.with_mine(
+        RoomFundPreparation.with_mine(RoomPreparation.mine(user, humans), user, humans),
+        user,
     )
+
+
+def _restore_ventures(user: UserDTO) -> bool:
+    """Volta fundando o banco e a empresa de quem os fundou na última sala; diz se recriou algum."""
+    bank = repository.settings.get_my_bank(user.id)
+    company = repository.settings.get_my_company(user.id)
+    restored_bank = (
+        bank is not None
+        and repository.settings.get_bank_choice(user.id)
+        and RoomVenturePreparation.restore(user, VentureKind.BANK, bank)
+    )
+    restored_company = (
+        company is not None
+        and repository.settings.get_company_choice(user.id)
+        and RoomVenturePreparation.restore(user, VentureKind.COMPANY, company)
+    )
+    return restored_bank or restored_company
 
 
 @simulation_router.put(
@@ -919,6 +944,40 @@ def set_player_fund_preparation(payload: FundPreparationRequest, client_id: Clie
         user, payload.kind, repository.settings.get_my_fund(user.id)
     )
     repository.settings.set_fund_choice(user.id, payload.kind)
+    return _notify_preparations()
+
+
+@simulation_router.put(
+    "/players/me/venture-preparation",
+    response_model=PreparationsDTO,
+    summary="Preparar o banco ou a empresa do jogador",
+    description="Liga ou desliga o fundar no 1º dia do banco ou da empresa salvos no perfil. Recusa com 409 com a partida em andamento ou salva selecionada, na aquisição hostil, com a expansão do tipo desligada, sem o negócio salvo e quando os capitais somados passam do caixa com que o jogador começa.",
+)
+def set_player_venture_preparation(
+    payload: VenturePreparationRequest, client_id: ClientID
+):
+    """
+    Liga ou desliga o banco ou a empresa do jogador na sala.
+    """
+    user = UserManager.get_user(client_id)
+    if user is None:
+        raise NotFoundError("Usuário não encontrado.")
+    if payload.venture is VentureKind.BANK:
+        RoomVenturePreparation.choose(
+            user,
+            payload.venture,
+            payload.found,
+            repository.settings.get_my_bank(user.id),
+        )
+        repository.settings.set_bank_choice(user.id, payload.found)
+    else:
+        RoomVenturePreparation.choose(
+            user,
+            payload.venture,
+            payload.found,
+            repository.settings.get_my_company(user.id),
+        )
+        repository.settings.set_company_choice(user.id, payload.found)
     return _notify_preparations()
 
 

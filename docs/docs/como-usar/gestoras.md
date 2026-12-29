@@ -24,7 +24,7 @@ A gestora nasce fechada: só você é cotista. Para a sala poder comprar, a aba 
 2. **Conferir as taxas.** A administração e a performance (a parte do lucro que passa do CDI) saem do patrimônio da gestora, e o diálogo mostra o teto que a sala permite.
 3. **Abrir a oferta.** Qualquer investidor compra cotas ao patrimônio por cota enquanto a oferta durar. Quando ela fecha, a cota passa a ser negociada no mercado. O diálogo mostra, com a regra ligada, quanto há de [dinheiro dos investidores](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) livre, de onde o formador de mercado paga a parte dele; o ⓘ ao lado mostra o total dos investidores e quanto dele está livre para a gestora.
 
-Quem funda na aba **Gestora** da preparação do [lobby](./lobby.md) já começa a partida com a gestora pronta, e pode convidar até 3 co-gestores entre os jogadores da sala, cada um com a sua parte das taxas. Ex.: Ana funda a Aurora Gestão e convida o Caio com 20%; ele aceita na preparação e, no 1º dia, já opera a carteira da Aurora. O convidado aceita ou recusa na própria preparação; aceitar não impede de fundar a sua gestora. Convite sem resposta quando a partida começa cai.
+Quem liga a gestora na aba **Meus negócios** da [preparação](./lobby.md#meus-negócios) do lobby já começa a partida com ela pronta, com as taxas escolhidas valendo desde o 1º mês, e pode convidar até 3 co-gestores entre os jogadores da sala, cada um com a sua parte das taxas. Ex.: Ana funda a Aurora Gestão e convida o Caio com 20%; ele aceita na preparação e, no 1º dia, já opera a carteira da Aurora. O convidado aceita ou recusa na própria preparação; aceitar não impede de fundar a sua gestora. Convite sem resposta quando a partida começa cai.
 
 ## Operar pela gestora
 

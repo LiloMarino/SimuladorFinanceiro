@@ -74,6 +74,7 @@ export type SimulationEvents = {
   player_role: RealtimeEventCatalog["player_role"];
   role_update: RealtimeEventCatalog["role_update"];
   preparations_update: RealtimeEventCatalog["preparations_update"];
+  founding_skipped: RealtimeEventCatalog["founding_skipped"];
   simulation_selected: RealtimeEventCatalog["simulation_selected"];
   simulation_deleted: RealtimeEventCatalog["simulation_deleted"];
   simulation_settings_update: RealtimeEventCatalog["simulation_settings_update"];

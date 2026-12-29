@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
@@ -10,14 +11,26 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.core import repository
-from backend.core.dto.preparation import FundIdentityDTO, PartyIdentityDTO
+from backend.core.dto.preparation import (
+    BankIdentityDTO,
+    CompanyIdentityDTO,
+    FundIdentityDTO,
+    PartyIdentityDTO,
+)
 from backend.core.dto.user import UserDTO
-from backend.core.enum import FundPreparationKind, PreparationKind, VoterValue
+from backend.core.enum import (
+    CompanySector,
+    FundPreparationKind,
+    PreparationKind,
+    VentureKind,
+    VoterValue,
+)
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.government.room_preparation import RoomPreparation
 from backend.features.simulation.room_fund_preparation import RoomFundPreparation
+from backend.features.simulation.room_venture_preparation import RoomVenturePreparation
 from backend.routes import simulation as routes
 from backend.routes.dependencies.auth import get_client_id
 from tests.fakes import client, simulation_settings
@@ -33,6 +46,15 @@ PARTY = PartyIdentityDTO(
 
 
 FUND = FundIdentityDTO(name="Aurora", ticker="AURA11")
+BANK = BankIdentityDTO(
+    name="Banco Aurora", ticker="AURB3", capital_share=Decimal("0.5")
+)
+COMPANY = CompanyIdentityDTO(
+    name="Aurora Têxtil",
+    ticker="AURT3",
+    sector=CompanySector.INDUSTRY,
+    capital_share=Decimal("0.5"),
+)
 
 
 class _Profile:
@@ -40,6 +62,28 @@ class _Profile:
         self.choice: dict[int, PreparationKind] = {}
         self.fund: FundIdentityDTO | None = FUND
         self.fund_choice: dict[int, FundPreparationKind] = {}
+        self.bank: BankIdentityDTO | None = BANK
+        self.company: CompanyIdentityDTO | None = COMPANY
+        self.bank_choice: dict[int, bool] = {}
+        self.company_choice: dict[int, bool] = {}
+
+    def get_my_bank(self, _user_id: int) -> BankIdentityDTO | None:
+        return self.bank
+
+    def get_my_company(self, _user_id: int) -> CompanyIdentityDTO | None:
+        return self.company
+
+    def get_bank_choice(self, user_id: int) -> bool:
+        return self.bank_choice.get(user_id, False)
+
+    def set_bank_choice(self, user_id: int, found: bool) -> None:
+        self.bank_choice[user_id] = found
+
+    def get_company_choice(self, user_id: int) -> bool:
+        return self.company_choice.get(user_id, False)
+
+    def set_company_choice(self, user_id: int, found: bool) -> None:
+        self.company_choice[user_id] = found
 
     def get_my_fund(self, _user_id: int) -> FundIdentityDTO | None:
         return self.fund
@@ -70,10 +114,20 @@ def profile(monkeypatch: pytest.MonkeyPatch) -> _Profile:
 @pytest.fixture
 def http(monkeypatch: pytest.MonkeyPatch, profile: _Profile) -> Iterator[TestClient]:
     rules = simulation_settings().model_copy(
-        update={"government_enabled": True, "funds_enabled": True}
+        update={
+            "government_enabled": True,
+            "funds_enabled": True,
+            "bank_enabled": True,
+            "company_enabled": True,
+        }
     )
     monkeypatch.setattr(SettingsManager, "_settings", rules)
     monkeypatch.setattr(RoomFundPreparation, "_entries", {})
+    monkeypatch.setattr(
+        RoomVenturePreparation,
+        "_entries",
+        {VentureKind.BANK: {}, VentureKind.COMPANY: {}},
+    )
     monkeypatch.setattr(
         repository,
         "venture",
@@ -195,3 +249,44 @@ def test_a_taken_ticker_shows_up_among_the_conflicts(http: TestClient):
 
     conflicts = http.get("/api/simulation/preparations").json()["fund_conflicts"]
     assert any("Ana e Bia" in message for message in conflicts)
+
+
+def listed(http: TestClient, field: str) -> list[str]:
+    return [v["ticker"] for v in http.get("/api/simulation/preparations").json()[field]]
+
+
+def test_bank_and_company_are_switched_on_apart_and_remembered(
+    http: TestClient, profile: _Profile
+):
+    """Os dois capitais de metade cabem no caixa; o terceiro estado é só a empresa."""
+    for venture in ("bank", "company"):
+        answer = http.put(
+            "/api/simulation/players/me/venture-preparation",
+            json={"venture": venture, "found": True},
+        )
+        assert answer.status_code == 200
+
+    assert (listed(http, "banks"), listed(http, "companies")) == (["AURB3"], ["AURT3"])
+
+    http.put(
+        "/api/simulation/players/me/venture-preparation",
+        json={"venture": "bank", "found": False},
+    )
+
+    assert (listed(http, "banks"), listed(http, "companies")) == ([], ["AURT3"])
+    assert profile.bank_choice == {ANA.id: False}
+    assert profile.company_choice == {ANA.id: True}
+
+
+def test_the_bank_and_company_of_the_last_room_come_back_on(
+    http: TestClient, profile: _Profile
+):
+    profile.bank_choice[ANA.id] = True
+    profile.company_choice[ANA.id] = True
+
+    mine = http.get("/api/simulation/players/me/preparation").json()
+
+    assert (listed(http, "banks"), listed(http, "companies")) == (["AURB3"], ["AURT3"])
+    cash = simulation_settings().starting_cash
+    assert Decimal(mine["first_day_cash"]) == cash
+    assert Decimal(mine["minimum_capital"]) == cash / 2

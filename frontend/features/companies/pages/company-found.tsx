@@ -1,8 +1,10 @@
 import { Navigate } from "react-router-dom";
 import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { useMyCompany } from "@/shared/hooks/queries/useMyCompany";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { useSimulation } from "@/shared/hooks/useSimulation";
 import { CompanyFoundForm } from "../components/company-found-form";
 import { useCompanies } from "../hooks/queries/useCompanies";
 
@@ -11,8 +13,10 @@ export default function CompanyFoundPage() {
   usePageLabel("Fundar empresa");
   const { data: room, error: roomError, refetch: refetchRoom } = useCompanies();
   const { data: portfolio, error, refetch } = usePortfolio();
+  const rules = useSimulation().simulation?.simulation;
+  const profile = useMyCompany();
 
-  if (!room || !portfolio) {
+  if (!room || !portfolio || !rules || profile.isPending) {
     return (
       <CardState
         bare
@@ -40,7 +44,12 @@ export default function CompanyFoundPage() {
           A empresa compra material, produz e vende num setor. Escolha o setor pelo que mexe com a venda dele.
         </p>
       </header>
-      <CompanyFoundForm cash={portfolio.cash} room={room} />
+      <CompanyFoundForm
+        cash={portfolio.cash}
+        room={room}
+        startingCash={rules.starting_cash}
+        saved={profile.data ?? null}
+      />
     </>
   );
 }

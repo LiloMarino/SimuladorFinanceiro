@@ -108,9 +108,9 @@ Depois de uma atualização, uma faixa no topo do lobby conta **O que há de nov
 
 ## Minha preparação
 
-O botão **Minha preparação**, no topo do lobby, abre o que você deixa pronto antes de a partida começar: a sua profissão, o seu partido, as suas estratégias e a sua gestora. Tudo é salvo sozinho, um instante depois de você mexer. O rodapé diz **Salvando…** e depois **Salvo automaticamente**; se algo falhar, aparece **Tentar de novo**. Não existe botão Salvar.
+O botão **Minha preparação**, no topo do lobby, abre o que você deixa pronto antes de a partida começar: a sua profissão, o seu partido, as suas estratégias e os seus negócios. Tudo é salvo sozinho, um instante depois de você mexer. O rodapé diz **Salvando…** e depois **Salvo automaticamente**; se algo falhar, aparece **Tentar de novo**. Não existe botão Salvar.
 
-A janela tem quatro abas: **Profissão**, **Partido**, **Estratégias** e **Gestora**.
+A janela tem quatro abas: **Profissão**, **Partido**, **Estratégias** e **Meus negócios**.
 
 ### Profissão
 
@@ -142,9 +142,18 @@ Se dois partidos preparados repetem sigla, nome ou cor, ou usam a sigla ou o nom
 
 A aba **Estratégias** guarda os parâmetros de cada estratégia que o piloto automático usa em toda partida sua. Eles ficam no seu perfil e valem na partida seguinte. As estratégias estão em [Estratégias](./estrategias.md).
 
-### Gestora
+### Meus negócios
 
-A aba **Gestora** serve para fundar a sua gestora no primeiro dia da partida ou ficar sem. O nome, as taxas e o [tipo de risco](./gestoras.md#alavancar-pela-gestora) ficam salvos no seu perfil. Ela só funciona com a expansão Gestoras ligada nas regras; desligada, a aba avisa e a sua gestora salva volta quando a expansão for ligada. Como a gestora funciona está em [Gestoras](./gestoras.md).
+A aba **Meus negócios** deixa a sua [gestora](./gestoras.md), o seu [banco](./bancos.md) e a sua [empresa](./empresas.md) prontos. Os três cards no alto mostram o nome salvo de cada um, ou "Nada salvo ainda"; clicar num card abre o formulário dele embaixo. O que você preenche fica salvo no seu perfil e volta nas próximas salas.
+
+- **Gestora**: nome, sigla da cota, [tipo de risco](./gestoras.md#alavancar-pela-gestora) e as duas taxas. A **taxa de administração** é uma parte do patrimônio da gestora que vai para você todo mês, ganhe ou perca: com R$ 100 mil na gestora e 1,5% ao ano, R$ 125,00 por mês. A **taxa de performance** é a sua parte do que a cota render acima do CDI, a taxa que os bancos pagam entre si: se a cota foi de R$ 100 a R$ 110 e o CDI levaria a R$ 104, com 20% você fica com R$ 1,20 por cota. Quem nunca escolheu as taxas entra com 1% e 10%.
+- **Banco** e **empresa**: nome, sigla da ação e o **capital**, escrito como parte do caixa inicial da sala, de 50% a 100%. A tela mostra quanto isso dá em reais na sala em que você está. A empresa pede também o setor.
+
+A chave **Fundar no 1º dia** diz quais negócios nascem com a partida, e dá para ligar os três. Ela vale só para a sala em que você está. A gestora nasce vazia, sem tirar nada do seu caixa; o capital do banco e o da empresa saem dele. A barra **Seu caixa no 1º dia** mostra quanto sobra para você. Quando os capitais somados passam do caixa, a segunda chave não liga e a tela mostra a conta.
+
+A sala ajusta o que você salvou, sem mexer no perfil: a taxa acima do teto entra no teto, o capital abaixo do mínimo entra no mínimo, e a tela mostra o valor que vale. Com a expansão do tipo desligada, o card avisa e o negócio fica guardado para outra sala. Na [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil), só a gestora é fundada, com a sua carteira inteira dentro dela.
+
+Sigla repetida entre os negócios da sala, seus ou de outro jogador, ou com as letras de uma ação da partida, aparece na tela e segura o botão de iniciar até alguém trocar. Se no 1º dia um negócio não puder ser fundado por outro motivo, a partida começa sem ele e você recebe um aviso com o motivo. Com uma partida salva escolhida, a aba fica travada.
 
 ## Simulações salvas
 

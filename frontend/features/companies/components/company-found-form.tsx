@@ -3,16 +3,17 @@ import { useNavigate } from "react-router-dom";
 import { useSettledValue } from "@/shared/hooks/useSettledValue";
 import { CashField } from "@/features/ventures/components/cash-field";
 import { ShareTickerField } from "@/features/ventures/components/share-ticker-field";
-import { shareTickerFeedback, shareTickerOf } from "@/features/ventures/lib/share-ticker";
+import { shareTickerFeedback } from "@/features/ventures/lib/share-ticker";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
-import { FUND_NAME_MAX_LENGTH, FUND_NAME_MIN_LENGTH, TICKER_LETTERS } from "@/shared/lib/fund-ticker";
+import { FUND_NAME_MAX_LENGTH, FUND_NAME_MIN_LENGTH, shareTickerOf, TICKER_LETTERS } from "@/shared/lib/fund-ticker";
 import { displayMoney } from "@/shared/lib/utils/display";
-import { moneyToBody } from "@/shared/lib/utils/money-field";
-import type { CompanyRoom, CompanySector } from "@/types";
+import { capitalOf } from "@/shared/lib/venture-capital";
+import { moneyToBody, moneyToField } from "@/shared/lib/utils/money-field";
+import type { CompanyIdentity, CompanyRoom, CompanySector } from "@/types";
 import { useFoundCompany } from "../hooks/mutations/useFoundCompany";
 import { useCompanyTickerCheck } from "../hooks/queries/useCompanyTickerCheck";
 import { foundBlock } from "../lib/company-found";
@@ -23,15 +24,21 @@ type CompanyFoundFormProps = {
   /** O caixa pessoal do jogador */
   cash: string;
   room: CompanyRoom;
+  /** O caixa inicial da sala: o capital salvo no perfil é uma parte dele */
+  startingCash: string;
+  /** A empresa salva no perfil, com que o formulário abre; nula sem nada salvo */
+  saved: CompanyIdentity | null;
 };
 
 /** O nome, a sigla, o setor e o capital da empresa nova. */
-export function CompanyFoundForm({ cash, room }: CompanyFoundFormProps) {
+export function CompanyFoundForm({ cash, room, startingCash, saved }: CompanyFoundFormProps) {
   const navigate = useNavigate();
-  const [name, setName] = useState("");
-  const [letters, setLetters] = useState("");
-  const [sector, setSector] = useState<CompanySector | null>(null);
-  const [capitalText, setCapitalText] = useState("");
+  const [name, setName] = useState(saved?.name ?? "");
+  const [letters, setLetters] = useState(saved?.ticker.slice(0, TICKER_LETTERS) ?? "");
+  const [sector, setSector] = useState<CompanySector | null>(saved?.sector ?? null);
+  const [capitalText, setCapitalText] = useState(() =>
+    saved ? moneyToField(String(capitalOf(Number(saved.capital_share), startingCash, room.min_capital))) : "",
+  );
   const found = useFoundCompany();
 
   const settledLetters = useSettledValue(letters, TICKER_DEBOUNCE_MS);

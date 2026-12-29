@@ -4,24 +4,19 @@ import {
   fundChoice,
   fundFormSchema,
   fundFromForm,
-  fundTabBadge,
   fundToForm,
   groupLocks,
   hasFundConflict,
   nameOwners,
   rivalFunds,
-  tickerHint,
 } from "./fund-preparation";
-
-const assets = [
-  { ticker: "PETR3", name: "Petrobras ON" },
-  { ticker: "PETR4", name: "Petrobras PN" },
-  { ticker: "VALE3", name: "Vale ON" },
-];
 
 const base = (funds: Preparations["funds"], fundConflicts: string[] = []): Preparations =>
   ({
     funds,
+    banks: [],
+    companies: [],
+    venture_conflicts: [],
     conflicts: [],
     fund_conflicts: fundConflicts,
     fund_locked_reason: null,
@@ -31,24 +26,49 @@ const base = (funds: Preparations["funds"], fundConflicts: string[] = []): Prepa
 const aurora = { nickname: "Ana", name: "Aurora Gestão", ticker: "AURO11" };
 const bia = { nickname: "Bia", name: "Bia Investimentos", ticker: "BIAI11" };
 
+const identity = {
+  name: "Aurora Gestão",
+  ticker: "AURO11",
+  risk_type: "STOCK",
+  management_fee: "0.0150",
+  performance_fee: "0.2000",
+} as const;
+
+const form = {
+  name: "Aurora Gestão",
+  letters: "AURO",
+  risk_type: "CONSERVATIVE",
+  management: "1",
+  performance: "10",
+} as const;
+
 describe("formulário da gestora", () => {
-  it("a sigla salva vira as quatro letras e volta com o 11", () => {
-    const form = fundToForm({ name: "Aurora Gestão", ticker: "AURO11", risk_type: "STOCK" });
-    expect(form).toEqual({ name: "Aurora Gestão", letters: "AURO", risk_type: "STOCK" });
-    expect(fundFromForm({ name: "  Aurora Gestão ", letters: "AURO", risk_type: "STOCK" })).toEqual({
+  it("a sigla salva vira as quatro letras, as taxas viram porcentagem e voltam como fração", () => {
+    const fields = fundToForm(identity);
+    expect(fields).toEqual({
       name: "Aurora Gestão",
-      ticker: "AURO11",
+      letters: "AURO",
       risk_type: "STOCK",
+      management: "1,5",
+      performance: "20",
     });
+    expect(fundFromForm({ ...fields, name: "  Aurora Gestão " })).toEqual(identity);
   });
 
-  it("sem gestora salva o formulário nasce em branco e conservador", () => {
-    expect(fundToForm(null)).toEqual({ name: "", letters: "", risk_type: "CONSERVATIVE" });
+  it("sem gestora salva o formulário nasce em branco, conservador e com as taxas padrão", () => {
+    expect(fundToForm(null)).toEqual({ ...form, name: "", letters: "" });
+  });
+
+  it("a taxa vai de zero a cem", () => {
+    const parse = (management: string) => fundFormSchema.safeParse({ ...form, management }).success;
+    expect(parse("0")).toBe(true);
+    expect(parse("2,5")).toBe(true);
+    expect(parse("")).toBe(false);
+    expect(parse("101")).toBe(false);
   });
 
   it("o nome tem de 3 a 40 letras, sem contar as bordas", () => {
-    const parse = (name: string) =>
-      fundFormSchema.safeParse({ name, letters: "AURO", risk_type: "CONSERVATIVE" }).success;
+    const parse = (name: string) => fundFormSchema.safeParse({ ...form, name }).success;
     expect(parse("ab")).toBe(false);
     expect(parse("  ab  ")).toBe(false);
     expect(parse("abc")).toBe(true);
@@ -57,8 +77,7 @@ describe("formulário da gestora", () => {
   });
 
   it("a sigla são exatamente quatro letras maiúsculas", () => {
-    const parse = (letters: string) =>
-      fundFormSchema.safeParse({ name: "Aurora", letters, risk_type: "CONSERVATIVE" }).success;
+    const parse = (letters: string) => fundFormSchema.safeParse({ ...form, letters }).success;
     expect(parse("AURO")).toBe(true);
     expect(parse("AUR")).toBe(false);
     expect(parse("AURO1")).toBe(false);
@@ -66,23 +85,7 @@ describe("formulário da gestora", () => {
   });
 });
 
-describe("conferência da sigla e do nome", () => {
-  it("falta letra: ainda não confere", () => {
-    expect(tickerHint("AUR", assets, [])).toEqual({ status: "incomplete" });
-  });
-
-  it("as letras de uma ação da partida acusam todas as séries dela", () => {
-    expect(tickerHint("PETR", assets, [])).toEqual({ status: "asset", assets: ["PETR3", "PETR4"] });
-  });
-
-  it("a sigla de outra gestora da sala acusa o dono", () => {
-    expect(tickerHint("BIAI", assets, [bia])).toEqual({ status: "taken", owners: ["Bia"] });
-  });
-
-  it("sigla sem dono nem ativo está livre", () => {
-    expect(tickerHint("AURO", assets, [bia])).toEqual({ status: "free" });
-  });
-
+describe("conferência do nome", () => {
   it("o nome igual ao de outra gestora acusa o dono, sem diferenciar maiúsculas", () => {
     expect(nameOwners("  BIA investimentos", [bia])).toEqual(["Bia"]);
     expect(nameOwners("Aurora Gestão", [bia])).toEqual([]);
@@ -121,22 +124,8 @@ describe("conflitos da sala", () => {
   });
 });
 
-describe("selo e escolha da aba", () => {
-  it("expansão desligada: o selo diz que está desligada", () => {
-    expect(fundTabBadge(false, base([]), "Ana")).toEqual({ label: "Desligada nas regras", variant: "outline" });
-  });
-
-  it("gestora preparada sem conflito mostra a sigla", () => {
-    expect(fundTabBadge(true, base([aurora, bia]), "Ana")).toEqual({ label: "AURO11", variant: "fund" });
-  });
-
-  it("gestora em conflito mostra o conflito", () => {
-    const funds = [aurora, { ...bia, ticker: "AURO11" }];
-    expect(fundTabBadge(true, base(funds), "Ana")).toEqual({ label: "Em conflito", variant: "destructive" });
-  });
-
-  it("sem gestora preparada não há selo, e a aba abre em Sem gestora", () => {
-    expect(fundTabBadge(true, base([bia]), "Ana")).toBeNull();
+describe("escolha da gestora", () => {
+  it("quem preparou uma gestora a funda, e quem não preparou fica sem ela", () => {
     expect(fundChoice(base([bia]), "Ana")).toBe("NONE");
     expect(fundChoice(base([aurora]), "Ana")).toBe("FOUND");
   });

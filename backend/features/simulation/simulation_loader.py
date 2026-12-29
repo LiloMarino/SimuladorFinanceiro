@@ -1,12 +1,19 @@
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date
 from decimal import ROUND_CEILING, Decimal
+from functools import partial
 from uuid import UUID
+
+from fastapi import HTTPException
 
 from backend.core import repository
 from backend.core.decorators.transactional_method import unit_of_work
+from backend.core.dto.bank import BankFoundRequest
+from backend.core.dto.company import CompanyFoundRequest
 from backend.core.dto.fund import FundContributionRequest, FundFoundRequest
-from backend.core.dto.player import BotSeatDTO
+from backend.core.dto.player import BotSeatDTO, PlayerDTO
+from backend.core.dto.preparation import CompanyIdentityDTO, FundIdentityDTO
 from backend.core.dto.simulation import (
     SimulationDTO,
     SimulationSettingsDTO,
@@ -14,7 +21,7 @@ from backend.core.dto.simulation import (
     SimulationSummaryDTO,
 )
 from backend.core.dto.user import UserDTO
-from backend.core.enum import PlayerGrouping, PlayerKind, Profession
+from backend.core.enum import PlayerGrouping, PlayerKind, Profession, VentureKind
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
@@ -29,7 +36,12 @@ from backend.core.utils import format_money
 from backend.features.candle_challenge.game import candle_game
 from backend.features.government import preparation
 from backend.features.government.room_preparation import RoomPreparation
+from backend.features.realtime.schemas import FoundingSkippedEventDTO
 from backend.features.simulation.room_fund_preparation import RoomFundPreparation
+from backend.features.simulation.room_venture_preparation import (
+    RoomVenturePreparation,
+    VentureIdentity,
+)
 from backend.features.simulation.saved_simulation import is_finished, resume_point
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loop import simulation_controller
@@ -140,6 +152,7 @@ class SimulationLoader:
             takeover=settings.is_fund_takeover,
             teams=settings.is_takeover_teams,
         )
+        RoomVenturePreparation.ensure_ready(humans, settings)
         # As regras de agora valem para cada bot antes de a partida ser gravada
         validate_room_bots(settings.start_date)
         cls._ensure_goal_above_room_capital(settings)
@@ -224,6 +237,11 @@ class SimulationLoader:
         founders = RoomFundPreparation.prepared(humans)
         comanagers = RoomFundPreparation.accepted_comanagers(humans)
         RoomFundPreparation.clear()
+        banks = RoomVenturePreparation.prepared(VentureKind.BANK, humans, settings)
+        companies = RoomVenturePreparation.prepared(
+            VentureKind.COMPANY, humans, settings
+        )
+        RoomVenturePreparation.clear()
         UserManager.release_bots()
         UserManager.release_saved_colors()
         UserManager.release_room_teams()
@@ -239,34 +257,10 @@ class SimulationLoader:
             random_seed=repository.simulation.get_random_seed(simulation_id),
         )
         SimulationManager.register_simulation(sim)
-        # Quem escolheu fundar leva a gestora (fechada, taxas zero) já no 1º dia
+        # Quem escolheu fundar no lobby leva os negócios já no 1º dia
         if settings.funds_enabled:
-            for founder_user, identity in founders:
-                founder = player_of[founder_user.id]
-                fund = sim.found_fund(
-                    founder,
-                    FundFoundRequest(
-                        name=identity.name,
-                        ticker=identity.ticker,
-                        management_fee=Decimal(0),
-                        performance_fee=Decimal(0),
-                        risk_type=identity.risk_type,
-                    ),
-                )
-                # Os co-gestores combinados no lobby entram ativos, com a parte valendo desde o 1º mês
-                for guest_user, share in comanagers.get(founder_user.id, []):
-                    sim.seat_fund_comanager(fund.id, player_of[guest_user.id].id, share)
-                # No modo aquisição hostil toda a carteira do jogador entra na gestora no 1º dia
-                if settings.is_fund_takeover:
-                    sim.contribute_to_fund(
-                        founder,
-                        fund.id,
-                        FundContributionRequest(cash=sim.get_cash(founder.client_id)),
-                    )
-                # Em equipes o caixa de cada co-gestor também entra na gestora da equipe e vira cotas dele
-                if settings.is_takeover_teams:
-                    for guest_user, _ in comanagers.get(founder_user.id, []):
-                        sim.pool_cash_into_fund(fund.id, player_of[guest_user.id])
+            cls._found_funds(sim, settings, founders, comanagers, player_of)
+        cls._found_banks_and_companies(sim, settings, banks, companies, player_of)
         # Cada bot joga a estratégia dele desde o primeiro pregão que o relógio roda
         for bot, config in bots:
             sim.set_my_strategy(
@@ -281,6 +275,116 @@ class SimulationLoader:
             SimulationStatusResponse(active=True, simulation=sim.settings).to_json(),
         )
         return sim.settings
+
+    @classmethod
+    def _found_funds(
+        cls,
+        sim: Simulation,
+        settings: SimulationSettingsDTO,
+        founders: list[tuple[UserDTO, FundIdentityDTO]],
+        comanagers: dict[int, list[tuple[UserDTO, Decimal]]],
+        player_of: dict[int, PlayerDTO],
+    ) -> None:
+        """Funda as gestoras preparadas, com as taxas escolhidas dentro dos tetos da sala."""
+        for founder_user, identity in founders:
+            founder = player_of[founder_user.id]
+            fund = cls._try_found(
+                founder,
+                VentureKind.FUND,
+                identity.name,
+                partial(
+                    sim.found_fund,
+                    founder,
+                    FundFoundRequest(
+                        name=identity.name,
+                        ticker=identity.ticker,
+                        management_fee=min(
+                            identity.management_fee, settings.fund_max_management_fee
+                        ),
+                        performance_fee=min(
+                            identity.performance_fee, settings.fund_max_performance_fee
+                        ),
+                        risk_type=identity.risk_type,
+                    ),
+                ),
+            )
+            if fund is None:
+                continue
+            # Os co-gestores combinados no lobby entram ativos, com a parte valendo desde o 1º mês
+            for guest_user, share in comanagers.get(founder_user.id, []):
+                sim.seat_fund_comanager(fund.id, player_of[guest_user.id].id, share)
+            # No modo aquisição hostil toda a carteira do jogador entra na gestora no 1º dia
+            if settings.is_fund_takeover:
+                sim.contribute_to_fund(
+                    founder,
+                    fund.id,
+                    FundContributionRequest(cash=sim.get_cash(founder.client_id)),
+                )
+            # Em equipes o caixa de cada co-gestor também entra na gestora da equipe e vira cotas dele
+            if settings.is_takeover_teams:
+                for guest_user, _ in comanagers.get(founder_user.id, []):
+                    sim.pool_cash_into_fund(fund.id, player_of[guest_user.id])
+
+    @classmethod
+    def _found_banks_and_companies(
+        cls,
+        sim: Simulation,
+        settings: SimulationSettingsDTO,
+        banks: list[tuple[UserDTO, VentureIdentity]],
+        companies: list[tuple[UserDTO, VentureIdentity]],
+        player_of: dict[int, PlayerDTO],
+    ) -> None:
+        """Funda os bancos e depois as empresas preparadas; o capital sai do caixa de cada dono."""
+        for user, identity in banks:
+            founder = player_of[user.id]
+            request = BankFoundRequest(
+                name=identity.name,
+                ticker=identity.ticker,
+                capital=RoomVenturePreparation.capital_of(
+                    VentureKind.BANK, identity, settings
+                ),
+            )
+            cls._try_found(
+                founder,
+                VentureKind.BANK,
+                identity.name,
+                partial(sim.found_bank, founder, request),
+            )
+        for user, identity in companies:
+            if not isinstance(identity, CompanyIdentityDTO):
+                continue
+            founder = player_of[user.id]
+            request = CompanyFoundRequest(
+                name=identity.name,
+                ticker=identity.ticker,
+                sector=identity.sector,
+                capital=RoomVenturePreparation.capital_of(
+                    VentureKind.COMPANY, identity, settings
+                ),
+            )
+            cls._try_found(
+                founder,
+                VentureKind.COMPANY,
+                identity.name,
+                partial(sim.found_company, founder, request),
+            )
+
+    @staticmethod
+    def _try_found[T](
+        founder: PlayerDTO, venture: VentureKind, name: str, found: Callable[[], T]
+    ) -> T | None:
+        """Funda um negócio do lobby. A fundação recusada deixa a partida começar sem ele, e o dono recebe o motivo."""
+        try:
+            return found()
+        except HTTPException as error:
+            notify(
+                "founding_skipped",
+                FoundingSkippedEventDTO(
+                    venture=venture, name=name, reason=str(error.detail)
+                ).to_json(),
+                to=founder.client_id,
+            )
+            return None
 
     @classmethod
     def load(cls, summary: SimulationSummaryDTO) -> SimulationDTO:
@@ -388,6 +492,7 @@ class SimulationLoader:
             )
         RoomPreparation.clear()
         RoomFundPreparation.clear()
+        RoomVenturePreparation.clear()
         UserManager.release_bots()
         UserManager.release_saved_colors()
         UserManager.release_room_teams()

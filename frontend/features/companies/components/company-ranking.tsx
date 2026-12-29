@@ -4,7 +4,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Card } from "@/shared/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import type { CompanyRanking as CompanyRankingData, CompanySectorRanking } from "@/types";
-import { SECTORS } from "../lib/company-labels";
+import { SECTORS } from "@/shared/lib/company-sectors";
 import { MARKET_SHARE } from "../lib/company-metrics";
 
 /** O ranking de um setor: as empresas da sala no meio dos concorrentes do computador. */

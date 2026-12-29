@@ -126,7 +126,9 @@ def started(market: Engine, monkeypatch: pytest.MonkeyPatch) -> list[str]:
         SimpleNamespace(start=lambda: calls.append("start")),
     )
     monkeypatch.setattr(
-        simulation_loader, "notify", lambda event, _payload: calls.append(event)
+        simulation_loader,
+        "notify",
+        lambda event, _payload, **_kwargs: calls.append(event),
     )
     return calls
 

@@ -1,8 +1,5 @@
-import { TICKER_LETTERS } from "@/shared/lib/fund-ticker";
+import { shareTickerOf, TICKER_LETTERS } from "@/shared/lib/fund-ticker";
 import type { FundTickerCheck } from "@/types";
-
-/** As quatro letras ganham o 3 das ações: "AURA" vira "AURA3". */
-export const shareTickerOf = (letters: string) => `${letters}3`;
 
 export type TickerFeedback = { tone: "neutral" | "success" | "error"; message: string };
 

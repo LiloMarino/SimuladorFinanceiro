@@ -21,12 +21,12 @@ import {
   tickerOf,
 } from "@/shared/lib/fund-ticker";
 import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
-import type { FundRiskType, PortfolioState } from "@/types";
+import type { FundIdentity, FundRiskType, PortfolioState } from "@/types";
 import { useContributeToFund } from "../hooks/mutations/useContributeToFund";
 import { useFoundFund } from "../hooks/mutations/useFoundFund";
 import { useTickerCheck } from "../hooks/queries/useTickerCheck";
 import { cashOf, contributionBody, contributionReady, picksValue, type StockPicks } from "../lib/fund-contribution";
-import { EXAMPLE_NET_WORTH, feeToBody, feeToPoints, snapFee } from "../lib/fund-fees";
+import { EXAMPLE_NET_WORTH, feeToBody, feeToPoints, snapFee } from "@/shared/lib/fund-fees";
 import { FIRST_QUOTA_PRICE, foundingSummary, tickerFeedback, type TickerFeedback } from "../lib/fund-math";
 import { ContributionPicker } from "./contribution-picker";
 import { FeeControls } from "./fee-controls";
@@ -38,6 +38,8 @@ type FundFoundFormProps = {
   /** Os tetos de taxa da partida, em fração ("0.0200") */
   maxManagement: string;
   maxPerformance: string;
+  /** A gestora salva no perfil, com que o formulário abre; nula sem nada salvo */
+  saved: FundIdentity | null;
 };
 
 function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
@@ -77,17 +79,21 @@ function TickerStatus({ feedback }: { feedback: TickerFeedback }) {
 }
 
 /** Fundar a gestora em quatro passos numa página: nome e sigla, o que sai da carteira, as taxas e o tipo de risco, com a conta das cotas ao lado. */
-export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: FundFoundFormProps) {
+export function FundFoundForm({ portfolio, maxManagement, maxPerformance, saved }: FundFoundFormProps) {
   const navigate = useNavigate();
-  const [name, setName] = useState("");
-  const [letters, setLetters] = useState("");
+  const [name, setName] = useState(saved?.name ?? "");
+  const [letters, setLetters] = useState(saved?.ticker.slice(0, TICKER_LETTERS) ?? "");
   const [cashText, setCashText] = useState("");
   const [picks, setPicks] = useState<StockPicks>({});
-  const [riskType, setRiskType] = useState<FundRiskType>("CONSERVATIVE");
+  const [riskType, setRiskType] = useState<FundRiskType>(saved?.risk_type ?? "CONSERVATIVE");
   const capManagement = feeToPoints(maxManagement);
   const capPerformance = feeToPoints(maxPerformance);
-  const [management, setManagement] = useState(() => snapFee(capManagement / 2, capManagement));
-  const [performance, setPerformance] = useState(() => snapFee(capPerformance / 2, capPerformance));
+  const [management, setManagement] = useState(() =>
+    snapFee(saved ? feeToPoints(saved.management_fee) : capManagement / 2, capManagement),
+  );
+  const [performance, setPerformance] = useState(() =>
+    snapFee(saved ? feeToPoints(saved.performance_fee) : capPerformance / 2, capPerformance),
+  );
 
   const foundFund = useFoundFund();
   const contribute = useContributeToFund();
@@ -150,7 +156,7 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
             </Field>
             <Field data-guided-target="found-letters">
               <FieldLabel htmlFor="found-letters">Sigla da cota</FieldLabel>
-              <InputGroup className="w-33">
+              <InputGroup size="lg" className="w-33">
                 <InputGroupInput
                   id="found-letters"
                   numeric

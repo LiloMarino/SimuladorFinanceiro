@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChartPie, Flag, IdCard, SlidersHorizontal } from "lucide-react";
+import { Briefcase, Flag, IdCard, SlidersHorizontal } from "lucide-react";
 import { ErrorState } from "@/shared/components/error-state";
 import { Badge } from "@/shared/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/ui/dialog";
@@ -8,23 +8,25 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui
 import { useAuth } from "@/shared/hooks/useAuth";
 import { useBotStrategies } from "@/shared/hooks/queries/useBotStrategies";
 import { useBotTickers } from "@/shared/hooks/queries/useBotTickers";
+import { useMyBank } from "@/shared/hooks/queries/useMyBank";
+import { useMyCompany } from "@/shared/hooks/queries/useMyCompany";
+import { useMyFund } from "@/shared/hooks/queries/useMyFund";
 import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { useSavedStrategyParams } from "@/shared/hooks/queries/useSavedStrategyParams";
 import { useSimulationList } from "@/shared/hooks/queries/useSimulationList";
 import type { SimulationSettings } from "@/types";
-import { useMyFund } from "../../hooks/queries/useMyFund";
 import { useMyParty } from "../../hooks/queries/useMyParty";
 import { useMyPreparation } from "../../hooks/queries/useMyPreparation";
 import { usePartyContribution } from "../../hooks/queries/usePartyContribution";
 import { usePreparations } from "../../hooks/queries/usePreparations";
-import { fundTabBadge } from "../../lib/fund-preparation";
 import { adjustedStrategies, rivalsOf } from "../../lib/preparation";
-import { FundTab } from "./fund-tab";
+import { venturesBadge } from "../../lib/venture-preparation";
 import { PartyTab } from "./party-tab";
 import { ProfessionTab } from "./profession-tab";
 import { StrategiesTab } from "./strategies-tab";
+import { VenturesTab } from "./ventures-tab";
 
-type Tab = "profession" | "party" | "strategies" | "fund";
+type Tab = "profession" | "party" | "strategies" | "ventures";
 
 type PreparationDialogProps = {
   open: boolean;
@@ -37,7 +39,7 @@ type PreparationDialogProps = {
   savedPlayers: SimulationSettings["selected_players"];
 };
 
-/** "Minha preparação": a profissão, o partido e os parâmetros das estratégias que o jogador refaz igual em toda partida. */
+/** "Minha preparação": a profissão, o partido, as estratégias e os negócios que o jogador refaz igual em toda partida. */
 export function PreparationDialog({ open, onOpenChange, ...content }: PreparationDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -66,6 +68,8 @@ function PreparationDialogContent({
   const mine = useMyPreparation();
   const party = useMyParty();
   const fund = useMyFund();
+  const bank = useMyBank();
+  const company = useMyCompany();
   const contribution = usePartyContribution();
   const room = useRoomPlayers();
   const simulations = useSimulationList();
@@ -74,7 +78,7 @@ function PreparationDialogContent({
   const saved = useSavedStrategyParams();
   const { user } = useAuth();
 
-  const failed = [preparations, mine, party, fund, contribution, room, strategies, saved, tickers].find(
+  const failed = [preparations, mine, party, fund, bank, company, contribution, room, strategies, saved, tickers].find(
     (query) => query.error,
   );
   const savedSimulation = simulations.data?.find((simulation) => simulation.id === selectedSimulationId);
@@ -85,8 +89,7 @@ function PreparationDialogContent({
   const savedSimulationName = selectedSimulationId ? (savedSimulation?.name ?? "partida salva") : null;
   // A profissão da partida salva fica com ela; quem entra como jogador novo escolhe antes de entrar
   const hasSavedProfession = !!user && savedPlayers.some((player) => player.nickname === user.nickname);
-  const fundBadge =
-    preparations.data && user ? fundTabBadge(rules.funds_enabled, preparations.data, user.nickname) : null;
+  const badge = preparations.data && user ? venturesBadge(preparations.data, user.nickname) : null;
   const me = room.data?.find((player) => player.nickname === user?.nickname);
   const myProfession = me?.profession;
   // Os partidos que o Comissionado pode escolher: os do computador e os fundados na sala, o próprio incluído
@@ -120,11 +123,11 @@ function PreparationDialogContent({
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="fund" className="flex-none">
-            <ChartPie /> Gestora
-            {fundBadge && (
-              <Badge variant={fundBadge.variant} size="sm" numeric={fundBadge.variant === "fund"}>
-                {fundBadge.label}
+          <TabsTrigger value="ventures" className="flex-none">
+            <Briefcase /> Meus negócios
+            {badge && (
+              <Badge variant={badge.variant} size="sm" numeric={badge.variant === "secondary"}>
+                {badge.label}
               </Badge>
             )}
           </TabsTrigger>
@@ -188,12 +191,19 @@ function PreparationDialogContent({
               <PreparationSkeleton />
             )}
           </TabsContent>
-          <TabsContent value="fund" className="grid min-h-0">
-            {preparations.data && mine.data && fund.isSuccess && tickers.data && room.data && user ? (
-              <FundTab
+          <TabsContent value="ventures" className="grid min-h-0">
+            {preparations.data &&
+            mine.data &&
+            fund.isSuccess &&
+            bank.isSuccess &&
+            company.isSuccess &&
+            tickers.data &&
+            room.data &&
+            user ? (
+              <VenturesTab
                 preparations={preparations.data}
                 mine={mine.data}
-                saved={fund.data}
+                saved={{ fund: fund.data, bank: bank.data, company: company.data }}
                 humans={room.data.filter((player) => !player.bot)}
                 assets={tickers.data}
                 nickname={user.nickname}
