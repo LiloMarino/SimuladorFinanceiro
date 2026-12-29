@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { differenceInCalendarDays } from "date-fns";
+import { addDays, differenceInCalendarDays } from "date-fns";
 import { CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { AccountOriginNotice } from "@/shared/components/account-origin-notice";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
@@ -34,8 +34,8 @@ type RedemptionTicketProps = {
   /** A posição do jogador neste título; sem ela não há o que resgatar */
   position: FixedIncomePosition | undefined;
   today: string;
-  /** A oferta saiu do catálogo: quem aplicou segue resgatando */
-  leftCatalogOn: string | null;
+  /** O título saiu do catálogo: quem aplicou segue resgatando */
+  leftCatalog: boolean;
   /** O CDB de 100% do CDI, sempre aberto, para quem não pode mais aplicar nesta oferta */
   permanentCdbId: string | undefined;
   onInvest: () => void;
@@ -47,7 +47,7 @@ export function RedemptionTicket({
   offer,
   position,
   today,
-  leftCatalogOn,
+  leftCatalog,
   permanentCdbId,
   onInvest,
 }: RedemptionTicketProps) {
@@ -55,7 +55,10 @@ export function RedemptionTicket({
   // O que a confirmação mostra é o que o resgate fez, guardado no momento do clique
   const [done, setDone] = useState<FixedIncomeRedemptionQuote | null>(null);
 
-  if (!offer.daily_liquidity) return <WithoutLiquidity offer={offer} />;
+  if (!offer.daily_liquidity) {
+    // Sem resgate e sem aplicação, o que resta a dizer é que o título saiu do catálogo
+    return leftCatalog && !position ? <LeftCatalog offer={offer} today={today} /> : <WithoutLiquidity offer={offer} />;
+  }
 
   if (done) {
     return (
@@ -72,17 +75,19 @@ export function RedemptionTicket({
   if (!position) {
     return (
       <div className="grid gap-3 text-[13px]">
-        {leftCatalogOn && <LeftCatalog date={leftCatalogOn} offer={offer} />}
+        {leftCatalog && <LeftCatalog offer={offer} today={today} />}
         <b className="font-semibold">Você não tem aplicação neste título</b>
-        <span className="text-muted-foreground">
-          Quando investir aqui, o dinheiro volta ao caixa em qualquer pregão.
-        </span>
-        {!leftCatalogOn && (
-          <Button variant="outline" onClick={onInvest}>
-            Investir
-          </Button>
+        {!leftCatalog && (
+          <>
+            <span className="text-muted-foreground">
+              Quando investir aqui, o dinheiro volta ao caixa em qualquer pregão.
+            </span>
+            <Button variant="outline" onClick={onInvest}>
+              Investir
+            </Button>
+          </>
         )}
-        {leftCatalogOn && permanentCdbId && <PermanentCdbLink id={permanentCdbId} />}
+        {leftCatalog && permanentCdbId && <PermanentCdbLink id={permanentCdbId} />}
       </div>
     );
   }
@@ -92,7 +97,7 @@ export function RedemptionTicket({
       assetId={assetId}
       offer={offer}
       today={today}
-      leftCatalogOn={leftCatalogOn}
+      leftCatalog={leftCatalog}
       permanentCdbId={permanentCdbId}
       redeem={redeem}
       onDone={setDone}
@@ -105,7 +110,7 @@ type RedemptionFormProps = Omit<RedemptionTicketProps, "position" | "onInvest"> 
   onDone: (quote: FixedIncomeRedemptionQuote) => void;
 };
 
-function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, redeem, onDone }: RedemptionFormProps) {
+function RedemptionForm({ assetId, offer, today, leftCatalog, permanentCdbId, redeem, onDone }: RedemptionFormProps) {
   const formId = useId();
   // `all` marca o resgate de tudo: o campo mostra o que dá para receber no dia e o envio vai sem valor
   const [all, setAll] = useState(false);
@@ -223,7 +228,7 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
       {tradeLock && <TradeLockNotice lock={tradeLock} />}
       <div inert={locked} className={cn("grid gap-4", locked && "opacity-55")}>
         {!locked && <AccountOriginNotice />}
-        {leftCatalogOn && <LeftCatalog date={leftCatalogOn} offer={offer} />}
+        {leftCatalog && <LeftCatalog offer={offer} today={today} />}
 
         <form
           id={formId}
@@ -323,7 +328,7 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
           </div>
         )}
 
-        {leftCatalogOn && permanentCdbId && <PermanentCdbLink id={permanentCdbId} />}
+        {leftCatalog && permanentCdbId && <PermanentCdbLink id={permanentCdbId} />}
 
         <DisabledHint reason={canSubmit || locked || redeem.isPending ? null : blockedReason} className="flex *:flex-1">
           <Button type="submit" form={formId} size="lg" variant={fund ? "fund" : "dark"} disabled={!canSubmit}>
@@ -426,13 +431,21 @@ function WithoutLiquidity({ offer }: { offer: FixedIncomeOffer }) {
   );
 }
 
-function LeftCatalog({ date, offer }: { date: string; offer: FixedIncomeOffer }) {
+function LeftCatalog({ offer, today }: { offer: FixedIncomeOffer; today: string }) {
+  // A oferta com prazo de venda sai no dia seguinte a ele
+  const leftOn =
+    offer.offered_until !== null && today > offer.offered_until
+      ? addDays(parseLocalDate(offer.offered_until), 1)
+      : null;
   return (
     <div className="grid gap-1 text-[13px]">
-      <b className="font-semibold">A oferta saiu do catálogo em {displayDate(parseLocalDate(date))}</b>
+      <b className="font-semibold">
+        {leftOn ? `A oferta saiu do catálogo em ${displayDate(leftOn)}` : "Este título saiu do catálogo"}
+      </b>
       <span className="text-muted-foreground">
-        Ninguém aplica mais nela. O que você já tem continua rendendo{" "}
-        {displayRateLabel(offer.rate_index, offer.interest_rate)} e sai em qualquer dia.
+        Ninguém aplica mais nele. O que você já tem continua rendendo{" "}
+        {displayRateLabel(offer.rate_index, offer.interest_rate)}
+        {offer.daily_liquidity ? " e sai em qualquer dia." : " até o vencimento."}
       </span>
     </div>
   );

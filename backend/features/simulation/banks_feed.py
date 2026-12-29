@@ -1,6 +1,6 @@
 """
-Os avisos dos bancos: a lista da sala chega a todos, o painel ao dono, as ações a quem as tem
-abertas e o que resta de cada título vai junto do catálogo de renda fixa.
+Os avisos dos bancos: a lista da sala chega a todos, o painel ao dono e as ações a quem as tem
+abertas. O que resta de cada título vai na lista de renda fixa.
 
 O pregão e a venda de um título mudam vários desses dados: cada mudança só marca, e a
 publicação sai uma vez, ao fechar a operação mais externa, com o estado final.
@@ -10,8 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from backend.core.runtime.realtime import notify, subscribed_clients
-from backend.features.realtime.schemas import FixedAssetsUpdateEventDTO
+from backend.core.runtime.realtime import subscribed_clients
 from backend.features.simulation.feed_support import guarded, publish_each
 
 if TYPE_CHECKING:
@@ -71,16 +70,5 @@ class BanksFeed:
                     ),
                     "as ações do banco",
                 )
-        # O banco que quebrou também avisa: os títulos dele saem do catálogo
-        existed = banks.market.ventures or banks.market.closed
-        if existed and subscribed_clients("fixed_assets_update"):
-            guarded(self._publish_offers, "os títulos de banco")
-
-    def _publish_offers(self) -> None:
-        notify(
-            "fixed_assets_update",
-            FixedAssetsUpdateEventDTO(
-                assets=self._simulation.get_fixed_assets(),
-                bank_offers=self._simulation.get_bank_offers(),
-            ).to_json(),
-        )
+        # O que resta de cada título de banco, e o que saiu com o que quebrou
+        simulation._fixed_income_feed.mark()

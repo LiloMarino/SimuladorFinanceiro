@@ -31,6 +31,7 @@ import {
   timeToMaturity,
 } from "@/shared/lib/utils/display";
 import type { FixedIncomeOffer, FixedIncomePosition, FixedIncomeQuote } from "@/types";
+import { DebentureDetail } from "../components/debenture-detail";
 import { TradePanel, type TradeTab } from "../components/trade-panel";
 import { useFixedIncomeAsset } from "../hooks/queries/useFixedIncomeAsset";
 import { useFixedIncomeAssets } from "../hooks/queries/useFixedIncomeAssets";
@@ -87,6 +88,11 @@ export default function FixedIncomeDetailPage() {
       />
     );
 
+  const grade = offer.credit_grade;
+  // A debênture é o único título com nota de risco, e tem a página dela
+  if (grade !== null)
+    return <DebentureDetail key={id} offer={{ ...offer, credit_grade: grade }} today={simulation.current_date} />;
+
   return <FixedIncomeDetail key={id} id={id} offer={offer} today={simulation.current_date} />;
 }
 
@@ -105,9 +111,8 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
     : null;
 
   const liquid = offer.daily_liquidity;
-  // A oferta rara some do catálogo no fim do mês: quem aplicou segue resgatando, ninguém aplica mais
-  const leftCatalogOn =
-    offer.offered_until && today > offer.offered_until ? displayIsoNextDay(offer.offered_until) : null;
+  // Fora do catálogo o título segue na carteira e resgata, e ninguém aplica mais
+  const leftCatalog = !offer.in_catalog || (offer.offered_until !== null && today > offer.offered_until);
   const heldDays = position
     ? differenceInCalendarDays(parseLocalDate(today), parseLocalDate(position.first_applied_date))
     : 0;
@@ -172,7 +177,7 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
           },
   ];
 
-  const permanentCdbId = offers?.find(isPermanentCdb)?.asset_uuid;
+  const permanentCdbId = offers?.find((o) => o.in_catalog && isPermanentCdb(o))?.asset_uuid;
 
   return (
     <>
@@ -199,10 +204,11 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
               {offer.bank_id === null && ` · ${isRareOffer(offer) ? "oferta rara" : "sempre disponível"}`}
             </DailyLiquidityBadge>
           )}
+          {leftCatalog && <Badge variant="warning">Saiu do catálogo</Badge>}
           <span className="text-muted-foreground">emitido por {offer.issuer}</span>
         </div>
         {/* Banco da sala que emite o título */}
-        {bank && offer.available !== null && (
+        {bank && offer.available !== null && !leftCatalog && (
           <p className="text-[13px] text-muted-foreground">
             Banco de {bank.owner} · Basileia {bank.basel === null ? "sem crédito" : BASEL.format(bank.basel)}{" "}
             <MetricHint metric={BASEL} /> · restam {displayMoney(offer.available)} nesta emissão
@@ -246,8 +252,12 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
         )}
         {isLoading && <Skeleton className="h-64" />}
         <div className="grid gap-5">
-          {liquid ? <LiquidityInfo offer={offer} alternatives={offers ?? []} /> : quote && <Projection quote={quote} />}
-          {quote && daysToRedeem !== null && (liquid || !offer.tax_exempt) && !dollar && (
+          {leftCatalog ? null : liquid ? (
+            <LiquidityInfo offer={offer} alternatives={offers ?? []} />
+          ) : (
+            quote && <Projection quote={quote} />
+          )}
+          {!leftCatalog && quote && daysToRedeem !== null && (liquid || !offer.tax_exempt) && !dollar && (
             <TaxSteps
               quote={quote}
               days={liquid ? heldDays : daysToRedeem}
@@ -255,6 +265,7 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
               firstApplied={position?.first_applied_date ?? null}
             />
           )}
+          {leftCatalog && position && <PositionCard assetId={id} offer={offer} position={position} today={today} />}
         </div>
         {quote && !error && (
           <div className="grid gap-4">
@@ -268,20 +279,15 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
               onAmountChange={setAmountText}
               tab={tab}
               onTabChange={setTab}
-              leftCatalogOn={leftCatalogOn}
+              leftCatalog={leftCatalog}
               permanentCdbId={permanentCdbId}
             />
-            {position && <PositionCard assetId={id} offer={offer} position={position} today={today} />}
+            {!leftCatalog && position && <PositionCard assetId={id} offer={offer} position={position} today={today} />}
           </div>
         )}
       </div>
     </>
   );
-}
-
-/** O dia seguinte à última data da oferta, em ISO: quando ela deixa o catálogo. */
-function displayIsoNextDay(iso: string) {
-  return addDays(parseLocalDate(iso), 1).toLocaleDateString("sv-SE");
 }
 
 /** Sua posição neste título: o que foi aplicado, o que rende e o que sai se resgatar tudo hoje. */
@@ -381,7 +387,7 @@ function PositionFigure({
 function LiquidityInfo({ offer, alternatives }: { offer: FixedIncomeOffer; alternatives: FixedIncomeOffer[] }) {
   // O melhor CDB que prende o dinheiro até o vencimento, para mostrar o que a liquidez custa
   const locked = alternatives
-    .filter((o) => !o.daily_liquidity && o.rate_index === "CDI")
+    .filter((o) => o.investment_type === "CDB" && o.in_catalog && !o.daily_liquidity && o.rate_index === "CDI")
     .reduce<FixedIncomeOffer | null>(
       (best, o) => (!best || Number(o.interest_rate) > Number(best.interest_rate) ? o : best),
       null,

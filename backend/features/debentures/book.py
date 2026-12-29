@@ -170,13 +170,19 @@ class DebentureBook:
         """A emissão do título, à venda ou encerrada."""
         return self._issuances.get(asset_uuid)
 
+    def assets(self) -> list[FixedIncomeAssetDTO]:
+        """Os títulos de todas as emissões, à venda ou encerradas."""
+        return [issuance.asset for issuance in self._issuances.values()]
+
     def offers(self) -> list[DebentureIssuanceDTO]:
         """As emissões à venda, da mais antiga à mais nova."""
         return [
-            issuance
-            for issuance in self._issuances.values()
-            if issuance.closed_on is None and self.available(issuance) >= MIN_AMOUNT
+            issuance for issuance in self._issuances.values() if self.on_offer(issuance)
         ]
+
+    def on_offer(self, issuance: DebentureIssuanceDTO) -> bool:
+        """A emissão segue à venda e ainda cabe um aporte mínimo nela."""
+        return issuance.closed_on is None and self.available(issuance) >= MIN_AMOUNT
 
     def available(self, issuance: DebentureIssuanceDTO) -> Decimal:
         return issuance.volume - issuance.sold

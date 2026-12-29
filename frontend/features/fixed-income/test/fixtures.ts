@@ -1,4 +1,4 @@
-import type { DebentureClaim, DebentureHolding, DebentureMarket, DebentureOffer } from "@/types";
+import type { DebentureClaim, DebentureHolding, DebentureMarket, DebentureOffer, FixedIncomeListing } from "@/types";
 
 // Dados montados a partir dos tipos gerados, enquanto o servidor das debêntures não responde
 
@@ -20,7 +20,7 @@ export const VALE_OFFER: DebentureOffer = {
   offered_until: "2024-03-29",
 };
 
-export const ENERGY_OFFER: DebentureOffer = {
+const ENERGY_OFFER: DebentureOffer = {
   ...VALE_OFFER,
   asset_uuid: "0b7f8f8e-1111-4c1e-9d0a-000000000002",
   name: "Debênture Taesa 2029",
@@ -82,4 +82,67 @@ export const MARKET: DebentureMarket = {
   offers: [VALE_OFFER, ENERGY_OFFER],
   holdings: [DOWNGRADED_HOLDING],
   claims: [CLAIM_WITH_OFFER],
+};
+
+export const CDB_LISTING: FixedIncomeListing = {
+  asset_uuid: "0b7f8f8e-2222-4c1e-9d0a-000000000001",
+  name: "CDB Banco Cometa 2027",
+  issuer: "Banco Cometa",
+  investment_type: "CDB",
+  rate_index: "CDI",
+  interest_rate: "1.18",
+  maturity_date: "2027-03-15",
+  daily_liquidity: false,
+  player_cap: null,
+  offered_until: null,
+  risk_premium: null,
+  index_rate: "0.10",
+  effective_annual_rate: "0.118",
+  tax_exempt: false,
+  income_tax_rate_at_start: "0.225",
+  income_tax_rate_at_maturity: "0.15",
+  fx_rate: null,
+  fx_iof_rate: null,
+  profession_offer: false,
+  bank_id: null,
+  available: null,
+  in_catalog: true,
+  fgc_covered: true,
+  credit_grade: null,
+  ticker: null,
+  min_amount: null,
+  defaulted_on: null,
+  held_value: null,
+};
+
+export const ENERGY_LISTING: FixedIncomeListing = {
+  ...CDB_LISTING,
+  asset_uuid: ENERGY_OFFER.asset_uuid,
+  name: ENERGY_OFFER.name,
+  issuer: ENERGY_OFFER.issuer.name,
+  investment_type: "Debênture incentivada",
+  rate_index: "IPCA",
+  interest_rate: ENERGY_OFFER.spread,
+  maturity_date: ENERGY_OFFER.maturity_date,
+  offered_until: ENERGY_OFFER.offered_until,
+  effective_annual_rate: ENERGY_OFFER.effective_annual_rate,
+  tax_exempt: true,
+  income_tax_rate_at_start: "0",
+  income_tax_rate_at_maturity: "0",
+  available: ENERGY_OFFER.available,
+  fgc_covered: false,
+  credit_grade: ENERGY_OFFER.grade,
+  ticker: ENERGY_OFFER.issuer.ticker,
+  min_amount: ENERGY_OFFER.min_amount,
+};
+
+/** Um CDB de um mês anterior que o jogador ainda tem */
+export const OLD_HELD_LISTING: FixedIncomeListing = {
+  ...CDB_LISTING,
+  asset_uuid: "0b7f8f8e-2222-4c1e-9d0a-000000000002",
+  name: "CDB Banco Antigo 2026",
+  issuer: "Banco Antigo",
+  effective_annual_rate: "0.105",
+  in_catalog: false,
+  held_value: "5231.40",
 };

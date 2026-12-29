@@ -66,7 +66,10 @@ from backend.core.dto.derivative import (
 )
 from backend.core.dto.dividends import AssetCorporateEventsDTO
 from backend.core.dto.economy import EconomyPanelDTO
-from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO, FixedIncomeOfferDTO
+from backend.core.dto.fixed_income_asset import (
+    FixedIncomeListingDTO,
+    FixedIncomeOfferDTO,
+)
 from backend.core.dto.fixed_income_projection import (
     FixedIncomeQuoteDTO,
     FixedIncomeRedemptionQuoteDTO,
@@ -482,10 +485,12 @@ class StateCompanyUpdateEventDTO(BaseDTO):
     reread_months: bool
 
 
-class FixedAssetsUpdateEventDTO(BaseDTO):
-    assets: list[FixedIncomeAssetDTO]
-    # Os títulos de banco à venda, com o que resta de cada um; nulo quando só o catálogo mudou
-    bank_offers: list[FixedIncomeOfferDTO] | None = None
+class FixedIncomeListUpdateEventDTO(BaseDTO):
+    """A lista de renda fixa de uma conta do jogador, inteira."""
+
+    offers: list[FixedIncomeListingDTO]
+    # A gestora dona da lista; nulo é a conta pessoal
+    account: int | None
 
 
 class ImportAssetsUpdateEventDTO(BaseDTO):
@@ -989,7 +994,7 @@ class RealtimeEventCatalog(BaseDTO):
     speed_update: SpeedUpdateEventDTO
     cash_update: CashUpdateEventDTO
     stocks_update: StocksUpdateEventDTO
-    fixed_assets_update: FixedAssetsUpdateEventDTO
+    fixed_income_list_update: FixedIncomeListUpdateEventDTO
     import_assets_update: ImportAssetsUpdateEventDTO
     fixed_income_offer_update: FixedIncomeOfferDTO
     fixed_income_projection: FixedIncomeProjectionEventDTO

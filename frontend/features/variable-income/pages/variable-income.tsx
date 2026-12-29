@@ -4,11 +4,11 @@ import { Card } from "@/shared/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { ErrorState } from "@/shared/components/error-state";
+import { ListBar } from "@/shared/components/list-bar";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useVariableIncomeStocks } from "@/shared/hooks/queries/useVariableIncomeStocks";
 import { MarketTable } from "../components/market-table";
 import { StockFilterColumn, StockFilterColumnSkeleton } from "../components/stock-filter-column";
-import { StockListBar } from "../components/stock-list-bar";
 import { useHousePicks } from "../hooks/queries/useHousePicks";
 import { NO_FILTERS, activeFilterCount, applyStockFilters, type StockFilters } from "../lib/stock-filters";
 import type { HousePick } from "@/types";
@@ -82,11 +82,15 @@ export default function VariableIncomePage() {
         )}
         {/* Busca e lista */}
         <div className="grid min-w-0 flex-1 content-start gap-4 pt-5">
-          <StockListBar
+          <ListBar
             search={filters.search}
             onSearchChange={(search) => setFilters({ ...filters, search })}
-            visibleCount={visible.length}
-            totalCount={all.length}
+            placeholder="Buscar ticker ou nome"
+            summary={
+              <>
+                <strong className="font-semibold text-foreground">{visible.length}</strong> de {all.length} ativos
+              </>
+            }
             activeFilterCount={activeFilterCount(filters)}
             onClearFilters={clearFilters}
           />

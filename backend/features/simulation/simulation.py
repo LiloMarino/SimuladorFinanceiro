@@ -109,7 +109,11 @@ from backend.core.dto.dividends import AssetCorporateEventsDTO, PortfolioDividen
 from backend.core.dto.economic_indicators import EconomicIndicatorsDTO
 from backend.core.dto.economy import EconomyPanelDTO
 from backend.core.dto.events.cashflow import ProfessionDetailDTO
-from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO, FixedIncomeOfferDTO
+from backend.core.dto.fixed_income_asset import (
+    FixedIncomeAssetDTO,
+    FixedIncomeListingDTO,
+    FixedIncomeOfferDTO,
+)
 from backend.core.dto.fixed_income_projection import (
     FixedIncomeQuoteDTO,
     FixedIncomeRedemptionDTO,
@@ -652,6 +656,7 @@ from backend.features.simulation.companies_feed import CompaniesFeed
 from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.debenture_feed import DebentureFeed
 from backend.features.simulation.derivative_feed import DerivativeFeed
+from backend.features.simulation.fixed_income_feed import FixedIncomeFeed
 from backend.features.simulation.funds_feed import FundsFeed
 from backend.features.simulation.government_feed import GovernmentFeed
 from backend.features.simulation.life_events import (
@@ -866,6 +871,7 @@ class Simulation:
         self._funds_feed = FundsFeed(self)
         self._banks_feed = BanksFeed(self)
         self._debenture_feed = DebentureFeed(self)
+        self._fixed_income_feed = FixedIncomeFeed(self)
         self._companies_feed = CompaniesFeed(self)
         self._government_feed = GovernmentFeed(self)
         self._preview_feed = PreviewFeed(self)
@@ -1370,6 +1376,7 @@ class Simulation:
         with unit_of_work():
             self._engine.fixed_broker.buy(client_id, asset, value)
             EventManager.flush()
+        self._fixed_income_feed.mark()
 
     @synchronized
     def redeem_fixed_income(
@@ -1384,6 +1391,7 @@ class Simulation:
         with unit_of_work():
             paid = self._engine.fixed_broker.redeem(client_id, asset, net_amount)
             EventManager.flush()
+        self._fixed_income_feed.mark()
         return FixedIncomeRedemptionDTO(message=None if paid else BANK_BROKE_ON_REDEEM)
 
     @synchronized
@@ -4029,6 +4037,8 @@ class Simulation:
             self._funds_feed.flush()
             self._banks_feed.flush()
             self._debenture_feed.flush()
+            # Depois dos bancos e das debêntures, que marcam a lista
+            self._fixed_income_feed.flush()
             self._companies_feed.flush()
             self._cash_feed.flush()
             self._preview_feed.flush()
@@ -4337,6 +4347,7 @@ class Simulation:
             raise NotFoundError(f"O título {code} não está em oferta.")
         self._engine.fixed_broker.grant(player.client_id, asset, value)
         EventManager.flush()
+        self._fixed_income_feed.mark()
         return asset
 
     @synchronized
@@ -4835,23 +4846,50 @@ class Simulation:
             self._notify_funds_update()
 
     @synchronized
-    def get_fixed_offers(self, client_id: UUID) -> list[FixedIncomeOfferDTO]:
-        """As ofertas do catálogo público, os títulos dos bancos da sala e, para o Bancário, os
-        CDBs da casa dele."""
+    def get_fixed_offers(self, client_id: UUID) -> list[FixedIncomeListingDTO]:
+        """A renda fixa da conta numa lista só: o catálogo público, o CDB da casa do Bancário,
+        os títulos dos bancos da sala, as debêntures à venda e o que a conta tem fora disso.
+        O Tesouro tem a tela dele."""
         market = self._engine.fixed_income_market
+        today = self._current_date
+        quotes = self._engine.fixed_quotes()
+        positions = self.get_fixed_positions(client_id)
+        assets = {
+            asset.asset_uuid: asset
+            for asset in (
+                *self.get_fixed_assets(),
+                *market.get_house_assets(client_id),
+                *self.get_bank_assets(),
+                *(
+                    issuance.asset
+                    for issuance in (
+                        [] if self._debentures is None else self._debentures.offers()
+                    )
+                ),
+                *(position.asset for position in positions.values()),
+            )
+            if asset.investment_type is not FixedIncomeType.TESOURO_DIRETO
+        }
         return [
-            self.offer_of(a)
-            for a in [*self.get_fixed_assets(), *market.get_house_assets(client_id)]
-            if a.investment_type is not FixedIncomeType.TESOURO_DIRETO
-        ] + self.get_bank_offers()
+            FixedIncomeListingDTO(
+                **self.offer_of(asset).model_dump(),
+                held_value=None
+                if (position := positions.get(uuid)) is None
+                else position.market_value(today, quotes).quantize(
+                    CENT, ROUND_HALF_EVEN
+                ),
+            )
+            for uuid, asset in assets.items()
+        ]
 
     @synchronized
     def get_bank_assets(self) -> list[FixedIncomeAssetDTO]:
         return [] if self._banks is None else self._banks.offered_assets()
 
     @synchronized
-    def get_bank_offers(self) -> list[FixedIncomeOfferDTO]:
-        return [self.offer_of(asset) for asset in self.get_bank_assets()]
+    def get_debenture_assets(self) -> list[FixedIncomeAssetDTO]:
+        """Os títulos de todas as emissões, à venda ou encerradas."""
+        return [] if self._debentures is None else self._debentures.assets()
 
     @synchronized
     def get_fixed_offer(
@@ -4873,17 +4911,37 @@ class Simulation:
             ),
             self.settings,
         )
+        market = self._engine.fixed_income_market
+        uuid = str(asset.asset_uuid)
         bank = self._banks.offer_terms(asset) if self._banks else None
         # O selo da profissão marca o CDB da casa, que o jogador só recebe pela profissão dele
-        return dto.model_copy(
-            update={
-                "profession_offer": self._engine.fixed_income_market.is_house_asset(
-                    str(asset.asset_uuid)
-                ),
-                "bank_id": bank[0] if bank else None,
-                "available": bank[1] if bank else None,
+        update: dict[str, object] = {
+            "profession_offer": market.is_house_asset(uuid),
+            "bank_id": bank[0] if bank else None,
+            "available": bank[1] if bank else None,
+            "fgc_covered": asset.investment_type
+            in (FixedIncomeType.CDB, FixedIncomeType.LCI, FixedIncomeType.LCA),
+        }
+        book = self._debentures
+        issuance = None if book is None else book.find(asset.asset_uuid)
+        if book is not None and issuance is not None:
+            update |= {
+                "in_catalog": book.on_offer(issuance),
+                "available": book.available(issuance).quantize(CENT, ROUND_HALF_EVEN),
+                "credit_grade": book.current_grade(issuance),
+                "ticker": book.issuer_of_title(issuance).ticker,
+                "min_amount": DEBENTURE_MIN_AMOUNT,
+                "defaulted_on": issuance.defaulted_on,
             }
-        )
+        elif self._banks is not None and bank is not None:
+            update["in_catalog"] = self._banks.on_offer(asset)
+        else:
+            left = (
+                asset.offered_until is not None
+                and self._current_date > asset.offered_until
+            )
+            update["in_catalog"] = market.in_catalog(uuid) and not left
+        return dto.model_copy(update=update)
 
     @synchronized
     def get_house_offers(self) -> list[tuple[UUID, FixedIncomeOfferDTO]]:
@@ -5490,6 +5548,7 @@ class Simulation:
                 self._banks_feed.mark()
             if self._debentures is not None:
                 self._debenture_feed.mark()
+            self._fixed_income_feed.mark()
             if self._companies is not None:
                 self._companies_feed.mark()
             self._preview_feed.day_passed()

@@ -414,9 +414,13 @@ def test_the_offer_leaves_the_catalog_after_the_month_but_the_position_stays(
 
     turn_of_month(sim)
 
-    assert asset.asset_uuid not in {
-        o.asset_uuid for o in sim.get_fixed_offers(ana.client_id)
-    }
+    [held] = [
+        o
+        for o in sim.get_fixed_offers(ana.client_id)
+        if o.asset_uuid == asset.asset_uuid
+    ]
+    assert not held.in_catalog
+    assert held.held_value is not None and held.held_value >= Decimal(1000)
     refusal(lambda: sim.buy_fixed_income(ana.client_id, asset, Decimal(100)))
     position = sim.get_fixed_positions(ana.client_id)[asset.asset_uuid]
     assert position.total_applied == Decimal(1000)

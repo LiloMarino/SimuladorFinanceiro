@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import Field
 
 from backend.core.dto.base import BaseDTO
-from backend.core.enum import FixedIncomeType, RateIndexType
+from backend.core.enum import CreditGrade, FixedIncomeType, RateIndexType
 
 
 class FixedIncomeAssetDTO(BaseDTO):
@@ -44,4 +44,22 @@ class FixedIncomeOfferDTO(FixedIncomeAssetDTO):
     profession_offer: bool = False
     # Só o título de banco da sala: quem o emitiu e quanto ainda cabe aplicar nele
     bank_id: int | None = None
+    # O que ainda cabe aplicar: o título de banco da sala e a debênture, que têm volume
     available: Decimal | None = None
+    # A vitrine de hoje aceita aporte no título; fora dela quem aplicou só guarda ou resgata
+    in_catalog: bool = True
+    # CDB, LCI e LCA têm a garantia do FGC
+    fgc_covered: bool = False
+    # Só a debênture: a nota de risco de hoje, a ação do emissor da bolsa, o aporte mínimo e o
+    # dia do calote
+    credit_grade: CreditGrade | None = None
+    ticker: str | None = None
+    min_amount: Decimal | None = None
+    defaulted_on: date | None = None
+
+
+class FixedIncomeListingDTO(FixedIncomeOfferDTO):
+    """A linha da lista de renda fixa de uma conta: o título e o que ela tem nele."""
+
+    # O valor de hoje do que a conta tem no título; nulo no que ela não tem
+    held_value: Decimal | None = None

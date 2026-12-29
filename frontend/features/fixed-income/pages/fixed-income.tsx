@@ -1,247 +1,57 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Landmark } from "lucide-react";
-import { Card, CardFooter, CardHeader } from "@/shared/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
-import { Label } from "@/shared/components/ui/label";
+import { Landmark, ShieldOff } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
+import { Button } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Switch } from "@/shared/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmptyRow,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { Table, TableBody, TableEmptyRow, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
+import { ToggleGroup, ToggleGroupItem, ToggleGroupItemCount } from "@/shared/components/ui/toggle-group";
 import { ErrorState } from "@/shared/components/error-state";
-import { OptionSelect, type SelectOption } from "@/shared/components/option-select";
-import { useSimulation } from "@/shared/hooks/useSimulation";
-import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
-import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
-import { useEconomicIndicators } from "@/shared/hooks/queries/useEconomicIndicators";
-import { displayPercent } from "@/shared/lib/utils/display";
-import type { FixedIncomeOffer } from "@/types";
-import { useFixedIncomeAssets } from "../hooks/queries/useFixedIncomeAssets";
-import { BankClaimsCard } from "../components/bank-claims-card";
-import { OfferRow, PinnedOfferRow } from "../components/offer-row";
-import { isDollarAccount, isPermanentCdb } from "../lib/daily-liquidity";
+import { FilterCheckbox, FilterColumn, FilterGroup, FilterSwitch } from "@/shared/components/filter-column";
+import { InfoHint } from "@/shared/components/info-hint";
+import { ListBar } from "@/shared/components/list-bar";
+import { MetricHint } from "@/shared/components/metric-hint";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
+import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
+import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
+import { useSimulation } from "@/shared/hooks/useSimulation";
 import { useTableSort } from "@/shared/hooks/useTableSort";
-import { sortNumber } from "@/shared/lib/table-sort";
-import { DebentureClaimCard } from "@/features/debentures/components/debenture-claim-card";
-import { DebenturesPanel } from "@/features/debentures/components/debentures-panel";
-import { useDebentureMarket } from "@/features/debentures/hooks/queries/useDebentureMarket";
-
-// O parâmetro da URL que abre a área das debêntures
-const TAB_PARAM = "tab";
-const DEBENTURES_TAB = "debentures";
-
-// Com a taxa equivalente escondida a tabela perde a coluna "Equivale hoje"
-const COLUMNS = 7;
-const COLUMNS_WITHOUT_RATE = 6;
-
-type IndexFilter = "ALL" | FixedIncomeOffer["rate_index"];
-type TypeFilter = "ALL" | "CDB" | "LCI_LCA";
-
-const INDEX_FILTERS: { value: IndexFilter; label: string }[] = [
-  { value: "ALL", label: "Todos" },
-  { value: "CDI", label: "CDI" },
-  { value: "IPCA", label: "IPCA" },
-  { value: "SELIC", label: "Selic" },
-  { value: "Prefixado", label: "Prefixado" },
-];
-const TYPE_FILTERS: SelectOption<TypeFilter>[] = [
-  { value: "ALL", label: "Todos os tipos" },
-  { value: "CDB", label: "CDB" },
-  { value: "LCI_LCA", label: "LCI/LCA" },
-];
-
-const matchesType = (o: FixedIncomeOffer, filter: TypeFilter) =>
-  filter === "ALL" ||
-  (filter === "LCI_LCA" ? o.investment_type === "LCI" || o.investment_type === "LCA" : o.investment_type === filter);
+import { EQUIVALENT_TODAY } from "@/shared/lib/treasury-metrics";
+import type { FixedIncomeListing } from "@/types";
+import { BankClaimsCard } from "../components/bank-claims-card";
+import { DebentureClaimCard } from "../components/debenture-claim-card";
+import { OfferRow } from "../components/offer-row";
+import { useDebentureMarket } from "../hooks/queries/useDebentureMarket";
+import { useFixedIncomeAssets } from "../hooks/queries/useFixedIncomeAssets";
+import {
+  activeFilterCount,
+  filterOffers,
+  INDEX_FILTERS,
+  isDebenture,
+  listingBase,
+  matchesType,
+  NO_FILTERS,
+  OFFER_SORT_COLUMNS,
+  PERK_FILTERS,
+  TYPE_FILTERS,
+  type OfferFilters,
+  type TypeFilter,
+} from "../lib/offer-filters";
 
 export default function FixedIncomePage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get(TAB_PARAM) === DEBENTURES_TAB ? DEBENTURES_TAB : "banks";
-  const debentures = useDebentureMarket();
+  const [searchParams] = useSearchParams();
   const { data: offers, isLoading, error, refetch } = useFixedIncomeAssets();
+  const { data: debentures } = useDebentureMarket();
   const { data: portfolio } = usePortfolio({ activeAccount: true });
   const { data: simulation } = useSimulationState();
-  const { data: indicators } = useEconomicIndicators();
   const { simulation: match } = useSimulation();
   const showRate = match?.simulation?.show_equivalent_rate ?? true;
-  const [indexFilter, setIndexFilter] = useState<IndexFilter>("ALL");
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
-  const [onlyExempt, setOnlyExempt] = useState(false);
-  const [onlyHeld, setOnlyHeld] = useState(false);
   // O detalhe de um título sem liquidez aponta para cá com o filtro já ligado
-  const [onlyDaily, setOnlyDaily] = useState(searchParams.get("liquidity") === "daily");
-
-  const held = new Map((portfolio?.fixed_income ?? []).map((p) => [p.asset.asset_uuid, p]));
-  // O CDB de 100% do CDI e a conta em dólar abrem a tabela, fixos em qualquer ordenação
-  const pinned = (offers ?? []).filter((o) => isPermanentCdb(o) || isDollarAccount(o));
-  const listed = (offers ?? []).filter((o) => !pinned.includes(o));
-  const heldCount = (offers ?? []).filter((o) => held.has(o.asset_uuid)).length;
-  const passesFilters = (o: FixedIncomeOffer) =>
-    (!onlyHeld || held.has(o.asset_uuid)) &&
-    (indexFilter === "ALL" || o.rate_index === indexFilter) &&
-    matchesType(o, typeFilter) &&
-    (!onlyExempt || o.tax_exempt) &&
-    (!onlyDaily || o.daily_liquidity);
-  const visiblePinned = pinned.filter(passesFilters);
-  const filtered = listed.filter(passesFilters);
-  const sorting = useTableSort(
-    filtered,
-    {
-      name: (o) => o.name,
-      rate: (o) => Number(o.interest_rate),
-      equivalent: (o) => sortNumber(o.effective_annual_rate),
-      maturity: (o) => o.maturity_date,
-      liquidity: (o) => (o.daily_liquidity ? 0 : 1),
-      tax: (o) => (o.tax_exempt ? 0 : Number(o.income_tax_rate_at_maturity)),
-    },
-    showRate ? { column: "equivalent", direction: "desc" } : { column: "maturity", direction: "asc" },
+  const [filters, setFilters] = useState<OfferFilters>(() =>
+    searchParams.get("liquidity") === "daily" ? { ...NO_FILTERS, perks: ["daily"] } : NO_FILTERS,
   );
-  const visible = sorting.rows;
-  const topRate = Math.max(...[...visiblePinned, ...visible].map((o) => Number(o.effective_annual_rate)), 0.0001);
-  const today = simulation?.current_date;
-
-  // Erro ou sem resultado: a tabela fica com o cabeçalho e a mensagem ocupa uma linha
-  const message = error ? (
-    <ErrorState
-      title="Não deu pra carregar os títulos"
-      description="A partida continua; tente de novo."
-      error={error}
-      onRetry={() => void refetch()}
-    />
-  ) : visible.length === 0 ? (
-    <Empty>
-      <EmptyHeader>
-        {onlyDaily && visiblePinned.length > 0 ? (
-          <>
-            <EmptyTitle>Nenhuma oferta acima de 100% do CDI com liquidez diária este mês</EmptyTitle>
-            <EmptyDescription>As ofertas de “Sempre disponíveis”, no topo, seguem abertas.</EmptyDescription>
-          </>
-        ) : onlyHeld && heldCount === 0 ? (
-          <>
-            <EmptyTitle>Nenhum título da lista na carteira</EmptyTitle>
-            <EmptyDescription>Os títulos que você comprar aparecem aqui.</EmptyDescription>
-          </>
-        ) : onlyHeld && visiblePinned.length > 0 ? (
-          <EmptyTitle>Nenhuma oferta do mês na carteira</EmptyTitle>
-        ) : onlyDaily ? (
-          <>
-            <EmptyTitle>Nenhum título com liquidez diária nesta partida</EmptyTitle>
-            <EmptyDescription>O caixa é o único lugar de onde o dinheiro sai no mesmo dia.</EmptyDescription>
-          </>
-        ) : (
-          <EmptyTitle>
-            {offers?.length ? "Nenhum título com esse filtro" : "Nenhum título disponível nesta partida"}
-          </EmptyTitle>
-        )}
-      </EmptyHeader>
-    </Empty>
-  ) : null;
-
-  const header = (
-    <TableHeader>
-      <TableRow>
-        <SortableTableHead {...sorting.header("name")} label="Título" />
-        <SortableTableHead {...sorting.header("rate")} label="Rentabilidade" />
-        {showRate && <SortableTableHead {...sorting.header("equivalent")} label="Equivale hoje" />}
-        <SortableTableHead {...sorting.header("maturity")} label="Vencimento" />
-        <SortableTableHead {...sorting.header("liquidity")} label="Resgate" />
-        <SortableTableHead {...sorting.header("tax")} label="IR" />
-        <TableHead>
-          <span className="sr-only">Investir</span>
-        </TableHead>
-      </TableRow>
-    </TableHeader>
-  );
-
-  const renderBody = () => {
-    if (isLoading) {
-      // O esqueleto mantém as colunas da tabela, com ou sem a taxa equivalente
-      const columns = showRate ? COLUMNS : COLUMNS_WITHOUT_RATE;
-      return (
-        <Table density="compact">
-          {header}
-          <TableBody>
-            {Array.from({ length: 5 }, (_, row) => (
-              <TableRow key={row}>
-                {Array.from({ length: columns }, (_, column) => (
-                  <TableCell key={column}>
-                    {column === 0 ? (
-                      <div className="grid gap-1.5">
-                        <Skeleton className="h-3.5 w-3/5" />
-                        <Skeleton className="h-2.5 w-1/3" />
-                      </div>
-                    ) : (
-                      <Skeleton className="h-5 w-14" />
-                    )}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      );
-    }
-    const columns = showRate ? COLUMNS : COLUMNS_WITHOUT_RATE;
-    // Os cabeçalhos de grupo só existem quando há linhas fixas para separar das ofertas
-    const grouped = visiblePinned.length > 0;
-    return (
-      <Table density="compact">
-        {header}
-        <TableBody>
-          {grouped && (
-            <TableRow variant="group">
-              <TableCell variant="group" wrap colSpan={columns}>
-                <span className="tracking-wider uppercase">Sempre disponíveis</span>
-                <span className="ml-2 font-normal text-muted-foreground">
-                  abertas a partida inteira, ficam no topo em qualquer ordenação
-                </span>
-              </TableCell>
-            </TableRow>
-          )}
-          {visiblePinned.map((o) => (
-            <PinnedOfferRow
-              key={o.asset_uuid}
-              offer={o}
-              position={held.get(o.asset_uuid)}
-              showApplied={onlyHeld}
-              showRate={showRate}
-              topRate={topRate}
-            />
-          ))}
-          {grouped && (
-            <TableRow variant="group">
-              <TableCell variant="group" wrap colSpan={columns}>
-                <span className="tracking-wider uppercase">Ofertas do mês</span>
-                <span className="ml-2 font-normal text-muted-foreground">mudam com o catálogo de cada mês</span>
-              </TableCell>
-            </TableRow>
-          )}
-          {message && <TableEmptyRow colSpan={columns}>{message}</TableEmptyRow>}
-          {visible.map((o) => (
-            <OfferRow
-              key={o.asset_uuid}
-              offer={o}
-              position={held.get(o.asset_uuid)}
-              showApplied={onlyHeld}
-              showRate={showRate}
-              topRate={topRate}
-              today={today}
-            />
-          ))}
-        </TableBody>
-      </Table>
-    );
-  };
 
   return (
     <div className="grid gap-5">
@@ -259,107 +69,257 @@ export default function FixedIncomePage() {
       {/* Títulos de banco quebrado à espera do pagamento */}
       {portfolio?.bank_claims && <BankClaimsCard claims={portfolio.bank_claims} />}
 
-      {/* Calotes de debênture: a escolha tem prazo, então fica no topo em qualquer aba */}
-      {debentures.data?.claims.map((claim) => (
+      {/* Calotes de debênture: a escolha tem prazo, então fica no topo */}
+      {debentures?.claims.map((claim) => (
         <DebentureClaimCard key={claim.claim_id} claim={claim} />
       ))}
 
-      <Tabs
-        value={tab}
-        onValueChange={(value) =>
-          setSearchParams(value === DEBENTURES_TAB ? { [TAB_PARAM]: DEBENTURES_TAB } : {}, { replace: true })
-        }
-      >
-        <TabsList variant="line">
-          <TabsTrigger value="banks">Bancos</TabsTrigger>
-          <TabsTrigger value={DEBENTURES_TAB}>
-            Debêntures
-            {debentures.data && debentures.data.offers.length > 0 && (
-              <span className="text-xs font-normal text-muted-foreground">· {debentures.data.offers.length}</span>
-            )}
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value={DEBENTURES_TAB} className="mt-3">
-          <DebenturesPanel
-            market={debentures.data}
-            isLoading={debentures.isLoading}
-            error={debentures.error}
-            onRetry={() => void debentures.refetch()}
-            cash={portfolio?.cash}
-            today={today}
+      <Card size="flush" className="overflow-hidden">
+        {error ? (
+          <ErrorState
+            title="Não deu pra carregar os títulos"
+            description="A partida continua; tente de novo."
+            error={error}
+            onRetry={() => void refetch()}
           />
-        </TabsContent>
-        <TabsContent value="banks" className="mt-3">
-          <Card className="overflow-hidden">
-            {/* Filtros */}
-            <CardHeader>
-              <div className="flex flex-wrap items-center gap-3" data-guided-target="offer-filters">
-                <ToggleGroup
-                  variant="segmented"
-                  size="field"
-                  aria-label="Indexador"
-                  value={[indexFilter]}
-                  onValueChange={(values) => values[0] && setIndexFilter(values[0] as IndexFilter)}
-                >
-                  {INDEX_FILTERS.map((f) => (
-                    <ToggleGroupItem key={f.value} value={f.value}>
-                      {f.label}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <OptionSelect
-                  options={TYPE_FILTERS}
-                  value={typeFilter}
-                  onChange={setTypeFilter}
-                  highlighted={typeFilter !== "ALL"}
-                  aria-label="Tipo de título"
+        ) : isLoading || !offers ? (
+          <ListingSkeleton />
+        ) : (
+          <Listing
+            offers={offers}
+            filters={filters}
+            onChange={setFilters}
+            showRate={showRate}
+            today={simulation?.current_date}
+          />
+        )}
+      </Card>
+    </div>
+  );
+}
+
+type ListingProps = {
+  offers: FixedIncomeListing[];
+  filters: OfferFilters;
+  onChange: (filters: OfferFilters) => void;
+  showRate: boolean;
+  today: string | undefined;
+};
+
+/** A coluna de filtros ao lado da busca e da tabela. */
+export function Listing({ offers, filters, onChange, showRate, today }: ListingProps) {
+  const base = listingBase(offers, filters.onlyHeld);
+  const sorting = useTableSort(
+    filterOffers(offers, filters),
+    OFFER_SORT_COLUMNS,
+    showRate ? { column: "equivalent", direction: "desc" } : { column: "maturity", direction: "asc" },
+  );
+  const rows = sorting.rows;
+  const active = activeFilterCount(filters);
+  const showHeld = filters.onlyHeld;
+  const columns = 6 + Number(showRate) + Number(showHeld);
+  const clear = () => onChange(NO_FILTERS);
+  const noun = base.length === 1 ? "título" : "títulos";
+
+  return (
+    <div className="flex">
+      <Filters offers={offers} filters={filters} onChange={onChange} />
+
+      {/* Busca, aviso e tabela */}
+      <div className="grid min-w-0 flex-1 content-start gap-3 pt-4">
+        <ListBar
+          search={filters.search}
+          onSearchChange={(search) => onChange({ ...filters, search })}
+          placeholder="Buscar banco ou empresa"
+          summary={
+            <>
+              <strong className="font-semibold text-foreground">{rows.length}</strong>
+              {active > 0 && ` de ${base.length}`} {noun}
+            </>
+          }
+          activeFilterCount={active}
+          onClearFilters={clear}
+        />
+
+        {rows.some(isDebenture) && (
+          <div className="px-5">
+            <Alert variant="warning" size="sm">
+              <ShieldOff />
+              <AlertTitle>Debênture não tem FGC.</AlertTitle>
+              <AlertDescription>
+                Se a empresa der calote, você recebe o que o acordo com os credores pagar.
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        <Table density="compact">
+          <TableHeader>
+            <TableRow>
+              <SortableTableHead {...sorting.header("name")} label="Título" />
+              <SortableTableHead {...sorting.header("rate")} label="Rentabilidade" />
+              {showRate && (
+                <SortableTableHead
+                  {...sorting.header("equivalent")}
+                  numeric
+                  wrap
+                  label="Equivale hoje"
+                  hint={<MetricHint metric={EQUIVALENT_TODAY} />}
                 />
-                <div className="ml-auto flex items-center gap-3">
-                  <div className="flex h-10 items-center gap-2 rounded-lg border border-input px-3">
-                    <Switch id="only-held" checked={onlyHeld} onCheckedChange={setOnlyHeld} />
-                    <Label htmlFor="only-held">Na carteira · {heldCount}</Label>
-                  </div>
-                  <div className="flex h-10 items-center gap-2 rounded-lg border border-input px-3">
-                    <Switch id="only-daily" checked={onlyDaily} onCheckedChange={setOnlyDaily} />
-                    <Label htmlFor="only-daily">Só liquidez diária</Label>
-                  </div>
-                  <div className="flex h-10 items-center gap-2 rounded-lg border border-input px-3">
-                    <Switch id="only-exempt" checked={onlyExempt} onCheckedChange={setOnlyExempt} />
-                    <Label htmlFor="only-exempt">Só isentos de IR</Label>
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
+              )}
+              <SortableTableHead {...sorting.header("maturity")} label="Vencimento" />
+              <SortableTableHead
+                {...sorting.header("protection")}
+                label="Proteção"
+                hint={
+                  <InfoHint label="O que é a proteção">
+                    O FGC devolve até R$ 250 mil por banco se ele quebrar. A debênture não tem FGC: a nota diz a chance
+                    de a empresa pagar, de AAA (a mais segura) a CCC.
+                  </InfoHint>
+                }
+              />
+              <SortableTableHead {...sorting.header("tax")} label="IR" />
+              {showHeld && <SortableTableHead {...sorting.header("held")} numeric wrap label="Vale hoje" />}
+              <TableHead trailing>
+                <span className="sr-only">Abrir</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 ? (
+              <TableEmptyRow colSpan={columns}>
+                <Empty>
+                  <EmptyHeader>
+                    {showHeld && base.length === 0 ? (
+                      <>
+                        <EmptyTitle>Você ainda não tem título de renda fixa</EmptyTitle>
+                        <EmptyDescription>Os títulos que você comprar aparecem aqui.</EmptyDescription>
+                      </>
+                    ) : (
+                      <EmptyTitle>
+                        {base.length === 0 ? "Nenhum título disponível nesta partida" : "Nenhum título com esse filtro"}
+                      </EmptyTitle>
+                    )}
+                  </EmptyHeader>
+                  {active > 0 && (
+                    <EmptyContent>
+                      <Button variant="outline" size="sm" onClick={clear}>
+                        Limpar filtros
+                      </Button>
+                    </EmptyContent>
+                  )}
+                </Empty>
+              </TableEmptyRow>
+            ) : (
+              rows.map((offer) => (
+                <OfferRow key={offer.asset_uuid} offer={offer} showRate={showRate} showHeld={showHeld} today={today} />
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
 
-            {renderBody()}
+/** Coluna de filtros: as contagens olham a base inteira, sem reagir aos outros filtros. */
+function Filters({ offers, filters, onChange }: Pick<ListingProps, "offers" | "filters" | "onChange">) {
+  const id = useId();
+  const base = listingBase(offers, filters.onlyHeld);
+  const count = (matches: (offer: FixedIncomeListing) => boolean) => base.filter(matches).length;
+  // Um tipo sem nenhum título na partida fica fora da lista
+  const types = TYPE_FILTERS.filter(
+    ({ value }) => value === "ALL" || value === filters.type || offers.some((o) => matchesType(o, value)),
+  );
+  const toggle = <T extends string>(list: T[], value: T, checked: boolean) =>
+    checked ? [...list, value] : list.filter((item) => item !== value);
 
-            {/* Rodapé */}
-            <CardFooter>
-              <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-                {showRate ? (
-                  indicators && (
-                    <span>
-                      “Equivale hoje” usa CDI {displayPercent(indicators.cdi)} e IPCA 12m{" "}
-                      {displayPercent(indicators.ipca)} do dia simulado (Banco Central). Clique nos cabeçalhos para
-                      ordenar.
-                    </span>
-                  )
-                ) : (
-                  <span>
-                    Modo Especialista: a taxa equivalente fica por sua conta. Clique nos cabeçalhos para ordenar.
-                  </span>
-                )}
-                <span>
-                  <b className="font-semibold text-success">Qualquer dia</b>: resgata em qualquer pregão pelo valor do
-                  dia, com o IR do tempo que passou. Acima de 100% do CDI é rara: sai de vez em quando no catálogo do
-                  mês, com teto por jogador.
-                  {match?.simulation?.bank_enabled && " Banco da sala pode pagar mais, até a emissão dele acabar."}
-                </span>
-              </div>
-            </CardFooter>
-          </Card>
-        </TabsContent>
-      </Tabs>
+  return (
+    <FilterColumn data-guided-target="offer-filters">
+      {/* Na carteira */}
+      <FilterSwitch
+        checked={filters.onlyHeld}
+        onCheckedChange={(onlyHeld) => onChange({ ...filters, onlyHeld })}
+        count={listingBase(offers, true).length}
+      >
+        Na carteira
+      </FilterSwitch>
+
+      {/* Tipo */}
+      <FilterGroup title="Tipo" titleId={`${id}-type`}>
+        <ToggleGroup
+          variant="list"
+          size="list"
+          orientation="vertical"
+          className="w-full"
+          aria-labelledby={`${id}-type`}
+          value={[filters.type]}
+          onValueChange={(values) => values[0] && onChange({ ...filters, type: values[0] as TypeFilter })}
+        >
+          {types.map(({ value, label }) => (
+            <ToggleGroupItem key={value} value={value}>
+              {label}
+              <ToggleGroupItemCount>{count((o) => matchesType(o, value))}</ToggleGroupItemCount>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </FilterGroup>
+
+      {/* Rende por */}
+      <FilterGroup title="Rende por" titleId={`${id}-index`}>
+        <div role="group" aria-labelledby={`${id}-index`} className="grid gap-1">
+          {INDEX_FILTERS.map(({ value, label }) => (
+            <FilterCheckbox
+              key={value}
+              checked={filters.indexes.includes(value)}
+              onCheckedChange={(checked) => onChange({ ...filters, indexes: toggle(filters.indexes, value, checked) })}
+              count={count((o) => o.rate_index === value)}
+            >
+              {label}
+            </FilterCheckbox>
+          ))}
+        </div>
+      </FilterGroup>
+
+      {/* Só com */}
+      <FilterGroup title="Só com" titleId={`${id}-perk`}>
+        <div role="group" aria-labelledby={`${id}-perk`} className="grid gap-1">
+          {PERK_FILTERS.map(({ value, label, matches }) => (
+            <FilterCheckbox
+              key={value}
+              checked={filters.perks.includes(value)}
+              onCheckedChange={(checked) => onChange({ ...filters, perks: toggle(filters.perks, value, checked) })}
+              count={count(matches)}
+            >
+              {label}
+            </FilterCheckbox>
+          ))}
+        </div>
+      </FilterGroup>
+    </FilterColumn>
+  );
+}
+
+/** A coluna e as linhas no formato delas, enquanto a lista carrega. */
+function ListingSkeleton() {
+  return (
+    <div className="flex" aria-busy="true">
+      <FilterColumn>
+        <Skeleton className="h-10" />
+        {[5, 3, 3].map((rows, group) => (
+          <div key={group} className="grid gap-2">
+            <Skeleton className="h-4 w-12" />
+            {Array.from({ length: rows }, (_, row) => (
+              <Skeleton key={row} className="h-9" />
+            ))}
+          </div>
+        ))}
+      </FilterColumn>
+      <div className="grid min-w-0 flex-1 content-start gap-4 p-5">
+        {Array.from({ length: 7 }, (_, row) => (
+          <Skeleton key={row} className="h-10" />
+        ))}
+      </div>
     </div>
   );
 }

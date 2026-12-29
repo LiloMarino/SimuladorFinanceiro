@@ -11,7 +11,7 @@ export function useBuyDebenture(assetId: string) {
     mutationFn: (body: DebentureAmountRequest) =>
       apiFetch(`/api/debentures/${assetId}/buy`, { method: "POST", body, activeAccount: true }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.debentures() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.fixedIncome() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.portfolio() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.simulationState() });
     },

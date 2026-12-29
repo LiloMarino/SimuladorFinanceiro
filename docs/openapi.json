@@ -868,7 +868,7 @@
           "Renda fixa"
         ],
         "summary": "Listar ativos de renda fixa",
-        "description": "Retorna os títulos de renda fixa disponíveis com a taxa equivalente do dia, a isenção e a alíquota de IR no vencimento.",
+        "description": "Retorna CDB, LCI, LCA, conta em dólar e debênture à venda numa lista só, com a taxa equivalente do dia, a proteção, a isenção e o IR, mais o que a conta tem fora da vitrine; o que ela tem leva o valor de hoje.",
         "operationId": "get_fixed_income_api_fixed_income_get",
         "security": [
           {
@@ -903,7 +903,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/FixedIncomeOfferDTO"
+                    "$ref": "#/components/schemas/FixedIncomeListingDTO"
                   },
                   "title": "Response Get Fixed Income Api Fixed Income Get"
                 }
@@ -38853,38 +38853,6 @@
         "title": "FederationRejectionDTO",
         "description": "A rejeição de um grupo: a do proponente hoje, a do parceiro e a que o proponente sente federado."
       },
-      "FixedAssetsUpdateEventDTO": {
-        "properties": {
-          "assets": {
-            "items": {
-              "$ref": "#/components/schemas/FixedIncomeAssetDTO"
-            },
-            "type": "array",
-            "title": "Assets"
-          },
-          "bank_offers": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FixedIncomeOfferDTO"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bank Offers"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "assets",
-          "bank_offers"
-        ],
-        "title": "FixedAssetsUpdateEventDTO"
-      },
       "FixedIncomeAssetDTO": {
         "properties": {
           "asset_uuid": {
@@ -38971,6 +38939,282 @@
           "risk_premium"
         ],
         "title": "FixedIncomeAssetDTO"
+      },
+      "FixedIncomeListUpdateEventDTO": {
+        "properties": {
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/FixedIncomeListingDTO"
+            },
+            "type": "array",
+            "title": "Offers"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "offers",
+          "account"
+        ],
+        "title": "FixedIncomeListUpdateEventDTO",
+        "description": "A lista de renda fixa de uma conta do jogador, inteira."
+      },
+      "FixedIncomeListingDTO": {
+        "properties": {
+          "asset_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Uuid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer"
+          },
+          "investment_type": {
+            "$ref": "#/components/schemas/FixedIncomeType"
+          },
+          "rate_index": {
+            "$ref": "#/components/schemas/RateIndexType"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturity Date"
+          },
+          "interest_rate": {
+            "type": "string",
+            "title": "Interest Rate"
+          },
+          "daily_liquidity": {
+            "type": "boolean",
+            "title": "Daily Liquidity",
+            "default": false
+          },
+          "player_cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Cap"
+          },
+          "offered_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offered Until"
+          },
+          "risk_premium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Premium"
+          },
+          "index_rate": {
+            "type": "string",
+            "title": "Index Rate"
+          },
+          "effective_annual_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Annual Rate"
+          },
+          "tax_exempt": {
+            "type": "boolean",
+            "title": "Tax Exempt"
+          },
+          "income_tax_rate_at_start": {
+            "type": "string",
+            "title": "Income Tax Rate At Start"
+          },
+          "income_tax_rate_at_maturity": {
+            "type": "string",
+            "title": "Income Tax Rate At Maturity"
+          },
+          "fx_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fx Rate"
+          },
+          "fx_iof_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fx Iof Rate"
+          },
+          "profession_offer": {
+            "type": "boolean",
+            "title": "Profession Offer",
+            "default": false
+          },
+          "bank_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Id"
+          },
+          "available": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
+          },
+          "in_catalog": {
+            "type": "boolean",
+            "title": "In Catalog",
+            "default": true
+          },
+          "fgc_covered": {
+            "type": "boolean",
+            "title": "Fgc Covered",
+            "default": false
+          },
+          "credit_grade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreditGrade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "min_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Amount"
+          },
+          "defaulted_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defaulted On"
+          },
+          "held_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_uuid",
+          "name",
+          "issuer",
+          "investment_type",
+          "rate_index",
+          "maturity_date",
+          "interest_rate",
+          "daily_liquidity",
+          "player_cap",
+          "offered_until",
+          "risk_premium",
+          "index_rate",
+          "effective_annual_rate",
+          "tax_exempt",
+          "income_tax_rate_at_start",
+          "income_tax_rate_at_maturity",
+          "fx_rate",
+          "fx_iof_rate",
+          "profession_offer",
+          "bank_id",
+          "available",
+          "in_catalog",
+          "fgc_covered",
+          "credit_grade",
+          "ticker",
+          "min_amount",
+          "defaulted_on",
+          "held_value"
+        ],
+        "title": "FixedIncomeListingDTO",
+        "description": "A linha da lista de renda fixa de uma conta: o título e o que ela tem nele."
       },
       "FixedIncomeOfferDTO": {
         "properties": {
@@ -39116,6 +39360,60 @@
               }
             ],
             "title": "Available"
+          },
+          "in_catalog": {
+            "type": "boolean",
+            "title": "In Catalog",
+            "default": true
+          },
+          "fgc_covered": {
+            "type": "boolean",
+            "title": "Fgc Covered",
+            "default": false
+          },
+          "credit_grade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreditGrade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "min_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Amount"
+          },
+          "defaulted_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defaulted On"
           }
         },
         "additionalProperties": false,
@@ -39141,7 +39439,13 @@
           "fx_iof_rate",
           "profession_offer",
           "bank_id",
-          "available"
+          "available",
+          "in_catalog",
+          "fgc_covered",
+          "credit_grade",
+          "ticker",
+          "min_amount",
+          "defaulted_on"
         ],
         "title": "FixedIncomeOfferDTO",
         "description": "O título com o que ele rende hoje e o IR que paga no primeiro dia e no vencimento."
@@ -61647,8 +61951,8 @@
           "stocks_update": {
             "$ref": "#/components/schemas/StocksUpdateEventDTO"
           },
-          "fixed_assets_update": {
-            "$ref": "#/components/schemas/FixedAssetsUpdateEventDTO"
+          "fixed_income_list_update": {
+            "$ref": "#/components/schemas/FixedIncomeListUpdateEventDTO"
           },
           "import_assets_update": {
             "$ref": "#/components/schemas/ImportAssetsUpdateEventDTO"
@@ -62079,7 +62383,7 @@
           "speed_update",
           "cash_update",
           "stocks_update",
-          "fixed_assets_update",
+          "fixed_income_list_update",
           "import_assets_update",
           "fixed_income_offer_update",
           "fixed_income_projection",

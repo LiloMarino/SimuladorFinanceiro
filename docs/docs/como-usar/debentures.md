@@ -1,40 +1,43 @@
 ---
-description: Ler as ofertas de debêntures, comprar com a prévia até o vencimento, acompanhar a nota, vender pelo preço do dia, decidir o que fazer num calote e emitir pela sua empresa.
+description: Achar as debêntures na lista da renda fixa, abrir a página de cada uma, comprar com a prévia até o vencimento, acompanhar a nota, vender pelo preço do dia, decidir o que fazer num calote e emitir pela sua empresa.
 ---
 
 # Debêntures
 
 Uma **debênture** é um empréstimo que você faz a uma empresa. Ela paga mais que um CDB porque o risco é maior: se a empresa não pagar, não há FGC que devolva o dinheiro. Ex.: com o CDI a 12% ao ano, uma debênture a CDI + 1,5% rende R$ 1.368 por ano a cada R$ 10.000, contra R$ 1.200 de um CDB a 100% do CDI.
 
-As debêntures ficam na tela **Renda fixa**, na área **Debêntures**. As contas, as tabelas e as leis estão em [Debêntures, por dentro](../como-funciona/debentures.md).
+As debêntures ficam na tela **Renda fixa**, na mesma lista dos CDBs, das LCIs e das LCAs. O filtro **Tipo** tem a opção **Debênture**, para ver só elas. As contas, as tabelas e as leis estão em [Debêntures, por dentro](../como-funciona/debentures.md).
 
-## Ler as ofertas
+## Achar as ofertas
 
-Todo mês saem três emissões novas de empresas da bolsa da partida, e, com a expansão Empresas, as empresas de jogadores também emitem. Cada oferta mostra:
+Todo mês saem três emissões novas de empresas da bolsa da partida, e, com a expansão Empresas, as empresas de jogadores também emitem. A linha de cada uma mostra:
 
 - **a empresa** que pega o dinheiro;
-- **a nota** de risco, de AAA (a mais segura) a B. Quanto pior a nota, maior a taxa;
 - **a taxa**: CDI mais um adicional na comum, ou IPCA mais uma taxa real na incentivada;
-- **o prazo**, de 2 a 5 anos;
-- **se é isenta** de imposto de renda: a incentivada é, a comum não;
-- **quanto resta** para comprar, porque o volume da emissão é dividido entre todos da sala;
-- **até quando** a oferta vale: o fim do mês, se não esgotar antes.
+- **o quanto ela equivale hoje**, por ano, para comparar com um CDB ou uma LCI;
+- **o vencimento**, de 2 a 5 anos à frente;
+- **a nota** de risco, na coluna **Proteção**, de AAA (a mais segura) a B. Quanto pior a nota, maior a taxa;
+- **o imposto**: a incentivada é isenta de imposto de renda, a comum não.
 
-A área avisa que a debênture não tem FGC.
+Com uma debênture na lista, a tela avisa que debênture não tem FGC.
+
+## A página da debênture
+
+Clique na linha para abrir a página do título. Ela traz a ficha da emissão, com **quanto resta** para comprar (o volume é dividido entre todos da sala) e **até quando** a oferta vale: o fim do mês, se não esgotar antes. Traz também **Se a empresa não pagar**, com a nota e a chance de calote, **O que você tem**, quando você já comprou, e a compra ao lado.
 
 ### A comum ou a incentivada
 
-A **incentivada** só sai de empresas de energia, saneamento e transporte. Ela paga uma taxa menor, mas não paga imposto de renda, e muitas vezes rende mais no fim. Ex.: com o CDI a 12%, o IPCA a 4% e o Tesouro IPCA+ a 7%, R$ 10.000 por dois anos numa empresa de nota AA deixam R$ 12.355,19 na comum, já sem o imposto, e R$ 12.508,54 na incentivada. A conta está em [A comum e a incentivada](../como-funciona/debentures.md#a-comum-e-a-incentivada).
+A **incentivada** é a dívida de empresa de energia, saneamento ou transporte, que financia infraestrutura. Ela paga uma taxa menor, mas não paga imposto de renda, e muitas vezes rende mais no fim. Ex.: com o CDI a 12%, o IPCA a 4% e o Tesouro IPCA+ a 7%, R$ 10.000 por dois anos numa empresa de nota AA deixam R$ 12.355,19 na comum, já sem o imposto, e R$ 12.508,54 na incentivada. A conta está em [A comum e a incentivada](../como-funciona/debentures.md#a-comum-e-a-incentivada).
 
 ## Comprar
 
-Escolha a oferta e diga quanto quer aplicar, a partir de R$ 1.000. A prévia mostra o que acontece se você levar o título até o vencimento: o valor bruto, o imposto de renda e quanto você recebe. A compra sai do seu caixa, e a taxa fica travada até o fim.
+Na página da debênture, diga em **Quanto investir** o valor que quer aplicar, a partir de R$ 1.000. A prévia mostra o que acontece se você levar o título até o vencimento: o valor bruto, o imposto de renda e quanto você recebe. A compra sai do seu caixa, e a taxa fica travada até o fim.
 
 Ex.: R$ 10.000 a CDI + 1,5% por dois anos, com o CDI a 12% o tempo todo, viram R$ 12.923,14. O imposto é R$ 438,47, e você recebe R$ 12.484,67.
 
 ## Em carteira
 
-Cada debênture que você tem aparece com:
+Na lista, **Na carteira** mostra só o que você tem, com o valor de hoje, inclusive as debêntures que já não estão à venda, marcadas com **saiu do catálogo**. A página de cada uma mostra em **O que você tem**:
 
 - **a nota da compra e a de hoje**, lado a lado;
 - **o valor na curva**: o que ela rende se você a levar até o vencimento;
@@ -45,7 +48,7 @@ A nota das empresas da bolsa se refaz na virada de cada mês.
 
 ## Vender antes do vencimento
 
-Dá para vender em qualquer pregão, inteira ou em parte, pelo **preço do dia**. A prévia da venda mostra o valor na curva, o preço do dia, o imposto e quanto você recebe.
+Dá para vender em qualquer pregão, inteira ou em parte, pelo **preço do dia**, no botão **Vender** da página da debênture. A prévia da venda mostra o valor na curva, o preço do dia, o imposto e quanto você recebe.
 
 O preço do dia depende da nota:
 
@@ -67,7 +70,7 @@ Ex.: um título CCC segurado por 12 meses na economia normal tem cerca de 21,5% 
 
 ## Calote
 
-Quando uma empresa dá calote, o título sai da carteira e vira um **crédito**: um cartão que mostra quanto a empresa devia a você e as duas saídas, em reais.
+Quando uma empresa dá calote, o título sai da carteira e vira um **crédito**: um cartão no alto da tela **Renda fixa**, que mostra quanto a empresa devia a você e as duas saídas, em reais.
 
 Ex.: a empresa devia R$ 10.000. O cartão oferece:
 

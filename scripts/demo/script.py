@@ -188,11 +188,11 @@ def match(director: Director, page: Page) -> None:
     preload(director, sidebar(page, "Renda fixa"), sidebar(page, "Carteira"))
     with director.scene("fixed-income"):
         director.click(sidebar(page, "Renda fixa"))
-        bond = page.get_by_role("row", name=re.compile(r"^CDB")).first
+        bond = page.get_by_role("row", name=re.compile(r"\bCDB\b")).first
         bond.wait_for()
         director.wait(1.5)
         director.shot("fixed-income")
-        director.click(bond.get_by_role("button", name="Investir"))
+        director.click(bond)
         amount = page.get_by_label("Quanto investir")
         amount.wait_for()
         director.wait(1.0)

@@ -1,28 +1,13 @@
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { AssetOriginFlag } from "@/shared/components/asset-origin-flag";
 import { OptionSelect, type SelectOption } from "@/shared/components/option-select";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Checkbox } from "@/shared/components/ui/checkbox";
-import { Switch } from "@/shared/components/ui/switch";
+import { FilterCheckbox, FilterColumn, FilterGroup, FilterSwitch } from "@/shared/components/filter-column";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupItemCount } from "@/shared/components/ui/toggle-group";
 import { ASSET_CLASS_LABELS } from "@/shared/lib/asset-class";
 import { ASSET_ORIGIN_LABELS } from "@/shared/lib/asset-origin";
 import type { AssetClass, AssetOrigin, MarketQuote } from "@/types";
 import { ALL_SECTORS, NO_SECTOR, assetClassCounts, originCounts, type StockFilters } from "../lib/stock-filters";
-
-const COLUMN = "grid w-[220px] shrink-0 content-start gap-5 border-r border-border bg-subtle p-4";
-const COUNT = "ml-auto font-mono text-xs text-muted-foreground tabular-nums";
-
-function FilterGroup({ title, titleId, children }: { title: string; titleId: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-1">
-      <span id={titleId} className="px-1 pb-1 text-xs font-semibold text-muted-foreground">
-        {title}
-      </span>
-      {children}
-    </div>
-  );
-}
 
 type StockFilterColumnProps = {
   /** A base inteira da partida: as contagens não reagem aos filtros */
@@ -58,13 +43,15 @@ export function StockFilterColumn({ quotes, heldCount, filters, onChange }: Stoc
     });
 
   return (
-    <aside aria-label="Filtros" className={COLUMN}>
+    <FilterColumn>
       {/* Na carteira */}
-      <label className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm font-medium">
-        <Switch checked={filters.onlyHeld} onCheckedChange={(onlyHeld) => onChange({ ...filters, onlyHeld })} />
+      <FilterSwitch
+        checked={filters.onlyHeld}
+        onCheckedChange={(onlyHeld) => onChange({ ...filters, onlyHeld })}
+        count={heldCount}
+      >
         Na carteira
-        <span className={COUNT}>{heldCount}</span>
-      </label>
+      </FilterSwitch>
 
       {/* Tipo */}
       <FilterGroup title="Tipo" titleId={`${id}-type`}>
@@ -95,18 +82,15 @@ export function StockFilterColumn({ quotes, heldCount, filters, onChange }: Stoc
         <FilterGroup title="Origem" titleId={`${id}-origin`}>
           <div role="group" aria-labelledby={`${id}-origin`} className="grid gap-1">
             {origins.map(({ value, count }) => (
-              <label
+              <FilterCheckbox
                 key={value}
-                className="flex h-9 cursor-pointer items-center gap-2 rounded-lg px-3 text-[13px] font-medium text-faint-foreground hover:bg-muted hover:text-foreground"
+                checked={filters.origins.includes(value)}
+                onCheckedChange={(checked) => toggleOrigin(value, checked)}
+                count={count}
               >
-                <Checkbox
-                  checked={filters.origins.includes(value)}
-                  onCheckedChange={(checked) => toggleOrigin(value, checked)}
-                />
                 <AssetOriginFlag origin={value} />
                 {ASSET_ORIGIN_LABELS[value]}
-                <span className={COUNT}>{count}</span>
-              </label>
+              </FilterCheckbox>
             ))}
           </div>
         </FilterGroup>
@@ -125,14 +109,14 @@ export function StockFilterColumn({ quotes, heldCount, filters, onChange }: Stoc
           className="w-full"
         />
       </FilterGroup>
-    </aside>
+    </FilterColumn>
   );
 }
 
 /** A coluna no formato dela, enquanto a base carrega. */
 export function StockFilterColumnSkeleton() {
   return (
-    <aside aria-label="Filtros" aria-busy="true" className={COLUMN}>
+    <FilterColumn aria-busy="true">
       {/* Na carteira */}
       <Skeleton className="h-10" />
       {/* Grupos de filtro */}
@@ -144,6 +128,6 @@ export function StockFilterColumnSkeleton() {
           ))}
         </div>
       ))}
-    </aside>
+    </FilterColumn>
   );
 }

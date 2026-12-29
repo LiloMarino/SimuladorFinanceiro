@@ -6,10 +6,8 @@ from uuid import UUID
 
 from backend.core import repository
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
-from backend.core.runtime.realtime import notify
 from backend.features.fixed_income import house_cdb, treasury
 from backend.features.fixed_income.factory import FixedIncomeFactory
-from backend.features.realtime.schemas import FixedAssetsUpdateEventDTO
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +105,12 @@ class FixedIncomeMarket:
     def is_house_asset(self, uuid: str) -> bool:
         return uuid in self._house_owners
 
+    def in_catalog(self, uuid: str) -> bool:
+        """O título está na vitrine do mês: o catálogo público ou um CDB da casa."""
+        return uuid in self._assets or any(
+            str(asset.asset_uuid) == uuid for _, asset in self.house_catalog()
+        )
+
     def get_asset(self, client_id: UUID, uuid: str) -> FixedIncomeAssetDTO | None:
         """O ativo de `uuid` como `client_id` o enxerga: o CDB da casa de outro jogador não existe para ele."""
         owner = self._house_owners.get(uuid)
@@ -160,8 +164,4 @@ class FixedIncomeMarket:
             for asset in assets.values():
                 self._issued_assets[str(asset.asset_uuid)] = asset
                 self._house_owners[str(asset.asset_uuid)] = owner
-        notify(
-            "fixed_assets_update",
-            FixedAssetsUpdateEventDTO(assets=self.get_available_assets()).to_json(),
-        )
         logger.info(f"Gerados {len(self._assets)} ativos de renda fixa")

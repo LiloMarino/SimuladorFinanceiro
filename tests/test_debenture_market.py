@@ -56,6 +56,7 @@ from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.routes.debentures import debentures_router
 from backend.routes.dependencies import get_acting_client_id, get_current_player
 from backend.routes.dependencies.simulation import get_active_simulation
+from backend.routes.operation import operation_router
 from tests.fakes import connect_tab, move_cash
 from tests.test_backtest import events, run_to_the_end  # noqa: F401
 from tests.test_fund_simulation import TICKER, empty_match, fund_match
@@ -726,6 +727,61 @@ def test_the_foreign_company_has_no_grade_and_does_not_issue(
     assert grade.can_issue is False
     assert len(grade.history) == before
     assert sim.get_stock_grade("BANK_B").can_issue
+
+
+def test_the_fixed_income_list_puts_bank_titles_and_debentures_together(room):
+    sim, ana, beto = room
+    app = FastAPI()
+    app.include_router(operation_router)
+    app.dependency_overrides[get_active_simulation] = lambda: sim
+    app.dependency_overrides[get_acting_client_id] = lambda: ana.client_id
+    api = TestClient(app)
+
+    def listing() -> dict[str, dict[str, Any]]:
+        return {o["asset_uuid"]: o for o in api.get("/api/fixed-income").json()}
+
+    offers = listing()
+    on_sale = sim.get_debentures(ana.client_id).offers
+    for debenture in on_sale:
+        entry = offers[str(debenture.asset_uuid)]
+        assert entry["ticker"] == debenture.issuer.ticker
+        assert entry["credit_grade"] == CreditGrade.A.value
+        assert entry["fgc_covered"] is False
+        assert entry["in_catalog"] is True
+        assert D(entry["available"]) == debenture.available
+        assert D(entry["min_amount"]) == MIN_AMOUNT
+        assert entry["held_value"] is None
+        # A taxa equivalente sai da mesma conta: o índice do dia composto com o spread
+        assert D(entry["effective_annual_rate"]) == compose(
+            D(entry["index_rate"]), D(entry["interest_rate"])
+        )
+    cdb = next(
+        o
+        for o in offers.values()
+        if o["investment_type"] == FixedIncomeType.CDB.value
+        and not o["daily_liquidity"]
+    )
+    assert cdb["fgc_covered"] is True
+    assert cdb["credit_grade"] is None
+
+    title = on_sale[0].asset_uuid
+    asset = required(sim.get_fixed_asset(ana.client_id, cdb["asset_uuid"]))
+    sim.buy_fixed_income(ana.client_id, asset, D(1000))
+    sim.buy_debenture(ana.client_id, title, D(5000))
+
+    offers = listing()
+    assert D(offers[cdb["asset_uuid"]]["held_value"]) == 1000
+    assert D(offers[str(title)]["held_value"]) == 5000
+
+    next_month(sim)
+
+    # A oferta do mês saiu: a debênture continua na lista de quem a tem, e só dele
+    held = listing()[str(title)]
+    assert held["in_catalog"] is False
+    assert D(held["held_value"]) > 0
+    assert str(title) not in {
+        str(o.asset_uuid) for o in sim.get_fixed_offers(beto.client_id)
+    }
 
 
 def test_routes_and_the_realtime_notice(room, monkeypatch):

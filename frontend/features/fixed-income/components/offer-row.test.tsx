@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import type { FixedIncomeOffer } from "@/types";
+import type { FixedIncomeListing } from "@/types";
 import { OfferRow } from "./offer-row";
 
-const offer: FixedIncomeOffer = {
+const offer: FixedIncomeListing = {
   asset_uuid: "0b9d6f0e-6a53-5f55-a1b6-1c1f6a0f8a11",
   name: "CDB da casa 3 anos",
   issuer: "Banco da casa",
@@ -26,14 +26,21 @@ const offer: FixedIncomeOffer = {
   profession_offer: true,
   bank_id: null,
   available: null,
+  in_catalog: true,
+  fgc_covered: true,
+  credit_grade: null,
+  ticker: null,
+  min_amount: null,
+  defaulted_on: null,
+  held_value: null,
 };
 
-function render(value: FixedIncomeOffer) {
+function render(value: FixedIncomeListing) {
   return renderToStaticMarkup(
     <MemoryRouter>
       <table>
         <tbody>
-          <OfferRow offer={value} position={undefined} showApplied={false} showRate topRate={0.2} today="2030-11-01" />
+          <OfferRow offer={value} showRate showHeld={false} today="2030-11-01" />
         </tbody>
       </table>
     </MemoryRouter>,

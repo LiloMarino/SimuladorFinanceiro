@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { queryKeys } from "@/shared/lib/queryKeys";
-import type { FixedIncomeOffer, SimulationEvents } from "@/types";
+import type { FixedIncomeListing, SimulationEvents } from "@/types";
 import { useFixedIncomeAssets } from "./useFixedIncomeAssets";
 
 const socket = vi.hoisted(() => ({ notify: undefined as ((data: never) => void) | undefined }));
@@ -11,53 +11,48 @@ vi.mock("@/shared/hooks/useRealtime", () => ({
     socket.notify = callback;
   },
 }));
+vi.mock("@/shared/hooks/useActiveAccount", () => ({
+  useActiveAccount: () => ({ accountKey: "personal", fund: null }),
+}));
 
 const client = new QueryClient();
-const key = queryKeys.fixedIncomeList();
+const personalKey = queryKeys.fixedIncomeList("personal");
+const fundKey = queryKeys.fixedIncomeList(4);
 
-const offer = (name: string, bankId: number | null, available: string | null) =>
-  ({ asset_uuid: name, name, bank_id: bankId, available }) as FixedIncomeOffer;
+const offer = (name: string) => ({ asset_uuid: name, name }) as FixedIncomeListing;
 
 function Subscriber() {
   useFixedIncomeAssets();
   return null;
 }
 
-const notify = (bankOffers: FixedIncomeOffer[] | null) => {
-  client.setQueryData(key, [offer("Tesouro", null, null), offer("CDB do banco", 1, "5000")]);
+const notify = (event: SimulationEvents["fixed_income_list_update"]) => {
+  client.setQueryData(personalKey, [offer("CDB")]);
+  client.setQueryData(fundKey, [offer("CDB")]);
   renderToStaticMarkup(
     <QueryClientProvider client={client}>
       <Subscriber />
     </QueryClientProvider>,
   );
-  const data: SimulationEvents["fixed_assets_update"] = { assets: [], bank_offers: bankOffers };
-  socket.notify?.(data as never);
+  socket.notify?.(event as never);
 };
+
+const namesOf = (key: typeof personalKey) => client.getQueryData<FixedIncomeListing[]>(key)?.map((o) => o.name);
 
 afterEach(() => client.clear());
 
-describe("aviso dos títulos de renda fixa", () => {
-  it("aplica os títulos de banco na lista sem ler o catálogo de novo", async () => {
-    const invalidate = vi.spyOn(client, "invalidateQueries");
+describe("aviso da lista de renda fixa", () => {
+  it("a lista da conta pessoal entra no cache dela, sem tocar na da gestora", async () => {
+    notify({ offers: [offer("Debênture")], account: null });
 
-    notify([offer("CDB do banco", 1, "1200")]);
-
-    await vi.waitFor(() =>
-      expect(client.getQueryData<FixedIncomeOffer[]>(key)?.map((o) => [o.name, o.available])).toEqual([
-        ["Tesouro", null],
-        ["CDB do banco", "1200"],
-      ]),
-    );
-    expect(invalidate).not.toHaveBeenCalled();
-    invalidate.mockRestore();
+    await vi.waitFor(() => expect(namesOf(personalKey)).toEqual(["Debênture"]));
+    expect(namesOf(fundKey)).toEqual(["CDB"]);
   });
 
-  it("sem os títulos de banco, o catálogo mudou e a lista é lida de novo", () => {
-    const invalidate = vi.spyOn(client, "invalidateQueries");
+  it("a lista de uma gestora entra no cache da gestora", async () => {
+    notify({ offers: [], account: 4 });
 
-    notify(null);
-
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: key });
-    invalidate.mockRestore();
+    await vi.waitFor(() => expect(namesOf(fundKey)).toEqual([]));
+    expect(namesOf(personalKey)).toEqual(["CDB"]);
   });
 });

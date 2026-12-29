@@ -13,7 +13,7 @@ export function useBuyFixedIncome(assetId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.portfolio() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.simulationState() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.fixedIncomeAsset(assetId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.fixedIncome() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.treasuryPositions() });
     },
     onError: (err) => toastApiError(err),

@@ -1478,7 +1478,7 @@ const registry = {
       "Na renda fixa o dinheiro rende todo dia útil a uma fração do CDI e volta ao caixa quando você resgata. O que pesa na decisão é a taxa, a liquidez e o imposto do dia do resgate.",
     screens: ["/fixed-income", "/fixed-income/:id"],
     steps: [
-      "Abra **Renda fixa** e compare **taxa e prazo**: o **CDB de 100% do CDI**, em “Sempre disponíveis”, acompanha o CDI (veja “O CDI como régua”) e sai em qualquer dia, a **liquidez diária**.",
+      "Abra **Renda fixa** e compare **taxa e prazo**: o **CDB de 100% do CDI**, marcado como **sempre disponível**, acompanha o CDI (veja “O CDI como régua”) e sai em qualquer dia, a **liquidez diária**.",
       "Clique na linha do título e digite **R$ 5.000**. A boleta mostra o caixa antes e depois, e **Investir** aplica.",
       "O título rende só nos **dias úteis**, cerca de **R$ 1,89** por dia. Dez dias depois, a aba **Resgatar** mostra que ele vale **R$ 5.015,15** e rendeu **R$ 15,15**: o **IOF de 66%** leva **R$ 10,00** e o **IR de 22,5%** leva **R$ 1,16** do que sobra. Caem **R$ 5.003,99** no caixa. (Os dois impostos estão em “IR e IOF da renda fixa”.)",
       "Com **um ano**, ou **262 dias úteis**, o IOF é zero e o IR cai para **17,5%**: o título vale **R$ 5.520,84**, rendeu **R$ 520,84**, o IR leva **R$ 91,15** e caem **R$ 5.429,69** no caixa.",

@@ -241,7 +241,7 @@ export interface paths {
         };
         /**
          * Listar ativos de renda fixa
-         * @description Retorna os títulos de renda fixa disponíveis com a taxa equivalente do dia, a isenção e a alíquota de IR no vencimento.
+         * @description Retorna CDB, LCI, LCA, conta em dólar e debênture à venda numa lista só, com a taxa equivalente do dia, a proteção, a isenção e o IR, mais o que a conta tem fora da vitrine; o que ela tem leva o valor de hoje.
          */
         get: operations["get_fixed_income_api_fixed_income_get"];
         put?: never;
@@ -12652,13 +12652,6 @@ export interface components {
             /** Federated */
             federated: string;
         };
-        /** FixedAssetsUpdateEventDTO */
-        FixedAssetsUpdateEventDTO: {
-            /** Assets */
-            assets: components["schemas"]["FixedIncomeAssetDTO"][];
-            /** Bank Offers */
-            bank_offers: components["schemas"]["FixedIncomeOfferDTO"][] | null;
-        };
         /** FixedIncomeAssetDTO */
         FixedIncomeAssetDTO: {
             /**
@@ -12690,6 +12683,93 @@ export interface components {
             offered_until: string | null;
             /** Risk Premium */
             risk_premium: string | null;
+        };
+        /**
+         * FixedIncomeListUpdateEventDTO
+         * @description A lista de renda fixa de uma conta do jogador, inteira.
+         */
+        FixedIncomeListUpdateEventDTO: {
+            /** Offers */
+            offers: components["schemas"]["FixedIncomeListingDTO"][];
+            /** Account */
+            account: number | null;
+        };
+        /**
+         * FixedIncomeListingDTO
+         * @description A linha da lista de renda fixa de uma conta: o título e o que ela tem nele.
+         */
+        FixedIncomeListingDTO: {
+            /**
+             * Asset Uuid
+             * Format: uuid
+             */
+            asset_uuid: string;
+            /** Name */
+            name: string;
+            /** Issuer */
+            issuer: string;
+            investment_type: components["schemas"]["FixedIncomeType"];
+            rate_index: components["schemas"]["RateIndexType"];
+            /**
+             * Maturity Date
+             * Format: date
+             */
+            maturity_date: string;
+            /** Interest Rate */
+            interest_rate: string;
+            /**
+             * Daily Liquidity
+             * @default false
+             */
+            daily_liquidity: boolean;
+            /** Player Cap */
+            player_cap: string | null;
+            /** Offered Until */
+            offered_until: string | null;
+            /** Risk Premium */
+            risk_premium: string | null;
+            /** Index Rate */
+            index_rate: string;
+            /** Effective Annual Rate */
+            effective_annual_rate: string | null;
+            /** Tax Exempt */
+            tax_exempt: boolean;
+            /** Income Tax Rate At Start */
+            income_tax_rate_at_start: string;
+            /** Income Tax Rate At Maturity */
+            income_tax_rate_at_maturity: string;
+            /** Fx Rate */
+            fx_rate: string | null;
+            /** Fx Iof Rate */
+            fx_iof_rate: string | null;
+            /**
+             * Profession Offer
+             * @default false
+             */
+            profession_offer: boolean;
+            /** Bank Id */
+            bank_id: number | null;
+            /** Available */
+            available: string | null;
+            /**
+             * In Catalog
+             * @default true
+             */
+            in_catalog: boolean;
+            /**
+             * Fgc Covered
+             * @default false
+             */
+            fgc_covered: boolean;
+            credit_grade: components["schemas"]["CreditGrade"] | null;
+            /** Ticker */
+            ticker: string | null;
+            /** Min Amount */
+            min_amount: string | null;
+            /** Defaulted On */
+            defaulted_on: string | null;
+            /** Held Value */
+            held_value: string | null;
         };
         /**
          * FixedIncomeOfferDTO
@@ -12748,6 +12828,23 @@ export interface components {
             bank_id: number | null;
             /** Available */
             available: string | null;
+            /**
+             * In Catalog
+             * @default true
+             */
+            in_catalog: boolean;
+            /**
+             * Fgc Covered
+             * @default false
+             */
+            fgc_covered: boolean;
+            credit_grade: components["schemas"]["CreditGrade"] | null;
+            /** Ticker */
+            ticker: string | null;
+            /** Min Amount */
+            min_amount: string | null;
+            /** Defaulted On */
+            defaulted_on: string | null;
         };
         /** FixedIncomePositionDTO */
         FixedIncomePositionDTO: {
@@ -20388,7 +20485,7 @@ export interface components {
             speed_update: components["schemas"]["SpeedUpdateEventDTO"];
             cash_update: components["schemas"]["CashUpdateEventDTO"];
             stocks_update: components["schemas"]["StocksUpdateEventDTO"];
-            fixed_assets_update: components["schemas"]["FixedAssetsUpdateEventDTO"];
+            fixed_income_list_update: components["schemas"]["FixedIncomeListUpdateEventDTO"];
             import_assets_update: components["schemas"]["ImportAssetsUpdateEventDTO"];
             fixed_income_offer_update: components["schemas"]["FixedIncomeOfferDTO"];
             fixed_income_projection: components["schemas"]["FixedIncomeProjectionEventDTO"];
@@ -25443,7 +25540,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FixedIncomeOfferDTO"][];
+                    "application/json": components["schemas"]["FixedIncomeListingDTO"][];
                 };
             };
             /** @description Unprocessable Content */

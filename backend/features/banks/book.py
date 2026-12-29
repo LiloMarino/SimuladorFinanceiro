@@ -568,6 +568,15 @@ class BankBook:
         """A emissão de banco do título, à venda ou encerrada."""
         return self._issuances.get(asset_uuid)
 
+    def on_offer(self, asset: FixedIncomeAssetDTO) -> bool:
+        """A emissão do título segue aberta num banco em pé."""
+        issuance = self._issuances.get(str(asset.asset_uuid))
+        return (
+            issuance is not None
+            and issuance.closed_on is None
+            and self.market.find_by_id(issuance.bank_id) is not None
+        )
+
     def offer_terms(self, asset: FixedIncomeAssetDTO) -> tuple[int, Decimal] | None:
         """O banco emissor e quanto ainda cabe no título; nulo no que não é de banco."""
         issuance = self._issuances.get(str(asset.asset_uuid))

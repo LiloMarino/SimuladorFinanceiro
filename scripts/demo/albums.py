@@ -382,8 +382,7 @@ def fixed_income_screens(director: Director, page: Page) -> None:
     director.shot("treasury-buy-dialog", dialog)
 
     visit(director, page, "/fixed-income")
-    bond = page.get_by_role("row", name=re.compile(r"^CDB (?!Nubank)")).first
-    bond.get_by_role("button", name="Investir").click()
+    page.get_by_role("row", name=re.compile(r"^(?!Nubank).*\bCDB\b")).first.click()
     page.get_by_label("Quanto investir").fill("300000")
     director.wait(1.0)
     director.shot("fixed-income-bond")
@@ -606,8 +605,7 @@ def guided_screens(director: Director, page: Page) -> None:
 
         sidebar(page, "Renda fixa").click()
         page.get_by_role("button", name="Entendi").click()
-        bond = page.get_by_role("row", name=re.compile("CDB Nubank Liquidez"))
-        bond.get_by_role("button", name="Investir").click()
+        page.get_by_role("row", name=re.compile("CDB · sempre disponível")).click()
         page.get_by_role("button", name=re.compile(r"\+R\$ 5 mil")).click()
         page.get_by_role("button", name=re.compile(r"^Investir R\$")).click()
         aside.get_by_text("aplicados").or_(

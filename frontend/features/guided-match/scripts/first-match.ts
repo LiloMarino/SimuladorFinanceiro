@@ -150,7 +150,7 @@ const objectives: GuidedObjective[] = [
       {
         screen: "/fixed-income",
         target: "offer-filters",
-        balloon: "Um filtro esconde o título: escolha Todos e desligue as chaves.",
+        balloon: "Um filtro esconde o título: escolha Todos e desmarque o resto.",
       },
       { screen: "", target: "menu:fixed-income", balloon: "Agora vá a Renda fixa." },
     ],

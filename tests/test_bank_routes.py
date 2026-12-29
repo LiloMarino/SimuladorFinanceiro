@@ -257,6 +257,12 @@ def test_the_panel_follows_the_sessions_and_the_months(room):
     ).quantize(STORED)
 
 
+def _bank_offers(radio: _Radio) -> list[dict]:
+    """Os títulos de banco da última lista de renda fixa entregue."""
+    listing = radio.received("fixed_income_list_update")[-1][0]["offers"]
+    return [offer for offer in listing if offer["bank_id"] is not None]
+
+
 def test_each_session_and_each_sale_reach_who_is_watching(room, monkeypatch):
     sim, ana, beto = room
     api = client_of(sim)
@@ -267,7 +273,7 @@ def test_each_session_and_each_sale_reach_who_is_watching(room, monkeypatch):
     monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: radio)
     radio.listen(f"bank_update:{bank_id}", ana, beto)
     radio.listen("banks_list_update", beto)
-    radio.listen("fixed_assets_update", beto)
+    radio.listen("fixed_income_list_update", beto)
 
     sim.next_tick()
 
@@ -277,7 +283,7 @@ def test_each_session_and_each_sale_reach_who_is_watching(room, monkeypatch):
     [(listed, to)] = radio.received("banks_list_update")
     assert to == beto.client_id
     assert [item["name"] for item in listed["banks"]] == ["Aura"]
-    offers = radio.received("fixed_assets_update")[-1][0]["bank_offers"]
+    offers = _bank_offers(radio)
     assert offers
     assert all(offer["bank_id"] == bank_id for offer in offers)
 
@@ -296,7 +302,7 @@ def test_each_session_and_each_sale_reach_who_is_watching(room, monkeypatch):
     [(panel, to)] = radio.received(f"bank_update:{bank_id}")
     assert to == ana.client_id
     assert Decimal(panel["securities"]) == 1000
-    offers = radio.received("fixed_assets_update")[-1][0]["bank_offers"]
+    offers = _bank_offers(radio)
     assert (
         next(
             Decimal(offer["available"])

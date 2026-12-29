@@ -1,24 +1,24 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { StockListBar } from "./stock-list-bar";
+import { ListBar } from "./list-bar";
 
 const render = (activeFilterCount: number) =>
   renderToStaticMarkup(
-    <StockListBar
+    <ListBar
       search=""
       onSearchChange={() => undefined}
-      visibleCount={5}
-      totalCount={87}
+      placeholder="Buscar ticker ou nome"
+      summary="5 de 87 ativos"
       activeFilterCount={activeFilterCount}
       onClearFilters={() => undefined}
     />,
   );
 
-describe("StockListBar", () => {
-  it("o resumo diz quantos ativos aparecem entre os da base", () => {
+describe("ListBar", () => {
+  it("mostra a busca e o resumo da lista", () => {
     const html = render(0);
-    expect(html).toContain("<strong");
-    expect(html).toContain(">5</strong> de 87 ativos");
+    expect(html).toContain('placeholder="Buscar ticker ou nome"');
+    expect(html).toContain("5 de 87 ativos");
   });
 
   it("sem filtro ligado não oferece Limpar filtros", () => {

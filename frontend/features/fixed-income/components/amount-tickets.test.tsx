@@ -32,6 +32,12 @@ vi.mock("../hooks/queries/useFixedIncomeRedemption", () => ({
 }));
 
 const offer: FixedIncomeOffer = {
+  in_catalog: true,
+  fgc_covered: true,
+  credit_grade: null,
+  ticker: null,
+  min_amount: null,
+  defaulted_on: null,
   asset_uuid: "0b9d6f0e-6a53-5f55-a1b6-1c1f6a0f8a11",
   name: "CDB da casa",
   issuer: "Banco da casa",
@@ -198,7 +204,7 @@ const redeem = ({
         offer,
         position,
         today: "2030-11-01",
-        leftCatalogOn: null,
+        leftCatalog: false,
         permanentCdbId: undefined,
         onInvest: () => {},
       }),

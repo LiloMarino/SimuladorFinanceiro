@@ -1,6 +1,7 @@
 import type {
   CreditOverview,
   EconomicIndicators,
+  FixedIncomeListing,
   FixedIncomeOffer,
   FixedIncomePosition,
   IndicatorSettings,
@@ -301,8 +302,8 @@ export const STAGE_INDICATORS: EconomicIndicators = {
 
 const offerOf = (
   fields: Pick<FixedIncomeOffer, "asset_uuid" | "name" | "issuer" | "investment_type" | "maturity_date"> &
-    Partial<FixedIncomeOffer> & { pct: number },
-): FixedIncomeOffer => {
+    Partial<FixedIncomeListing> & { pct: number },
+): FixedIncomeListing => {
   const { pct, ...rest } = fields;
   return {
     rate_index: "CDI",
@@ -321,6 +322,13 @@ const offerOf = (
     profession_offer: false,
     bank_id: null,
     available: null,
+    in_catalog: true,
+    fgc_covered: true,
+    credit_grade: null,
+    ticker: null,
+    min_amount: null,
+    defaulted_on: null,
+    held_value: null,
     ...rest,
   };
 };
@@ -350,7 +358,7 @@ export const STAGE_FI_RARE_OFFER = offerOf({
 });
 
 /** Ofertas do mês sem liquidez diária, para a comparação de taxa e prazo na lista. */
-export const STAGE_FI_LOCKED_OFFERS: FixedIncomeOffer[] = [
+export const STAGE_FI_LOCKED_OFFERS: FixedIncomeListing[] = [
   offerOf({
     asset_uuid: "stage-cdb-locked",
     name: "CDB XP",

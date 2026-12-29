@@ -1,26 +1,10 @@
 import { isDowngrade } from "@/shared/lib/credit";
 import { displayMoney, displayPercent, displayRateIndex } from "@/shared/lib/utils/display";
-import type { DebentureHolding, DebentureIssuer, DebentureOffer } from "@/types";
+import type { DebentureHolding, DebentureOffer, FixedIncomeOffer } from "@/types";
 
 /** A taxa como o mercado escreve a debênture: o índice mais o adicional da nota ("CDI + 1,5%", "IPCA + 6,8%"). */
 export function debentureRateLabel(rateIndex: DebentureOffer["rate_index"], spread: string | number) {
   return `${displayRateIndex(rateIndex)} + ${displayPercent(spread, 2, { trim: true })}`;
-}
-
-/** Quem emitiu, com o código da ação quando é uma empresa da bolsa ("Vale · VALE3"). */
-export function issuerLabel(issuer: DebentureIssuer) {
-  return issuer.ticker ? `${issuer.name} · ${issuer.ticker}` : issuer.name;
-}
-
-export const KIND_LABELS: Record<DebentureOffer["kind"], string> = {
-  COMMON: "Comum",
-  INCENTIVIZED: "Incentivada",
-};
-
-/** Quanto do volume da emissão ainda está à venda, de 0 a 1. */
-export function availableShare(offer: Pick<DebentureOffer, "available" | "volume">) {
-  const volume = Number(offer.volume);
-  return volume > 0 ? Math.min(1, Math.max(0, Number(offer.available) / volume)) : 0;
 }
 
 /** A diferença entre o preço do dia e a curva: negativa quando a nota caiu desde a compra. */
@@ -47,12 +31,23 @@ export function recoveryLabel(min: string | null, max: string | null) {
 /** O motivo de o valor não servir, ou nulo quando dá para investir. */
 export function buyBlockedReason(
   amount: number,
-  offer: Pick<DebentureOffer, "min_amount" | "available">,
+  offer: Pick<FixedIncomeOffer, "min_amount" | "available">,
   cash: number | undefined,
 ) {
   if (amount <= 0) return "Digite quanto quer investir.";
-  if (amount < Number(offer.min_amount)) return `O mínimo desta emissão é ${displayMoney(offer.min_amount)}.`;
-  if (amount > Number(offer.available)) return `Restam ${displayMoney(offer.available)} desta emissão.`;
+  if (offer.min_amount !== null && amount < Number(offer.min_amount))
+    return `O mínimo desta emissão é ${displayMoney(offer.min_amount)}.`;
+  if (offer.available !== null && amount > Number(offer.available))
+    return `Restam ${displayMoney(offer.available)} desta emissão.`;
   if (cash !== undefined && amount > cash) return `Você tem ${displayMoney(cash)} em caixa.`;
   return null;
+}
+
+/** O que a nota de hoje diz sobre um calote; a empresa de jogador não tem código na bolsa. */
+export function defaultRiskSentence(offer: Pick<FixedIncomeOffer, "credit_grade" | "ticker">) {
+  if (offer.ticker === null)
+    return "É a empresa de um jogador da sala: se ela quebrar, a dívida é paga com o que a liquidação dela render.";
+  if (offer.credit_grade === "CCC")
+    return "Nota CCC, a pior: a cada mês, de cada 100 empresas nela, 2 dão calote numa economia normal e até 5 numa recessão.";
+  return `Nota ${offer.credit_grade}: nenhuma empresa dá calote com ela. O risco aparece se a nota, refeita a cada mês, cair até CCC.`;
 }

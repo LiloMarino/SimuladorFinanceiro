@@ -17,8 +17,8 @@ type TradePanelProps = {
   onAmountChange: (text: string) => void;
   tab: TradeTab;
   onTabChange: (tab: TradeTab) => void;
-  /** A oferta saiu do catálogo: só o resgate fica aberto */
-  leftCatalogOn: string | null;
+  /** O título saiu do catálogo: só o resgate fica aberto */
+  leftCatalog: boolean;
   permanentCdbId: string | undefined;
 };
 
@@ -33,37 +33,34 @@ export function TradePanel({
   onAmountChange,
   tab,
   onTabChange,
-  leftCatalogOn,
+  leftCatalog,
   permanentCdbId,
 }: TradePanelProps) {
-  const activeTab = leftCatalogOn ? "redeem" : tab;
+  const activeTab = leftCatalog ? "redeem" : tab;
 
   return (
     <Card>
       <CardContent>
         <div className="grid gap-4">
-          <ToggleGroup
-            variant="segmented"
-            size="lg"
-            className="w-full *:flex-1"
-            aria-label="Investir ou resgatar"
-            value={[activeTab]}
-            onValueChange={(values) => {
-              if (values[0] === "invest" || values[0] === "redeem") onTabChange(values[0]);
-            }}
-          >
-            <ToggleGroupItem
-              value="invest"
-              tone="success"
-              disabled={leftCatalogOn !== null}
-              data-guided-target="invest-tab"
+          {!leftCatalog && (
+            <ToggleGroup
+              variant="segmented"
+              size="lg"
+              className="w-full *:flex-1"
+              aria-label="Investir ou resgatar"
+              value={[activeTab]}
+              onValueChange={(values) => {
+                if (values[0] === "invest" || values[0] === "redeem") onTabChange(values[0]);
+              }}
             >
-              Investir
-            </ToggleGroupItem>
-            <ToggleGroupItem value="redeem" tone="dark">
-              Resgatar
-            </ToggleGroupItem>
-          </ToggleGroup>
+              <ToggleGroupItem value="invest" tone="success" data-guided-target="invest-tab">
+                Investir
+              </ToggleGroupItem>
+              <ToggleGroupItem value="redeem" tone="dark">
+                Resgatar
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
 
           {activeTab === "invest" ? (
             <InvestmentTicket
@@ -79,7 +76,7 @@ export function TradePanel({
               offer={offer}
               position={position}
               today={today}
-              leftCatalogOn={leftCatalogOn}
+              leftCatalog={leftCatalog}
               permanentCdbId={permanentCdbId}
               onInvest={() => onTabChange("invest")}
             />

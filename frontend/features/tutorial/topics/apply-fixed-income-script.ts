@@ -56,7 +56,7 @@ export const followBeat = (trail: Trail, beat: number): Trail =>
   trail.beat === beat ? trail : { beat, visit: beat < trail.beat ? trail.visit + 1 : trail.visit };
 
 /** A linha do título do exemplo na lista de ofertas. */
-const OFFER_ROW: Finder = tableRow(STAGE_FI_PERMANENT_OFFER.name);
+const OFFER_ROW: Finder = tableRow(STAGE_FI_PERMANENT_OFFER.issuer);
 const INVEST_BUTTON = bySelector('[data-guided-target="invest-submit"]');
 const TAXES = summaryWithLabel("Sai do título");
 

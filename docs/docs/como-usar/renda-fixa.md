@@ -1,16 +1,16 @@
 ---
-description: Como aplicar e resgatar em CDB, LCI, LCA e na conta em dólar, ler a lista de ofertas e entender o que o título rende.
+description: Como aplicar e resgatar em CDB, LCI, LCA e na conta em dólar, ler a lista de títulos e entender o que o título rende.
 ---
 
 # Renda fixa
 
-Na renda fixa você empresta dinheiro e recebe de volta o valor aplicado mais juros, com a regra de remuneração conhecida desde o dia da aplicação. O preço não oscila como o de uma ação, e por isso o resultado é mais previsível. Esta página mostra os títulos da tela **Renda fixa**, como aplicar, como resgatar e o que muda no bolso. Os títulos do governo ficam na tela própria, descrita em [Tesouro](./tesouro.md).
+Na renda fixa você empresta dinheiro e recebe de volta o valor aplicado mais juros, com a regra de remuneração conhecida desde o dia da aplicação. O preço não oscila como o de uma ação, e por isso o resultado é mais previsível. Esta página mostra os títulos da tela **Renda fixa**, como aplicar, como resgatar e o que muda no bolso. As debêntures, o empréstimo a empresas, aparecem na mesma lista e têm a página delas em [Debêntures](./debentures.md). Os títulos do governo ficam na tela própria, descrita em [Tesouro](./tesouro.md).
 
 ![A lista de títulos de renda fixa](/demo/screens/fixed-income.png)
 
 ## Os títulos
 
-Os três títulos desta tela são emitidos por bancos, que usam o seu dinheiro para emprestar a outros clientes.
+Três deles são emitidos por bancos, que usam o seu dinheiro para emprestar a outros clientes.
 
 O **CDB** (Certificado de Depósito Bancário) é o empréstimo mais direto ao banco. Pode ser prefixado, pós-fixado ou híbrido, pode ter liquidez diária ou prazo fixo, e paga Imposto de Renda sobre o rendimento.
 
@@ -22,7 +22,7 @@ Quem joga com a profissão **Bancário** recebe todo mês CDBs exclusivos, os CD
 
 ## Títulos dos bancos da sala
 
-Numa partida com a expansão [Banco](./bancos.md), os bancos da sala, de jogadores e de [bots](./bancos.md#bancos-de-bot), também vendem CDB, LCI e LCA. Eles aparecem na mesma lista, com o banco emissor, a Basileia dele e quanto ainda cabe aplicar.
+Numa partida com a expansão [Banco](./bancos.md), os bancos da sala, de jogadores e de [bots](./bancos.md#bancos-de-bot), também vendem CDB, LCI e LCA. Eles aparecem na mesma lista, com o banco emissor, e a página de cada título mostra a Basileia dele e quanto ainda cabe aplicar.
 
 A **Basileia** mede o colchão do banco: quanto há de dinheiro dos sócios para cada R$ 100 de crédito, pesado pelo risco. Com Basileia de 22%, são R$ 22 para cada R$ 100. Quanto maior, mais prejuízo o banco aguenta. O mínimo é 10,5%: abaixo dele o banco para de emprestar e de receber dinheiro novo, e o público começa a sacar, o que pode levar à quebra. A boleta avisa.
 
@@ -57,10 +57,10 @@ A inflação encarece o que você compra, então um rendimento de 10% ao ano com
 
 ![Aplicando R$ 3.000 num título de renda fixa](/demo/screens/fixed-income-bond.png)
 
-1. Abra **Renda fixa** para ver a lista. As duas primeiras linhas, em **Sempre disponíveis**, são o CDB de 100% do CDI e a **Conta em dólar**, abertas a partida inteira e fixas no topo em qualquer ordenação. As outras, em **Ofertas do mês**, mudam com o catálogo de cada mês.
-2. Filtre pelo que interessa: **Indexador** (CDI, IPCA, Selic ou Prefixado), **Tipo de título** (CDB ou LCI/LCA), **Só liquidez diária**, **Só isentos de IR** e **Na carteira**, que mostra só o que você já tem, com a contagem ao lado. Os filtros valem para todas as linhas: **Só isentos de IR**, por exemplo, esconde as duas fixas, que pagam IR.
-3. Leia as colunas: **Título**, **Rentabilidade**, **Equivale hoje** (a taxa por ano, já combinada com o CDI e o IPCA do dia, para comparar títulos de indexadores diferentes), **Vencimento**, **Resgate**, **IR**. A coluna **Equivale hoje** some se o host desligar a taxa equivalente.
-4. Na linha do título, clique em **Investir** para abrir os detalhes.
+1. Abra **Renda fixa** para ver a lista, com CDB, LCI, LCA e debênture na mesma tabela. O catálogo muda a cada mês, e dois títulos ficam abertos a partida inteira: o CDB de 100% do CDI e a **Conta em dólar**.
+2. Filtre na coluna ao lado, que mostra quantos títulos cada opção tem: **Na carteira**, **Tipo** (CDB, LCI, LCA ou Debênture), **Rende por** (CDI, IPCA ou Taxa fixa) e **Só com** (Proteção do FGC, Resgate livre ou Isenção de IR). A busca, acima da tabela, procura pelo nome e pelo emissor.
+3. Leia as colunas: **Título**, **Rentabilidade**, **Equivale hoje** (a taxa por ano, já combinada com o CDI e o IPCA do dia, para comparar títulos de indexadores diferentes), **Vencimento**, **Proteção** (**FGC** ou, na debênture, a nota de risco) e **IR**. Clique no título de uma coluna para ordenar. A coluna **Equivale hoje** some se o host desligar a taxa equivalente.
+4. Clique na linha do título para abrir a página dele.
 5. Em **Quanto investir**, informe o valor. O controle **R$ | %** escolhe os atalhos: em **R$**, **+R$ 1 mil**, **+R$ 5 mil** e **+R$ 10 mil** somam ao campo e **Limpar** o zera; em **%**, **25%**, **50%**, **75%** e **Máx** (ou **Tudo**, quando a oferta não tem teto) preenchem uma fração do que dá para aplicar. Um atalho em R$ que passaria do máximo para no máximo e avisa abaixo do campo.
 6. Confira o **Resgate líquido** na data de vencimento e clique em **Investir R$ valor**.
 
@@ -69,6 +69,8 @@ A inflação encarece o que você compra, então um rendimento de 10% ao ano com
 Na tela do título você acompanha o caminho do dinheiro (valor aplicado, rendimento, imposto e valor de resgate projetado), a **Rentabilidade**, o **Vencimento**, o **IR nesse prazo** e o **Equivale hoje**. O card **IR cai com o tempo** mostra a alíquota em cada faixa, para você ver quanto vale esperar. A projeção na compra supõe que o indicador fica onde está no dia da compra; como ele muda, o resultado real pode ser diferente.
 
 Depois da aplicação, o título aparece na [Carteira](./carteira.md) e, na própria tela dele, em cards com o **Aplicado**, o **Valor hoje** (bruto, antes do IR), o **Rendimento** e o **Vence em**.
+
+Na lista, **Na carteira** mostra tudo o que você tem, com o valor de hoje, inclusive o título que já não está à venda, marcado com **saiu do catálogo**. A página dele mostra o que você tem e o resgate, quando o título permite.
 
 ## Liquidez diária
 
@@ -80,13 +82,13 @@ Os títulos com liquidez diária se resgatam em qualquer pregão, pelo valor cor
 
 O IOF cobra de quem resgata antes de 30 dias, sobre o rendimento: começa em 96% no 1º dia e cai até 3% no 29º. Um título que rendeu R$ 10 e é resgatado no 1º dia perde R$ 9,60. Do 30º dia em diante é zero. O IR vem depois, sobre o que sobrou, com o prazo contado desde a primeira aplicação. As tabelas estão em [Impostos](../referencia/impostos.md#renda-fixa).
 
-De vez em quando o catálogo do mês traz uma oferta rara: liquidez diária acima de 100% do CDI, com um teto por jogador. Quando o mês vira ela sai da lista, e quem já tem segue resgatando. Já o CDB de 100% do CDI, o primeiro de **Sempre disponíveis**, fica aberto a partida inteira, como a reserva que rende.
+De vez em quando o catálogo do mês traz uma oferta rara: liquidez diária acima de 100% do CDI, com um teto por jogador. Quando o mês vira ela sai da lista, e quem já tem segue resgatando. Já o CDB de 100% do CDI, marcado na lista como **sempre disponível**, fica aberto a partida inteira, como a reserva que rende.
 
 A reserva de emergência da [Meta](./meta.md) soma o caixa e a liquidez diária, porque os dois saem no mesmo dia. Quando o caixa não cobre uma despesa, o imposto ou a parcela de um empréstimo, o simulador resgata sozinho a liquidez diária antes de recorrer ao cheque especial; a ordem dos resgates está em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md#resgate-automático). Quem prende o dinheiro das próximas contas num título sem liquidez corre o risco de cair no cheque especial.
 
 ## Conta em dólar
 
-A **Conta em dólar**, a segunda linha de **Sempre disponíveis**, é a forma de ter dólar na carteira. O seu dinheiro vira dólar ao câmbio do dia, rende o juro americano (Fed Funds, a taxa básica dos Estados Unidos) todo dia útil e volta ao caixa em qualquer pregão. A linha mostra o juro do Fed, o dólar do dia (`US$ 1 = R$ 5,46`, por exemplo) e o quanto o dólar precisa subir em um ano para a conta empatar com o CDI.
+A **Conta em dólar**, uma linha da lista da renda fixa, é a forma de ter dólar na carteira. O seu dinheiro vira dólar ao câmbio do dia, rende o juro americano (Fed Funds, a taxa básica dos Estados Unidos) todo dia útil e volta ao caixa em qualquer pregão. A linha mostra o juro do Fed, o dólar do dia (`US$ 1 = R$ 5,46`, por exemplo) e o quanto o dólar precisa subir em um ano para a conta empatar com o CDI.
 
 O saldo é em dólar e só cresce com o juro; o valor em reais é o saldo vezes o dólar do dia. Com US$ 2.000 e o dólar a R$ 5,00, a conta vale R$ 10.000; com o dólar a R$ 5,50, vale R$ 11.000, sem o saldo mudar. É por isso que a conta protege em crise, quando o dólar costuma subir, e perde quando ele cai.
 

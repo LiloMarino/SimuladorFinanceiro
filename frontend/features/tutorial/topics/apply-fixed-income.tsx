@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { Landmark } from "lucide-react";
-import { OfferRow, PinnedOfferRow } from "@/features/fixed-income/components/offer-row";
+import { OfferRow } from "@/features/fixed-income/components/offer-row";
 import { TradePanel, type TradeTab } from "@/features/fixed-income/components/trade-panel";
 import { useFixedIncomeProjection } from "@/shared/hooks/queries/useFixedIncomeProjection";
 import { Card } from "@/shared/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
@@ -53,11 +53,6 @@ const MIN_STACK_ZOOM = 0.8;
 const ZOOM_GROWTH = 0.02;
 
 const ZERO = normalizeNumberString(formatMoney("0"));
-const TOP_RATE = Math.max(
-  ...[STAGE_FI_PERMANENT_OFFER, STAGE_FI_RARE_OFFER, ...STAGE_FI_LOCKED_OFFERS].map((offer) =>
-    Number(offer.effective_annual_rate),
-  ),
-);
 const EARLY_DAYS = 10;
 const LIST_TODAY = STAGE_FI_TODAY.invest;
 
@@ -219,48 +214,22 @@ function ClockOverTicket({ days, view, children }: { days: number; view: "days" 
   );
 }
 
-/** As linhas reais da lista de ofertas: a permanente, a rara do mês e as sem liquidez diária. */
+/** As linhas reais da lista de renda fixa: a oferta permanente, a rara do mês e as sem liquidez diária. */
 function StageOfferList() {
   return (
     <Card className="overflow-hidden">
-      {/* Título, Rentabilidade, Vencimento e Resgate: as colunas da comparação cabem na largura do palco; IR e Investir ficam de fora */}
-      <Table density="compact" className="[&_td:nth-child(n+5)]:hidden">
+      {/* Título, Rentabilidade e Vencimento: as colunas da comparação cabem na largura do palco */}
+      <Table density="compact" className="[&_td:nth-child(n+4)]:hidden">
         <TableHeader>
           <TableRow>
             <TableHead>Título</TableHead>
             <TableHead>Rentabilidade</TableHead>
             <TableHead>Vencimento</TableHead>
-            <TableHead>Resgate</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow variant="group">
-            <TableCell variant="group" wrap colSpan={4}>
-              <span className="tracking-wider uppercase">Sempre disponíveis</span>
-            </TableCell>
-          </TableRow>
-          <PinnedOfferRow
-            offer={STAGE_FI_PERMANENT_OFFER}
-            position={undefined}
-            showApplied={false}
-            showRate={false}
-            topRate={TOP_RATE}
-          />
-          <TableRow variant="group">
-            <TableCell variant="group" wrap colSpan={4}>
-              <span className="tracking-wider uppercase">Ofertas do mês</span>
-            </TableCell>
-          </TableRow>
-          {[STAGE_FI_RARE_OFFER, ...STAGE_FI_LOCKED_OFFERS].map((offer) => (
-            <OfferRow
-              key={offer.asset_uuid}
-              offer={offer}
-              position={undefined}
-              showApplied={false}
-              showRate={false}
-              topRate={TOP_RATE}
-              today={LIST_TODAY}
-            />
+          {[STAGE_FI_PERMANENT_OFFER, STAGE_FI_RARE_OFFER, ...STAGE_FI_LOCKED_OFFERS].map((offer) => (
+            <OfferRow key={offer.asset_uuid} offer={offer} showRate={false} showHeld={false} today={LIST_TODAY} />
           ))}
         </TableBody>
       </Table>
@@ -287,7 +256,7 @@ function StageTradePanel({ scenario }: { scenario: FixedIncomeScenario }) {
       onAmountChange={setAmountText}
       tab={tab}
       onTabChange={setTab}
-      leftCatalogOn={null}
+      leftCatalog={false}
       permanentCdbId={undefined}
     />
   );

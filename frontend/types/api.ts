@@ -127,6 +127,7 @@ export type AssetCorporateEvent = AssetCorporateEvents["events"][number];
 // Fixed Income
 export type RateIndex = components["schemas"]["RateIndexType"];
 export type FixedIncomeOffer = components["schemas"]["FixedIncomeOfferDTO"];
+export type FixedIncomeListing = components["schemas"]["FixedIncomeListingDTO"];
 export type FixedIncomeQuote = components["schemas"]["FixedIncomeQuoteDTO"];
 export type FixedIncomeRedemption = components["schemas"]["FixedIncomeRedemptionDTO"];
 export type BuyFixedIncomeRequest = components["schemas"]["BuyFixedIncomeRequest"];
@@ -142,7 +143,6 @@ export type TreasuryPosition = components["schemas"]["TreasuryPositionDTO"];
 export type TreasurySaleQuote = components["schemas"]["TreasurySaleQuoteDTO"];
 export type DebentureOffer = components["schemas"]["DebentureOfferDTO"];
 export type DebentureHolding = components["schemas"]["DebentureHoldingDTO"];
-export type DebentureIssuer = components["schemas"]["DebentureIssuerDTO"];
 export type DebentureQuote = components["schemas"]["DebentureQuoteDTO"];
 export type DebentureSalePreview = components["schemas"]["DebentureSalePreviewDTO"];
 export type DebentureAmountRequest = components["schemas"]["DebentureAmountRequest"];

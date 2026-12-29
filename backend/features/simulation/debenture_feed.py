@@ -38,6 +38,8 @@ class DebentureFeed:
         if not self._changed:
             return
         self._changed = False
+        # O volume à venda e a carteira também aparecem na lista de renda fixa
+        self._simulation._fixed_income_feed.mark()
         guarded(self._publish, "o mercado de debêntures")
 
     def _publish(self) -> None:

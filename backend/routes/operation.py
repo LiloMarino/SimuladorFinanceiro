@@ -11,7 +11,10 @@ from backend.core import repository
 from backend.core.dto.candle import MarketQuoteDTO
 from backend.core.dto.candle_patterns import CandlePatternsDTO
 from backend.core.dto.dividends import AssetCorporateEventsDTO
-from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
+from backend.core.dto.fixed_income_asset import (
+    FixedIncomeListingDTO,
+    FixedIncomeOfferDTO,
+)
 from backend.core.dto.fixed_income_projection import (
     FixedIncomeQuoteDTO,
     FixedIncomeRedemptionDTO,
@@ -549,13 +552,13 @@ def list_order_book(simulation: ActiveSimulation, _player: CurrentPlayer, asset:
 @operation_router.get(
     "/fixed-income",
     tags=[ApiTag.FIXED_INCOME],
-    response_model=list[FixedIncomeOfferDTO],
+    response_model=list[FixedIncomeListingDTO],
     summary="Listar ativos de renda fixa",
-    description="Retorna os títulos de renda fixa disponíveis com a taxa equivalente do dia, a isenção e a alíquota de IR no vencimento.",
+    description="Retorna CDB, LCI, LCA, conta em dólar e debênture à venda numa lista só, com a taxa equivalente do dia, a proteção, a isenção e o IR, mais o que a conta tem fora da vitrine; o que ela tem leva o valor de hoje.",
 )
 def get_fixed_income(simulation: ActiveSimulation, client_id: ActingClient):
     """
-    Lista os ativos de renda fixa à venda, com o CDB da casa de quem é Bancário.
+    Lista a renda fixa da conta: o que está à venda e o que ela tem.
     """
     return simulation.get_fixed_offers(client_id)
 

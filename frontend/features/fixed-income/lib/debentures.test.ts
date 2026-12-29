@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { DOWNGRADED_HOLDING, VALE_OFFER } from "../test/fixtures";
 import {
-  availableShare,
   buyBlockedReason,
   debentureRateLabel,
+  defaultRiskSentence,
   gradeChangeSentence,
-  issuerLabel,
   markOf,
   recoveryLabel,
 } from "./debentures";
@@ -17,11 +16,6 @@ describe("textos da debênture", () => {
   it("escreve a taxa como o índice mais o adicional", () => {
     expect(debentureRateLabel("CDI", "0.015")).toBe("CDI + 1,5%");
     expect(debentureRateLabel("IPCA", "0.0634")).toBe("IPCA + 6,34%");
-  });
-
-  it("põe o código da ação ao lado da empresa da bolsa, e só o nome na de jogador", () => {
-    expect(issuerLabel(VALE_OFFER.issuer)).toBe("Vale · VALE3");
-    expect(issuerLabel({ name: "Padaria do Zé", ticker: null, company_id: 3 })).toBe("Padaria do Zé");
   });
 
   it("diz o que a nota fez com o preço desde a compra", () => {
@@ -38,10 +32,13 @@ describe("textos da debênture", () => {
     expect(plain(recoveryLabel("1000", "7000"))).toBe("entre R$ 1.000,00 e R$ 7.000,00");
     expect(recoveryLabel(null, null)).toBe("o que a liquidação da empresa render");
   });
+});
 
-  it("mede quanto da emissão ainda está à venda", () => {
-    expect(availableShare(VALE_OFFER)).toBeCloseTo(0.4167, 3);
-    expect(availableShare({ available: "0", volume: "0" })).toBe(0);
+describe("o risco de calote em palavras", () => {
+  it("só a nota CCC dá calote, e a empresa de jogador quebra pelo caixa dela", () => {
+    expect(defaultRiskSentence({ credit_grade: "AA", ticker: "VALE3" })).toContain("nenhuma empresa dá calote");
+    expect(defaultRiskSentence({ credit_grade: "CCC", ticker: "GOLL4" })).toContain("de cada 100 empresas");
+    expect(defaultRiskSentence({ credit_grade: "A", ticker: null })).toContain("empresa de um jogador");
   });
 });
 

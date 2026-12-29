@@ -14,7 +14,7 @@ describe("conferência dos dados na pausa", () => {
       });
       client.setQueryData(queryKeys.simulationState(), { current_date: "2020-01-31", speed: 1 });
       const stop = observer.subscribe(() => {});
-      client.setQueryData(queryKeys.fixedIncomeList(), ["oferta antiga"]);
+      client.setQueryData(queryKeys.fixedIncomeList("personal"), ["oferta antiga"]);
       client.setQueryData(queryKeys.variableIncomeStock("ABCD3"), { history: [] });
       await revalidateSimulation(client);
       expect(client.getQueryData(queryKeys.simulationState())).toEqual({
@@ -22,7 +22,7 @@ describe("conferência dos dados na pausa", () => {
         cash: 100 + index,
         speed: 0,
       });
-      expect(client.getQueryState(queryKeys.fixedIncomeList())?.isInvalidated).toBe(true);
+      expect(client.getQueryState(queryKeys.fixedIncomeList("personal"))?.isInvalidated).toBe(true);
       expect(client.getQueryState(queryKeys.variableIncomeStock("ABCD3"))?.isInvalidated).toBe(true);
       stop();
       client.clear();

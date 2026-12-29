@@ -22,7 +22,7 @@ export function useRedeemFixedIncome(assetId: string) {
       if (message) toast.warning(message, { duration: BROKEN_BANK_TOAST_MS });
       void queryClient.invalidateQueries({ queryKey: queryKeys.portfolio() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.simulationState() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.fixedIncomeAsset(assetId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.fixedIncome() });
     },
     onError: (err) => toastApiError(err),
   });

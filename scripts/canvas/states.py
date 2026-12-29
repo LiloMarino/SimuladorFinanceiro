@@ -4789,16 +4789,16 @@ def fixed_income_with_profession(page: Page, profession: str) -> None:
 
 
 def fixed_income_house_cdb(page: Page) -> None:
-    """Renda fixa do Bancário no primeiro mês: as três linhas "CDB da casa" (1, 2 e 3 anos) com a etiqueta "da sua profissão"."""
+    """Renda fixa do Bancário no primeiro mês: as três linhas do "Banco da casa" (1, 2 e 3 anos) com a etiqueta "da sua profissão"."""
     fixed_income_with_profession(page, "BANKER")
-    expect(page.get_by_text("CDB da casa", exact=False)).to_have_count(3)
+    expect(page.get_by_text("Banco da casa")).to_have_count(3)
     expect(page.get_by_text("Da sua profissão")).to_have_count(3)
 
 
 def fixed_income_without_house_cdb(page: Page) -> None:
-    """Renda fixa de um CLT no primeiro mês: nenhuma linha "CDB da casa" e nenhuma etiqueta "da sua profissão"."""
+    """Renda fixa de um CLT no primeiro mês: nenhuma linha do "Banco da casa" e nenhuma etiqueta "da sua profissão"."""
     fixed_income_with_profession(page, "CLT")
-    expect(page.get_by_text("CDB da casa", exact=False)).to_have_count(0)
+    expect(page.get_by_text("Banco da casa")).to_have_count(0)
     expect(page.get_by_text("Da sua profissão")).to_have_count(0)
 
 
@@ -6858,7 +6858,8 @@ def forge_debentures(page: Page, *, claims: bool, holdings: bool) -> None:
         )
 
     def on_sale_preview(route: Route) -> None:
-        amount = amount_of(route)
+        # Sem valor no pedido, a venda é do título inteiro
+        amount = amount_of(route) or Decimal(holding["market_value"])
         share = amount / Decimal(holding["market_value"])
         curve = (Decimal(holding["curve_value"]) * share).quantize(Decimal("0.01"))
         respond(
@@ -6893,6 +6894,58 @@ def forge_debentures(page: Page, *, claims: bool, holdings: bool) -> None:
             },
         )
 
+    def listing(
+        source: dict[str, Any], *, held: str | None = None, in_catalog: bool = True
+    ) -> dict[str, Any]:
+        """A debênture no formato da lista de renda fixa."""
+        exempt = Decimal(source.get("income_tax_rate_at_maturity", "0.15")) == 0
+        return {
+            "asset_uuid": source["asset_uuid"],
+            "name": source["name"],
+            "issuer": source["issuer"]["name"],
+            "investment_type": "Debênture incentivada" if exempt else "Debênture",
+            "rate_index": source["rate_index"],
+            "maturity_date": source["maturity_date"],
+            "interest_rate": source["spread"],
+            "daily_liquidity": False,
+            "player_cap": None,
+            "offered_until": source.get("offered_until"),
+            "risk_premium": None,
+            "index_rate": "0.10",
+            "effective_annual_rate": source.get("effective_annual_rate"),
+            "tax_exempt": exempt,
+            "income_tax_rate_at_start": "0" if exempt else "0.225",
+            "income_tax_rate_at_maturity": "0" if exempt else "0.15",
+            "fx_rate": None,
+            "fx_iof_rate": None,
+            "profession_offer": False,
+            "bank_id": None,
+            "available": source.get("available"),
+            "in_catalog": in_catalog,
+            "fgc_covered": False,
+            "credit_grade": source["grade"],
+            "ticker": source["issuer"]["ticker"],
+            "min_amount": source.get("min_amount"),
+            "defaulted_on": None,
+            "held_value": held,
+        }
+
+    listings = [listing(item) for item in offers]
+    if holdings:
+        listings.append(
+            listing(holding, held=holding["market_value"], in_catalog=False)
+        )
+
+    def on_list(route: Route) -> None:
+        response = route.fetch()
+        route.fulfill(response=response, json=response.json() + listings)
+
+    def on_title(route: Route) -> None:
+        uuid = urlparse(route.request.url).path.rsplit("/", 1)[-1]
+        respond(route, next(item for item in listings if item["asset_uuid"] == uuid))
+
+    page.route(re.compile(r"/api/fixed-income(\?.*)?$"), on_list)
+    page.route(re.compile(r"/api/fixed-income/0b7f8f8e-[^/]+$"), on_title)
     page.route(
         re.compile(r"/api/debentures(\?.*)?$"), lambda route: respond(route, market)
     )
@@ -6904,8 +6957,8 @@ def forge_debentures(page: Page, *, claims: bool, holdings: bool) -> None:
 def open_debentures(page: Page, *, claims: bool, holdings: bool) -> None:
     start_match(page)
     forge_debentures(page, claims=claims, holdings=holdings)
-    page.goto("/fixed-income?tab=debentures")
-    page.get_by_text("Debêntures à venda").wait_for()
+    page.goto("/fixed-income")
+    page.get_by_text("Debênture não tem FGC.").wait_for()
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
 
@@ -7360,30 +7413,32 @@ def player_credit_offers_open(page: Page) -> None:
 
 
 def debentures_offers(page: Page) -> None:
-    """Renda fixa, aba Debêntures, sem nada na carteira: as ofertas do mês com o aviso de que não há FGC. Dado forjado."""
+    """Renda fixa com debêntures na lista, sem nada na carteira: o aviso de que não há FGC. Dado forjado nas debêntures."""
     open_debentures(page, claims=False, holdings=False)
 
 
 def debentures_holdings(page: Page) -> None:
-    """Renda fixa, aba Debêntures, com um título que caiu de A para CCC e um calote com oferta à vista no topo. Dado forjado."""
+    """Renda fixa em "Na carteira", com um título que caiu de A para CCC e um calote com oferta à vista no topo. Dado forjado nas debêntures."""
     open_debentures(page, claims=True, holdings=True)
     expect(page.get_by_text("Calote da Oi")).to_be_visible()
+    page.get_by_role("switch").click()
+    page.get_by_role("button", name=re.compile(r"^Ordenar por Vale hoje")).wait_for()
 
 
 def debentures_buy(page: Page) -> None:
     """A compra da debênture da Vale com R$ 5.000 digitados e a prévia até o vencimento. Dado forjado."""
     debentures_offers(page)
-    page.get_by_role("row", name=re.compile(r"^Vale")).get_by_role(
-        "button", name="Investir"
-    ).click()
-    # O campo lê centavos: 500000 é R$ 5.000,00
-    page.get_by_label("Quanto investir").fill("500000")
+    page.get_by_role("row", name=re.compile(r"^Vale")).click()
+    # O campo lê centavos: 500000 é R$ 5.000,00. A prévia chega depois da espera da digitação
+    with page.expect_response(re.compile(r"/api/debentures/[^/]+/projection")):
+        page.get_by_label("Quanto investir").fill("500000")
     page.get_by_role("button", name=re.compile(r"^Investir R\$")).wait_for()
 
 
 def debentures_sell(page: Page) -> None:
     """A venda do título que caiu de A para CCC, inteiro, com a perda pela nota. Dado forjado."""
     debentures_holdings(page)
+    page.get_by_role("row", name=re.compile(r"^Gol")).click()
     page.get_by_role("button", name="Vender").click()
     page.get_by_role("button", name=re.compile(r"^Vender por")).wait_for()
 
