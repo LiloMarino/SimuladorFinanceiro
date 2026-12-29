@@ -46,7 +46,6 @@
 | [**F527**](#f527) | Correção | Conquistas de operação contam transferência e fusão | M33 · 5.5 | — | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 | — | Médio | Médio | ⏳ |
-| [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | M33 · 5.5 | — | Alto | Bom | ⏳ |
 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 | — | Médio | Bom | ⏳ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 | — | Médio | Bom | ⏳ |
@@ -57,7 +56,7 @@
 | [**F542**](#f542) | Manutenção | Ações de banco e de empresa na mesma base | M33 · 5.5 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (58 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (59 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -119,6 +118,7 @@
 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | M33 · 5.5 | — | — | — | ✅ |
 | [**F533**](#f533) | Manutenção | Manutenções pequenas da varredura do frontend | M33 · 5.5 | — | — | — | ✅ |
+| [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | M33 · 5.5 | — | — | — | ✅ |
 
 </details>
 
@@ -134,7 +134,7 @@
 >
 > **Serve:** N23, N41
 >
-> **Progresso:** 27/44 concluídos
+> **Progresso:** 28/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -173,7 +173,7 @@
 | 33 | [**F531**](#f531) | Correção | Consertos pequenos da varredura do frontend | — | ✅ Concluído |
 | 34 | [**F532**](#f532) | Performance | Barra lateral sem a carteira inteira | — | ✅ Concluído |
 | 35 | [**F533**](#f533) | Manutenção | Manutenções pequenas da varredura do frontend | — | ✅ Concluído |
-| 36 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | — | ⏳ Pendente |
+| 36 | [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | — | ✅ Concluído |
 | 37 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | — | ⏳ Pendente |
 | 38 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | — | ⏳ Pendente |
 | 39 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | — | ⏳ Pendente |
@@ -224,7 +224,6 @@
 | [**F524**](#f524) | Manutenção | Manutenções pequenas da varredura do backend | M33 · 5.5 · 29º | 0 | Baixo | Bom | ⏳ |
 | [**F528**](#f528) | Correção | Ações do governo na estatal acompanham o desdobramento | M33 · 5.5 · 30º | 0 | Médio | Bom | ⏳ |
 | [**F529**](#f529) | Correção | Pesquisa eleitoral com um número só | M33 · 5.5 · 31º | 0 | Médio | Médio | ⏳ |
-| [**F534**](#f534) | Correção | Cotações que acompanham o pregão sem recarregar | M33 · 5.5 · 36º | 0 | Alto | Bom | ⏳ |
 | [**F535**](#f535) | Correção | Preço combinado da opção parado na escolha | M33 · 5.5 · 37º | 0 | Médio | Bom | ⏳ |
 | [**F536**](#f536) | Correção | Alíquota do imposto lida do servidor | M33 · 5.5 · 38º | 0 | Médio | Bom | ⏳ |
 | [**F537**](#f537) | Performance | Carteira montada só para a tela que a mostra | M33 · 5.5 · 39º | 0 | Médio | Bom | ⏳ |
@@ -257,7 +256,6 @@
 | **F527** | Correção | Conquistas de operação contam transferência e fusão | — | — | M33 · 5.5 | — | Baixo | Baixo | Médio | Bom |
 | **F528** | Correção | Ações do governo na estatal acompanham o desdobramento | N34 | — | M33 · 5.5 | — | Médio | Médio | Médio | Bom |
 | **F529** | Correção | Pesquisa eleitoral com um número só | N34 | D19 | M33 · 5.5 | — | Médio | Baixo | Médio | Médio |
-| **F534** | Correção | Cotações que acompanham o pregão sem recarregar | N15 | — | M33 · 5.5 | — | Alto | Médio | Alto | Bom |
 | **F535** | Correção | Preço combinado da opção parado na escolha | N43 | — | M33 · 5.5 | — | Médio | Médio | Alto | Bom |
 | **F536** | Correção | Alíquota do imposto lida do servidor | N41 | — | M33 · 5.5 | — | Médio | Baixo | Alto | Bom |
 | **F537** | Performance | Carteira montada só para a tela que a mostra | — | — | M33 · 5.5 | — | Médio | Baixo | Médio | Bom |
@@ -379,15 +377,6 @@ Vem primeiro o 1, que o 2 usa. **Como conferir:** um teste por ponto, com a falh
 - A pesquisa do segundo turno usa o mesmo caminho.
 
 **Aceite:** em toda pesquisa, a média dos estados pesada pelo eleitorado dá o número do país com diferença menor que 0,01 ponto, e nenhum partido fica negativo. O teste conta também quantos estados passam da margem anunciada depois do ajuste; se passarem, a margem do estado é revista no mesmo card.
-
-<a id="f534"></a>
-**F534 — Cotações que acompanham o pregão sem recarregar.** Dois sintomas da mesma falta. Com 200 ms de atraso na rede a 10×, a simulação do empréstimo não termina nunca: em 5 s de medida, o botão "Revisar e assinar" não acendeu uma vez. E nas prévias de empresa acontece o contrário: o número envelhece com a tela aberta.
-
-**Causa.** Estas consultas levam o dia da partida na chave, e cada pregão descarta a leitura e começa outra: `useLoanQuote` (leva também o `dataUpdatedAt` dos bancos), `usePayrollQuote`, `usePrepaymentPreview`, `useFixedIncomeRedemption`, `useTreasurySaleQuote` e `useCompanyPlanPreview`. Estas não têm aviso nenhum: `useDebentureSalePreview` e as de oferta, emissão, subscrição e recompra de empresa. `useStrategySignal` e `useStrategyView` também levam o dia e só leem quando a tela pede: conferir e tratar igual se travarem.
-
-**Conserto:** o molde das prévias de banco e de contrato futuro. A rota responde e registra o pedido; a cada pregão o servidor recalcula para quem ainda assina e entrega só a ele, com o pedido e a prévia ou o motivo da recusa (`refused`). A chave no front leva só o que o jogador digitou. As quatro de empresa seguem as irmãs de banco (`useBankOfferPreview`). O `useBanks` sai do `useLoanQuote`: a mudança num banco marca a cotação para recalcular no servidor.
-
-**Aceite:** a 10× com 200 ms de atraso, os botões de crédito, resgate, venda do Tesouro e da debênture e plano da empresa ficam clicáveis em pelo menos 85% do tempo (a boleta de ação, já consertada, fica em 88%).
 
 <a id="f535"></a>
 **F535 — Preço combinado da opção parado na escolha.** Serve N43. Na aba de opções a 10×, o botão de enviar fica clicável em 40% do tempo, e em 16% com 200 ms de atraso na rede.
@@ -545,6 +534,7 @@ Nos futuros gerados pelo jogo, o dólar só acompanha a inflação, e a exportad
 | **F531** | Correção | Consertos pequenos da varredura do frontend | — | — | M33 · 5.5 |
 | **F532** | Performance | Barra lateral sem a carteira inteira | — | — | M33 · 5.5 |
 | **F533** | Manutenção | Manutenções pequenas da varredura do frontend | — | — | M33 · 5.5 |
+| **F534** | Correção | Cotações que acompanham o pregão sem recarregar | N15 | — | M33 · 5.5 |
 
 <a id="f454"></a>
 **F454 — Expansão Empresas: fundar e operar uma empresa que produz de verdade.** Serve N23 e N41.
@@ -994,6 +984,15 @@ As regras e os números vêm de "Nota de risco e preço do dia da debênture".
 
 - **Envio da ordem:** `canSubmit` e `blockedReason` (`order-ticket-reading.ts`) repetiam a mesma lista de cerca de 13 condições. O botão agora acende quando não há motivo de bloqueio, e a lista é uma só.
 - **Recriação do gráfico:** a chave que decide quando o gráfico nasce de novo é calculada uma vez, em `stock-chart/index.tsx`, e os três efeitos de `useStockChartInstance` a recebem.
+
+<a id="f534"></a>
+**F534 — Cotações que acompanham o pregão sem recarregar.** Dois sintomas da mesma falta. Com 200 ms de atraso na rede a 10×, a simulação do empréstimo não termina nunca: em 5 s de medida, o botão "Revisar e assinar" não acendeu uma vez. E nas prévias de empresa acontece o contrário: o número envelhece com a tela aberta.
+
+**Causa.** Estas consultas levam o dia da partida na chave, e cada pregão descarta a leitura e começa outra: `useLoanQuote` (leva também o `dataUpdatedAt` dos bancos), `usePayrollQuote`, `usePrepaymentPreview`, `useFixedIncomeRedemption`, `useTreasurySaleQuote` e `useCompanyPlanPreview`. Estas não têm aviso nenhum: `useDebentureSalePreview` e as de oferta, emissão, subscrição e recompra de empresa. `useStrategySignal` e `useStrategyView` também levam o dia e só leem quando a tela pede: conferir e tratar igual se travarem.
+
+**Conserto:** o molde das prévias de banco e de contrato futuro. A rota responde e registra o pedido; a cada pregão o servidor recalcula para quem ainda assina e entrega só a ele, com o pedido e a prévia ou o motivo da recusa (`refused`). A chave no front leva só o que o jogador digitou. As quatro de empresa seguem as irmãs de banco (`useBankOfferPreview`). O `useBanks` sai do `useLoanQuote`: a mudança num banco marca a cotação para recalcular no servidor.
+
+**Aceite:** a 10× com 200 ms de atraso, os botões de crédito, resgate, venda do Tesouro e da debênture e plano da empresa ficam clicáveis em pelo menos 85% do tempo (a boleta de ação, já consertada, fica em 88%).
 
 ---
 
