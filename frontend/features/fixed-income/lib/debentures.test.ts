@@ -1,23 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DOWNGRADED_HOLDING, VALE_OFFER } from "../test/fixtures";
-import {
-  buyBlockedReason,
-  debentureRateLabel,
-  defaultRiskSentence,
-  gradeChangeSentence,
-  markOf,
-  recoveryLabel,
-} from "./debentures";
+import { buyBlockedReason, defaultRiskSentence, gradeChangeSentence, markOf, recoveryLabel } from "./debentures";
 
 // O formato de reais usa espaço que não quebra a linha; aqui ele vira espaço comum
 const plain = (text: string | null) => text?.replace(/\u00a0/g, " ");
 
 describe("textos da debênture", () => {
-  it("escreve a taxa como o índice mais o adicional", () => {
-    expect(debentureRateLabel("CDI", "0.015")).toBe("CDI + 1,5%");
-    expect(debentureRateLabel("IPCA", "0.0634")).toBe("IPCA + 6,34%");
-  });
-
   it("diz o que a nota fez com o preço desde a compra", () => {
     expect(gradeChangeSentence(DOWNGRADED_HOLDING)).toContain("caiu de A para CCC");
     expect(gradeChangeSentence({ grade_at_purchase: "BB", grade: "BBB" })).toContain("subiu de BB para BBB");

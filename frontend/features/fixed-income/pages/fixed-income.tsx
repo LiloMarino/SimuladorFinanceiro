@@ -8,6 +8,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Table, TableBody, TableEmptyRow, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupItemCount } from "@/shared/components/ui/toggle-group";
+import { isDebenture } from "@/shared/lib/fixed-income-rate";
 import { ErrorState } from "@/shared/components/error-state";
 import { FilterCheckbox, FilterColumn, FilterGroup, FilterSwitch } from "@/shared/components/filter-column";
 import { InfoHint } from "@/shared/components/info-hint";
@@ -29,7 +30,6 @@ import {
   activeFilterCount,
   filterOffers,
   INDEX_FILTERS,
-  isDebenture,
   listingBase,
   matchesType,
   NO_FILTERS,

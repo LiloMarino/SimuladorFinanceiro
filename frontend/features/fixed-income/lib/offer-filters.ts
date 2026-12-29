@@ -1,20 +1,10 @@
 import { sortNumber } from "@/shared/lib/table-sort";
-import { displayRateLabel } from "@/shared/lib/utils/display";
+import { isDebenture } from "@/shared/lib/fixed-income-rate";
 import type { FixedIncomeListing, FixedIncomeOffer } from "@/types";
 import { isDollarAccount } from "./daily-liquidity";
-import { debentureRateLabel } from "./debentures";
-
-export const isDebenture = (offer: FixedIncomeOffer) =>
-  offer.investment_type === "Debênture" || offer.investment_type === "Debênture incentivada";
 
 /** Como o título se chama na lista: quem emitiu; a conta em dólar leva o nome do tipo. */
 export const offerTitle = (offer: FixedIncomeOffer) => (isDollarAccount(offer) ? "Conta em dólar" : offer.issuer);
-
-/** A rentabilidade como o mercado escreve: a debênture soma um adicional ao índice. */
-export const offerRateLabel = (offer: FixedIncomeOffer) =>
-  isDebenture(offer)
-    ? debentureRateLabel(offer.rate_index, offer.interest_rate)
-    : displayRateLabel(offer.rate_index, offer.interest_rate);
 
 export type TypeFilter = "ALL" | "CDB" | "LCI" | "LCA" | "DEBENTURE" | "DOLLAR";
 

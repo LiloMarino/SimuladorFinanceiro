@@ -1,3 +1,4 @@
+import { assetRateLabel } from "@/shared/lib/fixed-income-rate";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
@@ -24,7 +25,6 @@ import {
   displayMoney,
   displayPercent,
   displayQuantity,
-  displayRateLabel,
 } from "@/shared/lib/utils/display";
 import type { PortfolioState } from "@/types";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
@@ -398,7 +398,7 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                         displayMoney(p.current_value)
                       )}
                     </TableCell>
-                    <TableCell>{displayRateLabel(p.asset.rate_index, p.asset.interest_rate)}</TableCell>
+                    <TableCell>{assetRateLabel(p.asset)}</TableCell>
                     <TableCell numeric>{displayPercent(p.portfolio_pct)}</TableCell>
                     <TableCell>
                       <Result value={p.return_value} pct={p.return_pct} />

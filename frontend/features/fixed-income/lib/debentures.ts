@@ -1,11 +1,6 @@
 import { isDowngrade } from "@/shared/lib/credit";
-import { displayMoney, displayPercent, displayRateIndex } from "@/shared/lib/utils/display";
-import type { DebentureHolding, DebentureOffer, FixedIncomeOffer } from "@/types";
-
-/** A taxa como o mercado escreve a debênture: o índice mais o adicional da nota ("CDI + 1,5%", "IPCA + 6,8%"). */
-export function debentureRateLabel(rateIndex: DebentureOffer["rate_index"], spread: string | number) {
-  return `${displayRateIndex(rateIndex)} + ${displayPercent(spread, 2, { trim: true })}`;
-}
+import { displayMoney } from "@/shared/lib/utils/display";
+import type { DebentureHolding, FixedIncomeOffer } from "@/types";
 
 /** A diferença entre o preço do dia e a curva: negativa quando a nota caiu desde a compra. */
 export function markOf(holding: Pick<DebentureHolding, "market_value" | "curve_value">) {

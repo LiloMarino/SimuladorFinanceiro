@@ -20,7 +20,8 @@ import { breakEvenDollarRise } from "../lib/carry";
 import { displayCap, isDollarAccount, isPermanentCdb, isRareOffer } from "../lib/daily-liquidity";
 import { BREAK_EVEN, DOLLAR_ACCOUNT_TAX, FED_RATE } from "../lib/dollar-account-metrics";
 import { INVESTMENT_TYPE_LABELS } from "../lib/labels";
-import { isDebenture, offerRateLabel, offerTitle } from "../lib/offer-filters";
+import { assetRateLabel, isDebenture } from "@/shared/lib/fixed-income-rate";
+import { offerTitle } from "../lib/offer-filters";
 
 type OfferRowProps = {
   offer: FixedIncomeListing;
@@ -51,7 +52,7 @@ export function OfferRow({ offer, showRate, showHeld, today }: OfferRowProps) {
         {dollar ? (
           <DollarRate offer={offer} showPrice={!showRate} />
         ) : (
-          <span className="font-mono">{offerRateLabel(offer)}</span>
+          <span className="font-mono">{assetRateLabel(offer)}</span>
         )}
       </TableCell>
 
@@ -189,7 +190,7 @@ function DollarRate({ offer, showPrice }: { offer: FixedIncomeListing; showPrice
 
   return (
     <div className="grid">
-      <span className="font-mono">{indicators ? `${displayPercent(indicators.fed)} a.a.` : offerRateLabel(offer)}</span>
+      <span className="font-mono">{indicators ? `${displayPercent(indicators.fed)} a.a.` : assetRateLabel(offer)}</span>
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         juro do Fed + dólar
         <MetricHint metric={FED_RATE} />

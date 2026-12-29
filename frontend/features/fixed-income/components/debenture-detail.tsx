@@ -14,7 +14,7 @@ import { displayDate, displayMoney, displayPercent, parseLocalDate, timeToMaturi
 import type { CreditGrade, DebentureHolding, FixedIncomeOffer } from "@/types";
 import { useDebentureMarket } from "../hooks/queries/useDebentureMarket";
 import { defaultRiskSentence } from "../lib/debentures";
-import { offerRateLabel } from "../lib/offer-filters";
+import { assetRateLabel } from "@/shared/lib/fixed-income-rate";
 import { DebentureBuyCard } from "./debenture-buy-card";
 import { DebentureSellDialog } from "./debenture-sell-dialog";
 
@@ -121,7 +121,7 @@ function TitleCard({ offer, today }: DebentureDetailProps) {
       </CardHeader>
       <CardContent>
         <div>
-          <KeyValueRow label="Rende" value={`${offerRateLabel(offer)} ao ano`} />
+          <KeyValueRow label="Rende" value={`${assetRateLabel(offer)} ao ano`} />
           {offer.effective_annual_rate !== null && (
             <KeyValueRow label="Equivale hoje a" value={`${displayPercent(offer.effective_annual_rate)} ao ano`} />
           )}
