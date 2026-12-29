@@ -137,10 +137,27 @@ def migrated_template(pg_server: URL) -> Iterator[URL]:
             connection.execute(
                 text("ALTER TABLE players ALTER COLUMN id RESTART WITH 100001")
             )
+            _skip_the_wal(connection)
         engine.dispose()
         yield url
     finally:
         drop_databases(url, [str(url.database)])
+
+
+def _skip_the_wal(connection: Connection) -> None:
+    """
+    As tabelas passam a UNLOGGED, e as cópias herdam: o servidor grava no disco só o que
+    não cabe na memória, sem o WAL, que serve para recuperar o banco depois de uma queda.
+    Uma tabela só muda depois de todas as que apontam para ela, por isso dos filhos para os pais.
+    """
+    existing = set(
+        connection.execute(
+            text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+        ).scalars()
+    )
+    for table in reversed(Base.metadata.sorted_tables):
+        if table.name in existing:
+            connection.execute(text(f'ALTER TABLE "{table.name}" SET UNLOGGED'))
 
 
 @pytest.fixture(scope="session")
@@ -328,7 +345,9 @@ def _working_copy_of(template: URL, server: URL) -> Iterator[WorkingCopy]:
                 has_rows = f'SELECT EXISTS (SELECT 1 FROM "{table}")'  # noqa: S608
                 if connection.execute(text(has_rows)).scalar():
                     connection.execute(
-                        text(f'CREATE TABLE _seed."{table}" AS TABLE "{table}"')
+                        text(
+                            f'CREATE UNLOGGED TABLE _seed."{table}" AS TABLE "{table}"'
+                        )
                     )
                     seeded.add(table)
             referenced_by: dict[str, set[str]] = {}
@@ -380,7 +399,7 @@ def _working_copy_of(template: URL, server: URL) -> Iterator[WorkingCopy]:
 def _install_dirty_triggers(connection: Connection, tables: tuple[str, ...]) -> None:
     connection.execute(
         text(
-            "CREATE TABLE _seed.dirty (name text PRIMARY KEY, rewritten boolean NOT NULL)"
+            "CREATE UNLOGGED TABLE _seed.dirty (name text PRIMARY KEY, rewritten boolean NOT NULL)"
         )
     )
     # O upsert dispara o gatilho de INSERT e o de UPDATE, e conta como alteração
