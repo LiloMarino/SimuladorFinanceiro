@@ -21,7 +21,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@dineug/erd-editor": "^5.1.0",
+    "@dineug/erd-editor": "^5.1.1",
     "@docusaurus/core": "3.10.2",
     "@docusaurus/plugin-client-redirects": "3.10.2",
     "@docusaurus/plugin-content-docs": "3.10.2",
@@ -32,7 +32,7 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@mdx-js/react": "^3.0.0",
-    "@scalar/api-reference": "1.87.0",
+    "@scalar/api-reference": "1.89.0",
     "clsx": "^2.0.0",
     "katex": "^0.19.1",
     "prism-react-renderer": "^2.3.0",
@@ -46,8 +46,8 @@
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "@types/react": "^19.3.0",
-    "typescript": "~7.0.2"
+    "@types/react": "^19.3.4",
+    "typescript": "~7.1.2"
   },
   "browserslist": {
     "production": [
