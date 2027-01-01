@@ -34,7 +34,7 @@
     "date-fns": "^4.4.0",
     "lightweight-charts": "^5.3.0",
     "lucide-react": "^1.79.0",
-    "motion": "^14.13.0",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.2",
     "react-dom": "^19.3.1",
